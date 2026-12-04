@@ -120,6 +120,14 @@ public final class MergeEngine {
         return Optional.empty();
     }
     
+    /**
+     * 依次让已选的结果装饰引擎包装当前结果，后一个接收前一个的输出。没有任何装饰引擎时返回输入的归并结果.
+     *
+     * @param mergedResult 已完成归并的结果游标
+     * @param queryContext 携带语句、参数及连接信息的查询上下文
+     * @return 装饰链处理后的查询结果
+     * @throws SQLException 结果装饰器处理查询结果时发生数据库错误
+     */
     @SuppressWarnings("rawtypes")
     private MergedResult decorate(final MergedResult mergedResult, final QueryContext queryContext) throws SQLException {
         MergedResult result = null;
@@ -132,6 +140,13 @@ public final class MergeEngine {
         return null == result ? mergedResult : result;
     }
     
+    /**
+     * 用当前数据库、属性和语句上下文向指定引擎请求装饰器。引擎不提供实例时，采用透明装饰器传递已有结果.
+     *
+     * @param sqlStatementContext 已绑定的 SQL 语句上下文
+     * @param resultProcessEngine 当前候选结果处理引擎
+     * @return 适用于本语句的结果装饰器
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private ResultDecorator getResultDecorator(final SQLStatementContext sqlStatementContext, final ResultProcessEngine resultProcessEngine) {
         return (ResultDecorator) ((ResultDecoratorEngine) resultProcessEngine).newInstance(metaData, database, props, sqlStatementContext).orElseGet(TransparentResultDecorator::new);

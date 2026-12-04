@@ -51,7 +51,7 @@ public final class ShardingSchemaTableAggregationReviser implements SchemaTableA
     }
     
     /**
-     * 由 {@link SchemaTableMetaDataAggregator} 发起调用，最终取 {@code aggregate} 的结果，返回类型为 {@code Collection<TableMetaData>}.
+     * 从新建的 {@link SchemaTableMetaDataAggregator} 开始计算，返回表达式最终取 {@code aggregate} 的结果，类型为 {@code Collection<TableMetaData>}.
      *
      * @see SchemaTableAggregationReviser#aggregate
      */

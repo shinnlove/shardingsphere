@@ -70,7 +70,7 @@ public final class ProcessEngine {
     }
     
     /**
-     * 由 {@code UUID} 发起调用，最终取 {@code replace} 的结果，返回类型为 {@code String}.
+     * 从新建的 {@code UUID} 开始计算，返回表达式最终取 {@code replace} 的结果，类型为 {@code String}.
      *
      * @return 本次执行的过程标识
      */

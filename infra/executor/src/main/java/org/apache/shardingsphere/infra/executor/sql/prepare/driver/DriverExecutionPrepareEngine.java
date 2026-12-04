@@ -97,6 +97,12 @@ public final class DriverExecutionPrepareEngine<T extends DriverExecutionUnit<?>
     /*
      * Refer to <a href="https://bugs.openjdk.java.net/browse/JDK-8161372">JDK-8161372</a>.
      */
+    /**
+     * 先按 JDBC 驱动类型读取缓存，缺项时通过类型化 SPI 加载对应的执行单元构建器并缓存.
+     *
+     * @param type JDBC 驱动类型
+     * @return 当前驱动类型使用的构建器
+     */
     @SuppressWarnings("rawtypes")
     private SQLExecutionUnitBuilder getCachedSQLExecutionUnitBuilder(final JDBCDriverType type) {
         SQLExecutionUnitBuilder result;
@@ -106,6 +112,18 @@ public final class DriverExecutionPrepareEngine<T extends DriverExecutionUnit<?>
         return result;
     }
     
+    /**
+     * 按本数据源的组数取得一批连接，各组依次取其中一条。一个组内的 SQL 单元共享该组连接，由 createExecutionGroup 准备对应语句.
+     *
+     * @param databaseName 逻辑数据库名
+     * @param dataSourceName 实际数据源名
+     * @param connectionOffset 该数据源获取连接时使用的起始偏移
+     * @param executionUnitGroups 同一数据源内已切分的 SQL 单元组
+     * @param connectionMode 本次准备阶段选定的连接模式
+     * @return 当前物理数据源的 JDBC 执行组
+     * @throws SQLException 准备数据库执行组时底层操作失败
+     * @see org.apache.shardingsphere.infra.executor.sql.prepare.AbstractExecutionPrepareEngine#group
+     */
     @Override
     protected List<ExecutionGroup<T>> group(final String databaseName, final String dataSourceName, final int connectionOffset, final List<List<ExecutionUnit>> executionUnitGroups,
                                             final ConnectionMode connectionMode) throws SQLException {

@@ -30,7 +30,7 @@ public final class MySQLConnectionPropertiesParser implements ConnectionProperti
     private static final int DEFAULT_PORT = 3306;
     
     /**
-     * 由 {@link StandardJdbcUrlParser} 发起调用，最终取 {@code changeCatalog} 的结果，返回类型为 {@code ConnectionProperties}.
+     * 从新建的 {@link StandardJdbcUrlParser} 开始计算，返回表达式最终取 {@code changeCatalog} 的结果，类型为 {@code ConnectionProperties}.
      *
      * @see ConnectionPropertiesParser#parse
      */

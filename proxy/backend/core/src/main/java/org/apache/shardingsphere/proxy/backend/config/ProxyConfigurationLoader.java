@@ -145,6 +145,12 @@ public final class ProxyConfigurationLoader {
         return rebuildGlobalRuleConfiguration(result);
     }
     
+    /**
+     * 先从规则集合移除原有的全局规则配置，再将全局配置中明确提供的权限、事务、时钟、解析、翻译及联邦查询配置加入集合，返回同一个配置对象.
+     *
+     * @param serverConfig 从全局配置反序列化的服务端对象
+     * @return 已重建全局规则列表的服务端配置
+     */
     private static YamlProxyServerConfiguration rebuildGlobalRuleConfiguration(final YamlProxyServerConfiguration serverConfig) {
         serverConfig.getRules().removeIf(YamlGlobalRuleConfiguration.class::isInstance);
         if (null != serverConfig.getAuthority()) {

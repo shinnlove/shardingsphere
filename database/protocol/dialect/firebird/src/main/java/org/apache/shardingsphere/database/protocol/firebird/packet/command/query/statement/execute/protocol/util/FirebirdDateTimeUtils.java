@@ -99,7 +99,7 @@ public final class FirebirdDateTimeUtils {
     }
     
     /**
-     * 由 {@link FirebirdDateTimeUtils} 发起调用，最终取 {@code getEncodedDate} 的结果，返回类型为 {@code int}.
+     * 从新建的 {@link FirebirdDateTimeUtils} 开始计算，返回表达式最终取 {@code getEncodedDate} 的结果，类型为 {@code int}.
      * Encode {@link LocalDateTime} to an integer date representation.
      *
      * @param localDateTime the local date-time to encode
@@ -173,7 +173,7 @@ public final class FirebirdDateTimeUtils {
     }
     
     /**
-     * 由 {@link FirebirdDateTimeUtils} 发起调用，最终取 {@code asTimestamp} 的结果，返回类型为 {@code Timestamp}.
+     * 从新建的 {@link FirebirdDateTimeUtils} 开始计算，返回表达式最终取 {@code asTimestamp} 的结果，类型为 {@code Timestamp}.
      * Convert encoded date value to {@link Timestamp}.
      *
      * @param encodedDate encoded date as integer
@@ -195,7 +195,7 @@ public final class FirebirdDateTimeUtils {
     }
     
     /**
-     * 由 {@link FirebirdDateTimeUtils} 发起调用，最终取 {@code asTimestamp} 的结果，返回类型为 {@code Timestamp}.
+     * 从新建的 {@link FirebirdDateTimeUtils} 开始计算，返回表达式最终取 {@code asTimestamp} 的结果，类型为 {@code Timestamp}.
      * Convert encoded date and time values to {@link Timestamp}.
      *
      * @param encodedDate encoded date as integer

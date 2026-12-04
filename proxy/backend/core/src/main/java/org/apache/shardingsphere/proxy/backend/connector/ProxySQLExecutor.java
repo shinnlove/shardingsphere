@@ -163,6 +163,12 @@ public final class ProxySQLExecutor {
                 isValidExecutePrerequisites(sqlStatementContext.getSqlStatement()), () -> new TableModifyInTransactionException(getTableName(sqlStatementContext.getTablesContext())));
     }
     
+    /**
+     * 非 DDL 可通过此项前置判断。DDL 则交给数据库类型和当前事务相关的检查进一步判定.
+     *
+     * @param sqlStatement 待检查的 SQL 语句
+     * @return 本项执行前置条件通过时为 true
+     */
     private boolean isValidExecutePrerequisites(final SQLStatement sqlStatement) {
         return !(sqlStatement instanceof DDLStatement) || isSupportDDLInTransaction(sqlStatement.getDatabaseType(), (DDLStatement) sqlStatement);
     }
@@ -197,6 +203,11 @@ public final class ProxySQLExecutor {
         return TransactionType.XA == transactionType && transactionStatus.isInTransaction();
     }
     
+    /**
+     * 从当前后端连接会话的事务状态读取 isInTransaction 标记.
+     *
+     * @return 当前会话已标记处于事务中时为 true
+     */
     private boolean isInLocalTransaction() {
         return databaseConnectionManager.getConnectionSession().getTransactionStatus().isInTransaction();
     }
@@ -212,6 +223,12 @@ public final class ProxySQLExecutor {
         return isCursorStatement(sqlStatement) || sqlStatement instanceof TruncateStatement;
     }
     
+    /**
+     * 检查是否属于此处单独处理的游标声明、关闭、移动或提取语句.
+     *
+     * @param sqlStatement 待检查的 SQL 语句
+     * @return 语句属于四类游标操作之一时为 true
+     */
     private boolean isCursorStatement(final DDLStatement sqlStatement) {
         return sqlStatement instanceof CursorStatement || sqlStatement instanceof CloseStatement || sqlStatement instanceof MoveStatement || sqlStatement instanceof FetchStatement;
     }
@@ -246,6 +263,12 @@ public final class ProxySQLExecutor {
                 : useDriverToExecute(executionContext, rules, maxConnectionsSizePerQuery, isReturnGeneratedKeys, SQLExecutorExceptionHandler.isExceptionThrown());
     }
     
+    /**
+     * 逐条查找 RawExecutionRuleAttribute，首条具备该属性的规则即可启用调用方的原始执行分支.
+     *
+     * @param rules 当前数据库已构建的规则集合
+     * @return 存在声明原始执行属性的规则时为 true
+     */
     private boolean hasRawExecutionRule(final Collection<ShardingSphereRule> rules) {
         for (ShardingSphereRule each : rules) {
             if (each.getAttributes().findAttribute(RawExecutionRuleAttribute.class).isPresent()) {
@@ -346,6 +369,12 @@ public final class ProxySQLExecutor {
         return connectionSession.getDatabaseConnectionManager().getConnectionSession().getConnectionContext().getTransactionContext();
     }
     
+    /**
+     * 仅在 SQL 联邦功能关闭且未发现高级 Proxy 执行器时，按协议类型查找方言结果工厂。调用方通过 Optional 区分是否拿到工厂.
+     *
+     * @param protocolType 前端连接使用的数据库协议类型
+     * @return 该分支可选的协议方言结果工厂
+     */
     @HighFrequencyInvocation
     private Optional<DialectJdbcQueryResultFactory> findDialectQueryResultFactory(final DatabaseType protocolType) {
         return !sqlFederationEngine.isSQLFederationEnabled() && ShardingSphereServiceLoader.getServiceInstances(AdvancedProxySQLExecutor.class).isEmpty()
@@ -444,6 +473,14 @@ public final class ProxySQLExecutor {
         return false;
     }
     
+    /**
+     * 占位符按下标取实参，字面量取解析值，普通表达式取文本，再由方言选项判定是否触发生成键。缺少绑定值或不支持的表达式类型返回 false.
+     *
+     * @param expr INSERT 中待判定的表达式
+     * @param params 当前 SQL 的绑定参数
+     * @param generatedKeyOption 当前方言对生成键触发值的判定规则
+     * @return 当前表达式提供了方言认可的生成键触发值时为 true
+     */
     private static boolean isReturnGeneratedKeysFromExpression(final ExpressionSegment expr, final List<Object> params, final DialectGeneratedKeyOption generatedKeyOption) {
         if (expr instanceof ParameterMarkerExpressionSegment) {
             int markerIndex = ((ParameterMarkerExpressionSegment) expr).getParameterMarkerIndex();

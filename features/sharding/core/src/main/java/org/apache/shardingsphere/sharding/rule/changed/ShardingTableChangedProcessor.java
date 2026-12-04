@@ -34,7 +34,7 @@ import org.apache.shardingsphere.sharding.yaml.swapper.rule.YamlShardingTableRul
 public final class ShardingTableChangedProcessor implements RuleItemConfigurationChangedProcessor<ShardingRuleConfiguration, ShardingTableRuleConfiguration> {
     
     /**
-     * 由 {@link YamlShardingTableRuleConfigurationSwapper} 发起调用，最终取 {@code swapToObject} 的结果，返回类型为 {@code ShardingTableRuleConfiguration}.
+     * 从新建的 {@link YamlShardingTableRuleConfigurationSwapper} 开始计算，返回表达式最终取 {@code swapToObject} 的结果，类型为 {@code ShardingTableRuleConfiguration}.
      *
      * @see RuleItemConfigurationChangedProcessor#swapRuleItemConfiguration
      */

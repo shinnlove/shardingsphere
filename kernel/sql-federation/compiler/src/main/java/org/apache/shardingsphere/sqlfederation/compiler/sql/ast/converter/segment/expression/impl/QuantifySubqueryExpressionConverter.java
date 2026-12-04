@@ -31,7 +31,7 @@ import org.apache.shardingsphere.sqlfederation.compiler.sql.ast.converter.statem
 public final class QuantifySubqueryExpressionConverter {
     
     /**
-     * 由 {@link SelectStatementConverter} 发起调用，最终取 {@code convert} 的结果，返回类型为 {@code SqlNode}.
+     * 从新建的 {@link SelectStatementConverter} 开始计算，返回表达式最终取 {@code convert} 的结果，类型为 {@code SqlNode}.
      * Convert quantify subquery expression to SQL node.
      *
      * @param expression 表达式 (quantify subquery expression)

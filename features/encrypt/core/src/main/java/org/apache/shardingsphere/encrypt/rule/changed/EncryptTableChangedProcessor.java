@@ -37,7 +37,7 @@ import java.util.LinkedList;
 public final class EncryptTableChangedProcessor implements RuleItemConfigurationChangedProcessor<EncryptRuleConfiguration, EncryptTableRuleConfiguration> {
     
     /**
-     * 由 {@link YamlEncryptTableRuleConfigurationSwapper} 发起调用，最终取 {@code swapToObject} 的结果，返回类型为 {@code EncryptTableRuleConfiguration}.
+     * 从新建的 {@link YamlEncryptTableRuleConfigurationSwapper} 开始计算，返回表达式最终取 {@code swapToObject} 的结果，类型为 {@code EncryptTableRuleConfiguration}.
      *
      * @see RuleItemConfigurationChangedProcessor#swapRuleItemConfiguration
      */

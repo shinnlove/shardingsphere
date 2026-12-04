@@ -34,7 +34,7 @@ import org.apache.shardingsphere.shadow.yaml.swapper.table.YamlShadowTableConfig
 public final class ShadowTableChangedProcessor implements RuleItemConfigurationChangedProcessor<ShadowRuleConfiguration, ShadowTableConfiguration> {
     
     /**
-     * 由 {@link YamlShadowTableConfigurationSwapper} 发起调用，最终取 {@code swapToObject} 的结果，返回类型为 {@code ShadowTableConfiguration}.
+     * 从新建的 {@link YamlShadowTableConfigurationSwapper} 开始计算，返回表达式最终取 {@code swapToObject} 的结果，类型为 {@code ShadowTableConfiguration}.
      *
      * @see RuleItemConfigurationChangedProcessor#swapRuleItemConfiguration
      */

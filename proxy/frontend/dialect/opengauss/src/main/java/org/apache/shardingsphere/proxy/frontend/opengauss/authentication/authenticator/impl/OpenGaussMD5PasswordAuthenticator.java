@@ -29,7 +29,7 @@ import org.apache.shardingsphere.proxy.frontend.postgresql.authentication.authen
 public final class OpenGaussMD5PasswordAuthenticator implements OpenGaussAuthenticator {
     
     /**
-     * 由 {@link PostgreSQLMD5PasswordAuthenticator} 发起调用，最终取 {@code authenticate} 的结果，返回类型为 {@code boolean}.
+     * 从新建的 {@link PostgreSQLMD5PasswordAuthenticator} 开始计算，返回表达式最终取 {@code authenticate} 的结果，类型为 {@code boolean}.
      *
      * @see org.apache.shardingsphere.authentication.Authenticator#authenticate
      */

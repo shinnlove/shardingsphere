@@ -291,12 +291,12 @@ public final class MySQLMetaDataLoader implements DialectMetaDataLoader {
     }
     
     /**
-     * 满足 {@code !Strings.isNullOrEmpty(catalog)}时返回 {@code catalog}.
+     * 为 information_schema 查询确定物理库名。先取底层 JDBC 连接的 catalog，若为空则用首个表名查询已缓存的表到库映射.
      *
-     * @param connection 数据库连接
-     * @param tableNames 表名集合
-     * @return 逻辑数据库名称
-     * @throws SQLException 处理过程中抛出此异常
+     * @param connection 当前存储单元的物理 JDBC 连接
+     * @param tableNames 本轮加载元数据的实际表名
+     * @return 用作 TABLE_SCHEMA 的物理库名，缺少可用的 catalog 和表映射时返回 null
+     * @throws SQLException 读取连接的 catalog 时发生数据库错误
      */
     private String getDatabaseName(final Connection connection, final Collection<String> tableNames) throws SQLException {
         String catalog = connection.getCatalog();

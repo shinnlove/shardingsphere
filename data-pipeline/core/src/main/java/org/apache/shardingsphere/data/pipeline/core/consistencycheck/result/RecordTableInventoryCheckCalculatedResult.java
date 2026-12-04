@@ -106,7 +106,7 @@ public final class RecordTableInventoryCheckCalculatedResult implements TableInv
     }
     
     /**
-     * 由 {@code HashCodeBuilder} 发起调用，最终取 {@code toHashCode} 的结果，返回类型为 {@code int}.
+     * 从新建的 {@code HashCodeBuilder} 开始计算，返回表达式最终取 {@code toHashCode} 的结果，类型为 {@code int}.
      */
     @Override
     public int hashCode() {

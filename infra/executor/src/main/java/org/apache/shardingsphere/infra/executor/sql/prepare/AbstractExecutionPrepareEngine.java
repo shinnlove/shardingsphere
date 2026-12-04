@@ -53,6 +53,12 @@ public abstract class AbstractExecutionPrepareEngine<T> implements ExecutionPrep
     @SuppressWarnings("rawtypes")
     private final Map<ShardingSphereRule, ExecutionPrepareDecorator> decorators;
     
+    /**
+     * 记录单次查询在每个数据源上的连接上限，并根据已构建的规则取得有序的执行准备装饰器.
+     *
+     * @param maxConnectionsSizePerQuery 一次查询在每个数据源上的连接上限
+     * @param rules 当前数据库已构建的规则集合
+     */
     protected AbstractExecutionPrepareEngine(final int maxConnectionsSizePerQuery, final Collection<ShardingSphereRule> rules) {
         this.maxConnectionsSizePerQuery = maxConnectionsSizePerQuery;
         decorators = OrderedSPILoader.getServices(ExecutionPrepareDecorator.class, rules);
@@ -72,6 +78,18 @@ public abstract class AbstractExecutionPrepareEngine<T> implements ExecutionPrep
         return prepare(databaseName, executionContext, Collections.emptyMap(), executionUnits, reportContext);
     }
     
+    /**
+     * 先按物理数据源归集执行单元，再把每个库的单元拆成连接可容纳的组。单元数超过连接上限时选择 CONNECTION_STRICTLY，随后由具体引擎准备各组并应用规则装饰器.
+     *
+     * @param databaseName 逻辑数据库名
+     * @param executionContext 包含路由结果的本次执行上下文
+     * @param connectionOffsets 各数据源获取连接时使用的起始偏移
+     * @param executionUnits 待准备的物理 SQL 执行单元
+     * @param reportContext 执行组使用的报告上下文
+     * @return 带报告信息的执行组上下文
+     * @throws SQLException 准备数据库执行组时底层操作失败
+     * @see ExecutionPrepareEngine#prepare
+     */
     @Override
     public final ExecutionGroupContext<T> prepare(final String databaseName, final ExecutionContext executionContext, final Map<String, Integer> connectionOffsets,
                                                   final Collection<ExecutionUnit> executionUnits, final ExecutionGroupReportContext reportContext) throws SQLException {
@@ -87,14 +105,37 @@ public abstract class AbstractExecutionPrepareEngine<T> implements ExecutionPrep
         return decorate(executionContext.getRouteContext(), result, reportContext);
     }
     
+    /**
+     * 用单元数除以单库连接上限并向上取整，得到每组容纳的 SQL 数。按原顺序切分，因此组数不会超过这个连接上限.
+     *
+     * @param sqlUnits 同一数据源上的 SQL 单元
+     * @return 同一数据源内连续切分的 SQL 单元组
+     */
     private List<List<ExecutionUnit>> group(final List<ExecutionUnit> sqlUnits) {
         int desiredPartitionSize = Math.max(0 == sqlUnits.size() % maxConnectionsSizePerQuery ? sqlUnits.size() / maxConnectionsSizePerQuery : sqlUnits.size() / maxConnectionsSizePerQuery + 1, 1);
         return Lists.partition(sqlUnits, desiredPartitionSize);
     }
     
+    /**
+     * 由具体执行引擎把同一数据源的 SQL 分组转换为可执行对象。JDBC 实现在 {@link org.apache.shardingsphere.infra.executor.sql.prepare.driver.DriverExecutionPrepareEngine#group} 中为每组取得对应连接.
+     *
+     * @param databaseName 逻辑数据库名
+     * @param dataSourceName 实际数据源名
+     * @param connectionOffset 该数据源获取连接时使用的起始偏移
+     * @param executionUnitGroups 同一数据源内已切分的 SQL 单元组
+     * @param connectionMode 本次准备阶段选定的连接模式
+     * @return 为该数据源准备好的执行组
+     * @throws SQLException 准备数据库执行组时底层操作失败
+     */
     protected abstract List<ExecutionGroup<T>> group(String databaseName, String dataSourceName,
                                                      int connectionOffset, List<List<ExecutionUnit>> executionUnitGroups, ConnectionMode connectionMode) throws SQLException;
     
+    /**
+     * 以物理数据源名作为键归集单元。TreeMap 确定数据源的遍历顺序，同一库的列表沿用输入顺序.
+     *
+     * @param executionUnits 待准备的物理 SQL 执行单元
+     * @return 数据源名到所属执行单元的映射
+     */
     private Map<String, List<ExecutionUnit>> aggregateExecutionUnitGroups(final Collection<ExecutionUnit> executionUnits) {
         Map<String, List<ExecutionUnit>> result = new TreeMap<>();
         for (ExecutionUnit each : executionUnits) {

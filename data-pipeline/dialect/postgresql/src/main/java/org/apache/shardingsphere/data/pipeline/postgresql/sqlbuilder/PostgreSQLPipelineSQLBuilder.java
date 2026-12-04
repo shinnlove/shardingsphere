@@ -165,7 +165,7 @@ public final class PostgreSQLPipelineSQLBuilder implements DialectPipelineSQLBui
     }
     
     /**
-     * 由 {@link PostgreSQLIndexSQLGenerator} 发起调用，最终取 {@code generate} 的结果，返回类型为 {@code String}.
+     * 从新建的 {@link PostgreSQLIndexSQLGenerator} 开始计算，返回表达式最终取 {@code generate} 的结果，类型为 {@code String}.
      *
      * @param connection 数据库连接
      * @param majorVersion major version

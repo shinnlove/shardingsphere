@@ -34,7 +34,7 @@ import org.apache.shardingsphere.sharding.yaml.swapper.strategy.YamlShardingAudi
 public final class DefaultShardingAuditorStrategyChangedProcessor implements RuleItemConfigurationChangedProcessor<ShardingRuleConfiguration, ShardingAuditStrategyConfiguration> {
     
     /**
-     * 由 {@link YamlShardingAuditStrategyConfigurationSwapper} 发起调用，最终取 {@code swapToObject} 的结果，返回类型为 {@code ShardingAuditStrategyConfiguration}.
+     * 从新建的 {@link YamlShardingAuditStrategyConfigurationSwapper} 开始计算，返回表达式最终取 {@code swapToObject} 的结果，类型为 {@code ShardingAuditStrategyConfiguration}.
      *
      * @see RuleItemConfigurationChangedProcessor#swapRuleItemConfiguration
      */

@@ -122,7 +122,7 @@ public final class CommonTableExpressionSegmentBinder {
     }
     
     /**
-     * 由 {@link DatabaseTypeRegistry} 发起调用，最终取 {@code isSupportCTENameShadowing} 的结果，返回类型为 {@code boolean}.
+     * 从新建的 {@link DatabaseTypeRegistry} 开始计算，返回表达式最终取 {@code isSupportCTENameShadowing} 的结果，类型为 {@code boolean}.
      * Judge whether the SQL dialect allows a nested CTE to shadow an enclosing CTE name.
      *
      * @param binderContext 名称绑定上下文 (SQL statement binder context)

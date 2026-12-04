@@ -118,6 +118,13 @@ public final class ShardingStandardRouteEngine implements ShardingRouteEngine {
         return routeByMixedConditions(shardingRule, shardingTable, databaseShardingStrategy, tableShardingStrategy);
     }
     
+    /**
+     * 分别读取逻辑表实际采用的分库、分表配置。两者都选用 Hint 策略时进入 {@link #routeByHint}.
+     *
+     * @param shardingRule 当前数据库的运行时分片规则
+     * @param shardingTable 逻辑表的分片拓扑及策略配置
+     * @return 两级均使用 Hint 策略时为 true
+     */
     private boolean isRoutingByHint(final ShardingRule shardingRule, final ShardingTable shardingTable) {
         return shardingRule.getDatabaseShardingStrategyConfiguration(shardingTable) instanceof HintShardingStrategyConfiguration
                 && shardingRule.getTableShardingStrategyConfiguration(shardingTable) instanceof HintShardingStrategyConfiguration;
@@ -138,10 +145,25 @@ public final class ShardingStandardRouteEngine implements ShardingRouteEngine {
         return false;
     }
     
+    /**
+     * 把分库和分表的提示值交给两级路由。两种值的来源均由 {@link #isRoutingBySQLHint} 对整条语句的判断决定.
+     *
+     * @param shardingTable 逻辑表的分片拓扑及策略配置
+     * @param databaseShardingStrategy 当前逻辑表使用的分库策略
+     * @param tableShardingStrategy 当前逻辑表使用的分表策略
+     * @return 按当前表的提示值筛出的节点
+     */
     private Collection<DataNode> routeByHint(final ShardingTable shardingTable, final ShardingStrategy databaseShardingStrategy, final ShardingStrategy tableShardingStrategy) {
         return route0(shardingTable, databaseShardingStrategy, getDatabaseShardingValuesFromHint(), tableShardingStrategy, getTableShardingValuesFromHint());
     }
     
+    /**
+     * 分库和分表都未配置 Hint 策略时，两级路由都从已提取的条件中取值.
+     *
+     * @param shardingRule 当前数据库的运行时分片规则
+     * @param shardingTable 逻辑表的分片拓扑及策略配置
+     * @return 两个维度均可走普通条件分支时为 true
+     */
     private boolean isRoutingByShardingConditions(final ShardingRule shardingRule, final ShardingTable shardingTable) {
         return !(shardingRule.getDatabaseShardingStrategyConfiguration(shardingTable) instanceof HintShardingStrategyConfiguration
                 || shardingRule.getTableShardingStrategyConfiguration(shardingTable) instanceof HintShardingStrategyConfiguration);
@@ -163,6 +185,15 @@ public final class ShardingStandardRouteEngine implements ShardingRouteEngine {
                 : routeByShardingConditionsWithCondition(shardingRule, shardingTable, databaseShardingStrategy, tableShardingStrategy);
     }
     
+    /**
+     * 逐组读取 WHERE 或写入语句已提取的分片条件，分别按库、表策略的列取值。每组命中的节点同时记入 originalDataNodes，供后续按组处理.
+     *
+     * @param shardingRule 当前数据库的运行时分片规则
+     * @param shardingTable 逻辑表的分片拓扑及策略配置
+     * @param databaseShardingStrategy 当前逻辑表使用的分库策略
+     * @param tableShardingStrategy 当前逻辑表使用的分表策略
+     * @return 所有条件组命中的数据节点
+     */
     private Collection<DataNode> routeByShardingConditionsWithCondition(final ShardingRule shardingRule, final ShardingTable shardingTable,
                                                                         final ShardingStrategy databaseShardingStrategy, final ShardingStrategy tableShardingStrategy) {
         Collection<DataNode> result = new LinkedList<>();
@@ -176,6 +207,15 @@ public final class ShardingStandardRouteEngine implements ShardingRouteEngine {
         return result;
     }
     
+    /**
+     * 只有一个维度使用 Hint。存在条件组时逐组路由，缺少条件组时仅把提示值交给启用 Hint 的维度.
+     *
+     * @param shardingRule 当前数据库的运行时分片规则
+     * @param shardingTable 逻辑表的分片拓扑及策略配置
+     * @param databaseShardingStrategy 当前逻辑表使用的分库策略
+     * @param tableShardingStrategy 当前逻辑表使用的分表策略
+     * @return 混合策略得到的数据节点
+     */
     private Collection<DataNode> routeByMixedConditions(final ShardingRule shardingRule, final ShardingTable shardingTable,
                                                         final ShardingStrategy databaseShardingStrategy, final ShardingStrategy tableShardingStrategy) {
         return shardingConditions.getConditions().isEmpty()
@@ -183,6 +223,15 @@ public final class ShardingStandardRouteEngine implements ShardingRouteEngine {
                 : routeByMixedConditionsWithCondition(shardingRule, shardingTable, databaseShardingStrategy, tableShardingStrategy);
     }
     
+    /**
+     * 对每组条件独立计算两个维度。Hint 维从提示取值，另一维按自身分片列从本组条件取值。记录每组目标后汇总.
+     *
+     * @param shardingRule 当前数据库的运行时分片规则
+     * @param shardingTable 逻辑表的分片拓扑及策略配置
+     * @param databaseShardingStrategy 当前逻辑表使用的分库策略
+     * @param tableShardingStrategy 当前逻辑表使用的分表策略
+     * @return 各条件组的目标节点
+     */
     private Collection<DataNode> routeByMixedConditionsWithCondition(final ShardingRule shardingRule, final ShardingTable shardingTable,
                                                                      final ShardingStrategy databaseShardingStrategy, final ShardingStrategy tableShardingStrategy) {
         Collection<DataNode> result = new LinkedList<>();
@@ -195,6 +244,15 @@ public final class ShardingStandardRouteEngine implements ShardingRouteEngine {
         return result;
     }
     
+    /**
+     * 当前没有 SQL 分片条件。分库为 Hint 策略就仅传库提示值，否则仅传表提示值，另一维以空条件进入两级路由.
+     *
+     * @param shardingRule 当前数据库的运行时分片规则
+     * @param shardingTable 逻辑表的分片拓扑及策略配置
+     * @param databaseShardingStrategy 当前逻辑表使用的分库策略
+     * @param tableShardingStrategy 当前逻辑表使用的分表策略
+     * @return 启用提示的一维筛选后保留的节点
+     */
     private Collection<DataNode> routeByMixedConditionsWithHint(final ShardingRule shardingRule, final ShardingTable shardingTable,
                                                                 final ShardingStrategy databaseShardingStrategy, final ShardingStrategy tableShardingStrategy) {
         if (shardingRule.getDatabaseShardingStrategyConfiguration(shardingTable) instanceof HintShardingStrategyConfiguration) {

@@ -47,7 +47,7 @@ public final class UUIDKeyGenerateAlgorithm implements KeyGenerateAlgorithm {
     }
     
     /**
-     * 由 {@code UUID} 发起调用，最终取 {@code replace} 的结果，返回类型为 {@code String}.
+     * 从新建的 {@code UUID} 开始计算，返回表达式最终取 {@code replace} 的结果，类型为 {@code String}.
      *
      * @param threadLocalRandom thread local random
      * @return {@code String} 类型的结果

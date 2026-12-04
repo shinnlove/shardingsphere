@@ -72,7 +72,7 @@ final class MySQLComQueryBinaryParameterExtractor {
     }
     
     /**
-     * 由 {@link MySQLComQueryBinaryParameterExtractor} 发起调用，最终取 {@code extract} 的结果，返回类型为 {@code ExtractionResult}.
+     * 从新建的 {@link MySQLComQueryBinaryParameterExtractor} 开始计算，返回表达式最终取 {@code extract} 的结果，类型为 {@code ExtractionResult}.
      *
      * @param sql SQL
      * @param charset 字符集

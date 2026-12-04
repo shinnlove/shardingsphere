@@ -276,7 +276,7 @@ public final class EncryptAlterTableTokenGenerator implements CollectionSQLToken
     }
     
     /**
-     * 由 {@link DatabaseTypeRegistry} 发起调用，最终取 {@code orElse} 的结果，返回类型为 {@code boolean}.
+     * 从新建的 {@link DatabaseTypeRegistry} 开始计算，返回表达式最终取 {@code orElse} 的结果，类型为 {@code boolean}.
      *
      * @param databaseType 数据库方言类型
      * @return 条件满足时返回 true

@@ -82,6 +82,12 @@ public final class ShardingDQLResultMerger implements ResultMerger {
         return decorate(queryResults, selectStatementContext, mergedResult);
     }
     
+    /**
+     * 读取 SELECT 上下文里由改写阶段留下的同库聚合改写标志。归并入口用它判断单个物理结果能否直接透传.
+     *
+     * @param sqlStatementContext 已绑定的 SQL 语句上下文
+     * @return 此 SELECT 已标记需要聚合改写时为 true
+     */
     private boolean isNeedAggregateRewrite(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext instanceof SelectStatementContext && ((SelectStatementContext) sqlStatementContext).isNeedAggregateRewrite();
     }
@@ -129,10 +135,22 @@ public final class ShardingDQLResultMerger implements ResultMerger {
         return new IteratorStreamMergedResult(queryResults);
     }
     
+    /**
+     * GROUP BY 项或聚合投影任意一项存在，就需要按组或聚合函数合并分片结果。没有显式 GROUP BY 的聚合查询也进入此分支.
+     *
+     * @param selectStatementContext 带投影和分组信息的 SELECT 上下文
+     * @return 归并需要处理分组或聚合时为 true
+     */
     private boolean isNeedProcessGroupBy(final SelectStatementContext selectStatementContext) {
         return !selectStatementContext.getGroupByContext().getItems().isEmpty() || !selectStatementContext.getProjectionsContext().getAggregationProjections().isEmpty();
     }
     
+    /**
+     * 读取投影上下文的整行 DISTINCT 标志，供归并器判断是否按行去重.
+     *
+     * @param selectStatementContext 带投影和分组信息的 SELECT 上下文
+     * @return 查询要求整行去重时为 true
+     */
     private boolean isNeedProcessDistinctRow(final SelectStatementContext selectStatementContext) {
         return selectStatementContext.getProjectionsContext().isDistinctRow();
     }

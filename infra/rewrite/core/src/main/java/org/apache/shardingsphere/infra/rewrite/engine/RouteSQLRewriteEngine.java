@@ -106,6 +106,12 @@ public final class RouteSQLRewriteEngine {
         return result;
     }
     
+    /**
+     * 以实际数据源名归集 RouteUnit。同库的不同物理表才能在后续阶段作为一组尝试 UNION ALL，集合保留输入遍历顺序.
+     *
+     * @param routeUnits 参与本次改写的路由单元
+     * @return 实际数据源到其路由单元列表的映射
+     */
     private Map<String, List<RouteUnit>> aggregateRouteUnitGroups(final Collection<RouteUnit> routeUnits) {
         Map<String, List<RouteUnit>> result = new LinkedHashMap<>(routeUnits.size(), 1F);
         for (RouteUnit each : routeUnits) {
@@ -139,6 +145,15 @@ public final class RouteSQLRewriteEngine {
         return result;
     }
     
+    /**
+     * 同库目标数在上限以内时生成一个合并单元，超过上限就分批。每批从其路由单元中随机取一个作映射键，SQL 的生成仍遍历整批目标.
+     *
+     * @param sqlRewriteContext 本次语句的 SQL 改写上下文
+     * @param routeContext 逻辑表与实际目标之间的路由映射
+     * @param routeUnits 参与本次改写的路由单元
+     * @param maxUnionSizePerDataSource 单条合并 SQL 允许包含的路由单元上限
+     * @param sqlRewriteUnits 接收代表路由单元与合并 SQL 的映射
+     */
     private void createAggregatedRewriteUnits(final SQLRewriteContext sqlRewriteContext, final RouteContext routeContext,
                                               final List<RouteUnit> routeUnits, final int maxUnionSizePerDataSource, final Map<RouteUnit, SQLRewriteUnit> sqlRewriteUnits) {
         if (routeUnits.size() <= maxUnionSizePerDataSource) {
@@ -150,6 +165,13 @@ public final class RouteSQLRewriteEngine {
         }
     }
     
+    /**
+     * 按输入顺序切出不超过 batchSize 的连续子列表，末批可少于上限。调用方将各批分别改写为实际 SQL.
+     *
+     * @param routeUnits 参与本次改写的路由单元
+     * @param batchSize 每批最多容纳的路由单元数
+     * @return 同一数据源内的路由批次
+     */
     private List<List<RouteUnit>> partitionRouteUnits(final List<RouteUnit> routeUnits, final int batchSize) {
         List<List<RouteUnit>> result = new ArrayList<>();
         for (int i = 0; i < routeUnits.size(); i += batchSize) {
@@ -194,7 +216,7 @@ public final class RouteSQLRewriteEngine {
     }
     
     /**
-     * 由 {@link SQLBuilderEngine} 发起调用，最终取 {@code buildSQL} 的结果，返回类型为 {@code String}.
+     * 从新建的 {@link SQLBuilderEngine} 开始计算，返回表达式最终取 {@code buildSQL} 的结果，类型为 {@code String}.
      *
      * @param sqlRewriteContext 本次 SQL 的改写上下文
      * @param routeUnit 一个目标数据源及其表映射

@@ -50,6 +50,12 @@ public final class LimitDecoratorMergedResult extends DecoratorMergedResult {
         skipAll = skipOffset();
     }
     
+    /**
+     * 在已归并的全局游标上向前跳过 offset 行。若提前耗尽就通知调用方标记无数据，正常跳过后将窗口内的行计数归零.
+     *
+     * @return 尚未跳足 offset 就读到末尾时为 true
+     * @throws SQLException 推进底层归并游标时数据库读取失败
+     */
     private boolean skipOffset() throws SQLException {
         for (int i = 0; i < paginationContext.getActualOffset(); i++) {
             if (!getMergedResult().next()) {

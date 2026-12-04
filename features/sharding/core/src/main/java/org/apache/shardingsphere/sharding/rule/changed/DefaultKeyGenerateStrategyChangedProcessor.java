@@ -34,7 +34,7 @@ import org.apache.shardingsphere.sharding.yaml.swapper.strategy.YamlKeyGenerateS
 public final class DefaultKeyGenerateStrategyChangedProcessor implements RuleItemConfigurationChangedProcessor<ShardingRuleConfiguration, KeyGenerateStrategyConfiguration> {
     
     /**
-     * 由 {@link YamlKeyGenerateStrategyConfigurationSwapper} 发起调用，最终取 {@code swapToObject} 的结果，返回类型为 {@code KeyGenerateStrategyConfiguration}.
+     * 从新建的 {@link YamlKeyGenerateStrategyConfigurationSwapper} 开始计算，返回表达式最终取 {@code swapToObject} 的结果，类型为 {@code KeyGenerateStrategyConfiguration}.
      *
      * @see RuleItemConfigurationChangedProcessor#swapRuleItemConfiguration
      */

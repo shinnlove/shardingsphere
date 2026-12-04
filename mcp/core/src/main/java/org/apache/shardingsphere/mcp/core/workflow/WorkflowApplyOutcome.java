@@ -92,7 +92,7 @@ final class WorkflowApplyOutcome {
     }
     
     /**
-     * 由 {@link WorkflowApplyResponseBuilder} 发起调用，最终取 {@code build} 的结果，返回类型为 {@code Map<String,Object>}.
+     * 从新建的 {@link WorkflowApplyResponseBuilder} 开始计算，返回表达式最终取 {@code build} 的结果，类型为 {@code Map<String,Object>}.
      *
      * @param status 状态
      * @param snapshot 快照

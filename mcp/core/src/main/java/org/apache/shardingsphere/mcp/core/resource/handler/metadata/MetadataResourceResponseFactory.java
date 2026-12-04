@@ -407,7 +407,7 @@ public final class MetadataResourceResponseFactory {
     }
     
     /**
-     * 由 {@link MCPUriTemplate} 发起调用，最终取 {@code map} 的结果，返回类型为 {@code Optional<Map<String,Object>>}.
+     * 从新建的 {@link MCPUriTemplate} 开始计算，返回表达式最终取 {@code map} 的结果，类型为 {@code Optional<Map<String,Object>>}.
      *
      * @param uriTemplate uri template
      * @param description description

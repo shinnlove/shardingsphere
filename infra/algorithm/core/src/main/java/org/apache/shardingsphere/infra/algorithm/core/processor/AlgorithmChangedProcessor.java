@@ -41,7 +41,7 @@ public abstract class AlgorithmChangedProcessor<T extends RuleConfiguration> imp
     private final Class<? extends ShardingSphereRule> ruleClass;
     
     /**
-     * 由 {@link YamlAlgorithmConfigurationSwapper} 发起调用，最终取 {@code swapToObject} 的结果，返回类型为 {@code AlgorithmConfiguration}.
+     * 从新建的 {@link YamlAlgorithmConfigurationSwapper} 开始计算，返回表达式最终取 {@code swapToObject} 的结果，类型为 {@code AlgorithmConfiguration}.
      *
      * @see RuleItemConfigurationChangedProcessor#swapRuleItemConfiguration
      */

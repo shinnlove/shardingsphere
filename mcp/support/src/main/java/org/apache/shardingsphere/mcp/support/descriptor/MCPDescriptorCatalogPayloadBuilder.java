@@ -36,7 +36,7 @@ final class MCPDescriptorCatalogPayloadBuilder {
     private final MCPDescriptorCatalog catalog;
     
     /**
-     * 由 {@link MCPDescriptorCatalogPayloadBuilder} 发起调用，最终取 {@code build} 的结果，返回类型为 {@code Map<String,Object>}.
+     * 从新建的 {@link MCPDescriptorCatalogPayloadBuilder} 开始计算，返回表达式最终取 {@code build} 的结果，类型为 {@code Map<String,Object>}.
      *
      * @param catalog catalog
      * @param supportedStatements supported statements

@@ -86,7 +86,7 @@ public final class DriverJDBCPushDownExecuteUpdateExecutor {
     }
     
     /**
-     * 由 {@link DriverTransactionalExecutor} 发起调用，最终取 {@code execute} 的结果，返回类型为 {@code int}.
+     * 从新建的 {@link DriverTransactionalExecutor} 开始计算，返回表达式最终取 {@code execute} 的结果，类型为 {@code int}.
      * Execute update.
      *
      * @param database 数据库 (database)

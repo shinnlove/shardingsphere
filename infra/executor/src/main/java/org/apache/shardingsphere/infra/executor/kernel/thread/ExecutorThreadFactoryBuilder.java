@@ -33,7 +33,7 @@ public final class ExecutorThreadFactoryBuilder {
     private static final String NAME_FORMAT_PREFIX = "ShardingSphere-";
     
     /**
-     * 由 {@code ThreadFactoryBuilder} 发起调用，最终取 {@code build} 的结果，返回类型为 {@code ThreadFactory}.
+     * 从新建的 {@code ThreadFactoryBuilder} 开始计算，返回表达式最终取 {@code build} 的结果，类型为 {@code ThreadFactory}.
      * Build thread factory with thread name format.
      *
      * @param nameFormat 名称格式 (thread name format)

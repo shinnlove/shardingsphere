@@ -128,10 +128,31 @@ public final class ExecutorEngine implements AutoCloseable {
         return getGroupResults(syncExecute(firstInputs, processId, null == firstCallback ? callback : firstCallback), restResultFutures);
     }
     
+    /**
+     * 在当前线程对首组直接执行回调，把首组标记设为 true，并沿调用链传入同一执行进程 ID.
+     *
+     * @param <I> 执行组的输入类型
+     * @param <O> 回调输出的元素类型
+     * @param executionGroup 本次交给回调的一组输入
+     * @param processId 本次执行的进程标识
+     * @param callback 处理一组输入并返回结果的回调
+     * @return 首组回调产生的结果
+     * @throws SQLException 执行回调报告数据库错误
+     */
     private <I, O> Collection<O> syncExecute(final ExecutionGroup<I> executionGroup, final String processId, final ExecutorCallback<I, O> callback) throws SQLException {
         return callback.execute(executionGroup.getInputs(), true, processId);
     }
     
+    /**
+     * 逐组向执行器提交剩余任务，并按遍历顺序保存 Future。任务完成顺序由实际执行决定.
+     *
+     * @param <I> 执行组的输入类型
+     * @param <O> 回调输出的元素类型
+     * @param executionGroups 等待提交的执行组迭代器
+     * @param processId 本次执行的进程标识
+     * @param callback 处理一组输入并返回结果的回调
+     * @return 可逐个取得各组结果的 Future 集合
+     */
     private <I, O> Collection<Future<Collection<O>>> asyncExecute(final Iterator<ExecutionGroup<I>> executionGroups, final String processId, final ExecutorCallback<I, O> callback) {
         Collection<Future<Collection<O>>> result = new LinkedList<>();
         while (executionGroups.hasNext()) {
@@ -140,6 +161,16 @@ public final class ExecutorEngine implements AutoCloseable {
         return result;
     }
     
+    /**
+     * 把单组任务提交给受管理的线程池，在任务中以非首组标志执行回调.
+     *
+     * @param <I> 执行组的输入类型
+     * @param <O> 回调输出的元素类型
+     * @param executionGroup 本次交给回调的一组输入
+     * @param processId 本次执行的进程标识
+     * @param callback 处理一组输入并返回结果的回调
+     * @return 当前组的异步结果
+     */
     private <I, O> Future<Collection<O>> asyncExecute(final ExecutionGroup<I> executionGroup, final String processId, final ExecutorCallback<I, O> callback) {
         return executorServiceManager.getExecutorService().submit(() -> callback.execute(executionGroup.getInputs(), false, processId));
     }

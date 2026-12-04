@@ -32,7 +32,7 @@ import java.util.stream.Collectors;
 public final class PropertiesUtils {
     
     /**
-     * 由 {@code TreeMap} 发起调用，最终取 {@code collect} 的结果，返回类型为 {@code String}.
+     * 从新建的 {@code TreeMap} 开始计算，返回表达式最终取 {@code collect} 的结果，类型为 {@code String}.
      * Convert properties to string.
      *
      * @param props 配置属性 (properties)

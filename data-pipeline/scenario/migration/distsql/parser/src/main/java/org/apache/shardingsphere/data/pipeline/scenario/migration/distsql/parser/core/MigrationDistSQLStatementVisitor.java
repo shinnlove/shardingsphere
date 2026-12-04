@@ -237,7 +237,7 @@ public final class MigrationDistSQLStatementVisitor extends MigrationDistSQLStat
     }
     
     /**
-     * 由 {@link IdentifierValue} 发起调用，最终取 {@code getValue} 的结果，返回类型为 {@code String}.
+     * 从新建的 {@link IdentifierValue} 开始计算，返回表达式最终取 {@code getValue} 的结果，类型为 {@code String}.
      *
      * @param context 上下文
      * @return 必需标识符值
@@ -319,7 +319,7 @@ public final class MigrationDistSQLStatementVisitor extends MigrationDistSQLStat
     }
     
     /**
-     * 由 {@link IdentifierValue} 发起调用，最终取 {@code getValue} 的结果，返回类型为 {@code String}.
+     * 从新建的 {@link IdentifierValue} 开始计算，返回表达式最终取 {@code getValue} 的结果，类型为 {@code String}.
      *
      * @param context 上下文
      * @return 标识符值

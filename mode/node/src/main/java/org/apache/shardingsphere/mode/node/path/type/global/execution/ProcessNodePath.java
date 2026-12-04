@@ -23,6 +23,7 @@ import org.apache.shardingsphere.mode.node.path.NodePath;
 import org.apache.shardingsphere.mode.node.path.NodePathEntity;
 
 /**
+ * 运行模式与元数据治理中的{@code ProcessNodePath}，保存本次执行的过程标识、{@code instanceId}。
  * Execution node path.
  */
 @NodePathEntity("/execution_nodes/${processId}/${instanceId}")
@@ -30,6 +31,7 @@ import org.apache.shardingsphere.mode.node.path.NodePathEntity;
 @Getter
 public final class ProcessNodePath implements NodePath {
     
+    /** 本次执行的过程标识.  */
     private final String processId;
     
     private final String instanceId;

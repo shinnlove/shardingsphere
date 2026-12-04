@@ -25,6 +25,7 @@ import org.apache.shardingsphere.infra.algorithm.core.config.AlgorithmConfigurat
 import javax.validation.Valid;
 
 /**
+ * 由 {@link PipelineProcessConfigurationUtils#fillInDefaultValue} 构造。
  * Pipeline write configuration.
  */
 @RequiredArgsConstructor

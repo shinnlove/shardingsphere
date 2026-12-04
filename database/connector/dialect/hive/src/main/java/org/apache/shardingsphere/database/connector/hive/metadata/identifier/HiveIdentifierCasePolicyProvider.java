@@ -23,15 +23,26 @@ import org.apache.shardingsphere.database.connector.core.metadata.identifier.Ide
 import org.apache.shardingsphere.database.connector.core.metadata.identifier.IdentifierCasePolicySet;
 
 /**
+ * 通过 {@link IdentifierCasePolicyProvider} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "Hive"}。
  * Hive provider of identifier case policies.
  */
 public final class HiveIdentifierCasePolicyProvider implements IdentifierCasePolicyProvider {
     
+    /**
+     * 取 {@code IdentifierCasePolicyFactory.newLowerCaseInsensitivePolicySet} 的返回值作为本次调用结果.
+     *
+     * @see IdentifierCasePolicyProvider#provide
+     */
     @Override
     public IdentifierCasePolicySet provide(final IdentifierCasePolicyProviderContext context) {
         return IdentifierCasePolicyFactory.newLowerCaseInsensitivePolicySet();
     }
     
+    /**
+     * 适用的数据库方言为 {@code "Hive"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "Hive";

@@ -35,11 +35,18 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 从 {@link #isQueryFailure} 可进入MCP 服务的处理逻辑。
  * MCP query recovery payload factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 final class MCPQueryRecoveryPayloadFactory {
     
+    /**
+     * {@code cause} 属于 {@code RuleDistSQLExecutionException}时返回 {@code false}.
+     *
+     * @param cause cause
+     * @return 条件满足时返回 true
+     */
     static boolean isQueryFailure(final Throwable cause) {
         if (cause instanceof RuleDistSQLExecutionException) {
             return false;
@@ -123,6 +130,12 @@ final class MCPQueryRecoveryPayloadFactory {
         }
     }
     
+    /**
+     * 上层入口见 {@link #create}.
+     *
+     * @param category category
+     * @return 结果集合，元素类型为 {@code Map<String,Object>}
+     */
     private static List<Map<String, Object>> createResourcesToRead(final String category) {
         if (MCPDiagnosticCategory.OBJECT_NOT_VISIBLE.equals(category)) {
             return MCPRecoveryPayloadSupport.createResourceHintList("shardingsphere://databases", "logical-database", "Read visible metadata before retrying.");

@@ -25,6 +25,8 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 由 {@link org.apache.shardingsphere.encrypt.rewrite.token.generator.assignment.EncryptAssignmentTokenGenerator#generateLiteralSQLToken} 构造。调用方可通过 {@link EncryptAssignmentToken}
+ * 的契约使用该实现。
  * Literal assignment token for encrypt.
  */
 public final class EncryptLiteralAssignmentToken extends EncryptAssignmentToken {
@@ -36,10 +38,11 @@ public final class EncryptLiteralAssignmentToken extends EncryptAssignmentToken 
     }
     
     /**
+     * 将调用交给 {@code assignments.add}。
      * Add assignment.
      *
-     * @param columnName column name
-     * @param value assignment value
+     * @param columnName 列名 (column name)
+     * @param value 值 (assignment value)
      */
     public void addAssignment(final String columnName, final Object value) {
         assignments.add(new LiteralAssignment(columnName, value, getQuoteCharacter()));
@@ -50,6 +53,9 @@ public final class EncryptLiteralAssignmentToken extends EncryptAssignmentToken 
         return Joiner.on(", ").join(assignments);
     }
     
+    /**
+     * 列加密中的{@code LiteralAssignment}，保存列名、值、{@code quoteCharacter}.
+     */
     @RequiredArgsConstructor
     private static final class LiteralAssignment {
         

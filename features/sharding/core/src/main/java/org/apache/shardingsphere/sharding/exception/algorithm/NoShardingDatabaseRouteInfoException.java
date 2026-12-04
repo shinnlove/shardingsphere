@@ -24,12 +24,20 @@ import org.apache.shardingsphere.sharding.route.engine.condition.value.ShardingC
 import java.util.Collection;
 
 /**
+ * 在 数据分片 路径上报告 {@code NoShardingDatabaseRouteInfo} 错误。可从 {@link org.apache.shardingsphere.sharding.route.engine.type.standard.ShardingStandardRouteEngine#routeDataSources}
+ * 的构造位置查看触发条件。
  * No database route info exception.
  */
 public final class NoShardingDatabaseRouteInfoException extends ShardingSQLException {
     
     private static final long serialVersionUID = -3091336980350038243L;
     
+    /**
+     * 以 {@code XOpenSQLState.CHECK_OPTION_VIOLATION} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param actualDataSourceNames 实际数据源名称集合
+     * @param shardingConditionValues 一组分片条件值集合
+     */
     public NoShardingDatabaseRouteInfoException(final Collection<String> actualDataSourceNames, final Collection<ShardingConditionValue> shardingConditionValues) {
         super(XOpenSQLState.CHECK_OPTION_VIOLATION, 54, "No sharding database route info, actual data source names: `%s`, sharding condition values: `%s`.", actualDataSourceNames,
                 shardingConditionValues);

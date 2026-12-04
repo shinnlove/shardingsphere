@@ -31,6 +31,7 @@ import java.util.Collections;
 import java.util.Iterator;
 
 /**
+ * 由 {@link org.apache.shardingsphere.driver.jdbc.core.statement.ShardingSphereStatement#getGeneratedKeys} 构造。调用方可通过 {@link AbstractUnsupportedGeneratedKeysResultSet} 的契约使用该实现。
  * ResultSet for generated keys.
  */
 @HighFrequencyInvocation
@@ -47,17 +48,26 @@ public final class GeneratedKeysResultSet extends AbstractUnsupportedGeneratedKe
     
     private boolean closed;
     
+    /**
+     * 由 {@code Collections.emptyIterator()} 初始化 {@code values}.
+     */
     public GeneratedKeysResultSet() {
         column = null;
         values = Collections.emptyIterator();
         statement = null;
     }
     
+    /**
+     * 返回当前保存的 {@code closed}.
+     */
     @Override
     public boolean isClosed() {
         return closed;
     }
     
+    /**
+     * 推进结果游标，返回是否存在下一行.
+     */
     @Override
     public boolean next() {
         if (closed || !values.hasNext()) {
@@ -73,6 +83,9 @@ public final class GeneratedKeysResultSet extends AbstractUnsupportedGeneratedKe
         closed = true;
     }
     
+    /**
+     * 取得元数据.
+     */
     @Override
     public ResultSetMetaData getMetaData() {
         checkState();
@@ -85,22 +98,34 @@ public final class GeneratedKeysResultSet extends AbstractUnsupportedGeneratedKe
         return false;
     }
     
+    /**
+     * 取得字符串.
+     */
     @Override
     public String getString(final int columnIndex) {
         checkStateForGetData();
         return currentValue.toString();
     }
     
+    /**
+     * 取 {@code getString} 的返回值作为本次调用结果.
+     */
     @Override
     public String getString(final String columnLabel) {
         return getString(1);
     }
     
+    /**
+     * 取 {@code getString} 的返回值作为本次调用结果.
+     */
     @Override
     public String getNString(final int columnIndex) {
         return getString(columnIndex);
     }
     
+    /**
+     * 取 {@code getString} 的返回值作为本次调用结果.
+     */
     @Override
     public String getNString(final String columnLabel) {
         return getString(columnLabel);
@@ -112,6 +137,9 @@ public final class GeneratedKeysResultSet extends AbstractUnsupportedGeneratedKe
         return Byte.parseByte(getString(columnIndex));
     }
     
+    /**
+     * 取 {@code getByte} 的返回值作为本次调用结果.
+     */
     @Override
     public byte getByte(final String columnLabel) {
         return getByte(1);
@@ -123,6 +151,9 @@ public final class GeneratedKeysResultSet extends AbstractUnsupportedGeneratedKe
         return Short.parseShort(getString(columnIndex));
     }
     
+    /**
+     * 取 {@code getShort} 的返回值作为本次调用结果.
+     */
     @Override
     public short getShort(final String columnLabel) {
         return getShort(1);
@@ -134,17 +165,26 @@ public final class GeneratedKeysResultSet extends AbstractUnsupportedGeneratedKe
         return Integer.parseInt(getString(columnIndex));
     }
     
+    /**
+     * 取 {@code getInt} 的返回值作为本次调用结果.
+     */
     @Override
     public int getInt(final String columnLabel) {
         return getInt(1);
     }
     
+    /**
+     * 取得长整数.
+     */
     @Override
     public long getLong(final int columnIndex) {
         checkStateForGetData();
         return Long.parseLong(getString(columnIndex));
     }
     
+    /**
+     * 取 {@code getLong} 的返回值作为本次调用结果.
+     */
     @Override
     public long getLong(final String columnLabel) {
         return getLong(1);
@@ -156,6 +196,9 @@ public final class GeneratedKeysResultSet extends AbstractUnsupportedGeneratedKe
         return Float.parseFloat(getString(columnIndex));
     }
     
+    /**
+     * 取 {@code getFloat} 的返回值作为本次调用结果.
+     */
     @Override
     public float getFloat(final String columnLabel) {
         return getFloat(1);
@@ -167,6 +210,9 @@ public final class GeneratedKeysResultSet extends AbstractUnsupportedGeneratedKe
         return Double.parseDouble(getString(columnIndex));
     }
     
+    /**
+     * 取 {@code getDouble} 的返回值作为本次调用结果.
+     */
     @Override
     public double getDouble(final String columnLabel) {
         return getDouble(1);
@@ -178,6 +224,9 @@ public final class GeneratedKeysResultSet extends AbstractUnsupportedGeneratedKe
         return new BigDecimal(getString(columnIndex)).setScale(scale, RoundingMode.HALF_UP);
     }
     
+    /**
+     * 取 {@code getBigDecimal} 的返回值作为本次调用结果.
+     */
     @Override
     public BigDecimal getBigDecimal(final String columnLabel, final int scale) {
         return getBigDecimal(1, scale);
@@ -189,6 +238,9 @@ public final class GeneratedKeysResultSet extends AbstractUnsupportedGeneratedKe
         return new BigDecimal(getString(columnIndex));
     }
     
+    /**
+     * 取 {@code getBigDecimal} 的返回值作为本次调用结果.
+     */
     @Override
     public BigDecimal getBigDecimal(final String columnLabel) {
         return getBigDecimal(1);
@@ -200,28 +252,43 @@ public final class GeneratedKeysResultSet extends AbstractUnsupportedGeneratedKe
         return getString(columnIndex).getBytes(StandardCharsets.UTF_8);
     }
     
+    /**
+     * 取 {@code getBytes} 的返回值作为本次调用结果.
+     */
     @Override
     public byte[] getBytes(final String columnLabel) {
         return getBytes(1);
     }
     
+    /**
+     * 取得对象.
+     */
     @Override
     public Object getObject(final int columnIndex) {
         checkStateForGetData();
         return currentValue;
     }
     
+    /**
+     * 取 {@code getObject} 的返回值作为本次调用结果.
+     */
     @Override
     public Object getObject(final String columnLabel) {
         return getObject(1);
     }
     
+    /**
+     * 查找列.
+     */
     @Override
     public int findColumn(final String columnLabel) {
         checkState();
         return 1;
     }
     
+    /**
+     * 以 {@code TYPE_FORWARD_ONLY} 作为对外的类型标识.
+     */
     @Override
     public int getType() {
         checkState();
@@ -234,6 +301,9 @@ public final class GeneratedKeysResultSet extends AbstractUnsupportedGeneratedKe
         return CONCUR_READ_ONLY;
     }
     
+    /**
+     * 取得语句.
+     */
     @Override
     public Statement getStatement() {
         checkState();
@@ -245,6 +315,9 @@ public final class GeneratedKeysResultSet extends AbstractUnsupportedGeneratedKe
         Preconditions.checkNotNull(currentValue, "ResultSet should call next or has no more data.");
     }
     
+    /**
+     * 将调用交给 {@code Preconditions.checkState}.
+     */
     private void checkState() {
         Preconditions.checkState(!closed, "ResultSet has closed.");
     }

@@ -22,15 +22,26 @@ import org.apache.shardingsphere.agent.plugin.core.context.PluginContext;
 import org.apache.shardingsphere.agent.spi.PluginLifecycleService;
 
 /**
+ * 通过 {@link PluginLifecycleService} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "File"}。
  * File logging plugin lifecycle service.
  */
 public final class FileLoggingPluginLifecycleService implements PluginLifecycleService {
     
+    /**
+     * 在此实现中调用 {@code setEnhancedForProxy}.
+     *
+     * @see PluginLifecycleService#start
+     */
     @Override
     public void start(final PluginConfiguration pluginConfig, final boolean isEnhancedForProxy) {
         PluginContext.getInstance().setEnhancedForProxy(isEnhancedForProxy);
     }
     
+    /**
+     * 此实现的类型标识为 {@code "File"}.
+     *
+     * @see PluginLifecycleService#getType
+     */
     @Override
     public String getType() {
         return "File";

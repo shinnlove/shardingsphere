@@ -30,6 +30,7 @@ import org.apache.calcite.rex.RexNode;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sqlfederation.compiler.planner.rule.converter.EnumerableModifyConverterRule#convert} 构造。
  * Enumerable modify.
  */
 public final class EnumerableModify extends TableModify implements EnumerableRel {
@@ -39,11 +40,17 @@ public final class EnumerableModify extends TableModify implements EnumerableRel
         super(cluster, traitSet, table, catalogReader, input, operation, updateColumnList, sourceExpressionList, flattened);
     }
     
+    /**
+     * 创建 {@link EnumerableModify} 作为返回值.
+     */
     @Override
     public RelNode copy(final RelTraitSet traitSet, final List<RelNode> inputs) {
         return new EnumerableModify(getCluster(), traitSet, getTable(), getCatalogReader(), sole(inputs), getOperation(), getUpdateColumnList(), getSourceExpressionList(), isFlattened());
     }
     
+    /**
+     * 此实现抛出 {@code UnsupportedOperationException}.
+     */
     @Override
     public Result implement(final EnumerableRelImplementor implementor, final Prefer prefer) {
         // TODO generate modification statements based on dataset and related table information.

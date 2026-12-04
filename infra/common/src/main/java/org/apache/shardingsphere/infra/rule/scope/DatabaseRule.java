@@ -20,6 +20,7 @@ package org.apache.shardingsphere.infra.rule.scope;
 import org.apache.shardingsphere.infra.rule.ShardingSphereRule;
 
 /**
+ * 继承 {@link ShardingSphereRule}，声明更具体的接口契约。
  * Database rule.
  */
 public interface DatabaseRule extends ShardingSphereRule {

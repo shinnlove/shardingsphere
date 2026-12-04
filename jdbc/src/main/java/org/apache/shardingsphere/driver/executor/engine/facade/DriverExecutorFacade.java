@@ -49,6 +49,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * JDBC 驱动中的{@code DriverExecutorFacade}，保存数据库连接、创建物理语句时使用的 JDBC 选项、{@code statementManager}。
  * Driver executor facade.
  */
 public final class DriverExecutorFacade implements AutoCloseable {
@@ -69,6 +70,15 @@ public final class DriverExecutorFacade implements AutoCloseable {
     
     private final DriverExecuteExecutor executeExecutor;
     
+    /**
+     * 构造时同时保存数据库连接与创建物理语句时使用的 JDBC 选项.
+     *
+     * @param connection 数据库连接
+     * @param statementOption 创建物理语句时使用的 JDBC 选项
+     * @param statementManager statement manager
+     * @param jdbcDriverType jdbc driver type
+     * @param currentDatabase 会话当前使用的数据库
+     */
     public DriverExecutorFacade(final ShardingSphereConnection connection, final StatementOption statementOption, final StatementManager statementManager, final JDBCDriverType jdbcDriverType,
                                 final ShardingSphereDatabase currentDatabase) {
         this.connection = connection;
@@ -146,6 +156,14 @@ public final class DriverExecutorFacade implements AutoCloseable {
         return executeExecutor.execute(database, queryContext, createDriverExecutionPrepareEngine(database, metaData, jdbcDriverType), executeCallback, addCallback, replayCallback);
     }
     
+    /**
+     * 创建驱动执行准备物理连接和语句的执行引擎.
+     *
+     * @param database 数据库
+     * @param metaData 元数据
+     * @param jdbcDriverType jdbc driver type
+     * @return {@code DriverExecutionPrepareEngine<JDBCExecutionUnit,Connection>} 类型的结果
+     */
     private DriverExecutionPrepareEngine<JDBCExecutionUnit, Connection> createDriverExecutionPrepareEngine(final ShardingSphereDatabase database, final ShardingSphereMetaData metaData,
                                                                                                            final JDBCDriverType jdbcDriverType) {
         int maxConnectionsSizePerQuery = connection.getContextManager().getMetaDataContexts().getMetaData().getProps().<Integer>getValue(ConfigurationPropertyKey.MAX_CONNECTIONS_SIZE_PER_QUERY);
@@ -154,12 +172,13 @@ public final class DriverExecutorFacade implements AutoCloseable {
     }
     
     /**
+     * 取 {@code executeExecutor.getResultSet} 的返回值作为本次调用结果。
      * Get result set.
      *
-     * @param database database
-     * @param queryContext query context
-     * @param statement statement
-     * @param statements statements
+     * @param database 数据库 (database)
+     * @param queryContext 本次查询的语句、实参及连接上下文 (query context)
+     * @param statement 语句 (statement)
+     * @param statements 语句集合 (statements)
      * @return result set
      * @throws SQLException SQL exception
      */
@@ -168,6 +187,9 @@ public final class DriverExecutorFacade implements AutoCloseable {
         return executeExecutor.getResultSet(database, queryContext, statement, statements);
     }
     
+    /**
+     * 将调用交给 {@code sqlFederationEngine.close}.
+     */
     @Override
     public void close() throws SQLException {
         sqlFederationEngine.close();

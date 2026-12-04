@@ -26,6 +26,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.t
 import java.util.Optional;
 
 /**
+ * 读写分离中的{@code ShowStatusFromReadwriteSplittingRulesStatement}，保存规则名称、{@code attributes}。
  * Show status from readwrite-splitting rules statement.
  */
 @Getter
@@ -41,6 +42,7 @@ public final class ShowStatusFromReadwriteSplittingRulesStatement extends Resour
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get rule name.
      *
      * @return rule name.

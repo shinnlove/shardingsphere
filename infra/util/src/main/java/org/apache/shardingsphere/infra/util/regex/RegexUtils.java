@@ -23,6 +23,7 @@ import lombok.NoArgsConstructor;
 import java.util.regex.Pattern;
 
 /**
+ * 从 {@link #convertLikePatternToRegex} 可进入该类型的处理逻辑。
  * Regex utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

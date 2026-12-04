@@ -20,6 +20,7 @@ package org.apache.shardingsphere.driver.jdbc.adapter.executor;
 import java.sql.SQLException;
 
 /**
+ * 定义 JDBC 驱动中的{@code ForceExecuteCallback} 契约。
  * Force execute callback.
  *
  * @param <T> type of target to be executed

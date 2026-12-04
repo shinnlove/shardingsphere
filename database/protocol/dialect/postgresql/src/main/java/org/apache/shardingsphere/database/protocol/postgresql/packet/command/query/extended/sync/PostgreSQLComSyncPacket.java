@@ -23,18 +23,34 @@ import org.apache.shardingsphere.database.protocol.postgresql.packet.identifier.
 import org.apache.shardingsphere.database.protocol.postgresql.payload.PostgreSQLPacketPayload;
 
 /**
+ * 表示 {@code PostgreSQLComSync} 协议包。本类型的 {@link #write} 为空实现。
  * Command sync packet for PostgreSQL.
  */
 public final class PostgreSQLComSyncPacket extends PostgreSQLCommandPacket {
     
+    /**
+     * 按照该协议包的字段顺序从负载读取数据.
+     *
+     * @param payload 协议负载
+     */
     public PostgreSQLComSyncPacket(final PostgreSQLPacketPayload payload) {
         payload.readInt4();
     }
     
+    /**
+     * 此包的写方法为空，调用时不向协议负载追加字段.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final PostgreSQLPacketPayload payload) {
     }
     
+    /**
+     * 取得标识符.
+     *
+     * @see org.apache.shardingsphere.database.protocol.postgresql.packet.identifier.PostgreSQLIdentifierPacket#getIdentifier
+     */
     @Override
     public PostgreSQLIdentifierTag getIdentifier() {
         return PostgreSQLCommandPacketType.SYNC_COMMAND;

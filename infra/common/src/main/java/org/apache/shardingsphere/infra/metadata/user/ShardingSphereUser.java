@@ -21,6 +21,7 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 
 /**
+ * {@code ShardingSphereUser}，保存访问主体、密码、{@code authenticationMethodName}。
  * ShardingSphere user.
  */
 @Getter
@@ -43,6 +44,15 @@ public final class ShardingSphereUser {
         this(username, password, hostname, "", false);
     }
     
+    /**
+     * 初始化 {@code grantee}，由 {@code Grantee} 承担该对象内的相应职责.
+     *
+     * @param username 用户名
+     * @param password 密码
+     * @param hostname hostname
+     * @param authenticationMethodName authentication method name
+     * @param isAdmin is admin
+     */
     public ShardingSphereUser(final String username, final String password, final String hostname, final String authenticationMethodName, final boolean isAdmin) {
         grantee = new Grantee(username, hostname);
         this.password = password;

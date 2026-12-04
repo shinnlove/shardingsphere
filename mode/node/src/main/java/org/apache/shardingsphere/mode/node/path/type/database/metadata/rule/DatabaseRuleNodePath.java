@@ -26,6 +26,7 @@ import org.apache.shardingsphere.mode.node.path.engine.searcher.NodePathSearcher
 import org.apache.shardingsphere.mode.node.path.type.database.metadata.DatabaseMetaDataNodePath;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mode.node.rule.tuple.YamlRuleNodeTupleSwapperEngine#setNamedItemFieldValue} 构造。调用方可通过 {@link NodePath} 的契约使用该实现。
  * Database rule node path.
  */
 @NodePathEntity("${database}/rules/${ruleType}/${databaseRuleItem}")
@@ -38,6 +39,13 @@ public final class DatabaseRuleNodePath implements NodePath {
     
     private final DatabaseRuleItem databaseRuleItem;
     
+    /**
+     * 初始化 {@code database}，由 {@code DatabaseMetaDataNodePath} 承担该对象内的相应职责.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param ruleType 规则类型
+     * @param databaseRuleItem 数据库规则条目
+     */
     public DatabaseRuleNodePath(final String databaseName, final String ruleType, final DatabaseRuleItem databaseRuleItem) {
         database = new DatabaseMetaDataNodePath(databaseName);
         this.ruleType = ruleType;
@@ -93,12 +101,13 @@ public final class DatabaseRuleNodePath implements NodePath {
     }
     
     /**
+     * 判断唯一规则条目路径条件是否成立。
      * Check if the path is a unique rule item path.
      *
-     * @param databaseName database name
-     * @param ruleType rule type
-     * @param ruleItemType rule item type
-     * @param path path
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param ruleType 规则类型 (rule type)
+     * @param ruleItemType 规则条目类型 (rule item type)
+     * @param path 路径 (path)
      * @return true if the path is a unique rule item path, otherwise false
      */
     public static boolean isUniqueRuleItemPath(final String databaseName, final String ruleType, final String ruleItemType, final String path) {

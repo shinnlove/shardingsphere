@@ -27,6 +27,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.Iden
 import java.util.Collection;
 
 /**
+ * 解析后的 DistSQL 语句节点 {@code ShowTableMetaDataStatement}。解析结果中的{@code tableNames}、{@code fromDatabase}、{@code attributes} 由这个节点保存。
  * Show table meta data statement.
  */
 @Getter

@@ -29,6 +29,7 @@ import org.apache.shardingsphere.sql.parser.statement.mysql.dal.MySQLKillStateme
 import java.sql.SQLException;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.backend.mysql.handler.admin.MySQLAdminExecutorCreator#create} 构造。调用方可通过 {@link DatabaseAdminUpdateExecutor} 的契约使用该实现。
  * Kill process executor for MySQL.
  */
 @RequiredArgsConstructor
@@ -38,6 +39,11 @@ public final class MySQLKillProcessExecutor implements DatabaseAdminUpdateExecut
     
     private final MySQLKillStatement killStatement;
     
+    /**
+     * 在处理过程中构造 {@link UnsupportedSQLOperationException}.
+     *
+     * @see org.apache.shardingsphere.proxy.backend.handler.admin.executor.DatabaseAdminExecutor#execute
+     */
     @Override
     public void execute(final ConnectionSession connectionSession, final ShardingSphereMetaData metaData) throws SQLException {
         ShardingSpherePreconditions.checkState(QUERY_SCOPE.equalsIgnoreCase(killStatement.getScope()),

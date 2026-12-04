@@ -23,6 +23,7 @@ import lombok.Getter;
 import java.util.Objects;
 
 /**
+ * Proxy 后端执行中的{@code PreparedStatementCacheKey}，保存{@code token}。
  * Prepared statement cache key.
  */
 @Getter
@@ -31,6 +32,11 @@ public final class PreparedStatementCacheKey {
     
     private final String token;
     
+    /**
+     * 由 {@code Objects.requireNonNull(token, "token cannot be null.")} 初始化 {@code token}.
+     *
+     * @param token 改写标记
+     */
     public PreparedStatementCacheKey(final String token) {
         this.token = Objects.requireNonNull(token, "token cannot be null.");
     }

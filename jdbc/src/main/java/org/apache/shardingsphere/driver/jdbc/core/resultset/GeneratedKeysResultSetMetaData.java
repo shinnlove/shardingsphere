@@ -25,6 +25,7 @@ import java.sql.ResultSetMetaData;
 import java.sql.Types;
 
 /**
+ * 由 {@link GeneratedKeysResultSet#getMetaData} 构造。调用方可通过 {@link WrapperAdapter} 的契约使用该实现。
  * Result set meta data for generated keys.
  */
 @RequiredArgsConstructor
@@ -32,6 +33,9 @@ public final class GeneratedKeysResultSetMetaData extends WrapperAdapter impleme
     
     private final String generatedKeyColumn;
     
+    /**
+     * 返回固定值 {@code 1}.
+     */
     @Override
     public int getColumnCount() {
         return 1;
@@ -79,18 +83,27 @@ public final class GeneratedKeysResultSetMetaData extends WrapperAdapter impleme
         return 0;
     }
     
+    /**
+     * 取得结果列标签.
+     */
     @Override
     public String getColumnLabel(final int column) {
         Preconditions.checkArgument(1 == column);
         return generatedKeyColumn;
     }
     
+    /**
+     * 取得列名.
+     */
     @Override
     public String getColumnName(final int column) {
         Preconditions.checkArgument(1 == column);
         return generatedKeyColumn;
     }
     
+    /**
+     * 取得Schema名.
+     */
     @Override
     public String getSchemaName(final int column) {
         Preconditions.checkArgument(1 == column);
@@ -109,6 +122,9 @@ public final class GeneratedKeysResultSetMetaData extends WrapperAdapter impleme
         return 0;
     }
     
+    /**
+     * 取得表名.
+     */
     @Override
     public String getTableName(final int column) {
         Preconditions.checkArgument(1 == column);
@@ -121,12 +137,18 @@ public final class GeneratedKeysResultSetMetaData extends WrapperAdapter impleme
         return "";
     }
     
+    /**
+     * 取得列类型.
+     */
     @Override
     public int getColumnType(final int column) {
         Preconditions.checkArgument(1 == column);
         return Types.BIGINT;
     }
     
+    /**
+     * 取得列类型名称.
+     */
     @Override
     public String getColumnTypeName(final int column) {
         Preconditions.checkArgument(1 == column);
@@ -151,6 +173,9 @@ public final class GeneratedKeysResultSetMetaData extends WrapperAdapter impleme
         return false;
     }
     
+    /**
+     * 取得列类型名称.
+     */
     @Override
     public String getColumnClassName(final int column) {
         Preconditions.checkArgument(1 == column);

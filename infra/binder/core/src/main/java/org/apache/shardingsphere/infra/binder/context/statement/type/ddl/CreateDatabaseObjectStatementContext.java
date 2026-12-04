@@ -40,6 +40,7 @@ import java.util.LinkedList;
 import java.util.Optional;
 
 /**
+ * 补充 {@code CREATE DATABASE OBJECT} 在绑定阶段需要的上下文，供规则处理已解析的语句。可在 {@link SQLStatementContextFactory#getDDLStatementContext} 查看构造位置。
  * Create database object statement context.
  */
 @Getter
@@ -67,6 +68,14 @@ public final class CreateDatabaseObjectStatementContext implements SQLStatementC
         this(sqlStatement, sqlStatement.getSqlStatements(), currentDatabaseName, metaData);
     }
     
+    /**
+     * 初始化 {@code tablesContext}，由 {@code TablesContext} 承担该对象内的相应职责.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param internalSqlStatements internal sql statements
+     * @param currentDatabaseName 会话当前选用的数据库名
+     * @param metaData 元数据
+     */
     public CreateDatabaseObjectStatementContext(final SQLStatement sqlStatement, final Collection<SQLStatementSegment> internalSqlStatements,
                                                 final String currentDatabaseName, final ShardingSphereMetaData metaData) {
         this.sqlStatement = sqlStatement;
@@ -79,6 +88,12 @@ public final class CreateDatabaseObjectStatementContext implements SQLStatementC
         tablesContext = new TablesContext(tables);
     }
     
+    /**
+     * 提取表集合.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 结果
+     */
     private Collection<SimpleTableSegment> extractTables(final SQLStatement sqlStatement) {
         SQLStatementAttributes attributes = sqlStatement.getAttributes();
         Optional<TableSQLStatementAttribute> tableAttribute = null == attributes ? Optional.empty() : attributes.findAttribute(TableSQLStatementAttribute.class);

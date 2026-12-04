@@ -24,6 +24,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 
 /**
+ * 继承 {@link ShardingSphereSPI}，声明更具体的接口契约。
  * Dialect JDBC URL fetcher.
  */
 @SingletonSPI
@@ -39,6 +40,7 @@ public interface DialectJdbcUrlFetcher extends ShardingSphereSPI {
     String fetch(Connection connection) throws SQLException;
     
     /**
+     * 取得连接类型。
      * Get connection class.
      *
      * @return connection class

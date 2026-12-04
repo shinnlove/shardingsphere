@@ -29,6 +29,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.tcl.Se
 import java.util.Collections;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitSetConstraints} 处理 {@code SetConstraints} 语法分支。
  * LCL statement visitor for Oracle.
  */
 public final class OracleLCLStatementVisitor extends OracleStatementVisitor implements LCLStatementVisitor {
@@ -37,11 +38,17 @@ public final class OracleLCLStatementVisitor extends OracleStatementVisitor impl
         super(databaseType);
     }
     
+    /**
+     * 访问 {@code SetConstraints} 语法节点，构造 {@code SetConstraintsStatement}.
+     */
     @Override
     public ASTNode visitSetConstraints(final SetConstraintsContext ctx) {
         return new SetConstraintsStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code Lock} 语法节点，构造 {@code LockStatement}.
+     */
     @Override
     public ASTNode visitLock(final LockContext ctx) {
         return new LockStatement(getDatabaseType(), Collections.emptyList());

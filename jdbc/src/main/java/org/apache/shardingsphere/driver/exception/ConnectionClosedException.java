@@ -20,12 +20,16 @@ package org.apache.shardingsphere.driver.exception;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 在 JDBC 驱动 路径上报告 {@code ConnectionClosed} 错误。可从 {@link org.apache.shardingsphere.driver.jdbc.core.connection.ShardingSphereConnection#checkClose} 的构造位置查看触发条件。
  * Connection closed exception.
  */
 public final class ConnectionClosedException extends DriverConnectionException {
     
     private static final long serialVersionUID = 8667898851939815681L;
     
+    /**
+     * 以 {@code XOpenSQLState.CONNECTION_EXCEPTION} 标记该异常所属的 SQL 错误类别.
+     */
     public ConnectionClosedException() {
         super(XOpenSQLState.CONNECTION_EXCEPTION, 1, "Connection has been closed.");
     }

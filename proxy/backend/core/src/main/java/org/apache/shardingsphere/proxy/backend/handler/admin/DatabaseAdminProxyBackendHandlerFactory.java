@@ -34,19 +34,21 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 从 {@link #newInstance} 可进入Proxy 后端执行的处理逻辑。
  * Database admin proxy backend handler factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class DatabaseAdminProxyBackendHandlerFactory {
     
     /**
+     * 满足 {@code !executorCreator.isPresent()}时返回 {@code Optional.empty()}。
      * Create new instance of database admin backend handler.
      *
-     * @param databaseType database type
-     * @param sqlStatementContext SQL statement context
-     * @param connectionSession connection session
-     * @param sql SQL being executed
-     * @param parameters parameters
+     * @param databaseType 数据库方言类型 (database type)
+     * @param sqlStatementContext 已绑定的语句上下文 (SQL statement context)
+     * @param connectionSession 客户端连接会话 (connection session)
+     * @param sql SQL (SQL being executed)
+     * @param parameters 参数列表 (parameters)
      * @return created instance
      */
     public static Optional<ProxyBackendHandler> newInstance(final DatabaseType databaseType, final SQLStatementContext sqlStatementContext, final ConnectionSession connectionSession,
@@ -59,6 +61,14 @@ public final class DatabaseAdminProxyBackendHandlerFactory {
         return executor.map(optional -> createProxyBackendHandler(sqlStatementContext, connectionSession, optional));
     }
     
+    /**
+     * 处理 {@code createProxyBackendHandler} 时使用 {@link DatabaseAdminQueryProxyBackendHandler}、{@link DatabaseAdminUpdateProxyBackendHandler}.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param connectionSession 客户端连接会话
+     * @param executor 执行器
+     * @return {@code ProxyBackendHandler} 类型的结果
+     */
     private static ProxyBackendHandler createProxyBackendHandler(final SQLStatementContext sqlStatementContext, final ConnectionSession connectionSession, final DatabaseAdminExecutor executor) {
         ContextManager contextManager = ProxyContext.getInstance().getContextManager();
         return executor instanceof DatabaseAdminQueryExecutor

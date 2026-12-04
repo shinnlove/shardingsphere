@@ -31,6 +31,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * 表示 {@code MySQLBinlogRowsEvent} 协议包。
  * MySQL binlog rows event packet.
  *
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/classbinary__log_1_1Rows__event.html">ROWS_EVENT</a>
@@ -53,6 +54,12 @@ public final class MySQLBinlogRowsEventPacket extends AbstractMySQLBinlogEventPa
     
     private final List<Serializable[]> rows2 = new LinkedList<>();
     
+    /**
+     * 初始化 {@code columnsPresentBitmap}，由 {@code MySQLNullBitmap} 承担该对象内的相应职责.
+     *
+     * @param binlogEventHeader binlog event header
+     * @param payload 协议负载
+     */
     public MySQLBinlogRowsEventPacket(final MySQLBinlogEventHeader binlogEventHeader, final MySQLPacketPayload payload) {
         super(binlogEventHeader);
         tableId = payload.readInt6();
@@ -79,15 +86,22 @@ public final class MySQLBinlogRowsEventPacket extends AbstractMySQLBinlogEventPa
         return isUpdateRowsEvent(getBinlogEventHeader().getEventType()) ? new MySQLNullBitmap(columnNumber, payload) : null;
     }
     
+    /**
+     * 由 {@link #readUpdateColumnsPresentBitmap} 和 {@link #readRows} 复用该处理步骤.
+     *
+     * @param eventType 事件类型
+     * @return 条件满足时返回 true
+     */
     private boolean isUpdateRowsEvent(final int eventType) {
         return MySQLBinlogEventType.UPDATE_ROWS_EVENT_V2.getValue() == eventType || MySQLBinlogEventType.UPDATE_ROWS_EVENT_V1.getValue() == eventType;
     }
     
     /**
+     * 读取数据行。
      * Read rows in binlog.
      *
-     * @param tableMapEventPacket TABLE_MAP_EVENT packet before this ROWS_EVENT
-     * @param payload ROWS_EVENT packet payload
+     * @param tableMapEventPacket 表映射事件协议包 (TABLE_MAP_EVENT packet before this ROWS_EVENT)
+     * @param payload 协议负载 (ROWS_EVENT packet payload)
      */
     public void readRows(final MySQLBinlogTableMapEventPacket tableMapEventPacket, final MySQLPacketPayload payload) {
         List<MySQLBinlogColumnDef> columnDefs = tableMapEventPacket.getColumnDefs();
@@ -99,6 +113,13 @@ public final class MySQLBinlogRowsEventPacket extends AbstractMySQLBinlogEventPa
         }
     }
     
+    /**
+     * 读取行.
+     *
+     * @param columnDefs column defs
+     * @param payload 协议负载
+     * @return 结果
+     */
     private Serializable[] readRow(final List<MySQLBinlogColumnDef> columnDefs, final MySQLPacketPayload payload) {
         MySQLNullBitmap nullBitmap = new MySQLNullBitmap(columnNumber, payload);
         Serializable[] result = new Serializable[columnNumber];
@@ -109,6 +130,11 @@ public final class MySQLBinlogRowsEventPacket extends AbstractMySQLBinlogEventPa
         return result;
     }
     
+    /**
+     * 此实现保留空方法体，调用后直接返回.
+     *
+     * @see AbstractMySQLBinlogEventPacket#writeEvent
+     */
     @Override
     protected void writeEvent(final MySQLPacketPayload payload) {
     }

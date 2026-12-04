@@ -25,6 +25,7 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.connector.oracle.metadata.database.OracleDatabaseMetaData#getFunctionOption} 构造。调用方可通过 {@link DialectFunctionOption} 的契约使用该实现。
  * Oracle function option.
  */
 public final class OracleFunctionOption implements DialectFunctionOption {
@@ -35,11 +36,21 @@ public final class OracleFunctionOption implements DialectFunctionOption {
     
     private static final Collection<String> UNPARENTHESIZED_QUALIFIED_FUNCTION_NAMES = new CaseInsensitiveSet<>(Collections.singletonList("DBMS_RANDOM.VALUE"));
     
+    /**
+     * 返回当前保存的 {@code UNPARENTHESIZED_FUNCTION_NAMES}.
+     *
+     * @see DialectFunctionOption#getUnparenthesizedFunctionNames
+     */
     @Override
     public Collection<String> getUnparenthesizedFunctionNames() {
         return UNPARENTHESIZED_FUNCTION_NAMES;
     }
     
+    /**
+     * 返回当前保存的 {@code UNPARENTHESIZED_QUALIFIED_FUNCTION_NAMES}.
+     *
+     * @see DialectFunctionOption#getUnparenthesizedQualifiedFunctionNames
+     */
     @Override
     public Collection<String> getUnparenthesizedQualifiedFunctionNames() {
         return UNPARENTHESIZED_QUALIFIED_FUNCTION_NAMES;

@@ -25,6 +25,7 @@ import org.apache.shardingsphere.mode.spi.repository.PersistRepository;
 import java.util.Collection;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mode.metadata.factory.MetaDataContextsFactory#containsRegisteredDatabases} 构造。
  * Database meta data persist service.
  */
 @RequiredArgsConstructor
@@ -33,18 +34,20 @@ public final class DatabaseMetaDataPersistService {
     private final PersistRepository repository;
     
     /**
+     * 将调用交给 {@code repository.persist}。
      * Add database.
      *
-     * @param databaseName to be added database name
+     * @param databaseName 逻辑数据库名称 (to be added database name)
      */
     public void add(final String databaseName) {
         repository.persist(NodePathGenerator.toPath(new DatabaseMetaDataNodePath(databaseName)), "");
     }
     
     /**
+     * 将调用交给 {@code repository.delete}。
      * Drop database.
      *
-     * @param databaseName to be dropped database name
+     * @param databaseName 逻辑数据库名称 (to be dropped database name)
      */
     public void drop(final String databaseName) {
         repository.delete(NodePathGenerator.toPath(new DatabaseMetaDataNodePath(databaseName)));

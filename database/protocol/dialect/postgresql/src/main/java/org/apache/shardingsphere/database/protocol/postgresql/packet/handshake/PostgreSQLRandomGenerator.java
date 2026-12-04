@@ -24,6 +24,7 @@ import java.security.SecureRandom;
 import java.util.Random;
 
 /**
+ * 数据库线协议中的{@code PostgreSQLRandomGenerator}，保存{@code random}。
  * Random generator for PostgreSQL.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -34,6 +35,7 @@ public final class PostgreSQLRandomGenerator {
     private final Random random = new SecureRandom();
     
     /**
+     * 返回当前保存的 {@code INSTANCE}。
      * Get instance.
      *
      * @return instance

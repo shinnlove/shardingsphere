@@ -22,6 +22,7 @@ import org.apache.shardingsphere.sql.parser.api.visitor.statement.type.DALStatem
 import org.apache.shardingsphere.sql.parser.engine.sql92.visitor.statement.SQL92StatementVisitor;
 
 /**
+ * 扩展 {@link SQL92StatementVisitor}，提供 {@code SQL92DALStatementVisitor} 的专用实现。
  * DAL statement visitor for SQL92.
  */
 public final class SQL92DALStatementVisitor extends SQL92StatementVisitor implements DALStatementVisitor {

@@ -28,12 +28,14 @@ import org.apache.shardingsphere.infra.metadata.database.schema.QualifiedTable;
 import java.util.List;
 
 /**
+ * 数据管道中的{@code TableInventoryCheckParameter}，保存作业标识、{@code splittingItem}、{@code sourceDataSource}。
  * Table inventory check parameter.
  */
 @RequiredArgsConstructor
 @Getter
 public final class TableInventoryCheckParameter {
     
+    /** 作业标识.  */
     private final String jobId;
     
     private final int splittingItem;

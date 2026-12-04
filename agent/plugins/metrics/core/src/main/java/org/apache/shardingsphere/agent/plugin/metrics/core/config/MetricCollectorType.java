@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.agent.plugin.metrics.core.config;
 
 /**
+ * 枚举 Agent 插件中的{@code MetricCollectorType} 取值。
  * Metric collector type.
  */
 public enum MetricCollectorType {

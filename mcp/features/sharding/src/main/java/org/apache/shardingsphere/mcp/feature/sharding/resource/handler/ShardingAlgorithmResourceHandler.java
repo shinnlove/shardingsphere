@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code ShardingAlgorithmResourceHandler}，保存{@code resourceKind}。
  * Sharding algorithm resource handler.
  */
 public final class ShardingAlgorithmResourceHandler extends AbstractShardingResourceHandler {
@@ -37,6 +38,7 @@ public final class ShardingAlgorithmResourceHandler extends AbstractShardingReso
     }
     
     /**
+     * 创建 {@link ShardingAlgorithmResourceHandler} 作为返回值。
      * Create handler for sharding algorithm plugin resources.
      *
      * @return sharding algorithm resource handler
@@ -46,6 +48,7 @@ public final class ShardingAlgorithmResourceHandler extends AbstractShardingReso
     }
     
     /**
+     * 创建 {@link ShardingAlgorithmResourceHandler} 作为返回值。
      * Create handler for key generate algorithm plugin resources.
      *
      * @return sharding algorithm resource handler
@@ -55,6 +58,7 @@ public final class ShardingAlgorithmResourceHandler extends AbstractShardingReso
     }
     
     /**
+     * 创建 {@link ShardingAlgorithmResourceHandler} 作为返回值。
      * Create handler for sharding algorithm resources.
      *
      * @return sharding algorithm resource handler
@@ -64,6 +68,7 @@ public final class ShardingAlgorithmResourceHandler extends AbstractShardingReso
     }
     
     /**
+     * 创建 {@link ShardingAlgorithmResourceHandler} 作为返回值。
      * Create handler for unused sharding algorithm resources.
      *
      * @return sharding algorithm resource handler
@@ -73,6 +78,7 @@ public final class ShardingAlgorithmResourceHandler extends AbstractShardingReso
     }
     
     /**
+     * 创建 {@link ShardingAlgorithmResourceHandler} 作为返回值。
      * Create handler for table rules that use a sharding algorithm.
      *
      * @return sharding algorithm resource handler
@@ -81,6 +87,9 @@ public final class ShardingAlgorithmResourceHandler extends AbstractShardingReso
         return new ShardingAlgorithmResourceHandler(ShardingFeatureDefinition.ALGORITHM_USED_TABLE_RULES_RESOURCE_URI, ResourceKind.ALGORITHM_USED_TABLE_RULES);
     }
     
+    /**
+     * 此方法实现 {@link AbstractShardingResourceHandler#query} 定义的契约.
+     */
     @Override
     protected List<Map<String, Object>> query(final MCPFeatureRequestContext requestContext, final MCPResourceURIVariables uriVariables) {
         return switch (resourceKind) {
@@ -93,6 +102,9 @@ public final class ShardingAlgorithmResourceHandler extends AbstractShardingReso
         };
     }
     
+    /**
+     * 枚举 MCP 服务中的{@code ResourceKind} 取值.
+     */
     enum ResourceKind {
         
         ALGORITHM_PLUGINS, KEY_GENERATE_ALGORITHM_PLUGINS, ALGORITHMS, UNUSED_ALGORITHMS, ALGORITHM_USED_TABLE_RULES

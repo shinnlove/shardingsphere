@@ -27,6 +27,7 @@ import org.apache.shardingsphere.mode.node.path.engine.searcher.NodePathSearcher
 import org.apache.shardingsphere.mode.node.path.type.database.metadata.datasource.StorageNodeNodePath;
 
 /**
+ * 运行模式与元数据治理中的{@code StorageNodeChangedHandler}，保存管理当前实例元数据和运行状态的上下文。
  * Storage node changed handler.
  */
 @RequiredArgsConstructor
@@ -34,11 +35,19 @@ public final class StorageNodeChangedHandler implements DatabaseLeafValueChanged
     
     private final ContextManager contextManager;
     
+    /**
+     * 创建 {@link StorageNodeNodePath} 作为返回值.
+     *
+     * @see org.apache.shardingsphere.mode.manager.cluster.dispatch.handler.database.DatabaseChangedHandler#getSubscribedNodePath
+     */
     @Override
     public NodePath getSubscribedNodePath(final String databaseName) {
         return new StorageNodeNodePath(databaseName, NodePathPattern.IDENTIFIER);
     }
     
+    /**
+     * 此方法实现 {@link org.apache.shardingsphere.mode.manager.cluster.dispatch.handler.database.DatabaseChangedHandler#handle} 定义的契约.
+     */
     @Override
     public void handle(final String databaseName, final DataChangedEvent event) {
         String storageNodeName = NodePathSearcher.get(event.getKey(), StorageNodeNodePath.createStorageNodeSearchCriteria(databaseName));

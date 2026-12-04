@@ -50,11 +50,17 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 通过 {@link SQLFederationDecider} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code ShardingRule.class}。
  * Sharding SQL federation decider.
  */
 @HighFrequencyInvocation
 public final class ShardingSQLFederationDecider implements SQLFederationDecider<ShardingRule> {
     
+    /**
+     * 校验失败的分支使用 {@code UnsupportedSQLOperationException} 说明失败原因.
+     *
+     * @see SQLFederationDecider#decide
+     */
     @Override
     public boolean decide(final SQLStatementContext sqlStatementContext, final List<Object> parameters,
                           final RuleMetaData globalRuleMetaData, final ShardingSphereDatabase database, final ShardingRule rule, final Collection<DataNode> includedDataNodes) {
@@ -67,6 +73,17 @@ public final class ShardingSQLFederationDecider implements SQLFederationDecider<
         throw new UnsupportedSQLOperationException(String.format("unsupported SQL statement %s in sql federation", sqlStatementContext.getSqlStatement().getClass().getSimpleName()));
     }
     
+    /**
+     * 参与语句的表名集合为空时返回 {@code false}.
+     *
+     * @param selectStatementContext 选择语句上下文
+     * @param parameters 参数列表
+     * @param globalRuleMetaData 全局规则元数据
+     * @param database 数据库
+     * @param rule 当前规则
+     * @param includedDataNodes included data nodes
+     * @return 条件满足时返回 true
+     */
     private boolean decide0(final SelectStatementContext selectStatementContext, final List<Object> parameters, final RuleMetaData globalRuleMetaData, final ShardingSphereDatabase database,
                             final ShardingRule rule, final Collection<DataNode> includedDataNodes) {
         Collection<String> tableNames = rule.getShardingLogicTableNames(selectStatementContext.getTablesContext().getTableNames());
@@ -94,6 +111,17 @@ public final class ShardingSQLFederationDecider implements SQLFederationDecider<
         return tableNames.size() > 1 && !rule.isBindingTablesUseShardingColumnsJoin(selectStatementContext, tableNames);
     }
     
+    /**
+     * 满足 {@code isConfigDatabaseAndTableShardingStrategy(tableNames, rule)}时返回 {@code false}.
+     *
+     * @param selectStatementContext 选择语句上下文
+     * @param parameters 参数列表
+     * @param globalRuleMetaData 全局规则元数据
+     * @param database 数据库
+     * @param rule 当前规则
+     * @param tableNames 参与语句的表名集合
+     * @return 条件满足时返回 true
+     */
     private boolean isSingleOrJoinWithSameEqualityShardingCondition(final SelectStatementContext selectStatementContext, final List<Object> parameters, final RuleMetaData globalRuleMetaData,
                                                                     final ShardingSphereDatabase database, final ShardingRule rule, final Collection<String> tableNames) {
         if (selectStatementContext.isContainsSubquery() || selectStatementContext.isContainsCombine()) {
@@ -120,6 +148,13 @@ public final class ShardingSQLFederationDecider implements SQLFederationDecider<
         return new ShardingRuleChecker(rule).isValidBindingTableConfiguration(rule.getShardingTables(), configuration);
     }
     
+    /**
+     * 上层入口见 {@link #isSingleOrJoinWithSameEqualityShardingCondition}.
+     *
+     * @param tableNames 参与语句的表名集合
+     * @param rule 当前规则
+     * @return 条件满足时返回 true
+     */
     private boolean isConfigDatabaseAndTableShardingStrategy(final Collection<String> tableNames, final ShardingRule rule) {
         for (String each : tableNames) {
             Optional<ShardingTable> shardingTable = rule.findShardingTable(each);
@@ -135,6 +170,13 @@ public final class ShardingSQLFederationDecider implements SQLFederationDecider<
         return false;
     }
     
+    /**
+     * 最终按 {@code shardingTableNames.isEmpty()} 判断.
+     *
+     * @param shardingConditions 从 SQL 和参数提取的分片条件
+     * @param tableNames 参与语句的表名集合
+     * @return 条件满足时返回 true
+     */
     private boolean isAllEqualitySameShardingValues(final ShardingConditions shardingConditions, final Collection<String> tableNames) {
         Object sampleValue = null;
         Collection<String> shardingTableNames = new CaseInsensitiveSet<>(tableNames);
@@ -161,6 +203,16 @@ public final class ShardingSQLFederationDecider implements SQLFederationDecider<
         return shardingTableNames.isEmpty();
     }
     
+    /**
+     * 满足 {@code !selectStatementContext.isContainsSubquery()}时返回 {@code false}.
+     *
+     * @param selectStatementContext 选择语句上下文
+     * @param parameters 参数列表
+     * @param globalRuleMetaData 全局规则元数据
+     * @param database 数据库
+     * @param rule 当前规则
+     * @return 条件满足时返回 true
+     */
     private boolean isSubqueryAllSameShardingConditions(final SelectStatementContext selectStatementContext, final List<Object> parameters, final RuleMetaData globalRuleMetaData,
                                                         final ShardingSphereDatabase database, final ShardingRule rule) {
         if (!selectStatementContext.isContainsSubquery()) {
@@ -177,6 +229,16 @@ public final class ShardingSQLFederationDecider implements SQLFederationDecider<
         return tableNames.size() == selectStatementContext.getTablesContext().getTableNames().size();
     }
     
+    /**
+     * 创建从 SQL 和参数提取的分片条件.构造过程使用 {@link ShardingConditionEngine}.
+     *
+     * @param selectStatementContext 选择语句上下文
+     * @param parameters 参数列表
+     * @param globalRuleMetaData 全局规则元数据
+     * @param database 数据库
+     * @param rule 当前规则
+     * @return 路由使用的分片条件
+     */
     private ShardingConditions createShardingConditions(final SelectStatementContext selectStatementContext, final List<Object> parameters, final RuleMetaData globalRuleMetaData,
                                                         final ShardingSphereDatabase database, final ShardingRule rule) {
         List<ShardingCondition> shardingConditions = new ShardingConditionEngine(globalRuleMetaData, database, rule).createShardingConditions(selectStatementContext, parameters);
@@ -191,6 +253,14 @@ public final class ShardingSQLFederationDecider implements SQLFederationDecider<
         return 1 == tableNames.size() && selectStatementContext.isContainsJoinQuery() && !rule.isBindingTablesUseShardingColumnsJoin(selectStatementContext, tableNames);
     }
     
+    /**
+     * 处理 {@code appendTableDataNodes} 时使用 {@link DataNodes}.
+     *
+     * @param rule 当前规则
+     * @param database 数据库
+     * @param tableNames 参与语句的表名集合
+     * @param includedDataNodes included data nodes
+     */
     private void appendTableDataNodes(final ShardingRule rule, final ShardingSphereDatabase database, final Collection<String> tableNames, final Collection<DataNode> includedDataNodes) {
         DataNodes dataNodes = new DataNodes(database.getRuleMetaData().getRules());
         for (String each : tableNames) {
@@ -198,11 +268,21 @@ public final class ShardingSQLFederationDecider implements SQLFederationDecider<
         }
     }
     
+    /**
+     * 排序值为 {@code ShardingOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return ShardingOrder.ORDER;
     }
     
+    /**
+     * 匹配的目标类型为 {@code ShardingRule.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<ShardingRule> getTypeClass() {
         return ShardingRule.class;

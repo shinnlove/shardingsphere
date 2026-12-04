@@ -20,12 +20,16 @@ package org.apache.shardingsphere.transaction.base.seata.at.exception;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 在 事务管理 路径上报告 {@code SeataATDisabled} 错误。
  * Seata AT disabled exception.
  */
 public final class SeataATDisabledException extends SeataATTransactionSQLException {
     
     private static final long serialVersionUID = 3742525073470768226L;
     
+    /**
+     * 以 {@code XOpenSQLState.INVALID_TRANSACTION_STATE} 标记该异常所属的 SQL 错误类别.
+     */
     public SeataATDisabledException() {
         super(XOpenSQLState.INVALID_TRANSACTION_STATE, 1, "Seata-AT transaction has been disabled.");
     }

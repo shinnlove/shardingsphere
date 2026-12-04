@@ -60,6 +60,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 /**
+ * 数据管道中的{@code CDCClient}，保存配置对象、{@code group}、通信通道。
  * CDC client.
  */
 @RequiredArgsConstructor
@@ -73,11 +74,12 @@ public final class CDCClient implements AutoCloseable {
     private Channel channel;
     
     /**
+     * 处理 {@code connect} 时使用 {@link CDCRequestHandler}。
      * Connect.
      *
-     * @param dataConsumer data consumer
-     * @param exceptionHandler exception handler
-     * @param errorResultHandler error result handler
+     * @param dataConsumer 数据消费者 (data consumer)
+     * @param exceptionHandler 异常处理器 (exception handler)
+     * @param errorResultHandler 错误结果处理器 (error result handler)
      */
     @SneakyThrows(InterruptedException.class)
     public void connect(final Consumer<List<Record>> dataConsumer, final ExceptionHandler exceptionHandler, final ServerErrorResultHandler errorResultHandler) {
@@ -111,9 +113,10 @@ public final class CDCClient implements AutoCloseable {
     }
     
     /**
+     * 处理 {@code login} 时使用 {@link ResponseFuture}。
      * Login.
      *
-     * @param parameter parameter
+     * @param parameter 参数 (parameter)
      * @throws IllegalStateException the channel is not active
      */
     public synchronized void login(final CDCLoginParameter parameter) {
@@ -132,9 +135,10 @@ public final class CDCClient implements AutoCloseable {
     }
     
     /**
+     * 处理 {@code startStreaming} 时使用 {@link ResponseFuture}。
      * Start streaming.
      *
-     * @param parameter parameter
+     * @param parameter 参数 (parameter)
      * @return streaming ID
      */
     public String startStreaming(final StartStreamingParameter parameter) {
@@ -153,6 +157,7 @@ public final class CDCClient implements AutoCloseable {
     }
     
     /**
+     * 处理 {@code restartStreaming} 时使用 {@link ResponseFuture}。
      * Restart streaming.
      *
      * @param streamingId streaming ID
@@ -170,6 +175,7 @@ public final class CDCClient implements AutoCloseable {
     }
     
     /**
+     * 处理 {@code stopStreaming} 时使用 {@link ResponseFuture}。
      * Stop streaming.
      *
      * @param streamingId streaming ID
@@ -188,6 +194,7 @@ public final class CDCClient implements AutoCloseable {
     }
     
     /**
+     * 处理 {@code dropStreaming} 时使用 {@link ResponseFuture}。
      * Drop streaming.
      *
      * @param streamingId streaming ID
@@ -205,6 +212,9 @@ public final class CDCClient implements AutoCloseable {
         log.info("Drop streaming success, streaming id: {}", streamingId);
     }
     
+    /**
+     * 关闭本对象所管理的底层资源.
+     */
     @Override
     public void close() {
         if (null != channel) {

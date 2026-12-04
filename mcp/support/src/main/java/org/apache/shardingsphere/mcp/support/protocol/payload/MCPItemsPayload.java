@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code MCPItemsPayload}，保存{@code items}、{@code nextPageToken}、{@code navigation}。
  * ShardingSphere application item-list payload.
  *
  * <p>Payload pagination fields are application-level fields, not MCP list cursor fields.</p>
@@ -66,6 +67,9 @@ public final class MCPItemsPayload implements MCPSuccessPayload {
         this.responseMode = null == responseMode || responseMode.isEmpty() ? MCPResponseMode.LIST : responseMode;
     }
     
+    /**
+     * 此方法实现 {@link MCPSuccessPayload#toPayload} 定义的契约.
+     */
     @Override
     public Map<String, Object> toPayload() {
         Map<String, Object> result = new LinkedHashMap<>(items.size() + navigation.size() + 4, 1F);
@@ -80,6 +84,11 @@ public final class MCPItemsPayload implements MCPSuccessPayload {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #toPayload}.
+     *
+     * @return {@code String} 类型的结果
+     */
     private String resolveContinuationMode() {
         Object value = navigation.get(CONTINUATION_MODE);
         if (value instanceof String continuationMode && !continuationMode.isEmpty()) {

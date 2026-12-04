@@ -27,6 +27,7 @@ import org.apache.shardingsphere.database.protocol.firebird.payload.FirebirdPack
 import org.apache.shardingsphere.infra.annotation.HighFrequencyInvocation;
 
 /**
+ * 表示 {@code FirebirdCreateBlobCommand} 协议包。本类型的 {@link #write} 为空实现。
  * Firebird create blob command packet.
  */
 @Getter
@@ -40,6 +41,12 @@ public final class FirebirdCreateBlobCommandPacket extends FirebirdCommandPacket
     
     private final long requestedBlobId;
     
+    /**
+     * 由 {@code payload.readInt4()} 初始化 {@code transactionId}.
+     *
+     * @param commandType command type
+     * @param payload 协议负载
+     */
     public FirebirdCreateBlobCommandPacket(final FirebirdCommandPacketType commandType, final FirebirdPacketPayload payload) {
         payload.skipReserved(4);
         if (FirebirdCommandPacketType.CREATE_BLOB2 == commandType) {
@@ -53,6 +60,7 @@ public final class FirebirdCreateBlobCommandPacket extends FirebirdCommandPacket
     }
     
     /**
+     * 最终按 {@code null != blobType && BLOB_TYPE_STREAM == blobType} 判断。
      * Is stream blob.
      *
      * <p>A BLOB without a blob parameter buffer, with an empty one, or with one that omits the type item, is a segmented BLOB.</p>
@@ -65,15 +73,21 @@ public final class FirebirdCreateBlobCommandPacket extends FirebirdCommandPacket
         return null != blobType && BLOB_TYPE_STREAM == blobType;
     }
     
+    /**
+     * 此包的写方法为空，调用时不向协议负载追加字段.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final FirebirdPacketPayload payload) {
     }
     
     /**
+     * 取得长度。
      * Get length of packet.
      *
      * @param commandType command packet type for Firebird
-     * @param payload Firebird packet payload
+     * @param payload 协议负载 (Firebird packet payload)
      * @return length of packet
      */
     public static int getLength(final FirebirdCommandPacketType commandType, final FirebirdPacketPayload payload) {

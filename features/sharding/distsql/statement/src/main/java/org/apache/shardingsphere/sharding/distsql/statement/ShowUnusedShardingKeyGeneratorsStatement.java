@@ -21,6 +21,7 @@ import org.apache.shardingsphere.distsql.statement.type.rql.rule.database.ShowDa
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dal.FromDatabaseSegment;
 
 /**
+ * 扩展 {@link ShowDatabaseRulesStatement}，提供 {@code ShowUnusedShardingKeyGeneratorsStatement} 的专用实现。
  * Show unused sharding key generators statement.
  */
 public final class ShowUnusedShardingKeyGeneratorsStatement extends ShowDatabaseRulesStatement {

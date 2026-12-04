@@ -31,6 +31,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * 从 {@link #convert} 可进入联邦查询的处理逻辑。
  * Collate expression converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

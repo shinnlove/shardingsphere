@@ -22,11 +22,13 @@ import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.Iden
 import java.util.Optional;
 
 /**
+ * 定义 SQL 绑定中的扩展契约。可从实现 {@link org.apache.shardingsphere.infra.binder.context.segment.select.projection.impl.ColumnProjection} 进入具体处理。
  * Projection interface.
  */
 public interface Projection {
     
     /**
+     * 取得列名。
      * Get column name.
      *
      * @return column name
@@ -34,6 +36,7 @@ public interface Projection {
     String getColumnName();
     
     /**
+     * 取得结果列标签。
      * Get column label.
      *
      * @return column label
@@ -41,6 +44,7 @@ public interface Projection {
     String getColumnLabel();
     
     /**
+     * 取得表达式。
      * Get expression.
      *
      * @return expression
@@ -48,6 +52,7 @@ public interface Projection {
     String getExpression();
     
     /**
+     * 取得别名。
      * Get alias.
      *
      * @return alias

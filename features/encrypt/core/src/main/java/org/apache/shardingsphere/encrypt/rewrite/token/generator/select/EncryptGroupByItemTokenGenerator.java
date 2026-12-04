@@ -48,6 +48,7 @@ import java.util.LinkedList;
 import java.util.Optional;
 
 /**
+ * 识别 {@code EncryptGroupByItem} 对应的改写位置，向 SQL 改写上下文提供替换或插入所需的标记。可在 {@link org.apache.shardingsphere.encrypt.rewrite.token.EncryptTokenGenerateBuilder#getSQLTokenGenerators} 查看构造位置。
  * Group by item token generator for encrypt.
  */
 @HighFrequencyInvocation
@@ -59,11 +60,22 @@ public final class EncryptGroupByItemTokenGenerator implements CollectionSQLToke
     
     private final DatabaseIdentifierContext identifierContext;
     
+    /**
+     * 判定当前语句片段是否需要生成本类负责的改写标记.
+     *
+     * @see org.apache.shardingsphere.infra.rewrite.sql.token.common.generator.SQLTokenGenerator#isGenerateSQLToken
+     */
     @Override
     public boolean isGenerateSQLToken(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext instanceof SelectStatementContext && containsGroupByItem((SelectStatementContext) sqlStatementContext);
     }
     
+    /**
+     * 满足 {@code !sqlStatementContext.getGroupByContext().getItems().isEmpty()}时返回 {@code true}.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @return 条件满足时返回 true
+     */
     private boolean containsGroupByItem(final SelectStatementContext sqlStatementContext) {
         if (!sqlStatementContext.getGroupByContext().getItems().isEmpty()) {
             return true;
@@ -76,11 +88,22 @@ public final class EncryptGroupByItemTokenGenerator implements CollectionSQLToke
         return false;
     }
     
+    /**
+     * 取 {@code generateGroupBySQLTokens} 的返回值作为本次调用结果.
+     *
+     * @see CollectionSQLTokenGenerator#generateSQLTokens
+     */
     @Override
     public Collection<SQLToken> generateSQLTokens(final SelectStatementContext sqlStatementContext) {
         return generateGroupBySQLTokens(sqlStatementContext);
     }
     
+    /**
+     * 上层入口见 {@link #generateSQLTokens}.
+     *
+     * @param selectStatementContext 选择语句上下文
+     * @return 结果
+     */
     private Collection<SQLToken> generateGroupBySQLTokens(final SelectStatementContext selectStatementContext) {
         Collection<SQLToken> result = new LinkedList<>();
         GroupByContext groupByContext = selectStatementContext.getGroupByContext();
@@ -96,6 +119,13 @@ public final class EncryptGroupByItemTokenGenerator implements CollectionSQLToke
         return result;
     }
     
+    /**
+     * 生成改写标记.
+     *
+     * @param columnSegment 列片段
+     * @param selectStatementContext 选择语句上下文
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<SQLToken> generateSQLToken(final ColumnSegment columnSegment, final SelectStatementContext selectStatementContext) {
         Optional<EncryptTable> encryptTable = rule.findEncryptTable(columnSegment.getColumnBoundInfo().getOriginalTable().getValue());
         String columnName = columnSegment.getColumnBoundInfo().getOriginalColumn().getValue();
@@ -114,6 +144,15 @@ public final class EncryptGroupByItemTokenGenerator implements CollectionSQLToke
                         createColumnProjections(encryptColumn.getCipher().getName(), columnSegment, databaseType, EncryptDerivedColumnSuffix.CIPHER), databaseType)));
     }
     
+    /**
+     * 处理 {@code createColumnProjections} 时使用 {@link DatabaseTypeRegistry}、{@link ColumnProjection}.
+     *
+     * @param actualColumnName 实际列名
+     * @param columnSegment 列片段
+     * @param databaseType 数据库方言类型
+     * @param derivedColumnSuffix derived column suffix
+     * @return 结果集合，元素类型为 {@code Projection}
+     */
     private Collection<Projection> createColumnProjections(final String actualColumnName, final ColumnSegment columnSegment, final DatabaseType databaseType,
                                                            final EncryptDerivedColumnSuffix derivedColumnSuffix) {
         String columnName = TableSourceType.TEMPORARY_TABLE == columnSegment.getColumnBoundInfo().getTableSourceType()

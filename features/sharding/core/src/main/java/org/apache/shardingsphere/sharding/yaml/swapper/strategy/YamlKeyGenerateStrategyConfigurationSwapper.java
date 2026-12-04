@@ -22,10 +22,17 @@ import org.apache.shardingsphere.sharding.api.config.strategy.keygen.KeyGenerate
 import org.apache.shardingsphere.sharding.yaml.config.strategy.keygen.YamlKeyGenerateStrategyConfiguration;
 
 /**
+ * 将 YAML 节点转换为 {@code KeyGenerateStrategyConfiguration}，供规则或配置的 Java API 使用。可在
+ * {@link org.apache.shardingsphere.sharding.rule.changed.DefaultKeyGenerateStrategyChangedProcessor#swapRuleItemConfiguration} 查看构造位置。
  * YAML key generate strategy configuration swapper.
  */
 public final class YamlKeyGenerateStrategyConfigurationSwapper implements YamlConfigurationSwapper<YamlKeyGenerateStrategyConfiguration, KeyGenerateStrategyConfiguration> {
     
+    /**
+     * 将 Java 配置写成对应的 YAML 配置节点.
+     *
+     * @see YamlConfigurationSwapper#swapToYamlConfiguration
+     */
     @Override
     public YamlKeyGenerateStrategyConfiguration swapToYamlConfiguration(final KeyGenerateStrategyConfiguration data) {
         YamlKeyGenerateStrategyConfiguration result = new YamlKeyGenerateStrategyConfiguration();
@@ -34,6 +41,11 @@ public final class YamlKeyGenerateStrategyConfigurationSwapper implements YamlCo
         return result;
     }
     
+    /**
+     * 创建 {@link KeyGenerateStrategyConfiguration} 作为返回值.
+     *
+     * @see YamlConfigurationSwapper#swapToObject
+     */
     @Override
     public KeyGenerateStrategyConfiguration swapToObject(final YamlKeyGenerateStrategyConfiguration yamlConfig) {
         return new KeyGenerateStrategyConfiguration(yamlConfig.getColumn(), yamlConfig.getKeyGeneratorName());

@@ -22,12 +22,18 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import java.sql.SQLException;
 
 /**
+ * 在 JDBC 驱动 路径上报告 {@code DriverRegister} 错误。
  * Driver register exception.
  */
 public final class DriverRegisterException extends DriverConnectionException {
     
     private static final long serialVersionUID = -8091239932993280564L;
     
+    /**
+     * 以 {@code XOpenSQLState.CONNECTION_EXCEPTION} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param cause cause
+     */
     public DriverRegisterException(final SQLException cause) {
         super(XOpenSQLState.CONNECTION_EXCEPTION, 0, cause, "Can not register driver.");
     }

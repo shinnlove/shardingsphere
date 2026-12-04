@@ -26,6 +26,7 @@ import java.util.ServiceLoader;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * Agent 插件中的{@code PluginServiceLoader}，保存{@code services}。
  * Plugin service loader.
  * 
  * @param <T> type of service
@@ -36,6 +37,11 @@ public final class PluginServiceLoader<T> {
     
     private final Collection<T> services;
     
+    /**
+     * 由 {@code load(service)} 初始化 {@code services}.
+     *
+     * @param service service
+     */
     private PluginServiceLoader(final Class<T> service) {
         PluginPreconditions.checkArgument(service.isInterface(), String.format("SPI class `%s` is not interface.", service));
         services = load(service);

@@ -45,6 +45,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 通过 {@link DialectMetaDataLoader} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "openGauss"}。
  * Meta data loader for openGauss.
  */
 public final class OpenGaussMetaDataLoader implements DialectMetaDataLoader {
@@ -80,6 +81,11 @@ public final class OpenGaussMetaDataLoader implements DialectMetaDataLoader {
     
     private static final String VIEW_META_DATA_SQL_WITH_TABLES = BASIC_VIEW_META_DATA_SQL + " AND table_name IN (%s)";
     
+    /**
+     * 本方法包含 {@link SchemaMetaDataLoader}、{@link SchemaMetaData} 的构造逻辑.
+     *
+     * @see DialectMetaDataLoader#load
+     */
     @Override
     public Collection<SchemaMetaData> load(final MetaDataLoaderMaterial material) throws SQLException {
         try (Connection connection = material.getDataSource().getConnection()) {
@@ -98,6 +104,14 @@ public final class OpenGaussMetaDataLoader implements DialectMetaDataLoader {
         }
     }
     
+    /**
+     * 加载索引元数据映射.
+     *
+     * @param connection 数据库连接
+     * @param schemaNames Schema名称集合
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Map<String, Multimap<String, IndexMetaData>> loadIndexMetaDataMap(final Connection connection, final Collection<String> schemaNames) throws SQLException {
         Map<String, Multimap<String, IndexMetaData>> result = new LinkedHashMap<>();
         try (
@@ -134,6 +148,12 @@ public final class OpenGaussMetaDataLoader implements DialectMetaDataLoader {
         return result;
     }
     
+    /**
+     * 取得索引元数据SQL.
+     *
+     * @param schemaNames Schema名称集合
+     * @return 索引元数据SQL
+     */
     private String getIndexMetaDataSQL(final Collection<String> schemaNames) {
         return String.format(BASIC_INDEX_META_DATA_SQL, schemaNames.stream().map(each -> String.format("'%s'", each)).collect(Collectors.joining(",")));
     }
@@ -142,6 +162,15 @@ public final class OpenGaussMetaDataLoader implements DialectMetaDataLoader {
         return String.format(ADVANCE_INDEX_META_DATA_SQL, schemaNames.stream().map(each -> String.format("'%s'", each)).collect(Collectors.joining(",")));
     }
     
+    /**
+     * 加载列元数据映射.
+     *
+     * @param connection 数据库连接
+     * @param tables 表集合
+     * @param schemaNames Schema名称集合
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Map<String, Multimap<String, ColumnMetaData>> loadColumnMetaDataMap(final Connection connection, final Collection<String> tables,
                                                                                 final Collection<String> schemaNames) throws SQLException {
         Map<String, Multimap<String, ColumnMetaData>> result = new LinkedHashMap<>();
@@ -159,12 +188,27 @@ public final class OpenGaussMetaDataLoader implements DialectMetaDataLoader {
         return result;
     }
     
+    /**
+     * 取得列元数据SQL.
+     *
+     * @param schemaNames Schema名称集合
+     * @param tables 表集合
+     * @return 列元数据SQL
+     */
     private String getColumnMetaDataSQL(final Collection<String> schemaNames, final Collection<String> tables) {
         String schemaNameParam = schemaNames.stream().map(each -> String.format("'%s'", each)).collect(Collectors.joining(","));
         return tables.isEmpty() ? String.format(TABLE_META_DATA_SQL_WITHOUT_TABLES, schemaNameParam)
                 : String.format(TABLE_META_DATA_SQL_WITH_TABLES, schemaNameParam, tables.stream().map(each -> String.format("'%s'", each)).collect(Collectors.joining(",")));
     }
     
+    /**
+     * 加载主键键集合.
+     *
+     * @param connection 数据库连接
+     * @param schemaNames Schema名称集合
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Collection<String> loadPrimaryKeys(final Connection connection, final Collection<String> schemaNames) throws SQLException {
         Collection<String> result = new HashSet<>();
         try (
@@ -180,10 +224,24 @@ public final class OpenGaussMetaDataLoader implements DialectMetaDataLoader {
         return result;
     }
     
+    /**
+     * 取得主键键元数据SQL.
+     *
+     * @param schemaNames Schema名称集合
+     * @return 主键键元数据SQL
+     */
     private String getPrimaryKeyMetaDataSQL(final Collection<String> schemaNames) {
         return String.format(PRIMARY_KEY_META_DATA_SQL, schemaNames.stream().map(each -> String.format("'%s'", each)).collect(Collectors.joining(",")));
     }
     
+    /**
+     * 加载列元数据.
+     *
+     * @param primaryKeys 主键键集合
+     * @param resultSet JDBC 结果集
+     * @return {@code ColumnMetaData} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private ColumnMetaData loadColumnMetaData(final Collection<String> primaryKeys, final ResultSet resultSet) throws SQLException {
         String schemaName = resultSet.getString("table_schema");
         String tableName = resultSet.getString("table_name");
@@ -198,6 +256,15 @@ public final class OpenGaussMetaDataLoader implements DialectMetaDataLoader {
         return new ColumnMetaData(columnName, DataTypeRegistry.getDataType(getDatabaseType(), dataType).orElse(Types.OTHER), isPrimaryKey, generated, caseSensitive, true, false, isNullable);
     }
     
+    /**
+     * 上层入口见 {@link #load}.
+     *
+     * @param connection 数据库连接
+     * @param schemaNames Schema名称集合
+     * @param tables 表集合
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Map<String, Collection<String>> loadViewNames(final Connection connection, final Collection<String> schemaNames, final Collection<String> tables) throws SQLException {
         Map<String, Collection<String>> result = new LinkedHashMap<>(schemaNames.size(), 1F);
         try (
@@ -213,12 +280,27 @@ public final class OpenGaussMetaDataLoader implements DialectMetaDataLoader {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #loadViewNames}.
+     *
+     * @param schemaNames Schema名称集合
+     * @param tables 表集合
+     * @return {@code String} 类型的结果
+     */
     private String getViewMetaDataSQL(final Collection<String> schemaNames, final Collection<String> tables) {
         String schemaNameParam = schemaNames.stream().map(each -> String.format("'%s'", each)).collect(Collectors.joining(","));
         return tables.isEmpty() ? String.format(VIEW_META_DATA_SQL_WITHOUT_TABLES, schemaNameParam)
                 : String.format(VIEW_META_DATA_SQL_WITH_TABLES, schemaNameParam, tables.stream().map(each -> String.format("'%s'", each)).collect(Collectors.joining(",")));
     }
     
+    /**
+     * 创建表元数据列表.
+     *
+     * @param tableIndexMetaDataMap 表索引元数据映射
+     * @param tableColumnMetaDataMap 表列元数据映射
+     * @param viewNames view names
+     * @return 结果
+     */
     private Collection<TableMetaData> createTableMetaDataList(final Multimap<String, IndexMetaData> tableIndexMetaDataMap, final Multimap<String, ColumnMetaData> tableColumnMetaDataMap,
                                                               final Collection<String> viewNames) {
         Collection<TableMetaData> result = new LinkedList<>();
@@ -230,6 +312,11 @@ public final class OpenGaussMetaDataLoader implements DialectMetaDataLoader {
         return result;
     }
     
+    /**
+     * 适用的数据库方言为 {@code "openGauss"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "openGauss";

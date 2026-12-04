@@ -88,6 +88,7 @@ import java.util.LinkedList;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.PrepareStatement#createAttributes} 构造。
  * Table extractor.
  */
 @Getter
@@ -104,15 +105,23 @@ public final class TableExtractor {
     private IdentifierCasePolicy identifierCasePolicy;
     
     /**
+     * 可从本类的 {@link #extractExistTableFromDMLStatement} 和 {@link #extractTablesFromSQLStatement} 跟入此方法.
      * Extract table that should be rewritten from select statement.
      *
-     * @param selectStatement select statement
+     * @param selectStatement 选择语句 (select statement)
      */
     public void extractTablesFromSelect(final SelectStatement selectStatement) {
         TableSegment from = selectStatement.getFrom().orElse(null);
         extractTablesFromSelect(selectStatement, from, createTableScope(selectStatement));
     }
     
+    /**
+     * 可从本类的 {@link #extractTablesFromNestedStatement} 跟入此方法.
+     *
+     * @param selectStatement 选择语句
+     * @param from 来源于
+     * @param tableScope table scope
+     */
     private void extractTablesFromSelect(final SelectStatement selectStatement, final TableSegment from, final TableScope tableScope) {
         if (selectStatement.getCombine().isPresent()) {
             CombineSegment combineSegment = selectStatement.getCombine().get();
@@ -165,6 +174,12 @@ public final class TableExtractor {
         return result;
     }
     
+    /**
+     * 判断是否满足 {@code containsUsingAlias} 的条件，具体匹配项见本方法的分支.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 条件满足时返回 true
+     */
     private boolean containsUsingAlias(final SQLStatement sqlStatement) {
         if (sqlStatement instanceof SelectStatement) {
             SelectStatement selectStatement = (SelectStatement) sqlStatement;
@@ -188,6 +203,12 @@ public final class TableExtractor {
         return false;
     }
     
+    /**
+     * 满足 {@code !(tableSegment instanceof JoinTableSegment)}时返回 {@code false}.
+     *
+     * @param tableSegment 表片段
+     * @return 条件满足时返回 true
+     */
     private boolean containsUsingAlias(final TableSegment tableSegment) {
         if (tableSegment instanceof DeleteMultiTableSegment) {
             return containsUsingAlias(((DeleteMultiTableSegment) tableSegment).getRelationTable());
@@ -199,6 +220,12 @@ public final class TableExtractor {
         return joinTableSegment.getUsingAliasSegment().isPresent() || containsUsingAlias(joinTableSegment.getLeft()) || containsUsingAlias(joinTableSegment.getRight());
     }
     
+    /**
+     * 可从本类的 {@link #extractTablesFromCTEs} 和 {@link #extractTablesFromExpression} 跟入此方法.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param tableScope table scope
+     */
     private void extractTablesFromNestedStatement(final SQLStatement sqlStatement, final TableScope tableScope) {
         boolean usingAlias = containsUsingAlias(sqlStatement);
         TableScope nestedScope = createNestedTableScope(tableScope, null != tableScope || usingAlias);
@@ -225,6 +252,13 @@ public final class TableExtractor {
         }
     }
     
+    /**
+     * 满足 {@code !scopeRequired}时返回 {@code null}.
+     *
+     * @param tableScope table scope
+     * @param scopeRequired scope required
+     * @return {@code TableScope} 类型的结果
+     */
     private TableScope createNestedTableScope(final TableScope tableScope, final boolean scopeRequired) {
         if (!scopeRequired) {
             return null;
@@ -239,6 +273,12 @@ public final class TableExtractor {
         }
     }
     
+    /**
+     * 由 {@link #extractTablesFromJoinTableSegment} 和 {@link #extractTablesFromSQLStatement} 复用该处理步骤.
+     *
+     * @param tableSegment 表片段
+     * @param tableScope table scope
+     */
     private void extractTablesFromTableSegment(final TableSegment tableSegment, final TableScope tableScope) {
         if (tableSegment instanceof SimpleTableSegment) {
             addTableContext(tableSegment, tableScope);
@@ -270,6 +310,12 @@ public final class TableExtractor {
         }
     }
     
+    /**
+     * 对 {@code tableContext} 执行追加条目操作.
+     *
+     * @param tableSegment 表片段
+     * @param tableScope table scope
+     */
     private void addTableContext(final TableSegment tableSegment, final TableScope tableScope) {
         tableContext.add(tableSegment);
         if (null != tableScope) {
@@ -277,6 +323,12 @@ public final class TableExtractor {
         }
     }
     
+    /**
+     * 上层入口见 {@link #extractTablesFromTableSegment}.
+     *
+     * @param tableSegment 表片段
+     * @param tableScope table scope
+     */
     private void extractTablesFromJoinTableSegment(final JoinTableSegment tableSegment, final TableScope tableScope) {
         boolean scopedAlias = null != tableScope && tableScope.usingAliasScope && tableSegment.getAlias().isPresent();
         boolean registerAlias = scopedAlias || tableSegment.getUsingAliasSegment().isPresent();
@@ -292,6 +344,12 @@ public final class TableExtractor {
         }
     }
     
+    /**
+     * 由 {@link #extractTablesFromTableSegment} 和 {@link #extractTablesFromJoinTableSegment} 复用该处理步骤.
+     *
+     * @param expressionSegment 表达式片段
+     * @param tableScope table scope
+     */
     private void extractTablesFromExpression(final ExpressionSegment expressionSegment, final TableScope tableScope) {
         if (expressionSegment instanceof ColumnSegment) {
             extractTablesFromColumnSegments(Collections.singleton((ColumnSegment) expressionSegment), tableScope);
@@ -359,12 +417,24 @@ public final class TableExtractor {
         }
     }
     
+    /**
+     * 由 {@link #extractTablesFromExpression} 和 {@link #extractTablesFromCaseWhenExpression} 复用该处理步骤.
+     *
+     * @param expressionSegments 表达式片段集合
+     * @param tableScope table scope
+     */
     private void extractTablesFromExpressions(final Collection<? extends ExpressionSegment> expressionSegments, final TableScope tableScope) {
         for (ExpressionSegment each : expressionSegments) {
             extractTablesFromExpression(each, tableScope);
         }
     }
     
+    /**
+     * 上层入口见 {@link #extractTablesFromExpression}.
+     *
+     * @param expressionSegment 表达式片段
+     * @param tableScope table scope
+     */
     private void extractTablesFromCaseWhenExpression(final CaseWhenExpression expressionSegment, final TableScope tableScope) {
         extractTablesFromExpression(expressionSegment.getCaseExpr(), tableScope);
         extractTablesFromExpressions(expressionSegment.getWhenExprs(), tableScope);
@@ -394,6 +464,12 @@ public final class TableExtractor {
         }
     }
     
+    /**
+     * 处理 {@code createSimpleTableSegment} 时使用 {@link TableNameSegment}、{@link SimpleTableSegment}.
+     *
+     * @param ownerSegment 归属对象片段
+     * @return 结果
+     */
     private SimpleTableSegment createSimpleTableSegment(final OwnerSegment ownerSegment) {
         TableNameSegment tableNameSegment = new TableNameSegment(ownerSegment.getStartIndex(), ownerSegment.getStopIndex(), ownerSegment.getIdentifier());
         ownerSegment.getTableBoundInfo().ifPresent(tableNameSegment::setTableBoundInfo);
@@ -415,19 +491,31 @@ public final class TableExtractor {
         }
     }
     
+    /**
+     * 将调用交给 {@code rewriteTables.addAll}.
+     *
+     * @param lockSegment 锁片段
+     */
     private void extractTablesFromLock(final LockSegment lockSegment) {
         rewriteTables.addAll(lockSegment.getTables());
     }
     
     /**
+     * 可从本类的 {@link #extractExistTableFromDMLStatement} 和 {@link #extractTablesFromSQLStatement} 跟入此方法.
      * Extract table that should be rewritten from delete statement.
      *
-     * @param deleteStatement delete statement
+     * @param deleteStatement 删除语句 (delete statement)
      */
     public void extractTablesFromDelete(final DeleteStatement deleteStatement) {
         extractTablesFromDelete(deleteStatement, createTableScope(deleteStatement));
     }
     
+    /**
+     * 可从本类的 {@link #extractTablesFromNestedStatement} 跟入此方法.
+     *
+     * @param deleteStatement 删除语句
+     * @param tableScope table scope
+     */
     private void extractTablesFromDelete(final DeleteStatement deleteStatement, final TableScope tableScope) {
         extractTablesFromTableSegment(deleteStatement.getTable(), tableScope);
         if (deleteStatement.getWhere().isPresent()) {
@@ -437,14 +525,21 @@ public final class TableExtractor {
     }
     
     /**
+     * 可从本类的 {@link #extractExistTableFromDMLStatement} 和 {@link #extractTablesFromSQLStatement} 跟入此方法.
      * Extract table that should be rewritten from insert statement.
      *
-     * @param insertStatement insert statement
+     * @param insertStatement 插入语句 (insert statement)
      */
     public void extractTablesFromInsert(final InsertStatement insertStatement) {
         extractTablesFromInsert(insertStatement, createTableScope(insertStatement));
     }
     
+    /**
+     * 可从本类的 {@link #extractTablesFromNestedStatement} 跟入此方法.
+     *
+     * @param insertStatement 插入语句
+     * @param tableScope table scope
+     */
     private void extractTablesFromInsert(final InsertStatement insertStatement, final TableScope tableScope) {
         if (insertStatement.getTable().isPresent()) {
             extractTablesFromTableSegment(insertStatement.getTable().get(), tableScope);
@@ -470,6 +565,12 @@ public final class TableExtractor {
         }
     }
     
+    /**
+     * 由 {@link #extractTablesFromExpression} 和 {@link #extractTablesFromAssignmentItems} 复用该处理步骤.
+     *
+     * @param columnSegments 列片段集合
+     * @param tableScope table scope
+     */
     private void extractTablesFromColumnSegments(final Collection<ColumnSegment> columnSegments, final TableScope tableScope) {
         for (ColumnSegment each : columnSegments) {
             if (each.getOwner().isPresent() && needRewrite(each.getOwner().get(), tableScope)) {
@@ -482,14 +583,21 @@ public final class TableExtractor {
     }
     
     /**
+     * 可从本类的 {@link #extractExistTableFromDMLStatement} 和 {@link #extractTablesFromSQLStatement} 跟入此方法.
      * Extract table that should be rewritten from update statement.
      *
-     * @param updateStatement update statement.
+     * @param updateStatement 更新语句 (update statement.)
      */
     public void extractTablesFromUpdate(final UpdateStatement updateStatement) {
         extractTablesFromUpdate(updateStatement, createTableScope(updateStatement));
     }
     
+    /**
+     * 可从本类的 {@link #extractTablesFromNestedStatement} 跟入此方法.
+     *
+     * @param updateStatement 更新语句
+     * @param tableScope table scope
+     */
     private void extractTablesFromUpdate(final UpdateStatement updateStatement, final TableScope tableScope) {
         if (!updateStatement.isTargetTableIsFromAlias()) {
             extractTablesFromTableSegment(updateStatement.getTable(), tableScope);
@@ -515,6 +623,12 @@ public final class TableExtractor {
         extractTablesFromMerge(mergeStatement, createTableScope(mergeStatement));
     }
     
+    /**
+     * 上层入口见 {@link #extractTablesFromNestedStatement}.
+     *
+     * @param mergeStatement 合并语句
+     * @param tableScope table scope
+     */
     private void extractTablesFromMerge(final MergeStatement mergeStatement, final TableScope tableScope) {
         TableScope mergeScope = null == tableScope ? new TableScope(null, tableContext) : tableScope;
         extractTablesFromTableSegment(mergeStatement.getTarget(), mergeScope);
@@ -551,6 +665,12 @@ public final class TableExtractor {
         }
     }
     
+    /**
+     * 处理 {@code extractTablesFromMergeReturning} 时使用 {@link IdentifierValue}.
+     *
+     * @param mergeStatement 合并语句
+     * @param tableScope table scope
+     */
     private void extractTablesFromMergeReturning(final MergeStatement mergeStatement, final TableScope tableScope) {
         ReturningSegment returning = mergeStatement.getReturning().get();
         TableScope returningScope = new TableScope(tableScope, null);
@@ -562,9 +682,10 @@ public final class TableExtractor {
     }
     
     /**
+     * 判断是否满足 {@code needRewrite} 的条件，具体匹配项见本方法的分支.
      * Check if the table needs to be overwritten.
      *
-     * @param owner owner
+     * @param owner 限定该名称的对象 (owner)
      * @return boolean
      */
     public boolean needRewrite(final OwnerSegment owner) {
@@ -576,6 +697,13 @@ public final class TableExtractor {
         return true;
     }
     
+    /**
+     * 由 {@link #extractTablesFromProjections} 和 {@link #extractTablesFromOrderByItems} 复用该处理步骤.
+     *
+     * @param owner 限定该名称的对象
+     * @param tableScope table scope
+     * @return 条件满足时返回 true
+     */
     private boolean needRewrite(final OwnerSegment owner, final TableScope tableScope) {
         return null == tableScope ? needRewrite(owner) : needRewriteFromLocalTableContext(owner.getIdentifier(), tableScope);
     }
@@ -610,6 +738,14 @@ public final class TableExtractor {
         return true;
     }
     
+    /**
+     * 上层入口见 {@link #needRewriteFromLocalTableContext}.
+     *
+     * @param owner 限定该名称的对象
+     * @param tableSegment 表片段
+     * @param identifierCasePolicy identifier case policy
+     * @return 条件满足时返回 true
+     */
     private boolean isAlias(final IdentifierValue owner, final TableSegment tableSegment, @Nullable final IdentifierCasePolicy identifierCasePolicy) {
         if (null == identifierCasePolicy) {
             return isAlias(owner.getValue(), tableSegment);
@@ -651,6 +787,12 @@ public final class TableExtractor {
         return result;
     }
     
+    /**
+     * 为 {@link #extractExistTableFromRoutineBody} 计算所需结果，返回路径使用 {@code rewriteTables}.
+     *
+     * @param validStatementSegment valid statement segment
+     * @return 结果集合，元素类型为 {@code SimpleTableSegment}
+     */
     private Collection<SimpleTableSegment> extractExistTableFromDMLStatement(final ValidStatementSegment validStatementSegment) {
         if (validStatementSegment.getInsert().isPresent()) {
             extractTablesFromInsert(validStatementSegment.getInsert().get());
@@ -713,6 +855,7 @@ public final class TableExtractor {
     }
     
     /**
+     * 对 {@code tableContext} 执行追加条目操作。
      * Extract table that should be rewritten from create view statement.
      *
      * @param createViewStatement create view statement
@@ -723,6 +866,9 @@ public final class TableExtractor {
         extractTablesFromSelect(createViewStatement.getSelect());
     }
     
+    /**
+     * SQL 解析中的{@code TableScope}，保存{@code parent}、{@code inheritedTables}、{@code inheritedTableCount}.
+     */
     private static final class TableScope {
         
         private final TableScope parent;

@@ -40,15 +40,27 @@ import java.util.Collection;
 import java.util.List;
 
 /**
+ * 由 {@link ExplainStatementConverter#convertSqlNode} 构造。调用方可通过 {@link SQLStatementConverter} 的契约使用该实现。
  * Insert statement converter.
  */
 public final class InsertStatementConverter implements SQLStatementConverter<InsertStatement, SqlNode> {
     
+    /**
+     * 取 {@code convertInsert} 的返回值作为本次调用结果.
+     *
+     * @see SQLStatementConverter#convert
+     */
     @Override
     public SqlNode convert(final InsertStatement insertStatement) {
         return convertInsert(insertStatement);
     }
     
+    /**
+     * 转换插入.
+     *
+     * @param insertStatement 插入语句
+     * @return {@code SqlInsert} 类型的结果
+     */
     private SqlInsert convertInsert(final InsertStatement insertStatement) {
         SqlNode table = insertStatement.getTable().flatMap(TableConverter::convert).orElseThrow(IllegalStateException::new);
         SqlNode source = convertSource(insertStatement);
@@ -56,6 +68,12 @@ public final class InsertStatementConverter implements SQLStatementConverter<Ins
         return new SqlInsert(SqlParserPos.ZERO, SqlNodeList.EMPTY, table, source, columns);
     }
     
+    /**
+     * 转换来源.构造过程使用 {@link SelectStatementConverter}.
+     *
+     * @param insertStatement 插入语句
+     * @return {@code SqlNode} 类型的结果
+     */
     private SqlNode convertSource(final InsertStatement insertStatement) {
         if (insertStatement.getInsertSelect().isPresent()) {
             return new SelectStatementConverter().convert(insertStatement.getInsertSelect().get().getSelect());
@@ -66,6 +84,12 @@ public final class InsertStatementConverter implements SQLStatementConverter<Ins
         }
     }
     
+    /**
+     * 上层入口见 {@link #convertSource}.
+     *
+     * @param setAssignment set assignment
+     * @return {@code SqlNode} 类型的结果
+     */
     private SqlNode convertSetAssignment(final SetAssignmentSegment setAssignment) {
         List<SqlNode> operands = new ArrayList<>();
         List<SqlNode> values = new ArrayList<>();
@@ -76,6 +100,12 @@ public final class InsertStatementConverter implements SQLStatementConverter<Ins
         return new SqlBasicCall(new SqlValuesOperator(), operands, SqlParserPos.ZERO);
     }
     
+    /**
+     * 转换值集合.
+     *
+     * @param insertValuesSegments 插入值集合片段集合
+     * @return {@code SqlNode} 类型的结果
+     */
     private SqlNode convertValues(final Collection<InsertValuesSegment> insertValuesSegments) {
         List<SqlNode> operands = new ArrayList<>();
         for (InsertValuesSegment each : insertValuesSegments) {
@@ -88,6 +118,12 @@ public final class InsertStatementConverter implements SQLStatementConverter<Ins
         return new SqlBasicCall(new SqlValuesOperator(), operands, SqlParserPos.ZERO);
     }
     
+    /**
+     * 转换列.
+     *
+     * @param insertStatement 插入语句
+     * @return {@code SqlNodeList} 类型的结果
+     */
     private SqlNodeList convertColumn(final InsertStatement insertStatement) {
         List<SqlNode> columns = new ArrayList<>();
         insertStatement.getSetAssignment().ifPresent(optional -> columns.addAll(convertSetAssignmentColumns(optional)));
@@ -97,6 +133,12 @@ public final class InsertStatementConverter implements SQLStatementConverter<Ins
         return columns.isEmpty() ? null : new SqlNodeList(columns, SqlParserPos.ZERO);
     }
     
+    /**
+     * 上层入口见 {@link #convertColumn}.
+     *
+     * @param setAssignment set assignment
+     * @return 结果
+     */
     private Collection<SqlNode> convertSetAssignmentColumns(final SetAssignmentSegment setAssignment) {
         List<SqlNode> result = new ArrayList<>();
         for (ColumnAssignmentSegment each : setAssignment.getAssignments()) {
@@ -107,6 +149,12 @@ public final class InsertStatementConverter implements SQLStatementConverter<Ins
         return result;
     }
     
+    /**
+     * 转换表达式.
+     *
+     * @param expressionSegment 表达式片段
+     * @return {@code SqlNode} 类型的结果
+     */
     private SqlNode convertExpression(final ExpressionSegment expressionSegment) {
         return ExpressionConverter.convert(expressionSegment).orElseThrow(IllegalStateException::new);
     }

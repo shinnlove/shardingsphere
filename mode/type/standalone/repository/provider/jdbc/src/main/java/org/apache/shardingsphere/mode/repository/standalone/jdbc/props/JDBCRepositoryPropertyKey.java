@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.infra.props.TypedPropertyKey;
 
 /**
+ * 枚举 运行模式与元数据治理中的{@code JDBCRepositoryPropertyKey} 取值。
  * JDBC repository property key.
  */
 @RequiredArgsConstructor

@@ -42,12 +42,18 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 通过 {@link DialectSaneQueryResultEngine} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "MySQL"}。
  * Sane query result engine for MySQL.
  */
 public final class MySQLDialectSaneQueryResultEngine implements DialectSaneQueryResultEngine {
     
     private static final int ER_PARSE_ERROR = 1064;
     
+    /**
+     * 满足 {@code ER_PARSE_ERROR == ex.getErrorCode()}时返回 {@code Optional.empty()}.
+     *
+     * @see DialectSaneQueryResultEngine#getSaneQueryResult
+     */
     @Override
     public Optional<ExecuteResult> getSaneQueryResult(final SQLStatement sqlStatement, final SQLException ex) {
         if (ER_PARSE_ERROR == ex.getErrorCode()) {
@@ -65,6 +71,12 @@ public final class MySQLDialectSaneQueryResultEngine implements DialectSaneQuery
         return Optional.empty();
     }
     
+    /**
+     * 满足 {@code sqlStatement.getFrom().isPresent()}时返回 {@code Optional.empty()}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<ExecuteResult> createQueryResult(final SelectStatement sqlStatement) {
         if (sqlStatement.getFrom().isPresent()) {
             return Optional.empty();
@@ -89,16 +101,33 @@ public final class MySQLDialectSaneQueryResultEngine implements DialectSaneQuery
                 : Optional.of(new RawMemoryQueryResult(new RawQueryResultMetaData(queryResultColumnMetaDataList), Collections.singletonList(new MemoryQueryResultDataRow(data))));
     }
     
+    /**
+     * 创建单个查询结果.构造过程使用 {@link MemoryQueryResultDataRow}.
+     *
+     * @return 物理查询结果
+     */
     private QueryResult createQueryResult() {
         RawQueryResultColumnMetaData queryResultColumnMetaData = createRawQueryResultColumnMetaData("", "");
         MemoryQueryResultDataRow resultDataRow = new MemoryQueryResultDataRow(Collections.singletonList("1"));
         return new RawMemoryQueryResult(new RawQueryResultMetaData(Collections.singletonList(queryResultColumnMetaData)), Collections.singletonList(resultDataRow));
     }
     
+    /**
+     * 创建 {@link RawQueryResultColumnMetaData} 作为返回值.
+     *
+     * @param name 名称
+     * @param label 标签
+     * @return {@code RawQueryResultColumnMetaData} 类型的结果
+     */
     private RawQueryResultColumnMetaData createRawQueryResultColumnMetaData(final String name, final String label) {
         return new RawQueryResultColumnMetaData("", name, label, Types.VARCHAR, "VARCHAR", 255, 0);
     }
     
+    /**
+     * 适用的数据库方言为 {@code "MySQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "MySQL";

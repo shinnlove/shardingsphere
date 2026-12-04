@@ -27,6 +27,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.t
 import java.util.Collection;
 
 /**
+ * 表示 {@code TRUNCATE} 的语句模型。解析结果中的{@code tables}、{@code partitions}、{@code attributes} 由这个节点保存。
  * Truncate table statement.
  */
 @Getter
@@ -38,6 +39,13 @@ public final class TruncateStatement extends DDLStatement {
     
     private final SQLStatementAttributes attributes;
     
+    /**
+     * 初始化 {@code attributes}，由 {@code SQLStatementAttributes} 承担该对象内的相应职责.
+     *
+     * @param databaseType 数据库方言类型
+     * @param tables 表集合
+     * @param partitions 分区集合
+     */
     public TruncateStatement(final DatabaseType databaseType, final Collection<SimpleTableSegment> tables, final Collection<PartitionSegment> partitions) {
         super(databaseType);
         this.tables = tables;

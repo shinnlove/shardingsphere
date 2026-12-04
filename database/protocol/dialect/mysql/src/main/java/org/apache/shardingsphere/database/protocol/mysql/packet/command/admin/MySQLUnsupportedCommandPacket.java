@@ -21,6 +21,7 @@ import org.apache.shardingsphere.database.protocol.mysql.packet.command.MySQLCom
 import org.apache.shardingsphere.database.protocol.mysql.packet.command.MySQLCommandPacketType;
 
 /**
+ * 表示 {@code MySQLUnsupportedCommand} 协议包。
  * Unsupported command packet for MySQL.
  */
 public final class MySQLUnsupportedCommandPacket extends MySQLCommandPacket {

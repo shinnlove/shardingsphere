@@ -25,6 +25,7 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.connector.core.metadata.data.loader.type.SchemaMetaDataLoader#loadSchemaNames} 构造。
  * System database.
  */
 @RequiredArgsConstructor
@@ -33,6 +34,7 @@ public final class SystemDatabase {
     private final DatabaseType databaseType;
     
     /**
+     * 取得系统数据库集合。
      * Get system databases.
      *
      * @return system databases
@@ -42,9 +44,10 @@ public final class SystemDatabase {
     }
     
     /**
+     * 取得系统Schema集合。
      * Get system schemas.
      *
-     * @param databaseName database name
+     * @param databaseName 逻辑数据库名称 (database name)
      * @return system schemas
      */
     public Collection<String> getSystemSchemas(final String databaseName) {
@@ -52,6 +55,7 @@ public final class SystemDatabase {
     }
     
     /**
+     * 取得系统Schema集合。
      * Get system schemas.
      *
      * @return system schemas

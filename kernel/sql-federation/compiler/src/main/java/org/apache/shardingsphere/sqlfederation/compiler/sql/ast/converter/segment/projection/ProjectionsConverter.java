@@ -42,15 +42,17 @@ import java.util.LinkedList;
 import java.util.Optional;
 
 /**
+ * 从 {@link #convert} 可进入联邦查询的处理逻辑。
  * Projection converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ProjectionsConverter {
     
     /**
+     * 返回值取自 {@code of} 的调用结果，类型为 {@code Optional<SqlNodeList>}.
      * Convert projections segment to SQL node list.
      *
-     * @param segment projections segment
+     * @param segment 语句片段 (projections segment)
      * @return SQL node list
      */
     public static Optional<SqlNodeList> convert(final ProjectionsSegment segment) {
@@ -61,6 +63,12 @@ public final class ProjectionsConverter {
         return Optional.of(new SqlNodeList(projectionSQLNodes, SqlParserPos.ZERO));
     }
     
+    /**
+     * 取得投影SQL节点.
+     *
+     * @param segment 语句片段
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<SqlNode> getProjectionSQLNode(final ProjectionSegment segment) {
         if (segment instanceof ColumnProjectionSegment) {
             return Optional.of(ColumnProjectionConverter.convert((ColumnProjectionSegment) segment));

@@ -20,6 +20,7 @@ package org.apache.shardingsphere.sharding.api.sharding;
 import org.apache.shardingsphere.sharding.spi.ShardingAlgorithm;
 
 /**
+ * 继承 {@link ShardingAlgorithm}，声明更具体的接口契约。
  * Sharding auto table algorithm.
  */
 public interface ShardingAutoTableAlgorithm extends ShardingAlgorithm {

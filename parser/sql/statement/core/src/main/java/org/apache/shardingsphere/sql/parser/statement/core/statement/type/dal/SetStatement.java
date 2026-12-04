@@ -26,6 +26,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.t
 import java.util.List;
 
 /**
+ * 表示 {@code SET} 的语句模型。解析结果中的{@code variableAssigns}、{@code attributes} 由这个节点保存。
  * Set statement.
  */
 @Getter
@@ -35,6 +36,12 @@ public final class SetStatement extends DALStatement {
     
     private final SQLStatementAttributes attributes;
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param variableAssigns variable assigns
+     */
     public SetStatement(final DatabaseType databaseType, final List<VariableAssignSegment> variableAssigns) {
         super(databaseType);
         this.variableAssigns = variableAssigns;

@@ -22,10 +22,12 @@ import org.apache.shardingsphere.infra.rewrite.sql.token.common.pojo.SQLToken;
 import org.apache.shardingsphere.infra.rewrite.sql.token.common.pojo.Substitutable;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.rewrite.token.generator.impl.ShardingOffsetTokenGenerator#generateSQLToken} 构造。调用方可通过 {@link SQLToken} 的契约使用该实现。
  * Offset token.
  */
 public final class OffsetToken extends SQLToken implements Substitutable {
     
+    /** 片段结束位置.  */
     @Getter
     private final int stopIndex;
     
@@ -37,6 +39,9 @@ public final class OffsetToken extends SQLToken implements Substitutable {
         this.revisedOffset = revisedOffset;
     }
     
+    /**
+     * 取 {@code String.valueOf} 的返回值作为本次调用结果.
+     */
     @Override
     public String toString() {
         return String.valueOf(revisedOffset);

@@ -25,6 +25,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 枚举 数据库线协议中的{@code MySQLBinlogEventType} 取值。
  * MySQL binlog event type.
  *
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/group__group__cs__binglog__event__header__flags.html">Binlog Event Flag</a>
@@ -129,9 +130,10 @@ public enum MySQLBinlogEventType {
     }
     
     /**
+     * 使用 Optional 表示查找结果。底层值为空时返回 Optional.empty()。
      * Get {@code MySQLBinlogEventType} by value.
      *
-     * @param value value
+     * @param value 值 (value)
      * @return MySQL binlog event type
      */
     public static Optional<MySQLBinlogEventType> valueOf(final int value) {

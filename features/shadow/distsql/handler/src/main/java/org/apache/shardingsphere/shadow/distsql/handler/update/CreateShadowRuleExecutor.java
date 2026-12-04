@@ -36,6 +36,7 @@ import org.apache.shardingsphere.shadow.spi.ShadowAlgorithm;
 import java.util.Collection;
 
 /**
+ * 执行与 {@link CreateShadowRuleStatement} 对应的 DistSQL 更新操作。通过 {@link org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor} 的 SPI 描述文件注册。
  * Create shadow rule executor.
  */
 @Setter
@@ -45,6 +46,11 @@ public final class CreateShadowRuleExecutor implements DatabaseRuleCreateExecuto
     
     private ShadowRule rule;
     
+    /**
+     * 执行更新前的规则约束检查.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#checkBeforeUpdate
+     */
     @Override
     public void checkBeforeUpdate(final CreateShadowRuleStatement sqlStatement) {
         checkDuplicatedRules(sqlStatement);
@@ -53,6 +59,11 @@ public final class CreateShadowRuleExecutor implements DatabaseRuleCreateExecuto
         checkAlgorithmType(sqlStatement.getRules());
     }
     
+    /**
+     * 校验失败的分支使用 {@code DuplicateRuleException} 说明失败原因.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private void checkDuplicatedRules(final CreateShadowRuleStatement sqlStatement) {
         Collection<String> toBeCreatedRuleNames = ShadowRuleStatementSupporter.getRuleNames(sqlStatement.getRules());
         ShadowRuleStatementChecker.checkDuplicated(toBeCreatedRuleNames, duplicated -> new DuplicateRuleException("shadow", database.getName(), duplicated));
@@ -63,19 +74,37 @@ public final class CreateShadowRuleExecutor implements DatabaseRuleCreateExecuto
         }
     }
     
+    /**
+     * 将调用交给 {@code ShadowRuleStatementChecker.checkStorageUnitsExist}.
+     *
+     * @param segments 片段集合
+     */
     private void checkStorageUnits(final Collection<ShadowRuleSegment> segments) {
         ShadowRuleStatementChecker.checkStorageUnitsExist(ShadowRuleStatementSupporter.getStorageUnitNames(segments), database);
     }
     
+    /**
+     * 将调用交给 {@code ShadowRuleStatementChecker.checkDuplicated}.
+     *
+     * @param segments 片段集合
+     */
     private void checkAlgorithms(final Collection<ShadowRuleSegment> segments) {
         ShadowRuleStatementChecker.checkDuplicated(ShadowRuleStatementSupporter.getAlgorithmNames(segments), duplicated -> new DuplicateRuleException("shadow", database.getName(), duplicated));
     }
     
+    /**
+     * 检查算法类型.
+     *
+     * @param segments 片段集合
+     */
     private void checkAlgorithmType(final Collection<ShadowRuleSegment> segments) {
         segments.stream().flatMap(each -> each.getShadowTableRules().values().stream()).flatMap(Collection::stream)
                 .map(ShadowAlgorithmSegment::getAlgorithmSegment).forEach(each -> TypedSPILoader.checkService(ShadowAlgorithm.class, each.getName(), each.getProps()));
     }
     
+    /**
+     * 此方法实现 {@link DatabaseRuleCreateExecutor#buildToBeCreatedRuleConfiguration} 定义的契约.
+     */
     @Override
     public ShadowRuleConfiguration buildToBeCreatedRuleConfiguration(final CreateShadowRuleStatement sqlStatement) {
         Collection<ShadowRuleSegment> segments = sqlStatement.getRules();
@@ -87,11 +116,21 @@ public final class CreateShadowRuleExecutor implements DatabaseRuleCreateExecuto
         return ShadowRuleStatementConverter.convert(segments);
     }
     
+    /**
+     * 适用的规则类型为 {@code ShadowRule.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.aware.DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<ShadowRule> getRuleClass() {
         return ShadowRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code CreateShadowRuleStatement.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#getType
+     */
     @Override
     public Class<CreateShadowRuleStatement> getType() {
         return CreateShadowRuleStatement.class;

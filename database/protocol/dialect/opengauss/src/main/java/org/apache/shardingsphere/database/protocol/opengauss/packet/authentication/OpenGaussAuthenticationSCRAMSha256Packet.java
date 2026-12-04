@@ -24,6 +24,7 @@ import org.apache.shardingsphere.database.protocol.postgresql.packet.identifier.
 import org.apache.shardingsphere.database.protocol.postgresql.payload.PostgreSQLPacketPayload;
 
 /**
+ * 表示 {@code OpenGaussAuthenticationSCRAMSha256} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * Authentication request SCRAM SHA-256 for openGauss.
  */
 public final class OpenGaussAuthenticationSCRAMSha256Packet extends PostgreSQLIdentifierPacket {
@@ -47,6 +48,11 @@ public final class OpenGaussAuthenticationSCRAMSha256Packet extends PostgreSQLId
         serverSignature = version >= OpenGaussProtocolVersion.PROTOCOL_350.getVersion() ? "" : OpenGaussMacCalculator.requestServerMac(password, authHexData, serverIteration);
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final PostgreSQLPacketPayload payload) {
         payload.writeInt4(AUTH_REQ_SHA256);
@@ -61,6 +67,11 @@ public final class OpenGaussAuthenticationSCRAMSha256Packet extends PostgreSQLId
         }
     }
     
+    /**
+     * 取得标识符.
+     *
+     * @see PostgreSQLIdentifierPacket#getIdentifier
+     */
     @Override
     public PostgreSQLIdentifierTag getIdentifier() {
         return PostgreSQLMessagePacketType.AUTHENTICATION_REQUEST;

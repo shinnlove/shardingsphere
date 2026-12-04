@@ -21,12 +21,16 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.sharding.exception.ShardingSQLException;
 
 /**
+ * 在 数据分片 路径上报告 {@code MissingGenerateKeyColumnWithInsertSelect} 错误。可从 {@link org.apache.shardingsphere.sharding.checker.sql.dml.ShardingInsertSupportedChecker#check} 的构造位置查看触发条件。
  * Missing generate key column with insert select exception.
  */
 public final class MissingGenerateKeyColumnWithInsertSelectException extends ShardingSQLException {
     
     private static final long serialVersionUID = 568269722599010228L;
     
+    /**
+     * 以 {@code XOpenSQLState.SYNTAX_ERROR} 标记该异常所属的 SQL 错误类别.
+     */
     public MissingGenerateKeyColumnWithInsertSelectException() {
         super(XOpenSQLState.SYNTAX_ERROR, 38, "INSERT INTO ... SELECT can not support applying key generator with absent generate key column.");
     }

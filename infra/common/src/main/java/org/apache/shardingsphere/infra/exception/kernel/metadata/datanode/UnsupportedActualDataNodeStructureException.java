@@ -22,12 +22,21 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import java.util.Collection;
 
 /**
+ * 报告 {@code UnsupportedActualDataNodeStructure} 错误。可从
+ * {@link org.apache.shardingsphere.infra.metadata.database.schema.util.SchemaMetaDataUtils#checkDataSourceTypeIncludeInstanceAndSetDatabaseTableMap} 的构造位置查看触发条件。
  * Unsupported actual data node structure exception.
  */
 public final class UnsupportedActualDataNodeStructureException extends DataNodeDefinitionException {
     
     private static final long serialVersionUID = -8921823916974492519L;
     
+    /**
+     * 以 {@code XOpenSQLState.FEATURE_NOT_SUPPORTED} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param dataSourceName 数据源名称
+     * @param tableName 表名
+     * @param jdbcUrlPrefixes jdbc url prefixes
+     */
     public UnsupportedActualDataNodeStructureException(final String dataSourceName, final String tableName, final Collection<String> jdbcUrlPrefixes) {
         super(XOpenSQLState.FEATURE_NOT_SUPPORTED, 1, "Can not support 3-tier structure for actual data node '%s.%s' with JDBC '%s'.", dataSourceName, tableName, jdbcUrlPrefixes);
     }

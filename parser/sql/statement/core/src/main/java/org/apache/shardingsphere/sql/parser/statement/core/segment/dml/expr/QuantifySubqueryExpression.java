@@ -22,20 +22,28 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.subquery.SubquerySegment;
 
 /**
+ * 在语法树中表示 {@code QUANTIFY SUBQUERY EXPRESSION} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Quantify subquery expression.
  */
 @RequiredArgsConstructor
 @Getter
 public final class QuantifySubqueryExpression implements ExpressionSegment {
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     private final SubquerySegment subquery;
     
     private final String quantifyOperator;
     
+    /**
+     * 取得文本.
+     *
+     * @see ExpressionSegment#getText
+     */
     @Override
     public String getText() {
         return quantifyOperator + " (" + subquery.getText() + ")";

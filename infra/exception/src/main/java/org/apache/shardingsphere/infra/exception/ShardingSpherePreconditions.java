@@ -26,12 +26,14 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 /**
+ * 从 {@link #checkState} 可进入该类型的处理逻辑。
  * ShardingSphere preconditions.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ShardingSpherePreconditions {
     
     /**
+     * 检查状态。
      * Ensures the truth of an expression involving the state of the calling instance.
      *
      * @param <T> type of exception

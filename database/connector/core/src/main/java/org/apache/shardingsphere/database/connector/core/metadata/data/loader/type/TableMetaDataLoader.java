@@ -35,6 +35,7 @@ import java.util.Collections;
 import java.util.Optional;
 
 /**
+ * 从 {@link #loadNormalized} 可进入数据库方言适配的处理逻辑。
  * Table meta data loader.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -69,11 +70,12 @@ public final class TableMetaDataLoader {
     }
     
     /**
+     * 取 {@code loadTableMetaData} 的返回值作为本次调用结果。
      * Load table meta data with normalized table name pattern.
      *
-     * @param dataSource data source
-     * @param tableNamePattern normalized table name pattern
-     * @param databaseType database type
+     * @param dataSource 数据源 (data source)
+     * @param tableNamePattern 表名匹配模式 (normalized table name pattern)
+     * @param databaseType 数据库方言类型 (database type)
      * @return table meta data
      * @throws SQLException SQL exception
      */
@@ -81,6 +83,16 @@ public final class TableMetaDataLoader {
         return loadTableMetaData(dataSource, tableNamePattern, tableNamePattern, databaseType);
     }
     
+    /**
+     * 加载表元数据.
+     *
+     * @param dataSource 数据源
+     * @param tableName 表名
+     * @param tableNamePattern 表名匹配模式
+     * @param databaseType 数据库方言类型
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private static Optional<TableMetaData> loadTableMetaData(final DataSource dataSource, final String tableName,
                                                              final String tableNamePattern, final DatabaseType databaseType) throws SQLException {
         try (MetaDataLoaderConnection connection = new MetaDataLoaderConnection(databaseType, dataSource.getConnection())) {
@@ -93,6 +105,14 @@ public final class TableMetaDataLoader {
         }
     }
     
+    /**
+     * 加载表类型.
+     *
+     * @param connection 数据库连接
+     * @param tableNamePattern 表名匹配模式
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private static Optional<TableType> loadTableType(final Connection connection, final String tableNamePattern) throws SQLException {
         try (ResultSet resultSet = connection.getMetaData().getTables(connection.getCatalog(), connection.getSchema(), tableNamePattern, null)) {
             if (!resultSet.next()) {

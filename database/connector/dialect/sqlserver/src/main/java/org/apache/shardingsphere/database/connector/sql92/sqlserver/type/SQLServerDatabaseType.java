@@ -23,15 +23,26 @@ import java.util.Arrays;
 import java.util.Collection;
 
 /**
+ * 通过 {@link DatabaseType} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "SQLServer"}。
  * Database type of SQLServer.
  */
 public final class SQLServerDatabaseType implements DatabaseType {
     
+    /**
+     * 取 {@code Arrays.asList} 的返回值作为本次调用结果.
+     *
+     * @see DatabaseType#getJdbcUrlPrefixes
+     */
     @Override
     public Collection<String> getJdbcUrlPrefixes() {
         return Arrays.asList("jdbc:microsoft:sqlserver:", "jdbc:sqlserver:");
     }
     
+    /**
+     * 此实现的类型标识为 {@code "SQLServer"}.
+     *
+     * @see DatabaseType#getType
+     */
     @Override
     public String getType() {
         return "SQLServer";

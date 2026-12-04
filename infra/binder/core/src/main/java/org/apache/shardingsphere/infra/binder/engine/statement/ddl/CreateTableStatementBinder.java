@@ -40,10 +40,16 @@ import java.util.LinkedList;
 import java.util.stream.Collectors;
 
 /**
+ * 为 {@code CREATE TABLE} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.engine.type.DDLStatementBindEngine#bind} 查看构造位置。
  * Create table statement binder.
  */
 public final class CreateTableStatementBinder implements SQLStatementBinder<CreateTableStatement> {
     
+    /**
+     * 结合绑定上下文处理 {@code CREATE TABLE}，为下游补齐能够从元数据取得的语义信息.
+     *
+     * @see SQLStatementBinder#bind
+     */
     @Override
     public CreateTableStatement bind(final CreateTableStatement sqlStatement, final SQLStatementBinderContext binderContext) {
         Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts = LinkedHashMultimap.create();
@@ -62,6 +68,14 @@ public final class CreateTableStatementBinder implements SQLStatementBinder<Crea
                 .orElse(null);
     }
     
+    /**
+     * 创建创建表名称绑定上下文.构造过程使用 {@link SQLStatementBinderContext}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param binderContext 名称绑定上下文
+     * @param boundSelectStatement 绑定后的查询语句
+     * @return {@code SQLStatementBinderContext} 类型的结果
+     */
     private SQLStatementBinderContext createCreateTableBinderContext(final CreateTableStatement sqlStatement, final SQLStatementBinderContext binderContext,
                                                                      final SelectStatement boundSelectStatement) {
         Collection<IdentifierValue> schemaSearchPath = getCreateTableSchemaSearchPath(sqlStatement, binderContext, boundSelectStatement);
@@ -69,6 +83,14 @@ public final class CreateTableStatementBinder implements SQLStatementBinder<Crea
                 : new SQLStatementBinderContext(binderContext.getMetaData(), binderContext.getCurrentDatabaseName(), binderContext.getHintValueContext(), sqlStatement, schemaSearchPath);
     }
     
+    /**
+     * 满足 {@code containsOwner(sqlStatement.getSelectStatement().get())}时返回 {@code Collections.emptyList()}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param binderContext 名称绑定上下文
+     * @param boundSelectStatement 绑定后的查询语句
+     * @return 结果
+     */
     private Collection<IdentifierValue> getCreateTableSchemaSearchPath(final CreateTableStatement sqlStatement, final SQLStatementBinderContext binderContext,
                                                                        final SelectStatement boundSelectStatement) {
         if (!binderContext.getCurrentSchema().isEmpty() || null == boundSelectStatement || sqlStatement.getTable().getOwner().isPresent()) {
@@ -89,6 +111,12 @@ public final class CreateTableStatementBinder implements SQLStatementBinder<Crea
         return result;
     }
     
+    /**
+     * 检查是否包含归属对象.
+     *
+     * @param selectStatement 选择语句
+     * @return 条件满足时返回 true
+     */
     private boolean containsOwner(final SelectStatement selectStatement) {
         TableExtractor tableExtractor = new TableExtractor();
         tableExtractor.extractTablesFromSelect(selectStatement);
@@ -100,6 +128,13 @@ public final class CreateTableStatementBinder implements SQLStatementBinder<Crea
         return false;
     }
     
+    /**
+     * 满足 {@code tableSegment.getOwner().isPresent()}时提前结束本次处理.
+     *
+     * @param schemaSearchPath schema search path
+     * @param tableSegment 表片段
+     * @param binderContext 名称绑定上下文
+     */
     private void appendSchemaSearchPath(final Collection<IdentifierValue> schemaSearchPath, final SimpleTableSegment tableSegment, final SQLStatementBinderContext binderContext) {
         if (tableSegment.getOwner().isPresent()) {
             return;
@@ -122,6 +157,13 @@ public final class CreateTableStatementBinder implements SQLStatementBinder<Crea
         return databaseName.getValue().isEmpty() || databaseName.getValue().equalsIgnoreCase(currentDatabaseName);
     }
     
+    /**
+     * 检查是否包含Schema.
+     *
+     * @param schemaSearchPath schema search path
+     * @param schemaName Schema 名称
+     * @return 条件满足时返回 true
+     */
     private boolean containsSchema(final Collection<IdentifierValue> schemaSearchPath, final IdentifierValue schemaName) {
         for (IdentifierValue each : schemaSearchPath) {
             if (each.getValue().equalsIgnoreCase(schemaName.getValue())) {

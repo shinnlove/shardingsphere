@@ -25,6 +25,7 @@ import java.sql.SQLException;
 import java.util.Optional;
 
 /**
+ * 定义 MCP 服务中的扩展契约。可从实现 {@link org.apache.shardingsphere.mcp.support.database.exception.dialect.HiveMCPDialectSQLExceptionClassifier} 进入具体处理。
  * Database dialect SQL exception classifier for MCP.
  */
 @SingletonSPI
@@ -40,6 +41,11 @@ public interface MCPDialectSQLExceptionClassifier extends TypedSPI {
      */
     Optional<MCPJDBCErrorCategory> classify(SQLException cause);
     
+    /**
+     * 取得类型.
+     *
+     * @see TypedSPI#getType
+     */
     @Override
     String getType();
 }

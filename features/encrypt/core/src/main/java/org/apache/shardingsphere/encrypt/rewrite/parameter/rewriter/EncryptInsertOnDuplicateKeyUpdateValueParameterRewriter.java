@@ -36,6 +36,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.encrypt.rewrite.parameter.EncryptParameterRewritersRegistry#getParameterRewriters} 构造。调用方可通过 {@link ParameterRewriter} 的契约使用该实现。
  * Insert on duplicate key update parameter rewriter for encrypt.
  */
 @RequiredArgsConstructor
@@ -45,11 +46,17 @@ public final class EncryptInsertOnDuplicateKeyUpdateValueParameterRewriter imple
     
     private final ShardingSphereDatabase database;
     
+    /**
+     * 此方法实现 {@link ParameterRewriter#isNeedRewrite} 定义的契约.
+     */
     @Override
     public boolean isNeedRewrite(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext instanceof InsertStatementContext && ((InsertStatementContext) sqlStatementContext).getSqlStatement().getOnDuplicateKeyColumns().isPresent();
     }
     
+    /**
+     * 此方法实现 {@link ParameterRewriter#rewrite} 定义的契约.
+     */
     @Override
     public void rewrite(final ParameterBuilder paramBuilder, final SQLStatementContext sqlStatementContext, final List<Object> params) {
         InsertStatementContext insertStatementContext = (InsertStatementContext) sqlStatementContext;
@@ -89,6 +96,16 @@ public final class EncryptInsertOnDuplicateKeyUpdateValueParameterRewriter imple
         return paramBuilder instanceof StandardParameterBuilder ? paramMarkerExpression.getParameterMarkerIndex() : index;
     }
     
+    /**
+     * 上层入口见 {@link #rewrite}.
+     *
+     * @param schemaName Schema 名称
+     * @param tableName 表名
+     * @param encryptColumn 加密列
+     * @param logicColumnName 逻辑列名
+     * @param plainValue plain value
+     * @return 结果
+     */
     private Collection<Object> buildAddedParams(final String schemaName, final String tableName, final EncryptColumn encryptColumn, final String logicColumnName, final Object plainValue) {
         Collection<Object> result = new LinkedList<>();
         if (encryptColumn.getAssistedQuery().isPresent()) {

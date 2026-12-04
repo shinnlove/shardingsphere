@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 
 /**
+ * 数据管道中的{@code Range}，保存{@code lowerBound}、{@code lowerInclusive}、{@code upperBound}。
  * Range.
  *
  * @param <T> type of range bound
@@ -40,6 +41,7 @@ public final class Range<T> {
     private final T upperBound;
     
     /**
+     * 创建 {@link Range} 作为返回值。
      * Create closed range.
      *
      * @param <T> type of range bound
@@ -52,6 +54,7 @@ public final class Range<T> {
     }
     
     /**
+     * 创建 {@link Range} 作为返回值。
      * Create open-closed range.
      *
      * @param <T> type of range bound

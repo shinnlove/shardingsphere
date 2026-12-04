@@ -26,6 +26,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
+ * 从 {@link #getMaxToolCallsPerSession} 可进入MCP 服务的处理逻辑。
  * MCP runtime protection policy.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -65,6 +66,14 @@ public final class MCPRuntimeProtectionPolicy {
         return getPositiveIntegerProperty(MAX_COMPLETION_REQUESTS_PER_MINUTE_PROPERTY, DEFAULT_MAX_COMPLETION_REQUESTS_PER_MINUTE);
     }
     
+    /**
+     * {@code configuredValue}为空时返回 {@code defaultValue}.
+     *
+     * @param propertyName 属性名称
+     * @param defaultValue 默认值
+     * @return 结果
+     * @throws IllegalArgumentException 传入值不符合方法检查的约束
+     */
     private static int getPositiveIntegerProperty(final String propertyName, final int defaultValue) {
         String configuredValue = System.getProperty(propertyName);
         if (null == configuredValue) {
@@ -82,6 +91,7 @@ public final class MCPRuntimeProtectionPolicy {
     }
     
     /**
+     * 上层入口见 {@link #createRuntimeProtectionPayload}。
      * Create tool call limit payload.
      *
      * @return tool call limit payload
@@ -108,6 +118,11 @@ public final class MCPRuntimeProtectionPolicy {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #createRuntimeProtectionPayload}.
+     *
+     * @return 结果
+     */
     private static Map<String, Object> createCompletionRateLimitPayload() {
         Map<String, Object> result = new LinkedHashMap<>(5, 1F);
         result.put("scope", "session");
@@ -118,6 +133,11 @@ public final class MCPRuntimeProtectionPolicy {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #createRuntimeProtectionPayload}.
+     *
+     * @return 结果
+     */
     private static Map<String, Object> createSQLExecutionLimitsPayload() {
         Map<String, Object> result = new LinkedHashMap<>(2, 1F);
         result.put("max_rows", createMaxRowsPayload());
@@ -125,6 +145,11 @@ public final class MCPRuntimeProtectionPolicy {
         return result;
     }
     
+    /**
+     * 创建最大数据行协议负载.
+     *
+     * @return 结果
+     */
     private static Map<String, Object> createMaxRowsPayload() {
         Map<String, Object> result = new LinkedHashMap<>(5, 1F);
         result.put("default_value", DEFAULT_MAX_ROWS);
@@ -136,6 +161,11 @@ public final class MCPRuntimeProtectionPolicy {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #createSQLExecutionLimitsPayload}.
+     *
+     * @return 结果
+     */
     private static Map<String, Object> createTimeoutPayload() {
         Map<String, Object> result = new LinkedHashMap<>(5, 1F);
         result.put("default_value", DEFAULT_TIMEOUT_MILLISECONDS);

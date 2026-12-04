@@ -30,6 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 表示 {@code FirebirdPrepareStatementReturn} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * Firebird prepare statement return data packet.
  */
 @Getter
@@ -42,6 +43,11 @@ public final class FirebirdPrepareStatementReturnPacket extends FirebirdPacket {
     
     private final List<FirebirdReturnColumnPacket> describeBind = new ArrayList<>();
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final FirebirdPacketPayload payload) {
         writeInt(FirebirdSQLInfoPacketType.STMT_TYPE, type.getCode(), payload);
@@ -58,16 +64,36 @@ public final class FirebirdPrepareStatementReturnPacket extends FirebirdPacket {
         writeCode(FirebirdCommonInfoPacketType.END, payload);
     }
     
+    /**
+     * 将调用交给 {@code payload.writeInt1}.
+     *
+     * @param code 编码
+     * @param payload 协议负载
+     */
     static void writeCode(final FirebirdInfoPacketType code, final FirebirdPacketPayload payload) {
         payload.writeInt1(code.getCode());
     }
     
+    /**
+     * 上层入口见 {@link #write}.
+     *
+     * @param code 编码
+     * @param value 值
+     * @param payload 协议负载
+     */
     static void writeInt(final FirebirdInfoPacketType code, final int value, final FirebirdPacketPayload payload) {
         payload.writeInt1(code.getCode());
         payload.writeInt2LE(4);
         payload.writeInt4LE(value);
     }
     
+    /**
+     * 写入字符串.
+     *
+     * @param code 编码
+     * @param value 值
+     * @param payload 协议负载
+     */
     static void writeString(final FirebirdInfoPacketType code, final String value, final FirebirdPacketPayload payload) {
         payload.writeInt1(code.getCode());
         byte[] valueBytes = null == value ? new byte[0] : value.getBytes(payload.getCharset());

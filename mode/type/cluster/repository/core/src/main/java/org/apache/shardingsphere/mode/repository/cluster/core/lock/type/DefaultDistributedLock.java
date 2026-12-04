@@ -29,6 +29,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mode.repository.cluster.core.lock.DistributedLockHolder#getDistributedLock} 构造。调用方可通过 {@link DistributedLock} 的契约使用该实现。
  * Default distributed lock.
  */
 public final class DefaultDistributedLock implements DistributedLock {
@@ -41,12 +42,24 @@ public final class DefaultDistributedLock implements DistributedLock {
     
     private final Map<Thread, LockData> threadData = new ConcurrentHashMap<>();
     
+    /**
+     * 由 {@code props.getValue(DefaultLockPropertyKey.INSTANCE_ID)} 初始化 {@code instanceId}.
+     *
+     * @param lockKey 锁键
+     * @param client 客户端
+     * @param props 配置属性
+     */
     public DefaultDistributedLock(final String lockKey, final ClusterPersistRepository client, final DefaultLockTypedProperties props) {
         this.lockKey = lockKey;
         this.client = client;
         instanceId = props.getValue(DefaultLockPropertyKey.INSTANCE_ID);
     }
     
+    /**
+     * 对 {@code threadData} 执行写入键值映射操作.
+     *
+     * @see DistributedLock#tryLock
+     */
     @Override
     public boolean tryLock(final long timeoutMillis) {
         Thread currentThread = Thread.currentThread();
@@ -62,10 +75,21 @@ public final class DefaultDistributedLock implements DistributedLock {
         return true;
     }
     
+    /**
+     * 取 {@code client.persistExclusiveEphemeral} 的返回值作为本次调用结果.
+     *
+     * @param value 值
+     * @return 条件满足时返回 true
+     */
     private boolean persist(final String value) {
         return client.persistExclusiveEphemeral(lockKey, value);
     }
     
+    /**
+     * 满足 {@code newLockCount > 0}时提前结束本次处理.
+     *
+     * @see DistributedLock#unlock
+     */
     @Override
     public void unlock() {
         Thread currentThread = Thread.currentThread();
@@ -82,10 +106,16 @@ public final class DefaultDistributedLock implements DistributedLock {
         }
     }
     
+    /**
+     * 运行模式与元数据治理中的{@code LockData}，保存{@code lockCount}.
+     */
     private static final class LockData {
         
         private final AtomicInteger lockCount = new AtomicInteger(1);
         
+        /**
+         * 将调用交给 {@code lockCount.incrementAndGet}.
+         */
         private void increment() {
             lockCount.incrementAndGet();
         }

@@ -22,6 +22,7 @@ import lombok.NoArgsConstructor;
 import org.apache.seata.tm.api.GlobalTransaction;
 
 /**
+ * 从 {@link #set} 可进入事务管理的处理逻辑。
  * Seata transaction holder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -30,15 +31,17 @@ public final class SeataTransactionHolder {
     private static final ThreadLocal<GlobalTransaction> CONTEXT = new ThreadLocal<>();
     
     /**
+     * 将调用交给 {@code CONTEXT.set}。
      * Set seata global transaction.
      *
-     * @param transaction global transaction context
+     * @param transaction 事务 (global transaction context)
      */
     public static void set(final GlobalTransaction transaction) {
         CONTEXT.set(transaction);
     }
     
     /**
+     * 取 {@code CONTEXT.get} 的返回值作为本次调用结果。
      * Get seata global transaction.
      *
      * @return global transaction
@@ -48,6 +51,7 @@ public final class SeataTransactionHolder {
     }
     
     /**
+     * 将调用交给 {@code CONTEXT.remove}。
      * Clear global transaction.
      */
     public static void clear() {

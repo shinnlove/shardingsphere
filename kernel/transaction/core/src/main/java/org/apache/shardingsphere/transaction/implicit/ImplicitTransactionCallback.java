@@ -20,6 +20,7 @@ package org.apache.shardingsphere.transaction.implicit;
 import java.sql.SQLException;
 
 /**
+ * 定义 事务管理中的{@code ImplicitTransactionCallback} 契约。
  * Implicit transaction callback.
  *
  * @param <T> type of return value

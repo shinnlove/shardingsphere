@@ -24,26 +24,47 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mask.rule.MaskRule#partialUpdate} 构造。调用方可通过 {@link TableMapperRuleAttribute} 的契约使用该实现。
  * Mask table mapper rule attribute.
  */
 public final class MaskTableMapperRuleAttribute implements TableMapperRuleAttribute {
     
     private final Collection<String> logicalTableNames;
     
+    /**
+     * 初始化 {@code logicalTableNames}，由 {@code CaseInsensitiveSet<>} 承担该对象内的相应职责.
+     *
+     * @param maskTableNames 脱敏参与语句的表名集合
+     */
     public MaskTableMapperRuleAttribute(final Collection<String> maskTableNames) {
         logicalTableNames = new CaseInsensitiveSet<>(maskTableNames);
     }
     
+    /**
+     * 返回逻辑参与语句的表名集合.
+     *
+     * @see TableMapperRuleAttribute#getLogicTableNames
+     */
     @Override
     public Collection<String> getLogicTableNames() {
         return logicalTableNames;
     }
     
+    /**
+     * 取 {@code Collections.emptySet} 的返回值作为本次调用结果.
+     *
+     * @see TableMapperRuleAttribute#getDistributedTableNames
+     */
     @Override
     public Collection<String> getDistributedTableNames() {
         return Collections.emptySet();
     }
     
+    /**
+     * 取 {@code Collections.emptySet} 的返回值作为本次调用结果.
+     *
+     * @see TableMapperRuleAttribute#getEnhancedTableNames
+     */
     @Override
     public Collection<String> getEnhancedTableNames() {
         return Collections.emptySet();

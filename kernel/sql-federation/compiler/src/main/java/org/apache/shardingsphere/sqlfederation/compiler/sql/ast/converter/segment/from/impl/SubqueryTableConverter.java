@@ -36,15 +36,17 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 从 {@link #convert} 可进入联邦查询的处理逻辑。
  * Subquery table converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class SubqueryTableConverter {
     
     /**
+     * 语句片段为空时返回 {@code Optional.empty()}。
      * Convert subquery table segment to SQL node.
      *
-     * @param segment subquery table segment
+     * @param segment 语句片段 (subquery table segment)
      * @return SQL node
      */
     public static Optional<SqlNode> convert(final SubqueryTableSegment segment) {

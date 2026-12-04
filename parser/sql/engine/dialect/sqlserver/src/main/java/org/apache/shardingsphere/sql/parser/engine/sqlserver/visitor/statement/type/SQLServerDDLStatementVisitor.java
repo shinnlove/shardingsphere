@@ -132,6 +132,7 @@ import java.util.LinkedList;
 import java.util.stream.Collectors;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitCreateTableClause} 处理 {@code CreateTableClause} 语法分支。
  * DDL statement visitor for SQLServer.
  */
 public final class SQLServerDDLStatementVisitor extends SQLServerStatementVisitor implements DDLStatementVisitor {
@@ -140,11 +141,17 @@ public final class SQLServerDDLStatementVisitor extends SQLServerStatementVisito
         super(databaseType);
     }
     
+    /**
+     * 访问 {@code CreateTable} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitCreateTable(final CreateTableContext ctx) {
         return null == ctx.createTableClause() ? visit(ctx.createTableAsSelectClause()) : visit(ctx.createTableClause());
     }
     
+    /**
+     * 访问 {@code CreateTableClause} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitCreateTableClause(final CreateTableClauseContext ctx) {
@@ -166,6 +173,12 @@ public final class SQLServerDDLStatementVisitor extends SQLServerStatementVisito
                 .build();
     }
     
+    /**
+     * 生成创建定义片段.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private ASTNode generateCreateDefinitionSegment(final CreateTableDefinitionsContext ctx) {
         CollectionValue<CreateDefinitionSegment> result = new CollectionValue<>();
         for (CreateTableDefinitionContext each : ctx.createTableDefinition()) {
@@ -179,6 +192,9 @@ public final class SQLServerDDLStatementVisitor extends SQLServerStatementVisito
         return result;
     }
     
+    /**
+     * 访问 {@code ColumnDefinition} 语法节点，构造 {@code ColumnDefinitionSegment}.
+     */
     @Override
     public ASTNode visitColumnDefinition(final ColumnDefinitionContext ctx) {
         ColumnSegment column = (ColumnSegment) visit(ctx.columnName());
@@ -201,10 +217,22 @@ public final class SQLServerDDLStatementVisitor extends SQLServerStatementVisito
         return result;
     }
     
+    /**
+     * 取得文本.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 文本
+     */
     private String getText(final ParserRuleContext ctx) {
         return ctx.start.getInputStream().getText(new Interval(ctx.start.getStartIndex(), ctx.stop.getStopIndex()));
     }
     
+    /**
+     * 上层入口见 {@link #visitColumnDefinition}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 条件满足时返回 true
+     */
     private boolean isPrimaryKey(final ColumnDefinitionContext ctx) {
         for (ColumnDefinitionOptionContext each : ctx.columnDefinitionOption()) {
             for (ColumnConstraintContext columnConstraint : each.columnConstraint()) {
@@ -221,6 +249,9 @@ public final class SQLServerDDLStatementVisitor extends SQLServerStatementVisito
         return false;
     }
     
+    /**
+     * 访问 {@code TableConstraint} 语法节点，构造 {@code ConstraintDefinitionSegment}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitTableConstraint(final TableConstraintContext ctx) {
@@ -242,6 +273,9 @@ public final class SQLServerDDLStatementVisitor extends SQLServerStatementVisito
         return result;
     }
     
+    /**
+     * 访问 {@code AlterTable} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitAlterTable(final AlterTableContext ctx) {
@@ -266,6 +300,9 @@ public final class SQLServerDDLStatementVisitor extends SQLServerStatementVisito
         return result.build();
     }
     
+    /**
+     * 访问 {@code AlterDefinitionClause} 语法节点，构造 {@code CollectionValue}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitAlterDefinitionClause(final AlterDefinitionClauseContext ctx) {
@@ -288,6 +325,9 @@ public final class SQLServerDDLStatementVisitor extends SQLServerStatementVisito
         return result;
     }
     
+    /**
+     * 访问 {@code AddColumnSpecification} 语法节点，构造 {@code CollectionValue}、{@code AddColumnDefinitionSegment}.
+     */
     @Override
     public ASTNode visitAddColumnSpecification(final AddColumnSpecificationContext ctx) {
         CollectionValue<AddColumnDefinitionSegment> result = new CollectionValue<>();
@@ -304,6 +344,9 @@ public final class SQLServerDDLStatementVisitor extends SQLServerStatementVisito
         return result;
     }
     
+    /**
+     * 访问 {@code ModifyColumnSpecification} 语法节点，构造 {@code ColumnDefinitionSegment}、{@code ModifyColumnDefinitionSegment}.
+     */
     @Override
     public ASTNode visitModifyColumnSpecification(final ModifyColumnSpecificationContext ctx) {
         // TODO visit pk and table ref
@@ -314,6 +357,9 @@ public final class SQLServerDDLStatementVisitor extends SQLServerStatementVisito
         return new ModifyColumnDefinitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), columnDefinition);
     }
     
+    /**
+     * 访问 {@code DropColumnSpecification} 语法节点，构造 {@code DropColumnDefinitionSegment}.
+     */
     @Override
     public ASTNode visitDropColumnSpecification(final DropColumnSpecificationContext ctx) {
         Collection<ColumnSegment> columns = new LinkedList<>();
@@ -323,17 +369,26 @@ public final class SQLServerDDLStatementVisitor extends SQLServerStatementVisito
         return new DropColumnDefinitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), columns);
     }
     
+    /**
+     * 访问 {@code DropTable} 语法节点，构造 {@code DropTableStatement}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitDropTable(final DropTableContext ctx) {
         return new DropTableStatement(getDatabaseType(), ((CollectionValue<SimpleTableSegment>) visit(ctx.tableNames())).getValue(), null != ctx.ifExists(), false);
     }
     
+    /**
+     * 访问 {@code TruncateTable} 语法节点，构造 {@code TruncateStatement}.
+     */
     @Override
     public ASTNode visitTruncateTable(final TruncateTableContext ctx) {
         return new TruncateStatement(getDatabaseType(), Collections.singleton((SimpleTableSegment) visit(ctx.tableName())), Collections.emptyList());
     }
     
+    /**
+     * 访问 {@code CreateIndex} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @SuppressWarnings({"rawtypes", "unchecked"})
     @Override
     public ASTNode visitCreateIndex(final CreateIndexContext ctx) {
@@ -345,16 +400,25 @@ public final class SQLServerDDLStatementVisitor extends SQLServerStatementVisito
                 .build();
     }
     
+    /**
+     * 将 {@code ColumnNameWithSort} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitColumnNameWithSort(final ColumnNameWithSortContext ctx) {
         return visit(ctx.columnName());
     }
     
+    /**
+     * 访问 {@code AlterIndex} 语法节点，构造 {@code AlterIndexStatement}.
+     */
     @Override
     public ASTNode visitAlterIndex(final AlterIndexContext ctx) {
         return new AlterIndexStatement(getDatabaseType(), null == ctx.indexName() ? null : (IndexSegment) visit(ctx.indexName()), null, (SimpleTableSegment) visit(ctx.tableName()));
     }
     
+    /**
+     * 访问 {@code DropIndex} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitDropIndex(final DropIndexContext ctx) {
         return DropIndexStatement.builder()
@@ -365,11 +429,17 @@ public final class SQLServerDDLStatementVisitor extends SQLServerStatementVisito
                 .build();
     }
     
+    /**
+     * 访问 {@code AlterCheckConstraint} 语法节点，构造 {@code ModifyConstraintDefinitionSegment}.
+     */
     @Override
     public ASTNode visitAlterCheckConstraint(final AlterCheckConstraintContext ctx) {
         return new ModifyConstraintDefinitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (ConstraintSegment) visit(ctx.constraintName()));
     }
     
+    /**
+     * 访问 {@code AlterTableDropConstraint} 语法节点，构造 {@code CollectionValue}、{@code DropConstraintDefinitionSegment}.
+     */
     @Override
     public ASTNode visitAlterTableDropConstraint(final AlterTableDropConstraintContext ctx) {
         CollectionValue<DropConstraintDefinitionSegment> result = new CollectionValue<>();
@@ -379,21 +449,33 @@ public final class SQLServerDDLStatementVisitor extends SQLServerStatementVisito
         return result;
     }
     
+    /**
+     * 访问 {@code CreateDatabase} 语法节点，构造 {@code CreateDatabaseStatement}.
+     */
     @Override
     public ASTNode visitCreateDatabase(final CreateDatabaseContext ctx) {
         return new CreateDatabaseStatement(getDatabaseType(), ctx.databaseName().getText(), false);
     }
     
+    /**
+     * 访问 {@code CreateFunction} 语法节点，构造 {@code CreateFunctionStatement}.
+     */
     @Override
     public ASTNode visitCreateFunction(final CreateFunctionContext ctx) {
         return new CreateFunctionStatement(getDatabaseType(), null, null, Collections.emptyList());
     }
     
+    /**
+     * 访问 {@code CreateProcedure} 语法节点，构造 {@code CreateProcedureStatement}.
+     */
     @Override
     public ASTNode visitCreateProcedure(final CreateProcedureContext ctx) {
         return new CreateProcedureStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateView} 语法节点，构造 {@code CreateViewStatement}.
+     */
     @Override
     public ASTNode visitCreateView(final CreateViewContext ctx) {
         CreateViewStatement result = new CreateViewStatement(getDatabaseType());
@@ -404,66 +486,105 @@ public final class SQLServerDDLStatementVisitor extends SQLServerStatementVisito
         return result;
     }
     
+    /**
+     * 访问 {@code CreateTrigger} 语法节点，构造 {@code CreateTriggerStatement}.
+     */
     @Override
     public ASTNode visitCreateTrigger(final CreateTriggerContext ctx) {
         return new CreateTriggerStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateSequence} 语法节点，构造 {@code CreateSequenceStatement}.
+     */
     @Override
     public ASTNode visitCreateSequence(final CreateSequenceContext ctx) {
         return new CreateSequenceStatement(getDatabaseType(), ctx.sequenceName().name().getText());
     }
     
+    /**
+     * 访问 {@code CreateSchema} 语法节点，构造 {@code CreateSchemaStatement}.
+     */
     @Override
     public ASTNode visitCreateSchema(final CreateSchemaContext ctx) {
         return new CreateSchemaStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateService} 语法节点，构造 {@code SQLServerCreateServiceStatement}.
+     */
     @Override
     public ASTNode visitCreateService(final CreateServiceContext ctx) {
         return new SQLServerCreateServiceStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterSchema} 语法节点，构造 {@code AlterSchemaStatement}.
+     */
     @Override
     public ASTNode visitAlterSchema(final AlterSchemaContext ctx) {
         return new AlterSchemaStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterService} 语法节点，构造 {@code SQLServerAlterServiceStatement}.
+     */
     @Override
     public ASTNode visitAlterService(final AlterServiceContext ctx) {
         return new SQLServerAlterServiceStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropSchema} 语法节点，构造 {@code DropSchemaStatement}.
+     */
     @Override
     public ASTNode visitDropSchema(final DropSchemaContext ctx) {
         return new DropSchemaStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropService} 语法节点，构造 {@code SQLServerDropServiceStatement}.
+     */
     @Override
     public ASTNode visitDropService(final DropServiceContext ctx) {
         return new SQLServerDropServiceStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterTrigger} 语法节点，构造 {@code AlterTriggerStatement}.
+     */
     @Override
     public ASTNode visitAlterTrigger(final AlterTriggerContext ctx) {
         return new AlterTriggerStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterSequence} 语法节点，构造 {@code AlterSequenceStatement}.
+     */
     @Override
     public ASTNode visitAlterSequence(final AlterSequenceContext ctx) {
         return new AlterSequenceStatement(getDatabaseType(), null);
     }
     
+    /**
+     * 访问 {@code AlterProcedure} 语法节点，构造 {@code AlterProcedureStatement}.
+     */
     @Override
     public ASTNode visitAlterProcedure(final AlterProcedureContext ctx) {
         return new AlterProcedureStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterFunction} 语法节点，构造 {@code AlterFunctionStatement}.
+     */
     @Override
     public ASTNode visitAlterFunction(final AlterFunctionContext ctx) {
         return new AlterFunctionStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterView} 语法节点，构造 {@code AlterViewStatement}.
+     */
     @Override
     public ASTNode visitAlterView(final AlterViewContext ctx) {
         AlterViewStatement result = new AlterViewStatement(getDatabaseType());
@@ -473,41 +594,65 @@ public final class SQLServerDDLStatementVisitor extends SQLServerStatementVisito
         return result;
     }
     
+    /**
+     * 访问 {@code AlterDatabase} 语法节点，构造 {@code AlterDatabaseStatement}.
+     */
     @Override
     public ASTNode visitAlterDatabase(final AlterDatabaseContext ctx) {
         return new AlterDatabaseStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropDatabase} 语法节点，构造 {@code DropDatabaseStatement}.
+     */
     @Override
     public ASTNode visitDropDatabase(final DropDatabaseContext ctx) {
         return new DropDatabaseStatement(getDatabaseType(), null, false);
     }
     
+    /**
+     * 访问 {@code DropFunction} 语法节点，构造 {@code DropFunctionStatement}.
+     */
     @Override
     public ASTNode visitDropFunction(final DropFunctionContext ctx) {
         return new DropFunctionStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropProcedure} 语法节点，构造 {@code DropProcedureStatement}.
+     */
     @Override
     public ASTNode visitDropProcedure(final DropProcedureContext ctx) {
         return new DropProcedureStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropView} 语法节点，构造 {@code DropViewStatement}.
+     */
     @Override
     public ASTNode visitDropView(final DropViewContext ctx) {
         return new DropViewStatement(getDatabaseType(), ctx.viewName().stream().map(each -> (SimpleTableSegment) visit(each)).collect(Collectors.toList()), null != ctx.ifExists());
     }
     
+    /**
+     * 访问 {@code DropTrigger} 语法节点，构造 {@code DropTriggerStatement}.
+     */
     @Override
     public ASTNode visitDropTrigger(final DropTriggerContext ctx) {
         return new DropTriggerStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropSequence} 语法节点，构造 {@code DropSequenceStatement}.
+     */
     @Override
     public ASTNode visitDropSequence(final DropSequenceContext ctx) {
         return new DropSequenceStatement(getDatabaseType(), Collections.emptyList());
     }
     
+    /**
+     * 访问 {@code DeclareVariable} 语法节点，构造 {@code DeclareVariableStatement}.
+     */
     @Override
     public ASTNode visitDeclareVariable(final DeclareVariableContext ctx) {
         VariableSegment variableName = (VariableSegment) visit(ctx.tableVariable().variableName());
@@ -520,6 +665,9 @@ public final class SQLServerDDLStatementVisitor extends SQLServerStatementVisito
         return new DeclareVariableStatement(getDatabaseType(), variableName, columnDefinitions);
     }
     
+    /**
+     * 访问 {@code VariableTableColumnDefinition} 语法节点，构造 {@code ColumnDefinitionSegment}.
+     */
     @Override
     public ASTNode visitVariableTableColumnDefinition(final VariableTableColumnDefinitionContext ctx) {
         ColumnSegment column = (ColumnSegment) visit(ctx.columnName());
@@ -528,6 +676,12 @@ public final class SQLServerDDLStatementVisitor extends SQLServerStatementVisito
                 isVariableTableColumnPrimaryKey(ctx), isVariableTableColumnNotNull(ctx), getText(ctx));
     }
     
+    /**
+     * 满足 {@code null == ctx.variableTableColumnConstraint()}时返回 {@code false}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 条件满足时返回 true
+     */
     private boolean isVariableTableColumnNotNull(final VariableTableColumnDefinitionContext ctx) {
         if (null == ctx.variableTableColumnConstraint()) {
             return false;
@@ -536,6 +690,12 @@ public final class SQLServerDDLStatementVisitor extends SQLServerStatementVisito
         return null != constraint.NOT() && null != constraint.NULL();
     }
     
+    /**
+     * 满足 {@code null == ctx.variableTableColumnConstraint()}时返回 {@code false}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 条件满足时返回 true
+     */
     private boolean isVariableTableColumnPrimaryKey(final VariableTableColumnDefinitionContext ctx) {
         if (null == ctx.variableTableColumnConstraint()) {
             return false;

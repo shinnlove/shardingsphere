@@ -28,6 +28,7 @@ import java.util.Optional;
 import java.util.Properties;
 
 /**
+ * 影子库中的{@code AbstractColumnMatchedShadowAlgorithm}，保存{@code shadowColumn}、{@code shadowOperationType}。
  * Abstract column matched shadow algorithm.
  */
 @Getter
@@ -41,18 +42,35 @@ public abstract class AbstractColumnMatchedShadowAlgorithm implements ColumnShad
     
     private ShadowOperationType shadowOperationType;
     
+    /**
+     * 从配置属性初始化本实现需要的运行参数.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#init
+     */
     @Override
     public void init(final Properties props) {
         shadowColumn = getShadowColumn(props);
         shadowOperationType = getShadowOperationType(props);
     }
     
+    /**
+     * 校验失败的分支使用 {@code AlgorithmInitializationException} 说明失败原因.
+     *
+     * @param props 配置属性
+     * @return 结果
+     */
     private String getShadowColumn(final Properties props) {
         String result = props.getProperty(COLUMN_PROPS_KEY);
         ShardingSpherePreconditions.checkNotNull(result, () -> new AlgorithmInitializationException(this, "Column shadow algorithm column cannot be null"));
         return result;
     }
     
+    /**
+     * 校验失败的分支使用 {@code AlgorithmInitializationException} 说明失败原因.
+     *
+     * @param props 配置属性
+     * @return {@code ShadowOperationType} 类型的结果
+     */
     private ShadowOperationType getShadowOperationType(final Properties props) {
         String operationType = props.getProperty(OPERATION_PROPS_KEY);
         ShardingSpherePreconditions.checkNotNull(operationType, () -> new AlgorithmInitializationException(this, "Column shadow algorithm operation cannot be null"));
@@ -62,6 +80,9 @@ public abstract class AbstractColumnMatchedShadowAlgorithm implements ColumnShad
         return result.get();
     }
     
+    /**
+     * 此方法实现 {@link ColumnShadowAlgorithm#isShadow} 定义的契约.
+     */
     @Override
     public final boolean isShadow(final PreciseColumnShadowValue<Comparable<?>> shadowValue) {
         String table = shadowValue.getTableName();

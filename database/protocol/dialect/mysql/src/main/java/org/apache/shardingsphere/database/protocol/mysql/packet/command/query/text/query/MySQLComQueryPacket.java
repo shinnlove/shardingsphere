@@ -28,6 +28,7 @@ import org.apache.shardingsphere.infra.hint.SQLHintUtils;
 import java.util.Optional;
 
 /**
+ * 表示 {@code MySQLComQuery} 协议包。
  * COM_QUERY command packet for MySQL.
  *
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/page_protocol_com_query.html">COM_QUERY</a>
@@ -41,6 +42,11 @@ public final class MySQLComQueryPacket extends MySQLCommandPacket implements SQL
     @Getter
     private final HintValueContext hintValueContext;
     
+    /**
+     * 由 {@code SQLHintUtils.extractHint(sql)} 初始化 {@code hintValueContext}.
+     *
+     * @param sql SQL
+     */
     public MySQLComQueryPacket(final String sql) {
         super(MySQLCommandPacketType.COM_QUERY);
         hintValueContext = SQLHintUtils.extractHint(sql);
@@ -48,6 +54,11 @@ public final class MySQLComQueryPacket extends MySQLCommandPacket implements SQL
         originalSQLBytes = null;
     }
     
+    /**
+     * 由 {@code SQLHintUtils.extractHint(originSQL)} 初始化 {@code hintValueContext}.
+     *
+     * @param payload 协议负载
+     */
     public MySQLComQueryPacket(final MySQLPacketPayload payload) {
         super(MySQLCommandPacketType.COM_QUERY);
         byte[] sqlBytes = payload.readStringEOFByBytes();
@@ -57,17 +68,28 @@ public final class MySQLComQueryPacket extends MySQLCommandPacket implements SQL
         originalSQLBytes = sqlBytes;
     }
     
+    /**
+     * 将调用交给 {@code payload.writeStringEOF}.
+     *
+     * @see MySQLCommandPacket#doWrite
+     */
     @Override
     public void doWrite(final MySQLPacketPayload payload) {
         payload.writeStringEOF(sql);
     }
     
+    /**
+     * 返回SQL.
+     *
+     * @see SQLReceivedPacket#getSQL
+     */
     @Override
     public String getSQL() {
         return sql;
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Find original SQL bytes received from packet payload.
      *
      * @return original SQL bytes if constructed from packet payload

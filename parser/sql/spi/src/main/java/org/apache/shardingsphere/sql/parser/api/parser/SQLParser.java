@@ -20,6 +20,7 @@ package org.apache.shardingsphere.sql.parser.api.parser;
 import org.apache.shardingsphere.sql.parser.api.ASTNode;
 
 /**
+ * 定义 SQL 解析中的{@code SQLParser} 契约。
  * SQL parser.
  */
 public interface SQLParser {

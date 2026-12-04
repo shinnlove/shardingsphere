@@ -25,6 +25,7 @@ import org.apache.shardingsphere.sql.parser.api.parser.SQLParser;
 import org.apache.shardingsphere.sql.parser.engine.core.ParseASTNode;
 
 /**
+ * 从 {@link #parse} 可进入该类型的处理逻辑。
  * SQL parser for global clock DistSQL.
  */
 public final class GlobalClockDistSQLParser extends GlobalClockDistSQLStatementParser implements SQLParser {
@@ -33,6 +34,11 @@ public final class GlobalClockDistSQLParser extends GlobalClockDistSQLStatementP
         super(input);
     }
     
+    /**
+     * 创建 {@link ParseASTNode} 作为返回值.
+     *
+     * @see SQLParser#parse
+     */
     @Override
     public ASTNode parse() {
         return new ParseASTNode(execute(), (CommonTokenStream) getTokenStream());

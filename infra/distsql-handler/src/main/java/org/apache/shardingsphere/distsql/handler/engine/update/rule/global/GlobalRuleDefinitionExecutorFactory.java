@@ -25,6 +25,7 @@ import org.apache.shardingsphere.infra.metadata.database.rule.RuleMetaData;
 import org.apache.shardingsphere.infra.spi.type.typed.TypedSPILoader;
 
 /**
+ * 从 {@link #newInstance} 可进入DistSQL 执行的处理逻辑。
  * Global rule definition executor factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -44,6 +45,12 @@ public final class GlobalRuleDefinitionExecutorFactory {
         return result;
     }
     
+    /**
+     * 将调用交给 {@code executor.setRule}.
+     *
+     * @param executor 执行器
+     * @param globalRuleMetaData 全局规则元数据
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static void setAttributes(final GlobalRuleDefinitionExecutor executor, final RuleMetaData globalRuleMetaData) {
         executor.setRule(globalRuleMetaData.getSingleRule(executor.getRuleClass()));

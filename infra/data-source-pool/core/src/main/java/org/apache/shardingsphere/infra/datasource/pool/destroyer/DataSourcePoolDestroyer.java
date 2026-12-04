@@ -28,6 +28,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.datasource.pool.props.validator.DataSourcePoolPropertiesValidator#validateConnection} 构造。
  * Data source pool destroyer.
  */
 @RequiredArgsConstructor
@@ -36,6 +37,7 @@ public final class DataSourcePoolDestroyer {
     private final DataSource dataSource;
     
     /**
+     * 满足 {@code !(dataSource instanceof AutoCloseable)}时提前结束本次处理。
      * Asynchronous destroy data source pool gracefully.
      */
     public void asyncDestroy() {

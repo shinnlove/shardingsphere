@@ -32,6 +32,9 @@ import org.apache.shardingsphere.mcp.support.protocol.payload.MCPItemsPayload;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * MCP 服务中的{@code AbstractShardingResourceHandler}，保存{@code resourceUriTemplate}、{@code inspectionService}.
+ */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 abstract class AbstractShardingResourceHandler implements MCPResourceHandler<MCPFeatureRequestContext> {
     
@@ -40,16 +43,31 @@ abstract class AbstractShardingResourceHandler implements MCPResourceHandler<MCP
     @Getter(AccessLevel.PROTECTED)
     private final ShardingInspectionService inspectionService = new ShardingInspectionService();
     
+    /**
+     * 匹配的上下文类型为 {@code MCPFeatureRequestContext.class}.
+     *
+     * @see MCPResourceHandler#getContextType
+     */
     @Override
     public Class<MCPFeatureRequestContext> getContextType() {
         return MCPFeatureRequestContext.class;
     }
     
+    /**
+     * 资源的 URI 模板为 {@code resourceUriTemplate}.
+     *
+     * @see MCPResourceHandler#getResourceUriTemplate
+     */
     @Override
     public String getResourceUriTemplate() {
         return resourceUriTemplate;
     }
     
+    /**
+     * 创建 {@link MCPItemsPayload} 作为返回值.
+     *
+     * @see MCPResourceHandler#handle
+     */
     @Override
     public MCPSuccessPayload handle(final MCPFeatureRequestContext requestContext, final MCPResourceURIVariables uriVariables) {
         return new MCPItemsPayload(query(requestContext, uriVariables),

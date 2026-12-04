@@ -23,18 +23,34 @@ import org.apache.shardingsphere.database.protocol.postgresql.packet.identifier.
 import org.apache.shardingsphere.database.protocol.postgresql.payload.PostgreSQLPacketPayload;
 
 /**
+ * 表示 {@code PostgreSQLComFlush} 协议包。本类型的 {@link #write} 为空实现。
  * Command flush packet for PostgreSQL.
  **/
 public final class PostgreSQLComFlushPacket extends PostgreSQLCommandPacket {
     
+    /**
+     * 按照该协议包的字段顺序从负载读取数据.
+     *
+     * @param payload 协议负载
+     */
     public PostgreSQLComFlushPacket(final PostgreSQLPacketPayload payload) {
         payload.readInt4();
     }
     
+    /**
+     * 此包的写方法为空，调用时不向协议负载追加字段.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final PostgreSQLPacketPayload payload) {
     }
     
+    /**
+     * 取得标识符.
+     *
+     * @see org.apache.shardingsphere.database.protocol.postgresql.packet.identifier.PostgreSQLIdentifierPacket#getIdentifier
+     */
     @Override
     public PostgreSQLIdentifierTag getIdentifier() {
         return PostgreSQLCommandPacketType.FLUSH_COMMAND;

@@ -31,31 +31,68 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
+ * 通过 {@link RuleConfigurationToDistSQLConverter} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code EncryptRuleConfiguration.class}。
  * Encrypt rule configuration to DistSQL converter.
  */
 public final class EncryptRuleConfigurationToDistSQLConverter implements RuleConfigurationToDistSQLConverter<EncryptRuleConfiguration> {
     
+    /**
+     * 此方法实现 {@link RuleConfigurationToDistSQLConverter#convert} 定义的契约.
+     */
     @Override
     public String convert(final EncryptRuleConfiguration ruleConfig) {
         return ruleConfig.getTables().isEmpty() ? "" : EncryptConvertDistSQLConstants.CREATE_ENCRYPT_RULE + convertEncryptTables(ruleConfig) + DistSQLConstants.SEMI;
     }
     
+    /**
+     * 转换加密表集合.
+     *
+     * @param ruleConfig 规则配置
+     * @return {@code String} 类型的结果
+     */
     private String convertEncryptTables(final EncryptRuleConfiguration ruleConfig) {
         return ruleConfig.getTables().stream().map(each -> convertEncryptTable(ruleConfig, each)).collect(Collectors.joining(DistSQLConstants.COMMA + System.lineSeparator()));
     }
     
+    /**
+     * 转换加密表.
+     *
+     * @param ruleConfig 规则配置
+     * @param tableRuleConfig 表规则配置
+     * @return {@code String} 类型的结果
+     */
     private String convertEncryptTable(final EncryptRuleConfiguration ruleConfig, final EncryptTableRuleConfiguration tableRuleConfig) {
         return String.format(EncryptConvertDistSQLConstants.ENCRYPT_TABLE, tableRuleConfig.getName(), convertEncryptColumns(tableRuleConfig.getColumns(), ruleConfig.getEncryptors()));
     }
     
+    /**
+     * 转换加密各列.
+     *
+     * @param columnRuleConfigs 列规则配置集合
+     * @param encryptors encryptors
+     * @return {@code String} 类型的结果
+     */
     private String convertEncryptColumns(final Collection<EncryptColumnRuleConfiguration> columnRuleConfigs, final Map<String, AlgorithmConfiguration> encryptors) {
         return columnRuleConfigs.stream().map(each -> convertEncryptColumn(each, encryptors)).collect(Collectors.joining(DistSQLConstants.COMMA + System.lineSeparator()));
     }
     
+    /**
+     * 转换加密列.
+     *
+     * @param columnRuleConfig 列规则配置
+     * @param encryptors encryptors
+     * @return {@code String} 类型的结果
+     */
     private String convertEncryptColumn(final EncryptColumnRuleConfiguration columnRuleConfig, final Map<String, AlgorithmConfiguration> encryptors) {
         return String.format(EncryptConvertDistSQLConstants.ENCRYPT_COLUMN, columnRuleConfig.getName(), convertColumns(columnRuleConfig), convertEncryptAlgorithms(columnRuleConfig, encryptors));
     }
     
+    /**
+     * 转换各列.
+     *
+     * @param columnRuleConfig 列规则配置
+     * @return {@code String} 类型的结果
+     */
     private String convertColumns(final EncryptColumnRuleConfiguration columnRuleConfig) {
         StringBuilder result = new StringBuilder();
         result.append(String.format(EncryptConvertDistSQLConstants.CIPHER, columnRuleConfig.getCipher().getName()));
@@ -66,6 +103,13 @@ public final class EncryptRuleConfigurationToDistSQLConverter implements RuleCon
         return result.toString();
     }
     
+    /**
+     * 转换加密算法集合.
+     *
+     * @param columnRuleConfig 列规则配置
+     * @param encryptors encryptors
+     * @return {@code String} 类型的结果
+     */
     private String convertEncryptAlgorithms(final EncryptColumnRuleConfiguration columnRuleConfig, final Map<String, AlgorithmConfiguration> encryptors) {
         StringBuilder result = new StringBuilder();
         result.append(String.format(EncryptConvertDistSQLConstants.ENCRYPT_ALGORITHM, AlgorithmDistSQLConverter.getAlgorithmType(encryptors.get(columnRuleConfig.getCipher().getEncryptorName()))));
@@ -76,6 +120,11 @@ public final class EncryptRuleConfigurationToDistSQLConverter implements RuleCon
         return result.toString();
     }
     
+    /**
+     * 此实现的类型标识为 {@code EncryptRuleConfiguration.class}.
+     *
+     * @see RuleConfigurationToDistSQLConverter#getType
+     */
     @Override
     public Class<EncryptRuleConfiguration> getType() {
         return EncryptRuleConfiguration.class;

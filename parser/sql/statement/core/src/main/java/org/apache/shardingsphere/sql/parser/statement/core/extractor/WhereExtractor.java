@@ -34,6 +34,7 @@ import java.util.LinkedList;
 import java.util.Optional;
 
 /**
+ * 从 {@link #extractSubqueryWhereSegments} 可进入SQL 解析的处理逻辑。
  * Where extractor.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -59,6 +60,12 @@ public final class WhereExtractor {
         return extractJoinWhereSegments(updateStatement.getTable());
     }
     
+    /**
+     * 满足 {@code !(tableSegment instanceof JoinTableSegment)}时返回 {@code Collections.emptyList()}.
+     *
+     * @param tableSegment 表片段
+     * @return 结果
+     */
     private static Collection<WhereSegment> extractJoinWhereSegments(final TableSegment tableSegment) {
         if (!(tableSegment instanceof JoinTableSegment)) {
             return Collections.emptyList();
@@ -77,6 +84,12 @@ public final class WhereExtractor {
         return generateWhereSegment(joinTableSegment.getCondition());
     }
     
+    /**
+     * 创建 {@link WhereSegment} 作为返回值.
+     *
+     * @param expressionSegment 表达式片段
+     * @return {@code WhereSegment} 类型的结果
+     */
     private static WhereSegment generateWhereSegment(final ExpressionSegment expressionSegment) {
         return new WhereSegment(expressionSegment.getStartIndex(), expressionSegment.getStopIndex(), expressionSegment);
     }
@@ -98,9 +111,10 @@ public final class WhereExtractor {
     }
     
     /**
+     * 处理 {@code extractHierarchicalQueryWhereSegments}，将结果作为 {@code Collection<WhereSegment>} 交还调用方.
      * Extract hierarchical query where segments from select statement.
      *
-     * @param selectStatement to be extracted select statement
+     * @param selectStatement 选择语句 (to be extracted select statement)
      * @return extracted hierarchical query where segments
      */
     public static Collection<WhereSegment> extractHierarchicalQueryWhereSegments(final SelectStatement selectStatement) {
@@ -108,6 +122,12 @@ public final class WhereExtractor {
         return hierarchicalQuery.isPresent() ? extractHierarchicalQueryWhereSegments(hierarchicalQuery.get()) : Collections.emptyList();
     }
     
+    /**
+     * 完成 {@code extractHierarchicalQueryWhereSegments} 后返回 {@code result}.
+     *
+     * @param hierarchicalQuerySegment hierarchical query segment
+     * @return 结果
+     */
     private static Collection<WhereSegment> extractHierarchicalQueryWhereSegments(final HierarchicalQuerySegment hierarchicalQuerySegment) {
         Collection<WhereSegment> result = new LinkedList<>();
         if (null != hierarchicalQuerySegment.getStartWith()) {

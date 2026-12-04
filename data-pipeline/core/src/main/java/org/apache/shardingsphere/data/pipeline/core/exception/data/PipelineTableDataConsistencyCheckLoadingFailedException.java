@@ -21,6 +21,8 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.metadata.database.schema.QualifiedTable;
 
 /**
+ * 在 数据管道 路径上报告 {@code PipelineTableDataConsistencyCheckLoadingFailed} 错误。可从
+ * {@link org.apache.shardingsphere.data.pipeline.core.consistencycheck.table.calculator.CRC32TableInventoryCheckCalculator#calculateCRC32} 的构造位置查看触发条件。
  * Pipeline table data consistency check loading failed exception.
  */
 public final class PipelineTableDataConsistencyCheckLoadingFailedException extends PipelineDataException {
@@ -31,6 +33,12 @@ public final class PipelineTableDataConsistencyCheckLoadingFailedException exten
         this(qualifiedTable, null);
     }
     
+    /**
+     * 以 {@code XOpenSQLState.CONNECTION_EXCEPTION} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param qualifiedTable qualified table
+     * @param cause cause
+     */
     public PipelineTableDataConsistencyCheckLoadingFailedException(final QualifiedTable qualifiedTable, final Exception cause) {
         super(XOpenSQLState.CONNECTION_EXCEPTION, 1, String.format("Data check table '%s' failed.", qualifiedTable), cause);
     }

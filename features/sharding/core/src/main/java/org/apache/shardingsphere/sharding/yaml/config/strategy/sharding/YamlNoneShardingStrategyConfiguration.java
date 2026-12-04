@@ -18,6 +18,8 @@
 package org.apache.shardingsphere.sharding.yaml.config.strategy.sharding;
 
 /**
+ * 保存 {@code NoneShardingStrategy} 的 YAML 配置形态。可在 {@link org.apache.shardingsphere.sharding.yaml.swapper.strategy.YamlShardingStrategyConfigurationSwapper#swapToYamlConfiguration}
+ * 查看构造位置。
  * None sharding strategy configuration for YAML.
  */
 public final class YamlNoneShardingStrategyConfiguration implements YamlBaseShardingStrategyConfiguration {

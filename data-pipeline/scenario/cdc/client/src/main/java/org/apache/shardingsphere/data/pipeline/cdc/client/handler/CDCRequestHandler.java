@@ -40,6 +40,7 @@ import java.util.Optional;
 import java.util.function.Consumer;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.cdc.client.CDCClient#connect} 构造。
  * CDC request handler.
  */
 @RequiredArgsConstructor
@@ -52,6 +53,9 @@ public final class CDCRequestHandler extends ChannelInboundHandlerAdapter {
     
     private final ServerErrorResultHandler errorResultHandler;
     
+    /**
+     * 处理 {@code channelRegistered} 时使用 {@link ClientConnectionContext}.
+     */
     @Override
     public void channelRegistered(final ChannelHandlerContext ctx) {
         ClientConnectionContext context = new ClientConnectionContext();
@@ -66,6 +70,9 @@ public final class CDCRequestHandler extends ChannelInboundHandlerAdapter {
         ctx.fireChannelInactive();
     }
     
+    /**
+     * 处理 {@code channelRead} 时使用 {@link ServerErrorResult}.
+     */
     @Override
     public void channelRead(final ChannelHandlerContext ctx, final Object msg) {
         CDCResponse response = (CDCResponse) msg;
@@ -108,11 +115,20 @@ public final class CDCRequestHandler extends ChannelInboundHandlerAdapter {
         responseFuture.ifPresent(ResponseFuture::countDown);
     }
     
+    /**
+     * 上层入口见 {@link #channelRead}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param result 结果
+     */
     private void processDataRecords(final ChannelHandlerContext ctx, final DataRecordResult result) {
         consumer.accept(result.getRecordList());
         ctx.channel().writeAndFlush(CDCRequest.newBuilder().setType(Type.ACK_STREAMING).setAckStreamingRequestBody(AckStreamingRequestBody.newBuilder().setAckId(result.getAckId()).build()).build());
     }
     
+    /**
+     * 将调用交给 {@code exceptionHandler.handleException}.
+     */
     @Override
     public void exceptionCaught(final ChannelHandlerContext ctx, final Throwable cause) {
         exceptionHandler.handleException(ctx, cause);

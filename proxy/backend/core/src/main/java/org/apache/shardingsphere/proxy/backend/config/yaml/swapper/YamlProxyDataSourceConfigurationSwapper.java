@@ -23,20 +23,28 @@ import org.apache.shardingsphere.infra.datasource.pool.config.PoolConfiguration;
 import org.apache.shardingsphere.proxy.backend.config.yaml.YamlProxyDataSourceConfiguration;
 
 /**
+ * 处理 YAML 表示和配置对象之间的映射。
  * YAML proxy data source configuration swapper.
  */
 public final class YamlProxyDataSourceConfigurationSwapper {
     
     /**
+     * 创建 {@link DataSourceConfiguration} 作为返回值。
      * Swap YAML proxy data source configuration to data source configuration.
      *
-     * @param yamlConfig YAML proxy data source configuration
+     * @param yamlConfig YAML 配置对象 (YAML proxy data source configuration)
      * @return data source configuration
      */
     public DataSourceConfiguration swap(final YamlProxyDataSourceConfiguration yamlConfig) {
         return new DataSourceConfiguration(swapConnectionConfiguration(yamlConfig), swapPoolConfiguration(yamlConfig));
     }
     
+    /**
+     * 创建 {@link ConnectionConfiguration} 作为返回值.
+     *
+     * @param yamlConfig YAML 配置对象
+     * @return {@code ConnectionConfiguration} 类型的结果
+     */
     private ConnectionConfiguration swapConnectionConfiguration(final YamlProxyDataSourceConfiguration yamlConfig) {
         return new ConnectionConfiguration(yamlConfig.getDataSourceClassName(), yamlConfig.getDriverClassName(), yamlConfig.getUrl(), yamlConfig.getUsername(), yamlConfig.getPassword());
     }

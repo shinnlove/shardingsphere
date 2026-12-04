@@ -24,12 +24,21 @@ import org.apache.shardingsphere.sharding.route.engine.condition.value.ShardingC
 import java.util.Collection;
 
 /**
+ * 在 数据分片 路径上报告 {@code MismatchedShardingDataSourceRouteInfo} 错误。可从
+ * {@link org.apache.shardingsphere.sharding.route.engine.type.standard.ShardingStandardRouteEngine#routeDataSources} 的构造位置查看触发条件。
  * Mismatched sharding data source route info exception.
  */
 public final class MismatchedShardingDataSourceRouteInfoException extends ShardingSQLException {
     
     private static final long serialVersionUID = -345707079477626285L;
     
+    /**
+     * 以 {@code XOpenSQLState.CHECK_OPTION_VIOLATION} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param routeDataSourceNames 路由数据源名称集合
+     * @param actualDataSourceNames 实际数据源名称集合
+     * @param shardingConditionValues 一组分片条件值集合
+     */
     public MismatchedShardingDataSourceRouteInfoException(final Collection<String> routeDataSourceNames, final Collection<String> actualDataSourceNames,
                                                           final Collection<ShardingConditionValue> shardingConditionValues) {
         super(XOpenSQLState.CHECK_OPTION_VIOLATION, 55,

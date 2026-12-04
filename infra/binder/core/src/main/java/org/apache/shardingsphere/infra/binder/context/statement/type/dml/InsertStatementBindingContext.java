@@ -48,6 +48,7 @@ import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
+ * 由 {@link InsertStatementContext#bindParameters} 创建，用于在该次处理过程中传递上下文。
  * Insert SQL statement binding context.
  */
 public final class InsertStatementBindingContext implements SQLStatementContext {
@@ -76,6 +77,12 @@ public final class InsertStatementBindingContext implements SQLStatementContext 
                 .createGenerateKeyContext(baseContext.getInsertColumnNamesAndIndexes(), insertValueContexts, params).orElse(null);
     }
     
+    /**
+     * 取得插入值集合参数列表偏移量.
+     *
+     * @param params 当前调用的参数列表
+     * @return 插入值集合参数列表偏移量
+     */
     private int getInsertValuesParametersOffset(final List<Object> params) {
         if (params.size() < baseContext.getSqlStatement().getParameterCount()) {
             return 0;
@@ -111,6 +118,14 @@ public final class InsertStatementBindingContext implements SQLStatementContext 
         return Integer.MAX_VALUE == firstParameterIndex ? result : firstParameterIndex;
     }
     
+    /**
+     * 取得插入值上下文集合.
+     *
+     * @param params 当前调用的参数列表
+     * @param paramsOffset params offset
+     * @param valueExpressions 值表达式集合
+     * @return 插入值上下文集合
+     */
     private List<InsertValueContext> getInsertValueContexts(final List<Object> params, final AtomicInteger paramsOffset, final List<List<ExpressionSegment>> valueExpressions) {
         List<InsertValueContext> result = new ArrayList<>(valueExpressions.size());
         for (Collection<ExpressionSegment> each : valueExpressions) {
@@ -121,6 +136,15 @@ public final class InsertStatementBindingContext implements SQLStatementContext 
         return result;
     }
     
+    /**
+     * 满足 {@code !baseContext.getSqlStatement().getInsertSelect().isPresent()}时返回 {@code Optional.empty()}.
+     *
+     * @param params 当前调用的参数列表
+     * @param paramsOffset params offset
+     * @param metaData 元数据
+     * @param currentDatabaseName 会话当前选用的数据库名
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<InsertSelectContext> getInsertSelectContext(final List<Object> params, final AtomicInteger paramsOffset,
                                                                  final ShardingSphereMetaData metaData, final String currentDatabaseName) {
         if (!baseContext.getSqlStatement().getInsertSelect().isPresent()) {
@@ -137,6 +161,12 @@ public final class InsertStatementBindingContext implements SQLStatementContext 
         return Optional.of(insertSelectContext);
     }
     
+    /**
+     * 满足 {@code !withSegment.isPresent()}时返回 {@code selectStatement}.
+     *
+     * @param insertSelectSegment 插入查询片段
+     * @return 结果
+     */
     private SelectStatement createInsertSelectStatement(final SubquerySegment insertSelectSegment) {
         SelectStatement selectStatement = insertSelectSegment.getSelect();
         Optional<WithSegment> withSegment = baseContext.getSqlStatement().getWith();
@@ -157,6 +187,13 @@ public final class InsertStatementBindingContext implements SQLStatementContext 
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #createInsertSelectStatement}.
+     *
+     * @param insertSelectSegment 插入查询片段
+     * @param withSegment 包含片段
+     * @return 结果
+     */
     private Collection<ParameterMarkerSegment> getInsertSelectParameterMarkers(final SubquerySegment insertSelectSegment, final WithSegment withSegment) {
         Collection<ParameterMarkerSegment> result = new LinkedList<>();
         for (ParameterMarkerSegment each : baseContext.getSqlStatement().getParameterMarkers()) {
@@ -178,6 +215,11 @@ public final class InsertStatementBindingContext implements SQLStatementContext 
         }
     }
     
+    /**
+     * 设置投影查询子查询类型.
+     *
+     * @param selectStatementContext 选择语句上下文
+     */
     private void setProjectionSelectSubqueryType(final SelectStatementContext selectStatementContext) {
         for (Entry<Integer, SelectStatementContext> entry : selectStatementContext.getSubqueryContexts().entrySet()) {
             if (entry.getKey() >= selectStatementContext.getProjectionsContext().getStartIndex() && entry.getKey() <= selectStatementContext.getProjectionsContext().getStopIndex()) {
@@ -186,6 +228,13 @@ public final class InsertStatementBindingContext implements SQLStatementContext 
         }
     }
     
+    /**
+     * 满足 {@code !onDuplicateKeyColumnsSegment.isPresent()}时返回 {@code Optional.empty()}.
+     *
+     * @param params 当前调用的参数列表
+     * @param parametersOffset 参数列表偏移量
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<OnDuplicateUpdateContext> getOnDuplicateKeyUpdateValueContext(final List<Object> params, final AtomicInteger parametersOffset) {
         Optional<OnDuplicateKeyColumnsSegment> onDuplicateKeyColumnsSegment = baseContext.getSqlStatement().getOnDuplicateKeyColumns();
         if (!onDuplicateKeyColumnsSegment.isPresent()) {
@@ -240,6 +289,7 @@ public final class InsertStatementBindingContext implements SQLStatementContext 
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get generated key context.
      *
      * @return generated key context
@@ -248,11 +298,21 @@ public final class InsertStatementBindingContext implements SQLStatementContext 
         return Optional.ofNullable(generatedKeyContext);
     }
     
+    /**
+     * 取 {@code baseContext.getSqlStatement} 的返回值作为本次调用结果.
+     *
+     * @see SQLStatementContext#getSqlStatement
+     */
     @Override
     public InsertStatement getSqlStatement() {
         return baseContext.getSqlStatement();
     }
     
+    /**
+     * 取 {@code baseContext.getTablesContext} 的返回值作为本次调用结果.
+     *
+     * @see SQLStatementContext#getTablesContext
+     */
     @Override
     public TablesContext getTablesContext() {
         return baseContext.getTablesContext();

@@ -28,6 +28,7 @@ import org.apache.shardingsphere.proxy.frontend.postgresql.PostgreSQLFrontendEng
 import org.apache.shardingsphere.proxy.frontend.spi.DatabaseProtocolFrontendEngine;
 
 /**
+ * 通过 {@link DatabaseProtocolFrontendEngine} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "openGauss"}。
  * Frontend engine for openGauss.
  */
 @Getter
@@ -42,11 +43,21 @@ public final class OpenGaussFrontendEngine implements DatabaseProtocolFrontendEn
     
     private final OpenGaussPacketCodecEngine codecEngine = new OpenGaussPacketCodecEngine();
     
+    /**
+     * 将调用交给 {@code postgresqlFrontendEngine.release}.
+     *
+     * @see DatabaseProtocolFrontendEngine#release
+     */
     @Override
     public void release(final ConnectionSession connectionSession) {
         postgresqlFrontendEngine.release(connectionSession);
     }
     
+    /**
+     * 在此实现中调用 {@code isInTransaction}.
+     *
+     * @see DatabaseProtocolFrontendEngine#handleException
+     */
     @Override
     public void handleException(final ConnectionSession connectionSession, final Exception exception) {
         if (connectionSession.getTransactionStatus().isInTransaction() && !connectionSession.getConnectionContext().getTransactionContext().isExceptionOccur()
@@ -55,6 +66,11 @@ public final class OpenGaussFrontendEngine implements DatabaseProtocolFrontendEn
         }
     }
     
+    /**
+     * 适用的数据库方言为 {@code "openGauss"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "openGauss";

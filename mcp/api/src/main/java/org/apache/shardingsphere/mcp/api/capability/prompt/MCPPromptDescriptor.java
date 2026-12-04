@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code MCPPromptDescriptor}，保存名称、{@code title}、{@code description}。
  * SDK-independent MCP prompt descriptor.
  */
 @RequiredArgsConstructor

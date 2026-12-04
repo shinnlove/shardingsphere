@@ -30,6 +30,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dcl.Re
 import java.util.Collections;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitGrant} 处理 {@code Grant} 语法分支。
  * DCL statement visitor for SQL92.
  */
 public final class SQL92DCLStatementVisitor extends SQL92StatementVisitor implements DCLStatementVisitor {
@@ -38,12 +39,18 @@ public final class SQL92DCLStatementVisitor extends SQL92StatementVisitor implem
         super(databaseType);
     }
     
+    /**
+     * 访问 {@code Grant} 语法节点，构造 {@code GrantStatement}.
+     */
     @Override
     public ASTNode visitGrant(final GrantContext ctx) {
         return new GrantStatement(getDatabaseType(),
                 null == ctx.privilegeClause() ? Collections.emptyList() : Collections.singleton((SimpleTableSegment) visit(ctx.privilegeClause().onObjectClause().privilegeLevel().tableName())));
     }
     
+    /**
+     * 访问 {@code Revoke} 语法节点，构造 {@code RevokeStatement}.
+     */
     @Override
     public ASTNode visitRevoke(final RevokeContext ctx) {
         return new RevokeStatement(getDatabaseType(),

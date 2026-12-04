@@ -31,6 +31,7 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 执行与 {@link ShowSQLParserRuleStatement} 对应的 DistSQL 查询操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Show SQL parser rule executor.
  */
 @Setter
@@ -38,22 +39,42 @@ public final class ShowSQLParserRuleExecutor implements DistSQLQueryExecutor<Sho
     
     private SQLParserRule rule;
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ShowSQLParserRuleStatement sqlStatement) {
         return Arrays.asList("parse_tree_cache", "sql_statement_cache");
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ShowSQLParserRuleStatement sqlStatement, final ContextManager contextManager) {
         SQLParserRuleConfiguration ruleConfig = rule.getConfiguration();
         return Collections.singleton(new LocalDataQueryResultRow(String.valueOf(ruleConfig.getParseTreeCache()), String.valueOf(ruleConfig.getSqlStatementCache())));
     }
     
+    /**
+     * 适用的规则类型为 {@code SQLParserRule.class}.
+     *
+     * @see DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<SQLParserRule> getRuleClass() {
         return SQLParserRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShowSQLParserRuleStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ShowSQLParserRuleStatement> getType() {
         return ShowSQLParserRuleStatement.class;

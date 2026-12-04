@@ -24,12 +24,18 @@ import java.util.Arrays;
 import java.util.Collection;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.connector.firebird.metadata.database.FirebirdDatabaseMetaData#getFunctionOption} 构造。调用方可通过 {@link DialectFunctionOption} 的契约使用该实现。
  * Function option of Firebird.
  */
 public final class FirebirdFunctionOption implements DialectFunctionOption {
     
     private static final Collection<String> UNPARENTHESIZED_FUNCTION_NAMES = new CaseInsensitiveSet<>(Arrays.asList("CURRENT_DATE", "CURRENT_TIME", "CURRENT_TIMESTAMP", "CURRENT_USER"));
     
+    /**
+     * 返回当前保存的 {@code UNPARENTHESIZED_FUNCTION_NAMES}.
+     *
+     * @see DialectFunctionOption#getUnparenthesizedFunctionNames
+     */
     @Override
     public Collection<String> getUnparenthesizedFunctionNames() {
         return UNPARENTHESIZED_FUNCTION_NAMES;

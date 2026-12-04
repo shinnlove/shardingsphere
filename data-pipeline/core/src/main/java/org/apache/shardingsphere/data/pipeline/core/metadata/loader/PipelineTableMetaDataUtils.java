@@ -36,10 +36,11 @@ import java.util.stream.Collectors;
 public final class PipelineTableMetaDataUtils {
     
     /**
+     * 取得唯一键各列。
      * Get unique key columns.
      *
-     * @param schemaName schema name
-     * @param tableName table name
+     * @param schemaName Schema 名称 (schema name)
+     * @param tableName 表名 (table name)
      * @param metaDataLoader meta data loader
      * @return pipeline columns meta data
      */
@@ -49,6 +50,12 @@ public final class PipelineTableMetaDataUtils {
         return getUniqueKeyColumns(tableMetaData);
     }
     
+    /**
+     * 取得唯一键各列.
+     *
+     * @param tableMetaData 表元数据
+     * @return 唯一键各列
+     */
     private static List<PipelineColumnMetaData> getUniqueKeyColumns(final PipelineTableMetaData tableMetaData) {
         List<String> primaryKeys = tableMetaData.getPrimaryKeyColumns();
         if (!primaryKeys.isEmpty()) {

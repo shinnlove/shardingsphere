@@ -27,6 +27,7 @@ import javax.validation.constraints.NotNull;
 import java.util.Optional;
 
 /**
+ * 列加密中的{@code EncryptColumnRuleConfiguration}，保存名称、{@code cipher}、{@code assistedQuery}。
  * Encrypt column rule configuration.
  */
 @RequiredArgsConstructor
@@ -48,6 +49,7 @@ public final class EncryptColumnRuleConfiguration {
     private EncryptColumnItemRuleConfiguration likeQuery;
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get assisted query.
      *
      * @return assisted query column item rule configuration
@@ -57,6 +59,7 @@ public final class EncryptColumnRuleConfiguration {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get like query.
      *
      * @return like query column item rule configuration

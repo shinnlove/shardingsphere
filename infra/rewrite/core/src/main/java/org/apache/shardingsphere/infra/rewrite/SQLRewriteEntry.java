@@ -38,20 +38,31 @@ import java.util.Map;
 import java.util.Map.Entry;
 
 /**
+ * 按启用的规则装饰改写上下文并生成 SQL token。存在路由单元时逐目标改写。路由集合为空时使用通用改写引擎。
  * SQL rewrite entry.
  */
 @HighFrequencyInvocation
 public final class SQLRewriteEntry {
     
+    /** 数据库.  */
     private final ShardingSphereDatabase database;
     
+    /** 全局规则元数据.  */
     private final RuleMetaData globalRuleMetaData;
     
+    /** 配置属性.  */
     private final ConfigurationProperties props;
     
     @SuppressWarnings("rawtypes")
     private final Map<ShardingSphereRule, SQLRewriteContextDecorator> decorators;
     
+    /**
+     * 构造时同时保存数据库与全局规则元数据.
+     *
+     * @param database 数据库
+     * @param globalRuleMetaData 全局规则元数据
+     * @param props 配置属性
+     */
     public SQLRewriteEntry(final ShardingSphereDatabase database, final RuleMetaData globalRuleMetaData, final ConfigurationProperties props) {
         this.database = database;
         this.globalRuleMetaData = globalRuleMetaData;
@@ -60,11 +71,12 @@ public final class SQLRewriteEntry {
     }
     
     /**
+     * 本方法包含 {@link GenericSQLRewriteEngine}、{@link RouteSQLRewriteEngine} 的构造逻辑。
      * Rewrite.
      *
-     * @param queryContext query context
-     * @param routeContext route context
-     * @return route unit and SQL rewrite result map
+     * @param queryContext 本次查询的语句、实参及连接上下文 (query context)
+     * @param routeContext 本次请求的路由映射 (route context)
+     * @return 实际 SQL 与改写参数 (route unit and SQL rewrite result map)
      */
     public SQLRewriteResult rewrite(final QueryContext queryContext, final RouteContext routeContext) {
         SQLRewriteContext sqlRewriteContext = createSQLRewriteContext(queryContext, routeContext);
@@ -74,6 +86,13 @@ public final class SQLRewriteEntry {
                 : new RouteSQLRewriteEngine(rule, database, globalRuleMetaData).rewrite(sqlRewriteContext, routeContext, queryContext);
     }
     
+    /**
+     * 注册默认和规则专用的 token 生成器，生成用于替换、插入等操作的位置.跳过改写的 Hint 会提前返回.
+     *
+     * @param queryContext 本次查询的语句、实参及连接上下文
+     * @param routeContext 本次请求的路由映射
+     * @return 结果
+     */
     private SQLRewriteContext createSQLRewriteContext(final QueryContext queryContext, final RouteContext routeContext) {
         HintValueContext hintValueContext = queryContext.getHintValueContext();
         SQLRewriteContext result = new SQLRewriteContext(database, queryContext);

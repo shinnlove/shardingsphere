@@ -20,12 +20,16 @@ package org.apache.shardingsphere.transaction.xa.jta.exception;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 在 事务管理 路径上报告 {@code XATransactionNestedBegin} 错误。
  * XA transaction nested begin exception.
  */
 public final class XATransactionNestedBeginException extends XATransactionSQLException {
     
     private static final long serialVersionUID = 7761100591709104351L;
     
+    /**
+     * 以 {@code XOpenSQLState.INVALID_TRANSACTION_STATE} 标记该异常所属的 SQL 错误类别.
+     */
     public XATransactionNestedBeginException() {
         super(XOpenSQLState.INVALID_TRANSACTION_STATE, 1, "Can not start new XA transaction in a active transaction.");
     }

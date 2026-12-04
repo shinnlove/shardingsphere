@@ -31,6 +31,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mode.repository.cluster.etcd.EtcdRepository#getDistributedLock} 构造。调用方可通过 {@link DistributedLock} 的契约使用该实现。
  * Etcd distributed lock.
  */
 public final class EtcdDistributedLock implements DistributedLock {
@@ -43,6 +44,13 @@ public final class EtcdDistributedLock implements DistributedLock {
     
     private final int timeToLiveSeconds;
     
+    /**
+     * 由 {@code ByteSequence.from(lockKey, StandardCharsets.UTF_8)} 初始化 {@code lockKey}.
+     *
+     * @param lockKey 锁键
+     * @param client 客户端
+     * @param props 配置属性
+     */
     public EtcdDistributedLock(final String lockKey, final Client client, final EtcdProperties props) {
         this.lockKey = ByteSequence.from(lockKey, StandardCharsets.UTF_8);
         lock = client.getLockClient();
@@ -50,6 +58,9 @@ public final class EtcdDistributedLock implements DistributedLock {
         timeToLiveSeconds = props.getValue(EtcdPropertyKey.TIME_TO_LIVE_SECONDS);
     }
     
+    /**
+     * 此方法实现 {@link DistributedLock#tryLock} 定义的契约.
+     */
     @Override
     public boolean tryLock(final long timeoutMillis) {
         try {
@@ -63,6 +74,11 @@ public final class EtcdDistributedLock implements DistributedLock {
         }
     }
     
+    /**
+     * 在此实现中调用 {@code get}.
+     *
+     * @see DistributedLock#unlock
+     */
     @Override
     public void unlock() {
         try {

@@ -37,6 +37,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * 数据库线协议中的{@code OpenGaussPacketCodecEngine}，保存{@code startupPhase}、{@code pendingMessages}。
  * Database packet codec for openGauss.
  */
 public final class OpenGaussPacketCodecEngine implements DatabasePacketCodecEngine {
@@ -53,11 +54,19 @@ public final class OpenGaussPacketCodecEngine implements DatabasePacketCodecEngi
     
     private final List<ByteBuf> pendingMessages = new LinkedList<>();
     
+    /**
+     * 此方法实现 {@link DatabasePacketCodecEngine#isValidHeader} 定义的契约.
+     */
     @Override
     public boolean isValidHeader(final int readableBytes) {
         return readableBytes >= (startupPhase ? 0 : MESSAGE_TYPE_LENGTH) + PAYLOAD_LENGTH;
     }
     
+    /**
+     * 在此实现中调用 {@code isValidHeader}.
+     *
+     * @see DatabasePacketCodecEngine#decode
+     */
     @Override
     public void decode(final ChannelHandlerContext context, final ByteBuf in, final List<Object> out) {
         while (isValidHeader(in.readableBytes())) {
@@ -81,6 +90,12 @@ public final class OpenGaussPacketCodecEngine implements DatabasePacketCodecEngi
         }
     }
     
+    /**
+     * 上层入口见 {@link #decode}.
+     *
+     * @param in in
+     * @param out out
+     */
     private void handleStartupPhase(final ByteBuf in, final List<Object> out) {
         int readerIndex = in.readerIndex();
         if (in.readableBytes() == SSL_REQUEST_PAYLOAD_LENGTH && SSL_REQUEST_PAYLOAD_LENGTH == in.getInt(readerIndex) && SSL_REQUEST_CODE == in.getInt(readerIndex + 4)) {
@@ -98,6 +113,14 @@ public final class OpenGaussPacketCodecEngine implements DatabasePacketCodecEngi
                 && PostgreSQLCommandPacketType.SYNC_COMMAND != commandPacketType && PostgreSQLCommandPacketType.FLUSH_COMMAND != commandPacketType;
     }
     
+    /**
+     * 对 {@code pendingMessages} 执行清空已有条目操作.
+     *
+     * @param context 上下文
+     * @param in in
+     * @param out out
+     * @param payloadLength 协议负载长度
+     */
     private void handlePendingMessages(final ChannelHandlerContext context, final ByteBuf in, final List<Object> out, final int payloadLength) {
         CompositeByteBuf result = context.alloc().compositeBuffer(pendingMessages.size() + 1);
         result.addComponents(true, pendingMessages).addComponent(true, in.readRetainedSlice(MESSAGE_TYPE_LENGTH + payloadLength));
@@ -105,6 +128,11 @@ public final class OpenGaussPacketCodecEngine implements DatabasePacketCodecEngi
         pendingMessages.clear();
     }
     
+    /**
+     * 处理 {@code encode} 时使用 {@link PostgreSQLPacketPayload}、{@link OpenGaussErrorResponsePacket}.
+     *
+     * @see DatabasePacketCodecEngine#encode
+     */
     @Override
     public void encode(final ChannelHandlerContext context, final DatabasePacket message, final ByteBuf out) {
         boolean isIdentifierPacket = message instanceof PostgreSQLIdentifierPacket;
@@ -130,15 +158,31 @@ public final class OpenGaussPacketCodecEngine implements DatabasePacketCodecEngi
         }
     }
     
+    /**
+     * 上层入口见 {@link #encode}.
+     *
+     * @param out out
+     * @param type 类型
+     */
     private void prepareMessageHeader(final ByteBuf out, final char type) {
         out.writeByte(type);
         out.writeInt(0);
     }
     
+    /**
+     * 将调用交给 {@code out.setInt}.
+     *
+     * @param out out
+     */
     private void updateMessageLength(final ByteBuf out) {
         out.setInt(1, out.readableBytes() - MESSAGE_TYPE_LENGTH);
     }
     
+    /**
+     * 创建 {@link PostgreSQLPacketPayload} 作为返回值.
+     *
+     * @see DatabasePacketCodecEngine#createPacketPayload
+     */
     @Override
     public PostgreSQLPacketPayload createPacketPayload(final ByteBuf message, final Charset charset) {
         return new PostgreSQLPacketPayload(message, charset);

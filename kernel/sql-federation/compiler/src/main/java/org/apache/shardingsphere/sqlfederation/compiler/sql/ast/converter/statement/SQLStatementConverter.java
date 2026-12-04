@@ -21,6 +21,7 @@ import org.apache.calcite.sql.SqlNode;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.SQLStatement;
 
 /**
+ * 定义 联邦查询中的扩展契约。可从实现 {@link org.apache.shardingsphere.sqlfederation.compiler.sql.ast.converter.statement.type.MergeStatementConverter} 进入具体处理。
  * SQL Statement converter.
  * 
  * @param <S> type of SQL node

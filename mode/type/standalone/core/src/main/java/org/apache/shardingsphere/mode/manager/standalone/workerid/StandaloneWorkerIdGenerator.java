@@ -24,12 +24,18 @@ import org.apache.shardingsphere.infra.instance.workerid.WorkerIdGenerator;
 import java.util.Properties;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mode.manager.standalone.StandaloneContextManagerBuilder#build} 构造。调用方可通过 {@link WorkerIdGenerator} 的契约使用该实现。
  * Worker ID generator for standalone mode.
  */
 public final class StandaloneWorkerIdGenerator implements WorkerIdGenerator {
     
     private static final int DEFAULT_WORKER_ID = 0;
     
+    /**
+     * 满足 {@code !props.containsKey(WORKER_ID_KEY)}时返回 {@code DEFAULT_WORKER_ID}.
+     *
+     * @see WorkerIdGenerator#generate
+     */
     @Override
     public int generate(final Properties props) {
         if (!props.containsKey(WORKER_ID_KEY)) {

@@ -23,6 +23,7 @@ import java.sql.SQLException;
 import java.util.Collection;
 
 /**
+ * 定义 运行模式与元数据治理中的{@code ProcessPersistService} 契约。
  * Process persist service.
  */
 public interface ProcessPersistService {

@@ -73,6 +73,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 表示 {@code ALTER TABLE} 的语句模型。解析结果中的{@code table}、{@code renameTable}、{@code replaceTable} 由这个节点保存。
  * Alter table statement.
  */
 @Getter
@@ -154,6 +155,48 @@ public final class AlterTableStatement extends DDLStatement {
     
     private final SQLStatementAttributes attributes;
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param table 表
+     * @param renameTable rename table
+     * @param replaceTable 替换表
+     * @param convertTableDefinition 转换表定义
+     * @param modifyCollectionRetrieval modify collection retrieval
+     * @param algorithmSegment 算法片段
+     * @param lockTableSegment 锁表片段
+     * @param dropPrimaryKeyDefinition 删除主键键定义
+     * @param cherryPickDefinition cherry pick definition
+     * @param tableRollbackDefinition table rollback definition
+     * @param setSchemaDefinition 设置Schema定义
+     * @param setPropertiesDefinitions 设置属性集合定义集合
+     * @param enableFeatureDefinitions enable feature definitions
+     * @param modifyTableCommentDefinitions modify table comment definitions
+     * @param modifyEngineDefinitions modify engine definitions
+     * @param modifyDistributionDefinitions modify distribution definitions
+     * @param addColumnDefinitions 加入列定义集合
+     * @param modifyColumnDefinitions modify column definitions
+     * @param changeColumnDefinitions change column definitions
+     * @param dropColumnDefinitions 删除列定义集合
+     * @param addConstraintDefinitions 加入约束定义集合
+     * @param validateConstraintDefinitions 校验约束定义集合
+     * @param modifyConstraintDefinitions modify constraint definitions
+     * @param dropConstraintDefinitions 删除约束定义集合
+     * @param dropIndexDefinitions 删除索引定义集合
+     * @param renameColumnDefinitions rename column definitions
+     * @param renameIndexDefinitions rename index definitions
+     * @param replaceColumnDefinitions 替换列定义集合
+     * @param addRollupDefinitions add rollup definitions
+     * @param dropRollupDefinitions drop rollup definitions
+     * @param renameRollupDefinitions rename rollup definitions
+     * @param orderByColumnDefinitions 顺序依据列定义集合
+     * @param renamePartitionDefinitions rename partition definitions
+     * @param addPartitionDefinitions 加入分区定义集合
+     * @param addPartitionsSegments 加入分区集合片段集合
+     * @param modifyPartitionDefinitions modify partition definitions
+     * @param exchangePartitionDefinitions exchange partition definitions
+     */
     @Builder
     private AlterTableStatement(final DatabaseType databaseType, final SimpleTableSegment table, final SimpleTableSegment renameTable, final ReplaceTableDefinitionSegment replaceTable,
                                 final ConvertTableDefinitionSegment convertTableDefinition, final ModifyCollectionRetrievalSegment modifyCollectionRetrieval,
@@ -227,6 +270,11 @@ public final class AlterTableStatement extends DDLStatement {
         attributes = new SQLStatementAttributes(new TableSQLStatementAttribute(getTables()), new AlterTableConstraintSQLStatementAttribute(), new AlterTableIndexSQLStatementAttribute());
     }
     
+    /**
+     * 取得表集合.
+     *
+     * @return 表集合
+     */
     private Collection<SimpleTableSegment> getTables() {
         Collection<SimpleTableSegment> result = new LinkedList<>();
         result.add(table);
@@ -256,6 +304,7 @@ public final class AlterTableStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get rename table.
      *
      * @return rename table
@@ -265,6 +314,7 @@ public final class AlterTableStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get replace table definition.
      *
      * @return replace table definition
@@ -274,6 +324,7 @@ public final class AlterTableStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get convert table definition.
      *
      * @return convert table definition
@@ -283,6 +334,7 @@ public final class AlterTableStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get modify collection retrieval.
      *
      * @return modify collection retrieval
@@ -292,6 +344,7 @@ public final class AlterTableStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get algorithm segment.
      *
      * @return algorithm segment
@@ -301,6 +354,7 @@ public final class AlterTableStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get lock table Segment.
      *
      * @return lock table segment
@@ -310,6 +364,7 @@ public final class AlterTableStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get drop primary key.
      *
      * @return drop primary key
@@ -319,6 +374,7 @@ public final class AlterTableStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get cherry pick definition.
      *
      * @return cherry pick definition
@@ -328,6 +384,7 @@ public final class AlterTableStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get table rollback definition.
      *
      * @return table rollback definition
@@ -337,6 +394,7 @@ public final class AlterTableStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get set schema definition.
      *
      * @return set schema definition
@@ -345,8 +403,14 @@ public final class AlterTableStatement extends DDLStatement {
         return Optional.ofNullable(setSchemaDefinition);
     }
     
+    /**
+     * 扩展 {@link ConstraintSQLStatementAttribute}，提供 {@code AlterTableConstraintSQLStatementAttribute} 的专用实现.
+     */
     private class AlterTableConstraintSQLStatementAttribute implements ConstraintSQLStatementAttribute {
         
+        /**
+         * 此方法实现 {@link ConstraintSQLStatementAttribute#getConstraints} 定义的契约.
+         */
         @Override
         public Collection<ConstraintSegment> getConstraints() {
             Collection<ConstraintSegment> result = new LinkedList<>();
@@ -359,8 +423,16 @@ public final class AlterTableStatement extends DDLStatement {
         }
     }
     
+    /**
+     * 扩展 {@link IndexSQLStatementAttribute}，提供 {@code AlterTableIndexSQLStatementAttribute} 的专用实现.
+     */
     private class AlterTableIndexSQLStatementAttribute implements IndexSQLStatementAttribute {
         
+        /**
+         * 取得索引集合.
+         *
+         * @see IndexSQLStatementAttribute#getIndexes
+         */
         @Override
         public Collection<IndexSegment> getIndexes() {
             Collection<IndexSegment> result = new LinkedList<>();
@@ -375,6 +447,11 @@ public final class AlterTableStatement extends DDLStatement {
             return result;
         }
         
+        /**
+         * 取得索引各列.
+         *
+         * @see IndexSQLStatementAttribute#getIndexColumns
+         */
         @Override
         public Collection<ColumnSegment> getIndexColumns() {
             return addConstraintDefinitions.stream().flatMap(each -> each.getConstraintDefinition().getIndexColumns().stream()).collect(Collectors.toList());

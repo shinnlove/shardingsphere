@@ -35,6 +35,7 @@ import java.util.LinkedList;
 import java.util.Map;
 
 /**
+ * 数据管道中的{@code PostgreSQLDDLTemplateExecutor}，保存数据库连接、{@code majorVersion}、{@code minorVersion}。
  * Abstract ddl adapter for PostgreSQL.
  */
 @RequiredArgsConstructor
@@ -50,10 +51,11 @@ public final class PostgreSQLDDLTemplateExecutor {
     private final int minorVersion;
     
     /**
+     * 异常分支抛出 {@code SQLWrapperException}。
      * Execute by template.
      *
-     * @param params parameters
-     * @param path path
+     * @param params 当前调用的参数列表 (parameters)
+     * @param path 路径 (path)
      * @return execute result
      * @throws SQLWrapperException SQL wrapper exception
      */
@@ -67,6 +69,13 @@ public final class PostgreSQLDDLTemplateExecutor {
         }
     }
     
+    /**
+     * 取得数据行.
+     *
+     * @param resultSet JDBC 结果集
+     * @return 数据行
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Collection<Map<String, Object>> getRows(final ResultSet resultSet) throws SQLException {
         ResultSetMetaData metaData = resultSet.getMetaData();
         Collection<Map<String, Object>> result = new LinkedList<>();
@@ -82,10 +91,11 @@ public final class PostgreSQLDDLTemplateExecutor {
     }
     
     /**
+     * 异常分支抛出 {@code SQLWrapperException}。
      * Execute by template for single row.
      *
-     * @param params parameters
-     * @param path path
+     * @param params 当前调用的参数列表 (parameters)
+     * @param path 路径 (path)
      * @return execute result
      * @throws SQLWrapperException SQL wrapper exception
      */
@@ -99,6 +109,13 @@ public final class PostgreSQLDDLTemplateExecutor {
         }
     }
     
+    /**
+     * 上层入口见 {@link #executeByTemplateForSingleRow}.
+     *
+     * @param resultSet JDBC 结果集
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Map<String, Object> getSingleRow(final ResultSet resultSet) throws SQLException {
         ResultSetMetaData metaData = resultSet.getMetaData();
         int columnCount = metaData.getColumnCount();
@@ -112,9 +129,10 @@ public final class PostgreSQLDDLTemplateExecutor {
     }
     
     /**
+     * 满足 {@code null == data.get("seclabels")}时提前结束本次处理。
      * Format security labels.
      *
-     * @param data data
+     * @param data 待转换的数据 (data)
      * @throws SQLException SQL exception
      */
     public void formatSecurityLabels(final Map<String, Object> data) throws SQLException {

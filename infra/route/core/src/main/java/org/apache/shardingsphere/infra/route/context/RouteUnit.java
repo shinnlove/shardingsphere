@@ -28,6 +28,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
+ * 表示一组可在同一个目标数据源使用的表映射。改写器据此替换逻辑表名，同库可以存在多组不同的实际表组合。
  * Route unit.
  */
 @Getter
@@ -47,6 +48,7 @@ public final class RouteUnit {
     }
     
     /**
+     * 取得逻辑表名集合。
      * Get logic table names.
      *
      * @return logic table names
@@ -60,9 +62,10 @@ public final class RouteUnit {
     }
     
     /**
+     * 取得实际参与语句的表名集合。
      * Get actual table names.
      *
-     * @param logicTableName logic table name
+     * @param logicTableName SQL 中使用的逻辑表名 (logic table name)
      * @return actual table names
      */
     public Set<String> getActualTableNames(final String logicTableName) {

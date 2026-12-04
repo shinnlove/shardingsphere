@@ -25,6 +25,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DD
 import java.util.Optional;
 
 /**
+ * 表示 {@code ALTER FUNCTION} 的语句模型。解析结果中的{@code functionName} 由这个节点保存。
  * Alter function statement.
  */
 @Setter
@@ -32,11 +33,17 @@ public final class AlterFunctionStatement extends DDLStatement {
     
     private FunctionNameSegment functionName;
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public AlterFunctionStatement(final DatabaseType databaseType) {
         super(databaseType);
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get function name segment.
      *
      * @return function name segment

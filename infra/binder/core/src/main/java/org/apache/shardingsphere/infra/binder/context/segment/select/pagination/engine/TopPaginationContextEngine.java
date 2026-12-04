@@ -36,16 +36,18 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link PaginationContextEngine#createPaginationContext} 构造。
  * Pagination context engine for top.
  */
 public final class TopPaginationContextEngine {
     
     /**
+     * 创建分页上下文。
      * Create pagination context.
      *
      * @param topProjectionSegment top projection segment
-     * @param expressions expressions
-     * @param params SQL parameters
+     * @param expressions 表达式集合 (expressions)
+     * @param params 当前调用的参数列表 (SQL parameters)
      * @return pagination context
      */
     public PaginationContext createPaginationContext(final TopProjectionSegment topProjectionSegment, final Collection<ExpressionSegment> expressions, final List<Object> params) {
@@ -56,6 +58,13 @@ public final class TopPaginationContextEngine {
         return new PaginationContext(offset.orElse(null), rowCount, params);
     }
     
+    /**
+     * 取得当前游标行号表达式.
+     *
+     * @param allExpressions all expressions
+     * @param rowNumberAlias 当前游标行号别名
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<ExpressionSegment> getRowNumberExpression(final Collection<ExpressionSegment> allExpressions, final String rowNumberAlias) {
         for (ExpressionSegment each : allExpressions) {
             if (isRowNumberColumn(each, rowNumberAlias) && isCompareCondition(each)) {
@@ -65,6 +74,13 @@ public final class TopPaginationContextEngine {
         return Optional.empty();
     }
     
+    /**
+     * 上层入口见 {@link #getRowNumberExpression}.
+     *
+     * @param predicate predicate
+     * @param rowNumberAlias 当前游标行号别名
+     * @return 条件满足时返回 true
+     */
     private boolean isRowNumberColumn(final ExpressionSegment predicate, final String rowNumberAlias) {
         if (predicate instanceof BinaryOperationExpression) {
             ExpressionSegment left = ((BinaryOperationExpression) predicate).getLeft();
@@ -73,6 +89,12 @@ public final class TopPaginationContextEngine {
         return false;
     }
     
+    /**
+     * 上层入口见 {@link #getRowNumberExpression}.
+     *
+     * @param predicate predicate
+     * @return 条件满足时返回 true
+     */
     private boolean isCompareCondition(final ExpressionSegment predicate) {
         if (predicate instanceof BinaryOperationExpression) {
             String operator = ((BinaryOperationExpression) predicate).getOperator();
@@ -81,6 +103,12 @@ public final class TopPaginationContextEngine {
         return false;
     }
     
+    /**
+     * 满足 {@code !(predicateSegment instanceof BinaryOperationExpression)}时返回 {@code Optional.empty()}.
+     *
+     * @param predicateSegment predicate segment
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<PaginationValueSegment> createOffsetWithRowNumber(final ExpressionSegment predicateSegment) {
         if (!(predicateSegment instanceof BinaryOperationExpression)) {
             return Optional.empty();
@@ -100,6 +128,13 @@ public final class TopPaginationContextEngine {
         }
     }
     
+    /**
+     * 创建当前游标行号值片段.构造过程使用 {@link NumberLiteralRowNumberValueSegment}.
+     *
+     * @param expression 表达式
+     * @param boundOpened bound opened
+     * @return {@code RowNumberValueSegment} 类型的结果
+     */
     private RowNumberValueSegment createRowNumberValueSegment(final ExpressionSegment expression, final boolean boundOpened) {
         int startIndex = expression.getStartIndex();
         int stopIndex = expression.getStopIndex();

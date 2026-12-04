@@ -20,6 +20,7 @@ package org.apache.shardingsphere.infra.executor.sql.execute.engine.driver;
 import org.apache.shardingsphere.infra.executor.sql.execute.engine.SQLExecutionUnit;
 
 /**
+ * 定义 物理 SQL 执行中的扩展契约。可从实现 {@link org.apache.shardingsphere.infra.executor.sql.execute.engine.driver.jdbc.JDBCExecutionUnit} 进入具体处理。
  * Driver execution unit.
  * 
  * @param <T> type of storage resource
@@ -27,6 +28,7 @@ import org.apache.shardingsphere.infra.executor.sql.execute.engine.SQLExecutionU
 public interface DriverExecutionUnit<T> extends SQLExecutionUnit {
     
     /**
+     * 取得JDBC 执行资源。
      * Get storage resource.
      *
      * @return storage resource

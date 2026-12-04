@@ -26,21 +26,37 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 通过 {@link CountResultRowBuilder} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "ENCRYPT"}。
  * Encrypt count result row builder.
  */
 public final class EncryptCountResultRowBuilder implements CountResultRowBuilder<EncryptRule> {
     
+    /**
+     * 生成数据行.
+     *
+     * @see CountResultRowBuilder#generateRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> generateRows(final EncryptRule rule, final String databaseName) {
         return Collections.singleton(
                 new LocalDataQueryResultRow("encrypt", databaseName, rule.getAttributes().getAttribute(TableMapperRuleAttribute.class).getLogicTableNames().size()));
     }
     
+    /**
+     * 适用的规则类型为 {@code EncryptRule.class}.
+     *
+     * @see CountResultRowBuilder#getRuleClass
+     */
     @Override
     public Class<EncryptRule> getRuleClass() {
         return EncryptRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code "ENCRYPT"}.
+     *
+     * @see CountResultRowBuilder#getType
+     */
     @Override
     public String getType() {
         return "ENCRYPT";

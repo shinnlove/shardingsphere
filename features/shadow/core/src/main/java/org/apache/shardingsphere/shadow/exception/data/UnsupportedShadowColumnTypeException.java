@@ -21,12 +21,20 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.shadow.exception.ShadowSQLException;
 
 /**
+ * 在 影子库 路径上报告 {@code UnsupportedShadowColumnType} 错误。可从 {@link org.apache.shardingsphere.shadow.algorithm.shadow.column.ColumnShadowValueValidator#validate} 的构造位置查看触发条件。
  * Unsupported shadow column type exception.
  */
 public final class UnsupportedShadowColumnTypeException extends ShadowSQLException {
     
     private static final long serialVersionUID = 8144277065388645946L;
     
+    /**
+     * 以 {@code XOpenSQLState.INVALID_DATA_TYPE} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param tableName 表名
+     * @param columnName 列名
+     * @param type 类型
+     */
     public UnsupportedShadowColumnTypeException(final String tableName, final String columnName, final Class<?> type) {
         super(XOpenSQLState.INVALID_DATA_TYPE, 10, "Shadow column '%s' of table '%s' does not support '%s' type.", columnName, tableName, type.getSimpleName());
     }

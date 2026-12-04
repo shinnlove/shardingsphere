@@ -22,6 +22,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import java.util.Optional;
 
 /**
+ * 表示 {@code ROLLBACK} 的语句模型。解析结果中的{@code savepointName} 由这个节点保存。
  * Rollback statement.
  */
 public final class RollbackStatement extends TCLStatement {
@@ -32,12 +33,19 @@ public final class RollbackStatement extends TCLStatement {
         this(databaseType, null);
     }
     
+    /**
+     * 将数据库方言传给 {@code TCLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param savepointName savepoint name
+     */
     public RollbackStatement(final DatabaseType databaseType, final String savepointName) {
         super(databaseType);
         this.savepointName = savepointName;
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get save point name.
      *
      * @return save point name

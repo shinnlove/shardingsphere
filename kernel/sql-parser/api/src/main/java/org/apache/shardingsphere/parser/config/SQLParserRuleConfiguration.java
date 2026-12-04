@@ -26,6 +26,7 @@ import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 
 /**
+ * {@code SQLParserRuleConfiguration}，保存{@code parseTreeCache}、{@code sqlStatementCache}。
  * SQL parser rule configuration.
  */
 @RequiredArgsConstructor

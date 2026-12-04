@@ -29,6 +29,7 @@ import org.apache.shardingsphere.infra.metadata.database.schema.model.ShardingSp
 import java.util.Collection;
 
 /**
+ * 表示 {@code FirebirdReturnColumn} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * Firebird return column packet.
  */
 @RequiredArgsConstructor
@@ -54,6 +55,11 @@ public final class FirebirdReturnColumnPacket extends FirebirdPacket {
     
     private final Integer blobSubType;
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final FirebirdPacketPayload payload) {
         FirebirdBinaryColumnType columnType = blobColumn ? FirebirdBinaryColumnType.BLOB : FirebirdBinaryColumnType.valueOfJDBCType(column.getDataType());

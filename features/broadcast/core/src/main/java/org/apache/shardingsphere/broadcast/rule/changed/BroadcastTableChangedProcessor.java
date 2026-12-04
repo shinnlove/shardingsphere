@@ -28,32 +28,56 @@ import java.util.LinkedHashSet;
 import java.util.LinkedList;
 
 /**
+ * 通过 {@link RuleItemConfigurationChangedProcessor} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code new RuleChangedItemType("broadcast", "tables")}。
  * Broadcast table changed processor.
  */
 public final class BroadcastTableChangedProcessor implements RuleItemConfigurationChangedProcessor<BroadcastRuleConfiguration, BroadcastRuleConfiguration> {
     
+    /**
+     * 创建 {@link BroadcastRuleConfiguration} 作为返回值.
+     *
+     * @see RuleItemConfigurationChangedProcessor#swapRuleItemConfiguration
+     */
     @SuppressWarnings("unchecked")
     @Override
     public BroadcastRuleConfiguration swapRuleItemConfiguration(final String itemName, final String yamlContent) {
         return new BroadcastRuleConfiguration(YamlEngine.unmarshal(yamlContent, LinkedHashSet.class));
     }
     
+    /**
+     * 查找规则配置.
+     *
+     * @see RuleItemConfigurationChangedProcessor#findRuleConfiguration
+     */
     @Override
     public BroadcastRuleConfiguration findRuleConfiguration(final ShardingSphereDatabase database) {
         return database.getRuleMetaData().findSingleRule(BroadcastRule.class).map(BroadcastRule::getConfiguration).orElseGet(() -> new BroadcastRuleConfiguration(new LinkedList<>()));
     }
     
+    /**
+     * 此方法实现 {@link RuleItemConfigurationChangedProcessor#changeRuleItemConfiguration} 定义的契约.
+     */
     @Override
     public void changeRuleItemConfiguration(final String itemName, final BroadcastRuleConfiguration currentRuleConfig, final BroadcastRuleConfiguration toBeChangedItemConfig) {
         currentRuleConfig.getTables().clear();
         currentRuleConfig.getTables().addAll(toBeChangedItemConfig.getTables());
     }
     
+    /**
+     * 在此实现中调用 {@code clear}.
+     *
+     * @see RuleItemConfigurationChangedProcessor#dropRuleItemConfiguration
+     */
     @Override
     public void dropRuleItemConfiguration(final String itemName, final BroadcastRuleConfiguration currentRuleConfig) {
         currentRuleConfig.getTables().clear();
     }
     
+    /**
+     * 创建 {@link RuleChangedItemType} 作为返回值.
+     *
+     * @see RuleItemConfigurationChangedProcessor#getType
+     */
     @Override
     public RuleChangedItemType getType() {
         return new RuleChangedItemType("broadcast", "tables");

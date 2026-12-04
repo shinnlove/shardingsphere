@@ -51,6 +51,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #getAllTableNames} 可进入该类型的处理逻辑。
  * Generic schema builder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -70,10 +71,11 @@ public final class GenericSchemaBuilder {
     }
     
     /**
+     * 取 {@code build} 的返回值作为本次调用结果。
      * Build generic schema.
      *
-     * @param tableNames table names
-     * @param protocolType database type
+     * @param tableNames 参与语句的表名集合 (table names)
+     * @param protocolType 对外使用的数据库协议类型 (database type)
      * @param material generic schema builder material
      * @return generic schema map
      * @throws SQLException SQL exception
@@ -82,6 +84,16 @@ public final class GenericSchemaBuilder {
         return build(tableNames, protocolType, material, false);
     }
     
+    /**
+     * 为 {@link #buildWithInventoryCheck} 计算所需结果，返回路径使用 {@code revise(result, material, protocolType)}.
+     *
+     * @param tableNames 参与语句的表名集合
+     * @param protocolType 对外使用的数据库协议类型
+     * @param material material
+     * @param checkInventory check inventory
+     * @return 按键组织的结果映射
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private static Map<String, ShardingSphereSchema> build(final Collection<String> tableNames, final DatabaseType protocolType, final GenericSchemaBuilderMaterial material,
                                                            final boolean checkInventory) throws SQLException {
         Collection<MetaDataLoaderMaterial> loaderMaterials = SchemaMetaDataUtils.getMetaDataLoaderMaterials(tableNames, protocolType, material);
@@ -95,6 +107,12 @@ public final class GenericSchemaBuilder {
         return revise(result, material, protocolType);
     }
     
+    /**
+     * 上层入口见 {@link #buildWithInventoryCheck}.
+     *
+     * @param rules 已启用的规则
+     * @return 结果
+     */
     private static Collection<String> getAllTableNames(final Collection<ShardingSphereRule> rules) {
         Collection<String> result = new HashSet<>();
         for (ShardingSphereRule each : rules) {
@@ -103,10 +121,25 @@ public final class GenericSchemaBuilder {
         return result;
     }
     
+    /**
+     * 加载Schema集合.
+     *
+     * @param materials materials
+     * @return 按键组织的结果映射
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private static Map<String, SchemaMetaData> loadSchemas(final Collection<MetaDataLoaderMaterial> materials) throws SQLException {
         return materials.isEmpty() ? Collections.emptyMap() : MetaDataLoader.load(materials);
     }
     
+    /**
+     * 处理 {@code checkMissingTables} 时使用 {@link DataNode}、{@link DataNodes}.
+     *
+     * @param tableNames 参与语句的表名集合
+     * @param materials materials
+     * @param schemaMetaDataMap Schema元数据映射
+     * @param rules 已启用的规则
+     */
     private static void checkMissingTables(final Collection<String> tableNames, final Collection<MetaDataLoaderMaterial> materials, final Map<String, SchemaMetaData> schemaMetaDataMap,
                                            final Collection<ShardingSphereRule> rules) {
         Map<String, Set<String>> requestedTables = getRequestedTables(materials);
@@ -125,6 +158,12 @@ public final class GenericSchemaBuilder {
         }
     }
     
+    /**
+     * 上层入口见 {@link #checkMissingTables}.
+     *
+     * @param materials materials
+     * @return 结果
+     */
     private static Map<String, Set<String>> getRequestedTables(final Collection<MetaDataLoaderMaterial> materials) {
         Map<String, Set<String>> result = new LinkedHashMap<>();
         for (MetaDataLoaderMaterial each : materials) {
@@ -133,6 +172,12 @@ public final class GenericSchemaBuilder {
         return result;
     }
     
+    /**
+     * 取得存储Schema名称集合.
+     *
+     * @param materials materials
+     * @return 存储Schema名称集合
+     */
     private static Map<String, Optional<String>> getStorageSchemaNames(final Collection<MetaDataLoaderMaterial> materials) {
         Map<String, Optional<String>> result = new LinkedHashMap<>();
         Set<String> storageUnitNames = new HashSet<>();
@@ -171,11 +216,25 @@ public final class GenericSchemaBuilder {
         return storageUnits.values().stream().map(StorageUnit::getStorageType).allMatch(protocolType::equals);
     }
     
+    /**
+     * 可从本类的 {@link #isSchemaCompatible} 跟入此方法.
+     *
+     * @param databaseType 数据库方言类型
+     * @return 条件满足时返回 true
+     */
     private static boolean isSchemaAvailable(final DatabaseType databaseType) {
         return DatabaseTypedSPILoader.findService(DialectDatabaseMetaData.class, databaseType)
                 .map(each -> each.getSchemaOption().isSchemaAvailable()).orElse(false);
     }
     
+    /**
+     * 处理 {@code translate} 时使用 {@link SchemaMetaData}.
+     *
+     * @param schemaMetaDataMap Schema元数据映射
+     * @param material material
+     * @param loaderMaterials loader materials
+     * @return 按键组织的结果映射
+     */
     private static Map<String, SchemaMetaData> translate(final Map<String, SchemaMetaData> schemaMetaDataMap, final GenericSchemaBuilderMaterial material,
                                                          final Collection<MetaDataLoaderMaterial> loaderMaterials) {
         Collection<TableMetaData> tableMetaDataList = new LinkedList<>();
@@ -186,6 +245,14 @@ public final class GenericSchemaBuilder {
         return Collections.singletonMap(frontendSchemaName, new SchemaMetaData(frontendSchemaName, tableMetaDataList));
     }
     
+    /**
+     * 处理 {@code revise} 时使用 {@link MetaDataReviseEngine}.
+     *
+     * @param schemaMetaDataMap Schema元数据映射
+     * @param material material
+     * @param protocolType 对外使用的数据库协议类型
+     * @return 按键组织的结果映射
+     */
     private static Map<String, ShardingSphereSchema> revise(final Map<String, SchemaMetaData> schemaMetaDataMap, final GenericSchemaBuilderMaterial material, final DatabaseType protocolType) {
         Collection<ShardingSphereRule> rules = material.getRules().stream()
                 .filter(each -> each.getAttributes().findAttribute(TableMapperRuleAttribute.class).isPresent()).collect(Collectors.toList());

@@ -37,6 +37,7 @@ import java.util.Properties;
 import java.util.stream.Collectors;
 
 /**
+ * 通过 {@link TimestampService} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "Database"}。
  * Database timestamp service.
  */
 public final class DatabaseTimestampService implements TimestampService {
@@ -45,6 +46,11 @@ public final class DatabaseTimestampService implements TimestampService {
     
     private DatabaseType storageType;
     
+    /**
+     * 从配置属性初始化本实现需要的运行参数.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#init
+     */
     @Override
     public void init(final Properties props) {
         dataSource = DataSourcePoolCreator.create(new YamlDataSourceConfigurationSwapper().swapToDataSourcePoolProperties(
@@ -52,6 +58,11 @@ public final class DatabaseTimestampService implements TimestampService {
         storageType = DatabaseTypeEngine.getStorageType(dataSource);
     }
     
+    /**
+     * 取得时间戳.
+     *
+     * @see TimestampService#getTimestamp
+     */
     @Override
     public Timestamp getTimestamp() {
         try {
@@ -72,6 +83,11 @@ public final class DatabaseTimestampService implements TimestampService {
         }
     }
     
+    /**
+     * 此实现的类型标识为 {@code "Database"}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#getType
+     */
     @Override
     public String getType() {
         return "Database";

@@ -28,15 +28,17 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
+ * 继承 {@link DatabaseTypedSPI}，声明更具体的接口契约。
  * Dialect pipeline SQL builder.
  */
 @SingletonSPI
 public interface DialectPipelineSQLBuilder extends DatabaseTypedSPI {
     
     /**
+     * 取 {@code Optional.empty} 的返回值作为本次调用结果。
      * Build create schema SQL.
      *
-     * @param schemaName schema name
+     * @param schemaName Schema 名称 (schema name)
      * @return built SQL
      */
     default Optional<String> buildCreateSchemaSQL(final String schemaName) {
@@ -44,10 +46,11 @@ public interface DialectPipelineSQLBuilder extends DatabaseTypedSPI {
     }
     
     /**
+     * 取 {@code Optional.empty} 的返回值作为本次调用结果。
      * Build on duplicate clause of insert SQL.
      *
-     * @param dataRecord data record
-     * @param sqlSegmentBuilder SQL endpoint identifier builder
+     * @param dataRecord 数据记录 (data record)
+     * @param sqlSegmentBuilder SQL片段构建器 (SQL endpoint identifier builder)
      * @return built SQL clause
      */
     default Optional<String> buildInsertOnDuplicateClause(final DataRecord dataRecord, final PipelineSQLSegmentBuilder sqlSegmentBuilder) {
@@ -55,6 +58,7 @@ public interface DialectPipelineSQLBuilder extends DatabaseTypedSPI {
     }
     
     /**
+     * 构建检查空表SQL。
      * Build check empty table SQL.
      *
      * @param qualifiedTableName qualified table name
@@ -63,6 +67,7 @@ public interface DialectPipelineSQLBuilder extends DatabaseTypedSPI {
     String buildCheckEmptyTableSQL(String qualifiedTableName);
     
     /**
+     * 取 {@code Optional.empty} 的返回值作为本次调用结果。
      * Build estimated count SQL.
      *
      * @param catalogName catalog name
@@ -74,10 +79,11 @@ public interface DialectPipelineSQLBuilder extends DatabaseTypedSPI {
     }
     
     /**
+     * 取 {@code Optional.empty} 的返回值作为本次调用结果。
      * Build CRC32 SQL.
      *
      * @param qualifiedTableName qualified table name
-     * @param columnName column name
+     * @param columnName 列名 (column name)
      * @return built SQL
      */
     default Optional<String> buildCRC32SQL(final String qualifiedTableName, final String columnName) {
@@ -106,6 +112,7 @@ public interface DialectPipelineSQLBuilder extends DatabaseTypedSPI {
     Collection<String> buildCreateTableSQLs(DataSource dataSource, String schemaName, String tableName) throws SQLException;
     
     /**
+     * 取 {@code Optional.empty} 的返回值作为本次调用结果。
      * Build query current position SQL.
      *
      * @return built SQL

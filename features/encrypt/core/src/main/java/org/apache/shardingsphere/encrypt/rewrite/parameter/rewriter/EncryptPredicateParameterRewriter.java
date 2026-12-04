@@ -40,6 +40,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 
 /**
+ * 由 {@link org.apache.shardingsphere.encrypt.rewrite.parameter.EncryptParameterRewritersRegistry#getParameterRewriters} 构造。调用方可通过 {@link ParameterRewriter} 的契约使用该实现。
  * Predicate parameter rewriter for encrypt.
  */
 @RequiredArgsConstructor
@@ -49,11 +50,21 @@ public final class EncryptPredicateParameterRewriter implements ParameterRewrite
     
     private final Collection<EncryptCondition> encryptConditions;
     
+    /**
+     * 以 {@code sqlStatementContext instanceof WhereContextAvailable && !encryptConditions.isEmpty()} 的结果判断当前条件.
+     *
+     * @see ParameterRewriter#isNeedRewrite
+     */
     @Override
     public boolean isNeedRewrite(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext instanceof WhereContextAvailable && !encryptConditions.isEmpty();
     }
     
+    /**
+     * 在处理过程中构造 {@link EncryptConditionValues}.
+     *
+     * @see ParameterRewriter#rewrite
+     */
     @Override
     public void rewrite(final ParameterBuilder paramBuilder, final SQLStatementContext sqlStatementContext, final List<Object> params) {
         for (EncryptCondition each : encryptConditions) {
@@ -61,6 +72,13 @@ public final class EncryptPredicateParameterRewriter implements ParameterRewrite
         }
     }
     
+    /**
+     * 上层入口见 {@link #rewrite}.
+     *
+     * @param encryptCondition 加密条件
+     * @param originalValues 原始值集合
+     * @return 结果集合，元素类型为 {@code Object}
+     */
     private List<Object> getEncryptedValues(final EncryptCondition encryptCondition, final List<Object> originalValues) {
         ColumnSegmentBoundInfo columnBoundInfo = encryptCondition.getColumnSegment().getColumnBoundInfo();
         String databaseName = columnBoundInfo.getOriginalDatabase().getValue();
@@ -77,6 +95,17 @@ public final class EncryptPredicateParameterRewriter implements ParameterRewrite
                 : encryptColumn.getCipher().encrypt(databaseName, schemaName, tableName, columnName, originalValues);
     }
     
+    /**
+     * 校验失败的分支使用 {@code MissingMatchedEncryptQueryAlgorithmException} 说明失败原因.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param schemaName Schema 名称
+     * @param originalValues 原始值集合
+     * @param encryptColumn 加密列
+     * @param tableName 表名
+     * @param columnName 列名
+     * @return 结果集合，元素类型为 {@code Object}
+     */
     private List<Object> getEncryptedLikeValues(final String databaseName, final String schemaName, final List<Object> originalValues, final EncryptColumn encryptColumn,
                                                 final String tableName, final String columnName) {
         ShardingSpherePreconditions.checkState(encryptColumn.getLikeQuery().isPresent() || encryptColumn.getCipher().getEncryptor().getMetaData().isSupportLike(),
@@ -86,6 +115,12 @@ public final class EncryptPredicateParameterRewriter implements ParameterRewrite
                 .orElseGet(() -> encryptColumn.getCipher().encrypt(databaseName, schemaName, tableName, columnName, originalValues));
     }
     
+    /**
+     * 最终按 {@code EncryptConstants.LIKE_OPERATORS.contains(encryptCondition.getOperator())} 判断.
+     *
+     * @param encryptCondition 加密条件
+     * @return 条件满足时返回 true
+     */
     private boolean containsLikeOperator(final EncryptBinaryCondition encryptCondition) {
         return EncryptConstants.LIKE_OPERATORS.contains(encryptCondition.getOperator());
     }

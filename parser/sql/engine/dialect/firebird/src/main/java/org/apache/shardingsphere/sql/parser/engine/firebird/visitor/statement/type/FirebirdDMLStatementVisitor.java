@@ -125,6 +125,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitInsertValuesClause} 处理 {@code InsertValuesClause} 语法分支。
  * DML statement visitor for Firebird.
  */
 public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor implements DMLStatementVisitor {
@@ -133,6 +134,9 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
         super(databaseType);
     }
     
+    /**
+     * 访问 {@code Insert} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitInsert(final InsertContext ctx) {
         InsertStatement insertValuesStatement = (InsertStatement) visit(ctx.insertValuesClause());
@@ -143,6 +147,9 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
         return result;
     }
     
+    /**
+     * 访问 {@code InsertValuesClause} 语法节点，构造 {@code InsertColumnsSegment}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitInsertValuesClause(final InsertValuesClauseContext ctx) {
@@ -157,6 +164,12 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
         return InsertStatement.builder().databaseType(getDatabaseType()).insertColumns(insertColumns).values(createInsertValuesSegments(ctx.assignmentValues())).build();
     }
     
+    /**
+     * 创建插入值集合片段集合.
+     *
+     * @param assignmentValuesContexts assignment values contexts
+     * @return 结果
+     */
     private Collection<InsertValuesSegment> createInsertValuesSegments(final Collection<AssignmentValuesContext> assignmentValuesContexts) {
         Collection<InsertValuesSegment> result = new LinkedList<>();
         for (AssignmentValuesContext each : assignmentValuesContexts) {
@@ -165,11 +178,17 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
         return result;
     }
     
+    /**
+     * 访问 {@code ReturningClause} 语法节点，构造 {@code ReturningSegment}.
+     */
     @Override
     public ASTNode visitReturningClause(final ReturningClauseContext ctx) {
         return new ReturningSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (ProjectionsSegment) visit(ctx.projections()));
     }
     
+    /**
+     * 访问 {@code Update} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitUpdate(final UpdateContext ctx) {
         UpdateStatement.UpdateStatementBuilder result = UpdateStatement.builder()
@@ -187,6 +206,9 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
         return updateStatement;
     }
     
+    /**
+     * 访问 {@code SetAssignmentsClause} 语法节点，构造 {@code SetAssignmentSegment}.
+     */
     @Override
     public ASTNode visitSetAssignmentsClause(final SetAssignmentsClauseContext ctx) {
         Collection<ColumnAssignmentSegment> assignments = new LinkedList<>();
@@ -196,6 +218,9 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
         return new SetAssignmentSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), assignments);
     }
     
+    /**
+     * 访问 {@code AssignmentValues} 语法节点，构造 {@code InsertValuesSegment}.
+     */
     @Override
     public ASTNode visitAssignmentValues(final AssignmentValuesContext ctx) {
         List<ExpressionSegment> segments = new LinkedList<>();
@@ -205,6 +230,9 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
         return new InsertValuesSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), segments);
     }
     
+    /**
+     * 访问 {@code Assignment} 语法节点，构造 {@code ColumnAssignmentSegment}.
+     */
     @Override
     public ASTNode visitAssignment(final AssignmentContext ctx) {
         ColumnSegment column = (ColumnSegment) visitColumnName(ctx.columnName());
@@ -214,11 +242,17 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
         return new ColumnAssignmentSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), columnSegments, value);
     }
     
+    /**
+     * 访问 {@code AssignmentValue} 语法节点，构造 {@code CommonExpressionSegment}.
+     */
     @Override
     public ASTNode visitAssignmentValue(final AssignmentValueContext ctx) {
         return null == ctx.expr() ? new CommonExpressionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.getText(), Collections.emptyList()) : visit(ctx.expr());
     }
     
+    /**
+     * 访问 {@code Delete} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitDelete(final DeleteContext ctx) {
         DeleteStatement.DeleteStatementBuilder result = DeleteStatement.builder().databaseType(getDatabaseType()).table((TableSegment) visit(ctx.singleTableClause()));
@@ -233,6 +267,9 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
         return deleteStatement;
     }
     
+    /**
+     * 访问 {@code SingleTableClause} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitSingleTableClause(final SingleTableClauseContext ctx) {
         SimpleTableSegment result = (SimpleTableSegment) visit(ctx.tableName());
@@ -242,6 +279,9 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
         return result;
     }
     
+    /**
+     * 访问 {@code Select} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitSelect(final SelectContext ctx) {
         WithSegment withSegment = null == ctx.withClause() ? null : (WithSegment) visit(ctx.withClause());
@@ -253,6 +293,9 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
         return result;
     }
     
+    /**
+     * 访问 {@code CombineClause} 语法节点，构造 {@code SubquerySegment}、{@code CombineSegment}.
+     */
     @Override
     public ASTNode visitCombineClause(final CombineClauseContext ctx) {
         SelectStatement result = (SelectStatement) visit(ctx.selectClause(0));
@@ -278,23 +321,48 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
         return result;
     }
     
+    /**
+     * 处理 {@code createCombineRightSubquery} 时使用 {@link SubquerySegment}.
+     *
+     * @param rightContext right context
+     * @param rightSelect right select
+     * @param excludeTrailingOrderBy exclude trailing order by
+     * @return {@code SubquerySegment} 类型的结果
+     */
     private SubquerySegment createCombineRightSubquery(final SelectClauseContext rightContext, final SelectStatement rightSelect, final boolean excludeTrailingOrderBy) {
         int stopIndex = excludeTrailingOrderBy ? getStopIndexBefore(rightContext, rightContext.orderByClause()) : rightContext.stop.getStopIndex();
         return new SubquerySegment(rightContext.start.getStartIndex(), stopIndex, rightSelect,
                 rightContext.start.getInputStream().getText(new Interval(rightContext.start.getStartIndex(), stopIndex)));
     }
     
+    /**
+     * 上层入口见 {@link #createCombineRightSubquery}.
+     *
+     * @param parent 父级
+     * @param child 子级
+     * @return {@code int} 类型的结果
+     */
     private int getStopIndexBefore(final ParserRuleContext parent, final ParserRuleContext child) {
         ParseTree previous = parent.getChild(parent.children.indexOf(child) - 1);
         return previous instanceof TerminalNode ? ((TerminalNode) previous).getSymbol().getStopIndex() : ((ParserRuleContext) previous).stop.getStopIndex();
     }
     
+    /**
+     * 上层入口见 {@link #visitCombineClause}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param rightContext right context
+     * @return {@code CombineType} 类型的结果
+     */
     private CombineType getCombineType(final CombineClauseContext ctx, final SelectClauseContext rightContext) {
         ParseTree previous = ctx.getChild(ctx.children.indexOf(rightContext) - 1);
         boolean isUnionAll = previous instanceof TerminalNode && FirebirdStatementParser.ALL == ((TerminalNode) previous).getSymbol().getType();
         return isUnionAll ? CombineType.UNION_ALL : CombineType.UNION;
     }
     
+    /**
+     * 访问 {@code SelectClause} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitSelectClause(final SelectClauseContext ctx) {
         SelectStatement.SelectStatementBuilder selectStatementBuilder = SelectStatement.builder().databaseType(getDatabaseType());
@@ -331,6 +399,9 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
         return ((BooleanLiteralValue) visit(ctx.duplicateSpecification())).getValue();
     }
     
+    /**
+     * 访问 {@code FirstSkipClause} 语法节点，构造 {@code LimitSegment}.
+     */
     @Override
     public ASTNode visitFirstSkipClause(final FirstSkipClauseContext ctx) {
         PaginationValueSegment rowCount = null == ctx.firstValue() ? null : (PaginationValueSegment) visit(ctx.firstValue());
@@ -338,6 +409,9 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
         return new LimitSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), offset, rowCount);
     }
     
+    /**
+     * 访问 {@code LimitClause} 语法节点，构造 {@code LimitSegment}.
+     */
     @Override
     public ASTNode visitLimitClause(final LimitClauseContext ctx) {
         PaginationValueSegment rowCount = null;
@@ -359,6 +433,12 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
         return new LimitSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), offset, rowCount);
     }
     
+    /**
+     * 访问 {@code LimitValue} 语法节点，构造 {@code NumberLiteralLimitValueSegment}、{@code ParameterMarkerLimitValueSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code ASTNode} 类型的结果
+     */
     private ASTNode visitLimitValue(final ParserRuleContext ctx) {
         if (ctx.getChild(0) instanceof NumberLiteralsContext) {
             return new NumberLiteralLimitValueSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ((NumberLiteralValue) visit(ctx.getChild(0))).getValue().longValue());
@@ -372,6 +452,9 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
         return null;
     }
     
+    /**
+     * 访问 {@code FirstValue} 语法节点，构造 {@code NumberLiteralLimitValueSegment}、{@code ParameterMarkerLimitValueSegment}.
+     */
     @Override
     public ASTNode visitFirstValue(final FirstValueContext ctx) {
         // TODO Add expression support for firstSkipClause
@@ -384,6 +467,9 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
         return result;
     }
     
+    /**
+     * 访问 {@code SkipValue} 语法节点，构造 {@code NumberLiteralLimitValueSegment}、{@code ParameterMarkerLimitValueSegment}.
+     */
     @Override
     public ASTNode visitSkipValue(final SkipValueContext ctx) {
         // TODO Add expression support for firstSkipClause
@@ -396,16 +482,25 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
         return result;
     }
     
+    /**
+     * 访问 {@code HavingClause} 语法节点，构造 {@code HavingSegment}.
+     */
     @Override
     public ASTNode visitHavingClause(final HavingClauseContext ctx) {
         return new HavingSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (ExpressionSegment) visit(ctx.expr()));
     }
     
+    /**
+     * 访问 {@code DuplicateSpecification} 语法节点，构造 {@code BooleanLiteralValue}.
+     */
     @Override
     public ASTNode visitDuplicateSpecification(final DuplicateSpecificationContext ctx) {
         return new BooleanLiteralValue(null != ctx.DISTINCT());
     }
     
+    /**
+     * 访问 {@code Projections} 语法节点，构造 {@code ProjectionsSegment}、{@code ShorthandProjectionSegment}.
+     */
     @Override
     public ASTNode visitProjections(final ProjectionsContext ctx) {
         ProjectionsSegment result = new ProjectionsSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex());
@@ -418,6 +513,9 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
         return result;
     }
     
+    /**
+     * 访问 {@code Projection} 语法节点，构造 {@code ShorthandProjectionSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitProjection(final ProjectionContext ctx) {
         // FIXME :The stop index of project is the stop index of projection, instead of alias.
@@ -438,6 +536,13 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
         return createProjection(ctx, alias);
     }
     
+    /**
+     * 创建投影.构造过程使用 {@link ExpressionProjectionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param alias 别名
+     * @return 结果
+     */
     private ASTNode createProjection(final ProjectionContext ctx, final AliasSegment alias) {
         ASTNode projection = visit(ctx.expr());
         if (projection instanceof AggregationProjectionSegment) {
@@ -482,16 +587,25 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
         return result;
     }
     
+    /**
+     * 访问 {@code Alias} 语法节点，构造 {@code AliasSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitAlias(final AliasContext ctx) {
         return new AliasSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), new IdentifierValue(ctx.getText()));
     }
     
+    /**
+     * 将 {@code FromClause} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitFromClause(final FromClauseContext ctx) {
         return visit(ctx.tableReferences());
     }
     
+    /**
+     * 访问 {@code TableReferences} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitTableReferences(final TableReferencesContext ctx) {
         TableSegment result = (TableSegment) visit(ctx.escapedTableReference(0));
@@ -501,6 +615,13 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
         return result;
     }
     
+    /**
+     * 处理 {@code generateJoinTableSourceFromEscapedTableReference} 时使用 {@link JoinTableSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param tableSegment 表片段
+     * @return 结果
+     */
     private JoinTableSegment generateJoinTableSourceFromEscapedTableReference(final EscapedTableReferenceContext ctx, final TableSegment tableSegment) {
         JoinTableSegment result = new JoinTableSegment();
         result.setStartIndex(tableSegment.getStartIndex());
@@ -511,11 +632,17 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
         return result;
     }
     
+    /**
+     * 将 {@code EscapedTableReference} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitEscapedTableReference(final EscapedTableReferenceContext ctx) {
         return visit(ctx.tableReference());
     }
     
+    /**
+     * 访问 {@code TableReference} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitTableReference(final TableReferenceContext ctx) {
         TableSegment result = (TableSegment) visit(ctx.tableFactor());
@@ -525,6 +652,13 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
         return result;
     }
     
+    /**
+     * 访问 {@code JoinedTable} 语法节点，构造 {@code JoinTableSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param tableSegment 表片段
+     * @return 结果
+     */
     private JoinTableSegment visitJoinedTable(final JoinedTableContext ctx, final TableSegment tableSegment) {
         JoinTableSegment result = new JoinTableSegment();
         result.setLeft(tableSegment);
@@ -539,6 +673,12 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #visitJoinedTable}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code String} 类型的结果
+     */
     private String getJoinType(final JoinedTableContext ctx) {
         if (null != ctx.LEFT()) {
             return JoinType.LEFT.name();
@@ -561,6 +701,9 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
         }
     }
     
+    /**
+     * 访问 {@code TableFactor} 语法节点，构造 {@code SubquerySegment}、{@code SubqueryTableSegment}.
+     */
     @Override
     public ASTNode visitTableFactor(final TableFactorContext ctx) {
         if (null != ctx.subquery()) {
@@ -590,11 +733,17 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
         return visit(ctx.tableReferences());
     }
     
+    /**
+     * 访问 {@code WhereClause} 语法节点，构造 {@code WhereSegment}.
+     */
     @Override
     public ASTNode visitWhereClause(final WhereClauseContext ctx) {
         return new WhereSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (ExpressionSegment) visit(ctx.expr()));
     }
     
+    /**
+     * 访问 {@code GroupByClause} 语法节点，构造 {@code GroupBySegment}.
+     */
     @Override
     public ASTNode visitGroupByClause(final GroupByClauseContext ctx) {
         Collection<OrderByItemSegment> items = new LinkedList<>();
@@ -604,6 +753,9 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
         return new GroupBySegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), items);
     }
     
+    /**
+     * 访问 {@code Subquery} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitSubquery(final SubqueryContext ctx) {
         WithSegment withSegment = null == ctx.withClause() ? null : (WithSegment) visit(ctx.withClause());
@@ -614,12 +766,21 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
         return result;
     }
     
+    /**
+     * 访问 {@code Merge} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitMerge(final MergeContext ctx) {
         // TODO add mergeWhenNotMatched, mergeWhenMatched and RETURNING part
         return MergeStatement.builder().databaseType(getDatabaseType()).target((TableSegment) visit(ctx.intoClause())).source((TableSegment) visit(ctx.usingClause())).build();
     }
     
+    /**
+     * 创建查询语句构建器.
+     *
+     * @param selectStatement 选择语句
+     * @return {@code SelectStatement.SelectStatementBuilder} 类型的结果
+     */
     private SelectStatement.SelectStatementBuilder createSelectStatementBuilder(final SelectStatement selectStatement) {
         return SelectStatement.builder().databaseType(selectStatement.getDatabaseType()).projections(selectStatement.getProjections())
                 .from(selectStatement.getFrom().orElse(null)).where(selectStatement.getWhere().orElse(null))

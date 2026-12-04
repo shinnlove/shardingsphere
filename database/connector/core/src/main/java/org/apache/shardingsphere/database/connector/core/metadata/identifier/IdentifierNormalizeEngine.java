@@ -28,6 +28,7 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
+ * 从 {@link #resolvePolicy} 可进入数据库方言适配的处理逻辑。
  * Identifier normalize engine.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

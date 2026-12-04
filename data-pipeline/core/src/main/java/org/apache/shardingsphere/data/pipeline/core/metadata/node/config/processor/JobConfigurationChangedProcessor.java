@@ -24,6 +24,7 @@ import org.apache.shardingsphere.infra.spi.annotation.SingletonSPI;
 import org.apache.shardingsphere.infra.spi.type.typed.TypedSPI;
 
 /**
+ * 继承 {@link TypedSPI}，声明更具体的接口契约。
  * Job configuration changed processor.
  * 
  * @param <T> type of pipeline job configuration
@@ -32,9 +33,10 @@ import org.apache.shardingsphere.infra.spi.type.typed.TypedSPI;
 public interface JobConfigurationChangedProcessor<T extends PipelineJobConfiguration> extends TypedSPI {
     
     /**
+     * 创建作业。
      * Create pipeline job.
      *
-     * @param jobConfig pipeline job configuration
+     * @param jobConfig 作业配置 (pipeline job configuration)
      * @return pipeline job
      */
     PipelineJob createJob(T jobConfig);
@@ -47,6 +49,11 @@ public interface JobConfigurationChangedProcessor<T extends PipelineJobConfigura
     default void clean(final JobConfiguration jobConfig) {
     }
     
+    /**
+     * 取得类型.
+     *
+     * @see TypedSPI#getType
+     */
     @Override
     String getType();
 }

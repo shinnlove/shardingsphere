@@ -30,6 +30,7 @@ import java.util.OptionalInt;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * Proxy 前端协议中的{@code FirebirdBlobReadCache}，保存{@code cursors}。
  * Cache for Firebird BLOB reads buffered by the proxy.
  *
  * <p>Read direction counterpart of the write cache: open_blob puts the whole BLOB content here,
@@ -50,23 +51,30 @@ public final class FirebirdBlobReadCache {
     
     private final Map<Integer, Map<Integer, BlobReadCursor>> cursors = new ConcurrentHashMap<>(16);
     
+    /**
+     * 返回当前保存的 {@code INSTANCE}.
+     *
+     * @return {@code FirebirdBlobReadCache} 类型的结果
+     */
     public static FirebirdBlobReadCache getInstance() {
         return INSTANCE;
     }
     
     /**
+     * 将调用交给 {@code cursors.put}。
      * Register connection for BLOB reads.
      *
-     * @param connectionId connection id
+     * @param connectionId 连接标识 (connection id)
      */
     public void registerConnection(final int connectionId) {
         cursors.put(connectionId, new ConcurrentHashMap<>(4));
     }
     
     /**
+     * 将调用交给 {@code cursors.remove}。
      * Unregister connection for BLOB reads.
      *
-     * @param connectionId connection id
+     * @param connectionId 连接标识 (connection id)
      */
     public void unregisterConnection(final int connectionId) {
         cursors.remove(connectionId);
@@ -85,9 +93,10 @@ public final class FirebirdBlobReadCache {
     }
     
     /**
+     * 满足 {@code null == cursor || 0 == cursor.getRemainingSize()}时返回 {@code Optional.empty()}。
      * Read segment data by handle.
      *
-     * @param connectionId connection id
+     * @param connectionId 连接标识 (connection id)
      * @param blobHandle blob handle
      * @param maximumLength maximum segment length
      * @return optional segment data
@@ -157,11 +166,20 @@ public final class FirebirdBlobReadCache {
         getCursorMap(connectionId).remove(blobHandle);
     }
     
+    /**
+     * 由 {@link #registerBlob} 和 {@link #readSegment} 复用该处理步骤.
+     *
+     * @param connectionId 连接标识
+     * @return 按键组织的结果映射
+     */
     private Map<Integer, BlobReadCursor> getCursorMap(final int connectionId) {
         Map<Integer, BlobReadCursor> result = cursors.get(connectionId);
         return null == result ? cursors.computeIfAbsent(connectionId, key -> new ConcurrentHashMap<>(4)) : result;
     }
     
+    /**
+     * Proxy 前端协议中的{@code BlobReadCursor}，保存{@code content}、{@code streamBlob}、偏移量.
+     */
     @RequiredArgsConstructor
     private static final class BlobReadCursor {
         
@@ -182,6 +200,13 @@ public final class FirebirdBlobReadCache {
             return offset;
         }
         
+        /**
+         * 上层入口见 {@link #seek}.
+         *
+         * @param seekMode seek mode
+         * @param seekOffset seek offset
+         * @return {@code int} 类型的结果
+         */
         private int getSeekPosition(final int seekMode, final int seekOffset) {
             if (SEEK_MODE_RELATIVE == seekMode) {
                 return offset + seekOffset;
@@ -191,6 +216,7 @@ public final class FirebirdBlobReadCache {
     }
     
     /**
+     * Proxy 前端协议中的{@code BlobSegment}，保存待转换的数据、{@code complete}。
      * Firebird BLOB segment.
      */
     @RequiredArgsConstructor(access = AccessLevel.PRIVATE)

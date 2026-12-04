@@ -35,6 +35,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * 从 {@link #convert} 可进入联邦查询的处理逻辑。
  * Match expression converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -62,6 +63,12 @@ public final class MatchExpressionConverter {
         return new SqlBasicCall(SQLExtensionOperatorTable.MATCH_AGAINST, sqlNodes, SqlParserPos.ZERO);
     }
     
+    /**
+     * 添加归属对象名称集合.
+     *
+     * @param names 名称集合
+     * @param owner 限定该名称的对象
+     */
     private static void addOwnerNames(final List<String> names, final OwnerSegment owner) {
         if (null != owner) {
             addOwnerNames(names, owner.getOwner().orElse(null));

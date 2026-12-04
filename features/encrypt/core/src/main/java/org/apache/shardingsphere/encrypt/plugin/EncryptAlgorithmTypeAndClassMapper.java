@@ -21,15 +21,26 @@ import org.apache.shardingsphere.encrypt.spi.EncryptAlgorithm;
 import org.apache.shardingsphere.infra.spi.type.typed.plugin.PluginTypeAndClassMapper;
 
 /**
+ * 通过 {@link PluginTypeAndClassMapper} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "ENCRYPT_ALGORITHM"}。
  * Encrypt algorithm type and class mapper.
  */
 public final class EncryptAlgorithmTypeAndClassMapper implements PluginTypeAndClassMapper {
     
+    /**
+     * 返回固定值 {@code EncryptAlgorithm.class}.
+     *
+     * @see PluginTypeAndClassMapper#getPluginClass
+     */
     @Override
     public Class<EncryptAlgorithm> getPluginClass() {
         return EncryptAlgorithm.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code "ENCRYPT_ALGORITHM"}.
+     *
+     * @see PluginTypeAndClassMapper#getType
+     */
     @Override
     public String getType() {
         return "ENCRYPT_ALGORITHM";

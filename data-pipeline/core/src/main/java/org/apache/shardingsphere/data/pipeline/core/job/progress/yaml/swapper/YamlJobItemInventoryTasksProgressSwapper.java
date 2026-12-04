@@ -34,14 +34,16 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
+ * 将 YAML 节点转换为 {@code JobItemInventoryTasksProgress}，供规则或配置的 Java API 使用。
  * YAML job item inventory tasks progress swapper.
  */
 public final class YamlJobItemInventoryTasksProgressSwapper {
     
     /**
+     * 处理 {@code swapToYaml} 时使用 {@link YamlJobItemInventoryTasksProgress}。
      * Swap to YAML.
      *
-     * @param progress progress
+     * @param progress 进度 (progress)
      * @return YAML progress
      */
     public YamlJobItemInventoryTasksProgress swapToYaml(final JobItemInventoryTasksProgress progress) {
@@ -53,12 +55,24 @@ public final class YamlJobItemInventoryTasksProgressSwapper {
         return result;
     }
     
+    /**
+     * 可从本类的 {@link #swapToYaml} 跟入此方法.
+     *
+     * @param progress 进度
+     * @return {@code String[]} 类型的结果
+     */
     private String[] getFinished(final JobItemInventoryTasksProgress progress) {
         return progress.getProgresses().entrySet().stream()
                 .filter(entry -> entry.getValue().getPosition() instanceof IngestFinishedPosition)
                 .map(Entry::getKey).toArray(String[]::new);
     }
     
+    /**
+     * 可从本类的 {@link #swapToYaml} 跟入此方法.
+     *
+     * @param progress 进度
+     * @return 按键组织的结果映射
+     */
     private Map<String, String> getUnfinished(final JobItemInventoryTasksProgress progress) {
         return progress.getProgresses().entrySet().stream()
                 .filter(entry -> !(entry.getValue().getPosition() instanceof IngestFinishedPosition))
@@ -66,6 +80,7 @@ public final class YamlJobItemInventoryTasksProgressSwapper {
     }
     
     /**
+     * 从 YAML 节点还原对应的 Java 配置对象。
      * Swap to object.
      *
      * @param yamlProgress YAML progress

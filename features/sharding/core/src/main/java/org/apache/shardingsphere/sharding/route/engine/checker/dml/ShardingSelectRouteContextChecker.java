@@ -35,10 +35,15 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.order.ite
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.SelectStatement;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.route.engine.checker.ShardingRouteContextCheckerFactory#getDMLRouteContextChecker} 构造。调用方可通过 {@link ShardingRouteContextChecker}
+ * 的契约使用该实现。
  * Sharding select route context checker.
  */
 public final class ShardingSelectRouteContextChecker implements ShardingRouteContextChecker {
     
+    /**
+     * 此方法实现 {@link ShardingRouteContextChecker#check} 定义的契约.
+     */
     @Override
     public void check(final ShardingRule shardingRule, final QueryContext queryContext, final ShardingSphereDatabase database, final ConfigurationProperties props, final RouteContext routeContext) {
         SelectStatement selectStatement = (SelectStatement) queryContext.getSqlStatementContext().getSqlStatement();
@@ -56,6 +61,12 @@ public final class ShardingSelectRouteContextChecker implements ShardingRouteCon
                 () -> new UnsupportedSQLOperationException("openGauss HAVING query across multiple data nodes without SQL Federation"));
     }
     
+    /**
+     * 满足 {@code routeContext.getRouteUnits().isEmpty()}时返回 {@code true}.
+     *
+     * @param routeContext 本次请求的路由映射
+     * @return 条件满足时返回 true
+     */
     private boolean isRouteToSingleDataSource(final RouteContext routeContext) {
         if (routeContext.getRouteUnits().isEmpty()) {
             return true;
@@ -71,6 +82,12 @@ public final class ShardingSelectRouteContextChecker implements ShardingRouteCon
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #check}.
+     *
+     * @param selectStatement 选择语句
+     * @return 条件满足时返回 true
+     */
     private boolean containsCube(final SelectStatement selectStatement) {
         if (!selectStatement.getGroupBy().isPresent() || !selectStatement.getGroupBy().get().isContainsGroupingExtension()) {
             return false;
@@ -84,11 +101,23 @@ public final class ShardingSelectRouteContextChecker implements ShardingRouteCon
         return false;
     }
     
+    /**
+     * 上层入口见 {@link #containsCube}.
+     *
+     * @param expression 表达式
+     * @return 条件满足时返回 true
+     */
     private boolean isCubeExpression(final String expression) {
         int leftParenthesisIndex = expression.indexOf('(');
         return leftParenthesisIndex > 0 && "CUBE".equalsIgnoreCase(expression.substring(0, leftParenthesisIndex).trim());
     }
     
+    /**
+     * 上层入口见 {@link #check}.
+     *
+     * @param selectStatement 选择语句
+     * @return 条件满足时返回 true
+     */
     private boolean containsAggregationWithNamedWindow(final SelectStatement selectStatement) {
         for (ProjectionSegment each : selectStatement.getProjections().getProjections()) {
             if (each instanceof AggregationProjectionSegment && ((AggregationProjectionSegment) each).getWindow().isPresent()

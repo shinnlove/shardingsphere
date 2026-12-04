@@ -48,6 +48,7 @@ import java.util.LinkedList;
 import java.util.Optional;
 
 /**
+ * 表示 {@code INSERT} 的语句模型。解析结果中的{@code table}、{@code insertColumns}、{@code insertSelect} 由这个节点保存。
  * Insert statement.
  */
 @Getter
@@ -99,6 +100,33 @@ public final class InsertStatement extends DMLStatement {
     
     private final SQLStatementAttributes attributes;
     
+    /**
+     * 初始化 {@code attributes}，由 {@code SQLStatementAttributes} 承担该对象内的相应职责.
+     *
+     * @param databaseType 数据库方言类型
+     * @param table 表
+     * @param insertColumns 插入各列
+     * @param insertSelect 插入查询
+     * @param setAssignment set assignment
+     * @param onDuplicateKeyColumns on duplicate key columns
+     * @param valueReference 值引用
+     * @param returning returning
+     * @param errorLogging error logging
+     * @param output 输出对象
+     * @param with 包含
+     * @param multiTableInsertType multi table insert type
+     * @param multiTableInsertInto multi table insert into
+     * @param multiTableConditionalInto multi table conditional into
+     * @param where where
+     * @param exec exec
+     * @param withTableHint 包含表Hint
+     * @param rowSetFunction 行集合函数
+     * @param ignore ignore
+     * @param replace 替换
+     * @param overwrite overwrite
+     * @param values 值集合
+     * @param derivedInsertColumns derived insert columns
+     */
     @Builder
     private InsertStatement(final DatabaseType databaseType, final SimpleTableSegment table, final InsertColumnsSegment insertColumns,
                             final SubquerySegment insertSelect, final SetAssignmentSegment setAssignment, final OnDuplicateKeyColumnsSegment onDuplicateKeyColumns,
@@ -134,6 +162,7 @@ public final class InsertStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get table.
      *
      * @return table
@@ -143,6 +172,7 @@ public final class InsertStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get insert columns.
      *
      * @return insert columns
@@ -152,6 +182,7 @@ public final class InsertStatement extends DMLStatement {
     }
     
     /**
+     * 取得各列。
      * Get columns.
      *
      * @return columns
@@ -161,6 +192,7 @@ public final class InsertStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get insert select.
      *
      * @return insert select
@@ -170,6 +202,7 @@ public final class InsertStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get On duplicate key columns.
      *
      * @return on duplicate key columns
@@ -179,6 +212,7 @@ public final class InsertStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get value reference.
      *
      * @return value reference
@@ -188,6 +222,7 @@ public final class InsertStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get set assignment.
      *
      * @return set assignment
@@ -197,6 +232,7 @@ public final class InsertStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get with.
      *
      * @return with
@@ -206,6 +242,7 @@ public final class InsertStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get output.
      *
      * @return output
@@ -215,6 +252,7 @@ public final class InsertStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get multi table insert type.
      *
      * @return multi table insert type
@@ -224,6 +262,7 @@ public final class InsertStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get multi table insert into.
      *
      * @return multi table insert into
@@ -233,6 +272,7 @@ public final class InsertStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get multi table conditional into.
      *
      * @return multi table conditional into
@@ -242,6 +282,7 @@ public final class InsertStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get returning.
      *
      * @return returning
@@ -251,6 +292,7 @@ public final class InsertStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get error logging segment.
      *
      * @return error logging segment
@@ -260,6 +302,7 @@ public final class InsertStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get where segment.
      *
      * @return where segment
@@ -269,6 +312,7 @@ public final class InsertStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get execute.
      *
      * @return execute
@@ -278,6 +322,7 @@ public final class InsertStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get with table hint.
      *
      * @return with table hint
@@ -287,6 +332,7 @@ public final class InsertStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get row set function.
      *
      * @return row set function

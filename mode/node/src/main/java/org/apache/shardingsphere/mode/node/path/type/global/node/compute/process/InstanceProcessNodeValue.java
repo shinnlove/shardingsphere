@@ -20,6 +20,7 @@ package org.apache.shardingsphere.mode.node.path.type.global.node.compute.proces
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 运行模式与元数据治理中的{@code InstanceProcessNodeValue}，保存{@code instanceId}、本次执行的过程标识。
  * Instance process node value.
  */
 @RequiredArgsConstructor
@@ -27,8 +28,12 @@ public final class InstanceProcessNodeValue {
     
     private final String instanceId;
     
+    /** 本次执行的过程标识.  */
     private final String processId;
     
+    /**
+     * 取 {@code String.join} 的返回值作为本次调用结果.
+     */
     @Override
     public String toString() {
         return String.join(":", instanceId, processId);

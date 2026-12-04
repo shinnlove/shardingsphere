@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 数据管道中的{@code StreamDataParameter}，保存逻辑数据库名称、{@code schemaTableNames}、{@code isFull}。
  * Stream data parameter.
  */
 @RequiredArgsConstructor

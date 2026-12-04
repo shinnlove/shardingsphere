@@ -28,6 +28,7 @@ import org.apache.shardingsphere.mcp.bootstrap.transport.server.http.validator.M
 import java.net.URI;
 
 /**
+ * MCP 服务中的{@code OriginHeaderConstraint}，保存{@code loopbackBinding}。
  * Origin header constraint.
  */
 @RequiredArgsConstructor
@@ -39,9 +40,10 @@ public final class OriginHeaderConstraint {
     private final boolean loopbackBinding;
     
     /**
+     * 值为空时提前结束本次处理。
      * Validate the Origin header value.
      *
-     * @param value Origin header value
+     * @param value 值 (Origin header value)
      * @throws ServerTransportSecurityException when the origin is not allowed
      */
     public void validate(final String value) throws ServerTransportSecurityException {
@@ -55,6 +57,12 @@ public final class OriginHeaderConstraint {
                 () -> createForbiddenException("non_loopback_origin_on_loopback_binding"));
     }
     
+    /**
+     * 上层入口见 {@link #validate}.
+     *
+     * @param reason reason
+     * @return {@code ServerTransportSecurityException} 类型的结果
+     */
     private ServerTransportSecurityException createForbiddenException(final String reason) {
         log.warn("Rejected MCP HTTP request origin: reason={}, loopbackBinding={}.", reason, loopbackBinding);
         return new MCPTransportSecurityException(403, FORBIDDEN_MESSAGE, MCPTransportSecurityException.CATEGORY_ORIGIN_NOT_ALLOWED);

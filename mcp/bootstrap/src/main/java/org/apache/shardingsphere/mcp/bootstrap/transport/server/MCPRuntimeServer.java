@@ -20,6 +20,7 @@ package org.apache.shardingsphere.mcp.bootstrap.transport.server;
 import java.io.IOException;
 
 /**
+ * 定义 MCP 服务中的扩展契约。可从实现 {@link org.apache.shardingsphere.mcp.bootstrap.transport.server.stdio.StdioMCPServer} 进入具体处理。
  * MCP runtime server.
  */
 public interface MCPRuntimeServer {

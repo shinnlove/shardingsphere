@@ -30,6 +30,7 @@ import org.apache.shardingsphere.agent.plugin.metrics.core.util.HistogramBucketU
 import java.util.Collections;
 
 /**
+ * Agent 插件中的{@code AbstractExecuteLatencyHistogramAdvice}，保存配置对象。
  * Abstract execute latency histogram advice for ShardingSphere-JDBC.
  */
 public abstract class AbstractExecuteLatencyHistogramAdvice extends AbstractInstanceMethodAdvice {
@@ -37,11 +38,21 @@ public abstract class AbstractExecuteLatencyHistogramAdvice extends AbstractInst
     private final MetricConfiguration config = new MetricConfiguration("jdbc_statement_execute_latency_millis", MetricCollectorType.HISTOGRAM,
             "Statement execute latency millis histogram", Collections.singletonMap("buckets", HistogramBucketUtils.getBucketsMap()));
     
+    /**
+     * 在此实现中调用 {@code recordNow}.
+     *
+     * @see org.apache.shardingsphere.agent.api.advice.type.InstanceMethodAdvice#beforeMethod
+     */
     @Override
     public void beforeMethod(final TargetAdviceObject target, final TargetAdviceMethod method, final Object[] args, final String pluginType) {
         getMethodTimeRecorder().recordNow(method);
     }
     
+    /**
+     * 在此实现中调用 {@code observe}.
+     *
+     * @see org.apache.shardingsphere.agent.api.advice.type.InstanceMethodAdvice#afterMethod
+     */
     @Override
     public void afterMethod(final TargetAdviceObject target, final TargetAdviceMethod method, final Object[] args, final Object result, final String pluginType) {
         MetricsCollectorRegistry.<HistogramMetricsCollector>get(config, pluginType).observe(getMethodTimeRecorder().getElapsedTimeAndClean(method));

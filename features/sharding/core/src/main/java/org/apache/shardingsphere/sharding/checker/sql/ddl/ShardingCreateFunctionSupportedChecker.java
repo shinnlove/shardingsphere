@@ -32,15 +32,26 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
+ * 扩展 {@link SupportedSQLChecker}，提供 {@code ShardingCreateFunctionSupportedChecker} 的专用实现。
  * Create function supported checker for sharding.
  */
 public final class ShardingCreateFunctionSupportedChecker implements SupportedSQLChecker<SQLStatementContext, ShardingRule> {
     
+    /**
+     * 最终按 {@code sqlStatementContext.getSqlStatement() instanceof CreateFunctionStatement} 判断.
+     *
+     * @see SupportedSQLChecker#isCheck
+     */
     @Override
     public boolean isCheck(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext.getSqlStatement() instanceof CreateFunctionStatement;
     }
     
+    /**
+     * 满足 {@code !routineBodySegment.isPresent()}时提前结束本次处理.
+     *
+     * @see SupportedSQLChecker#check
+     */
     @Override
     public void check(final ShardingRule rule, final ShardingSphereDatabase database, final ShardingSphereSchema currentSchema, final SQLStatementContext sqlStatementContext) {
         CreateFunctionStatement createFunctionStatement = (CreateFunctionStatement) sqlStatementContext.getSqlStatement();

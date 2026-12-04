@@ -25,6 +25,7 @@ import org.apache.shardingsphere.database.protocol.mysql.packet.binlog.row.MySQL
 import java.util.Map;
 
 /**
+ * 数据管道中的{@code MySQLBinlogContext}，保存{@code checksumLength}、{@code tableMap}、{@code fileName}。
  * MySQL binlog context.
  */
 @RequiredArgsConstructor
@@ -39,18 +40,20 @@ public final class MySQLBinlogContext {
     private volatile String fileName;
     
     /**
+     * 将调用交给 {@code tableMap.put}。
      * Cache table map event.
      *
-     * @param tableMapEventPacket table map event
+     * @param tableMapEventPacket 表映射事件协议包 (table map event)
      */
     public void putTableMapEvent(final MySQLBinlogTableMapEventPacket tableMapEventPacket) {
         tableMap.put(tableMapEventPacket.getTableId(), tableMapEventPacket);
     }
     
     /**
+     * 取 {@code tableMap.get} 的返回值作为本次调用结果。
      * Get table map event by table id.
      *
-     * @param tableId table id
+     * @param tableId 表标识 (table id)
      * @return table map event
      */
     public MySQLBinlogTableMapEventPacket getTableMapEvent(final long tableId) {

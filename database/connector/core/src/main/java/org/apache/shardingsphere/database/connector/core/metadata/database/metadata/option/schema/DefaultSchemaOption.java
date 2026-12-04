@@ -26,6 +26,7 @@ import java.sql.SQLException;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.connector.core.metadata.database.metadata.DialectDatabaseMetaData#getSchemaOption} 构造。调用方可通过 {@link DialectSchemaOption} 的契约使用该实现。
  * Default schema option.
  */
 @RequiredArgsConstructor
@@ -39,6 +40,11 @@ public final class DefaultSchemaOption implements DialectSchemaOption {
     
     private final DialectSchemaSemantics schemaSemantics;
     
+    /**
+     * 取得Schema.
+     *
+     * @see DialectSchemaOption#getSchema
+     */
     @Override
     @SuppressWarnings("ReturnOfNull")
     public String getSchema(final Connection connection) {
@@ -49,11 +55,21 @@ public final class DefaultSchemaOption implements DialectSchemaOption {
         }
     }
     
+    /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果.
+     *
+     * @see DialectSchemaOption#getDefaultSchema
+     */
     @Override
     public Optional<String> getDefaultSchema() {
         return Optional.ofNullable(defaultSchema);
     }
     
+    /**
+     * 取 {@code Optional.empty} 的返回值作为本次调用结果.
+     *
+     * @see DialectSchemaOption#getDefaultSystemSchema
+     */
     @Override
     public Optional<String> getDefaultSystemSchema() {
         return Optional.empty();

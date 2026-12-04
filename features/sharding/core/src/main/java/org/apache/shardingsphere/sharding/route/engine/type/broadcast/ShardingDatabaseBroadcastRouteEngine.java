@@ -26,10 +26,16 @@ import org.apache.shardingsphere.sharding.rule.ShardingRule;
 import java.util.Collections;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.route.engine.type.ShardingRouteEngineFactory#getDDLRouteEngine} 构造。调用方可通过 {@link ShardingRouteEngine} 的契约使用该实现。
  * Sharding broadcast route engine for databases.
  */
 public final class ShardingDatabaseBroadcastRouteEngine implements ShardingRouteEngine {
     
+    /**
+     * 处理 {@code route} 时使用 {@link RouteContext}、{@link RouteUnit}.
+     *
+     * @see ShardingRouteEngine#route
+     */
     @Override
     public RouteContext route(final ShardingRule shardingRule) {
         RouteContext result = new RouteContext();

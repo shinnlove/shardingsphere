@@ -26,15 +26,17 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 从 {@link #getListeners} 可进入运行模式与元数据治理的处理逻辑。
  * Context manager lifecycle listener factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ContextManagerLifecycleListenerFactory {
     
     /**
+     * 取得监听器集合。
      * Get context manager lifecycle listeners.
      *
-     * @param contextManager context manager
+     * @param contextManager 管理当前实例元数据和运行状态的上下文 (context manager)
      * @return got listeners
      */
     public static Collection<ContextManagerLifecycleListener> getListeners(final ContextManager contextManager) {

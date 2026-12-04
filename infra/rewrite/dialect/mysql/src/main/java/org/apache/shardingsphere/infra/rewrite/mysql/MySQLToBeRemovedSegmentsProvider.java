@@ -29,10 +29,14 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 通过 {@link DialectToBeRemovedSegmentsProvider} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "MySQL"}。
  * Dialect to be removed segments provider.
  */
 public final class MySQLToBeRemovedSegmentsProvider implements DialectToBeRemovedSegmentsProvider {
     
+    /**
+     * 此方法实现 {@link DialectToBeRemovedSegmentsProvider#getToBeRemovedSQLSegments} 定义的契约.
+     */
     @Override
     public Collection<SQLSegment> getToBeRemovedSQLSegments(final SQLStatement sqlStatement) {
         Collection<SQLSegment> result = new LinkedList<>();
@@ -51,6 +55,11 @@ public final class MySQLToBeRemovedSegmentsProvider implements DialectToBeRemove
         return result;
     }
     
+    /**
+     * 适用的数据库方言为 {@code "MySQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "MySQL";

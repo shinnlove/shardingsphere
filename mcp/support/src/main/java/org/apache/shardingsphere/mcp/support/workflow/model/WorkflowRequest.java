@@ -24,6 +24,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
+ * MCP 服务中的{@code WorkflowRequest}，保存{@code planId}、数据库、Schema。
  * Workflow request.
  */
 @Getter
@@ -54,6 +55,7 @@ public class WorkflowRequest {
     private final Map<String, SecretReferenceValue> primaryAlgorithmSecretReferences = new LinkedHashMap<>();
     
     /**
+     * 在处理过程中构造 {@link WorkflowRequest}。
      * Create a defensive copy of the workflow request.
      *
      * @return copied workflow request
@@ -63,6 +65,7 @@ public class WorkflowRequest {
     }
     
     /**
+     * 执行 {@code setPlanId} 负责的处理步骤.
      * Set plan id.
      *
      * @param planId plan id
@@ -72,42 +75,47 @@ public class WorkflowRequest {
     }
     
     /**
+     * 设置数据库。
      * Set database.
      *
-     * @param database database
+     * @param database 数据库 (database)
      */
     public void setDatabase(final String database) {
         this.database = normalize(database);
     }
     
     /**
+     * 设置Schema。
      * Set schema.
      *
-     * @param schema schema
+     * @param schema Schema (schema)
      */
     public void setSchema(final String schema) {
         this.schema = normalize(schema);
     }
     
     /**
+     * 设置表。
      * Set table.
      *
-     * @param table table
+     * @param table 表 (table)
      */
     public void setTable(final String table) {
         this.table = normalize(table);
     }
     
     /**
+     * 设置列。
      * Set column.
      *
-     * @param column column
+     * @param column 列 (column)
      */
     public void setColumn(final String column) {
         this.column = normalize(column);
     }
     
     /**
+     * 执行 {@code setOperationType} 负责的处理步骤.
      * Set operation type.
      *
      * @param operationType operation type
@@ -117,6 +125,7 @@ public class WorkflowRequest {
     }
     
     /**
+     * 执行 {@code setNaturalLanguageIntent} 负责的处理步骤.
      * Set natural language intent.
      *
      * @param naturalLanguageIntent natural language intent
@@ -126,6 +135,7 @@ public class WorkflowRequest {
     }
     
     /**
+     * 执行 {@code setDeliveryMode} 负责的处理步骤.
      * Set delivery mode.
      *
      * @param deliveryMode delivery mode
@@ -135,18 +145,20 @@ public class WorkflowRequest {
     }
     
     /**
+     * 设置执行模式。
      * Set execution mode.
      *
-     * @param executionMode execution mode
+     * @param executionMode 执行模式 (execution mode)
      */
     public void setExecutionMode(final String executionMode) {
         this.executionMode = normalize(executionMode);
     }
     
     /**
+     * 设置算法类型。
      * Set algorithm type.
      *
-     * @param algorithmType algorithm type
+     * @param algorithmType 算法类型 (algorithm type)
      */
     public void setAlgorithmType(final String algorithmType) {
         this.algorithmType = normalize(algorithmType);
@@ -181,6 +193,7 @@ public class WorkflowRequest {
     }
     
     /**
+     * 取得算法属性集合。
      * Get algorithm properties.
      *
      * @param algorithmRole algorithm role
@@ -263,6 +276,12 @@ public class WorkflowRequest {
         return !currentValue.isEmpty() ? currentValue : previousValue;
     }
     
+    /**
+     * 由 {@link #setPlanId} 和 {@link #setDatabase} 复用该处理步骤.
+     *
+     * @param value 值
+     * @return {@code String} 类型的结果
+     */
     private String normalize(final String value) {
         return Objects.toString(value, "").trim();
     }

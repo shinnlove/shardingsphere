@@ -30,6 +30,7 @@ import org.apache.shardingsphere.sqlfederation.compiler.sql.ast.converter.segmen
 import java.util.Arrays;
 
 /**
+ * 从 {@link #convert} 可进入联邦查询的处理逻辑。
  * Column projection converter. 
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

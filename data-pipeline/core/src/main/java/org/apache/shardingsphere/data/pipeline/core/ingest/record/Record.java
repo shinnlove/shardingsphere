@@ -25,6 +25,7 @@ import lombok.ToString;
 import org.apache.shardingsphere.data.pipeline.core.ingest.position.IngestPosition;
 
 /**
+ * 数据管道中的{@code Record}，保存{@code position}、{@code commitTime}。
  * Record.
  */
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)

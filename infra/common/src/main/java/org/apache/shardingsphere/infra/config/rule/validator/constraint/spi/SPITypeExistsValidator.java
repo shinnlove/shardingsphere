@@ -31,17 +31,24 @@ import java.util.Map;
 import java.util.Set;
 
 /**
+ * {@code SPITypeExistsValidator}，保存{@code spiClassName}。
  * SPI type exists validator.
  */
 public final class SPITypeExistsValidator implements ConstraintValidator<SPITypeExists, Object> {
     
     private String spiClassName;
     
+    /**
+     * 实现中调用 {@code spiClassName}.
+     */
     @Override
     public void initialize(final SPITypeExists constraintAnnotation) {
         spiClassName = constraintAnnotation.spiClassName();
     }
     
+    /**
+     * 值为空时返回 {@code true}.
+     */
     @Override
     public boolean isValid(final Object value, final ConstraintValidatorContext context) {
         if (null == value) {
@@ -58,6 +65,13 @@ public final class SPITypeExistsValidator implements ConstraintValidator<SPIType
         return isSPITypeExists(value);
     }
     
+    /**
+     * 校验失败的分支使用 {@code ValidationException} 说明失败原因.
+     *
+     * @param values 值集合
+     * @return 条件满足时返回 true
+     * @throws ValidationException 命中方法体中的异常分支
+     */
     private boolean isMapSPITypeExists(final Map<?, ?> values) {
         Map<Class<?>, Method> typeGetters = new HashMap<>();
         Set<String> validatedTypes = new HashSet<>();
@@ -84,6 +98,14 @@ public final class SPITypeExistsValidator implements ConstraintValidator<SPIType
         return true;
     }
     
+    /**
+     * 值 属于 {@code String}时返回 {@code value}.
+     *
+     * @param value 值
+     * @param typeGetters type getters
+     * @return 映射值类型
+     * @throws ValidationException 命中方法体中的异常分支
+     */
     private Object getMapValueType(final Object value, final Map<Class<?>, Method> typeGetters) {
         if (value instanceof String) {
             return value;
@@ -100,16 +122,37 @@ public final class SPITypeExistsValidator implements ConstraintValidator<SPIType
         }
     }
     
+    /**
+     * 加载SPI类型.
+     *
+     * @param spiClassName spi class name
+     * @return {@code Class<? extends TypedSPI>} 类型的结果
+     * @throws ClassNotFoundException 处理过程中抛出此异常
+     */
     private Class<? extends TypedSPI> loadSPIClass(final String spiClassName) throws ClassNotFoundException {
         Class<?> result = Class.forName(spiClassName, false, Thread.currentThread().getContextClassLoader());
         ShardingSpherePreconditions.checkState(TypedSPI.class.isAssignableFrom(result), () -> new ValidationException(String.format("Class `%s` does not implement TypedSPI.", spiClassName)));
         return result.asSubclass(TypedSPI.class);
     }
     
+    /**
+     * 最终按 {@code null == value || containsService(spiClassName, getTypeValue(value))} 判断.
+     *
+     * @param value 值
+     * @return 条件满足时返回 true
+     */
     private boolean isSPITypeExists(final Object value) {
         return null == value || containsService(spiClassName, getTypeValue(value));
     }
     
+    /**
+     * 异常分支抛出 {@code ValidationException}.
+     *
+     * @param spiClassName spi class name
+     * @param type 类型
+     * @return 条件满足时返回 true
+     * @throws ValidationException 命中方法体中的异常分支
+     */
     private boolean containsService(final String spiClassName, final Object type) {
         try {
             Class<?> spiClass = Class.forName(spiClassName, false, Thread.currentThread().getContextClassLoader());
@@ -120,6 +163,13 @@ public final class SPITypeExistsValidator implements ConstraintValidator<SPIType
         }
     }
     
+    /**
+     * 值 属于 {@code String}时返回 {@code value}.
+     *
+     * @param value 值
+     * @return 类型值
+     * @throws ValidationException 命中方法体中的异常分支
+     */
     private Object getTypeValue(final Object value) {
         if (value instanceof String) {
             return value;

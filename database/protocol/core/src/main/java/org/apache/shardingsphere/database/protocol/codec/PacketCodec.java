@@ -28,6 +28,7 @@ import org.apache.shardingsphere.database.protocol.packet.DatabasePacket;
 import java.util.List;
 
 /**
+ * 数据库线协议中的{@code PacketCodec}，保存{@code databasePacketCodecEngine}。
  * Database packet codec.
  */
 @RequiredArgsConstructor
@@ -36,6 +37,9 @@ public final class PacketCodec extends ByteToMessageCodec<DatabasePacket> {
     
     private final DatabasePacketCodecEngine databasePacketCodecEngine;
     
+    /**
+     * 满足 {@code !databasePacketCodecEngine.isValidHeader(readableBytes)}时提前结束本次处理.
+     */
     @Override
     protected void decode(final ChannelHandlerContext context, final ByteBuf in, final List<Object> out) {
         int readableBytes = in.readableBytes();

@@ -46,6 +46,7 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link ShowUnloadedSingleTablesStatement} 对应的 DistSQL 查询操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Show unloaded single tables executor.
  */
 @Setter
@@ -58,6 +59,11 @@ public final class ShowUnloadedSingleTablesExecutor implements DistSQLQueryExecu
     
     private SingleRule rule;
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ShowUnloadedSingleTablesStatement sqlStatement) {
         return new DatabaseTypeRegistry(database.getProtocolType()).getDialectDatabaseMetaData().getSchemaOption().isSchemaAvailable()
@@ -65,6 +71,11 @@ public final class ShowUnloadedSingleTablesExecutor implements DistSQLQueryExecu
                 : Arrays.asList("table_name", "storage_unit_name");
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ShowUnloadedSingleTablesStatement sqlStatement, final ContextManager contextManager) {
         Map<String, Collection<DataNode>> actualDataNodes = getActualDataNodes(database);
@@ -85,6 +96,12 @@ public final class ShowUnloadedSingleTablesExecutor implements DistSQLQueryExecu
                 .collect(Collectors.toList());
     }
     
+    /**
+     * 取得实际实际数据节点集合.
+     *
+     * @param database 数据库
+     * @return 实际实际数据节点集合
+     */
     private Map<String, Collection<DataNode>> getActualDataNodes(final ShardingSphereDatabase database) {
         ResourceMetaData resourceMetaData = database.getResourceMetaData();
         Map<String, DataSource> aggregateDataSourceMap = PhysicalDataSourceAggregator.getAggregatedDataSources(
@@ -96,11 +113,21 @@ public final class ShowUnloadedSingleTablesExecutor implements DistSQLQueryExecu
         return SingleTableDataNodeLoader.load(database.getName(), aggregateDataSourceMap, Collections.emptySet(), excludedTables, databaseTypeMap);
     }
     
+    /**
+     * 适用的规则类型为 {@code SingleRule.class}.
+     *
+     * @see DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<SingleRule> getRuleClass() {
         return SingleRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShowUnloadedSingleTablesStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ShowUnloadedSingleTablesStatement> getType() {
         return ShowUnloadedSingleTablesStatement.class;

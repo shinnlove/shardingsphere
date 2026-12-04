@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code MCPCompletionAction}，保存{@code referenceType}、{@code reference}、{@code argumentName}。
  * MCP completion action.
  */
 @AllArgsConstructor(access = AccessLevel.PRIVATE)

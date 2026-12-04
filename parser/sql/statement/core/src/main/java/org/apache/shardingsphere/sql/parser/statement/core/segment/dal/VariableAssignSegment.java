@@ -21,12 +21,17 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.sql.parser.statement.core.segment.SQLSegment;
 
+/**
+ * 在语法树中表示 {@code VARIABLE ASSIGN} 片段.原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来.
+ */
 @RequiredArgsConstructor
 @Getter
 public final class VariableAssignSegment implements SQLSegment {
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     private final VariableSegment variable;

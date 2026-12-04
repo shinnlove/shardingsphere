@@ -24,15 +24,26 @@ import java.util.Collections;
 import java.util.Map;
 
 /**
+ * 通过 {@link DialectKernelSupportedSystemTable} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "MySQL"}。
  * Kernel supported system table for MySQL.
  */
 public final class MySQLKernelSupportedSystemTable implements DialectKernelSupportedSystemTable {
     
+    /**
+     * 取得Schema和表集合映射.
+     *
+     * @see DialectKernelSupportedSystemTable#getSchemaAndTablesMap
+     */
     @Override
     public Map<String, Collection<String>> getSchemaAndTablesMap() {
         return Collections.singletonMap("sys", Collections.singleton("sys_config"));
     }
     
+    /**
+     * 适用的数据库方言为 {@code "MySQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "MySQL";

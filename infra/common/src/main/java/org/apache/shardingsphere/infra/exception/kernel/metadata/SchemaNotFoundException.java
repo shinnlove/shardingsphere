@@ -21,12 +21,18 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.MetaDataSQLException;
 
 /**
+ * 报告 {@code SchemaNotFound} 错误。
  * Schema not found exception.
  */
 public final class SchemaNotFoundException extends MetaDataSQLException {
     
     private static final long serialVersionUID = 2722045034640737328L;
     
+    /**
+     * 以 {@code XOpenSQLState.NOT_FOUND} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param schemaName Schema 名称
+     */
     public SchemaNotFoundException(final String schemaName) {
         super(XOpenSQLState.NOT_FOUND, 1, "Schema '%s' does not exist.", schemaName);
     }

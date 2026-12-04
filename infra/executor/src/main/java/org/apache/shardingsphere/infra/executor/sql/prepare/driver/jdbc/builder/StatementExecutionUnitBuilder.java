@@ -30,21 +30,43 @@ import java.sql.SQLException;
 import java.sql.Statement;
 
 /**
+ * 通过 {@link org.apache.shardingsphere.infra.executor.sql.prepare.driver.SQLExecutionUnitBuilder} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code JDBCDriverType.STATEMENT}。
  * JDBC statement execution unit builder.
  */
 public final class StatementExecutionUnitBuilder implements JDBCExecutionUnitBuilder {
     
+    /**
+     * 创建 {@link JDBCExecutionUnit} 作为返回值.
+     *
+     * @see org.apache.shardingsphere.infra.executor.sql.prepare.driver.SQLExecutionUnitBuilder#build
+     */
     @Override
     public JDBCExecutionUnit build(final ExecutionUnit executionUnit, final ExecutorJDBCStatementManager statementManager, final Connection connection,
                                    final int connectionOffset, final ConnectionMode connectionMode, final StatementOption option, final DatabaseType databaseType) throws SQLException {
         return new JDBCExecutionUnit(executionUnit, connectionMode, createStatement(statementManager, connection, connectionMode, option, databaseType));
     }
     
+    /**
+     * 创建语句.
+     *
+     * @param statementManager statement manager
+     * @param connection 数据库连接
+     * @param connectionMode 连接模式
+     * @param option 选项
+     * @param databaseType 数据库方言类型
+     * @return JDBC 语句
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Statement createStatement(final ExecutorJDBCStatementManager statementManager, final Connection connection,
                                       final ConnectionMode connectionMode, final StatementOption option, final DatabaseType databaseType) throws SQLException {
         return statementManager.createStorageResource(connection, connectionMode, option, databaseType);
     }
     
+    /**
+     * 此实现的类型标识为 {@code JDBCDriverType.STATEMENT}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#getType
+     */
     @Override
     public JDBCDriverType getType() {
         return JDBCDriverType.STATEMENT;

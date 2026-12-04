@@ -23,6 +23,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.ddl.cursor.Cu
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
+ * 表示 {@code OPEN} 的语句模型。解析结果中的{@code cursorName} 由这个节点保存。
  * Open statement for PostgreSQL.
  */
 @Getter
@@ -30,6 +31,12 @@ public final class PostgreSQLOpenStatement extends DDLStatement {
     
     private final CursorNameSegment cursorName;
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param cursorName cursor name
+     */
     public PostgreSQLOpenStatement(final DatabaseType databaseType, final CursorNameSegment cursorName) {
         super(databaseType);
         this.cursorName = cursorName;

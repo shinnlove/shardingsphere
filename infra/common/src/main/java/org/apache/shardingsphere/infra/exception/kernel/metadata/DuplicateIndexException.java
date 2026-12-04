@@ -21,12 +21,18 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.MetaDataSQLException;
 
 /**
+ * 报告 {@code DuplicateIndex} 错误。
  * Duplicate index exception.
  */
 public final class DuplicateIndexException extends MetaDataSQLException {
     
     private static final long serialVersionUID = 1463379993377506978L;
     
+    /**
+     * 以 {@code XOpenSQLState.DUPLICATE} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param indexName 索引名称
+     */
     public DuplicateIndexException(final String indexName) {
         super(XOpenSQLState.DUPLICATE, 14, "Index '%s' already exists.", indexName);
     }

@@ -33,15 +33,17 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 
 /**
+ * 从 {@link #load} 可进入MCP 服务的处理逻辑。
  * MCP configuration loader.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class MCPConfigurationLoader {
     
     /**
+     * 在处理过程中构造 {@link YamlMCPLaunchConfigurationSwapper}。
      * Load one MCP launch configuration from YAML.
      *
-     * @param configPath configuration path
+     * @param configPath 配置路径 (configuration path)
      * @return launch configuration
      * @throws IOException when the file cannot be read
      */
@@ -50,6 +52,13 @@ public final class MCPConfigurationLoader {
         return new YamlMCPLaunchConfigurationSwapper().swapToObject(YamlEngine.unmarshal(yamlContent, YamlMCPLaunchConfiguration.class));
     }
     
+    /**
+     * 校验失败的分支使用 {@code FileNotFoundException} 说明失败原因.
+     *
+     * @param configPath 配置路径
+     * @return 配置文件
+     * @throws FileNotFoundException 处理过程中抛出此异常
+     */
     private static File resolveConfigurationFile(final String configPath) throws FileNotFoundException {
         String actualConfigPath = configPath.trim();
         ShardingSpherePreconditions.checkNotEmpty(actualConfigPath, () -> new FileNotFoundException("MCP configuration path cannot be blank."));

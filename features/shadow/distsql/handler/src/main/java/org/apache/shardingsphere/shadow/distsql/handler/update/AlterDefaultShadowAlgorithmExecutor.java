@@ -38,6 +38,7 @@ import java.util.Collections;
 import java.util.Map;
 
 /**
+ * 执行与 {@link AlterDefaultShadowAlgorithmStatement} 对应的 DistSQL 更新操作。通过 {@link org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor} 的 SPI 描述文件注册。
  * Alter default shadow algorithm executor.
  */
 @DistSQLExecutorCurrentRuleRequired(ShadowRule.class)
@@ -50,11 +51,21 @@ public final class AlterDefaultShadowAlgorithmExecutor implements DatabaseRuleAl
     
     private ShadowRule rule;
     
+    /**
+     * 执行更新前的规则约束检查.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#checkBeforeUpdate
+     */
     @Override
     public void checkBeforeUpdate(final AlterDefaultShadowAlgorithmStatement sqlStatement) {
         checkAlgorithms(sqlStatement.getShadowAlgorithmSegment().getAlgorithmSegment());
     }
     
+    /**
+     * 检查算法集合.
+     *
+     * @param algorithmSegment 算法片段
+     */
     private void checkAlgorithms(final AlgorithmSegment algorithmSegment) {
         checkAlgorithmCompleteness(algorithmSegment);
         checkAlgorithmType(algorithmSegment);
@@ -62,14 +73,29 @@ public final class AlterDefaultShadowAlgorithmExecutor implements DatabaseRuleAl
                 notExistedAlgorithms -> new UnregisteredAlgorithmException("Shadow", notExistedAlgorithms, new SQLExceptionIdentifier(database.getName())));
     }
     
+    /**
+     * 将调用交给 {@code ShardingSpherePreconditions.checkNotEmpty}.
+     *
+     * @param algorithmSegment 算法片段
+     */
     private void checkAlgorithmCompleteness(final AlgorithmSegment algorithmSegment) {
         ShardingSpherePreconditions.checkNotEmpty(algorithmSegment.getName(), () -> new MissingRequiredAlgorithmException("Shadow", new SQLExceptionIdentifier("")));
     }
     
+    /**
+     * 将调用交给 {@code TypedSPILoader.checkService}.
+     *
+     * @param algorithmSegment 算法片段
+     */
     private void checkAlgorithmType(final AlgorithmSegment algorithmSegment) {
         TypedSPILoader.checkService(ShadowAlgorithm.class, algorithmSegment.getName(), algorithmSegment.getProps());
     }
     
+    /**
+     * 收集这条管理语句要求变更的规则配置.
+     *
+     * @see DatabaseRuleAlterExecutor#buildToBeAlteredRuleConfiguration
+     */
     @Override
     public ShadowRuleConfiguration buildToBeAlteredRuleConfiguration(final AlterDefaultShadowAlgorithmStatement sqlStatement) {
         ShadowRuleConfiguration result = new ShadowRuleConfiguration();
@@ -78,21 +104,42 @@ public final class AlterDefaultShadowAlgorithmExecutor implements DatabaseRuleAl
         return result;
     }
     
+    /**
+     * 构建算法映射.构造过程使用 {@link AlgorithmConfiguration}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 按键组织的结果映射
+     */
     private Map<String, AlgorithmConfiguration> buildAlgorithmMap(final AlterDefaultShadowAlgorithmStatement sqlStatement) {
         return Collections.singletonMap(DEFAULT_ALGORITHM_NAME,
                 new AlgorithmConfiguration(sqlStatement.getShadowAlgorithmSegment().getAlgorithmSegment().getName(), sqlStatement.getShadowAlgorithmSegment().getAlgorithmSegment().getProps()));
     }
     
+    /**
+     * 计算该管理语句要求移除的规则配置.
+     *
+     * @see DatabaseRuleAlterExecutor#buildToBeDroppedRuleConfiguration
+     */
     @Override
     public ShadowRuleConfiguration buildToBeDroppedRuleConfiguration(final ShadowRuleConfiguration toBeAlteredRuleConfig) {
         return null;
     }
     
+    /**
+     * 适用的规则类型为 {@code ShadowRule.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.aware.DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<ShadowRule> getRuleClass() {
         return ShadowRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code AlterDefaultShadowAlgorithmStatement.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#getType
+     */
     @Override
     public Class<AlterDefaultShadowAlgorithmStatement> getType() {
         return AlterDefaultShadowAlgorithmStatement.class;

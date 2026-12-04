@@ -21,12 +21,18 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.mode.exception.MetaDataPersistException;
 
 /**
+ * 在 运行模式与元数据治理 路径上报告 {@code ClusterRepositoryPersist} 错误。
  * Cluster repository persist exception.
  */
 public final class ClusterRepositoryPersistException extends MetaDataPersistException {
     
     private static final long serialVersionUID = -6417179023552012152L;
     
+    /**
+     * 以 {@code XOpenSQLState.GENERAL_ERROR} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param cause cause
+     */
     public ClusterRepositoryPersistException(final Exception cause) {
         super(XOpenSQLState.GENERAL_ERROR, 16, cause, "Cluster repository persist error.");
     }

@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 枚举 {@code InstanceType} 取值。
  * Instance type.
  */
 @RequiredArgsConstructor
@@ -34,9 +35,10 @@ public enum InstanceType {
     private final char code;
     
     /**
+     * 校验失败的分支使用 {@code IllegalArgumentException} 说明失败原因。
      * Value of instance type.
      *
-     * @param code instance type code
+     * @param code 编码 (instance type code)
      * @return instance type
      * @throws IllegalArgumentException unknown instance type code
      */

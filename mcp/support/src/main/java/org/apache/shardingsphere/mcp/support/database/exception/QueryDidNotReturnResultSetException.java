@@ -20,6 +20,7 @@ package org.apache.shardingsphere.mcp.support.database.exception;
 import org.apache.shardingsphere.mcp.api.exception.MCPQueryFailedException;
 
 /**
+ * 在 MCP 服务 路径上报告 {@code QueryDidNotReturnResultSet} 错误。
  * Exception for queries that should return a result set but do not.
  */
 public final class QueryDidNotReturnResultSetException extends MCPQueryFailedException {

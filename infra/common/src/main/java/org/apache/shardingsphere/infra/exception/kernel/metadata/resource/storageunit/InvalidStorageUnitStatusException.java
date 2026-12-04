@@ -21,12 +21,18 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.kernel.metadata.resource.ResourceDefinitionException;
 
 /**
+ * 报告 {@code InvalidStorageUnitStatus} 错误。
  * Invalid storage unit status exception.
  */
 public final class InvalidStorageUnitStatusException extends ResourceDefinitionException {
     
     private static final long serialVersionUID = 4029749233439176539L;
     
+    /**
+     * 以 {@code XOpenSQLState.CHECK_OPTION_VIOLATION} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param errorMessage 错误消息
+     */
     public InvalidStorageUnitStatusException(final String errorMessage) {
         super(XOpenSQLState.CHECK_OPTION_VIOLATION, 20, "Invalid storage unit status, error message is: %s.", errorMessage);
     }

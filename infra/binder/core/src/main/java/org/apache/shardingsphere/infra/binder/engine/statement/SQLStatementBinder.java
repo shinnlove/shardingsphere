@@ -20,6 +20,7 @@ package org.apache.shardingsphere.infra.binder.engine.statement;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.SQLStatement;
 
 /**
+ * 为 {@link SQLStatement} 的子类型建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * SQL statement binder.
  * 
  * @param <T> type of SQL statement
@@ -27,10 +28,11 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.SQLStatemen
 public interface SQLStatementBinder<T extends SQLStatement> {
     
     /**
+     * 结合名称绑定上下文处理传入的 {@link SQLStatement}，为下游补齐能够从元数据取得的语义信息。
      * Bind SQL statement.
      *
-     * @param sqlStatement SQL statement
-     * @param binderContext SQL statement binder context
+     * @param sqlStatement 语法解析得到的语句对象 (SQL statement)
+     * @param binderContext 名称绑定上下文 (SQL statement binder context)
      * @return bound SQL statement
      */
     T bind(T sqlStatement, SQLStatementBinderContext binderContext);

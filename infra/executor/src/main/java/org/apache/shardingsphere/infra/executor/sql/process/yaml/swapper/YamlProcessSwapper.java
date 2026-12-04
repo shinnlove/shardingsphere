@@ -25,10 +25,16 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
+ * 将 YAML 节点转换为 {@code Process}，供规则或配置的 Java API 使用。
  * YAML process swapper.
  */
 public final class YamlProcessSwapper implements YamlConfigurationSwapper<YamlProcess, Process> {
     
+    /**
+     * 将 Java 配置写成对应的 YAML 配置节点.
+     *
+     * @see YamlConfigurationSwapper#swapToYamlConfiguration
+     */
     @Override
     public YamlProcess swapToYamlConfiguration(final Process data) {
         YamlProcess result = new YamlProcess();
@@ -45,6 +51,11 @@ public final class YamlProcessSwapper implements YamlConfigurationSwapper<YamlPr
         return result;
     }
     
+    /**
+     * 从 YAML 节点还原对应的 Java 配置对象.
+     *
+     * @see YamlConfigurationSwapper#swapToObject
+     */
     @Override
     public Process swapToObject(final YamlProcess yamlConfig) {
         return new Process(yamlConfig.getId(), yamlConfig.getStartMillis(), yamlConfig.getSql(), yamlConfig.getDatabaseName(), yamlConfig.getUsername(), yamlConfig.getHostname(),

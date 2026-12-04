@@ -23,6 +23,7 @@ import lombok.NoArgsConstructor;
 import java.util.Locale;
 
 /**
+ * 从 {@link #isCompleteDate} 可进入数据库线协议的处理逻辑。
  * Time value utility class of MySQL.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -37,6 +38,7 @@ public final class MySQLTimeValueUtils {
     public static final String DATETIME_OF_ZERO = "0000-00-00 00:00:00";
     
     /**
+     * 最终按 {@code month > 0 && day > 0} 判断。
      * Judge whether a date has both a month and a day, which is what {@link java.time.LocalDate} requires.
      * MySQL stores a zero month or a zero day whenever NO_ZERO_IN_DATE is not in sql_mode.
      *
@@ -49,6 +51,7 @@ public final class MySQLTimeValueUtils {
     }
     
     /**
+     * 取 {@code String.format} 的返回值作为本次调用结果。
      * Format a date that {@link java.time.LocalDate} cannot hold, in the text form MySQL prints it in, with ASCII digits whatever the default locale.
      *
      * @param year year

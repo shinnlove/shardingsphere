@@ -34,6 +34,7 @@ import java.util.Arrays;
 import java.util.Collection;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sqlfederation.compiler.planner.rule.transformation.PushProjectIntoScanRule.Config#toRule} 构造。
  * Push project into scan rule.
  */
 @Value.Enclosing
@@ -64,6 +65,12 @@ public final class PushProjectIntoScanRule extends RelRule<PushProjectIntoScanRu
         return true;
     }
     
+    /**
+     * {@code rexNode} 属于 {@code RexCorrelVariable}时返回 {@code true}.
+     *
+     * @param rexNode rex node
+     * @return 条件满足时返回 true
+     */
     private boolean containsCorrelate(final RexNode rexNode) {
         if (rexNode instanceof RexCorrelVariable) {
             return true;
@@ -93,12 +100,18 @@ public final class PushProjectIntoScanRule extends RelRule<PushProjectIntoScanRu
         call.transformTo(logicalScan);
     }
     
+    /**
+     * 定义 联邦查询中的{@code Config} 契约.
+     */
     @Value.Immutable
     public interface Config extends RelRule.Config {
         
         Config DEFAULT = ImmutablePushProjectIntoScanRule.Config.builder().description(PushProjectIntoScanRule.class.getSimpleName())
                 .operandSupplier(b0 -> b0.operand(LogicalProject.class).inputs(b1 -> b1.operand(LogicalScan.class).anyInputs())).build();
         
+        /**
+         * 创建 {@link PushProjectIntoScanRule} 作为返回值.
+         */
         @Override
         default PushProjectIntoScanRule toRule() {
             return new PushProjectIntoScanRule(this);

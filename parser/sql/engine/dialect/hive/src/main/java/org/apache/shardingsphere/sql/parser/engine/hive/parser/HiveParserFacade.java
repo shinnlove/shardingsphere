@@ -22,20 +22,36 @@ import org.apache.shardingsphere.sql.parser.api.parser.SQLParser;
 import org.apache.shardingsphere.sql.parser.spi.DialectSQLParserFacade;
 
 /**
+ * 通过 {@link DialectSQLParserFacade} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "Hive"}。
  * SQL parser facade for hive.
  */
 public final class HiveParserFacade implements DialectSQLParserFacade {
     
+    /**
+     * 使用的词法分析器为 {@code HiveLexer.class}.
+     *
+     * @see DialectSQLParserFacade#getLexerClass
+     */
     @Override
     public Class<? extends SQLLexer> getLexerClass() {
         return HiveLexer.class;
     }
     
+    /**
+     * 使用的语法分析器为 {@code HiveParser.class}.
+     *
+     * @see DialectSQLParserFacade#getParserClass
+     */
     @Override
     public Class<? extends SQLParser> getParserClass() {
         return HiveParser.class;
     }
     
+    /**
+     * 适用的数据库方言为 {@code "Hive"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "Hive";

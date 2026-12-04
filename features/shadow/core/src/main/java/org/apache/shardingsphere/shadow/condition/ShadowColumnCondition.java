@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import java.util.Collection;
 
 /**
+ * 由 {@link org.apache.shardingsphere.shadow.route.retriever.dml.table.column.impl.ShadowDeleteStatementDataSourceMappingsRetriever#getShadowColumnConditions} 构造。
  * Shadow column condition.
  */
 @RequiredArgsConstructor

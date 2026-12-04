@@ -25,6 +25,7 @@ import org.apache.shardingsphere.single.distsql.segment.SingleTableSegment;
 import java.util.Collection;
 
 /**
+ * 单表规则中的{@code LoadSingleTableStatement}，保存{@code tables}。
  * Load single table statement.
  */
 @RequiredArgsConstructor

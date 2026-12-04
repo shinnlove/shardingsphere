@@ -25,20 +25,23 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 继承 {@link DatabaseTypedSPI}，声明更具体的接口契约。
  * Dialect SQL federation function register.
  */
 @SingletonSPI
 public interface DialectSQLFederationFunctionRegister extends DatabaseTypedSPI {
     
     /**
+     * 注册函数。
      * Register function.
      *
      * @param schemaPlus schema plus
-     * @param schemaName schema name
+     * @param schemaName Schema 名称 (schema name)
      */
     void registerFunction(SchemaPlus schemaPlus, String schemaName);
     
     /**
+     * 取 {@code Collections.emptyList} 的返回值作为本次调用结果。
      * Get names of functions that are unsupported by SQL Federation.
      *
      * <p>Function names are matched case-insensitively.</p>

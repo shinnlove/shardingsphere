@@ -21,12 +21,18 @@ import org.apache.shardingsphere.encrypt.exception.EncryptSQLException;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 在 列加密 路径上报告 {@code UnsupportedEncryptSQL} 错误。可从 {@link org.apache.shardingsphere.encrypt.rewrite.condition.EncryptConditionEngine#createBinaryEncryptCondition} 的构造位置查看触发条件。
  * Unsupported encrypt SQL exception.
  */
 public final class UnsupportedEncryptSQLException extends EncryptSQLException {
     
     private static final long serialVersionUID = 8391663664617661217L;
     
+    /**
+     * 以 {@code XOpenSQLState.FEATURE_NOT_SUPPORTED} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param sqlClause sql clause
+     */
     public UnsupportedEncryptSQLException(final String sqlClause) {
         super(XOpenSQLState.FEATURE_NOT_SUPPORTED, 20, "The SQL clause '%s' is unsupported in encrypt feature.", sqlClause);
     }

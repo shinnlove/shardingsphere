@@ -21,15 +21,26 @@ import org.apache.shardingsphere.infra.spi.type.typed.TypedSPI;
 import org.apache.shardingsphere.infra.spi.type.typed.plugin.PluginTypeAndClassMapper;
 
 /**
+ * 通过 {@link PluginTypeAndClassMapper} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "COMMON"}。
  * Common plugin type and class mapper.
  */
 public final class CommonPluginTypeAndClassMapper implements PluginTypeAndClassMapper {
     
+    /**
+     * 返回固定值 {@code TypedSPI.class}.
+     *
+     * @see PluginTypeAndClassMapper#getPluginClass
+     */
     @Override
     public Class<TypedSPI> getPluginClass() {
         return TypedSPI.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code "COMMON"}.
+     *
+     * @see PluginTypeAndClassMapper#getType
+     */
     @Override
     public String getType() {
         return "COMMON";

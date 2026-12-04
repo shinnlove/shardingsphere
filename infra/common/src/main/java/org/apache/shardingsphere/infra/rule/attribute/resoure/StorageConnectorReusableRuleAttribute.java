@@ -20,6 +20,7 @@ package org.apache.shardingsphere.infra.rule.attribute.resoure;
 import org.apache.shardingsphere.infra.rule.attribute.RuleAttribute;
 
 /**
+ * 继承 {@link RuleAttribute}，声明更具体的接口契约。
  * Storage connector reusable rule attribute.
  */
 public interface StorageConnectorReusableRuleAttribute extends RuleAttribute {

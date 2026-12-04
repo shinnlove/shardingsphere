@@ -30,6 +30,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DA
 import java.util.Optional;
 
 /**
+ * 表示 {@code SHOW RESOURCES} 的语句模型。解析结果中的{@code nameCondition}、{@code resourceTypeCondition}、{@code like} 由这个节点保存。
  * Show resources statement for Doris.
  */
 @Getter
@@ -46,11 +47,17 @@ public final class DorisShowResourcesStatement extends DALStatement {
     
     private LimitSegment limit;
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public DorisShowResourcesStatement(final DatabaseType databaseType) {
         super(databaseType);
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get name condition segment.
      *
      * @return name condition segment
@@ -60,6 +67,7 @@ public final class DorisShowResourcesStatement extends DALStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get resource type condition segment.
      *
      * @return resource type condition segment
@@ -69,6 +77,7 @@ public final class DorisShowResourcesStatement extends DALStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get like pattern.
      *
      * @return like pattern
@@ -78,6 +87,7 @@ public final class DorisShowResourcesStatement extends DALStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get order by.
      *
      * @return order by
@@ -87,6 +97,7 @@ public final class DorisShowResourcesStatement extends DALStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get limit.
      *
      * @return limit

@@ -29,6 +29,8 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.consistencycheck.table.calculator.RecordTableInventoryCheckCalculator#convertRecordsToResult} 构造。调用方可通过
+ * {@link TableInventoryCheckCalculatedResult} 的契约使用该实现。
  * Record table inventory calculated result.
  */
 @Getter
@@ -41,17 +43,31 @@ public final class RecordTableInventoryCheckCalculatedResult implements TableInv
     
     private final List<Map<String, Object>> records;
     
+    /**
+     * 由 {@code records.size()} 初始化 {@code recordsCount}.
+     *
+     * @param maxUniqueKeyValue 最大唯一键值
+     * @param records 记录集合
+     */
     public RecordTableInventoryCheckCalculatedResult(final Object maxUniqueKeyValue, final List<Map<String, Object>> records) {
         this.maxUniqueKeyValue = maxUniqueKeyValue;
         recordsCount = records.size();
         this.records = records;
     }
     
+    /**
+     * 取 {@code Optional.of} 的返回值作为本次调用结果.
+     *
+     * @see TableInventoryCheckCalculatedResult#getMaxUniqueKeyValue
+     */
     @Override
     public Optional<Object> getMaxUniqueKeyValue() {
         return Optional.of(maxUniqueKeyValue);
     }
     
+    /**
+     * {@code o}为空时返回 {@code false}.
+     */
     @Override
     public boolean equals(final Object o) {
         if (null == o) {
@@ -89,6 +105,9 @@ public final class RecordTableInventoryCheckCalculatedResult implements TableInv
         return true;
     }
     
+    /**
+     * 由 {@code HashCodeBuilder} 发起调用，最终取 {@code toHashCode} 的结果，返回类型为 {@code int}.
+     */
     @Override
     public int hashCode() {
         return new HashCodeBuilder(17, 37).append(getMaxUniqueKeyValue().orElse(null)).append(getRecordsCount()).append(records).toHashCode();

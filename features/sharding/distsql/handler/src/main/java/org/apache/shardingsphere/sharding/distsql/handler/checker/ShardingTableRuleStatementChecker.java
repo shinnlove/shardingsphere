@@ -86,6 +86,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #checkCreation} 可进入数据分片的处理逻辑。
  * Sharding table rule checker.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -132,6 +133,12 @@ public final class ShardingTableRuleStatementChecker {
         return check(toBeCheckedRuleConfig, dataSourceNames);
     }
     
+    /**
+     * 处理 {@code createToBeCheckedShardingRuleConfiguration} 时使用 {@link ShardingRuleConfiguration}.
+     *
+     * @param currentRuleConfig 当前规则配置
+     * @return Java 分片规则配置
+     */
     private static ShardingRuleConfiguration createToBeCheckedShardingRuleConfiguration(final ShardingRuleConfiguration currentRuleConfig) {
         ShardingRuleConfiguration result = new ShardingRuleConfiguration();
         result.setTables(new LinkedList<>(currentRuleConfig.getTables()));
@@ -148,6 +155,15 @@ public final class ShardingTableRuleStatementChecker {
         return result;
     }
     
+    /**
+     * 由 {@link #checkCreation} 和 {@link #checkAlteration} 复用该处理步骤.
+     *
+     * @param database 数据库
+     * @param rules 已启用的规则
+     * @param ifNotExists if not exists
+     * @param currentRuleConfig 当前规则配置
+     * @param isCreated is created
+     */
     private static void check(final ShardingSphereDatabase database, final Collection<AbstractTableRuleSegment> rules, final boolean ifNotExists, final ShardingRuleConfiguration currentRuleConfig,
                               final boolean isCreated) {
         String databaseName = database.getName();
@@ -164,6 +180,13 @@ public final class ShardingTableRuleStatementChecker {
         }
     }
     
+    /**
+     * 处理 {@code check} 时使用 {@link NoneShardingStrategyConfiguration}、{@link BindingTableCheckedConfiguration}.
+     *
+     * @param checkedConfig Java 分片规则配置
+     * @param dataSourceNames 数据源名称集合
+     * @return 条件满足时返回 true
+     */
     private static boolean check(final ShardingRuleConfiguration checkedConfig, final Collection<String> dataSourceNames) {
         Collection<String> allDataSourceNames = getDataSourceNames(checkedConfig.getTables(), checkedConfig.getAutoTables(), dataSourceNames);
         Map<String, ShardingAlgorithm> shardingAlgorithms = new HashMap<>(checkedConfig.getShardingAlgorithms().size(), 1F);
@@ -181,6 +204,14 @@ public final class ShardingTableRuleStatementChecker {
                 checkedConfig.getBindingTableGroups(), defaultDatabaseShardingStrategyConfig, defaultTableShardingStrategyConfig, checkedConfig.getDefaultShardingColumn()));
     }
     
+    /**
+     * 满足 {@code tableRuleConfigs.isEmpty() && autoTableRuleConfigs.isEmpty()}时返回 {@code dataSourceNames}.
+     *
+     * @param tableRuleConfigs 表规则配置集合
+     * @param autoTableRuleConfigs 自动表规则配置集合
+     * @param dataSourceNames 数据源名称集合
+     * @return 数据源名称集合
+     */
     private static Collection<String> getDataSourceNames(final Collection<ShardingTableRuleConfiguration> tableRuleConfigs,
                                                          final Collection<ShardingAutoTableRuleConfiguration> autoTableRuleConfigs, final Collection<String> dataSourceNames) {
         if (tableRuleConfigs.isEmpty() && autoTableRuleConfigs.isEmpty()) {
@@ -195,11 +226,23 @@ public final class ShardingTableRuleStatementChecker {
         return result;
     }
     
+    /**
+     * 取得数据源名称集合.
+     *
+     * @param shardingTableRuleConfig 逻辑表的分片拓扑规则配置
+     * @return 数据源名称集合
+     */
     private static Collection<String> getDataSourceNames(final ShardingTableRuleConfiguration shardingTableRuleConfig) {
         return InlineExpressionParserFactory.newInstance(shardingTableRuleConfig.getActualDataNodes())
                 .splitAndEvaluate().stream().map(each -> new DataNode(each).getDataSourceName()).collect(Collectors.toList());
     }
     
+    /**
+     * 取得数据源名称集合.
+     *
+     * @param actualDataNodes 实际实际数据节点集合
+     * @return 数据源名称集合
+     */
     private static Collection<String> getDataSourceNames(final Collection<String> actualDataNodes) {
         Collection<String> result = new LinkedHashSet<>(actualDataNodes.size(), 1F);
         for (String each : actualDataNodes) {
@@ -208,6 +251,12 @@ public final class ShardingTableRuleStatementChecker {
         return result;
     }
     
+    /**
+     * 满足 {@code !dataNodeStr.contains(DELIMITER)}时返回 {@code false}.
+     *
+     * @param dataNodeStr data node str
+     * @return 条件满足时返回 true
+     */
     private static boolean isValidDataNode(final String dataNodeStr) {
         if (!dataNodeStr.contains(DELIMITER)) {
             return false;
@@ -216,22 +265,52 @@ public final class ShardingTableRuleStatementChecker {
         return 2 == segmentsSize || 3 == segmentsSize;
     }
     
+    /**
+     * 创建分片表集合.
+     *
+     * @param ruleConfig 规则配置
+     * @param dataSourceNames 数据源名称集合
+     * @return 按键组织的结果映射
+     */
     private static Map<String, ShardingTable> createShardingTables(final ShardingRuleConfiguration ruleConfig, final Collection<String> dataSourceNames) {
         return ruleConfig.getTables().stream().map(each -> new ShardingTable(each, dataSourceNames, getKeyGenerateStrategyConfiguration(ruleConfig, each.getLogicTable()),
                 getDefaultGenerateKeyColumn(ruleConfig.getDefaultKeyGenerateStrategy())))
                 .collect(Collectors.toMap(each -> each.getLogicTable().toLowerCase(), Function.identity(), (oldValue, currentValue) -> oldValue, LinkedHashMap::new));
     }
     
+    /**
+     * 由 {@link #createShardingTables} 和 {@link #createShardingAutoTable} 复用该处理步骤.
+     *
+     * @param defaultKeyGenerateStrategyConfig default key generate strategy config
+     * @return {@code String} 类型的结果
+     */
     private static String getDefaultGenerateKeyColumn(final KeyGenerateStrategyConfiguration defaultKeyGenerateStrategyConfig) {
         return Optional.ofNullable(defaultKeyGenerateStrategyConfig).map(KeyGenerateStrategyConfiguration::getColumn).orElse(null);
     }
     
+    /**
+     * 创建分片自动表集合.
+     *
+     * @param ruleConfig 规则配置
+     * @param shardingAlgorithms 按名称索引的分片算法
+     * @param dataSourceNames 数据源名称集合
+     * @return 按键组织的结果映射
+     */
     private static Map<String, ShardingTable> createShardingAutoTables(final ShardingRuleConfiguration ruleConfig, final Map<String, ShardingAlgorithm> shardingAlgorithms,
                                                                        final Collection<String> dataSourceNames) {
         return ruleConfig.getAutoTables().stream().map(each -> createShardingAutoTable(ruleConfig, each, shardingAlgorithms, dataSourceNames))
                 .collect(Collectors.toMap(each -> each.getLogicTable().toLowerCase(), Function.identity(), (oldValue, currentValue) -> oldValue, LinkedHashMap::new));
     }
     
+    /**
+     * 使用已注册的自动分片算法构造 ShardingTable。配置名称指向不支持自动分表的算法时拒绝该配置.
+     *
+     * @param ruleConfig 规则配置
+     * @param autoTableRuleConfig 自动表规则配置
+     * @param shardingAlgorithms 按名称索引的分片算法
+     * @param dataSourceNames 数据源名称集合
+     * @return {@code ShardingTable} 类型的结果
+     */
     private static ShardingTable createShardingAutoTable(final ShardingRuleConfiguration ruleConfig, final ShardingAutoTableRuleConfiguration autoTableRuleConfig,
                                                          final Map<String, ShardingAlgorithm> shardingAlgorithms, final Collection<String> dataSourceNames) {
         ShardingAlgorithm shardingAlgorithm = shardingAlgorithms.get(autoTableRuleConfig.getShardingStrategy().getShardingAlgorithmName());
@@ -241,6 +320,13 @@ public final class ShardingTableRuleStatementChecker {
                 getKeyGenerateStrategyConfiguration(ruleConfig, autoTableRuleConfig.getLogicTable()), getDefaultGenerateKeyColumn(ruleConfig.getDefaultKeyGenerateStrategy()));
     }
     
+    /**
+     * 由 {@link #createShardingTables} 和 {@link #createShardingAutoTable} 复用该处理步骤.
+     *
+     * @param ruleConfig 规则配置
+     * @param logicTable 逻辑表
+     * @return {@code KeyGenerateStrategyConfiguration} 类型的结果
+     */
     private static KeyGenerateStrategyConfiguration getKeyGenerateStrategyConfiguration(final ShardingRuleConfiguration ruleConfig, final String logicTable) {
         return ruleConfig.getKeyGenerateStrategies().values().stream().filter(ColumnKeyGenerateStrategiesRuleConfiguration.class::isInstance)
                 .map(ColumnKeyGenerateStrategiesRuleConfiguration.class::cast).filter(each -> logicTable.equalsIgnoreCase(each.getLogicTable())).findFirst()
@@ -268,6 +354,14 @@ public final class ShardingTableRuleStatementChecker {
         return true;
     }
     
+    /**
+     * 结果有值时返回 {@code result}.
+     *
+     * @param logicTableName SQL 中使用的逻辑表名
+     * @param shardingTables 分片表集合
+     * @return 逻辑表的分片拓扑
+     * @throws ShardingTableRuleNotFoundException 命中方法体中的异常分支
+     */
     private static ShardingTable getShardingTable(final String logicTableName, final Map<String, ShardingTable> shardingTables) {
         ShardingTable result = shardingTables.get(logicTableName);
         if (null != result) {
@@ -280,6 +374,13 @@ public final class ShardingTableRuleStatementChecker {
         return sampleShardingTable.getActualDataSourceNames().equals(shardingTable.getActualDataSourceNames());
     }
     
+    /**
+     * 上层入口见 {@link #isValidBindingTableConfiguration}.
+     *
+     * @param sampleShardingTable sample sharding table
+     * @param shardingTable 逻辑表的分片拓扑
+     * @return 条件满足时返回 true
+     */
     private static boolean isValidActualTableName(final ShardingTable sampleShardingTable, final ShardingTable shardingTable) {
         for (String each : sampleShardingTable.getActualDataSourceNames()) {
             Collection<String> sampleActualTableNames =
@@ -294,11 +395,28 @@ public final class ShardingTableRuleStatementChecker {
         return true;
     }
     
+    /**
+     * 判断无效执行分片计算的算法条件是否成立.
+     *
+     * @param sampleShardingTable sample sharding table
+     * @param shardingTable 逻辑表的分片拓扑
+     * @param databaseAlgorithm 数据库算法
+     * @param checkedConfig checked config
+     * @return 条件满足时返回 true
+     */
     private static boolean isInvalidShardingAlgorithm(final ShardingTable sampleShardingTable, final ShardingTable shardingTable, final boolean databaseAlgorithm,
                                                       final BindingTableCheckedConfiguration checkedConfig) {
         return !getAlgorithmExpression(sampleShardingTable, databaseAlgorithm, checkedConfig).equals(getAlgorithmExpression(shardingTable, databaseAlgorithm, checkedConfig));
     }
     
+    /**
+     * 取得算法表达式.
+     *
+     * @param shardingTable 逻辑表的分片拓扑
+     * @param databaseAlgorithm 数据库算法
+     * @param checkedConfig checked config
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<String> getAlgorithmExpression(final ShardingTable shardingTable, final boolean databaseAlgorithm, final BindingTableCheckedConfiguration checkedConfig) {
         ShardingStrategyConfiguration shardingStrategyConfig = databaseAlgorithm
                 ? getDatabaseShardingStrategyConfiguration(shardingTable, checkedConfig)
@@ -309,14 +427,35 @@ public final class ShardingTableRuleStatementChecker {
         return null == shardingAlgorithm ? Optional.empty() : shardingAlgorithm.getAlgorithmStructure(dataNodePrefix, shardingColumn);
     }
     
+    /**
+     * 取得分库策略配置.
+     *
+     * @param shardingTable 逻辑表的分片拓扑
+     * @param checkedConfig checked config
+     * @return 分库策略配置
+     */
     private static ShardingStrategyConfiguration getDatabaseShardingStrategyConfiguration(final ShardingTable shardingTable, final BindingTableCheckedConfiguration checkedConfig) {
         return null == shardingTable.getDatabaseShardingStrategyConfig() ? checkedConfig.getDefaultDatabaseShardingStrategyConfig() : shardingTable.getDatabaseShardingStrategyConfig();
     }
     
+    /**
+     * 取得分表策略配置.
+     *
+     * @param shardingTable 逻辑表的分片拓扑
+     * @param checkedConfig checked config
+     * @return 分表策略配置
+     */
     private static ShardingStrategyConfiguration getTableShardingStrategyConfiguration(final ShardingTable shardingTable, final BindingTableCheckedConfiguration checkedConfig) {
         return null == shardingTable.getTableShardingStrategyConfig() ? checkedConfig.getDefaultTableShardingStrategyConfig() : shardingTable.getTableShardingStrategyConfig();
     }
     
+    /**
+     * 取得分片列.
+     *
+     * @param shardingStrategyConfig 分片策略配置
+     * @param defaultShardingColumn 默认分片列
+     * @return 分片列
+     */
     private static String getShardingColumn(final ShardingStrategyConfiguration shardingStrategyConfig, final String defaultShardingColumn) {
         String shardingColumn = defaultShardingColumn;
         if (shardingStrategyConfig instanceof ComplexShardingStrategyConfiguration) {
@@ -328,6 +467,13 @@ public final class ShardingTableRuleStatementChecker {
         return null == shardingColumn ? "" : shardingColumn;
     }
     
+    /**
+     * 检查数据源集合.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param rules 已启用的规则
+     * @param database 数据库
+     */
     private static void checkDataSources(final String databaseName, final Collection<AbstractTableRuleSegment> rules, final ShardingSphereDatabase database) {
         Collection<String> requiredDataSource = getRequiredDataSources(rules);
         Collection<String> notExistedDataSources = database.getResourceMetaData().getNotExistedDataSources(requiredDataSource);
@@ -336,6 +482,12 @@ public final class ShardingTableRuleStatementChecker {
         ShardingSpherePreconditions.checkMustEmpty(notExistedDataSources, () -> new MissingRequiredStorageUnitsException(databaseName, notExistedDataSources));
     }
     
+    /**
+     * 取得必需数据源集合.
+     *
+     * @param config 配置对象
+     * @return 必需数据源集合
+     */
     private static Collection<String> getRequiredDataSources(final ShardingRuleConfiguration config) {
         Collection<String> result = new LinkedHashSet<>();
         result.addAll(config.getAutoTables().stream().map(ShardingAutoTableRuleConfiguration::getActualDataSources)
@@ -345,6 +497,13 @@ public final class ShardingTableRuleStatementChecker {
         return result;
     }
     
+    /**
+     * 取得必需数据源集合.
+     *
+     * @param rules 已启用的规则
+     * @param <T> 此调用使用的类型参数
+     * @return 必需数据源集合
+     */
     private static <T extends AbstractTableRuleSegment> Collection<String> getRequiredDataSources(final Collection<T> rules) {
         return rules.stream().map(AbstractTableRuleSegment::getDataSourceNodes).flatMap(Collection::stream)
                 .map(ShardingTableRuleStatementChecker::parseDateSource).map(ShardingTableRuleStatementChecker::getDataSourceNames).flatMap(Collection::stream).collect(Collectors.toList());
@@ -354,6 +513,12 @@ public final class ShardingTableRuleStatementChecker {
         return InlineExpressionParserFactory.newInstance(dateSource).splitAndEvaluate();
     }
     
+    /**
+     * 取得逻辑数据源集合.
+     *
+     * @param database 数据库
+     * @return 逻辑数据源集合
+     */
     private static Collection<String> getLogicDataSources(final ShardingSphereDatabase database) {
         Collection<String> result = new LinkedHashSet<>();
         for (DataSourceMapperRuleAttribute each : database.getRuleMetaData().getAttributes(DataSourceMapperRuleAttribute.class)) {
@@ -362,6 +527,15 @@ public final class ShardingTableRuleStatementChecker {
         return result;
     }
     
+    /**
+     * 检查表集合.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param rules 已启用的规则
+     * @param currentRuleConfig 当前规则配置
+     * @param isCreate is create
+     * @param ifNotExists if not exists
+     */
     private static void checkTables(final String databaseName, final Collection<AbstractTableRuleSegment> rules, final ShardingRuleConfiguration currentRuleConfig, final boolean isCreate,
                                     final boolean ifNotExists) {
         Collection<String> requiredTables = rules.stream().map(AbstractTableRuleSegment::getLogicTable).collect(Collectors.toList());
@@ -379,6 +553,12 @@ public final class ShardingTableRuleStatementChecker {
         }
     }
     
+    /**
+     * 上层入口见 {@link #checkTables}.
+     *
+     * @param collection collection
+     * @return 结果集合，元素类型为 {@code String}
+     */
     private static Collection<String> getDuplicatedRuleNames(final Collection<String> collection) {
         Collection<String> duplicatedNames = collection.stream().collect(Collectors.groupingBy(String::toLowerCase, Collectors.counting())).entrySet().stream()
                 .filter(each -> each.getValue() > 1L).map(Entry::getKey).collect(Collectors.toCollection(CaseInsensitiveSet::new));
@@ -393,6 +573,12 @@ public final class ShardingTableRuleStatementChecker {
         return requiredRuleNames.stream().filter(each -> !currentRuleNames.contains(each)).collect(Collectors.toSet());
     }
     
+    /**
+     * 取得当前分片表集合.
+     *
+     * @param currentRuleConfig 当前规则配置
+     * @return 当前分片表集合
+     */
     private static Collection<String> getCurrentShardingTables(final ShardingRuleConfiguration currentRuleConfig) {
         Collection<String> result = new CaseInsensitiveSet<>();
         result.addAll(currentRuleConfig.getTables().stream().map(ShardingTableRuleConfiguration::getLogicTable).collect(Collectors.toSet()));
@@ -400,6 +586,13 @@ public final class ShardingTableRuleStatementChecker {
         return result;
     }
     
+    /**
+     * 检查主键生成器.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param rules 已启用的规则
+     * @param currentRuleConfig 当前规则配置
+     */
     private static void checkKeyGenerators(final String databaseName, final Collection<AbstractTableRuleSegment> rules, final ShardingRuleConfiguration currentRuleConfig) {
         Collection<String> missingKeyGenerators = new LinkedList<>();
         rules.stream().map(AbstractTableRuleSegment::getKeyGenerateStrategySegment).filter(Objects::nonNull).forEach(each -> {
@@ -426,10 +619,20 @@ public final class ShardingTableRuleStatementChecker {
         requiredAuditors.forEach(each -> TypedSPILoader.checkService(ShardingAuditAlgorithm.class, each.getName(), each.getProps()));
     }
     
+    /**
+     * 检查自动表规则.
+     *
+     * @param autoTableRules 自动表规则集合
+     */
     private static void checkAutoTableRule(final Collection<AutoTableRuleSegment> autoTableRules) {
         checkAutoTableShardingAlgorithms(autoTableRules);
     }
     
+    /**
+     * 将调用交给 {@code autoTableRules.forEach}.
+     *
+     * @param autoTableRules 自动表规则集合
+     */
     private static void checkAutoTableShardingAlgorithms(final Collection<AutoTableRuleSegment> autoTableRules) {
         autoTableRules.forEach(each -> {
             ShardingAlgorithm shardingAlgorithm = TypedSPILoader.getService(ShardingAlgorithm.class, each.getShardingAlgorithmSegment().getName(), each.getShardingAlgorithmSegment().getProps());
@@ -438,10 +641,20 @@ public final class ShardingTableRuleStatementChecker {
         });
     }
     
+    /**
+     * 检查表规则.
+     *
+     * @param tableRules 表规则集合
+     */
     private static void checkTableRule(final Collection<TableRuleSegment> tableRules) {
         checkStrategy(tableRules);
     }
     
+    /**
+     * 检查策略.
+     *
+     * @param rules 已启用的规则
+     */
     private static void checkStrategy(final Collection<TableRuleSegment> rules) {
         for (TableRuleSegment each : rules) {
             Optional<ShardingStrategySegment> databaseStrategySegment = Optional.ofNullable(each.getDatabaseStrategySegment());
@@ -467,6 +680,12 @@ public final class ShardingTableRuleStatementChecker {
         }
     }
     
+    /**
+     * 检查数据库执行分片计算的算法.
+     *
+     * @param tableRuleSegment 表规则片段
+     * @param databaseStrategySegment 数据库策略片段
+     */
     private static void checkDatabaseShardingAlgorithm(final TableRuleSegment tableRuleSegment, final ShardingStrategySegment databaseStrategySegment) {
         AlgorithmSegment databaseShardingAlgorithm = databaseStrategySegment.getShardingAlgorithm();
         if (null != databaseShardingAlgorithm) {
@@ -482,6 +701,12 @@ public final class ShardingTableRuleStatementChecker {
                 () -> new InvalidAlgorithmDefinitionException("sharding", null == databaseShardingAlgorithm ? null : databaseShardingAlgorithm.getName()));
     }
     
+    /**
+     * 检查表执行分片计算的算法.
+     *
+     * @param tableRuleSegment 表规则片段
+     * @param tableStrategySegment 表策略片段
+     */
     private static void checkTableShardingAlgorithm(final TableRuleSegment tableRuleSegment, final ShardingStrategySegment tableStrategySegment) {
         AlgorithmSegment tableShardingAlgorithm = tableStrategySegment.getShardingAlgorithm();
         if (null != tableShardingAlgorithm) {
@@ -497,15 +722,33 @@ public final class ShardingTableRuleStatementChecker {
                 () -> new InvalidAlgorithmDefinitionException("sharding", null == tableShardingAlgorithm ? null : tableShardingAlgorithm.getName()));
     }
     
+    /**
+     * 由 {@link #checkDatabaseShardingAlgorithm} 和 {@link #checkTableShardingAlgorithm} 复用该处理步骤.
+     *
+     * @param shardingStrategySegment 分片策略片段
+     * @return 条件满足时返回 true
+     */
     private static boolean isValidStrategy(final ShardingStrategySegment shardingStrategySegment) {
         return ShardingStrategyType.getValueOf(shardingStrategySegment.getType()).isValid(shardingStrategySegment.getShardingColumn()) && null != shardingStrategySegment.getShardingAlgorithm();
     }
     
+    /**
+     * 取得必需表集合.
+     *
+     * @param rules 已启用的规则
+     * @return 必需表集合
+     */
     private static Collection<String> getRequiredTables(final Collection<TableRuleSegment> rules) {
         return rules.stream().map(TableRuleSegment::getDataSourceNodes).flatMap(Collection::stream)
                 .map(ShardingTableRuleStatementChecker::parseDateSource).map(ShardingTableRuleStatementChecker::getTableNames).flatMap(Collection::stream).collect(Collectors.toList());
     }
     
+    /**
+     * 取得参与语句的表名集合.
+     *
+     * @param actualDataNodes 实际实际数据节点集合
+     * @return 参与语句的表名集合
+     */
     private static Collection<String> getTableNames(final Collection<String> actualDataNodes) {
         Collection<String> result = new HashSet<>(actualDataNodes.size(), 1F);
         for (String each : actualDataNodes) {
@@ -514,12 +757,23 @@ public final class ShardingTableRuleStatementChecker {
         return result;
     }
     
+    /**
+     * 检查实际数据节点Schema集合.
+     *
+     * @param tableRules 表规则集合
+     */
     private static void checkDataNodeSchemas(final Collection<TableRuleSegment> tableRules) {
         for (TableRuleSegment each : tableRules) {
             checkDataNodeSchemas(each.getLogicTable(), ShardingTableRuleStatementConverter.getActualDataNodes(each));
         }
     }
     
+    /**
+     * 检查实际数据节点Schema集合.
+     *
+     * @param logicTable 逻辑表
+     * @param actualDataNodes 实际实际数据节点集合
+     */
     private static void checkDataNodeSchemas(final String logicTable, final Collection<DataNode> actualDataNodes) {
         Map<String, String> schemaNamesByDataSource = new HashMap<>(actualDataNodes.size(), 1F);
         for (DataNode each : actualDataNodes) {
@@ -533,6 +787,12 @@ public final class ShardingTableRuleStatementChecker {
         }
     }
     
+    /**
+     * 满足 {@code bindingTables.size() <= 1}时提前结束本次处理.
+     *
+     * @param rules 已启用的规则
+     * @param currentRuleConfig 当前规则配置
+     */
     private static void checkBindingTableRules(final Collection<AbstractTableRuleSegment> rules, final ShardingRuleConfiguration currentRuleConfig) {
         if (null == currentRuleConfig || currentRuleConfig.getBindingTableGroups().isEmpty()) {
             return;
@@ -556,12 +816,24 @@ public final class ShardingTableRuleStatementChecker {
                 () -> new InvalidRuleConfigurationException("sharding table", toBeAlteredLogicTableNames, Collections.singleton("invalid binding table configuration.")));
     }
     
+    /**
+     * 取得当前绑定表集合.
+     *
+     * @param currentRuleConfig 当前规则配置
+     * @return 当前绑定表集合
+     */
     private static Collection<String> getCurrentBindingTables(final ShardingRuleConfiguration currentRuleConfig) {
         Collection<String> result = new LinkedHashSet<>();
         currentRuleConfig.getBindingTableGroups().forEach(each -> result.addAll(Splitter.on(",").trimResults().splitToList(each.getReference())));
         return result;
     }
     
+    /**
+     * 移除规则配置.
+     *
+     * @param currentRuleConfig 当前规则配置
+     * @param toBeAlteredRuleConfig Java 分片规则配置
+     */
     private static void removeRuleConfiguration(final ShardingRuleConfiguration currentRuleConfig, final ShardingRuleConfiguration toBeAlteredRuleConfig) {
         Collection<String> toBeAlteredLogicTableNames = getAlteredLogicalTableNames(toBeAlteredRuleConfig);
         toBeAlteredLogicTableNames.forEach(each -> {
@@ -570,6 +842,12 @@ public final class ShardingTableRuleStatementChecker {
         });
     }
     
+    /**
+     * 添加规则配置.
+     *
+     * @param currentRuleConfig 当前规则配置
+     * @param toBeAlteredRuleConfig Java 分片规则配置
+     */
     private static void addRuleConfiguration(final ShardingRuleConfiguration currentRuleConfig, final ShardingRuleConfiguration toBeAlteredRuleConfig) {
         currentRuleConfig.getTables().addAll(toBeAlteredRuleConfig.getTables());
         currentRuleConfig.getAutoTables().addAll(toBeAlteredRuleConfig.getAutoTables());
@@ -577,6 +855,12 @@ public final class ShardingTableRuleStatementChecker {
         currentRuleConfig.getKeyGenerators().putAll(toBeAlteredRuleConfig.getKeyGenerators());
     }
     
+    /**
+     * 由 {@link #checkBindingTableRules} 和 {@link #removeRuleConfiguration} 复用该处理步骤.
+     *
+     * @param toBeAlteredRuleConfig Java 分片规则配置
+     * @return 结果
+     */
     private static Collection<String> getAlteredLogicalTableNames(final ShardingRuleConfiguration toBeAlteredRuleConfig) {
         Collection<String> result = toBeAlteredRuleConfig.getTables().stream().map(ShardingTableRuleConfiguration::getLogicTable).collect(Collectors.toList());
         result.addAll(toBeAlteredRuleConfig.getAutoTables().stream().map(ShardingAutoTableRuleConfiguration::getLogicTable).collect(Collectors.toList()));
@@ -584,6 +868,7 @@ public final class ShardingTableRuleStatementChecker {
     }
     
     /**
+     * 校验失败的分支使用 {@code DuplicateShardingActualDataNodeException} 说明失败原因。
      * Check to be added data nodes.
      *
      * @param toBeAddedDataNodes to be added data nodes
@@ -598,12 +883,25 @@ public final class ShardingTableRuleStatementChecker {
         });
     }
     
+    /**
+     * 创建数据源实际数据节点.构造过程使用 {@link DataNodeInfo}.
+     *
+     * @param actualDataNodes 实际实际数据节点集合
+     * @return {@code DataNodeInfo} 类型的结果
+     */
     private static DataNodeInfo createDataSourceDataNode(final Collection<DataNode> actualDataNodes) {
         String prefix = ShardingTableConstants.DATA_NODE_SUFFIX_PATTERN.matcher(actualDataNodes.iterator().next().getDataSourceName()).replaceAll("");
         int suffixMinLength = actualDataNodes.stream().map(each -> each.getDataSourceName().length() - prefix.length()).min(Comparator.comparing(Integer::intValue)).orElse(1);
         return new DataNodeInfo(prefix, suffixMinLength, ShardingTableConstants.DEFAULT_PADDING_CHAR);
     }
     
+    /**
+     * 创建表实际数据节点.构造过程使用 {@link DataNodeInfo}.
+     *
+     * @param logicTable 逻辑表
+     * @param actualDataNodes 实际实际数据节点集合
+     * @return {@code DataNodeInfo} 类型的结果
+     */
     private static DataNodeInfo createTableDataNode(final String logicTable, final Collection<DataNode> actualDataNodes) {
         String tableName = actualDataNodes.iterator().next().getTableName();
         String prefix = tableName.startsWith(logicTable) ? logicTable + ShardingTableConstants.DATA_NODE_SUFFIX_PATTERN.matcher(tableName.substring(logicTable.length())).replaceAll("")
@@ -613,12 +911,13 @@ public final class ShardingTableRuleStatementChecker {
     }
     
     /**
+     * 校验失败的分支使用 {@code AlgorithmInitializationException} 说明失败原因。
      * Check inline sharding algorithms.
      *
-     * @param logicTable logic table
-     * @param shardingColumn sharding column
+     * @param logicTable 逻辑表 (logic table)
+     * @param shardingColumn 分片列 (sharding column)
      * @param inlineShardingAlgorithm inline sharding algorithm
-     * @param dataNodeInfo data node info
+     * @param dataNodeInfo 实际节点名称的前后缀等信息 (data node info)
      */
     public static void checkInlineExpression(final String logicTable, final String shardingColumn, final InlineShardingAlgorithm inlineShardingAlgorithm, final DataNodeInfo dataNodeInfo) {
         String result = null;

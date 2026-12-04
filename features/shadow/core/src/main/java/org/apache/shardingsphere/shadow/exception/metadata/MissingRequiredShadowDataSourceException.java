@@ -21,12 +21,18 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.shadow.exception.ShadowSQLException;
 
 /**
+ * 在 影子库 路径上报告 {@code MissingRequiredShadowDataSource} 错误。可从 {@link org.apache.shardingsphere.shadow.checker.ShadowRuleConfigurationChecker#checkDataSources} 的构造位置查看触发条件。
  * Missing required shadow data source exception.
  */
 public final class MissingRequiredShadowDataSourceException extends ShadowSQLException {
     
     private static final long serialVersionUID = 8988782456703216805L;
     
+    /**
+     * 以 {@code XOpenSQLState.NOT_FOUND} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param databaseName 逻辑数据库名称
+     */
     public MissingRequiredShadowDataSourceException(final String databaseName) {
         super(XOpenSQLState.NOT_FOUND, 1, "Shadow data source configuration does not exist in database '%s'.", databaseName);
     }

@@ -22,6 +22,7 @@ import org.apache.shardingsphere.distsql.statement.type.rql.rule.database.ShowDa
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dal.FromDatabaseSegment;
 
 /**
+ * 影子库中的{@code ShowShadowTableRulesStatement}，保存表名。
  * Show shadow table rules statement.
  */
 @Getter

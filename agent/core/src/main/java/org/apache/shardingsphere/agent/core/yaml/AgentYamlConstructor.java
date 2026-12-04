@@ -26,6 +26,7 @@ import java.util.Map;
 import java.util.stream.IntStream;
 
 /**
+ * 由 {@link AgentYamlEngine#unmarshalYamlAdvisorsConfiguration} 构造。
  * Agent YAML constructor.
  */
 public final class AgentYamlConstructor extends Constructor {
@@ -46,6 +47,11 @@ public final class AgentYamlConstructor extends Constructor {
         return result;
     }
     
+    /**
+     * 校验映射键集合.
+     *
+     * @param map 映射
+     */
     private void validateMapKeys(final Map<?, ?> map) {
         for (Object each : map.keySet()) {
             AgentPreconditions.checkArgument(null != each, "YAML map key cannot be null.");

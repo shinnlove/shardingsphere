@@ -23,6 +23,7 @@ import javax.sql.XADataSource;
 import javax.transaction.TransactionManager;
 
 /**
+ * 继承 {@link TypedSPI}，声明更具体的接口契约。
  * XA transaction manager provider.
  */
 public interface XATransactionManagerProvider extends TypedSPI, AutoCloseable {

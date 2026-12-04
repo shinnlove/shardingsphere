@@ -20,12 +20,14 @@ package org.apache.shardingsphere.sql.parser.statement.core.segment.generic;
 import java.util.Optional;
 
 /**
+ * 定义 SQL 解析中的扩展契约。可从实现 {@link org.apache.shardingsphere.sql.parser.statement.core.segment.ddl.type.TypeSegment} 进入具体处理。
  * Owner available.
  *
  */
 public interface OwnerAvailable {
     
     /**
+     * 取得归属对象。
      * Get owner.
      *
      * @return owner
@@ -33,9 +35,10 @@ public interface OwnerAvailable {
     Optional<OwnerSegment> getOwner();
     
     /**
+     * 设置归属对象。
      * Set owner.
      *
-     * @param owner owner
+     * @param owner 限定该名称的对象 (owner)
      */
     void setOwner(OwnerSegment owner);
 }

@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code MCPToolDescriptor}，保存名称、{@code title}、{@code description}。
  * SDK-independent MCP tool descriptor.
  */
 @RequiredArgsConstructor

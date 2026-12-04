@@ -24,6 +24,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 保存 {@code Advisors} 的 YAML 配置形态。可在 {@link org.apache.shardingsphere.agent.core.advisor.config.yaml.loader.YamlAdvisorsConfigurationLoader#load} 查看构造位置。
  * YAML advisors configuration.
  */
 @Getter

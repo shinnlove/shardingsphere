@@ -38,6 +38,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * Proxy 进程入口。主线程读取配置并检查端口，初始化内核上下文，随后才由前端绑定套接字并接受数据库客户端连接。
  * ShardingSphere-Proxy Bootstrap.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -49,11 +50,12 @@ public final class Bootstrap {
     }
     
     /**
+     * 解析命令行和配置，优先采用显式端口。初始化后按配置启动附加服务并绑定 Proxy 监听地址。
      * Main entrance.
      *
-     * @param args startup arguments
-     * @throws IOException IO exception
-     * @throws SQLException SQL exception
+     * @param args 调用参数 (startup arguments)
+     * @throws IOException 配置或底层 I/O 操作失败 (IO exception)
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求 (SQL exception)
      */
     public static void main(final String[] args) throws IOException, SQLException {
         BootstrapArguments bootstrapArgs = new BootstrapArguments(args);
@@ -61,6 +63,7 @@ public final class Bootstrap {
         int port = bootstrapArgs.getPort().orElseGet(() -> new ConfigurationProperties(loadResult.getProperties()).getValue(ConfigurationPropertyKey.PROXY_DEFAULT_PORT));
         List<String> addresses = bootstrapArgs.getAddresses();
         checkPort(addresses, port);
+        // 此处完成规则和元数据初始化；启动监听后，数据库客户端才可能发来查询。
         new BootstrapInitializer().init(loadResult, port);
         Optional.ofNullable((Integer) loadResult.getProperties().get(ConfigurationPropertyKey.CDC_SERVER_PORT.getKey())).ifPresent(optional -> new Thread(new CDCServer(addresses, optional)).start());
         ProxySSLContext.init();
@@ -69,6 +72,13 @@ public final class Bootstrap {
         proxy.start(port, addresses);
     }
     
+    /**
+     * 逐个试绑地址后立即释放探测套接字.真正的监听发生在代理前端启动阶段.
+     *
+     * @param addresses 监听地址集合
+     * @param port 端口号
+     * @throws IOException 配置或底层 I/O 操作失败
+     */
     private static void checkPort(final List<String> addresses, final int port) throws IOException {
         for (String each : addresses) {
             try (ServerSocket socket = new ServerSocket()) {

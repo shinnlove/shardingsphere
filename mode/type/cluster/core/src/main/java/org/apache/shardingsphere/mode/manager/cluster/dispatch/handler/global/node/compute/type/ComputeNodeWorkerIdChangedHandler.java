@@ -30,20 +30,36 @@ import java.util.Arrays;
 import java.util.Collection;
 
 /**
+ * 通过 {@link org.apache.shardingsphere.mode.manager.cluster.dispatch.handler.global.GlobalDataChangedEventHandler} 服务描述文件注册的提供者。
  * Compute node work ID changed handler.
  */
 public final class ComputeNodeWorkerIdChangedHandler implements ComputeNodeChangedHandler {
     
+    /**
+     * 创建 {@link ComputeNodeWorkerIDNodePath} 作为返回值.
+     *
+     * @see org.apache.shardingsphere.mode.manager.cluster.dispatch.handler.global.GlobalDataChangedEventHandler#getSubscribedNodePath
+     */
     @Override
     public NodePath getSubscribedNodePath() {
         return new ComputeNodeWorkerIDNodePath(null);
     }
     
+    /**
+     * 取 {@code Arrays.asList} 的返回值作为本次调用结果.
+     *
+     * @see org.apache.shardingsphere.mode.manager.cluster.dispatch.handler.global.GlobalDataChangedEventHandler#getSubscribedTypes
+     */
     @Override
     public Collection<Type> getSubscribedTypes() {
         return Arrays.asList(Type.ADDED, Type.UPDATED, Type.DELETED);
     }
     
+    /**
+     * 在此实现中调用 {@code isNullOrEmpty}.
+     *
+     * @see org.apache.shardingsphere.mode.manager.cluster.dispatch.handler.global.GlobalDataChangedEventHandler#handle
+     */
     @Override
     public void handle(final ContextManager contextManager, final DataChangedEvent event) {
         if (!Strings.isNullOrEmpty(event.getValue())) {

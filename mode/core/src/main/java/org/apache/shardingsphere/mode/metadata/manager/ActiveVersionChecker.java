@@ -24,6 +24,7 @@ import org.apache.shardingsphere.mode.node.path.version.VersionNodePath;
 import org.apache.shardingsphere.mode.spi.repository.PersistRepository;
 
 /**
+ * 运行模式与元数据治理中的{@code ActiveVersionChecker}，保存持久化仓库。
  * Active version checker.
  */
 @RequiredArgsConstructor
@@ -53,6 +54,13 @@ public final class ActiveVersionChecker {
         return checkSame(String.valueOf(currentVersion), versionNodePath.getActiveVersionPath());
     }
     
+    /**
+     * 满足 {@code currentVersion.equals(repository.query(activeVersionPath))}时返回 {@code true}.
+     *
+     * @param currentVersion 当前版本
+     * @param activeVersionPath 当前生效版本路径
+     * @return 条件满足时返回 true
+     */
     private boolean checkSame(final String currentVersion, final String activeVersionPath) {
         if (currentVersion.equals(repository.query(activeVersionPath))) {
             return true;

@@ -36,6 +36,7 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link DropShardingTableRuleStatement} 对应的 DistSQL 更新操作。通过 {@link org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor} 的 SPI 描述文件注册。
  * Drop sharding table rule executor.
  */
 @DistSQLExecutorCurrentRuleRequired(ShardingRule.class)
@@ -46,6 +47,11 @@ public final class DropShardingTableRuleExecutor implements DatabaseRuleDropExec
     
     private ShardingRule rule;
     
+    /**
+     * 执行更新前的规则约束检查.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#checkBeforeUpdate
+     */
     @Override
     public void checkBeforeUpdate(final DropShardingTableRuleStatement sqlStatement) {
         if (!sqlStatement.isIfExists()) {
@@ -56,16 +62,32 @@ public final class DropShardingTableRuleExecutor implements DatabaseRuleDropExec
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code MissingRequiredRuleException} 说明失败原因.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private void checkToBeDroppedShardingTableNames(final DropShardingTableRuleStatement sqlStatement) {
         Collection<String> currentShardingTableNames = getCurrentShardingTableNames();
         Collection<String> notExistedTableNames = getToBeDroppedShardingTableNames(sqlStatement).stream().filter(each -> !currentShardingTableNames.contains(each)).collect(Collectors.toList());
         ShardingSpherePreconditions.checkMustEmpty(notExistedTableNames, () -> new MissingRequiredRuleException("sharding", database.getName(), notExistedTableNames));
     }
     
+    /**
+     * 由 {@link #checkToBeDroppedShardingTableNames} 和 {@link #checkBindingTables} 复用该处理步骤.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 结果集合，元素类型为 {@code String}
+     */
     private Collection<String> getToBeDroppedShardingTableNames(final DropShardingTableRuleStatement sqlStatement) {
         return sqlStatement.getTableNames().stream().map(each -> each.getIdentifier().getValue()).collect(Collectors.toList());
     }
     
+    /**
+     * 取得当前逻辑表的分片拓扑名称集合.
+     *
+     * @return 当前逻辑表的分片拓扑名称集合
+     */
     private Collection<String> getCurrentShardingTableNames() {
         Collection<String> result = new CaseInsensitiveSet<>();
         result.addAll(rule.getConfiguration().getTables().stream().map(ShardingTableRuleConfiguration::getLogicTable).collect(Collectors.toList()));
@@ -73,6 +95,12 @@ public final class DropShardingTableRuleExecutor implements DatabaseRuleDropExec
         return result;
     }
     
+    /**
+     * {@code usedTableNames}非空时抛出 {@code InUsedRuleException}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @throws InUsedRuleException 命中方法体中的异常分支
+     */
     private void checkBindingTables(final DropShardingTableRuleStatement sqlStatement) {
         Collection<String> bindingTables = getBindingTables();
         Collection<String> usedTableNames = getToBeDroppedShardingTableNames(sqlStatement).stream().filter(bindingTables::contains).collect(Collectors.toList());
@@ -81,18 +109,31 @@ public final class DropShardingTableRuleExecutor implements DatabaseRuleDropExec
         }
     }
     
+    /**
+     * 取得绑定表集合.
+     *
+     * @return 绑定表集合
+     */
     private Collection<String> getBindingTables() {
         Collection<String> result = new CaseInsensitiveSet<>();
         rule.getConfiguration().getBindingTableGroups().forEach(each -> result.addAll(Splitter.on(",").splitToList(each.getReference())));
         return result;
     }
     
+    /**
+     * 此方法实现 {@link DatabaseRuleDropExecutor#hasAnyOneToBeDropped} 定义的契约.
+     */
     @Override
     public boolean hasAnyOneToBeDropped(final DropShardingTableRuleStatement sqlStatement) {
         Collection<String> currentTableNames = getCurrentShardingTableNames();
         return getToBeDroppedShardingTableNames(sqlStatement).stream().anyMatch(currentTableNames::contains);
     }
     
+    /**
+     * 计算该管理语句要求移除的规则配置.
+     *
+     * @see DatabaseRuleDropExecutor#buildToBeDroppedRuleConfiguration
+     */
     @Override
     public ShardingRuleConfiguration buildToBeDroppedRuleConfiguration(final DropShardingTableRuleStatement sqlStatement) {
         ShardingRuleConfiguration result = new ShardingRuleConfiguration();
@@ -114,11 +155,21 @@ public final class DropShardingTableRuleExecutor implements DatabaseRuleDropExec
         currentRuleConfig.getAutoTables().removeAll(currentRuleConfig.getAutoTables().stream().filter(each -> tableName.equalsIgnoreCase(each.getLogicTable())).collect(Collectors.toList()));
     }
     
+    /**
+     * 适用的规则类型为 {@code ShardingRule.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.aware.DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<ShardingRule> getRuleClass() {
         return ShardingRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code DropShardingTableRuleStatement.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#getType
+     */
     @Override
     public Class<DropShardingTableRuleStatement> getType() {
         return DropShardingTableRuleStatement.class;

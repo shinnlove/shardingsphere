@@ -61,6 +61,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
+ * 识别 {@code EncryptAlterTable} 对应的改写位置，向 SQL 改写上下文提供替换或插入所需的标记。可在 {@link org.apache.shardingsphere.encrypt.rewrite.token.EncryptTokenGenerateBuilder#getSQLTokenGenerators} 查看构造位置。
  * Alter table token generator for encrypt.
  */
 @RequiredArgsConstructor
@@ -73,11 +74,21 @@ public final class EncryptAlterTableTokenGenerator implements CollectionSQLToken
     
     private final EncryptRule rule;
     
+    /**
+     * 判定当前语句片段是否需要生成本类负责的改写标记.
+     *
+     * @see org.apache.shardingsphere.infra.rewrite.sql.token.common.generator.SQLTokenGenerator#isGenerateSQLToken
+     */
     @Override
     public boolean isGenerateSQLToken(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext.getSqlStatement() instanceof AlterTableStatement;
     }
     
+    /**
+     * 处理 {@code generateSQLTokens} 时使用 {@link DatabaseTypeRegistry}.
+     *
+     * @see CollectionSQLTokenGenerator#generateSQLTokens
+     */
     @Override
     public Collection<SQLToken> generateSQLTokens(final CommonSQLStatementContext sqlStatementContext) {
         AlterTableStatement sqlStatement = (AlterTableStatement) sqlStatementContext.getSqlStatement();
@@ -95,6 +106,14 @@ public final class EncryptAlterTableTokenGenerator implements CollectionSQLToken
         return result;
     }
     
+    /**
+     * 完成 {@code getAddColumnTokens} 后返回 {@code result}.
+     *
+     * @param encryptTable 加密表
+     * @param segments 片段集合
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @return 结果
+     */
     private Collection<SQLToken> getAddColumnTokens(final EncryptTable encryptTable, final Collection<AddColumnDefinitionSegment> segments,
                                                     final CommonSQLStatementContext sqlStatementContext) {
         Collection<SQLToken> result = new LinkedList<>();
@@ -104,6 +123,14 @@ public final class EncryptAlterTableTokenGenerator implements CollectionSQLToken
         return result;
     }
     
+    /**
+     * 完成 {@code getAddColumnTokens} 后返回 {@code result}.
+     *
+     * @param encryptTable 加密表
+     * @param segment 语句片段
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @return 结果
+     */
     private Collection<SQLToken> getAddColumnTokens(final EncryptTable encryptTable, final AddColumnDefinitionSegment segment, final CommonSQLStatementContext sqlStatementContext) {
         Collection<SQLToken> result = new LinkedList<>();
         for (ColumnDefinitionSegment each : segment.getColumnDefinitions()) {
@@ -116,6 +143,16 @@ public final class EncryptAlterTableTokenGenerator implements CollectionSQLToken
         return result;
     }
     
+    /**
+     * 处理 {@code getAddColumnTokens} 时使用 {@link RemoveToken}.
+     *
+     * @param encryptColumn 加密列
+     * @param addColumnDefinitionSegment 加入列定义片段
+     * @param columnDefinitionSegment 列定义片段
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param tableName 表名
+     * @return 结果
+     */
     private Collection<SQLToken> getAddColumnTokens(final EncryptColumn encryptColumn, final AddColumnDefinitionSegment addColumnDefinitionSegment,
                                                     final ColumnDefinitionSegment columnDefinitionSegment, final SQLStatement sqlStatement, final String tableName) {
         DatabaseType databaseType = sqlStatement.getDatabaseType();
@@ -136,6 +173,12 @@ public final class EncryptAlterTableTokenGenerator implements CollectionSQLToken
         return createDerivedAddColumnOperationType(databaseType) + " " + columnName;
     }
     
+    /**
+     * 处理 {@code createDerivedAddColumnOperationType} 时使用 {@link DatabaseTypeRegistry}.
+     *
+     * @param databaseType 数据库方言类型
+     * @return {@code String} 类型的结果
+     */
     private String createDerivedAddColumnOperationType(final DatabaseType databaseType) {
         String prefix = new DatabaseTypeRegistry(databaseType).getDialectDatabaseMetaData().getAlterTableOption()
                 .flatMap(DialectAlterTableOption::getAddColumnOption).map(DialectAddColumnOption::getBeforeEachAddColumn).orElse("ADD COLUMN ").trim();
@@ -148,6 +191,15 @@ public final class EncryptAlterTableTokenGenerator implements CollectionSQLToken
                 : Optional.empty();
     }
     
+    /**
+     * 处理 {@code createFirstAddColumnToken} 时使用 {@link EncryptColumnToken}.
+     *
+     * @param encryptColumn 加密列
+     * @param columnDefinitionSegment 列定义片段
+     * @param tableName 表名
+     * @param databaseType 数据库方言类型
+     * @return {@code EncryptColumnToken} 类型的结果
+     */
     private EncryptColumnToken createFirstAddColumnToken(final EncryptColumn encryptColumn, final ColumnDefinitionSegment columnDefinitionSegment,
                                                          final String tableName, final DatabaseType databaseType) {
         String columnName = createFirstAddColumnName(databaseType, encryptColumn.getCipher().getName());
@@ -155,6 +207,15 @@ public final class EncryptAlterTableTokenGenerator implements CollectionSQLToken
         return new EncryptColumnToken(columnDefinitionSegment.getStopIndex() + 1, columnDefinitionSegment.getStopIndex(), columnName, columnDefinition);
     }
     
+    /**
+     * 创建 {@link EncryptColumnToken} 作为返回值.
+     *
+     * @param addColumnDefinitionSegment 加入列定义片段
+     * @param columnName 列名
+     * @param dataType 数据类型
+     * @param databaseType 数据库方言类型
+     * @return {@code EncryptColumnToken} 类型的结果
+     */
     private EncryptColumnToken createDerivedAddColumnToken(final AddColumnDefinitionSegment addColumnDefinitionSegment, final String columnName, final String dataType,
                                                            final DatabaseType databaseType) {
         return new EncryptColumnToken(addColumnDefinitionSegment.getStopIndex() + 1, addColumnDefinitionSegment.getStopIndex(), createDerivedAddColumnName(databaseType, columnName), dataType);
@@ -166,6 +227,14 @@ public final class EncryptAlterTableTokenGenerator implements CollectionSQLToken
                 addColumnDefinitionSegment, item.getName(), getAssistedQueryAddColumnDefinition(item, columnDefinitionSegment, tableName), databaseType)));
     }
     
+    /**
+     * 上层入口见 {@link #addAssistedQueryAddColumnToken}.
+     *
+     * @param item 条目
+     * @param columnDefinitionSegment 列定义片段
+     * @param tableName 表名
+     * @return {@code String} 类型的结果
+     */
     private String getAssistedQueryAddColumnDefinition(final AssistedQueryColumnItem item, final ColumnDefinitionSegment columnDefinitionSegment, final String tableName) {
         String dataType = EncryptColumnDataType.DEFAULT_DATA_TYPE;
         return appendEncryptedDefault(dataType, columnDefinitionSegment,
@@ -178,27 +247,63 @@ public final class EncryptAlterTableTokenGenerator implements CollectionSQLToken
                 addColumnDefinitionSegment, item.getName(), getLikeQueryAddColumnDefinition(item, columnDefinitionSegment, tableName), databaseType)));
     }
     
+    /**
+     * 上层入口见 {@link #addLikeQueryAddColumnToken}.
+     *
+     * @param item 条目
+     * @param columnDefinitionSegment 列定义片段
+     * @param tableName 表名
+     * @return {@code String} 类型的结果
+     */
     private String getLikeQueryAddColumnDefinition(final LikeQueryColumnItem item, final ColumnDefinitionSegment columnDefinitionSegment, final String tableName) {
         String dataType = EncryptColumnDataType.DEFAULT_DATA_TYPE;
         return appendEncryptedDefault(dataType, columnDefinitionSegment,
                 plainValue -> item.encrypt("", "", tableName, columnDefinitionSegment.getColumnName().getIdentifier().getValue(), plainValue));
     }
     
+    /**
+     * 上层入口见 {@link #createFirstAddColumnToken}.
+     *
+     * @param encryptColumn 加密列
+     * @param columnDefinitionSegment 列定义片段
+     * @param tableName 表名
+     * @return {@code String} 类型的结果
+     */
     private String getCipherAddColumnDefinition(final EncryptColumn encryptColumn, final ColumnDefinitionSegment columnDefinitionSegment, final String tableName) {
         String dataType = EncryptColumnDataType.DEFAULT_DATA_TYPE;
         return appendEncryptedDefault(dataType, columnDefinitionSegment,
                 plainValue -> encryptColumn.getCipher().encrypt("", "", tableName, columnDefinitionSegment.getColumnName().getIdentifier().getValue(), plainValue));
     }
     
+    /**
+     * 由 {@link DatabaseTypeRegistry} 发起调用，最终取 {@code orElse} 的结果，返回类型为 {@code boolean}.
+     *
+     * @param databaseType 数据库方言类型
+     * @return 条件满足时返回 true
+     */
     private boolean isContainsParenthesesOnColumnsClause(final DatabaseType databaseType) {
         return new DatabaseTypeRegistry(databaseType).getDialectDatabaseMetaData().getAlterTableOption().map(DialectAlterTableOption::isContainsParenthesesOnColumnsClause).orElse(false);
     }
     
+    /**
+     * 由 {@link #getAssistedQueryAddColumnDefinition} 和 {@link #getLikeQueryAddColumnDefinition} 复用该处理步骤.
+     *
+     * @param dataType 数据类型
+     * @param columnDefinitionSegment 列定义片段
+     * @param encryptor encryptor
+     * @return {@code String} 类型的结果
+     */
     private String appendEncryptedDefault(final String dataType, final ColumnDefinitionSegment columnDefinitionSegment, final UnaryOperator<Object> encryptor) {
         return getDefaultLiteral(columnDefinitionSegment).map(optional -> appendDefault(dataType, createDefaultLiteral(encryptor.apply(createDefaultPlainValue(optional)))))
                 .map(optional -> appendNotNull(optional, columnDefinitionSegment)).orElseGet(() -> appendNotNull(dataType, columnDefinitionSegment));
     }
     
+    /**
+     * 取得默认字面量.
+     *
+     * @param columnDefinitionSegment 列定义片段
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<String> getDefaultLiteral(final ColumnDefinitionSegment columnDefinitionSegment) {
         Matcher matcher = DEFAULT_LITERAL_PATTERN.matcher(columnDefinitionSegment.getText());
         return matcher.find() ? Optional.of(matcher.group(1)) : Optional.empty();
@@ -212,10 +317,23 @@ public final class EncryptAlterTableTokenGenerator implements CollectionSQLToken
         return defaultLiteral.length() > 1 && '\'' == defaultLiteral.charAt(0) && '\'' == defaultLiteral.charAt(defaultLiteral.length() - 1);
     }
     
+    /**
+     * 创建默认字面量.
+     *
+     * @param defaultValue 默认值
+     * @return {@code String} 类型的结果
+     */
     private String createDefaultLiteral(final Object defaultValue) {
         return "'" + String.valueOf(defaultValue).replace("'", "''") + "'";
     }
     
+    /**
+     * 上层入口见 {@link #appendEncryptedDefault}.
+     *
+     * @param dataType 数据类型
+     * @param defaultLiteral 默认字面量
+     * @return {@code String} 类型的结果
+     */
     private String appendDefault(final String dataType, final String defaultLiteral) {
         int notNullIndex = dataType.toUpperCase().lastIndexOf(NOT_NULL_CLAUSE);
         return notNullIndex < 0 ? dataType + " DEFAULT " + defaultLiteral : dataType.substring(0, notNullIndex) + " DEFAULT " + defaultLiteral + dataType.substring(notNullIndex);
@@ -236,10 +354,24 @@ public final class EncryptAlterTableTokenGenerator implements CollectionSQLToken
         return Optional.empty();
     }
     
+    /**
+     * 创建 {@link EncryptAlterTableToken} 作为返回值.
+     *
+     * @param encryptColumn 加密列
+     * @param segment 语句片段
+     * @return 位置列改写标记
+     */
     private EncryptAlterTableToken getPositionColumnToken(final EncryptColumn encryptColumn, final ColumnPositionSegment segment) {
         return new EncryptAlterTableToken(segment.getColumnName().getStartIndex(), segment.getStopIndex(), encryptColumn.getCipher().getName(), null);
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnsupportedOperationException} 说明失败原因.
+     *
+     * @param encryptTable 加密表
+     * @param segments 片段集合
+     * @return 结果
+     */
     private Collection<SQLToken> getModifyColumnTokens(final EncryptTable encryptTable, final Collection<ModifyColumnDefinitionSegment> segments) {
         Collection<SQLToken> result = new LinkedList<>();
         for (ModifyColumnDefinitionSegment each : segments) {
@@ -250,6 +382,13 @@ public final class EncryptAlterTableTokenGenerator implements CollectionSQLToken
         return result;
     }
     
+    /**
+     * 满足 {@code null == segment.getColumnName()}时返回 {@code Optional.empty()}.
+     *
+     * @param encryptTable 加密表
+     * @param segment 语句片段
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<SQLToken> getColumnPositionToken(final EncryptTable encryptTable, final ColumnPositionSegment segment) {
         if (null == segment.getColumnName()) {
             return Optional.empty();
@@ -258,6 +397,13 @@ public final class EncryptAlterTableTokenGenerator implements CollectionSQLToken
         return encryptTable.isEncryptColumn(columnName) ? Optional.of(getPositionColumnToken(encryptTable.getEncryptColumn(columnName), segment)) : Optional.empty();
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnsupportedOperationException} 说明失败原因.
+     *
+     * @param encryptTable 加密表
+     * @param segments 片段集合
+     * @return 结果
+     */
     private Collection<SQLToken> getChangeColumnTokens(final EncryptTable encryptTable, final Collection<ChangeColumnDefinitionSegment> segments) {
         Collection<SQLToken> result = new LinkedList<>();
         for (ChangeColumnDefinitionSegment each : segments) {
@@ -269,6 +415,13 @@ public final class EncryptAlterTableTokenGenerator implements CollectionSQLToken
         return result;
     }
     
+    /**
+     * 完成 {@code getChangeColumnTokens} 后返回 {@code result}.
+     *
+     * @param encryptTable 加密表
+     * @param segment 语句片段
+     * @return 结果
+     */
     private Collection<SQLToken> getChangeColumnTokens(final EncryptTable encryptTable, final ChangeColumnDefinitionSegment segment) {
         String previousColumnName = segment.getPreviousColumn().getIdentifier().getValue();
         String columnName = segment.getColumnDefinition().getColumnName().getIdentifier().getValue();
@@ -284,6 +437,13 @@ public final class EncryptAlterTableTokenGenerator implements CollectionSQLToken
         return result;
     }
     
+    /**
+     * 满足 {@code !previousEncryptor.isPresent() && !currentEncryptor.isPresent()}时提前结束本次处理.
+     *
+     * @param encryptTable 加密表
+     * @param previousColumnName previous column name
+     * @param columnName 列名
+     */
     private void isSameEncryptColumn(final EncryptTable encryptTable, final String previousColumnName, final String columnName) {
         Optional<EncryptAlgorithm> previousEncryptor = encryptTable.findEncryptor(previousColumnName);
         Optional<EncryptAlgorithm> currentEncryptor = encryptTable.findEncryptor(columnName);
@@ -294,6 +454,14 @@ public final class EncryptAlterTableTokenGenerator implements CollectionSQLToken
                 () -> new EncryptColumnAlterException(encryptTable.getTable(), columnName, previousColumnName));
     }
     
+    /**
+     * 上层入口见 {@link #isSameEncryptColumn}.
+     *
+     * @param encryptTable 加密表
+     * @param previousColumnName previous column name
+     * @param columnName 列名
+     * @return 条件满足时返回 true
+     */
     private boolean checkPreviousAndAfterHasSameColumnNumber(final EncryptTable encryptTable, final String previousColumnName, final String columnName) {
         EncryptColumn previousEncryptColumn = encryptTable.getEncryptColumn(previousColumnName);
         EncryptColumn encryptColumn = encryptTable.getEncryptColumn(columnName);
@@ -306,6 +474,13 @@ public final class EncryptAlterTableTokenGenerator implements CollectionSQLToken
         return previousEncryptColumn.getAssistedQuery().isPresent() || !encryptColumn.getAssistedQuery().isPresent();
     }
     
+    /**
+     * 处理 {@code getPreviousColumnTokens} 时使用 {@link RemoveToken}、{@link EncryptAlterTableToken}.
+     *
+     * @param previousEncryptColumn previous encrypt column
+     * @param segment 语句片段
+     * @return 结果
+     */
     private Collection<SQLToken> getPreviousColumnTokens(final EncryptColumn previousEncryptColumn, final ChangeColumnDefinitionSegment segment) {
         Collection<SQLToken> result = new LinkedList<>();
         result.add(new RemoveToken(segment.getPreviousColumn().getStartIndex(), segment.getPreviousColumn().getStopIndex()));
@@ -313,6 +488,14 @@ public final class EncryptAlterTableTokenGenerator implements CollectionSQLToken
         return result;
     }
     
+    /**
+     * 处理 {@code getColumnTokens} 时使用 {@link RemoveToken}、{@link EncryptColumnToken}.
+     *
+     * @param previousEncryptColumn previous encrypt column
+     * @param encryptColumn 加密列
+     * @param segment 语句片段
+     * @return 结果
+     */
     private Collection<SQLToken> getColumnTokens(final EncryptColumn previousEncryptColumn, final EncryptColumn encryptColumn, final ChangeColumnDefinitionSegment segment) {
         Collection<SQLToken> result = new LinkedList<>();
         result.add(new RemoveToken(segment.getColumnDefinition().getColumnName().getStartIndex(), segment.getColumnDefinition().getStopIndex()));
@@ -330,6 +513,15 @@ public final class EncryptAlterTableTokenGenerator implements CollectionSQLToken
         return result;
     }
     
+    /**
+     * 创建 {@link EncryptColumnToken} 作为返回值.
+     *
+     * @param previousColumnName previous column name
+     * @param currentColumnName 当前列名
+     * @param dataType 数据类型
+     * @param segment 语句片段
+     * @return {@code EncryptColumnToken} 类型的结果
+     */
     private EncryptColumnToken createChangedDerivedColumnToken(final String previousColumnName, final String currentColumnName, final String dataType,
                                                                final ChangeColumnDefinitionSegment segment) {
         return new EncryptColumnToken(segment.getStopIndex() + 1, segment.getStopIndex(), ", CHANGE COLUMN " + previousColumnName + " " + currentColumnName, dataType);
@@ -339,6 +531,13 @@ public final class EncryptAlterTableTokenGenerator implements CollectionSQLToken
         return segments.stream().flatMap(each -> getDropColumnTokens(encryptTable, each).stream()).collect(Collectors.toList());
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnsupportedOperationException} 说明失败原因.
+     *
+     * @param encryptTable 加密表
+     * @param segment 语句片段
+     * @return 结果
+     */
     private Collection<SQLToken> getDropColumnTokens(final EncryptTable encryptTable, final DropColumnDefinitionSegment segment) {
         Collection<SQLToken> result = new LinkedList<>();
         for (ColumnSegment each : segment.getColumns()) {
@@ -348,6 +547,13 @@ public final class EncryptAlterTableTokenGenerator implements CollectionSQLToken
         return result;
     }
     
+    /**
+     * 合并删除列语句.
+     *
+     * @param dropSQLTokens drop SQL tokens
+     * @param containsParentheses contains parentheses
+     * @return 结果
+     */
     private Collection<SQLToken> mergeDropColumnStatement(final List<SQLToken> dropSQLTokens, final boolean containsParentheses) {
         Collection<SQLToken> result = new LinkedList<>();
         Collection<String> dropColumns = new LinkedList<>();

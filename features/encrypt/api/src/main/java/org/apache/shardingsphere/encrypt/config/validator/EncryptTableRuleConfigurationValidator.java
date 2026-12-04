@@ -28,6 +28,7 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
+ * 从 {@link #isValid} 可进入列加密的处理逻辑。
  * Encrypt table rule configuration validator.
  */
 public final class EncryptTableRuleConfigurationValidator implements ConstraintValidator<ValidEncryptTableRuleConfiguration, EncryptTableRuleConfiguration> {
@@ -41,6 +42,14 @@ public final class EncryptTableRuleConfigurationValidator implements ConstraintV
         return value.getColumns().stream().allMatch(each -> isDerivedColumnValid(each, logicColumnNames, context));
     }
     
+    /**
+     * 上层入口见 {@link #isValid}.
+     *
+     * @param columnConfig 列配置
+     * @param logicColumnNames 逻辑列名集合
+     * @param context 上下文
+     * @return 条件满足时返回 true
+     */
     private boolean isDerivedColumnValid(final EncryptColumnRuleConfiguration columnConfig, final Collection<String> logicColumnNames, final ConstraintValidatorContext context) {
         Optional<EncryptColumnItemRuleConfiguration> assistedQuery = columnConfig.getAssistedQuery();
         if (assistedQuery.isPresent() && logicColumnNames.contains(assistedQuery.get().getName())) {
@@ -53,6 +62,13 @@ public final class EncryptTableRuleConfigurationValidator implements ConstraintV
         return true;
     }
     
+    /**
+     * 上层入口见 {@link #isDerivedColumnValid}.
+     *
+     * @param message 消息
+     * @param context 上下文
+     * @return 条件满足时返回 true
+     */
     private boolean addConstraintViolation(final String message, final ConstraintValidatorContext context) {
         context.disableDefaultConstraintViolation();
         context.buildConstraintViolationWithTemplate(message).addPropertyNode("columns").addConstraintViolation();

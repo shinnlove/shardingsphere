@@ -38,6 +38,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.sql.Timestamp;
 
 /**
+ * 从 {@link #convertToObject} 可进入数据管道的处理逻辑。
  * Protobuf any value converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -45,6 +46,7 @@ import java.sql.Timestamp;
 public final class ProtobufAnyValueConverter {
     
     /**
+     * 满足 {@code null == any || any.is(Empty.class)}时返回 {@code null}。
      * Convert any to object.
      *
      * @param any any

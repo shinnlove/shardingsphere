@@ -24,12 +24,14 @@ import java.util.Collection;
 import java.util.Map;
 
 /**
+ * 继承 {@link TypedSPI}，声明更具体的接口契约。
  * Data source pool meta data.
  */
 @SingletonSPI
 public interface DataSourcePoolMetaData extends TypedSPI {
     
     /**
+     * 取得默认属性集合。
      * Get default properties.
      *
      * @return default properties
@@ -58,6 +60,7 @@ public interface DataSourcePoolMetaData extends TypedSPI {
     Collection<String> getTransientFieldNames();
     
     /**
+     * 取得字段元数据。
      * Get data source pool field meta data.
      *
      * @return data source pool field meta data

@@ -28,12 +28,18 @@ import org.apache.shardingsphere.data.pipeline.scenario.consistencycheck.context
 import org.apache.shardingsphere.data.pipeline.scenario.consistencycheck.task.ConsistencyCheckTasksRunner;
 
 /**
+ * 扩展 {@link DistributedPipelineJobExecutorCallback}，提供 {@code ConsistencyCheckJobExecutorCallback} 的专用实现。
  * Consistency check job executor callback.
  */
 public final class ConsistencyCheckJobExecutorCallback
         implements
             DistributedPipelineJobExecutorCallback<ConsistencyCheckJobConfiguration, ConsistencyCheckJobItemContext, ConsistencyCheckJobItemProgress> {
     
+    /**
+     * 创建 {@link ConsistencyCheckJobItemContext} 作为返回值.
+     *
+     * @see DistributedPipelineJobExecutorCallback#buildJobItemContext
+     */
     @Override
     public ConsistencyCheckJobItemContext buildJobItemContext(final ConsistencyCheckJobConfiguration jobConfig, final int shardingItem,
                                                               final ConsistencyCheckJobItemProgress jobItemProgress, final TransmissionProcessContext jobProcessContext,
@@ -41,11 +47,19 @@ public final class ConsistencyCheckJobExecutorCallback
         return new ConsistencyCheckJobItemContext(jobConfig, shardingItem, JobStatus.RUNNING, jobItemProgress);
     }
     
+    /**
+     * 创建 {@link ConsistencyCheckTasksRunner} 作为返回值.
+     *
+     * @see DistributedPipelineJobExecutorCallback#buildTasksRunner
+     */
     @Override
     public PipelineTasksRunner buildTasksRunner(final ConsistencyCheckJobItemContext jobItemContext) {
         return new ConsistencyCheckTasksRunner(jobItemContext);
     }
     
+    /**
+     * 此实现保留空方法体，调用后直接返回.
+     */
     @Override
     public void prepare(final ConsistencyCheckJobItemContext jobItemContext) {
     }

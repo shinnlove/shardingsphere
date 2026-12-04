@@ -25,6 +25,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+/**
+ * 从 {@link #validate} 可进入MCP 服务的处理逻辑.
+ */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 final class MCPDockerfileMetadataValidator {
     
@@ -36,6 +39,13 @@ final class MCPDockerfileMetadataValidator {
     
     private static final String IMAGE_VERSION_LABEL = "org.opencontainers.image.version=\"${MCP_IMAGE_VERSION}\"";
     
+    /**
+     * 校验失败的分支使用 {@code IllegalArgumentException} 说明失败原因.
+     *
+     * @param dockerfilePath dockerfile path
+     * @param serverName 服务端名称
+     * @throws IOException 处理过程中抛出此异常
+     */
     static void validate(final Path dockerfilePath, final String serverName) throws IOException {
         String dockerfile = Files.readString(dockerfilePath);
         ShardingSpherePreconditions.checkState(containsLine(dockerfile, SERVER_NAME_ARGUMENT_PREFIX + serverName),
@@ -52,6 +62,13 @@ final class MCPDockerfileMetadataValidator {
         return content.lines().map(String::trim).filter(MCPDockerfileMetadataValidator::isActiveLine).anyMatch(expectedLine::equals);
     }
     
+    /**
+     * 检查是否包含标签.
+     *
+     * @param content content
+     * @param expectedLabel expected label
+     * @return 条件满足时返回 true
+     */
     private static boolean containsLabel(final String content, final String expectedLabel) {
         boolean labelInstruction = false;
         for (String each : content.lines().map(String::trim).filter(MCPDockerfileMetadataValidator::isActiveLine).toList()) {
@@ -64,6 +81,12 @@ final class MCPDockerfileMetadataValidator {
         return false;
     }
     
+    /**
+     * 最终按 {@code !line.isBlank() && !line.startsWith("#")} 判断.
+     *
+     * @param line line
+     * @return 条件满足时返回 true
+     */
     private static boolean isActiveLine(final String line) {
         return !line.isBlank() && !line.startsWith("#");
     }

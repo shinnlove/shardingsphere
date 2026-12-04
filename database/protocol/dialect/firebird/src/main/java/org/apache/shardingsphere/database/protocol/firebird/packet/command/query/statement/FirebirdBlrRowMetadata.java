@@ -28,6 +28,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 数据库线协议中的{@code FirebirdBlrRowMetadata}，保存长度、{@code columnTypes}。
  * Firebird BLR row metadata.
  */
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
@@ -39,6 +40,7 @@ public final class FirebirdBlrRowMetadata {
     private final List<FirebirdBinaryColumnType> columnTypes;
     
     /**
+     * 创建 {@link FirebirdBlrRowMetadata} 作为返回值。
      * Parse FirebirdBlrRowMetadata from BLR buffer.
      *
      * @param blrBuffer BLR buffer
@@ -48,6 +50,12 @@ public final class FirebirdBlrRowMetadata {
         return new FirebirdBlrRowMetadata(blrBuffer.readableBytes(), parse(blrBuffer));
     }
     
+    /**
+     * 上层入口见 {@link #parseBLR}.
+     *
+     * @param blrBuffer blr buffer
+     * @return 结果
+     */
     private static List<FirebirdBinaryColumnType> parse(final ByteBuf blrBuffer) {
         ByteBuf buffer = blrBuffer.duplicate();
         if (!buffer.isReadable()) {

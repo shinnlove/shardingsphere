@@ -21,16 +21,28 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.MetaDataSQLException;
 
 /**
+ * 报告 {@code TableNotFound} 错误。
  * Table not found exception.
  */
 public final class TableNotFoundException extends MetaDataSQLException {
     
     private static final long serialVersionUID = -2507596759730534895L;
     
+    /**
+     * 以 {@code XOpenSQLState.NOT_FOUND} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param tableName 表名
+     */
     public TableNotFoundException(final String tableName) {
         super(XOpenSQLState.NOT_FOUND, 2, "Table or view '%s' does not exist.", tableName);
     }
     
+    /**
+     * 以 {@code XOpenSQLState.NOT_FOUND} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param tableName 表名
+     * @param storageUnitName 存储单元名称
+     */
     public TableNotFoundException(final String tableName, final String storageUnitName) {
         super(XOpenSQLState.NOT_FOUND, 2, "Table or view '%s' does not exist in storage unit '%s'.", tableName, storageUnitName);
     }

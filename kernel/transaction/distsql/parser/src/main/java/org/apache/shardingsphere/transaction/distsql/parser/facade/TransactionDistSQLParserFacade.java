@@ -27,20 +27,36 @@ import org.apache.shardingsphere.transaction.distsql.parser.core.TransactionDist
 import org.apache.shardingsphere.transaction.distsql.parser.core.TransactionDistSQLStatementVisitor;
 
 /**
+ * 通过 {@link DistSQLParserFacade} 服务描述文件注册的提供者。
  * Transaction DistSQL parser facade.
  */
 public final class TransactionDistSQLParserFacade implements DistSQLParserFacade {
     
+    /**
+     * 使用的词法分析器为 {@code TransactionDistSQLLexer.class}.
+     *
+     * @see DistSQLParserFacade#getLexerClass
+     */
     @Override
     public Class<? extends SQLLexer> getLexerClass() {
         return TransactionDistSQLLexer.class;
     }
     
+    /**
+     * 使用的语法分析器为 {@code TransactionDistSQLParser.class}.
+     *
+     * @see DistSQLParserFacade#getParserClass
+     */
     @Override
     public Class<? extends SQLParser> getParserClass() {
         return TransactionDistSQLParser.class;
     }
     
+    /**
+     * 返回固定值 {@code TransactionDistSQLStatementVisitor.class}.
+     *
+     * @see DistSQLParserFacade#getVisitorClass
+     */
     @Override
     public Class<? extends SQLVisitor<ASTNode>> getVisitorClass() {
         return TransactionDistSQLStatementVisitor.class;

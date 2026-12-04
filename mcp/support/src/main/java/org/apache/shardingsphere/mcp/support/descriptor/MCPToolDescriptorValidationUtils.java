@@ -33,6 +33,7 @@ import java.util.Map.Entry;
 import java.util.Optional;
 
 /**
+ * 从 {@link #validateRequiredWorkflowPlanSchemaFields} 可进入MCP 服务的处理逻辑。
  * MCP tool descriptor validation utilities.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -75,6 +76,11 @@ public final class MCPToolDescriptorValidationUtils {
         validateRequiredWorkflowPlanSchemaFields(descriptor);
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因.
+     *
+     * @param descriptor 描述符
+     */
     private static void validateRequiredWorkflowPlanSchemaFields(final MCPToolDescriptor descriptor) {
         Object required = descriptor.getOutputSchema().get("required");
         ShardingSpherePreconditions.checkState(required instanceof Collection,
@@ -86,10 +92,11 @@ public final class MCPToolDescriptorValidationUtils {
     }
     
     /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因。
      * Validate required output fields.
      *
-     * @param descriptor tool descriptor
-     * @param requiredFields required fields
+     * @param descriptor 描述符 (tool descriptor)
+     * @param requiredFields 必需字段集合 (required fields)
      */
     public static void validateRequiredOutputFields(final MCPToolDescriptor descriptor, final Collection<String> requiredFields) {
         Map<?, ?> properties = (Map<?, ?>) descriptor.getOutputSchema().get("properties");
@@ -126,6 +133,13 @@ public final class MCPToolDescriptorValidationUtils {
         return findToolSchemaProperty(descriptor.getOutputSchema(), fieldName);
     }
     
+    /**
+     * 满足 {@code !(properties instanceof Map)}时返回 {@code Optional.empty()}.
+     *
+     * @param schema Schema
+     * @param fieldName 字段名称
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<Map<?, ?>> findToolSchemaProperty(final Map<String, Object> schema, final String fieldName) {
         Object properties = schema.get("properties");
         if (!(properties instanceof Map)) {
@@ -157,6 +171,12 @@ public final class MCPToolDescriptorValidationUtils {
         validateNoRemovedModelFacingFields(descriptor, schema);
     }
     
+    /**
+     * 由 {@link #validateModelFacingSchemaFields} 和 {@link #validateNoRemovedModelFacingFieldMap} 复用该处理步骤.
+     *
+     * @param descriptor 描述符
+     * @param value 值
+     */
     private static void validateNoRemovedModelFacingFields(final MCPToolDescriptor descriptor, final Object value) {
         if (value instanceof Map) {
             validateNoRemovedModelFacingFieldMap(descriptor, (Map<?, ?>) value);
@@ -178,6 +198,12 @@ public final class MCPToolDescriptorValidationUtils {
         }
     }
     
+    /**
+     * 满足 {@code !(value instanceof Collection)}时提前结束本次处理.
+     *
+     * @param descriptor 描述符
+     * @param value 值
+     */
     private static void validateNoRemovedModelFacingRequiredFields(final MCPToolDescriptor descriptor, final Object value) {
         if (!(value instanceof Collection)) {
             return;
@@ -187,6 +213,12 @@ public final class MCPToolDescriptorValidationUtils {
         }
     }
     
+    /**
+     * 将调用交给 {@code ShardingSpherePreconditions.checkState}.
+     *
+     * @param descriptor 描述符
+     * @param fieldName 字段名称
+     */
     private static void validateNoRemovedModelFacingField(final MCPToolDescriptor descriptor, final String fieldName) {
         ShardingSpherePreconditions.checkState(!MCPModelFacingPayloadContract.isRemovedFieldName(fieldName),
                 () -> new IllegalStateException(String.format("Tool `%s` model-facing contract must use canonical fields instead of removed `%s`.", descriptor.getName(), fieldName)));
@@ -202,10 +234,11 @@ public final class MCPToolDescriptorValidationUtils {
     }
     
     /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因。
      * Validate required metadata fields.
      *
-     * @param descriptor tool descriptor
-     * @param requiredFields required fields
+     * @param descriptor 描述符 (tool descriptor)
+     * @param requiredFields 必需字段集合 (required fields)
      */
     public static void validateRequiredMetaFields(final MCPToolDescriptor descriptor, final Collection<String> requiredFields) {
         Map<String, Object> meta = descriptor.getMeta();
@@ -216,10 +249,11 @@ public final class MCPToolDescriptorValidationUtils {
     }
     
     /**
+     * 将调用交给 {@code ShardingSpherePreconditions.checkState}。
      * Check description.
      *
-     * @param value description value
-     * @param label description label
+     * @param value 值 (description value)
+     * @param label 标签 (description label)
      */
     public static void checkDescription(final String value, final String label) {
         ShardingSpherePreconditions.checkState(null != value && !value.isBlank(), () -> new IllegalStateException(String.format("%s is required.", label)));

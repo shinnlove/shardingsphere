@@ -22,6 +22,7 @@ import org.apache.shardingsphere.sharding.spi.ShardingAlgorithm;
 import java.util.Collection;
 
 /**
+ * 继承 {@link ShardingAlgorithm}，声明更具体的接口契约。
  * Standard sharding algorithm.
  * 
  * @param <T> class type of sharding value
@@ -29,19 +30,21 @@ import java.util.Collection;
 public interface StandardShardingAlgorithm<T extends Comparable<?>> extends ShardingAlgorithm {
     
     /**
+     * 根据精确分片值计算命中的目标名称。
      * Sharding.
      *
-     * @param availableTargetNames available data sources or table names
-     * @param shardingValue sharding value
+     * @param availableTargetNames 算法可选择的目标名 (available data sources or table names)
+     * @param shardingValue 传给策略的分片值 (sharding value)
      * @return sharding result for data source or table name
      */
     String doSharding(Collection<String> availableTargetNames, PreciseShardingValue<T> shardingValue);
     
     /**
+     * 为给定分片范围选择候选目标，是否支持范围取决于具体算法。
      * Sharding.
      *
-     * @param availableTargetNames available data sources or table names
-     * @param shardingValue sharding value
+     * @param availableTargetNames 算法可选择的目标名 (available data sources or table names)
+     * @param shardingValue 传给策略的分片值 (sharding value)
      * @return sharding results for data sources or table names
      */
     Collection<String> doSharding(Collection<String> availableTargetNames, RangeShardingValue<T> shardingValue);

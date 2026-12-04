@@ -30,13 +30,20 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.frontend.mysql.command.MySQLCommandExecutorFactory#newInstance} 构造。调用方可通过 {@link CommandExecutor} 的契约使用该实现。
  * COM_RESET_CONNECTION command executor for MySQL.
  */
 @RequiredArgsConstructor
 public final class MySQLComResetConnectionExecutor implements CommandExecutor {
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
+    /**
+     * 本方法包含 {@link ProxyBackendTransactionManager}、{@link MySQLOKPacket} 的构造逻辑.
+     *
+     * @see CommandExecutor#execute
+     */
     @Override
     public Collection<DatabasePacket> execute() throws SQLException {
         ProxyBackendTransactionManager transactionManager = new ProxyBackendTransactionManager(connectionSession.getDatabaseConnectionManager());

@@ -32,6 +32,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.postgresql.sqlbuilder.PostgreSQLPipelineSQLBuilder#loadMaterials} 构造。
  * Constraints properties appender for PostgreSQL.
  */
 public final class PostgreSQLConstraintsPropertiesAppender {
@@ -57,6 +58,13 @@ public final class PostgreSQLConstraintsPropertiesAppender {
         context.put("exclude_constraint", getExclusionConstraints(context));
     }
     
+    /**
+     * 加载主键或唯一约束.
+     *
+     * @param context 上下文
+     * @param name 名称
+     * @param type 类型
+     */
     private void loadPrimaryOrUniqueConstraint(final Map<String, Object> context, final String name, final String type) {
         Collection<Map<String, Object>> constraintsProps = fetchConstraintsProperties(context, type);
         fetchConstraintsColumns(constraintsProps);
@@ -80,6 +88,11 @@ public final class PostgreSQLConstraintsPropertiesAppender {
         }
     }
     
+    /**
+     * 上层入口见 {@link #fetchConstraintsColumns}.
+     *
+     * @param constraintsProp constraints prop
+     */
     private void appendConstraintsInclude(final Map<String, Object> constraintsProp) {
         Collection<Object> includes = templateExecutor.getMajorVersion() >= PG_CONSTRAINTS_INCLUDE_VERSION
                 ? templateExecutor.executeByTemplate(Collections.singletonMap("cid", constraintsProp.get("oid")),
@@ -114,6 +127,12 @@ public final class PostgreSQLConstraintsPropertiesAppender {
         return getCheckConstraints((Long) context.get("tid")).stream().filter(each -> !isPartitionAndConstraintInherited(each, context)).collect(Collectors.toCollection(ArrayList::new));
     }
     
+    /**
+     * 上层入口见 {@link #append}.
+     *
+     * @param context 上下文
+     * @return 结果
+     */
     private Collection<Map<String, Object>> getExclusionConstraints(final Map<String, Object> context) {
         Map<String, Object> params = new HashMap<>(2, 1F);
         params.put("tid", context.get("tid"));
@@ -125,6 +144,11 @@ public final class PostgreSQLConstraintsPropertiesAppender {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #getExclusionConstraints}.
+     *
+     * @param exclusionConstraintsProps exclusion constraints props
+     */
     private void getExclusionConstraintsColumns(final Map<String, Object> exclusionConstraintsProps) {
         Map<String, Object> params = new HashMap<>(2, 1F);
         params.put("cid", exclusionConstraintsProps.get("oid"));
@@ -154,6 +178,12 @@ public final class PostgreSQLConstraintsPropertiesAppender {
         exclusionConstraintsProps.put("include", include);
     }
     
+    /**
+     * 上层入口见 {@link #fetchForeignKeys}.
+     *
+     * @param tid tid
+     * @return 结果
+     */
     private Collection<Map<String, Object>> getForeignKeys(final Long tid) {
         Collection<Map<String, Object>> result = templateExecutor.executeByTemplate(Collections.singletonMap("tid", tid), "component/foreign_key/%s/properties.ftl");
         for (Map<String, Object> each : result) {
@@ -178,6 +208,12 @@ public final class PostgreSQLConstraintsPropertiesAppender {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #getForeignKeys}.
+     *
+     * @param foreignKey foreign key
+     * @param columns 列集合
+     */
     private void setRemoteName(final Map<String, Object> foreignKey, final Collection<Map<String, Object>> columns) {
         Map<String, Object> parents = templateExecutor.executeByTemplateForSingleRow(
                 Collections.singletonMap("tid", columns.iterator().next().get("references")), "component/foreign_key/%s/get_parent.ftl");
@@ -189,6 +225,13 @@ public final class PostgreSQLConstraintsPropertiesAppender {
         return templateExecutor.executeByTemplate(Collections.singletonMap("cid", foreignKeyProps.get("oid")), "component/foreign_key/%s/get_constraint_cols.ftl");
     }
     
+    /**
+     * 由 {@link #loadPrimaryOrUniqueConstraint} 和 {@link #fetchForeignKeys} 复用该处理步骤.
+     *
+     * @param constraint 约束
+     * @param context 上下文
+     * @return 条件满足时返回 true
+     */
     private boolean isPartitionAndConstraintInherited(final Map<String, Object> constraint, final Map<String, Object> context) {
         return context.containsKey("relispartition") && (boolean) context.get("relispartition") && constraint.containsKey("conislocal") && (boolean) constraint.get("conislocal");
     }
@@ -210,6 +253,13 @@ public final class PostgreSQLConstraintsPropertiesAppender {
         return Optional.empty();
     }
     
+    /**
+     * 上层入口见 {@link #searchCoveringIndex}.
+     *
+     * @param indexCols index cols
+     * @param cols cols
+     * @return 条件满足时返回 true
+     */
     private boolean isSame(final Set<String> indexCols, final Set<String> cols) {
         Set<String> copyIndexCols = new HashSet<>(indexCols);
         Set<String> copyCols = new HashSet<>(cols);

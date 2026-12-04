@@ -27,10 +27,17 @@ import org.apache.shardingsphere.sharding.rule.ShardingRule;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.DeleteStatement;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.route.engine.checker.ShardingRouteContextCheckerFactory#getDMLRouteContextChecker} 构造。调用方可通过 {@link ShardingRouteContextChecker}
+ * 的契约使用该实现。
  * Sharding delete route context checker.
  */
 public final class ShardingDeleteRouteContextChecker implements ShardingRouteContextChecker {
     
+    /**
+     * 异常分支抛出 {@code DMLMultipleDataNodesWithLimitException}.
+     *
+     * @see ShardingRouteContextChecker#check
+     */
     @Override
     public void check(final ShardingRule shardingRule, final QueryContext queryContext, final ShardingSphereDatabase database, final ConfigurationProperties props, final RouteContext routeContext) {
         if (((DeleteStatement) queryContext.getSqlStatementContext().getSqlStatement()).getLimit().isPresent() && routeContext.getRouteUnits().size() > 1) {

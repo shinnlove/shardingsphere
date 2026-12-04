@@ -21,6 +21,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
+ * 从 {@link #pgTableIsVisible} 可进入联邦查询的处理逻辑。
  * PostgreSQL system function.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

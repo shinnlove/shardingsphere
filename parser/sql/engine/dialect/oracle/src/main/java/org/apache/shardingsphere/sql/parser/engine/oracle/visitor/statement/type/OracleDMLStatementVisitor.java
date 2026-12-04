@@ -223,6 +223,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitCall} 处理 {@code Call} 语法分支。
  * DML statement visitor for Oracle.
  */
 public final class OracleDMLStatementVisitor extends OracleStatementVisitor implements DMLStatementVisitor {
@@ -231,6 +232,9 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         super(databaseType);
     }
     
+    /**
+     * 访问 {@code Call} 语法节点，构造 {@code CallStatement}.
+     */
     @Override
     public ASTNode visitCall(final CallContext ctx) {
         FunctionNameSegment procedureNameSegment = createCallProcedureNameSegment(ctx.schemaName(), ctx.procedureName());
@@ -239,6 +243,13 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return new CallStatement(getDatabaseType(), procedureName, procedureNameSegment, params);
     }
     
+    /**
+     * 处理 {@code createCallProcedureNameSegment} 时使用 {@link FunctionNameSegment}、{@link OwnerSegment}.
+     *
+     * @param schemaName Schema 名称
+     * @param procedureNameContext procedure name context
+     * @return 结果
+     */
     private FunctionNameSegment createCallProcedureNameSegment(final SchemaNameContext schemaName, final ProcedureNameContext procedureNameContext) {
         IdentifierValue procedureName = (IdentifierValue) visit(procedureNameContext.identifier());
         if (null == schemaName) {
@@ -250,11 +261,17 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 将 {@code CallArgument} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitCallArgument(final CallArgumentContext ctx) {
         return visit(ctx.expression());
     }
     
+    /**
+     * 访问 {@code Update} 语法节点，构造 {@code WhereSegment}、{@code CommonExpressionSegment}.
+     */
     @Override
     public ASTNode visitUpdate(final UpdateContext ctx) {
         TableSegment tableSegment = (TableSegment) visit(ctx.updateSpecification());
@@ -286,6 +303,12 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return updateStatement;
     }
     
+    /**
+     * 处理 {@code createErrorLoggingSegment} 时使用 {@link ErrorLoggingSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code ErrorLoggingSegment} 类型的结果
+     */
     private ErrorLoggingSegment createErrorLoggingSegment(final ErrorLoggingClauseContext ctx) {
         SimpleTableSegment table = null == ctx.tableName() ? null : (SimpleTableSegment) visit(ctx.tableName());
         ExpressionSegment tag = null == ctx.simpleExpr() ? null : (ExpressionSegment) visit(ctx.simpleExpr());
@@ -298,6 +321,9 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return new ErrorLoggingSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), table, tag, rejectLimit);
     }
     
+    /**
+     * 访问 {@code UpdateSpecification} 语法节点，构造 {@code SubqueryTableSegment}.
+     */
     @Override
     public ASTNode visitUpdateSpecification(final UpdateSpecificationContext ctx) {
         if (null != ctx.dmlTableExprClause().dmlTableClause()) {
@@ -319,6 +345,9 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code UpdateSetClause} 语法节点，构造 {@code SetAssignmentSegment}.
+     */
     @Override
     public ASTNode visitUpdateSetClause(final UpdateSetClauseContext ctx) {
         Collection<ColumnAssignmentSegment> assignments = new LinkedList<>();
@@ -332,11 +361,20 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return new SetAssignmentSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), assignments);
     }
     
+    /**
+     * 访问 {@code UpdateSetColumnClause} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitUpdateSetColumnClause(final UpdateSetColumnClauseContext ctx) {
         return 1 == ctx.columnName().size() ? createAssignmentSegmentFromSingleColumnAssignment(ctx) : createAssignmentSegmentFromMultiColumnAssignment(ctx);
     }
     
+    /**
+     * 处理 {@code createAssignmentSegmentFromSingleColumnAssignment} 时使用 {@link ColumnAssignmentSegment}、{@link SubquerySegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code ColumnAssignmentSegment} 类型的结果
+     */
     private ColumnAssignmentSegment createAssignmentSegmentFromSingleColumnAssignment(final UpdateSetColumnClauseContext ctx) {
         ColumnSegment column = (ColumnSegment) visitColumnName(ctx.columnName(0));
         List<ColumnSegment> columnSegments = new LinkedList<>();
@@ -355,6 +393,12 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return new ColumnAssignmentSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), columnSegments, value);
     }
     
+    /**
+     * 处理 {@code createAssignmentSegmentFromMultiColumnAssignment} 时使用 {@link SubquerySegment}、{@link SubqueryExpressionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code ColumnAssignmentSegment} 类型的结果
+     */
     private ColumnAssignmentSegment createAssignmentSegmentFromMultiColumnAssignment(final UpdateSetColumnClauseContext ctx) {
         List<ColumnSegment> columnSegments = new LinkedList<>();
         for (ColumnNameContext each : ctx.columnName()) {
@@ -366,6 +410,9 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return new ColumnAssignmentSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), columnSegments, value);
     }
     
+    /**
+     * 访问 {@code UpdateSetValueClause} 语法节点，构造 {@code ColumnAssignmentSegment}、{@code SubquerySegment}.
+     */
     @Override
     public ASTNode visitUpdateSetValueClause(final UpdateSetValueClauseContext ctx) {
         ColumnSegment column = (ColumnSegment) visit(ctx.columnName());
@@ -382,6 +429,9 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         }
     }
     
+    /**
+     * 访问 {@code Insert} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitInsert(final InsertContext ctx) {
         // TODO :FIXME, since there is no segment for insertValuesClause, insertStatement is created by sub rule.
@@ -390,6 +440,9 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code InsertSingleTable} 语法节点，构造 {@code SubquerySegment}.
+     */
     @Override
     public ASTNode visitInsertSingleTable(final InsertSingleTableContext ctx) {
         InsertStatement insertStatement = (InsertStatement) visit(ctx.insertIntoClause());
@@ -416,12 +469,21 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 创建插入值集合片段集合.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private Collection<InsertValuesSegment> createInsertValuesSegments(final AssignmentValuesContext ctx) {
         Collection<InsertValuesSegment> result = new LinkedList<>();
         result.add((InsertValuesSegment) visit(ctx));
         return result;
     }
     
+    /**
+     * 访问 {@code InsertMultiTable} 语法节点，构造 {@code MultiTableInsertIntoSegment}、{@code SubquerySegment}.
+     */
     @Override
     public ASTNode visitInsertMultiTable(final InsertMultiTableContext ctx) {
         InsertStatement.InsertStatementBuilder result = InsertStatement.builder()
@@ -443,6 +505,12 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return actual;
     }
     
+    /**
+     * 由 {@link #visitInsertMultiTable} 和 {@link #visitConditionalInsertWhenPart} 复用该处理步骤.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private Collection<InsertStatement> createInsertIntoSegments(final List<MultiTableElementContext> ctx) {
         Collection<InsertStatement> result = new LinkedList<>();
         Collection<ParameterMarkerSegment> addedSegments = new HashSet<>();
@@ -462,11 +530,17 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         }
     }
     
+    /**
+     * 访问 {@code InsertValuesClause} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitInsertValuesClause(final InsertValuesClauseContext ctx) {
         return InsertStatement.builder().databaseType(getDatabaseType()).values(createInsertValuesSegments(ctx.assignmentValues())).build();
     }
     
+    /**
+     * 访问 {@code InsertIntoClause} 语法节点，构造 {@code InsertColumnsSegment}.
+     */
     @Override
     public ASTNode visitInsertIntoClause(final InsertIntoClauseContext ctx) {
         InsertStatement.InsertStatementBuilder result = InsertStatement.builder().databaseType(getDatabaseType());
@@ -488,6 +562,9 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result.build();
     }
     
+    /**
+     * 访问 {@code MultiTableInsertIntoClause} 语法节点，构造 {@code InsertColumnsSegment}.
+     */
     @Override
     public ASTNode visitMultiTableInsertIntoClause(final MultiTableInsertIntoClauseContext ctx) {
         InsertStatement.InsertStatementBuilder result = InsertStatement.builder().databaseType(getDatabaseType());
@@ -507,6 +584,12 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result.build();
     }
     
+    /**
+     * 创建插入列片段集合.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private Collection<ColumnSegment> createInsertColumnSegments(final InsertColumnNamesContext ctx) {
         Collection<ColumnSegment> result = new LinkedList<>();
         for (ColumnNameContext each : ctx.columnName()) {
@@ -515,6 +598,9 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code Delete} 语法节点，构造 {@code WhereSegment}、{@code CommonExpressionSegment}.
+     */
     @Override
     public ASTNode visitDelete(final DeleteContext ctx) {
         TableSegment tableSegment = (TableSegment) visit(ctx.deleteSpecification());
@@ -543,6 +629,9 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return deleteStatement;
     }
     
+    /**
+     * 访问 {@code DeleteSpecification} 语法节点，构造 {@code SubqueryTableSegment}.
+     */
     @Override
     public ASTNode visitDeleteSpecification(final DeleteSpecificationContext ctx) {
         if (null != ctx.dmlTableExprClause().dmlTableClause()) {
@@ -564,6 +653,9 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code SelectIntoStatement} 语法节点，返回 {@code SelectStatement} 供上层访问器组合.
+     */
     @Override
     public SelectStatement visitSelectIntoStatement(final SelectIntoStatementContext ctx) {
         SelectStatement.SelectStatementBuilder result = SelectStatement.builder().databaseType(getDatabaseType());
@@ -599,6 +691,9 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return selectStatement;
     }
     
+    /**
+     * 访问 {@code MultiTableElement} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitMultiTableElement(final MultiTableElementContext ctx) {
         InsertStatement insertStatement = (InsertStatement) visit(ctx.multiTableInsertIntoClause());
@@ -614,6 +709,9 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code Select} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitSelect(final SelectContext ctx) {
         SelectStatement result = (SelectStatement) visit(ctx.selectSubquery());
@@ -639,6 +737,9 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code PivotClause} 语法节点，构造 {@code ColumnSegment}、{@code IdentifierValue}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitPivotClause(final PivotClauseContext ctx) {
@@ -660,6 +761,9 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code UnpivotClause} 语法节点，构造 {@code PivotSegment}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitUnpivotClause(final UnpivotClauseContext ctx) {
@@ -677,6 +781,9 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code DmlTableClause} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     */
     @Override
     public ASTNode visitDmlTableClause(final DmlTableClauseContext ctx) {
         if (null != ctx.AT_() && null != ctx.dbLink()) {
@@ -693,12 +800,18 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return visit(ctx.tableName());
     }
     
+    /**
+     * 访问 {@code DmlSubqueryClause} 语法节点，构造 {@code SubquerySegment}.
+     */
     @Override
     public ASTNode visitDmlSubqueryClause(final DmlSubqueryClauseContext ctx) {
         SelectStatement subquery = (SelectStatement) visit(ctx.selectSubquery());
         return new SubquerySegment(ctx.selectSubquery().start.getStartIndex(), ctx.selectSubquery().stop.getStopIndex(), subquery, getOriginalText(ctx.selectSubquery()));
     }
     
+    /**
+     * 访问 {@code TableCollectionExpr} 语法节点，构造 {@code SubquerySegment}.
+     */
     @Override
     public ASTNode visitTableCollectionExpr(final TableCollectionExprContext ctx) {
         if (null != ctx.collectionExpr().selectSubquery()) {
@@ -718,6 +831,9 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         throw new UnsupportedOperationException("Unhandled table collection expr");
     }
     
+    /**
+     * 访问 {@code ConditionalInsertClause} 语法节点，构造 {@code MultiTableConditionalIntoSegment}.
+     */
     @Override
     public ASTNode visitConditionalInsertClause(final ConditionalInsertClauseContext ctx) {
         Collection<MultiTableConditionalIntoWhenThenSegment> whenThenSegments = new LinkedList<>();
@@ -732,6 +848,9 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code ConditionalInsertWhenPart} 语法节点，构造 {@code MultiTableConditionalIntoThenSegment}、{@code MultiTableConditionalIntoWhenThenSegment}.
+     */
     @Override
     public ASTNode visitConditionalInsertWhenPart(final ConditionalInsertWhenPartContext ctx) {
         List<MultiTableElementContext> multiTableElementContexts = ctx.multiTableElements().multiTableElement();
@@ -740,11 +859,17 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return new MultiTableConditionalIntoWhenThenSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), (ExpressionSegment) visit(ctx.expr()), thenSegment);
     }
     
+    /**
+     * 访问 {@code ConditionalInsertElsePart} 语法节点，构造 {@code MultiTableConditionalIntoElseSegment}.
+     */
     @Override
     public ASTNode visitConditionalInsertElsePart(final ConditionalInsertElsePartContext ctx) {
         return new MultiTableConditionalIntoElseSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), createInsertIntoSegments(ctx.multiTableElements().multiTableElement()));
     }
     
+    /**
+     * 访问 {@code AssignmentValues} 语法节点，构造 {@code InsertValuesSegment}.
+     */
     @Override
     public ASTNode visitAssignmentValues(final AssignmentValuesContext ctx) {
         List<ExpressionSegment> segments = new LinkedList<>();
@@ -754,12 +879,18 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return new InsertValuesSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), segments);
     }
     
+    /**
+     * 访问 {@code AssignmentValue} 语法节点，构造 {@code CommonExpressionSegment}.
+     */
     @Override
     public ASTNode visitAssignmentValue(final AssignmentValueContext ctx) {
         ExprContext expr = ctx.expr();
         return null == expr ? new CommonExpressionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.getText(), Collections.emptyList()) : visit(expr);
     }
     
+    /**
+     * 访问 {@code SelectSubquery} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitSelectSubquery(final SelectSubqueryContext ctx) {
         SelectStatement result;
@@ -788,6 +919,13 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 处理 {@code createSelectCombineClause} 时使用 {@link CombineSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param left left
+     * @return 结果
+     */
     private SelectStatement createSelectCombineClause(final SelectSubqueryContext ctx, final SelectStatement left) {
         CombineType combineType;
         if (null != ctx.combineType().UNION() && null != ctx.combineType().ALL()) {
@@ -819,10 +957,20 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 创建 {@link SubquerySegment} 作为返回值.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param selectStatement 选择语句
+     * @return {@code SubquerySegment} 类型的结果
+     */
     private SubquerySegment createSubquerySegment(final SelectSubqueryContext ctx, final SelectStatement selectStatement) {
         return new SubquerySegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), selectStatement, getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code QueryBlock} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitQueryBlock(final QueryBlockContext ctx) {
         if (null != ctx.unquotedTextQueryBlock()) {
@@ -857,6 +1005,9 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result.build();
     }
     
+    /**
+     * 访问 {@code UnquotedTextQueryBlock} 语法节点，构造 {@code LiteralExpressionSegment}、{@code ExpressionProjectionSegment}.
+     */
     @Override
     public ASTNode visitUnquotedTextQueryBlock(final UnquotedTextQueryBlockContext ctx) {
         int startIndex = ctx.unquotedTextProjection().IDENTIFIER_(0).getSymbol().getStartIndex();
@@ -872,6 +1023,12 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return SelectStatement.builder().databaseType(getDatabaseType()).projections(projections).from(new SimpleTableSegment(tableName)).build();
     }
     
+    /**
+     * 创建查询语句构建器.
+     *
+     * @param selectStatement 选择语句
+     * @return {@code SelectStatement.SelectStatementBuilder} 类型的结果
+     */
     private SelectStatement.SelectStatementBuilder createSelectStatementBuilder(final SelectStatement selectStatement) {
         return SelectStatement.builder().databaseType(selectStatement.getDatabaseType()).projections(selectStatement.getProjections())
                 .from(selectStatement.getFrom().orElse(null)).where(selectStatement.getWhere().orElse(null))
@@ -884,6 +1041,9 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
                 .outfile(selectStatement.getOutfile().orElse(null)).withTableHint(selectStatement.getWithTableHint().orElse(null));
     }
     
+    /**
+     * 访问 {@code HierarchicalQueryClause} 语法节点，构造 {@code HierarchicalQuerySegment}.
+     */
     @Override
     public ASTNode visitHierarchicalQueryClause(final HierarchicalQueryClauseContext ctx) {
         HierarchicalQuerySegment result = new HierarchicalQuerySegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex());
@@ -906,12 +1066,18 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code HavingClause} 语法节点，构造 {@code HavingSegment}.
+     */
     @Override
     public ASTNode visitHavingClause(final HavingClauseContext ctx) {
         ExpressionSegment expr = (ExpressionSegment) visit(ctx.expr());
         return new HavingSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), expr);
     }
     
+    /**
+     * 访问 {@code ModelClause} 语法节点，构造 {@code ModelSegment}.
+     */
     @Override
     public ASTNode visitModelClause(final ModelClauseContext ctx) {
         ModelSegment result = new ModelSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex());
@@ -943,6 +1109,12 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #visitModelClause}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param modelSegment model segment
+     */
     private void appendModelColumns(final ModelColumnClausesContext ctx, final ModelSegment modelSegment) {
         int dimensionStartIndex = ctx.DIMENSION().getSymbol().getStartIndex();
         int measuresStartIndex = ctx.MEASURES().getSymbol().getStartIndex();
@@ -958,6 +1130,9 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         }
     }
     
+    /**
+     * 访问 {@code ModelColumn} 语法节点，构造 {@code ModelColumnSegment}.
+     */
     @Override
     public ASTNode visitModelColumn(final ModelColumnContext ctx) {
         ModelColumnSegment result = new ModelColumnSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), (ExpressionSegment) visit(ctx.expr()));
@@ -967,6 +1142,12 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #visitModelClause}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private Collection<ColumnSegment> extractColumnValuesFromSingleColumnForLoop(final List<SingleColumnForLoopContext> ctx) {
         Collection<ColumnSegment> result = new LinkedList<>();
         for (SingleColumnForLoopContext each : ctx) {
@@ -975,6 +1156,12 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 处理 {@code extractSelectSubqueryValuesFromSingleColumnForLoop} 时使用 {@link SubquerySegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private Collection<SubquerySegment> extractSelectSubqueryValuesFromSingleColumnForLoop(final List<SingleColumnForLoopContext> ctx) {
         Collection<SubquerySegment> result = new LinkedList<>();
         for (SingleColumnForLoopContext each : ctx) {
@@ -988,6 +1175,12 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #visitModelClause}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private Collection<ColumnSegment> extractColumnValuesFromMultiColumnForLoop(final MultiColumnForLoopContext ctx) {
         Collection<ColumnSegment> result = new LinkedList<>();
         for (DimensionColumnContext each : ctx.dimensionColumn()) {
@@ -996,22 +1189,37 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 处理 {@code extractSelectSubqueryValueFromMultiColumnForLoop} 时使用 {@link SubquerySegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code SubquerySegment} 类型的结果
+     */
     private SubquerySegment extractSelectSubqueryValueFromMultiColumnForLoop(final MultiColumnForLoopContext ctx) {
         SelectStatement subquery = (SelectStatement) visit(ctx.selectSubquery());
         return new SubquerySegment(ctx.selectSubquery().start.getStartIndex(), ctx.selectSubquery().stop.getStopIndex(), subquery, getOriginalText(ctx.selectSubquery()));
     }
     
+    /**
+     * 访问 {@code ReferenceModel} 语法节点，构造 {@code SubquerySegment}.
+     */
     @Override
     public ASTNode visitReferenceModel(final ReferenceModelContext ctx) {
         SelectStatement subquery = (SelectStatement) visit(ctx.selectSubquery());
         return new SubquerySegment(ctx.selectSubquery().start.getStartIndex(), ctx.selectSubquery().stop.getStopIndex(), subquery, getOriginalText(ctx.selectSubquery()));
     }
     
+    /**
+     * 将 {@code ParenthesisSelectSubquery} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitParenthesisSelectSubquery(final ParenthesisSelectSubqueryContext ctx) {
         return visit(ctx.selectSubquery());
     }
     
+    /**
+     * 访问 {@code WithClause} 语法节点，构造 {@code SubquerySegment}、{@code CommonTableExpressionSegment}.
+     */
     @Override
     public ASTNode visitWithClause(final WithClauseContext ctx) {
         Collection<CommonTableExpressionSegment> commonTableExpressions = new LinkedList<>();
@@ -1028,6 +1236,12 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return new WithSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), commonTableExpressions, containsRecursiveCommonTableExpression(commonTableExpressions));
     }
     
+    /**
+     * 上层入口见 {@link #visitWithClause}.
+     *
+     * @param commonTableExpressions common table expressions
+     * @return 条件满足时返回 true
+     */
     private boolean containsRecursiveCommonTableExpression(final Collection<CommonTableExpressionSegment> commonTableExpressions) {
         for (CommonTableExpressionSegment each : commonTableExpressions) {
             if (each.getAliasName().isPresent() && containsTable(each.getSubquery().getSelect(), each.getAliasName().get())) {
@@ -1037,12 +1251,25 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return false;
     }
     
+    /**
+     * 检查是否包含表.
+     *
+     * @param selectStatement 选择语句
+     * @param tableName 表名
+     * @return 条件满足时返回 true
+     */
     private boolean containsTable(final SelectStatement selectStatement, final String tableName) {
         TableExtractor tableExtractor = new TableExtractor();
         tableExtractor.extractTablesFromSelect(selectStatement);
         return tableExtractor.getRewriteTables().stream().anyMatch(each -> tableName.equalsIgnoreCase(each.getTableName().getIdentifier().getValue()));
     }
     
+    /**
+     * 上层入口见 {@link #visitWithClause}.
+     *
+     * @param commonTableExpression common table expression
+     * @param ctx 当前语法规则的解析上下文
+     */
     private void addCommonTableExpressionColumns(final CommonTableExpressionSegment commonTableExpression, final SubqueryFactoringClauseContext ctx) {
         for (AliasContext each : ctx.alias()) {
             commonTableExpression.getColumns().add(createCommonTableExpressionColumn(each));
@@ -1063,11 +1290,20 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         }
     }
     
+    /**
+     * 处理 {@code createCommonTableExpressionColumn} 时使用 {@link ColumnSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code ColumnSegment} 类型的结果
+     */
     private ColumnSegment createCommonTableExpressionColumn(final AliasContext ctx) {
         AliasSegment alias = (AliasSegment) visit(ctx);
         return new ColumnSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), alias.getIdentifier());
     }
     
+    /**
+     * 将 {@code SubqueryFactoringClause} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitSubqueryFactoringClause(final SubqueryFactoringClauseContext ctx) {
         return visit(ctx.selectSubquery());
@@ -1077,6 +1313,9 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return ((BooleanLiteralValue) visit(ctx.duplicateSpecification())).getValue();
     }
     
+    /**
+     * 访问 {@code DuplicateSpecification} 语法节点，构造 {@code BooleanLiteralValue}.
+     */
     @Override
     public ASTNode visitDuplicateSpecification(final DuplicateSpecificationContext ctx) {
         if (null != ctx.DISTINCT() || null != ctx.UNIQUE()) {
@@ -1085,6 +1324,9 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return new BooleanLiteralValue(false);
     }
     
+    /**
+     * 访问 {@code ReturningClause} 语法节点，构造 {@code ProjectionsSegment}、{@code ReturningSegment}.
+     */
     @Override
     public ASTNode visitReturningClause(final ReturningClauseContext ctx) {
         ProjectionsSegment projections = new ProjectionsSegment(ctx.exprs().getStart().getStartIndex(), ctx.exprs().getStop().getStopIndex());
@@ -1099,6 +1341,13 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return new ReturningSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), projections);
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnsupportedOperationException} 说明失败原因.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code ProjectionSegment} 类型的结果
+     * @throws UnsupportedOperationException 请求了当前实现不支持的操作
+     */
     private ProjectionSegment createReturningProjection(final ExprContext ctx) {
         ASTNode projection = visit(ctx);
         if (projection instanceof ProjectionSegment) {
@@ -1116,6 +1365,9 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         throw new UnsupportedOperationException("Unsupported Returning Expression");
     }
     
+    /**
+     * 访问 {@code SelectList} 语法节点，构造 {@code ProjectionsSegment}、{@code ShorthandProjectionSegment}.
+     */
     @Override
     public ASTNode visitSelectList(final SelectListContext ctx) {
         ProjectionsSegment result = new ProjectionsSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex());
@@ -1132,6 +1384,9 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code SelectProjection} 语法节点，构造 {@code ShorthandProjectionSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitSelectProjection(final SelectProjectionContext ctx) {
         // FIXME :The stop index of project is the stop index of projection, instead of alias.
@@ -1159,6 +1414,9 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return createProjection(ctx.selectProjectionExprClause());
     }
     
+    /**
+     * 访问 {@code Alias} 语法节点，构造 {@code AliasSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitAlias(final AliasContext ctx) {
         if (null != ctx.identifier()) {
@@ -1167,11 +1425,21 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return new AliasSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), new IdentifierValue(ctx.STRING_().getText()));
     }
     
+    /**
+     * 访问 {@code DmlTableAlias} 语法节点，构造 {@code AliasSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitDmlTableAlias(final DmlTableAliasContext ctx) {
         return new AliasSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), new IdentifierValue(ctx.getText()));
     }
     
+    /**
+     * 创建投影.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code ASTNode} 类型的结果
+     * @throws UnsupportedOperationException 请求了当前实现不支持的操作
+     */
     private ASTNode createProjection(final SelectProjectionExprClauseContext ctx) {
         AliasSegment alias = null == ctx.alias() ? null : (AliasSegment) visit(ctx.alias());
         ASTNode projection = visit(ctx.expr());
@@ -1191,6 +1459,14 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         throw new UnsupportedOperationException("Unhandled case");
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnsupportedOperationException} 说明失败原因.
+     *
+     * @param projection 投影
+     * @param alias 别名
+     * @return {@code ASTNode} 类型的结果
+     * @throws UnsupportedOperationException 请求了当前实现不支持的操作
+     */
     private ASTNode createProjectionForComplexExpressionSegment(final ASTNode projection, final AliasSegment alias) {
         if (projection instanceof FunctionSegment) {
             FunctionSegment segment = (FunctionSegment) projection;
@@ -1211,6 +1487,15 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         throw new UnsupportedOperationException("Unsupported Complex Expression");
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnsupportedOperationException} 说明失败原因.
+     *
+     * @param projection 投影
+     * @param alias 别名
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code ASTNode} 类型的结果
+     * @throws UnsupportedOperationException 请求了当前实现不支持的操作
+     */
     private ASTNode createProjectionForSimpleExpressionSegment(final ASTNode projection, final AliasSegment alias, final SelectProjectionExprClauseContext ctx) {
         if (projection instanceof SubqueryExpressionSegment) {
             SubqueryExpressionSegment subqueryExpressionSegment = (SubqueryExpressionSegment) projection;
@@ -1230,6 +1515,14 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         throw new UnsupportedOperationException("Unsupported Simple Expression");
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnsupportedOperationException} 说明失败原因.
+     *
+     * @param projection 投影
+     * @param alias 别名
+     * @return {@code ASTNode} 类型的结果
+     * @throws UnsupportedOperationException 请求了当前实现不支持的操作
+     */
     private ASTNode createProjectionForExpressionSegment(final ASTNode projection, final AliasSegment alias) {
         // FIXME :For DISTINCT()
         if (projection instanceof ColumnSegment) {
@@ -1254,12 +1547,26 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         throw new UnsupportedOperationException("Unsupported Expression");
     }
     
+    /**
+     * 创建列投影片段.
+     *
+     * @param projection 投影
+     * @param alias 别名
+     * @return 结果
+     */
     private ColumnProjectionSegment createColumnProjectionSegment(final ColumnSegment projection, final AliasSegment alias) {
         ColumnProjectionSegment result = new ColumnProjectionSegment(projection);
         result.setAlias(alias);
         return result;
     }
     
+    /**
+     * 创建表达式投影片段.
+     *
+     * @param projection 投影
+     * @param alias 别名
+     * @return 结果
+     */
     private ExpressionProjectionSegment createExpressionProjectionSegment(final BinaryOperationExpression projection, final AliasSegment alias) {
         int startIndex = projection.getStartIndex();
         int stopIndex = null == alias ? projection.getStopIndex() : alias.getStopIndex();
@@ -1268,6 +1575,13 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 创建表达式投影片段.
+     *
+     * @param projection 投影
+     * @param alias 别名
+     * @return 结果
+     */
     private ExpressionProjectionSegment createExpressionProjectionSegment(final MultisetExpression projection, final AliasSegment alias) {
         int startIndex = projection.getStartIndex();
         int stopIndex = null == alias ? projection.getStopIndex() : alias.getStopIndex();
@@ -1276,6 +1590,13 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 创建表达式投影片段.
+     *
+     * @param projection 投影
+     * @param alias 别名
+     * @return 结果
+     */
     private ExpressionProjectionSegment createExpressionProjectionSegment(final ExpressionSegment projection, final AliasSegment alias) {
         ExpressionProjectionSegment result = new ExpressionProjectionSegment(projection.getStartIndex(), projection.getStopIndex(), projection.getText(), projection);
         result.setAlias(alias);
@@ -1288,6 +1609,12 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
                 : new DatetimeProjectionSegment(projection.getStartIndex(), projection.getStopIndex(), projection.getLeft(), projection.getRight(), projection.getText());
     }
     
+    /**
+     * 处理 {@code createIntervalExpressionProjection} 时使用 {@link IntervalExpressionProjection}.
+     *
+     * @param projection 投影
+     * @return 结果
+     */
     private IntervalExpressionProjection createIntervalExpressionProjection(final IntervalExpressionProjection projection) {
         IntervalExpressionProjection result = new IntervalExpressionProjection(
                 projection.getStartIndex(), projection.getStopIndex(), projection.getLeft(), projection.getMinus(), projection.getRight(), projection.getText());
@@ -1299,11 +1626,17 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 将 {@code SelectFromClause} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitSelectFromClause(final SelectFromClauseContext ctx) {
         return visit(ctx.fromClauseList());
     }
     
+    /**
+     * 访问 {@code FromClauseList} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitFromClauseList(final FromClauseListContext ctx) {
         TableSegment result = (TableSegment) visit(ctx.fromClauseOption(0));
@@ -1315,6 +1648,13 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 处理 {@code generateJoinTableSourceFromFromClauseOption} 时使用 {@link JoinTableSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param tableSegment 表片段
+     * @return 结果
+     */
     private JoinTableSegment generateJoinTableSourceFromFromClauseOption(final FromClauseOptionContext ctx, final TableSegment tableSegment) {
         JoinTableSegment result = new JoinTableSegment();
         result.setStartIndex(tableSegment.getStartIndex());
@@ -1325,6 +1665,9 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code FromClauseOption} 语法节点，构造 {@code FunctionTableSegment}.
+     */
     @Override
     public ASTNode visitFromClauseOption(final FromClauseOptionContext ctx) {
         if (null != ctx.joinClause()) {
@@ -1349,6 +1692,9 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return visit(ctx.selectTableReference());
     }
     
+    /**
+     * 访问 {@code JoinClause} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitJoinClause(final JoinClauseContext ctx) {
         TableSegment result;
@@ -1361,6 +1707,13 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code JoinedTable} 语法节点，构造 {@code JoinTableSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param tableSegment 表片段
+     * @return 结果
+     */
     private JoinTableSegment visitJoinedTable(final SelectJoinOptionContext ctx, final TableSegment tableSegment) {
         JoinTableSegment result = new JoinTableSegment();
         result.setLeft(tableSegment);
@@ -1388,6 +1741,12 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * {@code queryPartitionClauses}为空时提前结束本次处理.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param result 结果
+     */
     private void setQueryPartitionListSegments(final OuterJoinClauseContext ctx, final JoinTableSegment result) {
         List<QueryPartitionClauseContext> queryPartitionClauses = ctx.queryPartitionClause();
         if (queryPartitionClauses.isEmpty()) {
@@ -1403,6 +1762,12 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         }
     }
     
+    /**
+     * 上层入口见 {@link #visitJoinedTable}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 条件满足时返回 true
+     */
     private boolean isNatural(final SelectJoinOptionContext ctx) {
         if (null != ctx.innerCrossJoinClause()) {
             return null != ctx.innerCrossJoinClause().NATURAL();
@@ -1413,6 +1778,12 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return false;
     }
     
+    /**
+     * 为 {@link #visitJoinedTable} 计算所需结果，返回路径使用 {@code JoinType.COMMA.name()}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code String} 类型的结果
+     */
     private String getJoinType(final SelectJoinOptionContext ctx) {
         if (null != ctx.innerCrossJoinClause()) {
             return getInnerCrossJoinType(ctx.innerCrossJoinClause());
@@ -1426,6 +1797,12 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return JoinType.COMMA.name();
     }
     
+    /**
+     * 为 {@link #getJoinType} 计算所需结果，返回路径使用 {@code JoinType.LEFT.name()}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code String} 类型的结果
+     */
     private String getCrossOuterApplyType(final CrossOuterApplyClauseContext ctx) {
         if (null != ctx.CROSS()) {
             return JoinType.CROSS.name();
@@ -1433,6 +1810,12 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return JoinType.LEFT.name();
     }
     
+    /**
+     * 为 {@link #getJoinType} 计算所需结果，返回路径使用 {@code JoinType.RIGHT.name()}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code String} 类型的结果
+     */
     private String getOuterJoinType(final OuterJoinClauseContext ctx) {
         if (null != ctx.outerJoinType().FULL()) {
             return JoinType.FULL.name();
@@ -1456,6 +1839,9 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         }
     }
     
+    /**
+     * 访问 {@code CrossOuterApplyClause} 语法节点，构造 {@code SubqueryTableSegment}.
+     */
     @Override
     public ASTNode visitCrossOuterApplyClause(final CrossOuterApplyClauseContext ctx) {
         TableSegment result;
@@ -1468,12 +1854,18 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code CollectionExpr} 语法节点，构造 {@code SubquerySegment}.
+     */
     @Override
     public ASTNode visitCollectionExpr(final CollectionExprContext ctx) {
         SelectStatement subquery = (SelectStatement) visit(ctx.selectSubquery());
         return new SubquerySegment(ctx.selectSubquery().start.getStartIndex(), ctx.selectSubquery().stop.getStopIndex(), subquery, getOriginalText(ctx.selectSubquery()));
     }
     
+    /**
+     * 访问 {@code SelectTableReference} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitSelectTableReference(final SelectTableReferenceContext ctx) {
         TableSegment result;
@@ -1490,22 +1882,37 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 由 {@link #visitUpdateSpecification} 和 {@link #visitInsertIntoClause} 复用该处理步骤.
+     *
+     * @param tableSegment 表片段
+     * @param dmlTableAlias dml table alias
+     */
     private void setDmlTableAlias(final TableSegment tableSegment, final DmlTableAliasContext dmlTableAlias) {
         if (null != dmlTableAlias) {
             tableSegment.setAlias((AliasSegment) visit(dmlTableAlias));
         }
     }
     
+    /**
+     * 将 {@code ContainersClause} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitContainersClause(final ContainersClauseContext ctx) {
         return visit(ctx.tableName());
     }
     
+    /**
+     * 将 {@code ShardsClause} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitShardsClause(final ShardsClauseContext ctx) {
         return visit(ctx.tableName());
     }
     
+    /**
+     * 访问 {@code QueryTableExprClause} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitQueryTableExprClause(final QueryTableExprClauseContext ctx) {
         ASTNode result = visit(ctx.queryTableExpr());
@@ -1530,6 +1937,9 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code QueryTableExpr} 语法节点，构造 {@code IdentifierValue}、{@code SubquerySegment}.
+     */
     @Override
     public ASTNode visitQueryTableExpr(final QueryTableExprContext ctx) {
         TableSegment result;
@@ -1559,12 +1969,18 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code WhereClause} 语法节点，构造 {@code WhereSegment}.
+     */
     @Override
     public ASTNode visitWhereClause(final WhereClauseContext ctx) {
         ASTNode segment = visit(ctx.expr());
         return new WhereSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (ExpressionSegment) segment);
     }
     
+    /**
+     * 访问 {@code GroupByClause} 语法节点，构造 {@code GroupBySegment}.
+     */
     @Override
     public ASTNode visitGroupByClause(final GroupByClauseContext ctx) {
         Collection<OrderByItemSegment> items = new LinkedList<>();
@@ -1574,6 +1990,12 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return new GroupBySegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), items, false, containsGroupingExtension(ctx.groupByItem()));
     }
     
+    /**
+     * 上层入口见 {@link #visitGroupByClause}.
+     *
+     * @param groupByItems 分组依据条目集合
+     * @return 条件满足时返回 true
+     */
     private boolean containsGroupingExtension(final Collection<GroupByItemContext> groupByItems) {
         for (GroupByItemContext each : groupByItems) {
             if (null != each.rollupCubeClause() || null != each.groupingSetsClause()) {
@@ -1583,6 +2005,12 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return false;
     }
     
+    /**
+     * 上层入口见 {@link #visitGroupByClause}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private Collection<OrderByItemSegment> generateOrderByItemsFromGroupByItem(final GroupByItemContext ctx) {
         Collection<OrderByItemSegment> result = new LinkedList<>();
         if (null != ctx.expr()) {
@@ -1596,6 +2024,12 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 处理 {@code extractValueFromGroupByItemExpression} 时使用 {@link ColumnOrderByItemSegment}、{@link IndexOrderByItemSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code ASTNode} 类型的结果
+     */
     private ASTNode extractValueFromGroupByItemExpression(final ExprContext ctx) {
         ASTNode expression = visit(ctx);
         if (expression instanceof ColumnSegment) {
@@ -1610,10 +2044,22 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return new ExpressionOrderByItemSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), getOriginalText(ctx), OrderDirection.ASC, null, (ExpressionSegment) expression);
     }
     
+    /**
+     * 由 {@link #generateOrderByItemsFromGroupByItem} 和 {@link #generateOrderByItemSegmentsFromGroupingSetsClause} 复用该处理步骤.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果集合，元素类型为 {@code OrderByItemSegment}
+     */
     private Collection<OrderByItemSegment> generateOrderByItemSegmentsFromRollupCubeClause(final RollupCubeClauseContext ctx) {
         return new LinkedList<>(generateOrderByItemSegmentsFromGroupingExprList(ctx.groupingExprList()));
     }
     
+    /**
+     * 上层入口见 {@link #generateOrderByItemsFromGroupByItem}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private Collection<OrderByItemSegment> generateOrderByItemSegmentsFromGroupingSetsClause(final GroupingSetsClauseContext ctx) {
         Collection<OrderByItemSegment> result = new LinkedList<>();
         if (null != ctx.rollupCubeClause()) {
@@ -1629,6 +2075,12 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 由 {@link #generateOrderByItemSegmentsFromRollupCubeClause} 和 {@link #generateOrderByItemSegmentsFromGroupingSetsClause} 复用该处理步骤.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private Collection<OrderByItemSegment> generateOrderByItemSegmentsFromGroupingExprList(final GroupingExprListContext ctx) {
         Collection<OrderByItemSegment> result = new LinkedList<>();
         for (ExpressionListContext each : ctx.expressionList()) {
@@ -1637,6 +2089,12 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #generateOrderByItemSegmentsFromGroupingExprList}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private Collection<OrderByItemSegment> generateOrderByItemSegmentsFromExpressionList(final ExpressionListContext ctx) {
         Collection<OrderByItemSegment> result = new LinkedList<>();
         if (null != ctx.expr()) {
@@ -1652,11 +2110,17 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 将 {@code Subquery} 分支交给 {@code visitScalarSubquery} 处理.
+     */
     @Override
     public ASTNode visitSubquery(final SubqueryContext ctx) {
         return visitScalarSubquery(ctx.selectSubquery());
     }
     
+    /**
+     * 访问 {@code ForUpdateClause} 语法节点，构造 {@code LockSegment}.
+     */
     @Override
     public ASTNode visitForUpdateClause(final ForUpdateClauseContext ctx) {
         LockSegment result = new LockSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex());
@@ -1667,6 +2131,12 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #visitForUpdateClause}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private List<SimpleTableSegment> generateTablesFromForUpdateClauseOption(final ForUpdateClauseListContext ctx) {
         List<SimpleTableSegment> result = new LinkedList<>();
         for (ForUpdateClauseOptionContext each : ctx.forUpdateClauseOption()) {
@@ -1677,6 +2147,12 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #visitForUpdateClause}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private List<ColumnSegment> generateColumnsFromForUpdateClauseOption(final ForUpdateClauseListContext ctx) {
         List<ColumnSegment> result = new LinkedList<>();
         for (ForUpdateClauseOptionContext each : ctx.forUpdateClauseOption()) {
@@ -1687,6 +2163,9 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code Merge} 语法节点，构造 {@code ExpressionWithParamsSegment}.
+     */
     @Override
     public ASTNode visitMerge(final MergeContext ctx) {
         TableSegment target = (TableSegment) visit(ctx.intoClause());
@@ -1713,6 +2192,9 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code MergeInsertClause} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitMergeInsertClause(final MergeInsertClauseContext ctx) {
@@ -1731,6 +2213,9 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return actual;
     }
     
+    /**
+     * 访问 {@code MergeInsertColumn} 语法节点，构造 {@code InsertColumnsSegment}.
+     */
     @Override
     public ASTNode visitMergeInsertColumn(final MergeInsertColumnContext ctx) {
         Collection<ColumnSegment> columnSegments = new ArrayList<>(ctx.columnName().size());
@@ -1742,6 +2227,9 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return new InsertColumnsSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), columnSegments);
     }
     
+    /**
+     * 访问 {@code MergeColumnValue} 语法节点，构造 {@code CollectionValue}、{@code InsertValuesSegment}.
+     */
     @Override
     public ASTNode visitMergeColumnValue(final MergeColumnValueContext ctx) {
         CollectionValue<InsertValuesSegment> result = new CollectionValue<>();
@@ -1753,6 +2241,9 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code IntoClause} 语法节点，构造 {@code SubquerySegment}、{@code SubqueryTableSegment}.
+     */
     @Override
     public ASTNode visitIntoClause(final IntoClauseContext ctx) {
         if (null != ctx.tableName()) {
@@ -1778,6 +2269,9 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code UsingClause} 语法节点，构造 {@code SubquerySegment}、{@code SubqueryTableSegment}.
+     */
     @Override
     public ASTNode visitUsingClause(final UsingClauseContext ctx) {
         if (null != ctx.tableName()) {
@@ -1804,6 +2298,9 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code MergeUpdateClause} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitMergeUpdateClause(final MergeUpdateClauseContext ctx) {
         UpdateStatement.UpdateStatementBuilder result = UpdateStatement.builder()
@@ -1820,6 +2317,9 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return updateStatement;
     }
     
+    /**
+     * 访问 {@code MergeSetAssignmentsClause} 语法节点，构造 {@code SetAssignmentSegment}.
+     */
     @Override
     public ASTNode visitMergeSetAssignmentsClause(final MergeSetAssignmentsClauseContext ctx) {
         Collection<ColumnAssignmentSegment> assignments = new LinkedList<>();
@@ -1829,6 +2329,9 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return new SetAssignmentSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), assignments);
     }
     
+    /**
+     * 访问 {@code MergeAssignment} 语法节点，构造 {@code ColumnAssignmentSegment}.
+     */
     @Override
     public ASTNode visitMergeAssignment(final MergeAssignmentContext ctx) {
         ColumnSegment column = (ColumnSegment) visitColumnName(ctx.columnName());
@@ -1838,6 +2341,9 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return new ColumnAssignmentSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), columnSegments, value);
     }
     
+    /**
+     * 访问 {@code MergeAssignmentValue} 语法节点，构造 {@code SubquerySegment}、{@code SubqueryExpressionSegment}.
+     */
     @Override
     public ASTNode visitMergeAssignmentValue(final MergeAssignmentValueContext ctx) {
         if (null != ctx.selectSubquery()) {
@@ -1849,6 +2355,9 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
         return null == expr ? new CommonExpressionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.getText(), Collections.emptyList()) : visit(expr);
     }
     
+    /**
+     * 访问 {@code DeleteWhereClause} 语法节点，构造 {@code WhereSegment}.
+     */
     @Override
     public ASTNode visitDeleteWhereClause(final DeleteWhereClauseContext ctx) {
         ASTNode segment = visit(ctx.whereClause().expr());

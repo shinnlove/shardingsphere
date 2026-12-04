@@ -25,6 +25,7 @@ import org.apache.shardingsphere.mode.node.path.type.global.node.storage.Qualifi
 import org.apache.shardingsphere.mode.spi.repository.PersistRepository;
 
 /**
+ * 通过 {@link DeliverEventSubscriber} 服务描述文件注册的提供者。
  * Readwrite-splitting qualified data source changed subscriber.
  */
 @Setter
@@ -33,9 +34,10 @@ public final class ReadwriteSplittingQualifiedDataSourceChangedSubscriber implem
     private PersistRepository repository;
     
     /**
+     * 将调用交给 {@code repository.delete}。
      * Delete qualified data source.
      *
-     * @param event qualified data source deleted event
+     * @param event 事件 (qualified data source deleted event)
      */
     @Subscribe
     public void delete(final QualifiedDataSourceDeletedEvent event) {

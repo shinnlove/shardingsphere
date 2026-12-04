@@ -23,6 +23,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.Func
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DALStatement;
 
 /**
+ * 表示 {@code SHOW PROCEDURE CODE} 的语句模型。解析结果中的{@code function} 由这个节点保存。
  * Show procedure code statement for MySQL.
  */
 @Getter
@@ -30,6 +31,12 @@ public final class MySQLShowProcedureCodeStatement extends DALStatement {
     
     private final FunctionSegment function;
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param function 函数
+     */
     public MySQLShowProcedureCodeStatement(final DatabaseType databaseType, final FunctionSegment function) {
         super(databaseType);
         this.function = function;

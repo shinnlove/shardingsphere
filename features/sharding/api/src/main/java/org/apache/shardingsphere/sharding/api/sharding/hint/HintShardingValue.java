@@ -25,6 +25,7 @@ import org.apache.shardingsphere.sharding.api.sharding.ShardingValue;
 import java.util.Collection;
 
 /**
+ * 数据分片中的{@code HintShardingValue}，保存SQL 中使用的逻辑表名、列名、值集合。
  * Sharding value for hint.
  * 
  * @param <T> type of sharding value
@@ -34,6 +35,7 @@ import java.util.Collection;
 @ToString
 public final class HintShardingValue<T extends Comparable<?>> implements ShardingValue {
     
+    /** SQL 中使用的逻辑表名.  */
     private final String logicTableName;
     
     private final String columnName;

@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.mask.spi.MaskAlgorithm;
 
 /**
+ * 数据脱敏中的{@code MaskColumn}，保存名称、{@code maskAlgorithm}。
  * Mask column.
  */
 @RequiredArgsConstructor

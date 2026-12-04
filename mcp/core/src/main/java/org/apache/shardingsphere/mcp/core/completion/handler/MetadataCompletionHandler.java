@@ -42,6 +42,7 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.core.handler.core.CoreHandlerProvider#getCompletionHandlers} 构造。调用方可通过 {@link MCPCompletionHandler} 的契约使用该实现。
  * Metadata completion handler.
  */
 public final class MetadataCompletionHandler implements MCPCompletionHandler<MCPFeatureRequestContext> {
@@ -50,16 +51,29 @@ public final class MetadataCompletionHandler implements MCPCompletionHandler<MCP
     
     private final GovernanceMetadataQueryService governanceMetadataQueryService = new GovernanceMetadataQueryService();
     
+    /**
+     * 匹配的上下文类型为 {@code MCPFeatureRequestContext.class}.
+     *
+     * @see MCPCompletionHandler#getContextType
+     */
     @Override
     public Class<MCPFeatureRequestContext> getContextType() {
         return MCPFeatureRequestContext.class;
     }
     
+    /**
+     * 此方法实现 {@link MCPCompletionHandler#supports} 定义的契约.
+     */
     @Override
     public boolean supports(final MCPCompletionRequest request) {
         return MetadataCompletionTarget.UNKNOWN != MetadataCompletionTarget.from(request.getArgumentName());
     }
     
+    /**
+     * 处理 {@code complete} 时使用 {@link MCPCompletionHandlerResult}.
+     *
+     * @see MCPCompletionHandler#complete
+     */
     @Override
     public MCPCompletionHandlerResult complete(final MCPFeatureRequestContext handlerContext, final MCPCompletionRequest request) {
         MetadataCompletionTarget target = MetadataCompletionTarget.from(request.getArgumentName());
@@ -132,6 +146,13 @@ public final class MetadataCompletionHandler implements MCPCompletionHandler<MCP
                 .map(each -> new MCPCompletionCandidate(each.getDatabase(), String.format("%s %s", each.getDatabaseType(), each.getDatabaseVersion()), "metadata")).toList();
     }
     
+    /**
+     * 处理 {@code completeSchemas} 时使用 {@link MCPCompletionCandidate}.
+     *
+     * @param handlerContext 处理器上下文
+     * @param contextArguments 上下文参数列表
+     * @return 结果集合，元素类型为 {@code MCPCompletionCandidate}
+     */
     private List<MCPCompletionCandidate> completeSchemas(final MCPFeatureRequestContext handlerContext, final Map<String, String> contextArguments) {
         String database = contextArguments.getOrDefault("database", "");
         return database.isEmpty() ? List.of()
@@ -139,6 +160,13 @@ public final class MetadataCompletionHandler implements MCPCompletionHandler<MCP
                         .map(each -> new MCPCompletionCandidate(each, "schema", "metadata")).toList();
     }
     
+    /**
+     * 处理 {@code completeTables} 时使用 {@link MCPCompletionCandidate}.
+     *
+     * @param handlerContext 处理器上下文
+     * @param contextArguments 上下文参数列表
+     * @return 结果集合，元素类型为 {@code MCPCompletionCandidate}
+     */
     private List<MCPCompletionCandidate> completeTables(final MCPFeatureRequestContext handlerContext, final Map<String, String> contextArguments) {
         String database = contextArguments.getOrDefault("database", "");
         String schema = getSchema(contextArguments);
@@ -147,6 +175,13 @@ public final class MetadataCompletionHandler implements MCPCompletionHandler<MCP
                         .map(each -> new MCPCompletionCandidate(each, "logical table", "metadata")).toList();
     }
     
+    /**
+     * 处理 {@code completeColumns} 时使用 {@link MCPCompletionCandidate}.
+     *
+     * @param handlerContext 处理器上下文
+     * @param contextArguments 上下文参数列表
+     * @return 结果集合，元素类型为 {@code MCPCompletionCandidate}
+     */
     private List<MCPCompletionCandidate> completeColumns(final MCPFeatureRequestContext handlerContext, final Map<String, String> contextArguments) {
         String database = contextArguments.getOrDefault("database", "");
         String schema = getSchema(contextArguments);
@@ -156,6 +191,13 @@ public final class MetadataCompletionHandler implements MCPCompletionHandler<MCP
                         .map(each -> new MCPCompletionCandidate(each, "column", "metadata")).toList();
     }
     
+    /**
+     * 处理 {@code completeIndexes} 时使用 {@link MCPCompletionCandidate}.
+     *
+     * @param handlerContext 处理器上下文
+     * @param contextArguments 上下文参数列表
+     * @return 结果集合，元素类型为 {@code MCPCompletionCandidate}
+     */
     private List<MCPCompletionCandidate> completeIndexes(final MCPFeatureRequestContext handlerContext, final Map<String, String> contextArguments) {
         String database = contextArguments.getOrDefault("database", "");
         String schema = getSchema(contextArguments);
@@ -171,6 +213,13 @@ public final class MetadataCompletionHandler implements MCPCompletionHandler<MCP
         }
     }
     
+    /**
+     * 处理 {@code completeSequences} 时使用 {@link MCPCompletionCandidate}.
+     *
+     * @param handlerContext 处理器上下文
+     * @param contextArguments 上下文参数列表
+     * @return 结果集合，元素类型为 {@code MCPCompletionCandidate}
+     */
     private List<MCPCompletionCandidate> completeSequences(final MCPFeatureRequestContext handlerContext, final Map<String, String> contextArguments) {
         String database = contextArguments.getOrDefault("database", "");
         String schema = getSchema(contextArguments);
@@ -185,6 +234,13 @@ public final class MetadataCompletionHandler implements MCPCompletionHandler<MCP
         }
     }
     
+    /**
+     * 处理 {@code completeStorageUnits} 时使用 {@link MCPCompletionCandidate}.
+     *
+     * @param handlerContext 处理器上下文
+     * @param contextArguments 上下文参数列表
+     * @return 结果集合，元素类型为 {@code MCPCompletionCandidate}
+     */
     private List<MCPCompletionCandidate> completeStorageUnits(final MCPFeatureRequestContext handlerContext, final Map<String, String> contextArguments) {
         String database = contextArguments.getOrDefault("database", "");
         if (database.isEmpty()) {
@@ -197,6 +253,12 @@ public final class MetadataCompletionHandler implements MCPCompletionHandler<MCP
                 .map(each -> new MCPCompletionCandidate(each, "storage unit", "metadata")).toList();
     }
     
+    /**
+     * 取得Schema.
+     *
+     * @param contextArguments 上下文参数列表
+     * @return Schema
+     */
     private String getSchema(final Map<String, String> contextArguments) {
         return Objects.toString(contextArguments.get("schema"), "");
     }
@@ -205,6 +267,13 @@ public final class MetadataCompletionHandler implements MCPCompletionHandler<MCP
         return target.requiredContextArguments.stream().filter(each -> Objects.toString(contextArguments.get(each), "").isEmpty()).toList();
     }
     
+    /**
+     * 上层入口见 {@link #complete}.
+     *
+     * @param target 目标
+     * @param contextArguments 上下文参数列表
+     * @return {@code String} 类型的结果
+     */
     private String createNearestResourceUri(final MetadataCompletionTarget target, final Map<String, String> contextArguments) {
         String database = Objects.toString(contextArguments.get("database"), "");
         String schema = Objects.toString(contextArguments.get("schema"), "");
@@ -227,10 +296,19 @@ public final class MetadataCompletionHandler implements MCPCompletionHandler<MCP
         };
     }
     
+    /**
+     * 取 {@code MCPUriPathSegmentUtils.encodePathSegment} 的返回值作为本次调用结果.
+     *
+     * @param value 值
+     * @return {@code String} 类型的结果
+     */
     private String encode(final String value) {
         return MCPUriPathSegmentUtils.encodePathSegment(value);
     }
     
+    /**
+     * 枚举 MCP 服务中的{@code MetadataCompletionTarget} 取值.
+     */
     private enum MetadataCompletionTarget {
         
         DATABASE("database"),
@@ -246,6 +324,12 @@ public final class MetadataCompletionHandler implements MCPCompletionHandler<MCP
         
         private final List<String> requiredContextArguments;
         
+        /**
+         * 由 {@code List.of(requiredContextArguments)} 初始化 {@code requiredContextArguments}.
+         *
+         * @param argumentName 参数名称
+         * @param requiredContextArguments 必需上下文参数列表
+         */
         MetadataCompletionTarget(final String argumentName, final String... requiredContextArguments) {
             this.argumentName = argumentName;
             this.requiredContextArguments = List.of(requiredContextArguments);
@@ -261,6 +345,12 @@ public final class MetadataCompletionHandler implements MCPCompletionHandler<MCP
             return UNKNOWN;
         }
         
+        /**
+         * 取 {@code requiredContextArguments.contains} 的返回值作为本次调用结果.
+         *
+         * @param argumentName 参数名称
+         * @return 条件满足时返回 true
+         */
         private boolean requires(final String argumentName) {
             return requiredContextArguments.contains(argumentName);
         }

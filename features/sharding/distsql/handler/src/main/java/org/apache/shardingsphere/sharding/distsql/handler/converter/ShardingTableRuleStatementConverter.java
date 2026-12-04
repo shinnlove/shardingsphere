@@ -56,15 +56,17 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #convert} 可进入数据分片的处理逻辑。
  * Sharding table rule converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ShardingTableRuleStatementConverter {
     
     /**
+     * 在处理过程中构造 {@link ShardingRuleConfiguration}。
      * Convert sharding table rule segments to sharding rule configuration.
      *
-     * @param rules sharding table rule statements
+     * @param rules 已启用的规则 (sharding table rule statements)
      * @return sharding rule configuration
      */
     public static ShardingRuleConfiguration convert(final Collection<AbstractTableRuleSegment> rules) {
@@ -85,6 +87,12 @@ public final class ShardingTableRuleStatementConverter {
         return result;
     }
     
+    /**
+     * 创建主键生成器配置.
+     *
+     * @param ruleSegment 规则片段
+     * @return 结果
+     */
     private static Map<String, AlgorithmConfiguration> createKeyGeneratorConfiguration(final AbstractTableRuleSegment ruleSegment) {
         Map<String, AlgorithmConfiguration> result = new HashMap<>();
         Optional.ofNullable(ruleSegment.getKeyGenerateStrategySegment())
@@ -94,6 +102,12 @@ public final class ShardingTableRuleStatementConverter {
         return result;
     }
     
+    /**
+     * 处理 {@code createKeyGenerateStrategiesConfiguration} 时使用 {@link ColumnKeyGenerateStrategiesRuleConfiguration}.
+     *
+     * @param ruleSegment 规则片段
+     * @return 结果
+     */
     private static Map<String, KeyGenerateStrategiesConfiguration> createKeyGenerateStrategiesConfiguration(final AbstractTableRuleSegment ruleSegment) {
         Map<String, KeyGenerateStrategiesConfiguration> result = new HashMap<>();
         Optional.ofNullable(ruleSegment.getKeyGenerateStrategySegment())
@@ -103,6 +117,12 @@ public final class ShardingTableRuleStatementConverter {
         return result;
     }
     
+    /**
+     * 处理 {@code createAuditorConfiguration} 时使用 {@link AlgorithmConfiguration}.
+     *
+     * @param ruleSegment 规则片段
+     * @return 结果
+     */
     private static Map<String, AlgorithmConfiguration> createAuditorConfiguration(final AbstractTableRuleSegment ruleSegment) {
         Map<String, AlgorithmConfiguration> result = new HashMap<>();
         Optional.ofNullable(ruleSegment.getAuditStrategySegment()).ifPresent(optional -> {
@@ -113,6 +133,12 @@ public final class ShardingTableRuleStatementConverter {
         return result;
     }
     
+    /**
+     * 创建算法配置.
+     *
+     * @param ruleSegment 规则片段
+     * @return 结果
+     */
     private static Map<String, AlgorithmConfiguration> createAlgorithmConfiguration(final AutoTableRuleSegment ruleSegment) {
         Map<String, AlgorithmConfiguration> result = new HashMap<>();
         Optional.ofNullable(ruleSegment.getShardingAlgorithmSegment())
@@ -120,6 +146,12 @@ public final class ShardingTableRuleStatementConverter {
         return result;
     }
     
+    /**
+     * 创建算法配置.
+     *
+     * @param ruleSegment 规则片段
+     * @return 结果
+     */
     private static Map<String, AlgorithmConfiguration> createAlgorithmConfiguration(final TableRuleSegment ruleSegment) {
         Map<String, AlgorithmConfiguration> result = new HashMap<>();
         if (null != ruleSegment.getTableStrategySegment()) {
@@ -136,15 +168,22 @@ public final class ShardingTableRuleStatementConverter {
     }
     
     /**
+     * 创建 {@link AlgorithmConfiguration} 作为返回值。
      * Create algorithm configuration.
      *
-     * @param algorithmSegment algorithm segment
+     * @param algorithmSegment 算法片段 (algorithm segment)
      * @return ShardingSphere algorithm configuration
      */
     public static AlgorithmConfiguration createAlgorithmConfiguration(final AlgorithmSegment algorithmSegment) {
         return new AlgorithmConfiguration(algorithmSegment.getName().toLowerCase(), algorithmSegment.getProps());
     }
     
+    /**
+     * 创建自动表规则配置.构造过程使用 {@link ShardingAutoTableRuleConfiguration}.
+     *
+     * @param ruleSegment 规则片段
+     * @return 结果
+     */
     private static ShardingAutoTableRuleConfiguration createAutoTableRuleConfiguration(final AutoTableRuleSegment ruleSegment) {
         ShardingAutoTableRuleConfiguration result = new ShardingAutoTableRuleConfiguration(ruleSegment.getLogicTable(), String.join(",", ruleSegment.getDataSourceNodes()));
         result.setShardingStrategy(createAutoTableStrategyConfiguration(ruleSegment));
@@ -153,11 +192,23 @@ public final class ShardingTableRuleStatementConverter {
         return result;
     }
     
+    /**
+     * 创建自动表策略配置.
+     *
+     * @param ruleSegment 规则片段
+     * @return {@code ShardingStrategyConfiguration} 类型的结果
+     */
     private static ShardingStrategyConfiguration createAutoTableStrategyConfiguration(final AutoTableRuleSegment ruleSegment) {
         return createStrategyConfiguration(ShardingStrategyType.STANDARD.name(),
                 ruleSegment.getShardingColumn(), getAutoTableShardingAlgorithmName(ruleSegment.getLogicTable(), ruleSegment.getShardingAlgorithmSegment().getName()));
     }
     
+    /**
+     * 创建表规则配置.构造过程使用 {@link ShardingTableRuleConfiguration}.
+     *
+     * @param ruleSegment 规则片段
+     * @return 结果
+     */
     private static ShardingTableRuleConfiguration createTableRuleConfiguration(final TableRuleSegment ruleSegment) {
         String dataSourceNodes = String.join(",", ruleSegment.getDataSourceNodes());
         ShardingTableRuleConfiguration result = new ShardingTableRuleConfiguration(ruleSegment.getLogicTable(), dataSourceNodes);
@@ -172,6 +223,15 @@ public final class ShardingTableRuleStatementConverter {
         return result;
     }
     
+    /**
+     * 创建分片策略配置.构造过程使用 {@link NoneShardingStrategyConfiguration}.
+     *
+     * @param logicTable 逻辑表
+     * @param strategyLevel strategy level
+     * @param type 类型
+     * @param strategySegment 策略片段
+     * @return {@code ShardingStrategyConfiguration} 类型的结果
+     */
     private static ShardingStrategyConfiguration createShardingStrategyConfiguration(final String logicTable, final ShardingStrategyLevelType strategyLevel, final String type,
                                                                                      final ShardingStrategySegment strategySegment) {
         if ("none".equalsIgnoreCase(type)) {
@@ -181,17 +241,24 @@ public final class ShardingTableRuleStatementConverter {
         return createStrategyConfiguration(ShardingStrategyType.getValueOf(type).name(), strategySegment.getShardingColumn(), shardingAlgorithmName);
     }
     
+    /**
+     * 创建分片审计策略配置.
+     *
+     * @param strategySegment 策略片段
+     * @return {@code ShardingAuditStrategyConfiguration} 类型的结果
+     */
     private static ShardingAuditStrategyConfiguration createShardingAuditStrategyConfiguration(final AuditStrategySegment strategySegment) {
         Collection<String> auditorNames = strategySegment.getAuditorSegments().stream().map(ShardingAuditorSegment::getAuditorName).collect(Collectors.toList());
         return new ShardingAuditStrategyConfiguration(auditorNames, strategySegment.isAllowHintDisable());
     }
     
     /**
+     * 创建策略配置。
      * Create strategy configuration.
      *
-     * @param strategyType strategy type
-     * @param shardingColumn sharding column
-     * @param shardingAlgorithmName sharding algorithm name
+     * @param strategyType 策略类型 (strategy type)
+     * @param shardingColumn 分片列 (sharding column)
+     * @param shardingAlgorithmName 执行分片计算的算法名称 (sharding algorithm name)
      * @return sharding strategy configuration
      */
     public static ShardingStrategyConfiguration createStrategyConfiguration(final String strategyType, final String shardingColumn, final String shardingAlgorithmName) {
@@ -199,18 +266,47 @@ public final class ShardingTableRuleStatementConverter {
         return shardingStrategyType.createConfiguration(shardingAlgorithmName, shardingColumn);
     }
     
+    /**
+     * 取得自动表执行分片计算的算法名称.
+     *
+     * @param tableName 表名
+     * @param algorithmType 算法类型
+     * @return 自动表执行分片计算的算法名称
+     */
     private static String getAutoTableShardingAlgorithmName(final String tableName, final String algorithmType) {
         return String.format("%s_%s", tableName, algorithmType).toLowerCase();
     }
     
+    /**
+     * 取得表执行分片计算的算法名称.
+     *
+     * @param tableName 表名
+     * @param strategyLevel strategy level
+     * @param algorithmType 算法类型
+     * @return 表执行分片计算的算法名称
+     */
     private static String getTableShardingAlgorithmName(final String tableName, final ShardingStrategyLevelType strategyLevel, final String algorithmType) {
         return String.format("%s_%s_%s", tableName, strategyLevel.name(), algorithmType).toLowerCase();
     }
     
+    /**
+     * 取得主键生成器名称.
+     *
+     * @param tableName 表名
+     * @param algorithmType 算法类型
+     * @return 主键生成器名称
+     */
     private static String getKeyGeneratorName(final String tableName, final String algorithmType) {
         return String.format("%s_%s", tableName, algorithmType).toLowerCase();
     }
     
+    /**
+     * 取得主键生成器名称.
+     *
+     * @param tableName 表名
+     * @param strategySegment 策略片段
+     * @return 主键生成器名称
+     */
     private static String getKeyGeneratorName(final String tableName, final KeyGenerateStrategySegment strategySegment) {
         return strategySegment.getKeyGeneratorName().orElseGet(() -> getKeyGeneratorName(tableName, strategySegment.getKeyGenerateAlgorithmSegment().getName()));
     }
@@ -220,9 +316,10 @@ public final class ShardingTableRuleStatementConverter {
     }
     
     /**
+     * 转换数据节点集合。
      * Convert rule segments to data nodes.
      *
-     * @param ruleSegments sharding table rule segments
+     * @param ruleSegments 规则片段集合 (sharding table rule segments)
      * @return data nodes map
      */
     public static Map<String, Collection<DataNode>> convertDataNodes(final Collection<AbstractTableRuleSegment> ruleSegments) {
@@ -238,9 +335,10 @@ public final class ShardingTableRuleStatementConverter {
     }
     
     /**
+     * 取得实际实际数据节点集合。
      * Get actual data nodes for sharding table rule segment.
      *
-     * @param ruleSegment sharding table rule segment
+     * @param ruleSegment 规则片段 (sharding table rule segment)
      * @return data nodes
      */
     public static Collection<DataNode> getActualDataNodes(final TableRuleSegment ruleSegment) {
@@ -253,9 +351,10 @@ public final class ShardingTableRuleStatementConverter {
     }
     
     /**
+     * 取得实际实际数据节点集合。
      * Get actual data nodes for auto sharding table rule segment.
      *
-     * @param ruleSegment auto sharding table rule segment
+     * @param ruleSegment 规则片段 (auto sharding table rule segment)
      * @return data nodes
      */
     public static Collection<DataNode> getActualDataNodes(final AutoTableRuleSegment ruleSegment) {

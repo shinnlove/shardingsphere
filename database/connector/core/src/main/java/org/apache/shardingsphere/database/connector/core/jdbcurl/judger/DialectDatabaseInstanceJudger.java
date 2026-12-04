@@ -22,6 +22,7 @@ import org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI;
 import org.apache.shardingsphere.infra.spi.annotation.SingletonSPI;
 
 /**
+ * 继承 {@link DatabaseTypedSPI}，声明更具体的接口契约。
  * Dialect database instance judger.
  */
 @SingletonSPI

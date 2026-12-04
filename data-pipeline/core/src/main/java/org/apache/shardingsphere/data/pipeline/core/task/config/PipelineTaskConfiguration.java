@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.data.pipeline.core.task.config;
 
 /**
+ * 定义 数据管道中的{@code PipelineTaskConfiguration} 契约。
  * Pipeline task configuration.
  */
 public interface PipelineTaskConfiguration {

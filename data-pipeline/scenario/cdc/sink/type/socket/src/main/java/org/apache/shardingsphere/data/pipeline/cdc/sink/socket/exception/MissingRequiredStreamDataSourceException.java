@@ -20,12 +20,16 @@ package org.apache.shardingsphere.data.pipeline.cdc.sink.socket.exception;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 在 数据管道 路径上报告 {@code MissingRequiredStreamDataSource} 错误。可从 {@link org.apache.shardingsphere.data.pipeline.cdc.sink.socket.handler.CDCBackendHandler#streamData} 的构造位置查看触发条件。
  * Missing required stream data source exception.
  */
 public final class MissingRequiredStreamDataSourceException extends PipelineCDCException {
     
     private static final long serialVersionUID = 4003436152767041454L;
     
+    /**
+     * 以 {@code XOpenSQLState.NOT_FOUND} 标记该异常所属的 SQL 错误类别.
+     */
     public MissingRequiredStreamDataSourceException() {
         super(XOpenSQLState.NOT_FOUND, 0, "Can not find stream data source table.");
     }

@@ -32,11 +32,17 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 通过 {@link org.apache.shardingsphere.infra.route.SQLRouter} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code Type.DATA_SOURCE}。
  * Readwrite-splitting SQL router.
  */
 @HighFrequencyInvocation
 public final class ReadwriteSplittingSQLRouter implements DecorateSQLRouter<ReadwriteSplittingRule> {
     
+    /**
+     * 处理 {@code decorateRouteContext} 时使用 {@link ReadwriteSplittingDataSourceRouter}、{@link RouteUnit}.
+     *
+     * @see DecorateSQLRouter#decorateRouteContext
+     */
     @Override
     public void decorateRouteContext(final RouteContext routeContext, final QueryContext queryContext, final ShardingSphereDatabase database,
                                      final ReadwriteSplittingRule rule, final Collection<String> tableNames, final ConfigurationProperties props) {
@@ -55,16 +61,31 @@ public final class ReadwriteSplittingSQLRouter implements DecorateSQLRouter<Read
         routeContext.getRouteUnits().addAll(toBeAdded);
     }
     
+    /**
+     * 此实现的类型标识为 {@code Type.DATA_SOURCE}.
+     *
+     * @see org.apache.shardingsphere.infra.route.SQLRouter#getType
+     */
     @Override
     public Type getType() {
         return Type.DATA_SOURCE;
     }
     
+    /**
+     * 排序值为 {@code ReadwriteSplittingOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return ReadwriteSplittingOrder.ORDER;
     }
     
+    /**
+     * 匹配的目标类型为 {@code ReadwriteSplittingRule.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<ReadwriteSplittingRule> getTypeClass() {
         return ReadwriteSplittingRule.class;

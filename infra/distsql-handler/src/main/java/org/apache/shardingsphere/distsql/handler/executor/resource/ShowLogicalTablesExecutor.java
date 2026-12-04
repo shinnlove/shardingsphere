@@ -39,6 +39,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link ShowLogicalTablesStatement} 对应的 DistSQL 管理操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Show logical tables executor.
  */
 @Setter
@@ -46,6 +47,11 @@ public final class ShowLogicalTablesExecutor implements DistSQLQueryExecutor<Sho
     
     private ShardingSphereDatabase database;
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ShowLogicalTablesStatement sqlStatement) {
         if (new DatabaseTypeRegistry(database.getProtocolType()).getDialectDatabaseMetaData().getSchemaOption().isSchemaAvailable()) {
@@ -54,6 +60,11 @@ public final class ShowLogicalTablesExecutor implements DistSQLQueryExecutor<Sho
         return sqlStatement.isContainsFull() ? Arrays.asList("table_name", "table_type") : Collections.singleton("table_name");
     }
     
+    /**
+     * 满足 {@code null == database.getSchema(schemaName)}时返回 {@code Collections.emptyList()}.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ShowLogicalTablesStatement sqlStatement, final ContextManager contextManager) {
         DialectDatabaseMetaData dialectDatabaseMetaData = new DatabaseTypeRegistry(database.getProtocolType()).getDialectDatabaseMetaData();
@@ -64,6 +75,15 @@ public final class ShowLogicalTablesExecutor implements DistSQLQueryExecutor<Sho
         return getTables(schemaName, sqlStatement).stream().map(each -> getRow(schemaName, each, sqlStatement, dialectDatabaseMetaData)).collect(Collectors.toList());
     }
     
+    /**
+     * 取得行.
+     *
+     * @param schemaName Schema 名称
+     * @param table 表
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param dialectDatabaseMetaData 数据库方言元数据
+     * @return 行
+     */
     private LocalDataQueryResultRow getRow(final IdentifierValue schemaName, final ShardingSphereTable table, final ShowLogicalTablesStatement sqlStatement,
                                            final DialectDatabaseMetaData dialectDatabaseMetaData) {
         if (dialectDatabaseMetaData.getSchemaOption().isSchemaAvailable()) {
@@ -74,6 +94,13 @@ public final class ShowLogicalTablesExecutor implements DistSQLQueryExecutor<Sho
         return sqlStatement.isContainsFull() ? new LocalDataQueryResultRow(table.getName(), table.getType()) : new LocalDataQueryResultRow(table.getName());
     }
     
+    /**
+     * 取得表集合.
+     *
+     * @param schemaName Schema 名称
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 表集合
+     */
     private Collection<ShardingSphereTable> getTables(final IdentifierValue schemaName, final ShowLogicalTablesStatement sqlStatement) {
         Collection<ShardingSphereTable> tables = database.getSchema(schemaName).getAllTables();
         Collection<ShardingSphereTable> filteredTables = filterByLike(tables, sqlStatement);
@@ -89,6 +116,11 @@ public final class ShowLogicalTablesExecutor implements DistSQLQueryExecutor<Sho
         return sqlStatement.getLikePattern().map(optional -> Pattern.compile(RegexUtils.convertLikePatternToRegex(optional), Pattern.CASE_INSENSITIVE));
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShowLogicalTablesStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ShowLogicalTablesStatement> getType() {
         return ShowLogicalTablesStatement.class;

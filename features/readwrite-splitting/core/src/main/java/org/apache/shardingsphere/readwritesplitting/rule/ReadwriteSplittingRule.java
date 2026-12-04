@@ -44,6 +44,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.readwritesplitting.rule.builder.ReadwriteSplittingRuleBuilder#build} 构造。调用方可通过 {@link DatabaseRule} 的契约使用该实现。
  * Readwrite-splitting rule.
  */
 public final class ReadwriteSplittingRule implements DatabaseRule {
@@ -59,6 +60,13 @@ public final class ReadwriteSplittingRule implements DatabaseRule {
     @Getter
     private final RuleAttributes attributes;
     
+    /**
+     * 由 {@code createLoadBalancers(ruleConfig)} 初始化 {@code loadBalancers}.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param ruleConfig 规则配置
+     * @param computeNodeInstanceContext 计算节点实例上下文
+     */
     public ReadwriteSplittingRule(final String databaseName, final ReadwriteSplittingRuleConfiguration ruleConfig, final ComputeNodeInstanceContext computeNodeInstanceContext) {
         configuration = ruleConfig;
         loadBalancers = createLoadBalancers(ruleConfig);
@@ -81,6 +89,13 @@ public final class ReadwriteSplittingRule implements DatabaseRule {
         return result;
     }
     
+    /**
+     * 创建数据源分组规则集合.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param ruleConfig 规则配置
+     * @return 结果
+     */
     private Map<String, ReadwriteSplittingDataSourceGroupRule> createDataSourceGroupRules(final String databaseName, final ReadwriteSplittingRuleConfiguration ruleConfig) {
         Map<String, ReadwriteSplittingDataSourceGroupRule> result = new HashMap<>(ruleConfig.getDataSourceGroups().size(), 1F);
         for (ReadwriteSplittingDataSourceGroupRuleConfiguration each : ruleConfig.getDataSourceGroups()) {
@@ -89,11 +104,26 @@ public final class ReadwriteSplittingRule implements DatabaseRule {
         return result;
     }
     
+    /**
+     * 创建数据源分组规则集合.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param config 配置对象
+     * @return 按键组织的结果映射
+     */
     private Map<String, ReadwriteSplittingDataSourceGroupRule> createDataSourceGroupRules(final String databaseName, final ReadwriteSplittingDataSourceGroupRuleConfiguration config) {
         LoadBalanceAlgorithm loadBalanceAlgorithm = loadBalancers.getOrDefault(config.getName() + "." + config.getLoadBalancerName(), TypedSPILoader.getService(LoadBalanceAlgorithm.class, null));
         return createStaticDataSourceGroupRules(databaseName, config, loadBalanceAlgorithm);
     }
     
+    /**
+     * 校验失败的分支使用 {@code InvalidReadwriteSplittingActualDataSourceInlineExpressionException} 说明失败原因.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param config 配置对象
+     * @param loadBalanceAlgorithm load balance algorithm
+     * @return 结果
+     */
     private Map<String, ReadwriteSplittingDataSourceGroupRule> createStaticDataSourceGroupRules(final String databaseName, final ReadwriteSplittingDataSourceGroupRuleConfiguration config,
                                                                                                 final LoadBalanceAlgorithm loadBalanceAlgorithm) {
         List<String> inlineLogicDataSourceNames = InlineExpressionParserFactory.newInstance(config.getName()).splitAndEvaluate();
@@ -115,6 +145,16 @@ public final class ReadwriteSplittingRule implements DatabaseRule {
         return result;
     }
     
+    /**
+     * 处理 {@code createStaticDataSourceGroupRuleConfiguration} 时使用 {@link ReadwriteSplittingDataSourceGroupRuleConfiguration}.
+     *
+     * @param config 配置对象
+     * @param index 下标
+     * @param logicDataSourceNames 逻辑数据源名称集合
+     * @param writeDatasourceNames write datasource names
+     * @param readDatasourceNames read datasource names
+     * @return {@code ReadwriteSplittingDataSourceGroupRuleConfiguration} 类型的结果
+     */
     private ReadwriteSplittingDataSourceGroupRuleConfiguration createStaticDataSourceGroupRuleConfiguration(final ReadwriteSplittingDataSourceGroupRuleConfiguration config, final int index,
                                                                                                             final List<String> logicDataSourceNames, final List<String> writeDatasourceNames,
                                                                                                             final List<List<String>> readDatasourceNames) {
@@ -123,6 +163,7 @@ public final class ReadwriteSplittingRule implements DatabaseRule {
     }
     
     /**
+     * 从 {@code dataSourceRuleGroups.values().iterator().next()} 取得结果。
      * Get single data source group rule.
      *
      * @return readwrite-splitting data source group rule
@@ -132,15 +173,21 @@ public final class ReadwriteSplittingRule implements DatabaseRule {
     }
     
     /**
+     * 使用 Optional 表示查找结果。底层值为空时返回 Optional.empty()。
      * Find data source group rule.
      *
-     * @param dataSourceName data source name
+     * @param dataSourceName 数据源名称 (data source name)
      * @return readwrite-splitting data source group rule
      */
     public Optional<ReadwriteSplittingDataSourceGroupRule> findDataSourceGroupRule(final String dataSourceName) {
         return Optional.ofNullable(dataSourceRuleGroups.get(dataSourceName));
     }
     
+    /**
+     * 排序值为 {@code ReadwriteSplittingOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.rule.ShardingSphereRule#getOrder
+     */
     @Override
     public int getOrder() {
         return ReadwriteSplittingOrder.ORDER;

@@ -22,6 +22,7 @@ import lombok.Setter;
 import org.apache.shardingsphere.infra.util.yaml.YamlConfiguration;
 
 /**
+ * 保存 {@code Mode} 的 YAML 配置形态。可在 {@link org.apache.shardingsphere.infra.yaml.config.swapper.mode.YamlModeConfigurationSwapper#swapToYamlConfiguration} 查看构造位置。
  * YAML mode configuration.
  */
 @Getter

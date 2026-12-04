@@ -26,6 +26,7 @@ import org.apache.shardingsphere.mode.persist.mode.ModePersistServiceFacade;
 import org.apache.shardingsphere.mode.persist.service.MetaDataManagerPersistService;
 
 /**
+ * 由 {@link StandalonePersistServiceFacadeBuilder#build} 构造。调用方可通过 {@link ModePersistServiceFacade} 的契约使用该实现。
  * Standalone persist service facade.
  */
 @Getter
@@ -37,12 +38,20 @@ public final class StandalonePersistServiceFacade implements ModePersistServiceF
     
     private final StandaloneProcessPersistService processService;
     
+    /**
+     * 初始化 {@code metaDataManagerService}，由 {@code StandaloneMetaDataManagerPersistService} 承担该对象内的相应职责.
+     *
+     * @param metaDataContextManager meta data context manager
+     */
     public StandalonePersistServiceFacade(final MetaDataContextManager metaDataContextManager) {
         metaDataManagerService = new StandaloneMetaDataManagerPersistService(metaDataContextManager);
         computeNodeService = new StandaloneComputeNodePersistService(metaDataContextManager.getComputeNodeInstanceContext().getInstance());
         processService = new StandaloneProcessPersistService();
     }
     
+    /**
+     * 此实现的关闭钩子为空，调用时不释放其他资源.
+     */
     @Override
     public void close() {
     }

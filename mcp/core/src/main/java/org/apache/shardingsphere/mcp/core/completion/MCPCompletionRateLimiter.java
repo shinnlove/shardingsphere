@@ -29,6 +29,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * MCP 服务中的{@code MCPCompletionRateLimiter}，保存{@code maxRequestsPerWindow}、{@code clock}、{@code sessionWindows}。
  * Per-session fixed-window rate limiter for MCP completion requests.
  */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
@@ -51,6 +52,15 @@ final class MCPCompletionRateLimiter {
         sessionWindows.compute(sessionId, (ignored, currentWindow) -> acquire(sessionId, currentWindow, now));
     }
     
+    /**
+     * 满足 {@code currentWindow.requestCount() >= maxRequestsPerWindow}时抛出 {@code MCPUnavailableException}.
+     *
+     * @param sessionId 会话标识
+     * @param currentWindow current window
+     * @param now now
+     * @return {@code CompletionWindow} 类型的结果
+     * @throws MCPUnavailableException 命中方法体中的异常分支
+     */
     private CompletionWindow acquire(final String sessionId, final CompletionWindow currentWindow, final Instant now) {
         if (null == currentWindow || !now.isBefore(currentWindow.startedAt().plus(WINDOW_DURATION))) {
             return new CompletionWindow(now, 1);
@@ -62,6 +72,11 @@ final class MCPCompletionRateLimiter {
         return new CompletionWindow(currentWindow.startedAt(), currentWindow.requestCount() + 1);
     }
     
+    /**
+     * 将调用交给 {@code sessionWindows.remove}.
+     *
+     * @param sessionId 会话标识
+     */
     void releaseSession(final String sessionId) {
         sessionWindows.remove(sessionId);
     }

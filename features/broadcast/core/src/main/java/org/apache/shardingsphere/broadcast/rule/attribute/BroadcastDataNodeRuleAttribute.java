@@ -28,6 +28,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 广播表中的{@code BroadcastDataNodeRuleAttribute}，保存{@code tables}、{@code tableDataNodes}。
  * Broadcast data node rule attribute.
  */
 public final class BroadcastDataNodeRuleAttribute implements DataNodeRuleAttribute {
@@ -36,6 +37,12 @@ public final class BroadcastDataNodeRuleAttribute implements DataNodeRuleAttribu
     
     private final Map<String, Collection<DataNode>> tableDataNodes;
     
+    /**
+     * 初始化 {@code tableDataNodes}，由 {@code CaseInsensitiveMap<>} 承担该对象内的相应职责.
+     *
+     * @param dataSourceNames 数据源名称集合
+     * @param tables 表集合
+     */
     public BroadcastDataNodeRuleAttribute(final Collection<String> dataSourceNames, final Collection<String> tables) {
         this.tables = tables;
         tableDataNodes = new CaseInsensitiveMap<>(tables.size(), 1F);
@@ -44,35 +51,64 @@ public final class BroadcastDataNodeRuleAttribute implements DataNodeRuleAttribu
         }
     }
     
+    /**
+     * 生成数据节点集合.
+     *
+     * @param logicTable 逻辑表
+     * @param dataSourceNames 数据源名称集合
+     * @return 结果集合，元素类型为 {@code DataNode}
+     */
     private Collection<DataNode> generateDataNodes(final String logicTable, final Collection<String> dataSourceNames) {
         return dataSourceNames.stream().map(each -> new DataNode(each, (String) null, logicTable)).collect(Collectors.toList());
     }
     
+    /**
+     * 返回表实际数据节点集合.
+     *
+     * @see DataNodeRuleAttribute#getAllDataNodes
+     */
     @Override
     public Map<String, Collection<DataNode>> getAllDataNodes() {
         return tableDataNodes;
     }
     
+    /**
+     * 此方法实现 {@link DataNodeRuleAttribute#getDataNodesByTableName} 定义的契约.
+     */
     @Override
     public Collection<DataNode> getDataNodesByTableName(final String tableName) {
         return tableDataNodes.getOrDefault(tableName, Collections.emptyList());
     }
     
+    /**
+     * 此方法实现 {@link DataNodeRuleAttribute#findFirstActualTable} 定义的契约.
+     */
     @Override
     public Optional<String> findFirstActualTable(final String logicTable) {
         return tableDataNodes.containsKey(logicTable) ? Optional.of(logicTable) : Optional.empty();
     }
     
+    /**
+     * 最终按 {@code tables.isEmpty() || !this.tables.containsAll(tables)} 判断.
+     *
+     * @see DataNodeRuleAttribute#isNeedAccumulate
+     */
     @Override
     public boolean isNeedAccumulate(final Collection<String> tables) {
         return tables.isEmpty() || !this.tables.containsAll(tables);
     }
     
+    /**
+     * 此方法实现 {@link DataNodeRuleAttribute#findLogicTableByActualTable} 定义的契约.
+     */
     @Override
     public Optional<String> findLogicTableByActualTable(final String actualTable) {
         return tableDataNodes.containsKey(actualTable) ? Optional.of(actualTable) : Optional.empty();
     }
     
+    /**
+     * 此方法实现 {@link DataNodeRuleAttribute#findActualTableByCatalog} 定义的契约.
+     */
     @Override
     public Optional<String> findActualTableByCatalog(final String catalog, final String logicTable) {
         return tableDataNodes.getOrDefault(logicTable, Collections.emptyList()).stream().anyMatch(each -> each.getDataSourceName().equalsIgnoreCase(catalog))
@@ -80,6 +116,11 @@ public final class BroadcastDataNodeRuleAttribute implements DataNodeRuleAttribu
                 : Optional.empty();
     }
     
+    /**
+     * 此实现对 {@code isReplicaBasedDistribution} 的判断固定为 {@code true}.
+     *
+     * @see DataNodeRuleAttribute#isReplicaBasedDistribution
+     */
     @Override
     public boolean isReplicaBasedDistribution() {
         return true;

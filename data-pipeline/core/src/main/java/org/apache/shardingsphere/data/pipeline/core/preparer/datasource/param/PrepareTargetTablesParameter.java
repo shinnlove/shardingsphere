@@ -25,6 +25,7 @@ import org.apache.shardingsphere.infra.parser.SQLParserEngine;
 import java.util.Collection;
 
 /**
+ * 数据管道中的{@code PrepareTargetTablesParameter}，保存{@code createTableConfigurations}、{@code dataSourceManager}、SQL 解析入口。
  * Prepare target tables parameter.
  */
 @RequiredArgsConstructor

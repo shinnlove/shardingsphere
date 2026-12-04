@@ -26,6 +26,7 @@ import org.apache.shardingsphere.mcp.support.workflow.model.WorkflowContextSnaps
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.feature.sharding.ShardingMCPHandlerProvider#getToolHandlers} 构造。调用方可通过 {@link AbstractShardingPlanningToolHandler} 的契约使用该实现。
  * Tool handler for sharding rule component cleanup planning.
  */
 public final class PlanShardingRuleComponentCleanupToolHandler extends AbstractShardingPlanningToolHandler {
@@ -34,16 +35,29 @@ public final class PlanShardingRuleComponentCleanupToolHandler extends AbstractS
     
     private final ShardingWorkflowPlanningService planningService = new ShardingWorkflowPlanningService();
     
+    /**
+     * 工具注册名为 {@code ShardingFeatureDefinition.PLAN_COMPONENT_CLEANUP_TOOL_NAME}.
+     *
+     * @see org.apache.shardingsphere.mcp.api.capability.tool.MCPToolHandler#getToolName
+     */
     @Override
     public String getToolName() {
         return ShardingFeatureDefinition.PLAN_COMPONENT_CLEANUP_TOOL_NAME;
     }
     
+    /**
+     * 取 {@code requestBinder.bindRuleComponentCleanup} 的返回值作为本次调用结果.
+     *
+     * @see AbstractShardingPlanningToolHandler#bindRequest
+     */
     @Override
     protected ShardingWorkflowRequest bindRequest(final Map<String, Object> arguments) {
         return requestBinder.bindRuleComponentCleanup(arguments);
     }
     
+    /**
+     * 此方法实现 {@link AbstractShardingPlanningToolHandler#plan} 定义的契约.
+     */
     @Override
     protected WorkflowContextSnapshot plan(final MCPFeatureRequestContext requestContext, final ShardingWorkflowRequest request) {
         return planningService.planComponentCleanup(

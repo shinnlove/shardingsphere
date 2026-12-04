@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.database.exception.core.exception.SQLDialectException;
 
 /**
+ * 报告 {@code CollationCharsetMismatch} 错误。
  * Collation and character set mismatch exception.
  */
 @RequiredArgsConstructor

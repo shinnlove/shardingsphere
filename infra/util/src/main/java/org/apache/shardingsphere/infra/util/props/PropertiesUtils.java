@@ -25,15 +25,17 @@ import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #toString} 可进入该类型的处理逻辑。
  * Properties utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class PropertiesUtils {
     
     /**
+     * 由 {@code TreeMap} 发起调用，最终取 {@code collect} 的结果，返回类型为 {@code String}.
      * Convert properties to string.
      *
-     * @param props properties
+     * @param props 配置属性 (properties)
      * @return properties string
      */
     public static String toString(final Properties props) {

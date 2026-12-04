@@ -28,6 +28,7 @@ import java.util.Collection;
 import java.util.List;
 
 /**
+ * 表示 {@code CANCEL ALTER TABLE} 的语句模型。解析结果中的{@code table}、{@code alterType}、{@code jobIds} 由这个节点保存。
  * Cancel alter table statement.
  */
 @Getter
@@ -41,6 +42,14 @@ public final class CancelAlterTableStatement extends DDLStatement {
     
     private final SQLStatementAttributes attributes;
     
+    /**
+     * 初始化 {@code attributes}，由 {@code SQLStatementAttributes} 承担该对象内的相应职责.
+     *
+     * @param databaseType 数据库方言类型
+     * @param table 表
+     * @param alterType 变更类型
+     * @param jobIds job ids
+     */
     public CancelAlterTableStatement(final DatabaseType databaseType, final SimpleTableSegment table, final String alterType, final List<String> jobIds) {
         super(databaseType);
         this.table = table;

@@ -28,6 +28,7 @@ import org.apache.shardingsphere.database.protocol.firebird.payload.FirebirdPack
 import java.util.List;
 
 /**
+ * 表示 {@code FirebirdAccept} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * Accept packet for Firebird.
  */
 @Getter
@@ -45,6 +46,11 @@ public final class FirebirdAcceptPacket extends FirebirdPacket {
     
     private FirebirdAcceptDataPacket acceptDataPacket;
     
+    /**
+     * 由 {@code userProtocols.remove(0)} 初始化 {@code protocol}.
+     *
+     * @param userProtocols user protocols
+     */
     public FirebirdAcceptPacket(final List<FirebirdProtocol> userProtocols) {
         opCode = FirebirdCommandPacketType.ACCEPT;
         protocol = userProtocols.remove(0);
@@ -56,19 +62,25 @@ public final class FirebirdAcceptPacket extends FirebirdPacket {
     }
     
     /**
+     * 处理 {@code setAcceptDataPacket} 时使用 {@link FirebirdAcceptDataPacket}。
      * Set accepted data packet.
      *
-     * @param salt salt value
+     * @param salt 字节数组 (salt value)
      * @param publicKey public key
      * @param plugin authentication plugin
      * @param authenticated authentication flag
-     * @param keys additional keys
+     * @param keys 键集合 (additional keys)
      */
     public void setAcceptDataPacket(final byte[] salt, final String publicKey, final FirebirdAuthenticationMethod plugin, final int authenticated, final String keys) {
         acceptDataPacket = new FirebirdAcceptDataPacket(salt, publicKey, plugin, authenticated, keys);
         opCode = FirebirdCommandPacketType.ACCEPT_DATA;
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final FirebirdPacketPayload payload) {
         payload.writeInt4(opCode.getValue());

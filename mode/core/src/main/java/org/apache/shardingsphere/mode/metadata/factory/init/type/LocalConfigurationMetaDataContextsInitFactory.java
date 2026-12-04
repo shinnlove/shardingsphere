@@ -42,6 +42,7 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 
 /**
+ * 元数据仓库首次初始化时，把显式配置变为逻辑库和规则上下文，并将数据库配置和元数据写回仓库供后续恢复。
  * Local configuration meta data contexts init factory.
  */
 public final class LocalConfigurationMetaDataContextsInitFactory extends MetaDataContextsInitFactory {
@@ -50,11 +51,23 @@ public final class LocalConfigurationMetaDataContextsInitFactory extends MetaDat
     
     private final ComputeNodeInstanceContext instanceContext;
     
+    /**
+     * 初始化 {@code persistFacade}，由 {@code MetaDataPersistFacade} 承担该对象内的相应职责.
+     *
+     * @param repository 持久化仓库
+     * @param instanceContext instance context
+     */
     public LocalConfigurationMetaDataContextsInitFactory(final PersistRepository repository, final ComputeNodeInstanceContext instanceContext) {
         persistFacade = new MetaDataPersistFacade(repository);
         this.instanceContext = instanceContext;
     }
     
+    /**
+     * 在处理过程中构造 {@link ConfigurationProperties}.
+     *
+     * @param param 上下文构建参数
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     @Override
     public MetaDataContexts create(final ContextManagerBuilderParameter param) throws SQLException {
         ConfigurationProperties props = new ConfigurationProperties(param.getProps());
@@ -66,6 +79,12 @@ public final class LocalConfigurationMetaDataContextsInitFactory extends MetaDat
         return result;
     }
     
+    /**
+     * 持久化数据库配置集合.
+     *
+     * @param metadataContexts 元数据上下文集合
+     * @param param 上下文构建参数
+     */
     private void persistDatabaseConfigurations(final MetaDataContexts metadataContexts, final ContextManagerBuilderParameter param) {
         Collection<RuleConfiguration> globalRuleConfigs = metadataContexts.getMetaData().getGlobalRuleMetaData().getConfigurations();
         persistFacade.persistGlobalRuleConfiguration(globalRuleConfigs, param.getProps());
@@ -77,6 +96,11 @@ public final class LocalConfigurationMetaDataContextsInitFactory extends MetaDat
         }
     }
     
+    /**
+     * 持久化元数据.
+     *
+     * @param metaDataContexts 元数据上下文集合
+     */
     private void persistMetaData(final MetaDataContexts metaDataContexts) {
         metaDataContexts.getMetaData().getAllDatabases().forEach(each -> each.getAllSchemas().forEach(schema -> {
             if (schema.isEmpty()) {

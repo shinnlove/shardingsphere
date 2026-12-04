@@ -44,6 +44,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.shadow.rule.builder.ShadowRuleBuilder#build} 构造。调用方可通过 {@link DatabaseRule} 的契约使用该实现。
  * Databases shadow rule.
  */
 public final class ShadowRule implements DatabaseRule {
@@ -62,6 +63,11 @@ public final class ShadowRule implements DatabaseRule {
     @Getter
     private final RuleAttributes attributes;
     
+    /**
+     * 由 {@code createShadowAlgorithms(ruleConfig.getShadowAlgorithms())} 初始化 {@code shadowAlgorithms}.
+     *
+     * @param ruleConfig 规则配置
+     */
     public ShadowRule(final ShadowRuleConfiguration ruleConfig) {
         configuration = ruleConfig;
         shadowAlgorithms = createShadowAlgorithms(ruleConfig.getShadowAlgorithms());
@@ -76,11 +82,23 @@ public final class ShadowRule implements DatabaseRule {
                 entry -> TypedSPILoader.getService(ShadowAlgorithm.class, entry.getValue().getType(), entry.getValue().getProps()), (oldValue, currentValue) -> currentValue, LinkedHashMap::new));
     }
     
+    /**
+     * 创建数据源规则集合.构造过程使用 {@link ShadowDataSourceRule}.
+     *
+     * @param dataSourceConfigs data source configs
+     * @return 按键组织的结果映射
+     */
     private Map<String, ShadowDataSourceRule> createDataSourceRules(final Collection<ShadowDataSourceConfiguration> dataSourceConfigs) {
         return dataSourceConfigs.stream().collect(Collectors.toMap(ShadowDataSourceConfiguration::getName,
                 each -> new ShadowDataSourceRule(each.getProductionDataSourceName(), each.getShadowDataSourceName()), (oldValue, currentValue) -> currentValue, CaseInsensitiveMap::new));
     }
     
+    /**
+     * 创建表规则集合.构造过程使用 {@link ShadowTableRule}.
+     *
+     * @param tableConfigs table configs
+     * @return 按键组织的结果映射
+     */
     private Map<String, ShadowTableRule> createTableRules(final Map<String, ShadowTableConfiguration> tableConfigs) {
         return tableConfigs.entrySet().stream().collect(Collectors.toMap(Entry::getKey,
                 entry -> new ShadowTableRule(entry.getKey(), entry.getValue().getDataSourceNames(), entry.getValue().getShadowAlgorithmNames(), shadowAlgorithms),
@@ -88,9 +106,10 @@ public final class ShadowRule implements DatabaseRule {
     }
     
     /**
+     * 取 {@code shadowAlgorithms.containsKey} 的返回值作为本次调用结果。
      * Whether contains shadow algorithm.
      *
-     * @param algorithmName algorithm name
+     * @param algorithmName 配置中引用的算法名 (algorithm name)
      * @return contains shadow algorithm or not
      */
     public boolean containsShadowAlgorithm(final String algorithmName) {
@@ -98,6 +117,7 @@ public final class ShadowRule implements DatabaseRule {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get default shadow algorithm.
      *
      * @return shadow algorithm
@@ -125,6 +145,7 @@ public final class ShadowRule implements DatabaseRule {
     }
     
     /**
+     * 取 {@code tableRules.keySet} 的返回值作为本次调用结果。
      * Get all shadow table names.
      *
      * @return shadow table names
@@ -246,6 +267,11 @@ public final class ShadowRule implements DatabaseRule {
         return null == dataSourceRule ? Optional.empty() : Optional.of(dataSourceRule.getProductionDataSource());
     }
     
+    /**
+     * 排序值为 {@code ShadowOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.rule.ShardingSphereRule#getOrder
+     */
     @Override
     public int getOrder() {
         return ShadowOrder.ORDER;

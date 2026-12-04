@@ -34,6 +34,7 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 从 {@link #load} 可进入数据库方言适配的处理逻辑。
  * Data type registry.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -43,10 +44,11 @@ public final class DataTypeRegistry {
     private static final Map<String, Map<String, Integer>> DATA_TYPES = new ConcurrentHashMap<>();
     
     /**
+     * 本方法包含 {@link DataTypeLoader}、{@link SQLWrapperException} 的构造逻辑。
      * Load data types.
      *
-     * @param dataSource data source to be loaded
-     * @param databaseType database type
+     * @param dataSource 数据源 (data source to be loaded)
+     * @param databaseType 数据库方言类型 (database type)
      * @throws SQLWrapperException SQL wrapper exception
      */
     public static void load(final DataSource dataSource, final String databaseType) {
@@ -61,10 +63,11 @@ public final class DataTypeRegistry {
     }
     
     /**
+     * 满足 {@code !DATA_TYPES.containsKey(databaseType)}时返回 {@code Optional.empty()}。
      * Get data type.
      *
-     * @param databaseType database type
-     * @param dataTypeName data type name
+     * @param databaseType 数据库方言类型 (database type)
+     * @param dataTypeName 数据类型名称 (data type name)
      * @return data type
      */
     public static Optional<Integer> getDataType(final String databaseType, final String dataTypeName) {

@@ -36,28 +36,39 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.DM
 import java.util.Optional;
 
 /**
+ * 将语法层 SQLStatement 与当前数据库的元数据结合，产生下游可使用的 SQLStatementContext。名称解析和表、投影上下文在此与纯语法结构衔接。
  * SQL bind engine.
  */
 @RequiredArgsConstructor
 public final class SQLBindEngine {
     
+    /** 元数据.  */
     private final ShardingSphereMetaData metaData;
     
+    /** 会话当前选用的数据库名.  */
     private final String currentDatabaseName;
     
+    /** 从 SQL 提取的 Hint 信息.  */
     private final HintValueContext hintValueContext;
     
     /**
+     * 返回值取自 {@code newInstance} 的调用结果，类型为 {@code SQLStatementContext}.
      * Bind SQL statement.
      *
-     * @param sqlStatement SQL statement
-     * @return SQL statement context
+     * @param sqlStatement 语法解析得到的语句对象 (SQL statement)
+     * @return 已绑定的语句上下文 (SQL statement context)
      */
     public SQLStatementContext bind(final SQLStatement sqlStatement) {
         SQLStatement boundSQLStatement = isNeedBind() ? bindSQLStatement(sqlStatement) : sqlStatement;
         return SQLStatementContextFactory.newInstance(metaData, boundSQLStatement, currentDatabaseName);
     }
     
+    /**
+     * 处理 {@code bindSQLStatement} 时使用 {@link SQLStatementBinderContext}、{@link DMLStatementBindEngine}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 已解析的 SQL 语句
+     */
     private SQLStatement bindSQLStatement(final SQLStatement sqlStatement) {
         SQLStatementBinderContext binderContext = new SQLStatementBinderContext(metaData, currentDatabaseName, hintValueContext, sqlStatement);
         Optional<DialectSQLBindEngine> dialectSQLBindEngine = DatabaseTypedSPILoader.findService(DialectSQLBindEngine.class, sqlStatement.getDatabaseType());

@@ -49,6 +49,7 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link AlterStorageUnitStatement} 对应的 DistSQL 管理操作。通过 {@link DistSQLUpdateExecutor} 的 SPI 描述文件注册。
  * Alter storage unit executor.
  */
 @Setter
@@ -58,6 +59,11 @@ public final class AlterStorageUnitExecutor implements DistSQLUpdateExecutor<Alt
     
     private ShardingSphereDatabase database;
     
+    /**
+     * 在处理过程中构造 {@link StorageUnitsOperateException}.
+     *
+     * @see DistSQLUpdateExecutor#executeUpdate
+     */
     @Override
     public void executeUpdate(final AlterStorageUnitStatement sqlStatement, final ContextManager contextManager) {
         checkBefore(sqlStatement);
@@ -70,6 +76,11 @@ public final class AlterStorageUnitExecutor implements DistSQLUpdateExecutor<Alt
         }
     }
     
+    /**
+     * 上层入口见 {@link #executeUpdate}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private void checkBefore(final AlterStorageUnitStatement sqlStatement) {
         Collection<String> toBeAlteredStorageUnitNames = sqlStatement.getStorageUnits().stream().map(DataSourceSegment::getName).collect(Collectors.toList());
         checkDuplicatedStorageUnitNames(toBeAlteredStorageUnitNames);
@@ -77,22 +88,44 @@ public final class AlterStorageUnitExecutor implements DistSQLUpdateExecutor<Alt
         checkDatabase(sqlStatement);
     }
     
+    /**
+     * 校验失败的分支使用 {@code DuplicateStorageUnitException} 说明失败原因.
+     *
+     * @param storageUnitNames 存储单元名称集合
+     */
     private void checkDuplicatedStorageUnitNames(final Collection<String> storageUnitNames) {
         Collection<String> duplicatedStorageUnitNames = storageUnitNames.stream().filter(each -> storageUnitNames.stream().filter(each::equals).count() > 1L).collect(Collectors.toList());
         ShardingSpherePreconditions.checkMustEmpty(duplicatedStorageUnitNames, () -> new DuplicateStorageUnitException(database.getName(), duplicatedStorageUnitNames));
     }
     
+    /**
+     * 校验失败的分支使用 {@code MissingRequiredStorageUnitsException} 说明失败原因.
+     *
+     * @param storageUnitNames 存储单元名称集合
+     */
     private void checkStorageUnitNameExisted(final Collection<String> storageUnitNames) {
         Collection<String> notExistedStorageUnitNames = storageUnitNames.stream().filter(each -> !database.getResourceMetaData().getStorageUnits().containsKey(each)).collect(Collectors.toList());
         ShardingSpherePreconditions.checkMustEmpty(notExistedStorageUnitNames, () -> new MissingRequiredStorageUnitsException(database.getName(), notExistedStorageUnitNames));
     }
     
+    /**
+     * 检查数据库.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private void checkDatabase(final AlterStorageUnitStatement sqlStatement) {
         Collection<String> invalidStorageUnitNames = sqlStatement.getStorageUnits().stream().collect(Collectors.toMap(DataSourceSegment::getName, each -> each)).entrySet().stream()
                 .filter(each -> !isSameDatabase(each.getValue(), database.getResourceMetaData().getStorageUnits().get(each.getKey()))).map(Entry::getKey).collect(Collectors.toSet());
         ShardingSpherePreconditions.checkMustEmpty(invalidStorageUnitNames, () -> new AlterStorageUnitConnectionInfoException(invalidStorageUnitNames));
     }
     
+    /**
+     * 上层入口见 {@link #checkDatabase}.
+     *
+     * @param segment 语句片段
+     * @param storageUnit 存储单元
+     * @return 条件满足时返回 true
+     */
     private boolean isSameDatabase(final DataSourceSegment segment, final StorageUnit storageUnit) {
         String hostName = null;
         String port = null;
@@ -112,6 +145,12 @@ public final class AlterStorageUnitExecutor implements DistSQLUpdateExecutor<Alt
         return Objects.equals(hostName, connectionProps.getHostname()) && Objects.equals(port, String.valueOf(connectionProps.getPort())) && Objects.equals(database, connectionProps.getCatalog());
     }
     
+    /**
+     * 上层入口见 {@link #executeUpdate}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 结果
+     */
     private Collection<PrivilegeCheckType> getExpectedPrivileges(final AlterStorageUnitStatement sqlStatement) {
         Collection<PrivilegeCheckType> result = sqlStatement.getExpectedPrivileges().stream().map(each -> PrivilegeCheckType.valueOf(each.toUpperCase())).collect(Collectors.toSet());
         if (result.isEmpty()) {
@@ -120,6 +159,11 @@ public final class AlterStorageUnitExecutor implements DistSQLUpdateExecutor<Alt
         return result;
     }
     
+    /**
+     * 此实现的类型标识为 {@code AlterStorageUnitStatement.class}.
+     *
+     * @see DistSQLUpdateExecutor#getType
+     */
     @Override
     public Class<AlterStorageUnitStatement> getType() {
         return AlterStorageUnitStatement.class;

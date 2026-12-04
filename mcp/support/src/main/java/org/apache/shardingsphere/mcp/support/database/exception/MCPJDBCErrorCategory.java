@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.mcp.support.database.exception;
 
 /**
+ * 枚举 MCP 服务中的{@code MCPJDBCErrorCategory} 取值。
  * MCP JDBC error category.
  */
 public enum MCPJDBCErrorCategory {

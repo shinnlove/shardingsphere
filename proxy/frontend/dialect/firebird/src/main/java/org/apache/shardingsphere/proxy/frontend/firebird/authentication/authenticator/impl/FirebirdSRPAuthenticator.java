@@ -24,12 +24,16 @@ import org.apache.shardingsphere.proxy.frontend.firebird.authentication.authenti
 import org.firebirdsql.util.ByteArrayHelper;
 
 /**
+ * 扩展 {@link FirebirdAuthenticator}，提供 {@code FirebirdSRPAuthenticator} 的专用实现。
  * SRP authenticator for Firebird.
  * 
  * @see <a href=https://github.com/FirebirdSQL/jaybird/blob/Branch_5_0/src/main/org/firebirdsql/gds/ng/wire/auth/srp/SrpAuthenticationPlugin.java>Jaybird implementation</a>
  */
 public final class FirebirdSRPAuthenticator implements FirebirdAuthenticator {
     
+    /**
+     * 此方法实现 {@link org.apache.shardingsphere.authentication.Authenticator#authenticate} 定义的契约.
+     */
     @Override
     public boolean authenticate(final ShardingSphereUser user, final Object[] authInfo) {
         FirebirdSRPAuthenticationData authData = (FirebirdSRPAuthenticationData) authInfo[1];
@@ -38,6 +42,11 @@ public final class FirebirdSRPAuthenticator implements FirebirdAuthenticator {
         return serverProof.equals(clientProof);
     }
     
+    /**
+     * 取 {@code FirebirdAuthenticationMethod.SRP.getMethodName} 的返回值作为本次调用结果.
+     *
+     * @see org.apache.shardingsphere.authentication.Authenticator#getAuthenticationMethodName
+     */
     @Override
     public String getAuthenticationMethodName() {
         return FirebirdAuthenticationMethod.SRP.getMethodName();

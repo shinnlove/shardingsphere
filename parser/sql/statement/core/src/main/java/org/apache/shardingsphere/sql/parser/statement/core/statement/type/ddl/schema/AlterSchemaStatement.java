@@ -26,6 +26,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.Iden
 import java.util.Optional;
 
 /**
+ * 表示 {@code ALTER SCHEMA} 的语句模型。解析结果中的{@code schemaName}、{@code renameSchema} 由这个节点保存。
  * Alter schema statement.
  */
 @Getter
@@ -36,11 +37,17 @@ public final class AlterSchemaStatement extends DDLStatement {
     
     private IdentifierValue renameSchema;
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public AlterSchemaStatement(final DatabaseType databaseType) {
         super(databaseType);
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get rename schema.
      *
      * @return rename schema

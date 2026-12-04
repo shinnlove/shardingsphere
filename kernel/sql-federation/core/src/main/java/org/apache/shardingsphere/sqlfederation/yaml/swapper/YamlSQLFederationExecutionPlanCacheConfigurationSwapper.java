@@ -22,10 +22,16 @@ import org.apache.shardingsphere.sqlfederation.config.SQLFederationCacheOption;
 import org.apache.shardingsphere.sqlfederation.yaml.config.YamlSQLFederationExecutionPlanCacheRuleConfiguration;
 
 /**
+ * 将 YAML 节点转换为 {@code SQLFederationCacheOption}，供规则或配置的 Java API 使用。
  * YAML SQL federation execution plan cache configuration swapper.
  */
 public final class YamlSQLFederationExecutionPlanCacheConfigurationSwapper implements YamlConfigurationSwapper<YamlSQLFederationExecutionPlanCacheRuleConfiguration, SQLFederationCacheOption> {
     
+    /**
+     * 将 Java 配置写成对应的 YAML 配置节点.
+     *
+     * @see YamlConfigurationSwapper#swapToYamlConfiguration
+     */
     @Override
     public YamlSQLFederationExecutionPlanCacheRuleConfiguration swapToYamlConfiguration(final SQLFederationCacheOption data) {
         YamlSQLFederationExecutionPlanCacheRuleConfiguration result = new YamlSQLFederationExecutionPlanCacheRuleConfiguration();
@@ -34,6 +40,11 @@ public final class YamlSQLFederationExecutionPlanCacheConfigurationSwapper imple
         return result;
     }
     
+    /**
+     * 创建 {@link SQLFederationCacheOption} 作为返回值.
+     *
+     * @see YamlConfigurationSwapper#swapToObject
+     */
     @Override
     public SQLFederationCacheOption swapToObject(final YamlSQLFederationExecutionPlanCacheRuleConfiguration yamlConfig) {
         return new SQLFederationCacheOption(yamlConfig.getInitialCapacity(), yamlConfig.getMaximumSize());

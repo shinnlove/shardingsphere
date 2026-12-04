@@ -28,10 +28,14 @@ import java.util.HashSet;
 import java.util.Map;
 
 /**
+ * 通过 {@link InUsedStorageUnitRetriever} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code SingleRule.class}。
  * In used single storage unit retriever.
  */
 public final class InUsedSingleStorageUnitRetriever implements InUsedStorageUnitRetriever<SingleRule> {
     
+    /**
+     * 此方法实现 {@link InUsedStorageUnitRetriever#getInUsedResources} 定义的契约.
+     */
     @Override
     public Collection<String> getInUsedResources(final ShowRulesUsedStorageUnitStatement sqlStatement, final SingleRule rule) {
         SingleDataNodeRuleAttribute attribute = rule.getAttributes().getAttribute(SingleDataNodeRuleAttribute.class);
@@ -46,6 +50,11 @@ public final class InUsedSingleStorageUnitRetriever implements InUsedStorageUnit
         return result;
     }
     
+    /**
+     * 此实现的类型标识为 {@code SingleRule.class}.
+     *
+     * @see InUsedStorageUnitRetriever#getType
+     */
     @Override
     public Class<SingleRule> getType() {
         return SingleRule.class;

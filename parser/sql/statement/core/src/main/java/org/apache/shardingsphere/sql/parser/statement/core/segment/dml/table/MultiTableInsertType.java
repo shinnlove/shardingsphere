@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.sql.parser.statement.core.segment.dml.table;
 
 /**
+ * 枚举 SQL 解析中的{@code MultiTableInsertType} 取值。
  * Multi table insert type.
  */
 public enum MultiTableInsertType {

@@ -22,20 +22,36 @@ import org.apache.shardingsphere.sql.parser.api.parser.SQLParser;
 import org.apache.shardingsphere.sql.parser.spi.DialectSQLParserFacade;
 
 /**
+ * 通过 {@link DialectSQLParserFacade} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "Presto"}。
  * SQL parser facade for presto.
  */
 public final class PrestoParserFacade implements DialectSQLParserFacade {
     
+    /**
+     * 使用的词法分析器为 {@code PrestoLexer.class}.
+     *
+     * @see DialectSQLParserFacade#getLexerClass
+     */
     @Override
     public Class<? extends SQLLexer> getLexerClass() {
         return PrestoLexer.class;
     }
     
+    /**
+     * 使用的语法分析器为 {@code PrestoParser.class}.
+     *
+     * @see DialectSQLParserFacade#getParserClass
+     */
     @Override
     public Class<? extends SQLParser> getParserClass() {
         return PrestoParser.class;
     }
     
+    /**
+     * 适用的数据库方言为 {@code "Presto"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "Presto";

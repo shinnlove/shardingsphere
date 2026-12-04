@@ -23,6 +23,7 @@ import org.apache.shardingsphere.database.protocol.mysql.packet.command.MySQLCom
 import org.apache.shardingsphere.database.protocol.mysql.payload.MySQLPacketPayload;
 
 /**
+ * 表示 {@code MySQLComStmtClose} 协议包。
  * COM_STMT_CLOSE command packet for MySQL.
  *
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/page_protocol_com_stmt_close.html">COM_STMT_CLOSE</a>
@@ -32,6 +33,11 @@ public final class MySQLComStmtClosePacket extends MySQLCommandPacket {
     
     private final int statementId;
     
+    /**
+     * 由 {@code payload.readInt4()} 初始化 {@code statementId}.
+     *
+     * @param payload 协议负载
+     */
     public MySQLComStmtClosePacket(final MySQLPacketPayload payload) {
         super(MySQLCommandPacketType.COM_STMT_CLOSE);
         statementId = payload.readInt4();

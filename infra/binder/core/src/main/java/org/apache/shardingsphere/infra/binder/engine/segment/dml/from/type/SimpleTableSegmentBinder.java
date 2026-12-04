@@ -82,16 +82,18 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 为 {@code SIMPLE TABLE} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Simple table segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class SimpleTableSegmentBinder {
     
     /**
+     * 结合绑定上下文处理 {@code SIMPLE TABLE}，为下游补齐能够从元数据取得的语义信息。
      * Bind simple table segment.
      *
-     * @param segment simple table segment
-     * @param binderContext SQL statement binder context
+     * @param segment 语句片段 (simple table segment)
+     * @param binderContext 名称绑定上下文 (SQL statement binder context)
      * @param tableBinderContexts table binder contexts
      * @return bound simple table segment
      */
@@ -125,12 +127,26 @@ public final class SimpleTableSegmentBinder {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #bind}.
+     *
+     * @param tableAliasOrName 表别名或名称
+     * @param tableBinderContext 表名称绑定上下文
+     * @return 结果
+     */
     private static Multimap<CaseInsensitiveString, TableSegmentBinderContext> createTableBinderContexts(final String tableAliasOrName, final TableSegmentBinderContext tableBinderContext) {
         Multimap<CaseInsensitiveString, TableSegmentBinderContext> result = LinkedHashMultimap.create();
         result.put(CaseInsensitiveString.of(tableAliasOrName), tableBinderContext);
         return result;
     }
     
+    /**
+     * 取得逻辑数据库名称.
+     *
+     * @param segment 语句片段
+     * @param binderContext 名称绑定上下文
+     * @return 逻辑数据库名称
+     */
     private static IdentifierValue getDatabaseName(final SimpleTableSegment segment, final SQLStatementBinderContext binderContext) {
         DialectDatabaseMetaData dialectDatabaseMetaData = new DatabaseTypeRegistry(binderContext.getSqlStatement().getDatabaseType()).getDialectDatabaseMetaData();
         Optional<IdentifierValue> ownerDatabaseName = segment.getDbLink().isPresent()
@@ -146,6 +162,14 @@ public final class SimpleTableSegmentBinder {
         return result;
     }
     
+    /**
+     * 满足 {@code null != currentDatabase && currentDatabase.containsSchema(owner)}时返回 {@code Optional.empty()}.
+     *
+     * @param segment 语句片段
+     * @param binderContext 名称绑定上下文
+     * @param dialectDatabaseMetaData 数据库方言元数据
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<IdentifierValue> getOwnerDatabaseName(final SimpleTableSegment segment, final SQLStatementBinderContext binderContext,
                                                                   final DialectDatabaseMetaData dialectDatabaseMetaData) {
         if (!dialectDatabaseMetaData.getSchemaOption().getDefaultSchema().isPresent() || !segment.getOwner().isPresent() || segment.getOwner().get().getOwner().isPresent()) {
@@ -159,6 +183,14 @@ public final class SimpleTableSegmentBinder {
         return binderContext.getMetaData().containsDatabase(owner) ? Optional.of(owner) : Optional.empty();
     }
     
+    /**
+     * 取得Schema名.
+     *
+     * @param segment 语句片段
+     * @param binderContext 名称绑定上下文
+     * @param databaseName 逻辑数据库名称
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<IdentifierValue> getSchemaName(final SimpleTableSegment segment, final SQLStatementBinderContext binderContext, final IdentifierValue databaseName) {
         if (segment.getDbLink().isPresent()) {
             return getDefaultSchemaName(binderContext.getMetaData().getDatabase(databaseName), binderContext.getCurrentSchema());
@@ -171,6 +203,14 @@ public final class SimpleTableSegmentBinder {
         return result;
     }
     
+    /**
+     * 取得Schema 名称值.
+     *
+     * @param segment 语句片段
+     * @param binderContext 名称绑定上下文
+     * @param databaseName 逻辑数据库名称
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<IdentifierValue> getSchemaNameValue(final SimpleTableSegment segment, final SQLStatementBinderContext binderContext, final IdentifierValue databaseName) {
         DatabaseType databaseType = binderContext.getSqlStatement().getDatabaseType();
         DatabaseTypeRegistry databaseTypeRegistry = new DatabaseTypeRegistry(databaseType);
@@ -199,6 +239,13 @@ public final class SimpleTableSegmentBinder {
         return Optional.ofNullable(database.getDefaultSchemaName()).map(IdentifierValue::new);
     }
     
+    /**
+     * 取得默认Schema 名称.
+     *
+     * @param database 数据库
+     * @param currentSchema 当前Schema
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<IdentifierValue> getDefaultSchemaName(final ShardingSphereDatabase database, final Collection<IdentifierValue> currentSchema) {
         for (IdentifierValue each : currentSchema) {
             if (database.containsSchema(each)) {
@@ -208,6 +255,14 @@ public final class SimpleTableSegmentBinder {
         return Optional.ofNullable(database.getDefaultSchemaName()).map(IdentifierValue::new);
     }
     
+    /**
+     * 为 {@link #getSchemaNameValue} 计算所需结果，返回路径使用 {@code Optional.empty()}.
+     *
+     * @param database 数据库
+     * @param tableName 表名
+     * @param schemaSearchPath schema search path
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<IdentifierValue> findSchemaIdentifierByTableName(final ShardingSphereDatabase database, final IdentifierValue tableName,
                                                                              final Collection<IdentifierValue> schemaSearchPath) {
         for (IdentifierValue each : schemaSearchPath) {
@@ -219,6 +274,13 @@ public final class SimpleTableSegmentBinder {
         return Optional.empty();
     }
     
+    /**
+     * 处理 {@code findUniqueSchemaIdentifierByTableName} 时使用 {@link IdentifierValue}.
+     *
+     * @param database 数据库
+     * @param tableName 表名
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<IdentifierValue> findUniqueSchemaIdentifierByTableName(final ShardingSphereDatabase database, final IdentifierValue tableName) {
         IdentifierValue result = null;
         for (ShardingSphereSchema each : database.getAllSchemas()) {
@@ -233,6 +295,13 @@ public final class SimpleTableSegmentBinder {
         return Optional.ofNullable(result);
     }
     
+    /**
+     * 满足 {@code defaultSchemaName.filter(database::containsSchema).isPresent()}时返回 {@code defaultSchemaName}.
+     *
+     * @param database 数据库
+     * @param defaultSchemaName 默认Schema 名称
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<IdentifierValue> getCreateSchemaName(final ShardingSphereDatabase database, final Optional<IdentifierValue> defaultSchemaName) {
         if (defaultSchemaName.filter(database::containsSchema).isPresent()) {
             return defaultSchemaName;
@@ -241,6 +310,13 @@ public final class SimpleTableSegmentBinder {
         return 1 == schemas.size() ? Optional.of(new IdentifierValue(schemas.iterator().next().getName())) : defaultSchemaName;
     }
     
+    /**
+     * 处理 {@code isSystemSchema} 时使用 {@link SystemDatabase}.
+     *
+     * @param database 数据库
+     * @param schema Schema
+     * @return 条件满足时返回 true
+     */
     private static boolean isSystemSchema(final ShardingSphereDatabase database, final ShardingSphereSchema schema) {
         for (String each : new SystemDatabase(database.getProtocolType()).getSystemSchemas()) {
             if (each.equalsIgnoreCase(schema.getName())) {
@@ -254,6 +330,16 @@ public final class SimpleTableSegmentBinder {
         return getOwnerDatabaseName(segment, binderContext, dialectDatabaseMetaData).isPresent();
     }
     
+    /**
+     * 满足 {@code !(binderContext.getSqlStatement() instanceof UpdateStatement)}时返回 {@code false}.
+     *
+     * @param binderContext 名称绑定上下文
+     * @param tableBinderContexts table binder contexts
+     * @param schemaName Schema 名称
+     * @param tableNameValue 表名值
+     * @param segment 语句片段
+     * @return 条件满足时返回 true
+     */
     private static boolean isUpdateTargetTableAlias(final SQLStatementBinderContext binderContext, final Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts,
                                                     final Optional<IdentifierValue> schemaName, final String tableNameValue, final SimpleTableSegment segment) {
         if (!(binderContext.getSqlStatement() instanceof UpdateStatement)) {
@@ -279,6 +365,17 @@ public final class SimpleTableSegmentBinder {
                 || tableBinderContexts.values().stream().anyMatch(each -> isSameUpdateTargetTableContext(segment, schemaName, tableNameValue, each));
     }
     
+    /**
+     * 处理 {@code bindUpdateTargetTableAlias} 时使用 {@link TableNameSegment}、{@link TableSegmentBoundInfo}.
+     *
+     * @param segment 语句片段
+     * @param binderContext 名称绑定上下文
+     * @param tableBinderContexts table binder contexts
+     * @param databaseName 逻辑数据库名称
+     * @param schemaName Schema 名称
+     * @param tableName 表名
+     * @return 结果
+     */
     private static SimpleTableSegment bindUpdateTargetTableAlias(final SimpleTableSegment segment, final SQLStatementBinderContext binderContext,
                                                                  final Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts, final IdentifierValue databaseName,
                                                                  final Optional<IdentifierValue> schemaName, final IdentifierValue tableName) {
@@ -304,12 +401,29 @@ public final class SimpleTableSegmentBinder {
         return result;
     }
     
+    /**
+     * 由 {@link #isUpdateTargetTableAlias} 和 {@link #bindUpdateTargetTableAlias} 复用该处理步骤.
+     *
+     * @param targetTable 目标表
+     * @param schemaName Schema 名称
+     * @param tableName 表名
+     * @param tableBinderContext 表名称绑定上下文
+     * @return 条件满足时返回 true
+     */
     private static boolean isSameUpdateTargetTableContext(final SimpleTableSegment targetTable, final Optional<IdentifierValue> schemaName, final String tableName,
                                                           final TableSegmentBinderContext tableBinderContext) {
         return tableBinderContext.getOriginalTableName().map(each -> each.getValue().equalsIgnoreCase(tableName)).orElse(false)
                 && isSameUpdateTargetOwner(targetTable, schemaName, tableBinderContext);
     }
     
+    /**
+     * 上层入口见 {@link #isSameUpdateTargetTableContext}.
+     *
+     * @param targetTable 目标表
+     * @param schemaName Schema 名称
+     * @param tableBinderContext 表名称绑定上下文
+     * @return 条件满足时返回 true
+     */
     private static boolean isSameUpdateTargetOwner(final SimpleTableSegment targetTable, final Optional<IdentifierValue> schemaName,
                                                    final TableSegmentBinderContext tableBinderContext) {
         Optional<OwnerSegment> originalOwner = tableBinderContext.getOriginalOwner();
@@ -325,6 +439,16 @@ public final class SimpleTableSegmentBinder {
                 && (!targetOwner.getOwner().isPresent() || isSameOwner(targetOwner.getOwner().get(), originalOwner.getOwner().get()));
     }
     
+    /**
+     * 满足 {@code "DUAL".equalsIgnoreCase(tableNameValue)}时提前结束本次处理.
+     *
+     * @param binderContext 名称绑定上下文
+     * @param schema Schema
+     * @param schemaName Schema 名称
+     * @param tableName 表名
+     * @param segment 语句片段
+     * @param tableBinderContexts table binder contexts
+     */
     private static void checkTableExists(final SQLStatementBinderContext binderContext, final ShardingSphereSchema schema, final Optional<IdentifierValue> schemaName,
                                          final IdentifierValue tableName, final SimpleTableSegment segment, final Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts) {
         String tableNameValue = tableName.getValue();
@@ -394,10 +518,24 @@ public final class SimpleTableSegmentBinder {
         return simpleTableSegment.getTableName().getIdentifier().getValue().equalsIgnoreCase(tableName);
     }
     
+    /**
+     * 判断是否满足 {@code isRenameTable} 的条件，具体匹配项见本方法的分支.
+     *
+     * @param alterTableStatement 变更表语句
+     * @param tableName 表名
+     * @return 条件满足时返回 true
+     */
     private static boolean isRenameTable(final AlterTableStatement alterTableStatement, final String tableName) {
         return alterTableStatement.getRenameTable().isPresent() && alterTableStatement.getRenameTable().get().getTableName().getIdentifier().getValue().equalsIgnoreCase(tableName);
     }
     
+    /**
+     * 判断是否满足 {@code isRenameTable} 的条件，具体匹配项见本方法的分支.
+     *
+     * @param renameTableStatement rename table statement
+     * @param tableName 表名
+     * @return 条件满足时返回 true
+     */
     private static boolean isRenameTable(final RenameTableStatement renameTableStatement, final String tableName) {
         for (RenameTableDefinitionSegment each : renameTableStatement.getRenameTables()) {
             if (each.getRenameTable().getTableName().getIdentifier().getValue().equalsIgnoreCase(tableName)) {
@@ -411,6 +549,14 @@ public final class SimpleTableSegmentBinder {
         return alterViewStatement.getRenameView().isPresent() && alterViewStatement.getRenameView().get().getTableName().getIdentifier().getValue().equalsIgnoreCase(tableName);
     }
     
+    /**
+     * 检查表元数据.
+     *
+     * @param binderContext 名称绑定上下文
+     * @param schema Schema
+     * @param schemaName Schema 名称
+     * @param tableName 表名
+     */
     private static void checkTableMetadata(final SQLStatementBinderContext binderContext, final ShardingSphereSchema schema, final String schemaName, final IdentifierValue tableName) {
         if (binderContext.getHintValueContext().isSkipMetadataValidate() || null == schema) {
             return;
@@ -439,6 +585,16 @@ public final class SimpleTableSegmentBinder {
         }
     }
     
+    /**
+     * 满足 {@code externalTableBinderContext.isPresent()}时返回 {@code externalTableBinderContext}.
+     *
+     * @param segment 语句片段
+     * @param schema Schema
+     * @param databaseName 逻辑数据库名称
+     * @param schemaName Schema 名称
+     * @param binderContext 名称绑定上下文
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<SimpleTableSegmentBinderContext> createSimpleTableBinderContext(final SimpleTableSegment segment, final ShardingSphereSchema schema, final IdentifierValue databaseName,
                                                                                             final IdentifierValue schemaName, final SQLStatementBinderContext binderContext) {
         IdentifierValue tableName = segment.getTableName().getIdentifier();
@@ -463,6 +619,14 @@ public final class SimpleTableSegmentBinder {
         return Optional.of(result);
     }
     
+    /**
+     * 满足 {@code segment.getOwner().isPresent()}时返回 {@code Optional.empty()}.
+     *
+     * @param segment 语句片段
+     * @param tableName 表名
+     * @param binderContext 名称绑定上下文
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<SimpleTableSegmentBinderContext> createExternalTableBinderContext(final SimpleTableSegment segment, final IdentifierValue tableName,
                                                                                               final SQLStatementBinderContext binderContext) {
         if (segment.getOwner().isPresent()) {
@@ -482,6 +646,15 @@ public final class SimpleTableSegmentBinder {
         return Optional.of(result);
     }
     
+    /**
+     * 创建投影片段集合.构造过程使用 {@link ColumnSegmentBoundInfo}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param databaseName 逻辑数据库名称
+     * @param schemaName Schema 名称
+     * @param tableName 表名
+     * @return 结果
+     */
     private static Collection<ProjectionSegment> createProjectionSegments(final CreateTableStatement sqlStatement, final IdentifierValue databaseName,
                                                                           final IdentifierValue schemaName, final IdentifierValue tableName) {
         Collection<ProjectionSegment> result = new LinkedList<>();
@@ -493,6 +666,17 @@ public final class SimpleTableSegmentBinder {
         return result;
     }
     
+    /**
+     * 将 {@code result} 包装为有值的 Optional 返回.
+     *
+     * @param segment 语句片段
+     * @param schema Schema
+     * @param databaseName 逻辑数据库名称
+     * @param schemaName Schema 名称
+     * @param binderContext 名称绑定上下文
+     * @param tableName 表名
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<SimpleTableSegmentBinderContext> createSimpleTableSegmentBinderContextWithMetaData(final SimpleTableSegment segment, final ShardingSphereSchema schema,
                                                                                                                final IdentifierValue databaseName, final IdentifierValue schemaName,
                                                                                                                final SQLStatementBinderContext binderContext, final IdentifierValue tableName) {
@@ -508,6 +692,17 @@ public final class SimpleTableSegmentBinder {
         return Optional.of(result);
     }
     
+    /**
+     * 创建列片段.
+     *
+     * @param segment 语句片段
+     * @param databaseName 逻辑数据库名称
+     * @param schemaName Schema 名称
+     * @param column 列
+     * @param quoteCharacter quote character
+     * @param tableName 表名
+     * @return 结果
+     */
     private static ColumnSegment createColumnSegment(final SimpleTableSegment segment, final IdentifierValue databaseName, final IdentifierValue schemaName,
                                                      final ShardingSphereColumn column, final QuoteCharacter quoteCharacter, final IdentifierValue tableName) {
         ColumnSegment result = new ColumnSegment(0, 0, new IdentifierValue(column.getName(), quoteCharacter));
@@ -517,6 +712,14 @@ public final class SimpleTableSegmentBinder {
         return result;
     }
     
+    /**
+     * 处理 {@code isDummyTable} 时使用 {@link DatabaseTypeRegistry}.
+     *
+     * @param segment 语句片段
+     * @param schema Schema
+     * @param binderContext 名称绑定上下文
+     * @return 条件满足时返回 true
+     */
     @HighFrequencyInvocation
     private static boolean isDummyTable(final SimpleTableSegment segment, @Nullable final ShardingSphereSchema schema, final SQLStatementBinderContext binderContext) {
         if (!(binderContext.getSqlStatement() instanceof SelectStatement) || ((SelectStatement) binderContext.getSqlStatement()).getFrom().orElse(null) != segment

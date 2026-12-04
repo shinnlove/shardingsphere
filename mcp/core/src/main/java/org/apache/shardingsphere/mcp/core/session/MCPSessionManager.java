@@ -35,6 +35,7 @@ import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Consumer;
 
 /**
+ * MCP 服务中的{@code MCPSessionManager}，保存{@code transactionResourceManager}、{@code sessions}、{@code sessionCloseListeners}。
  * MCP session manager.
  */
 public final class MCPSessionManager {
@@ -46,11 +47,17 @@ public final class MCPSessionManager {
     
     private final List<Consumer<String>> sessionCloseListeners = new CopyOnWriteArrayList<>();
     
+    /**
+     * 初始化 {@code transactionResourceManager}，由 {@code MCPJdbcTransactionResourceManager} 承担该对象内的相应职责.
+     *
+     * @param databases 数据库集合
+     */
     public MCPSessionManager(final Map<String, RuntimeDatabaseConfiguration> databases) {
         transactionResourceManager = new MCPJdbcTransactionResourceManager(databases);
     }
     
     /**
+     * 将调用交给 {@code ShardingSpherePreconditions.checkState}。
      * Create a new session.
      *
      * @param sessionIdentity session identity
@@ -61,9 +68,10 @@ public final class MCPSessionManager {
     }
     
     /**
+     * 使用 Optional 表示查找结果。底层值为空时返回 Optional.empty()。
      * Find session identity.
      *
-     * @param sessionId session id
+     * @param sessionId 会话标识 (session id)
      * @return session identity
      */
     public Optional<MCPSessionIdentity> findSessionIdentity(final String sessionId) {
@@ -81,9 +89,10 @@ public final class MCPSessionManager {
     }
     
     /**
+     * 取 {@code sessions.containsKey} 的返回值作为本次调用结果。
      * Determine whether a session exists.
      *
-     * @param sessionId session id
+     * @param sessionId 会话标识 (session id)
      * @return session exists or not
      */
     public boolean hasSession(final String sessionId) {
@@ -91,6 +100,7 @@ public final class MCPSessionManager {
     }
     
     /**
+     * 将调用交给 {@code sessionCloseListeners.add}。
      * Add a callback invoked during session close, before the session identifier becomes reusable.
      *
      * @param sessionCloseListener session close listener
@@ -100,9 +110,10 @@ public final class MCPSessionManager {
     }
     
     /**
+     * {@code sessionState}为空时提前结束本次处理。
      * Close the session and rollback any pending work.
      *
-     * @param sessionId session identifier
+     * @param sessionId 会话标识 (session identifier)
      */
     void closeSession(final String sessionId) {
         SessionState sessionState = sessions.get(sessionId);
@@ -122,11 +133,24 @@ public final class MCPSessionManager {
         }
     }
     
+    /**
+     * 查找执行锁.
+     *
+     * @param sessionId 会话标识
+     * @return {@code ReentrantLock} 类型的结果
+     */
     ReentrantLock findExecutionLock(final String sessionId) {
         SessionState sessionState = sessions.get(sessionId);
         return null == sessionState ? null : sessionState.executionLock;
     }
     
+    /**
+     * 结果为空时抛出 {@code MCPSessionNotExistedException}.
+     *
+     * @param sessionId 会话标识
+     * @return 必需执行锁
+     * @throws MCPSessionNotExistedException 命中方法体中的异常分支
+     */
     ReentrantLock getRequiredExecutionLock(final String sessionId) {
         ReentrantLock result = findExecutionLock(sessionId);
         if (null == result) {
@@ -135,10 +159,22 @@ public final class MCPSessionManager {
         return result;
     }
     
+    /**
+     * 创建 {@code LinkedHashSet} 作为返回值.
+     *
+     * @return 结果集合，元素类型为 {@code String}
+     */
     Set<String> getSessionIds() {
         return new LinkedHashSet<>(sessions.keySet());
     }
     
+    /**
+     * 结果为空时抛出 {@code MCPSessionNotExistedException}.
+     *
+     * @param sessionId 会话标识
+     * @return 必需会话状态
+     * @throws MCPSessionNotExistedException 命中方法体中的异常分支
+     */
     private SessionState getRequiredSessionState(final String sessionId) {
         SessionState result = sessions.get(sessionId);
         if (null == result) {
@@ -153,6 +189,9 @@ public final class MCPSessionManager {
         }
     }
     
+    /**
+     * MCP 服务中的{@code SessionState}，保存{@code executionLock}、{@code identity}.
+     */
     @RequiredArgsConstructor
     private static final class SessionState {
         

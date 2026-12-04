@@ -21,12 +21,19 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.SyntaxSQLException;
 
 /**
+ * 报告 {@code AmbiguousColumn} 错误。
  * Ambiguous column exception.
  */
 public final class AmbiguousColumnException extends SyntaxSQLException {
     
     private static final long serialVersionUID = -9002743483594729164L;
     
+    /**
+     * 以 {@code XOpenSQLState.GENERAL_ERROR} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param columnExpression 列表达式
+     * @param segmentTypeMessage 片段类型消息
+     */
     public AmbiguousColumnException(final String columnExpression, final String segmentTypeMessage) {
         super(XOpenSQLState.GENERAL_ERROR, 22, "Column '%s' in %s is ambiguous.", columnExpression, segmentTypeMessage);
     }

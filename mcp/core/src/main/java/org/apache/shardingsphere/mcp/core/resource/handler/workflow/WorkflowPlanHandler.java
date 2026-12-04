@@ -27,22 +27,38 @@ import org.apache.shardingsphere.mcp.support.workflow.model.WorkflowFieldNames;
 import org.apache.shardingsphere.mcp.support.workflow.service.WorkflowPlanPayloadBuilder;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.core.handler.core.CoreResourceHandlers#addTopLevelHandlers} 构造。调用方可通过 {@link MCPResourceHandler} 的契约使用该实现。
  * Handler for workflow plan resource URI.
  */
 public final class WorkflowPlanHandler implements MCPResourceHandler<MCPFeatureRequestContext> {
     
     private static final String URI_PATTERN = "shardingsphere://workflows/{plan_id}";
     
+    /**
+     * 匹配的上下文类型为 {@code MCPFeatureRequestContext.class}.
+     *
+     * @see MCPResourceHandler#getContextType
+     */
     @Override
     public Class<MCPFeatureRequestContext> getContextType() {
         return MCPFeatureRequestContext.class;
     }
     
+    /**
+     * 资源的 URI 模板为 {@code URI_PATTERN}.
+     *
+     * @see MCPResourceHandler#getResourceUriTemplate
+     */
     @Override
     public String getResourceUriTemplate() {
         return URI_PATTERN;
     }
     
+    /**
+     * 在处理过程中构造 {@link MCPMapPayload}.
+     *
+     * @see MCPResourceHandler#handle
+     */
     @Override
     public MCPSuccessPayload handle(final MCPFeatureRequestContext handlerContext, final MCPResourceURIVariables uriVariables) {
         WorkflowContextSnapshot snapshot = handlerContext.getWorkflowSessionContext().getRequired(uriVariables.getValue(WorkflowFieldNames.PLAN_ID));

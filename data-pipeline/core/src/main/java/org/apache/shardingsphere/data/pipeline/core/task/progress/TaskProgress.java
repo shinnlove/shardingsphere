@@ -20,11 +20,13 @@ package org.apache.shardingsphere.data.pipeline.core.task.progress;
 import org.apache.shardingsphere.data.pipeline.core.ingest.position.IngestPosition;
 
 /**
+ * 定义 数据管道中的扩展契约。可从实现 {@link InventoryTaskProgress} 进入具体处理。
  * Task progress.
  */
 public interface TaskProgress {
     
     /**
+     * 取得位置。
      * Get position.
      *
      * @return position

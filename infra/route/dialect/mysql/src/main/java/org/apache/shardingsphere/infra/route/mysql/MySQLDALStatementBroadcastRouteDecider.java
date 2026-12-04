@@ -29,15 +29,24 @@ import org.apache.shardingsphere.sql.parser.statement.mysql.dal.show.variable.My
 import java.util.Optional;
 
 /**
+ * 通过 {@link DialectDALStatementBroadcastRouteDecider} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "MySQL"}。
  * Dialect DAL statement broadcast route decider for MySQL.
  */
 public final class MySQLDALStatementBroadcastRouteDecider implements DialectDALStatementBroadcastRouteDecider {
     
+    /**
+     * 此实现对 {@code isDataSourceBroadcastRoute} 的判断固定为 {@code false}.
+     *
+     * @see DialectDALStatementBroadcastRouteDecider#isDataSourceBroadcastRoute
+     */
     @Override
     public boolean isDataSourceBroadcastRoute(final DALStatement sqlStatement) {
         return false;
     }
     
+    /**
+     * 此方法实现 {@link DialectDALStatementBroadcastRouteDecider#isInstanceBroadcastRoute} 定义的契约.
+     */
     @Override
     public boolean isInstanceBroadcastRoute(final DALStatement sqlStatement) {
         Optional<AllowNotUseDatabaseSQLStatementAttribute> attribute = sqlStatement.getAttributes().findAttribute(AllowNotUseDatabaseSQLStatementAttribute.class);
@@ -49,11 +58,21 @@ public final class MySQLDALStatementBroadcastRouteDecider implements DialectDALS
                 || sqlStatement instanceof MySQLSetResourceGroupStatement;
     }
     
+    /**
+     * 最终按 {@code sqlStatement instanceof MySQLShowVariablesStatement} 判断.
+     *
+     * @see DialectDALStatementBroadcastRouteDecider#isDataSourceUnicastRoute
+     */
     @Override
     public boolean isDataSourceUnicastRoute(final DALStatement sqlStatement) {
         return sqlStatement instanceof MySQLShowVariablesStatement;
     }
     
+    /**
+     * 适用的数据库方言为 {@code "MySQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "MySQL";

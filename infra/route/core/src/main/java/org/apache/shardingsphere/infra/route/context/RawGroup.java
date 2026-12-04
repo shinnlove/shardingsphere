@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.infra.route.context;
 
 /**
+ * 定义 SQL 路由中的{@code RawGroup} 契约。
  * Raw rule group.
  */
 public interface RawGroup {

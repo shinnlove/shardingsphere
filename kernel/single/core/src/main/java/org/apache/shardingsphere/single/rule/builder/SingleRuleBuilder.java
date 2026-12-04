@@ -29,21 +29,37 @@ import org.apache.shardingsphere.single.rule.SingleRule;
 import java.util.Collection;
 
 /**
+ * 通过 {@link DatabaseRuleBuilder} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code SingleRuleConfiguration.class}。
  * Single rule builder.
  */
 public final class SingleRuleBuilder implements DatabaseRuleBuilder<SingleRuleConfiguration> {
     
+    /**
+     * 创建 {@link SingleRule} 作为返回值.
+     *
+     * @see DatabaseRuleBuilder#build
+     */
     @Override
     public SingleRule build(final SingleRuleConfiguration ruleConfig, final String databaseName, final DatabaseType protocolType,
                             final ResourceMetaData resourceMetaData, final Collection<ShardingSphereRule> builtRules, final ComputeNodeInstanceContext computeNodeInstanceContext) {
         return new SingleRule(ruleConfig, databaseName, protocolType, resourceMetaData.getDataSourceMap(), builtRules);
     }
     
+    /**
+     * 排序值为 {@code SingleOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return SingleOrder.ORDER;
     }
     
+    /**
+     * 匹配的目标类型为 {@code SingleRuleConfiguration.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<SingleRuleConfiguration> getTypeClass() {
         return SingleRuleConfiguration.class;

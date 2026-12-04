@@ -42,12 +42,18 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
+ * 通过 {@link ContextManagerLifecycleListener} 服务描述文件注册的提供者。
  * Pipeline context manager lifecycle listener.
  */
 @ContextManagerLifecycleListenerModeRequired("Cluster")
 @Slf4j
 public final class PipelineContextManagerLifecycleListener implements ContextManagerLifecycleListener {
     
+    /**
+     * 满足 {@code DefaultDatabase.LOGIC_NAME.equals(preSelectedDatabaseName)}时提前结束本次处理.
+     *
+     * @see ContextManagerLifecycleListener#onInitialized
+     */
     @Override
     public void onInitialized(final ContextManager contextManager) {
         String preSelectedDatabaseName = contextManager.getPreSelectedDatabaseName();
@@ -72,6 +78,11 @@ public final class PipelineContextManagerLifecycleListener implements ContextMan
         }
     }
     
+    /**
+     * 处理 {@code dispatchEnablePipelineJobStartEvent} 时使用 {@link PipelineJobManager}.
+     *
+     * @param contextKey 上下文键
+     */
     private void dispatchEnablePipelineJobStartEvent(final PipelineContextKey contextKey) {
         JobConfigurationAPI jobConfigAPI = PipelineAPIFactory.getJobConfigurationAPI(contextKey);
         List<JobBriefInfo> allJobsBriefInfo = PipelineAPIFactory.getJobStatisticsAPI(contextKey).getAllJobsBriefInfo()
@@ -103,6 +114,11 @@ public final class PipelineContextManagerLifecycleListener implements ContextMan
         }
     }
     
+    /**
+     * 处理 {@code onDestroyed} 时使用 {@link PipelineContextKey}.
+     *
+     * @see ContextManagerLifecycleListener#onDestroyed
+     */
     @Override
     public void onDestroyed(final ContextManager contextManager) {
         PipelineContextKey contextKey = new PipelineContextKey(

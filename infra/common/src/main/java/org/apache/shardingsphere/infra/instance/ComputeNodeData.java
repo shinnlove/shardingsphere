@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.instance.yaml.YamlComputeNodeDataSwapper#swapToObject} 构造。
  * Compute node data.
  */
 @RequiredArgsConstructor

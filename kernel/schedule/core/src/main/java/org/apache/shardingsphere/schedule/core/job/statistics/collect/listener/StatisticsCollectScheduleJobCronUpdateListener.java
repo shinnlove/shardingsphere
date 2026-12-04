@@ -21,10 +21,16 @@ import org.apache.shardingsphere.mode.manager.listener.StatisticsCollectJobCronU
 import org.apache.shardingsphere.schedule.core.job.statistics.collect.StatisticsCollectJobWorker;
 
 /**
+ * 通过 {@link StatisticsCollectJobCronUpdateListener} 服务描述文件注册的提供者。
  * Statistics collect schedule job cron update listener.
  */
 public final class StatisticsCollectScheduleJobCronUpdateListener implements StatisticsCollectJobCronUpdateListener {
     
+    /**
+     * 在此实现中调用 {@code updateJobConfiguration}.
+     *
+     * @see StatisticsCollectJobCronUpdateListener#updated
+     */
     @Override
     public void updated() {
         try {

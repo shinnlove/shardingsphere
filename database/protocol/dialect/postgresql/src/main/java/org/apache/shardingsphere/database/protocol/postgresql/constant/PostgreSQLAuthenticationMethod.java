@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.database.protocol.constant.AuthenticationMethod;
 
 /**
+ * 枚举 数据库线协议中的{@code PostgreSQLAuthenticationMethod} 取值。
  * Authentication method for PostgreSQL.
  *
  * @see <a href="https://www.postgresql.org/docs/14/auth-password.html">Password Authentication</a>

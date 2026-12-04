@@ -31,16 +31,27 @@ import java.sql.SQLException;
 import java.util.Map.Entry;
 
 /**
+ * 通过 {@link JobConfigurationChangedProcessor} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "MIGRATION"}。
  * Migration job configuration changed processor.
  */
 @Slf4j
 public final class MigrationJobConfigurationChangedProcessor implements JobConfigurationChangedProcessor<MigrationJobConfiguration> {
     
+    /**
+     * 创建 {@link MigrationJob} 作为返回值.
+     *
+     * @see JobConfigurationChangedProcessor#createJob
+     */
     @Override
     public PipelineJob createJob(final MigrationJobConfiguration jobConfig) {
         return new MigrationJob();
     }
     
+    /**
+     * 处理 {@code clean} 时使用 {@link YamlMigrationJobConfigurationSwapper}、{@link IncrementalTaskPositionManager}.
+     *
+     * @see JobConfigurationChangedProcessor#clean
+     */
     @Override
     public void clean(final JobConfiguration jobConfig) {
         MigrationJobConfiguration migrationJobConfig = new YamlMigrationJobConfigurationSwapper().swapToObject(jobConfig.getJobParameter());
@@ -53,6 +64,11 @@ public final class MigrationJobConfigurationChangedProcessor implements JobConfi
         }
     }
     
+    /**
+     * 此实现的类型标识为 {@code "MIGRATION"}.
+     *
+     * @see JobConfigurationChangedProcessor#getType
+     */
     @Override
     public String getType() {
         return "MIGRATION";

@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.sql.parser.statement.core.value.literal.LiteralValue;
 
 /**
+ * SQL 解析中的{@code OtherLiteralValue}，保存值。
  * Other literal value.
  */
 @RequiredArgsConstructor

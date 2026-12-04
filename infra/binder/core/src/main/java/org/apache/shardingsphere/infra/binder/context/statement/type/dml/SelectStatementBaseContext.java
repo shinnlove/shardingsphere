@@ -83,6 +83,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
+ * SQL 绑定中的{@code SelectStatementBaseContext}，保存语法解析得到的语句对象、{@code dataModificationBaseContexts}、{@code tablesContext}。
  * Select SQL statement base context.
  */
 @Getter
@@ -115,6 +116,14 @@ public final class SelectStatementBaseContext implements SQLStatementContext {
     
     private boolean needAggregateRewrite;
     
+    /**
+     * 初始化 {@code tablesContext}，由 {@code TablesContext} 承担该对象内的相应职责.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param metaData 元数据
+     * @param currentDatabaseName 会话当前选用的数据库名
+     * @param inheritedTables inherited tables
+     */
     public SelectStatementBaseContext(final SelectStatement sqlStatement, final ShardingSphereMetaData metaData, final String currentDatabaseName, final Collection<TableSegment> inheritedTables) {
         this.sqlStatement = sqlStatement;
         dataModificationBaseContexts = sqlStatement.getWith().isPresent()
@@ -132,6 +141,12 @@ public final class SelectStatementBaseContext implements SQLStatementContext {
         containsEnhancedTable = isContainsEnhancedTable(metaData, tablesContext.getDatabaseNames(), currentDatabaseName);
     }
     
+    /**
+     * 处理 {@code createWhereSegments} 时使用 {@link WhereSegment}.
+     *
+     * @param selectStatement 选择语句
+     * @return 结果
+     */
     private Collection<WhereSegment> createWhereSegments(final SelectStatement selectStatement) {
         Collection<WhereSegment> result = new LinkedList<>();
         selectStatement.getWhere().ifPresent(result::add);
@@ -142,6 +157,12 @@ public final class SelectStatementBaseContext implements SQLStatementContext {
         return result;
     }
     
+    /**
+     * 处理 {@code getAllTableSegments} 时使用 {@link TableExtractor}.
+     *
+     * @param inheritedTables inherited tables
+     * @return 结果
+     */
     private Collection<TableSegment> getAllTableSegments(final Collection<TableSegment> inheritedTables) {
         TableExtractor tableExtractor = new TableExtractor();
         appendInheritedSimpleTables(inheritedTables, tableExtractor);
@@ -183,6 +204,13 @@ public final class SelectStatementBaseContext implements SQLStatementContext {
         return false;
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnknownDatabaseException} 说明失败原因.
+     *
+     * @param metaData 元数据
+     * @param databaseName 逻辑数据库名称
+     * @return 结果集合，元素类型为 {@code TableMapperRuleAttribute}
+     */
     private Collection<TableMapperRuleAttribute> getTableMapperRuleAttributes(final ShardingSphereMetaData metaData, final String databaseName) {
         if (null == databaseName) {
             ShardingSpherePreconditions.checkMustEmpty(tablesContext.getSimpleTables(), NoDatabaseSelectedException::new);
@@ -193,6 +221,14 @@ public final class SelectStatementBaseContext implements SQLStatementContext {
         return database.getRuleMetaData().getAttributes(TableMapperRuleAttribute.class);
     }
     
+    /**
+     * 创建子查询上下文集合.构造过程使用 {@link SelectStatementContext}.
+     *
+     * @param metaData 元数据
+     * @param currentDatabaseName 会话当前选用的数据库名
+     * @param tableSegments 表片段集合
+     * @return 结果
+     */
     private Map<Integer, SelectStatementContext> createSubqueryContexts(final ShardingSphereMetaData metaData, final String currentDatabaseName, final Collection<TableSegment> tableSegments) {
         Collection<SubquerySegment> subquerySegments = SubqueryExtractor.extractSubquerySegments(sqlStatement, false);
         Map<Integer, SelectStatementContext> result = new HashMap<>(subquerySegments.size(), 1F);
@@ -205,6 +241,7 @@ public final class SelectStatementBaseContext implements SQLStatementContext {
     }
     
     /**
+     * 以 {@code sqlStatement.getFrom().isPresent() && sqlStatement.getFrom().get() instanceof JoinTableSegment} 的结果判断当前条件。
      * Judge whether contains join query or not.
      *
      * @return whether contains join query or not
@@ -214,6 +251,7 @@ public final class SelectStatementBaseContext implements SQLStatementContext {
     }
     
     /**
+     * 最终按 {@code !subqueryContexts.isEmpty()} 判断。
      * Judge whether contains subquery or not.
      *
      * @return whether contains subquery or not
@@ -223,6 +261,7 @@ public final class SelectStatementBaseContext implements SQLStatementContext {
     }
     
     /**
+     * 最终按 {@code sqlStatement.getHaving().isPresent()} 判断。
      * Judge whether contains having or not.
      *
      * @return whether contains having or not
@@ -232,6 +271,7 @@ public final class SelectStatementBaseContext implements SQLStatementContext {
     }
     
     /**
+     * 最终按 {@code sqlStatement.getCombine().isPresent()} 判断。
      * Judge whether contains combine or not.
      *
      * @return whether contains combine or not
@@ -259,6 +299,11 @@ public final class SelectStatementBaseContext implements SQLStatementContext {
         return false;
     }
     
+    /**
+     * 为 {@link #isContainsDollarParameterMarker} 计算所需结果，返回路径使用 {@code ExpressionExtractor.getParameterMarkerExpressions(expressions)}.
+     *
+     * @return 结果集合，元素类型为 {@code ParameterMarkerExpressionSegment}
+     */
     private Collection<ParameterMarkerExpressionSegment> getParameterMarkerExpressions() {
         Collection<ExpressionSegment> expressions = new LinkedList<>();
         for (WhereSegment each : whereSegments) {
@@ -278,6 +323,12 @@ public final class SelectStatementBaseContext implements SQLStatementContext {
         return aggregationProjections.size() > 1 && !aggregationDistinctProjections.isEmpty() && aggregationProjections.size() != aggregationDistinctProjections.size();
     }
     
+    /**
+     * 可从本类的 {@link #isContainsPartialDistinctAggregation} 跟入此方法.
+     *
+     * @param projections projections
+     * @return 结果
+     */
     private Collection<Projection> getAggregationProjections(final Collection<Projection> projections) {
         Collection<Projection> result = new LinkedList<>();
         for (Projection each : projections) {
@@ -289,9 +340,10 @@ public final class SelectStatementBaseContext implements SQLStatementContext {
     }
     
     /**
+     * 设置索引集合。
      * Set indexes.
      *
-     * @param columnLabelIndexMap map for column label and index
+     * @param columnLabelIndexMap 结果列标签索引映射 (map for column label and index)
      */
     public void setIndexes(final Map<String, Integer> columnLabelIndexMap) {
         setIndexForAggregationProjection(columnLabelIndexMap);
@@ -333,6 +385,12 @@ public final class SelectStatementBaseContext implements SQLStatementContext {
         }
     }
     
+    /**
+     * 满足 {@code projectionsContext.isUnqualifiedShorthandProjection()}时返回 {@code Optional.empty()}.
+     *
+     * @param orderByItem 顺序依据条目
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<String> getAlias(final OrderByItemSegment orderByItem) {
         if (projectionsContext.isUnqualifiedShorthandProjection()) {
             return Optional.empty();
@@ -357,6 +415,12 @@ public final class SelectStatementBaseContext implements SQLStatementContext {
         return projection instanceof ColumnProjection && name.equalsIgnoreCase(((ColumnProjection) projection).getName().getValue());
     }
     
+    /**
+     * 取得顺序条目文本.
+     *
+     * @param orderByItemSegment 顺序依据条目片段
+     * @return 顺序条目文本
+     */
     private String getOrderItemText(final TextOrderByItemSegment orderByItemSegment) {
         if (orderByItemSegment instanceof ColumnOrderByItemSegment) {
             return SQLUtils.getExactlyValue(((ColumnOrderByItemSegment) orderByItemSegment).getColumn().getIdentifier().getValue());
@@ -365,6 +429,7 @@ public final class SelectStatementBaseContext implements SQLStatementContext {
     }
     
     /**
+     * 满足 {@code orderByContext.isGenerated()}时返回 {@code true}。
      * Judge whether group by items and order by items can be proven to refer to the same select items in the same sequence, ignoring order direction.
      *
      * <p>Either order direction keeps rows of the same group by keys adjacent in the merged result, so the direction-insensitive judgment
@@ -389,6 +454,13 @@ public final class SelectStatementBaseContext implements SQLStatementContext {
         return true;
     }
     
+    /**
+     * 满足 {@code groupBySegment.getClass() != orderBySegment.getClass()}时返回 {@code false}.
+     *
+     * @param groupByItem 分组依据条目
+     * @param orderByItem 顺序依据条目
+     * @return 条件满足时返回 true
+     */
     private boolean isSameGroupByAndOrderByItem(final OrderByItem groupByItem, final OrderByItem orderByItem) {
         if (0 != groupByItem.getIndex() && 0 != orderByItem.getIndex() && groupByItem.getIndex() != orderByItem.getIndex()) {
             return false;
@@ -409,6 +481,13 @@ public final class SelectStatementBaseContext implements SQLStatementContext {
         return false;
     }
     
+    /**
+     * 为 {@link #isSameGroupByAndOrderByItem} 计算所需结果，返回路径使用 {@code !isAmbiguousProjectionReference(groupByColumn)}.
+     *
+     * @param groupByColumn 分组依据列
+     * @param orderByColumn 顺序依据列
+     * @return 条件满足时返回 true
+     */
     private boolean isSameColumn(final ColumnSegment groupByColumn, final ColumnSegment orderByColumn) {
         ColumnSegmentBoundInfo groupByBoundInfo = groupByColumn.getColumnBoundInfo();
         ColumnSegmentBoundInfo orderByBoundInfo = orderByColumn.getColumnBoundInfo();
@@ -427,6 +506,12 @@ public final class SelectStatementBaseContext implements SQLStatementContext {
         return !isAmbiguousProjectionReference(groupByColumn);
     }
     
+    /**
+     * 满足 {@code column.getOwner().isPresent()}时返回 {@code false}.
+     *
+     * @param column 列
+     * @return 条件满足时返回 true
+     */
     private boolean isAmbiguousProjectionReference(final ColumnSegment column) {
         if (null != column.getNestedObjectAttributes() && !column.getNestedObjectAttributes().isEmpty()) {
             return true;
@@ -447,6 +532,13 @@ public final class SelectStatementBaseContext implements SQLStatementContext {
         return false;
     }
     
+    /**
+     * 由 {@link #isSameColumn} 和 {@link #isAmbiguousProjectionReference} 复用该处理步骤.
+     *
+     * @param left left
+     * @param right right
+     * @return 条件满足时返回 true
+     */
     private boolean isSameColumnBoundInfo(final ColumnSegmentBoundInfo left, final ColumnSegmentBoundInfo right) {
         if (null == left || null == right || left.getTableSourceType() != right.getTableSourceType()) {
             return false;
@@ -458,9 +550,10 @@ public final class SelectStatementBaseContext implements SQLStatementContext {
     }
     
     /**
+     * 满足 {@code expandProjections.size() < columnIndex}时返回 {@code Optional.empty()}。
      * Find column bound info.
      *
-     * @param columnIndex column index
+     * @param columnIndex 列下标 (column index)
      * @return column bound info
      */
     public Optional<ColumnSegmentBoundInfo> findColumnBoundInfo(final int columnIndex) {
@@ -479,6 +572,7 @@ public final class SelectStatementBaseContext implements SQLStatementContext {
     }
     
     /**
+     * 检查是否包含表子查询。
      * Judge whether sql statement contains table subquery segment or not.
      *
      * @return whether sql statement contains table subquery segment or not
@@ -496,6 +590,11 @@ public final class SelectStatementBaseContext implements SQLStatementContext {
         return containsEnhancedTable && !containsPivotOutputShorthandProjection() && !projectionsContext.getExpandProjections().isEmpty();
     }
     
+    /**
+     * 上层入口见 {@link #containsDerivedProjections}.
+     *
+     * @return 条件满足时返回 true
+     */
     private boolean containsPivotOutputShorthandProjection() {
         for (ProjectionSegment each : sqlStatement.getProjections().getProjections()) {
             if (each instanceof ShorthandProjectionSegment && isPivotOutputShorthandProjection((ShorthandProjectionSegment) each)) {
@@ -505,6 +604,12 @@ public final class SelectStatementBaseContext implements SQLStatementContext {
         return false;
     }
     
+    /**
+     * 满足 {@code !sqlStatement.getFrom().isPresent()}时返回 {@code false}.
+     *
+     * @param projectionSegment 投影片段
+     * @return 条件满足时返回 true
+     */
     private boolean isPivotOutputShorthandProjection(final ShorthandProjectionSegment projectionSegment) {
         if (!sqlStatement.getFrom().isPresent()) {
             return false;
@@ -513,6 +618,13 @@ public final class SelectStatementBaseContext implements SQLStatementContext {
         return projectionSegment.getOwner().isPresent() ? isOwnerPivotTable(projectionSegment.getOwner().get().getIdentifier().getValue(), from) : containsPivotTable(from);
     }
     
+    /**
+     * 最终按 {@code hasPivot(tableSegment) && isOwnerOfTable(owner, tableSegment)} 判断.
+     *
+     * @param owner 限定该名称的对象
+     * @param tableSegment 表片段
+     * @return 条件满足时返回 true
+     */
     private boolean isOwnerPivotTable(final String owner, final TableSegment tableSegment) {
         if (tableSegment instanceof JoinTableSegment) {
             JoinTableSegment joinTableSegment = (JoinTableSegment) tableSegment;
@@ -526,6 +638,12 @@ public final class SelectStatementBaseContext implements SQLStatementContext {
                 || tableSegment instanceof SimpleTableSegment && ((SimpleTableSegment) tableSegment).getTableName().getIdentifier().getValue().equalsIgnoreCase(owner);
     }
     
+    /**
+     * 为 {@link #isPivotOutputShorthandProjection} 计算所需结果，返回路径使用 {@code hasPivot(tableSegment)}.
+     *
+     * @param tableSegment 表片段
+     * @return 条件满足时返回 true
+     */
     private boolean containsPivotTable(final TableSegment tableSegment) {
         if (tableSegment instanceof JoinTableSegment) {
             JoinTableSegment joinTableSegment = (JoinTableSegment) tableSegment;

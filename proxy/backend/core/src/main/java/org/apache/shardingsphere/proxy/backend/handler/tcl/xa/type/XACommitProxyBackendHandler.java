@@ -26,15 +26,20 @@ import org.apache.shardingsphere.proxy.backend.session.ConnectionSession;
 import java.sql.SQLException;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.backend.handler.tcl.xa.XATCLProxyBackendHandlerFactory#newInstance} 构造。调用方可通过 {@link ProxyBackendHandler} 的契约使用该实现。
  * XA commit proxy backend handler.
  */
 @RequiredArgsConstructor
 public final class XACommitProxyBackendHandler implements ProxyBackendHandler {
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
     private final DatabaseProxyConnector databaseProxyConnector;
     
+    /**
+     * 此方法实现 {@link ProxyBackendHandler#execute} 定义的契约.
+     */
     @Override
     public ResponseHeader execute() throws SQLException {
         try {

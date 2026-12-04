@@ -29,16 +29,18 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.Betw
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.ExpressionSegment;
 
 /**
+ * 为 {@code BETWEEN EXPRESSION} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Between expression binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class BetweenExpressionSegmentBinder {
     
     /**
+     * 结合绑定上下文处理 {@code BETWEEN EXPRESSION}，为下游补齐能够从元数据取得的语义信息。
      * Bind between expression.
      *
-     * @param segment between expression segment
-     * @param binderContext SQL statement binder context
+     * @param segment 语句片段 (between expression segment)
+     * @param binderContext 名称绑定上下文 (SQL statement binder context)
      * @param tableBinderContexts table binder contexts
      * @param outerTableBinderContexts outer table binder contexts
      * @return bound between segment

@@ -22,14 +22,16 @@ import org.apache.shardingsphere.infra.util.eventbus.EventSubscriber;
 import org.apache.shardingsphere.mode.spi.repository.PersistRepository;
 
 /**
+ * 继承 {@link ShardingSphereSPI}，声明更具体的接口契约。
  * Deliver event subscriber factory.
  */
 public interface DeliverEventSubscriber extends ShardingSphereSPI, EventSubscriber {
     
     /**
+     * 设置仓库。
      * Set persist repository.
      *
-     * @param repository persist repository
+     * @param repository 持久化仓库 (persist repository)
      */
     void setRepository(PersistRepository repository);
 }

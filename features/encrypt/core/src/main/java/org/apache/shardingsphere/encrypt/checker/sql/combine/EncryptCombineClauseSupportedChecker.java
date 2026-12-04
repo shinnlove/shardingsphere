@@ -31,11 +31,17 @@ import org.apache.shardingsphere.infra.metadata.database.schema.model.ShardingSp
 import java.util.Collection;
 
 /**
+ * 扩展 {@link SupportedSQLChecker}，提供 {@code EncryptCombineClauseSupportedChecker} 的专用实现。
  * Combine clause supported checker for encrypt.
  */
 @HighFrequencyInvocation
 public final class EncryptCombineClauseSupportedChecker implements SupportedSQLChecker<SQLStatementContext, EncryptRule> {
     
+    /**
+     * 满足 {@code isContainsCombine(sqlStatementContext)}时返回 {@code true}.
+     *
+     * @see SupportedSQLChecker#isCheck
+     */
     @Override
     public boolean isCheck(final SQLStatementContext sqlStatementContext) {
         if (isContainsCombine(sqlStatementContext)) {
@@ -53,6 +59,11 @@ public final class EncryptCombineClauseSupportedChecker implements SupportedSQLC
         return sqlStatementContext instanceof SelectStatementContext && ((SelectStatementContext) sqlStatementContext).isContainsCombine();
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnsupportedEncryptSQLException} 说明失败原因.
+     *
+     * @see SupportedSQLChecker#check
+     */
     @Override
     public void check(final EncryptRule rule, final ShardingSphereDatabase database, final ShardingSphereSchema currentSchema, final SQLStatementContext sqlStatementContext) {
         Collection<String> tableNames = SQLStatementContextExtractor.getTableNames(database, sqlStatementContext);

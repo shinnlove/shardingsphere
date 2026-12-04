@@ -32,6 +32,7 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 
 /**
+ * 将 YAML 节点转换为 {@code AuthorityRuleConfiguration}，供规则或配置的 Java API 使用。通过 {@link YamlRuleConfigurationSwapper} 的 SPI 描述文件注册。
  * YAML Authority rule configuration swapper.
  */
 public final class YamlAuthorityRuleConfigurationSwapper implements YamlRuleConfigurationSwapper<YamlAuthorityRuleConfiguration, AuthorityRuleConfiguration> {
@@ -40,6 +41,11 @@ public final class YamlAuthorityRuleConfigurationSwapper implements YamlRuleConf
     
     private final YamlAlgorithmConfigurationSwapper algorithmSwapper = new YamlAlgorithmConfigurationSwapper();
     
+    /**
+     * 将 Java 配置写成对应的 YAML 配置节点.
+     *
+     * @see org.apache.shardingsphere.infra.util.yaml.swapper.YamlConfigurationSwapper#swapToYamlConfiguration
+     */
     @Override
     public YamlAuthorityRuleConfiguration swapToYamlConfiguration(final AuthorityRuleConfiguration data) {
         YamlAuthorityRuleConfiguration result = new YamlAuthorityRuleConfiguration();
@@ -50,6 +56,11 @@ public final class YamlAuthorityRuleConfigurationSwapper implements YamlRuleConf
         return result;
     }
     
+    /**
+     * 从 YAML 节点还原对应的 Java 配置对象.
+     *
+     * @see org.apache.shardingsphere.infra.util.yaml.swapper.YamlConfigurationSwapper#swapToObject
+     */
     @Override
     public AuthorityRuleConfiguration swapToObject(final YamlAuthorityRuleConfiguration yamlConfig) {
         Collection<UserConfiguration> users = yamlConfig.getUsers().stream().map(userSwapper::swapToObject).collect(Collectors.toList());
@@ -62,16 +73,31 @@ public final class YamlAuthorityRuleConfigurationSwapper implements YamlRuleConf
         return new AuthorityRuleConfiguration(users, provider, authenticators, yamlConfig.getDefaultAuthenticator());
     }
     
+    /**
+     * 匹配的目标类型为 {@code AuthorityRuleConfiguration.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<AuthorityRuleConfiguration> getTypeClass() {
         return AuthorityRuleConfiguration.class;
     }
     
+    /**
+     * 规则在 YAML 中的标签为 {@code "AUTHORITY"}.
+     *
+     * @see YamlRuleConfigurationSwapper#getRuleTagName
+     */
     @Override
     public String getRuleTagName() {
         return "AUTHORITY";
     }
     
+    /**
+     * 排序值为 {@code AuthorityOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return AuthorityOrder.ORDER;

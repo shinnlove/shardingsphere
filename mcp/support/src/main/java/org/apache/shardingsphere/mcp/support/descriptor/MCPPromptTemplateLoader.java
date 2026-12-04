@@ -29,6 +29,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
+ * 从 {@link #load} 可进入MCP 服务的处理逻辑。
  * MCP prompt template loader.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -37,9 +38,10 @@ public final class MCPPromptTemplateLoader {
     private static final Pattern PLACEHOLDER_PATTERN = Pattern.compile("\\{\\{\\s*([a-zA-Z0-9_.-]+)\\s*}}");
     
     /**
+     * 取 {@code MCPMarkdownResourceLoader.load} 的返回值作为本次调用结果。
      * Load template from classpath.
      *
-     * @param templateResource template resource
+     * @param templateResource 模板资源 (template resource)
      * @return template text
      * @throws IllegalStateException when the template cannot be loaded
      */

@@ -20,12 +20,18 @@ package org.apache.shardingsphere.single.exception;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 在 单表规则 路径上报告 {@code DropNotEmptySchema} 错误。可从 {@link org.apache.shardingsphere.single.checker.sql.schema.SingleDropSchemaSupportedChecker#check} 的构造位置查看触发条件。
  * Drop not empty schema exception.
  */
 public final class DropNotEmptySchemaException extends SingleDefinitionException {
     
     private static final long serialVersionUID = 5285619119572894557L;
     
+    /**
+     * 以 {@code XOpenSQLState.FEATURE_NOT_SUPPORTED} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param schemaName Schema 名称
+     */
     public DropNotEmptySchemaException(final String schemaName) {
         super(XOpenSQLState.FEATURE_NOT_SUPPORTED, 3, "Can not drop schema '%s' because of contains tables.", schemaName);
     }

@@ -23,6 +23,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dal.FromDatab
 import java.util.Optional;
 
 /**
+ * 数据分片中的{@code ShowShardingTableRulesUsedAuditorStatement}，保存{@code auditorName}。
  * Show sharding table rules used auditor statement.
  */
 public final class ShowShardingTableRulesUsedAuditorStatement extends ShowDatabaseRulesStatement {
@@ -35,6 +36,7 @@ public final class ShowShardingTableRulesUsedAuditorStatement extends ShowDataba
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get auditor name.
      *
      * @return auditor name.

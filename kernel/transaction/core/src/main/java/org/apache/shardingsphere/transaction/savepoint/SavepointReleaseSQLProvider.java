@@ -21,12 +21,14 @@ import org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI;
 import org.apache.shardingsphere.infra.spi.annotation.SingletonSPI;
 
 /**
+ * 定义 事务管理中的扩展契约。可从实现 {@link org.apache.shardingsphere.transaction.savepoint.dialect.MySQLSavepointReleaseSQLProvider} 进入具体处理。
  * Savepoint release SQL provider.
  */
 @SingletonSPI
 public interface SavepointReleaseSQLProvider extends DatabaseTypedSPI {
     
     /**
+     * 取得SQL。
      * Get release savepoint SQL.
      *
      * @param savepointName savepoint name

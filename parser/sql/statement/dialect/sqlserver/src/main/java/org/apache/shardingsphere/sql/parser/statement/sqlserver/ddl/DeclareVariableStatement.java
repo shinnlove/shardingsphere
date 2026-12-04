@@ -26,6 +26,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DD
 import java.util.Collection;
 
 /**
+ * 表示 {@code DECLARE VARIABLE} 的语句模型。解析结果中的{@code variableName}、{@code columnDefinitions} 由这个节点保存。
  * Declare table variable statement for SQLServer.
  */
 @Getter
@@ -35,6 +36,13 @@ public final class DeclareVariableStatement extends DDLStatement {
     
     private final Collection<ColumnDefinitionSegment> columnDefinitions;
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param variableName variable name
+     * @param columnDefinitions 列定义集合
+     */
     public DeclareVariableStatement(final DatabaseType databaseType, final VariableSegment variableName, final Collection<ColumnDefinitionSegment> columnDefinitions) {
         super(databaseType);
         this.variableName = variableName;

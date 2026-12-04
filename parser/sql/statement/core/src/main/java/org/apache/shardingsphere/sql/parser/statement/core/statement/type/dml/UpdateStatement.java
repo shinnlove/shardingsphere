@@ -37,6 +37,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.t
 import java.util.Optional;
 
 /**
+ * 表示 {@code UPDATE} 的语句模型。解析结果中的{@code table}、{@code setAssignment}、{@code where} 由这个节点保存。
  * Update statement.
  */
 @Getter
@@ -74,6 +75,26 @@ public final class UpdateStatement extends DMLStatement {
     
     private final SQLStatementAttributes attributes;
     
+    /**
+     * 初始化 {@code attributes}，由 {@code SQLStatementAttributes} 承担该对象内的相应职责.
+     *
+     * @param databaseType 数据库方言类型
+     * @param table 表
+     * @param setAssignment set assignment
+     * @param where where
+     * @param orderBy 顺序依据
+     * @param limit 数量上限
+     * @param from 来源于
+     * @param deleteWhere delete where
+     * @param with 包含
+     * @param returning returning
+     * @param errorLogging error logging
+     * @param withTableHint 包含表Hint
+     * @param optionHint 选项Hint
+     * @param output 输出对象
+     * @param targetTableIsFromAlias target table is from alias
+     * @param ignore ignore
+     */
     @Builder
     private UpdateStatement(final DatabaseType databaseType, final TableSegment table, final SetAssignmentSegment setAssignment, final WhereSegment where,
                             final OrderBySegment orderBy, final LimitSegment limit, final TableSegment from, final WhereSegment deleteWhere, final WithSegment with,
@@ -99,6 +120,7 @@ public final class UpdateStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get where.
      *
      * @return where
@@ -108,6 +130,7 @@ public final class UpdateStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get assignment.
      *
      * @return assignment
@@ -117,6 +140,7 @@ public final class UpdateStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get order by.
      *
      * @return order by
@@ -126,6 +150,7 @@ public final class UpdateStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get limit.
      *
      * @return limit
@@ -135,6 +160,7 @@ public final class UpdateStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get option hint.
      *
      * @return option hint
@@ -144,6 +170,7 @@ public final class UpdateStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get output.
      *
      * @return output
@@ -153,6 +180,7 @@ public final class UpdateStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get from.
      *
      * @return from
@@ -162,6 +190,7 @@ public final class UpdateStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get delete where.
      *
      * @return delete where
@@ -171,6 +200,7 @@ public final class UpdateStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get with.
      *
      * @return with
@@ -180,6 +210,7 @@ public final class UpdateStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get returning.
      *
      * @return returning segment
@@ -189,6 +220,7 @@ public final class UpdateStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get error logging segment.
      *
      * @return error logging segment
@@ -198,6 +230,7 @@ public final class UpdateStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get with table hint.
      *
      * @return with table hint.

@@ -22,14 +22,25 @@ import org.apache.shardingsphere.database.protocol.packet.DatabasePacket;
 import org.apache.shardingsphere.database.protocol.payload.PacketPayload;
 
 /**
+ * 表示 {@code MySQL} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * Database packet for MySQL.
  */
 public abstract class MySQLPacket implements DatabasePacket {
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see DatabasePacket#write
+     */
     @Override
     public void write(final PacketPayload payload) {
         write((MySQLPacketPayload) payload);
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @param payload 协议负载
+     */
     protected abstract void write(MySQLPacketPayload payload);
 }

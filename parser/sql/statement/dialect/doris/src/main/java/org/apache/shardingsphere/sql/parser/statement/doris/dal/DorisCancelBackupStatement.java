@@ -24,6 +24,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.generic.Datab
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DALStatement;
 
 /**
+ * 表示 {@code CANCEL BACKUP} 的语句模型。解析结果中的{@code global}、{@code database} 由这个节点保存。
  * Cancel backup statement for Doris.
  */
 @Getter
@@ -34,6 +35,11 @@ public final class DorisCancelBackupStatement extends DALStatement {
     
     private DatabaseSegment database;
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public DorisCancelBackupStatement(final DatabaseType databaseType) {
         super(databaseType);
     }

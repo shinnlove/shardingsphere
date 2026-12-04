@@ -28,6 +28,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
+ * 通过 {@link ConnectionPropertiesParser} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "SQLServer"}。
  * Connection properties parser of SQLServer.
  */
 public final class SQLServerConnectionPropertiesParser implements ConnectionPropertiesParser {
@@ -36,6 +37,11 @@ public final class SQLServerConnectionPropertiesParser implements ConnectionProp
     
     private static final Pattern URL_PATTERN = Pattern.compile("jdbc:(microsoft:|tc:)?sqlserver:.*//([\\w-.]+):?(\\d*);\\S*(databaseName|database)=([\\w-.]+);?", Pattern.CASE_INSENSITIVE);
     
+    /**
+     * 本方法包含 {@link UnrecognizedDatabaseURLException}、{@link ConnectionProperties} 的构造逻辑.
+     *
+     * @see ConnectionPropertiesParser#parse
+     */
     @Override
     public ConnectionProperties parse(final String url, final String username, final String catalog) {
         Matcher matcher = URL_PATTERN.matcher(url);
@@ -43,6 +49,11 @@ public final class SQLServerConnectionPropertiesParser implements ConnectionProp
         return new ConnectionProperties(matcher.group(2), Strings.isNullOrEmpty(matcher.group(3)) ? DEFAULT_PORT : Integer.parseInt(matcher.group(3)), matcher.group(5), null, new Properties());
     }
     
+    /**
+     * 适用的数据库方言为 {@code "SQLServer"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "SQLServer";

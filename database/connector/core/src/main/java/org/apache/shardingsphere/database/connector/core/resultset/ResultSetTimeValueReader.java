@@ -21,6 +21,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 /**
+ * 定义 数据库方言适配中的{@code ResultSetTimeValueReader} 契约。
  * TIME value reader scoped to one JDBC result set.
  */
 @FunctionalInterface

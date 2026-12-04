@@ -20,6 +20,7 @@ package org.apache.shardingsphere.mode.exclusive.callback;
 import java.sql.SQLException;
 
 /**
+ * 定义 运行模式与元数据治理中的{@code ExclusiveOperationVoidCallback} 契约。
  * Exclusive operation void callback.
  */
 @FunctionalInterface

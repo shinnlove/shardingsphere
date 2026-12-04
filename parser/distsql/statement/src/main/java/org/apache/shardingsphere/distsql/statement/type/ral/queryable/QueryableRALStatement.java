@@ -20,6 +20,7 @@ package org.apache.shardingsphere.distsql.statement.type.ral.queryable;
 import org.apache.shardingsphere.distsql.statement.type.ral.RALStatement;
 
 /**
+ * 解析后的 DistSQL 语句节点 {@code QueryableRALStatement}。
  * Queryable RAL statement.
  */
 public abstract class QueryableRALStatement extends RALStatement {

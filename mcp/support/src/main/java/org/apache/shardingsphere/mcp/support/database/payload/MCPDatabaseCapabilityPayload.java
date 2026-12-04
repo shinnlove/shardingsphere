@@ -26,6 +26,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code MCPDatabaseCapabilityPayload}，保存{@code databaseCapability}。
  * Database capability resource payload.
  */
 @RequiredArgsConstructor
@@ -33,6 +34,9 @@ public final class MCPDatabaseCapabilityPayload implements MCPSuccessPayload {
     
     private final MCPDatabaseCapability databaseCapability;
     
+    /**
+     * 此方法实现 {@link MCPSuccessPayload#toPayload} 定义的契约.
+     */
     @Override
     public Map<String, Object> toPayload() {
         Map<String, Object> result = new LinkedHashMap<>(32, 1F);

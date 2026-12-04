@@ -36,6 +36,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
+ * 从 {@link #getChangedMaxPoolSize} 可进入数据管道的处理逻辑。
  * Utility class for pipeline data source configuration.
  */
 @NoArgsConstructor(access = AccessLevel.NONE)
@@ -45,11 +46,12 @@ public final class PipelineDataSourceConfigurationUtils {
     private static final String MAX_POOL_SIZE = "maxPoolSize";
     
     /**
+     * 满足 {@code null == storageUnits || storageUnits.isEmpty()}时返回 {@code pipelineDataSourceConfig}。
      * Transform the given pipeline data source properties.
      *
-     * @param jobId job id
+     * @param jobId 作业标识 (job id)
      * @param pipelineDataSourceConfig the pipeline data source configuration to transform
-     * @param storageUnits current storage units
+     * @param storageUnits 存储单元集合 (current storage units)
      * @return transformed pipeline data source configuration
      */
     public static PipelineDataSourceConfiguration transformPipelineDataSourceConfiguration(final String jobId, final PipelineDataSourceConfiguration pipelineDataSourceConfig,
@@ -64,12 +66,13 @@ public final class PipelineDataSourceConfigurationUtils {
     }
     
     /**
+     * 满足 {@code null == storageUnits || storageUnits.isEmpty()}时返回 {@code pipelineDataSourceConfig}。
      * Transform the given pipeline data source properties.
      *
-     * @param jobId job id
-     * @param dataSourceName data source name
+     * @param jobId 作业标识 (job id)
+     * @param dataSourceName 数据源名称 (data source name)
      * @param pipelineDataSourceConfig the pipeline data source configuration to transform
-     * @param storageUnits current storage units
+     * @param storageUnits 存储单元集合 (current storage units)
      * @return transformed pipeline data source configuration
      */
     public static PipelineDataSourceConfiguration transformPipelineDataSourceConfiguration(final String jobId, final String dataSourceName,
@@ -104,11 +107,12 @@ public final class PipelineDataSourceConfigurationUtils {
     }
     
     /**
+     * 满足 {@code null == storageUnits || storageUnits.isEmpty()}时返回 {@code pipelineDataSourceConfig}。
      * Transform the given ShardingSphere pipeline data source properties.
      *
-     * @param jobId job id
+     * @param jobId 作业标识 (job id)
      * @param pipelineDataSourceConfig the pipeline data source configuration to transform
-     * @param storageUnits current storage units
+     * @param storageUnits 存储单元集合 (current storage units)
      * @return transformed pipeline data source configuration
      */
     public static ShardingSpherePipelineDataSourceConfiguration transformPipelineDataSourceConfiguration(final String jobId,
@@ -148,6 +152,15 @@ public final class PipelineDataSourceConfigurationUtils {
         return maxPoolSize.filter(size -> !String.valueOf(size).equals(String.valueOf(oldMaxPoolSize)));
     }
     
+    /**
+     * 更新最大连接池大小.
+     *
+     * @param jobId 作业标识
+     * @param dataSourceName 数据源名称
+     * @param jobPoolProps job pool props
+     * @param props 配置属性
+     * @param maxPoolSize 最大连接池大小
+     */
     private static void updateMaxPoolSize(final String jobId, final String dataSourceName, final DataSourcePoolProperties jobPoolProps, final Map<String, Object> props, final Object maxPoolSize) {
         log.info("Transform maxPoolSize from '{}' to '{}' for {} data source: {}", jobPoolProps.getPoolPropertySynonyms().getStandardProperties().get(MAX_POOL_SIZE), maxPoolSize, jobId,
                 dataSourceName);
@@ -160,6 +173,15 @@ public final class PipelineDataSourceConfigurationUtils {
         return transformStandardPipelineDataSourceConfiguration(jobId, dataSourceName, pipelineDataSourceConfig, storageUnit.getDataSourcePoolProperties());
     }
     
+    /**
+     * 满足 {@code !maxPoolSize.isPresent()}时返回 {@code pipelineDataSourceConfig}.
+     *
+     * @param jobId 作业标识
+     * @param dataSourceName 数据源名称
+     * @param pipelineDataSourceConfig pipeline data source config
+     * @param dataSourcePoolProps data source pool props
+     * @return {@code PipelineDataSourceConfiguration} 类型的结果
+     */
     @SuppressWarnings("unchecked")
     private static PipelineDataSourceConfiguration transformStandardPipelineDataSourceConfiguration(final String jobId, final String dataSourceName,
                                                                                                     final StandardPipelineDataSourceConfiguration pipelineDataSourceConfig,

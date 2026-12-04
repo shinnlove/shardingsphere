@@ -22,6 +22,7 @@ import lombok.NoArgsConstructor;
 import net.bytebuddy.dynamic.DynamicType.Builder;
 
 /**
+ * 从 {@link #intercept} 可进入Agent 插件的处理逻辑。
  * Agent builder intercept chain engine.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

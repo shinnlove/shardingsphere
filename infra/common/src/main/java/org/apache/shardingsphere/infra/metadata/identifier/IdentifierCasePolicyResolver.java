@@ -29,15 +29,17 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import javax.sql.DataSource;
 
 /**
+ * 从 {@link #resolveProtocol} 可进入该类型的处理逻辑。
  * Resolver of identifier case policy.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class IdentifierCasePolicyResolver {
     
     /**
+     * 取 {@code resolve} 的返回值作为本次调用结果。
      * Resolve protocol identifier case policy.
      *
-     * @param protocolType protocol type
+     * @param protocolType 对外使用的数据库协议类型 (protocol type)
      * @return identifier case policy set
      */
     public static IdentifierCasePolicySet resolveProtocol(final DatabaseType protocolType) {
@@ -45,16 +47,24 @@ public final class IdentifierCasePolicyResolver {
     }
     
     /**
+     * 取 {@code resolve} 的返回值作为本次调用结果。
      * Resolve storage identifier case policy.
      *
-     * @param storageType storage type
-     * @param dataSource storage data source
+     * @param storageType 存储类型 (storage type)
+     * @param dataSource 数据源 (storage data source)
      * @return identifier case policy set
      */
     public static IdentifierCasePolicySet resolveStorage(final DatabaseType storageType, final DataSource dataSource) {
         return resolve(storageType, dataSource);
     }
     
+    /**
+     * 在处理过程中构造 {@link IdentifierCasePolicyProviderContext}.
+     *
+     * @param databaseType 数据库方言类型
+     * @param dataSource 数据源
+     * @return {@code IdentifierCasePolicySet} 类型的结果
+     */
     private static IdentifierCasePolicySet resolve(final DatabaseType databaseType, final DataSource dataSource) {
         IdentifierCasePolicyProviderContext context = new IdentifierCasePolicyProviderContext(databaseType, dataSource);
         return DatabaseTypedSPILoader.findService(IdentifierCasePolicyProvider.class, databaseType)

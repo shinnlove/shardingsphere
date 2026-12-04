@@ -20,12 +20,19 @@ package org.apache.shardingsphere.single.exception;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 在 单表规则 路径上报告 {@code InvalidSingleRuleConfiguration} 错误。可从 {@link org.apache.shardingsphere.single.decorator.SingleRuleConfigurationDecorator#loadSpecifiedTablesWithExpand}
+ * 的构造位置查看触发条件。
  * Invalid single rule configuration exception.
  */
 public final class InvalidSingleRuleConfigurationException extends SingleDefinitionException {
     
     private static final long serialVersionUID = 1337703808376580240L;
     
+    /**
+     * 以 {@code XOpenSQLState.CHECK_OPTION_VIOLATION} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param message 消息
+     */
     public InvalidSingleRuleConfigurationException(final String message) {
         super(XOpenSQLState.CHECK_OPTION_VIOLATION, 0, "Invalid single rule configuration, reason is: %s.", message);
     }

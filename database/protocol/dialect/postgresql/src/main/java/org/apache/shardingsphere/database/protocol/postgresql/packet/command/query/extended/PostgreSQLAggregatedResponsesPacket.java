@@ -27,6 +27,7 @@ import org.apache.shardingsphere.database.protocol.postgresql.payload.PostgreSQL
 import java.util.List;
 
 /**
+ * 表示 {@code PostgreSQLAggregatedResponses} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * PostgreSQL aggregated responses packet.
  */
 @RequiredArgsConstructor
@@ -34,6 +35,11 @@ public final class PostgreSQLAggregatedResponsesPacket extends PostgreSQLPacket 
     
     private final List<DatabasePacket> packets;
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see DatabasePacket#write
+     */
     @Override
     protected void write(final PostgreSQLPacketPayload payload) {
         ByteBuf byteBuf = payload.getByteBuf();

@@ -28,6 +28,7 @@ import org.apache.shardingsphere.sharding.distsql.segment.strategy.ColumnKeyGene
 import org.apache.shardingsphere.sharding.distsql.segment.strategy.SequenceKeyGenerateStrategyDefinitionSegment;
 
 /**
+ * 从 {@link #createKeyGenerateStrategiesConfig} 可进入数据分片的处理逻辑。
  * Sharding key generate strategy statement converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -48,9 +49,10 @@ public final class ShardingKeyGenerateStrategyStatementConverter {
     }
     
     /**
+     * 取得主键生成器名称。
      * Get key generator name.
      *
-     * @param strategyName strategy name
+     * @param strategyName 策略名称 (strategy name)
      * @param keyGenerateStrategySegment key generate strategy segment
      * @return key generator name
      * @throws IllegalArgumentException when both key generator name and algorithm segment are absent
@@ -65,6 +67,13 @@ public final class ShardingKeyGenerateStrategyStatementConverter {
         throw new IllegalArgumentException("Either key generator name or algorithm segment must be provided.");
     }
     
+    /**
+     * 创建主键生成器名称.
+     *
+     * @param strategyName 策略名称
+     * @param algorithmSegment 算法片段
+     * @return {@code String} 类型的结果
+     */
     private static String createKeyGeneratorName(final String strategyName, final AlgorithmSegment algorithmSegment) {
         return String.format("%s_%s", strategyName, algorithmSegment.getName()).toLowerCase();
     }

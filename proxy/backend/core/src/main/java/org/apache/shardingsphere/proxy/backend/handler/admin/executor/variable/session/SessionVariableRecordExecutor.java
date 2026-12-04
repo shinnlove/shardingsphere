@@ -28,6 +28,7 @@ import java.util.Map.Entry;
 import java.util.Optional;
 
 /**
+ * Proxy 后端执行中的{@code SessionVariableRecordExecutor}，保存数据库方言类型、客户端连接会话。
  * Session variable record executor.
  */
 @RequiredArgsConstructor
@@ -36,6 +37,7 @@ public final class SessionVariableRecordExecutor {
     
     private final DatabaseType databaseType;
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
     /**

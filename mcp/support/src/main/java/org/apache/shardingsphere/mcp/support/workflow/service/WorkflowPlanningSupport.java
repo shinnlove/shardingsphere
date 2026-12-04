@@ -41,6 +41,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code WorkflowPlanningSupport}，保存{@code contextValidator}、{@code requirementCollector}。
  * Workflow planning support.
  */
 public final class WorkflowPlanningSupport {
@@ -50,9 +51,10 @@ public final class WorkflowPlanningSupport {
     private final WorkflowAlgorithmRequirementCollector requirementCollector = new WorkflowAlgorithmRequirementCollector();
     
     /**
+     * 处理 {@code createOperationIntent} 时使用 {@link ClarifiedIntent}。
      * Create workflow operation intent, leaving the operation unresolved when natural-language intent requires clarification.
      *
-     * @param request workflow request
+     * @param request 请求 (workflow request)
      * @param defaultOperationType default operation type
      * @return clarified workflow intent
      */
@@ -68,9 +70,10 @@ public final class WorkflowPlanningSupport {
     }
     
     /**
+     * 处理 {@code createFixedOperationIntent} 时使用 {@link ClarifiedIntent}。
      * Create workflow operation intent for a workflow whose operation is fixed by its contract.
      *
-     * @param request workflow request
+     * @param request 请求 (workflow request)
      * @param fixedOperationType fixed operation type
      * @return clarified workflow intent
      */
@@ -86,9 +89,10 @@ public final class WorkflowPlanningSupport {
     }
     
     /**
+     * 将调用交给 {@code request.setOperationType}。
      * Apply resolved intent fields to the workflow request.
      *
-     * @param request workflow request
+     * @param request 请求 (workflow request)
      * @param clarifiedIntent clarified intent
      */
     public void applyResolvedIntent(final WorkflowRequest request, final ClarifiedIntent clarifiedIntent) {
@@ -96,11 +100,12 @@ public final class WorkflowPlanningSupport {
     }
     
     /**
+     * 校验失败的分支使用 {@code MCPInvalidRequestException} 说明失败原因。
      * Prepare workflow snapshot for planning.
      *
-     * @param snapshot workflow snapshot
+     * @param snapshot 快照 (workflow snapshot)
      * @param workflowKind workflow kind
-     * @param request merged request
+     * @param request 请求 (merged request)
      * @param featureData feature-scoped workflow data
      * @param clarifiedIntent clarified intent
      * @param summary interaction summary
@@ -139,12 +144,13 @@ public final class WorkflowPlanningSupport {
     }
     
     /**
+     * 处理 {@code ensureLifecycleState} 时使用 {@link WorkflowIssue}。
      * Ensure lifecycle state matches the requested workflow operation.
      *
-     * @param ruleLabel rule label for user-facing issues
+     * @param ruleLabel 规则标签 (rule label for user-facing issues)
      * @param clarifiedIntent clarified intent
      * @param ruleExists whether the target rule already exists
-     * @param snapshot workflow snapshot
+     * @param snapshot 快照 (workflow snapshot)
      * @return whether lifecycle state is valid
      */
     public boolean ensureLifecycleState(final String ruleLabel, final ClarifiedIntent clarifiedIntent,
@@ -170,11 +176,12 @@ public final class WorkflowPlanningSupport {
     }
     
     /**
+     * 处理 {@code ensureSupportedOperationType} 时使用 {@link WorkflowIssue}。
      * Ensure workflow operation type is exposed by the feature contract.
      *
      * @param clarifiedIntent clarified intent
      * @param supportedOperationTypes supported operation types
-     * @param snapshot workflow snapshot
+     * @param snapshot 快照 (workflow snapshot)
      * @return whether the operation type is supported
      */
     public boolean ensureSupportedOperationType(final ClarifiedIntent clarifiedIntent, final Collection<String> supportedOperationTypes, final WorkflowContextSnapshot snapshot) {
@@ -205,6 +212,13 @@ public final class WorkflowPlanningSupport {
         return false;
     }
     
+    /**
+     * 上层入口见 {@link #ensureSupportedOperationType}.
+     *
+     * @param supportedOperationTypes supported operation types
+     * @param actualOperationType actual operation type
+     * @return 条件满足时返回 true
+     */
     private boolean containsOperationType(final Collection<String> supportedOperationTypes, final String actualOperationType) {
         for (String each : supportedOperationTypes) {
             if (each.equalsIgnoreCase(actualOperationType)) {
@@ -215,11 +229,12 @@ public final class WorkflowPlanningSupport {
     }
     
     /**
+     * 委托给 {@code requirementCollector.isReadyForArtifactPlanning} 并返回其结果。
      * Judge whether workflow planning can continue to artifact generation.
      *
-     * @param request workflow request
+     * @param request 请求 (workflow request)
      * @param clarifiedIntent clarified intent
-     * @param snapshot workflow snapshot
+     * @param snapshot 快照 (workflow snapshot)
      * @param propertyRequirements property requirements
      * @param fallbackQuestion fallback question
      * @return whether artifact planning can continue
@@ -230,11 +245,12 @@ public final class WorkflowPlanningSupport {
     }
     
     /**
+     * 委托给 {@code contextValidator.ensureSupportedIdentifiers} 并返回其结果。
      * Ensure workflow identifiers can be rendered into reviewable DistSQL.
      *
-     * @param fieldName field name for issue details
+     * @param fieldName 字段名称 (field name for issue details)
      * @param identifiers identifiers to check
-     * @param snapshot workflow snapshot
+     * @param snapshot 快照 (workflow snapshot)
      * @param issueStage issue stage
      * @return whether all identifiers are supported
      */
@@ -244,11 +260,12 @@ public final class WorkflowPlanningSupport {
     }
     
     /**
+     * 委托给 {@code contextValidator.ensureOptionalSupportedIdentifiers} 并返回其结果。
      * Ensure optional workflow identifiers can be rendered into reviewable DistSQL when present.
      *
-     * @param fieldName field name for issue details
+     * @param fieldName 字段名称 (field name for issue details)
      * @param identifiers identifiers to check
-     * @param snapshot workflow snapshot
+     * @param snapshot 快照 (workflow snapshot)
      * @param issueStage issue stage
      * @return whether all present identifiers are supported
      */
@@ -258,13 +275,14 @@ public final class WorkflowPlanningSupport {
     }
     
     /**
+     * 委托给 {@code contextValidator.ensurePlanningContext} 并返回其结果。
      * Ensure workflow planning context is complete and valid.
      *
      * @param metadataQueryFacade metadata query facade
      * @param queryFacade query facade for database capability resolution
-     * @param request workflow request
+     * @param request 请求 (workflow request)
      * @param clarifiedIntent clarified intent
-     * @param snapshot workflow snapshot
+     * @param snapshot 快照 (workflow snapshot)
      * @return whether planning context is ready
      * @throws DatabaseCapabilityNotFoundException when database profile or capability does not exist
      */

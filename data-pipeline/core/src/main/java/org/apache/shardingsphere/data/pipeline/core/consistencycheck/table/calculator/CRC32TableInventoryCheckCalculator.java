@@ -38,11 +38,19 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 由
+ * {@link org.apache.shardingsphere.data.pipeline.core.consistencycheck.table.CRC32MatchTableDataConsistencyChecker.CRC32MatchTableInventoryChecker#buildSingleTableInventoryCalculator}
+ *  构造。调用方可通过 {@link AbstractTableInventoryCalculator} 的契约使用该实现。
  * CRC32 table inventory check calculator.
  */
 @Slf4j
 public final class CRC32TableInventoryCheckCalculator extends AbstractTableInventoryCalculator<TableInventoryCheckCalculatedResult> {
     
+    /**
+     * 处理 {@code calculate} 时使用 {@link PipelineDataConsistencyCalculateSQLBuilder}.
+     *
+     * @see org.apache.shardingsphere.data.pipeline.core.ingest.dumper.inventory.query.calculator.TableInventoryCalculator#calculate
+     */
     @Override
     public Iterable<TableInventoryCheckCalculatedResult> calculate(final TableInventoryCalculateParameter param) {
         PipelineDataConsistencyCalculateSQLBuilder pipelineSQLBuilder = new PipelineDataConsistencyCalculateSQLBuilder(param.getDatabaseType(), param.getDataSource().getIdentifierContext());
@@ -50,6 +58,15 @@ public final class CRC32TableInventoryCheckCalculator extends AbstractTableInven
         return Collections.singletonList(new CalculatedResult(calculatedItems.get(0).getRecordsCount(), calculatedItems.stream().map(CalculatedItem::getCrc32).collect(Collectors.toList())));
     }
     
+    /**
+     * 上层入口见 {@link #calculate}.
+     *
+     * @param pipelineSQLBuilder pipeline SQL builder
+     * @param param param
+     * @param columnName 列名
+     * @return {@code CalculatedItem} 类型的结果
+     * @throws PipelineTableDataConsistencyCheckLoadingFailedException 命中方法体中的异常分支
+     */
     private CalculatedItem calculateCRC32(final PipelineDataConsistencyCalculateSQLBuilder pipelineSQLBuilder, final TableInventoryCalculateParameter param, final String columnName) {
         String sql = pipelineSQLBuilder.buildCRC32SQL(param.getTable(), columnName)
                 .orElseThrow(() -> new UnsupportedAlgorithmOnDatabaseTypeException("DataConsistencyCalculate", "CRC32", param.getDatabaseType()));
@@ -68,6 +85,9 @@ public final class CRC32TableInventoryCheckCalculator extends AbstractTableInven
         }
     }
     
+    /**
+     * 数据管道中的{@code CalculatedItem}，保存{@code crc32}、{@code recordsCount}.
+     */
     @RequiredArgsConstructor
     @Getter
     private static final class CalculatedItem {
@@ -77,6 +97,9 @@ public final class CRC32TableInventoryCheckCalculator extends AbstractTableInven
         private final int recordsCount;
     }
     
+    /**
+     * 数据管道中的{@code CalculatedResult}，保存{@code recordsCount}、{@code columnsCrc32}.
+     */
     @RequiredArgsConstructor
     @Getter
     private static final class CalculatedResult implements TableInventoryCheckCalculatedResult {
@@ -85,6 +108,9 @@ public final class CRC32TableInventoryCheckCalculator extends AbstractTableInven
         
         private final Collection<Long> columnsCrc32;
         
+        /**
+         * {@code o}为空时返回 {@code false}.
+         */
         @Override
         public boolean equals(final Object o) {
             if (null == o) {
@@ -116,6 +142,11 @@ public final class CRC32TableInventoryCheckCalculator extends AbstractTableInven
             return result;
         }
         
+        /**
+         * 取 {@code Optional.empty} 的返回值作为本次调用结果.
+         *
+         * @see TableInventoryCheckCalculatedResult#getMaxUniqueKeyValue
+         */
         @Override
         public Optional<Object> getMaxUniqueKeyValue() {
             return Optional.empty();

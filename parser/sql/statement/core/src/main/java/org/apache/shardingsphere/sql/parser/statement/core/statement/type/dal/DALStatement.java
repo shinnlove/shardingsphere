@@ -21,10 +21,16 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.SQLStatement;
 
 /**
+ * 表示 {@code DAL} 的语句模型。
  * Database administration statement.
  */
 public abstract class DALStatement extends SQLStatement {
     
+    /**
+     * 将数据库方言传给 {@code SQLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     */
     protected DALStatement(final DatabaseType databaseType) {
         super(databaseType);
     }

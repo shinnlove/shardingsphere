@@ -23,6 +23,7 @@ import org.apache.shardingsphere.distsql.segment.AlgorithmSegment;
 import org.apache.shardingsphere.distsql.segment.DistSQLSegment;
 
 /**
+ * 数据分片中的{@code ShardingStrategySegment}，保存类型、{@code shardingColumn}、执行分片计算的算法。
  * Sharding strategy segment.
  */
 @RequiredArgsConstructor

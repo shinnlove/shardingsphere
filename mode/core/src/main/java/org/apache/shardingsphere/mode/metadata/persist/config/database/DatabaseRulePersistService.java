@@ -40,6 +40,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
+ * 运行模式与元数据治理中的{@code DatabaseRulePersistService}，保存持久化仓库、{@code versionPersistService}、{@code yamlSwapperEngine}。
  * Database rule persist service.
  */
 public final class DatabaseRulePersistService {
@@ -52,6 +53,11 @@ public final class DatabaseRulePersistService {
     
     private final YamlRuleNodeTupleSwapperEngine tupleSwapperEngine;
     
+    /**
+     * 初始化 {@code versionPersistService}，由 {@code VersionPersistService} 承担该对象内的相应职责.
+     *
+     * @param repository 持久化仓库
+     */
     public DatabaseRulePersistService(final PersistRepository repository) {
         this.repository = repository;
         versionPersistService = new VersionPersistService(repository);
@@ -60,9 +66,10 @@ public final class DatabaseRulePersistService {
     }
     
     /**
+     * 在处理过程中构造 {@link DatabaseRuleNodePath}。
      * Load configurations.
      *
-     * @param databaseName database name
+     * @param databaseName 逻辑数据库名称 (database name)
      * @return configurations
      */
     public Collection<RuleConfiguration> load(final String databaseName) {
@@ -75,6 +82,13 @@ public final class DatabaseRulePersistService {
                 tupleSwapperEngine.swapToYamlDatabaseRuleConfiguration(databaseName, ruleType, load(databaseName, DatabaseRuleNodeGenerator.generate(ruleType))));
     }
     
+    /**
+     * 本方法包含 {@link RuleNodeTuple}、{@link VersionNodePath} 的构造逻辑.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param databaseRuleNode 数据库规则节点
+     * @return 结果集合，元素类型为 {@code RuleNodeTuple}
+     */
     private Collection<RuleNodeTuple> load(final String databaseName, final DatabaseRuleNode databaseRuleNode) {
         Collection<DatabaseRuleNodePath> nodePaths = new LinkedList<>();
         nodePaths.addAll(getUniqueItemNodePaths(databaseName, databaseRuleNode.getRuleType(), databaseRuleNode.getUniqueItems()));
@@ -117,10 +131,11 @@ public final class DatabaseRulePersistService {
     }
     
     /**
+     * 将调用交给 {@code repository.delete}。
      * Delete configurations.
      *
-     * @param databaseName database name
-     * @param ruleType rule type
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param ruleType 规则类型 (rule type)
      */
     public void delete(final String databaseName, final String ruleType) {
         repository.delete(NodePathGenerator.toPath(new DatabaseRuleNodePath(databaseName, ruleType, null)));
@@ -143,6 +158,12 @@ public final class DatabaseRulePersistService {
         return result;
     }
     
+    /**
+     * 处理 {@code deleteTuples} 时使用 {@link MetaDataVersion}.
+     *
+     * @param tuples tuples
+     * @return 结果
+     */
     private Collection<MetaDataVersion> deleteTuples(final Collection<RuleNodeTuple> tuples) {
         Collection<MetaDataVersion> result = new LinkedList<>();
         for (RuleNodeTuple each : tuples) {

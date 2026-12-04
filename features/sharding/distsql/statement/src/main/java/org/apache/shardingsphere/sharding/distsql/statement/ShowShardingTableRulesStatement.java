@@ -22,6 +22,7 @@ import org.apache.shardingsphere.distsql.statement.type.rql.rule.database.ShowDa
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dal.FromDatabaseSegment;
 
 /**
+ * 数据分片中的{@code ShowShardingTableRulesStatement}，保存表名。
  * Show sharding table rules statement.
  */
 @Getter

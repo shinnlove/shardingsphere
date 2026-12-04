@@ -27,6 +27,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DD
 import java.util.Collection;
 
 /**
+ * 表示 {@code DROP VIEW} 的语句模型。解析结果中的{@code views}、{@code ifExists}、{@code attributes} 由这个节点保存。
  * Drop view statement.
  */
 @Getter
@@ -38,6 +39,13 @@ public final class DropViewStatement extends DDLStatement {
     
     private final SQLStatementAttributes attributes;
     
+    /**
+     * 初始化 {@code attributes}，由 {@code SQLStatementAttributes} 承担该对象内的相应职责.
+     *
+     * @param databaseType 数据库方言类型
+     * @param views views
+     * @param ifExists if exists
+     */
     public DropViewStatement(final DatabaseType databaseType, final Collection<SimpleTableSegment> views, final boolean ifExists) {
         super(databaseType);
         this.views = views;

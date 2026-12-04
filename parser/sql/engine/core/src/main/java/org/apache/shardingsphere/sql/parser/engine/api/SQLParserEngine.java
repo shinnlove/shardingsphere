@@ -25,6 +25,7 @@ import org.apache.shardingsphere.sql.parser.engine.core.database.cache.ParseTree
 import org.apache.shardingsphere.sql.parser.engine.core.database.parser.SQLParserExecutor;
 
 /**
+ * SQL 解析中的{@code SQLParserEngine}，保存{@code sqlParserExecutor}、{@code parseTreeCache}。
  * SQL parser engine.
  */
 public final class SQLParserEngine {
@@ -33,6 +34,12 @@ public final class SQLParserEngine {
     
     private final LoadingCache<String, ParseASTNode> parseTreeCache;
     
+    /**
+     * 初始化 {@code sqlParserExecutor}，由 {@code SQLParserExecutor} 承担该对象内的相应职责.
+     *
+     * @param databaseType 数据库方言类型
+     * @param cacheOption 缓存选项
+     */
     public SQLParserEngine(final DatabaseType databaseType, final CacheOption cacheOption) {
         sqlParserExecutor = new SQLParserExecutor(databaseType);
         parseTreeCache = ParseTreeCacheBuilder.build(cacheOption, databaseType);
@@ -43,9 +50,10 @@ public final class SQLParserEngine {
     }
     
     /**
+     * 更新缓存选项。
      * Update cache option.
      *
-     * @param cacheOption cache option
+     * @param cacheOption 缓存选项 (cache option)
      */
     public void updateCacheOption(final CacheOption cacheOption) {
         parseTreeCache.policy().eviction().ifPresent(eviction -> eviction.setMaximum(cacheOption.getMaximumSize()));

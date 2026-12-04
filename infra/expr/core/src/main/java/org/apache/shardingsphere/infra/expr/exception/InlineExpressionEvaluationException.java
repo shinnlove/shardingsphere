@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.infra.expr.exception;
 
 /**
+ * 报告 {@code InlineExpressionEvaluation} 错误。
  * Inline expression evaluation exception.
  */
 public final class InlineExpressionEvaluationException extends RuntimeException {

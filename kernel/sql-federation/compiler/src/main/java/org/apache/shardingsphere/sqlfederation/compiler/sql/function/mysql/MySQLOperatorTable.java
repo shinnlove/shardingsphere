@@ -23,6 +23,7 @@ import org.apache.shardingsphere.sqlfederation.compiler.sql.function.mysql.impl.
 import org.apache.shardingsphere.sqlfederation.compiler.sql.function.mysql.impl.MySQLNotFunction;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sqlfederation.compiler.context.CompilerContextFactory#getOperatorTables} 构造。
  * MySQL operator table.
  */
 @SuppressWarnings("unused")

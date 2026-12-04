@@ -21,15 +21,24 @@ import org.apache.shardingsphere.infra.config.rule.checker.DatabaseRuleConfigura
 import org.apache.shardingsphere.shadow.config.ShadowRuleConfiguration;
 
 /**
+ * 通过 {@link DatabaseRuleConfigurationEmptyChecker} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code ShadowRuleConfiguration.class}。
  * Shadow rule configuration empty checker.
  */
 public final class ShadowRuleConfigurationEmptyChecker implements DatabaseRuleConfigurationEmptyChecker<ShadowRuleConfiguration> {
     
+    /**
+     * 此方法实现 {@link DatabaseRuleConfigurationEmptyChecker#isEmpty} 定义的契约.
+     */
     @Override
     public boolean isEmpty(final ShadowRuleConfiguration ruleConfig) {
         return ruleConfig.getDataSources().isEmpty() && ruleConfig.getTables().isEmpty() && ruleConfig.getShadowAlgorithms().isEmpty();
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShadowRuleConfiguration.class}.
+     *
+     * @see DatabaseRuleConfigurationEmptyChecker#getType
+     */
     @Override
     public Class<ShadowRuleConfiguration> getType() {
         return ShadowRuleConfiguration.class;

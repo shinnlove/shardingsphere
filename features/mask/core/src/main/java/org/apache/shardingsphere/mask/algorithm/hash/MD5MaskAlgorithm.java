@@ -26,6 +26,7 @@ import org.apache.shardingsphere.mask.spi.MaskAlgorithm;
 import java.util.Properties;
 
 /**
+ * 通过 {@link MaskAlgorithm} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "MD5"}。
  * MD5 mask algorithm.
  */
 public final class MD5MaskAlgorithm implements MaskAlgorithm<Object, String> {
@@ -34,11 +35,19 @@ public final class MD5MaskAlgorithm implements MaskAlgorithm<Object, String> {
     
     private MessageDigestAlgorithm digestAlgorithm;
     
+    /**
+     * 从配置属性初始化本实现需要的运行参数.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#init
+     */
     @Override
     public void init(final Properties props) {
         digestAlgorithm = TypedSPILoader.getService(MessageDigestAlgorithm.class, getType(), props);
     }
     
+    /**
+     * 此方法实现 {@link MaskAlgorithm#mask} 定义的契约.
+     */
     @HighFrequencyInvocation
     @Override
     public String mask(final Object plainValue) {
@@ -46,6 +55,11 @@ public final class MD5MaskAlgorithm implements MaskAlgorithm<Object, String> {
         return null == result ? null : String.valueOf(result);
     }
     
+    /**
+     * 此实现的类型标识为 {@code "MD5"}.
+     *
+     * @see org.apache.shardingsphere.infra.algorithm.core.ShardingSphereAlgorithm#getType
+     */
     @Override
     public String getType() {
         return "MD5";

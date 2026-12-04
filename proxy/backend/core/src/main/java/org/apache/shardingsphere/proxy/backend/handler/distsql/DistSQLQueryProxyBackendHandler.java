@@ -39,6 +39,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link DistSQLProxyBackendHandlerFactory#createBackendHandler} 构造。调用方可通过 {@link DistSQLProxyBackendHandler} 的契约使用该实现。
  * DistSQL query proxy backend handler.
  */
 public final class DistSQLQueryProxyBackendHandler implements DistSQLProxyBackendHandler {
@@ -47,6 +48,7 @@ public final class DistSQLQueryProxyBackendHandler implements DistSQLProxyBacken
     
     private List<QueryHeader> queryHeaders;
     
+    /** 归并后的结果游标.  */
     private MergedResult mergedResult;
     
     public DistSQLQueryProxyBackendHandler(final DistSQLStatement sqlStatement, final QueryContext queryContext, final ConnectionSession connectionSession, final ContextManager contextManager) {
@@ -57,6 +59,11 @@ public final class DistSQLQueryProxyBackendHandler implements DistSQLProxyBacken
         engine = new DistSQLQueryExecuteEngine(sqlStatement, connectionSession.getUsedDatabaseName(), contextManager, distsqlConnectionContext);
     }
     
+    /**
+     * 本方法包含 {@link LocalDataMergedResult}、{@link QueryResponseHeader} 的构造逻辑.
+     *
+     * @see org.apache.shardingsphere.proxy.backend.handler.ProxyBackendHandler#execute
+     */
     @Override
     public ResponseHeader execute() throws SQLException {
         engine.executeQuery();
@@ -65,15 +72,31 @@ public final class DistSQLQueryProxyBackendHandler implements DistSQLProxyBacken
         return new QueryResponseHeader(queryHeaders);
     }
     
+    /**
+     * 创建查询头部.
+     *
+     * @param columnNames 列名集合
+     * @return 结果集合，元素类型为 {@code QueryHeader}
+     */
     private List<QueryHeader> createQueryHeader(final Collection<String> columnNames) {
         return columnNames.stream().map(each -> new QueryHeader("", "", each, each, Types.CHAR, "CHAR", 255, 0, false, false, false, false)).collect(Collectors.toList());
     }
     
+    /**
+     * 最终按 {@code null != mergedResult && mergedResult.next()} 判断.
+     *
+     * @see org.apache.shardingsphere.proxy.backend.handler.ProxyBackendHandler#next
+     */
     @Override
     public boolean next() throws SQLException {
         return null != mergedResult && mergedResult.next();
     }
     
+    /**
+     * 取得行数据.
+     *
+     * @see org.apache.shardingsphere.proxy.backend.handler.ProxyBackendHandler#getRowData
+     */
     @Override
     public QueryResponseRow getRowData() throws SQLException {
         List<QueryResponseCell> cells = new ArrayList<>(queryHeaders.size());

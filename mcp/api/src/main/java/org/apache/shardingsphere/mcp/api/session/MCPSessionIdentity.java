@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code MCPSessionIdentity}，保存{@code sessionId}、{@code subject}、来源。
  * MCP session identity.
  *
  * <p>The session identifier is always present. Subject, source and attributes are optional trusted attribution captured when the session is initialized.

@@ -23,6 +23,7 @@ import org.apache.shardingsphere.data.pipeline.core.job.id.PipelineJobId;
 import org.apache.shardingsphere.data.pipeline.scenario.consistencycheck.util.ConsistencyCheckSequence;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.scenario.consistencycheck.api.ConsistencyCheckJobAPI#drop} 构造。调用方可通过 {@link PipelineJobId} 的契约使用该实现。
  * Consistency check job id.
  */
 @Getter
@@ -51,15 +52,19 @@ public final class ConsistencyCheckJobId implements PipelineJobId {
     }
     
     /**
+     * 解析序列。
      * Parse consistency check sequence.
      *
-     * @param checkJobId consistency check job id
+     * @param checkJobId 检查作业标识 (consistency check job id)
      * @return sequence
      */
     public static int parseSequence(final String checkJobId) {
         return Integer.parseInt(checkJobId.substring(checkJobId.length() - 1));
     }
     
+    /**
+     * 此方法实现 {@link PipelineJobId#marshalSuffix} 定义的契约.
+     */
     @Override
     public String marshalSuffix() {
         return parentJobId + sequence;

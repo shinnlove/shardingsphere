@@ -22,6 +22,8 @@ import lombok.Getter;
 import org.apache.shardingsphere.mcp.support.diagnostic.MCPDiagnosticCategory;
 
 /**
+ * 在 MCP 服务 路径上报告 {@code MCPTransportSecurity} 错误。可从
+ * {@link org.apache.shardingsphere.mcp.bootstrap.transport.server.http.validator.constraint.OriginHeaderConstraint#createForbiddenException} 的构造位置查看触发条件。
  * MCP transport security exception with a stable diagnostic category.
  */
 @Getter

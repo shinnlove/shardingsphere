@@ -28,17 +28,19 @@ import java.sql.SQLException;
 import java.util.List;
 
 /**
+ * 从 {@link #hasUnspecifiedParameterTypes} 可进入Proxy 前端协议的处理逻辑。
  * Parameter type resolver for PostgreSQL prepared statements.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class PostgreSQLPreparedStatementParameterTypeResolver {
     
     /**
+     * 满足 {@code !hasUnspecifiedParameterTypes(preparedStatement)}时提前结束本次处理。
      * Resolve unspecified parameter types by JDBC metadata.
      *
-     * @param connectionSession connection session
-     * @param preparedStatement prepared statement
-     * @param parameters parameters
+     * @param connectionSession 客户端连接会话 (connection session)
+     * @param preparedStatement 预编译语句 (prepared statement)
+     * @param parameters 参数列表 (parameters)
      * @throws SQLException SQL exception
      */
     public static void resolveParameterTypes(final ConnectionSession connectionSession, final PostgreSQLServerPreparedStatement preparedStatement, final List<Object> parameters) throws SQLException {
@@ -51,10 +53,11 @@ public final class PostgreSQLPreparedStatementParameterTypeResolver {
     }
     
     /**
+     * 满足 {@code !hasUnspecifiedParameterTypes(preparedStatement)}时提前结束本次处理。
      * Resolve unspecified parameter types by prepared statement metadata.
      *
-     * @param preparedStatement prepared statement
-     * @param actualPreparedStatement actual prepared statement
+     * @param preparedStatement 预编译语句 (prepared statement)
+     * @param actualPreparedStatement 实际预编译语句 (actual prepared statement)
      * @throws SQLException SQL exception
      */
     public static void resolveParameterTypes(final PostgreSQLServerPreparedStatement preparedStatement, final PreparedStatement actualPreparedStatement) throws SQLException {

@@ -21,6 +21,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
+ * 集中定义影子库使用的常量，例如 {@code CREATE_SHADOW_RULE}。
  * Shadow convert DistSQL constants.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

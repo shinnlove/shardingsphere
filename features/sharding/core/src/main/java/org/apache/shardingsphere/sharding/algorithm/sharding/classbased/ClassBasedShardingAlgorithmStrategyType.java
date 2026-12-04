@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.sharding.algorithm.sharding.classbased;
 
 /**
+ * 枚举 数据分片中的{@code ClassBasedShardingAlgorithmStrategyType} 取值。
  * Class based sharding strategy.
  */
 public enum ClassBasedShardingAlgorithmStrategyType {

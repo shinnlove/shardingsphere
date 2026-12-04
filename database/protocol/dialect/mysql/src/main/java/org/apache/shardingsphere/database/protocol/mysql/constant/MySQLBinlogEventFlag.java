@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 枚举 数据库线协议中的{@code MySQLBinlogEventFlag} 取值。
  * MySQL binlog event flag.
  *
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/group__group__cs__binglog__event__header__flags.html">Binlog Event Flag</a>

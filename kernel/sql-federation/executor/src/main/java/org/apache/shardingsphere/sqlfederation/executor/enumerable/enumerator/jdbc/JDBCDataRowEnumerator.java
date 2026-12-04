@@ -36,6 +36,7 @@ import java.time.LocalTime;
 import java.util.Collection;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sqlfederation.executor.enumerable.implementor.EnumerableScanImplementor#createJDBCEnumerable} 构造。
  * JDBC data row enumerator.
  */
 @RequiredArgsConstructor
@@ -49,6 +50,9 @@ public final class JDBCDataRowEnumerator implements Enumerator<Object> {
     
     private Object currentRow;
     
+    /**
+     * 返回当前保存的 {@code currentRow}.
+     */
     @Override
     public Object current() {
         return currentRow;
@@ -64,6 +68,11 @@ public final class JDBCDataRowEnumerator implements Enumerator<Object> {
         return false;
     }
     
+    /**
+     * 设置当前行.
+     *
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void setCurrentRow() throws SQLException {
         Object[] rowValues = new Object[metaData.getColumnCount()];
         for (int i = 0; i < metaData.getColumnCount(); i++) {
@@ -72,6 +81,13 @@ public final class JDBCDataRowEnumerator implements Enumerator<Object> {
         currentRow = 1 == metaData.getColumnCount() ? rowValues[0] : rowValues;
     }
     
+    /**
+     * 取得值.
+     *
+     * @param index 下标
+     * @return 值
+     * @throws SQLException 处理过程中抛出此异常
+     */
     @HighFrequencyInvocation
     private Object getValue(final int index) throws SQLException {
         int columnIndex = index + 1;
@@ -81,10 +97,11 @@ public final class JDBCDataRowEnumerator implements Enumerator<Object> {
     }
     
     /**
+     * 读取列值。
      * Read a column value, retaining {@code null} for SQL {@code NULL}.
      *
-     * @param columnIndex column index
-     * @param columnType JDBC column type
+     * @param columnIndex 列下标 (column index)
+     * @param columnType 列类型 (JDBC column type)
      * @return column value, or {@code null} for SQL {@code NULL}
      * @throws SQLException SQL exception
      */
@@ -94,10 +111,11 @@ public final class JDBCDataRowEnumerator implements Enumerator<Object> {
     }
     
     /**
+     * 转换到Calcite值。
      * Adapt a JDBC value to Calcite, retaining {@code null} for SQL {@code NULL}.
      *
-     * @param value original value, or {@code null} for SQL {@code NULL}
-     * @param columnType JDBC column type
+     * @param value 值 original value, or {@code null} for SQL {@code NULL}
+     * @param columnType 列类型 (JDBC column type)
      * @return Calcite value, or {@code null} for SQL {@code NULL}
      * @throws SQLException SQL exception
      */
@@ -112,6 +130,9 @@ public final class JDBCDataRowEnumerator implements Enumerator<Object> {
     public void reset() {
     }
     
+    /**
+     * {@code failure}有值时抛出 {@code SQLWrapperException}.
+     */
     @Override
     public void close() {
         SQLException failure = null;
@@ -128,6 +149,13 @@ public final class JDBCDataRowEnumerator implements Enumerator<Object> {
         }
     }
     
+    /**
+     * {@code previousFailure}为空时返回 {@code failure}.
+     *
+     * @param previousFailure previous failure
+     * @param failure failure
+     * @return {@code SQLException} 类型的结果
+     */
     private SQLException appendFailure(final SQLException previousFailure, final SQLException failure) {
         if (null == previousFailure) {
             return failure;

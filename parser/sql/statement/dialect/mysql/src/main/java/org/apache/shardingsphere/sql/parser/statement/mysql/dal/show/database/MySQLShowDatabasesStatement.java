@@ -28,6 +28,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DA
 import java.util.Optional;
 
 /**
+ * 表示 {@code SHOW DATABASES} 的语句模型。解析结果中的{@code filter}、{@code catalogName}、{@code attributes} 由这个节点保存。
  * Show databases statement for MySQL.
  */
 @Getter
@@ -43,6 +44,13 @@ public final class MySQLShowDatabasesStatement extends DALStatement {
         this(databaseType, filter, null);
     }
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param filter 筛选
+     * @param catalogName catalog name
+     */
     public MySQLShowDatabasesStatement(final DatabaseType databaseType, final ShowFilterSegment filter, final String catalogName) {
         super(databaseType);
         this.filter = filter;
@@ -51,6 +59,7 @@ public final class MySQLShowDatabasesStatement extends DALStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get filter segment.
      *
      * @return filter segment
@@ -60,6 +69,7 @@ public final class MySQLShowDatabasesStatement extends DALStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get catalog name.
      *
      * @return catalog name

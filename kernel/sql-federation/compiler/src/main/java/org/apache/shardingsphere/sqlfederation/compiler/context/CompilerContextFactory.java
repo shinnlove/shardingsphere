@@ -42,6 +42,7 @@ import java.util.Map;
 import java.util.Properties;
 
 /**
+ * 从 {@link #create} 可进入联邦查询的处理逻辑。
  * Compiler context factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -57,9 +58,10 @@ public final class CompilerContextFactory {
     }
     
     /**
+     * 处理 {@code create} 时使用 {@link SQLParserRuleBuilder}、{@link DefaultSQLParserRuleConfigurationBuilder}。
      * Create compiler context.
      *
-     * @param databases databases
+     * @param databases 数据库集合 (databases)
      * @return created compiler context
      */
     public static CompilerContext create(final Collection<ShardingSphereDatabase> databases) {
@@ -71,6 +73,12 @@ public final class CompilerContextFactory {
         return new CompilerContext(sqlParserRule, calciteSchema, connectionConfig, getOperatorTables(databaseType));
     }
     
+    /**
+     * 取得运算符表集合.
+     *
+     * @param databaseType 数据库方言类型
+     * @return 运算符表集合
+     */
     private static Collection<SqlOperatorTable> getOperatorTables(final DatabaseType databaseType) {
         SqlOperatorTable operatorTable = SqlLibraryOperatorTableFactory.INSTANCE.getOperatorTable(
                 Arrays.asList(SqlLibrary.STANDARD, DATABASE_TYPE_SQL_LIBRARIES.getOrDefault(databaseType.getType(), SqlLibrary.MYSQL)));

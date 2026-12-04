@@ -22,6 +22,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
+ * 由 {@link JDBCRepositorySQLLoader#createJDBCRepositorySQL} 构造。
  * JDBC repository SQL.
  */
 @Getter

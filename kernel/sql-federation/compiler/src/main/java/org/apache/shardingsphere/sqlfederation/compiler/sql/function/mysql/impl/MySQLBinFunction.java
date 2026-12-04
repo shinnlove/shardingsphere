@@ -23,15 +23,17 @@ import lombok.NoArgsConstructor;
 import java.math.BigInteger;
 
 /**
+ * 从 {@link #bin} 可进入联邦查询的处理逻辑。
  * MySQL bin function.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class MySQLBinFunction {
     
     /**
+     * 值为空时返回 {@code null}。
      * Bin.
      *
-     * @param value value
+     * @param value 值 (value)
      * @return binary string
      */
     @SuppressWarnings("unused")
@@ -49,6 +51,12 @@ public final class MySQLBinFunction {
         return -1 == bigIntegerValue.signum() ? bigIntegerValue.add(BigInteger.ONE.shiftLeft(Long.SIZE).subtract(BigInteger.ONE)).add(BigInteger.ONE).toString(2) : bigIntegerValue.toString(2);
     }
     
+    /**
+     * 为 {@link #bin} 计算所需结果，返回路径使用 {@code result.toString()}.
+     *
+     * @param value 值
+     * @return {@code String} 类型的结果
+     */
     private static String getFirstNumbers(final String value) {
         boolean isNegative = '-' == value.charAt(0);
         StringBuilder result = new StringBuilder();

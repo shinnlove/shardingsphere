@@ -26,12 +26,14 @@ import java.util.List;
 import java.util.Properties;
 
 /**
+ * 保存 {@code CDCJob} 的 YAML 配置形态。可在 {@link org.apache.shardingsphere.data.pipeline.cdc.config.yaml.swapper.YamlCDCJobConfigurationSwapper#swapToYamlConfiguration} 查看构造位置。
  * CDC job configuration for YAML.
  */
 @Getter
 @Setter
 public final class YamlCDCJobConfiguration implements YamlPipelineJobConfiguration {
     
+    /** 作业标识.  */
     private String jobId;
     
     private String databaseName;
@@ -57,6 +59,7 @@ public final class YamlCDCJobConfiguration implements YamlPipelineJobConfigurati
     private int retryTimes;
     
     /**
+     * 保存 {@code Sink} 的 YAML 配置形态。可在 {@link org.apache.shardingsphere.data.pipeline.cdc.config.yaml.swapper.YamlCDCJobConfigurationSwapper#swapToYamlSinkConfiguration} 查看构造位置。
      * Sink configuration for YAML.
      */
     @Getter
@@ -65,6 +68,7 @@ public final class YamlCDCJobConfiguration implements YamlPipelineJobConfigurati
         
         private String sinkType;
         
+        /** 配置属性.  */
         private Properties props;
     }
 }

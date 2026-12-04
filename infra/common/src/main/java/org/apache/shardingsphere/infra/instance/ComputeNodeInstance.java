@@ -26,6 +26,7 @@ import org.apache.shardingsphere.infra.state.instance.InstanceState;
 import org.apache.shardingsphere.infra.state.instance.InstanceStateContext;
 
 /**
+ * {@code ComputeNodeInstance}，保存元数据、{@code state}、{@code workerId}。
  * Instance of compute node.
  */
 @RequiredArgsConstructor

@@ -25,15 +25,26 @@ import java.sql.SQLException;
 import java.util.Collection;
 
 /**
+ * 扩展 {@link ProcessPersistService}，提供 {@code StandaloneProcessPersistService} 的专用实现。
  * Standalone process persist service.
  */
 public final class StandaloneProcessPersistService implements ProcessPersistService {
     
+    /**
+     * 从 {@code ProcessRegistry.getInstance().listAll()} 取得结果.
+     *
+     * @see ProcessPersistService#getProcessList
+     */
     @Override
     public Collection<Process> getProcessList() {
         return ProcessRegistry.getInstance().listAll();
     }
     
+    /**
+     * 在此实现中调用 {@code kill}.
+     *
+     * @see ProcessPersistService#killProcess
+     */
     @Override
     public void killProcess(final String processId) throws SQLException {
         ProcessRegistry.getInstance().kill(processId);

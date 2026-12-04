@@ -36,6 +36,7 @@ import org.apache.shardingsphere.readwritesplitting.rule.ReadwriteSplittingDataS
 import org.apache.shardingsphere.readwritesplitting.rule.ReadwriteSplittingRule;
 
 /**
+ * 执行与 {@link AlterReadwriteSplittingStorageUnitStatusStatement} 对应的 DistSQL 更新操作。通过 {@link DistSQLUpdateExecutor} 的 SPI 描述文件注册。
  * Alter readwrite-splitting storage unit status executor.
  */
 @DistSQLExecutorClusterModeRequired
@@ -50,12 +51,20 @@ public final class AlterReadwriteSplittingStorageUnitStatusExecutor
     
     private ReadwriteSplittingRule rule;
     
+    /**
+     * 此方法实现 {@link DistSQLUpdateExecutor#executeUpdate} 定义的契约.
+     */
     @Override
     public void executeUpdate(final AlterReadwriteSplittingStorageUnitStatusStatement sqlStatement, final ContextManager contextManager) {
         checkBeforeUpdate(sqlStatement);
         updateStatus(contextManager, sqlStatement);
     }
     
+    /**
+     * 执行更新前的规则约束检查.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private void checkBeforeUpdate(final AlterReadwriteSplittingStorageUnitStatusStatement sqlStatement) {
         ReadwriteSplittingDataSourceGroupRule dataSourceGroupRule = rule.getDataSourceRuleGroups().values().stream()
                 .filter(each -> each.getName().equalsIgnoreCase(sqlStatement.getRuleName())).findAny()
@@ -72,16 +81,32 @@ public final class AlterReadwriteSplittingStorageUnitStatusExecutor
         }
     }
     
+    /**
+     * 更新状态.
+     *
+     * @param contextManager 管理当前实例元数据和运行状态的上下文
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private void updateStatus(final ContextManager contextManager, final AlterReadwriteSplittingStorageUnitStatusStatement sqlStatement) {
         DataSourceState status = sqlStatement.isEnable() ? DataSourceState.ENABLED : DataSourceState.DISABLED;
         contextManager.getPersistServiceFacade().getQualifiedDataSourceStateService().update(database.getName(), sqlStatement.getRuleName(), sqlStatement.getStorageUnitName(), status);
     }
     
+    /**
+     * 适用的规则类型为 {@code ReadwriteSplittingRule.class}.
+     *
+     * @see DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<ReadwriteSplittingRule> getRuleClass() {
         return ReadwriteSplittingRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code AlterReadwriteSplittingStorageUnitStatusStatement.class}.
+     *
+     * @see DistSQLUpdateExecutor#getType
+     */
     @Override
     public Class<AlterReadwriteSplittingStorageUnitStatusStatement> getType() {
         return AlterReadwriteSplittingStorageUnitStatusStatement.class;

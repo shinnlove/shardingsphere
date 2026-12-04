@@ -28,6 +28,7 @@ import org.apache.shardingsphere.sqlfederation.compiler.rel.converter.SQLFederat
 import java.util.Map;
 
 /**
+ * 联邦查询中的{@code ExecutorBindContext}，保存{@code converter}、参数列表。
  * Executor bind context.
  */
 @RequiredArgsConstructor
@@ -35,24 +36,37 @@ public final class ExecutorBindContext implements DataContext {
     
     private final SQLFederationRelConverter converter;
     
+    /** 参数列表.  */
     @Getter
     private final Map<String, Object> parameters;
     
+    /**
+     * 取 {@code converter.getSchemaPlus} 的返回值作为本次调用结果.
+     */
     @Override
     public SchemaPlus getRootSchema() {
         return converter.getSchemaPlus();
     }
     
+    /**
+     * 实现中调用 {@code getTypeFactory}.
+     */
     @Override
     public JavaTypeFactory getTypeFactory() {
         return (JavaTypeFactory) converter.getCluster().getTypeFactory();
     }
     
+    /**
+     * 此实现直接返回 null.
+     */
     @Override
     public QueryProvider getQueryProvider() {
         return null;
     }
     
+    /**
+     * 取 {@code parameters.get} 的返回值作为本次调用结果.
+     */
     @Override
     public Object get(final String name) {
         return parameters.get(name);

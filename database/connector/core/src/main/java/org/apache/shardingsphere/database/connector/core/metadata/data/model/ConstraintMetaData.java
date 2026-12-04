@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.ToString;
 
 /**
+ * 数据库方言适配中的{@code ConstraintMetaData}，保存名称、{@code referencedTableName}。
  * Constraint meta data.
  */
 @RequiredArgsConstructor

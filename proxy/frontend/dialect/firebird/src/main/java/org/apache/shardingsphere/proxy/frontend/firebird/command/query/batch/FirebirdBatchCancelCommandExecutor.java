@@ -31,6 +31,7 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.frontend.firebird.command.FirebirdCommandExecutorFactory#newInstance} 构造。调用方可通过 {@link CommandExecutor} 的契约使用该实现。
  * Batch cancel command executor for Firebird.
  */
 @RequiredArgsConstructor
@@ -38,8 +39,14 @@ public final class FirebirdBatchCancelCommandExecutor implements CommandExecutor
     
     private final FirebirdBatchCancelCommandPacket packet;
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
+    /**
+     * 本方法包含 {@link InvalidBatchHandleException}、{@link FirebirdGenericResponsePacket} 的构造逻辑.
+     *
+     * @see CommandExecutor#execute
+     */
     @Override
     public Collection<DatabasePacket> execute() {
         FirebirdBatchStatementManager batchStatementManager = FirebirdBatchStatementManager.getInstance();

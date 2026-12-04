@@ -25,6 +25,7 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
+ * 从 {@link #render} 可进入该类型的处理逻辑。
  * URL argument line render.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

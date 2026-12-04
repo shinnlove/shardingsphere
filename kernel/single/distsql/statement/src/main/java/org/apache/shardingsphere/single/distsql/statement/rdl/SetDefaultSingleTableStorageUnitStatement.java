@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.distsql.statement.type.rdl.rule.database.type.CreateRuleStatement;
 
 /**
+ * 单表规则中的{@code SetDefaultSingleTableStorageUnitStatement}，保存{@code defaultStorageUnit}。
  * Set default single table storage unit statement.
  */
 @RequiredArgsConstructor

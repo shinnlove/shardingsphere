@@ -25,10 +25,14 @@ import org.apache.shardingsphere.sharding.api.config.rule.ShardingTableRuleConfi
 import org.apache.shardingsphere.sharding.constant.ShardingOrder;
 
 /**
+ * 通过 {@link PipelineRuleConfigurationReviser} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code ShardingRuleConfiguration.class}。
  * Sharding pipeline rule configuration reviser.
  */
 public final class ShardingPipelineRuleConfigurationReviser implements PipelineRuleConfigurationReviser<ShardingRuleConfiguration> {
     
+    /**
+     * 此方法实现 {@link PipelineRuleConfigurationReviser#revise} 定义的契约.
+     */
     @Override
     public void revise(final ShardingRuleConfiguration ruleConfig) {
         enableRangeQueryForInline(ruleConfig);
@@ -43,6 +47,11 @@ public final class ShardingPipelineRuleConfigurationReviser implements PipelineR
         }
     }
     
+    /**
+     * 移除审计策略.
+     *
+     * @param ruleConfig 规则配置
+     */
     private void removeAuditStrategy(final ShardingRuleConfiguration ruleConfig) {
         ruleConfig.setDefaultAuditStrategy(null);
         ruleConfig.getAuditors().clear();
@@ -54,11 +63,21 @@ public final class ShardingPipelineRuleConfigurationReviser implements PipelineR
         }
     }
     
+    /**
+     * 排序值为 {@code ShardingOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return ShardingOrder.ORDER;
     }
     
+    /**
+     * 匹配的目标类型为 {@code ShardingRuleConfiguration.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<ShardingRuleConfiguration> getTypeClass() {
         return ShardingRuleConfiguration.class;

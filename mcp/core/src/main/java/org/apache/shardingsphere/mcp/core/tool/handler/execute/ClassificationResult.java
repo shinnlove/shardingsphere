@@ -25,6 +25,7 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
+ * 由 {@link MCPStatementAnalyzer#analyze} 构造。
  * Statement classification result.
  */
 @Getter
@@ -56,11 +57,17 @@ public final class ClassificationResult {
         this.ruleDistSQL = ruleDistSQL;
     }
     
+    /**
+     * 返回当前保存的 {@code referencedObjects}.
+     *
+     * @return 结果集合，元素类型为 {@code SQLStatementObjectName}
+     */
     Collection<SQLStatementObjectName> getReferencedObjects() {
         return referencedObjects;
     }
     
     /**
+     * 取得目标对象名称。
      * Get the target object name when one exists.
      *
      * @return optional target object name

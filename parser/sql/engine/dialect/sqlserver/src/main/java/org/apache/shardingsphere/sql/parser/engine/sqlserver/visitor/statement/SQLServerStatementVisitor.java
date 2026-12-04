@@ -276,6 +276,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitParameterMarker} 处理 {@code ParameterMarker} 语法分支。
  * Statement visitor for SQLServer.
  */
 @RequiredArgsConstructor
@@ -286,11 +287,17 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     
     private final Collection<ParameterMarkerSegment> parameterMarkerSegments = new LinkedList<>();
     
+    /**
+     * 访问 {@code ParameterMarker} 语法节点，构造 {@code ParameterMarkerValue}.
+     */
     @Override
     public final ASTNode visitParameterMarker(final ParameterMarkerContext ctx) {
         return new ParameterMarkerValue(parameterMarkerSegments.size(), ParameterMarkerType.QUESTION);
     }
     
+    /**
+     * 访问 {@code Literals} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public final ASTNode visitLiterals(final LiteralsContext ctx) {
         if (null != ctx.stringLiterals()) {
@@ -314,6 +321,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         throw new IllegalStateException("Literals must have string, number, dateTime, hex, bit, boolean or null.");
     }
     
+    /**
+     * 访问 {@code StringLiterals} 语法节点，构造 {@code StringLiteralValue}.
+     */
     @Override
     public final ASTNode visitStringLiterals(final StringLiteralsContext ctx) {
         if (null != ctx.STRING_()) {
@@ -323,64 +333,100 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         }
     }
     
+    /**
+     * 访问 {@code NumberLiterals} 语法节点，构造 {@code NumberLiteralValue}.
+     */
     @Override
     public final ASTNode visitNumberLiterals(final NumberLiteralsContext ctx) {
         return new NumberLiteralValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code HexadecimalLiterals} 语法节点，构造 {@code OtherLiteralValue}.
+     */
     @Override
     public final ASTNode visitHexadecimalLiterals(final HexadecimalLiteralsContext ctx) {
         // TODO deal with hexadecimalLiterals
         return new OtherLiteralValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code BitValueLiterals} 语法节点，构造 {@code OtherLiteralValue}.
+     */
     @Override
     public final ASTNode visitBitValueLiterals(final BitValueLiteralsContext ctx) {
         // TODO deal with bitValueLiterals
         return new OtherLiteralValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code BooleanLiterals} 语法节点，构造 {@code BooleanLiteralValue}.
+     */
     @Override
     public final ASTNode visitBooleanLiterals(final BooleanLiteralsContext ctx) {
         return new BooleanLiteralValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code NullValueLiterals} 语法节点，构造 {@code NullLiteralValue}.
+     */
     @Override
     public final ASTNode visitNullValueLiterals(final NullValueLiteralsContext ctx) {
         return new NullLiteralValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code Identifier} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public final ASTNode visitIdentifier(final IdentifierContext ctx) {
         return null == ctx.regularIdentifier() ? visit(ctx.delimitedIdentifier()) : visit(ctx.regularIdentifier());
     }
     
+    /**
+     * 访问 {@code VariableName} 语法节点，构造 {@code VariableSegment}.
+     */
     @Override
     public final ASTNode visitVariableName(final VariableNameContext ctx) {
         return new VariableSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ((IdentifierValue) visit(ctx.identifier())).getValue());
     }
     
+    /**
+     * 访问 {@code RegularIdentifier} 语法节点，构造 {@code IdentifierValue}.
+     */
     @Override
     public final ASTNode visitRegularIdentifier(final RegularIdentifierContext ctx) {
         UnreservedWordContext unreservedWord = ctx.unreservedWord();
         return null == unreservedWord ? new IdentifierValue(ctx.getText()) : (IdentifierValue) visit(unreservedWord);
     }
     
+    /**
+     * 访问 {@code DelimitedIdentifier} 语法节点，构造 {@code IdentifierValue}.
+     */
     @Override
     public final ASTNode visitDelimitedIdentifier(final DelimitedIdentifierContext ctx) {
         return new IdentifierValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code UnreservedWord} 语法节点，构造 {@code IdentifierValue}.
+     */
     @Override
     public final ASTNode visitUnreservedWord(final UnreservedWordContext ctx) {
         return new IdentifierValue(ctx.getText());
     }
     
+    /**
+     * 将 {@code SchemaName} 分支交给 {@code visit} 处理.
+     */
     @Override
     public final ASTNode visitSchemaName(final SchemaNameContext ctx) {
         return visit(ctx.identifier());
     }
     
+    /**
+     * 访问 {@code TableName} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     */
     @Override
     public final ASTNode visitTableName(final TableNameContext ctx) {
         SimpleTableSegment result = new SimpleTableSegment(new TableNameSegment(ctx.name().getStart().getStartIndex(), ctx.name().getStop().getStopIndex(), (IdentifierValue) visit(ctx.name())));
@@ -410,6 +456,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         }
     }
     
+    /**
+     * 访问 {@code ColumnName} 语法节点，构造 {@code ColumnSegment}、{@code OwnerSegment}.
+     */
     @Override
     public final ASTNode visitColumnName(final ColumnNameContext ctx) {
         ColumnSegment result;
@@ -430,22 +479,34 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code ScriptVariableName} 语法节点，构造 {@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitScriptVariableName(final ScriptVariableNameContext ctx) {
         return new IdentifierValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code IndexName} 语法节点，构造 {@code IndexNameSegment}、{@code IndexSegment}.
+     */
     @Override
     public final ASTNode visitIndexName(final IndexNameContext ctx) {
         IndexNameSegment indexName = new IndexNameSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), (IdentifierValue) visit(ctx.identifier()));
         return new IndexSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), indexName);
     }
     
+    /**
+     * 访问 {@code ConstraintName} 语法节点，构造 {@code ConstraintSegment}.
+     */
     @Override
     public final ASTNode visitConstraintName(final ConstraintNameContext ctx) {
         return new ConstraintSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (IdentifierValue) visit(ctx.identifier()));
     }
     
+    /**
+     * 访问 {@code TableNames} 语法节点，构造 {@code CollectionValue}.
+     */
     @Override
     public final ASTNode visitTableNames(final TableNamesContext ctx) {
         CollectionValue<SimpleTableSegment> result = new CollectionValue<>();
@@ -455,6 +516,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code ColumnNames} 语法节点，构造 {@code CollectionValue}.
+     */
     @Override
     public final ASTNode visitColumnNames(final ColumnNamesContext ctx) {
         CollectionValue<ColumnSegment> result = new CollectionValue<>();
@@ -464,6 +528,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code ColumnNamesWithSort} 语法节点，构造 {@code CollectionValue}.
+     */
     @Override
     public ASTNode visitColumnNamesWithSort(final ColumnNamesWithSortContext ctx) {
         CollectionValue<ColumnSegment> result = new CollectionValue<>();
@@ -473,6 +540,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code Expr} 语法节点，构造 {@code ParenthesesSegment}、{@code BinaryOperationExpression}.
+     */
     @Override
     public final ASTNode visitExpr(final ExprContext ctx) {
         if (null != ctx.booleanPrimary()) {
@@ -504,6 +574,13 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return new NotExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), (ExpressionSegment) visit(ctx.expr(0)), false);
     }
     
+    /**
+     * 处理 {@code createBinaryOperationExpression} 时使用 {@link BinaryOperationExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param operator 运算符
+     * @return {@code ASTNode} 类型的结果
+     */
     private ASTNode createBinaryOperationExpression(final ExprContext ctx, final String operator) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.expr(0));
         ExpressionSegment right = (ExpressionSegment) visit(ctx.expr(1));
@@ -511,6 +588,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return new BinaryOperationExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, operator, text);
     }
     
+    /**
+     * 访问 {@code BooleanPrimary} 语法节点，构造 {@code LiteralExpressionSegment}、{@code BinaryOperationExpression}.
+     */
     @Override
     public final ASTNode visitBooleanPrimary(final BooleanPrimaryContext ctx) {
         if (null != ctx.IS()) {
@@ -542,6 +622,12 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return visit(ctx.predicate());
     }
     
+    /**
+     * 处理 {@code createCompareSegment} 时使用 {@link BinaryOperationExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code ASTNode} 类型的结果
+     */
     private ASTNode createCompareSegment(final BooleanPrimaryContext ctx) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.booleanPrimary());
         ExpressionSegment right;
@@ -555,6 +641,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return new BinaryOperationExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, operator, text);
     }
     
+    /**
+     * 访问 {@code Predicate} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public final ASTNode visitPredicate(final PredicateContext ctx) {
         if (null != ctx.IN()) {
@@ -569,6 +658,12 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return visit(ctx.bitExpr(0));
     }
     
+    /**
+     * 处理 {@code createBinaryOperationExpressionFromLike} 时使用 {@link ListExpression}、{@link BinaryOperationExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code BinaryOperationExpression} 类型的结果
+     */
     private BinaryOperationExpression createBinaryOperationExpressionFromLike(final PredicateContext ctx) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.bitExpr(0));
         ListExpression right = new ListExpression(ctx.simpleExpr(0).start.getStartIndex(), ctx.simpleExpr().get(ctx.simpleExpr().size() - 1).stop.getStopIndex());
@@ -580,6 +675,12 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return new BinaryOperationExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, operator, text);
     }
     
+    /**
+     * 创建中片段.构造过程使用 {@link ListExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code InExpression} 类型的结果
+     */
     private InExpression createInSegment(final PredicateContext ctx) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.bitExpr(0));
         ExpressionSegment right;
@@ -597,6 +698,12 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return new InExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, not);
     }
     
+    /**
+     * 处理 {@code createBetweenSegment} 时使用 {@link BetweenExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code BetweenExpression} 类型的结果
+     */
     private BetweenExpression createBetweenSegment(final PredicateContext ctx) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.bitExpr(0));
         ExpressionSegment between = (ExpressionSegment) visit(ctx.bitExpr(1));
@@ -605,6 +712,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return new BetweenExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, between, and, not);
     }
     
+    /**
+     * 访问 {@code BitExpr} 语法节点，构造 {@code BinaryOperationExpression}.
+     */
     @Override
     public final ASTNode visitBitExpr(final BitExprContext ctx) {
         if (null != ctx.simpleExpr()) {
@@ -617,6 +727,13 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return new BinaryOperationExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, operator, text);
     }
     
+    /**
+     * 创建表达式片段.构造过程使用 {@link LiteralExpressionSegment}.
+     *
+     * @param astNode ast node
+     * @param context 上下文
+     * @return {@code ASTNode} 类型的结果
+     */
     private ASTNode createExpressionSegment(final ASTNode astNode, final ParserRuleContext context) {
         if (astNode instanceof StringLiteralValue) {
             return new LiteralExpressionSegment(context.start.getStartIndex(), context.stop.getStopIndex(), ((StringLiteralValue) astNode).getValue());
@@ -643,6 +760,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return astNode;
     }
     
+    /**
+     * 访问 {@code SimpleExpr} 语法节点，构造 {@code SubquerySegment}、{@code ParameterMarkerExpressionSegment}.
+     */
     @Override
     public final ASTNode visitSimpleExpr(final SimpleExprContext ctx) {
         int startIndex = ctx.getStart().getStartIndex();
@@ -682,11 +802,20 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return visitRemainSimpleExpr(ctx);
     }
     
+    /**
+     * 访问 {@code NextValueFor} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitNextValueFor(final NextValueForContext ctx) {
         return new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), "NEXT VALUE FOR", getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code RemainSimpleExpr} 语法节点，构造 {@code CommonExpressionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code ASTNode} 类型的结果
+     */
     private ASTNode visitRemainSimpleExpr(final SimpleExprContext ctx) {
         if (null != ctx.caseExpression()) {
             return visit(ctx.caseExpression());
@@ -701,6 +830,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return new CommonExpressionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), text, Collections.emptyList());
     }
     
+    /**
+     * 访问 {@code CaseExpression} 语法节点，构造 {@code CaseWhenExpression}.
+     */
     @Override
     public ASTNode visitCaseExpression(final CaseExpressionContext ctx) {
         ExpressionSegment caseExpr = null == ctx.simpleExpr() ? null : (ExpressionSegment) visit(ctx.simpleExpr());
@@ -714,6 +846,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return new CaseWhenExpression(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), caseExpr, whenExprs, thenExprs, elseExpr, getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code FunctionCall} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public final ASTNode visitFunctionCall(final FunctionCallContext ctx) {
         if (null != ctx.aggregationFunction()) {
@@ -728,6 +863,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         throw new IllegalStateException("FunctionCallContext must have aggregationFunction, regularFunction or specialFunction.");
     }
     
+    /**
+     * 访问 {@code AggregationFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public final ASTNode visitAggregationFunction(final AggregationFunctionContext ctx) {
         String aggregationType = ctx.aggregationFunctionName().getText();
@@ -743,6 +881,13 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return functionSegment;
     }
     
+    /**
+     * 处理 {@code createAggregationSegment} 时使用 {@link AggregationDistinctProjectionSegment}、{@link AggregationProjectionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param aggregationType aggregation type
+     * @return 结果
+     */
     private ASTNode createAggregationSegment(final AggregationFunctionContext ctx, final String aggregationType) {
         AggregationType type = AggregationType.valueOf(aggregationType.toUpperCase());
         if (null != ctx.distinct()) {
@@ -756,6 +901,12 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 满足 {@code null == ctx.expr()}时返回 {@code Collections.emptyList()}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 表达式集合
+     */
     private Collection<ExpressionSegment> getExpressions(final AggregationFunctionContext ctx) {
         if (null == ctx.expr()) {
             return Collections.emptyList();
@@ -767,6 +918,12 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 为 {@link #createAggregationSegment} 计算所需结果，返回路径使用 {@code result.toString()}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code String} 类型的结果
+     */
     private String getDistinctExpression(final AggregationFunctionContext ctx) {
         StringBuilder result = new StringBuilder();
         for (int i = 3; i < ctx.getChildCount() - 1; i++) {
@@ -775,6 +932,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result.toString();
     }
     
+    /**
+     * 访问 {@code SpecialFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public final ASTNode visitSpecialFunction(final SpecialFunctionContext ctx) {
         if (null != ctx.conversionFunction()) {
@@ -822,6 +982,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.getChild(0).getChild(0).getText(), getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code VectorSearchFunction} 语法节点，构造 {@code FunctionSegment}、{@code LiteralExpressionSegment}.
+     */
     @Override
     public ASTNode visitVectorSearchFunction(final VectorSearchFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.VECTOR_SEARCH().getText(), getOriginalText(ctx));
@@ -848,11 +1011,17 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code CurrentUserFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitCurrentUserFunction(final CurrentUserFunctionContext ctx) {
         return new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.CURRENT_USER().getText(), getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code FreetextTableFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitFreetextTableFunction(final FreetextTableFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.FREETEXTTABLE().getText(), getOriginalText(ctx));
@@ -862,6 +1031,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code AiFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitAiFunction(final AiFunctionContext ctx) {
         if (null != ctx.aiGenerateEmbeddingsFunction()) {
@@ -870,6 +1042,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.getChild(0).getChild(0).getText(), getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code AiGenerateEmbeddingsFunction} 语法节点，构造 {@code FunctionSegment}、{@code LiteralExpressionSegment}.
+     */
     @Override
     public ASTNode visitAiGenerateEmbeddingsFunction(final AiGenerateEmbeddingsFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.AI_GENERATE_EMBEDDINGS().getText(), getOriginalText(ctx));
@@ -881,11 +1056,17 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code ChangeTableFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitChangeTableFunction(final ChangeTableFunctionContext ctx) {
         return new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.CHANGETABLE().getText(), getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code XmlMethodCall} 语法节点，构造 {@code FunctionSegment}、{@code OwnerSegment}.
+     */
     @Override
     public ASTNode visitXmlMethodCall(final XmlMethodCallContext ctx) {
         String fullMethodName;
@@ -912,6 +1093,16 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 取得函数片段.
+     *
+     * @param startIndex 片段起始位置
+     * @param stopIndex 片段结束位置
+     * @param functionName 函数名称
+     * @param text 文本
+     * @param exprList expr list
+     * @return 函数片段
+     */
     private ASTNode getFunctionSegment(final int startIndex, final int stopIndex, final String functionName, final String text, final List<ExprContext> exprList) {
         FunctionSegment result = new FunctionSegment(startIndex, stopIndex, functionName, text);
         if (null != exprList) {
@@ -922,6 +1113,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code TrimFunction} 语法节点，构造 {@code FunctionSegment}、{@code LiteralExpressionSegment}.
+     */
     @Override
     public ASTNode visitTrimFunction(final TrimFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.TRIM().getText(), getOriginalText(ctx));
@@ -943,6 +1137,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code GraphFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitGraphFunction(final GraphFunctionContext ctx) {
         if (null != ctx.graphAggFunction()) {
@@ -951,16 +1148,25 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.getChild(0).getChild(0).getText(), getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code GraphAggFunction} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitGraphAggFunction(final GraphAggFunctionContext ctx) {
         return getFunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.graphAggFunctionName().getText(), getOriginalText(ctx), ctx.expr());
     }
     
+    /**
+     * 访问 {@code ApproxFunction} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public final ASTNode visitApproxFunction(final ApproxFunctionContext ctx) {
         return getFunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.funcName.getText(), getOriginalText(ctx), ctx.expr());
     }
     
+    /**
+     * 访问 {@code ConversionFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public final ASTNode visitConversionFunction(final ConversionFunctionContext ctx) {
         if (null != ctx.castFunction()) {
@@ -978,6 +1184,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.getChild(0).getChild(0).getText(), getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code ParseFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitParseFunction(final ParseFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.PARSE().getText(), getOriginalText(ctx));
@@ -989,6 +1198,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code TryParseFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitTryParseFunction(final TryParseFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.TRY_PARSE().getText(), getOriginalText(ctx));
@@ -1000,6 +1212,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code WindowFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public final ASTNode visitWindowFunction(final WindowFunctionContext ctx) {
         if (null != ctx.lagLeadFunction()) {
@@ -1012,6 +1227,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code LagLeadFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public final ASTNode visitLagLeadFunction(final LagLeadFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.funcName.getText(), getOriginalText(ctx));
@@ -1020,6 +1238,12 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #visitLagLeadFunction}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private Collection<ExpressionSegment> getLagLeadFunctionParameters(final LagLeadFunctionContext ctx) {
         Collection<ExpressionSegment> result = new LinkedList<>();
         boolean insideParentheses = false;
@@ -1039,6 +1263,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code JsonFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public final ASTNode visitJsonFunction(final JsonFunctionContext ctx) {
         if (null != ctx.jsonArrayFunction()) {
@@ -1050,6 +1277,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.getText(), getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code JsonArrayFunction} 语法节点，构造 {@code LiteralExpressionSegment}.
+     */
     @Override
     public final ASTNode visitJsonArrayFunction(final JsonArrayFunctionContext ctx) {
         FunctionSegment result = (FunctionSegment) getFunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.JSON_ARRAY().getText(), getOriginalText(ctx), ctx.expr());
@@ -1059,6 +1289,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code JsonObjectFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public final ASTNode visitJsonObjectFunction(final JsonObjectFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.JSON_OBJECT().getText(), getOriginalText(ctx));
@@ -1073,11 +1306,17 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code JsonNullClause} 语法节点，构造 {@code JsonNullClauseSegment}.
+     */
     @Override
     public final ASTNode visitJsonNullClause(final JsonNullClauseContext ctx) {
         return new JsonNullClauseSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code JsonKeyValue} 语法节点，构造 {@code KeyValueSegment}.
+     */
     @Override
     public final ASTNode visitJsonKeyValue(final JsonKeyValueContext ctx) {
         KeyValueSegment result = new KeyValueSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), ctx.getText());
@@ -1088,6 +1327,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code CastFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public final ASTNode visitCastFunction(final CastFunctionContext ctx) {
         String functionName = null == ctx.CAST() ? ctx.TRY_CAST().getText() : ctx.CAST().getText();
@@ -1104,6 +1346,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code ConvertFunction} 语法节点，构造 {@code FunctionSegment}、{@code LiteralExpressionSegment}.
+     */
     @Override
     public ASTNode visitConvertFunction(final ConvertFunctionContext ctx) {
         String functionName = null == ctx.CONVERT() ? ctx.TRY_CONVERT().getText() : ctx.CONVERT().getText();
@@ -1116,6 +1361,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code CharFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public final ASTNode visitCharFunction(final CharFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.CHAR().getText(), getOriginalText(ctx));
@@ -1127,11 +1375,17 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code OpenJsonFunction} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public final ASTNode visitOpenJsonFunction(final OpenJsonFunctionContext ctx) {
         return getFunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.OPENJSON().getText(), getOriginalText(ctx), ctx.expr());
     }
     
+    /**
+     * 访问 {@code OpenRowSetFunction} 语法节点，构造 {@code LiteralExpressionSegment}.
+     */
     @Override
     public final ASTNode visitOpenRowSetFunction(final OpenRowSetFunctionContext ctx) {
         FunctionSegment result = (FunctionSegment) getFunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.OPENROWSET().getText(), getOriginalText(ctx), ctx.expr());
@@ -1141,11 +1395,17 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code OpenQueryFunction} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitOpenQueryFunction(final OpenQueryFunctionContext ctx) {
         return getFunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.OPENQUERY().getText(), getOriginalText(ctx), ctx.expr());
     }
     
+    /**
+     * 访问 {@code OpenDatasourceFunction} 语法节点，构造 {@code FunctionSegment}、{@code LiteralExpressionSegment}.
+     */
     @Override
     public ASTNode visitOpenDatasourceFunction(final OpenDatasourceFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.OPENDATASOURCE().getText(), getOriginalText(ctx));
@@ -1158,16 +1418,25 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code RegularFunction} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public final ASTNode visitRegularFunction(final RegularFunctionContext ctx) {
         return getFunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.regularFunctionName().getText(), getOriginalText(ctx), ctx.expr());
     }
     
+    /**
+     * 访问 {@code DataTypeName} 语法节点，构造 {@code KeywordValue}.
+     */
     @Override
     public final ASTNode visitDataTypeName(final DataTypeNameContext ctx) {
         return new KeywordValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code OrderByItem} 语法节点，构造 {@code ColumnOrderByItemSegment}、{@code IndexOrderByItemSegment}.
+     */
     @Override
     public final ASTNode visitOrderByItem(final OrderByItemContext ctx) {
         OrderDirection orderDirection = null == ctx.DESC() ? OrderDirection.ASC : OrderDirection.DESC;
@@ -1183,6 +1452,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
                 (ExpressionSegment) visit(ctx.expr()));
     }
     
+    /**
+     * 访问 {@code DataType} 语法节点，构造 {@code DataTypeSegment}.
+     */
     @Override
     public final ASTNode visitDataType(final DataTypeContext ctx) {
         DataTypeSegment result = new DataTypeSegment();
@@ -1196,6 +1468,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code DataTypeLength} 语法节点，构造 {@code DataTypeLengthSegment}.
+     */
     @Override
     public final ASTNode visitDataTypeLength(final DataTypeLengthContext ctx) {
         DataTypeLengthSegment result = new DataTypeLengthSegment();
@@ -1212,6 +1487,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code ViewName} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     */
     @Override
     public final ASTNode visitViewName(final ViewNameContext ctx) {
         SimpleTableSegment result = new SimpleTableSegment(new TableNameSegment(ctx.name().getStart().getStartIndex(),
@@ -1223,6 +1501,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code Select} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitSelect(final SelectContext ctx) {
         SelectStatement result = (SelectStatement) visit(ctx.aggregationClause());
@@ -1230,12 +1511,18 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 将 {@code AggregationClause} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitAggregationClause(final AggregationClauseContext ctx) {
         // TODO :Unsupported for union | except | intersect SQL.
         return visit(ctx.selectClause(0));
     }
     
+    /**
+     * 访问 {@code SelectClause} 语法节点，构造 {@code WithSegment}.
+     */
     @Override
     public ASTNode visitSelectClause(final SelectClauseContext ctx) {
         ProjectionsSegment projections = (ProjectionsSegment) visit(ctx.projections());
@@ -1281,6 +1568,12 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
                 .where(where).groupBy(groupBy).having(having).orderBy(orderBy).limit(limit).build();
     }
     
+    /**
+     * 处理 {@code getCommonTableExpressionSegmentsUsingCteClauseSet} 时使用 {@link SubquerySegment}、{@link CommonTableExpressionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     @SuppressWarnings("unchecked")
     private Collection<CommonTableExpressionSegment> getCommonTableExpressionSegmentsUsingCteClauseSet(final CteClauseSetContext ctx) {
         Collection<CommonTableExpressionSegment> result = new LinkedList<>();
@@ -1299,12 +1592,21 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code HavingClause} 语法节点，构造 {@code HavingSegment}.
+     */
     @Override
     public ASTNode visitHavingClause(final HavingClauseContext ctx) {
         ExpressionSegment expr = (ExpressionSegment) visit(ctx.expr());
         return new HavingSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), expr);
     }
     
+    /**
+     * 取得上限片段.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 上限片段
+     */
     private LimitSegment getLimitSegment(final OrderByClauseContext ctx) {
         LimitSegment result = null;
         PaginationValueSegment offset = null;
@@ -1333,6 +1635,12 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 处理 {@code getOrderBySegment} 时使用 {@link OrderBySegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 顺序依据片段
+     */
     private OrderBySegment getOrderBySegment(final OrderByClauseContext ctx) {
         Collection<OrderByItemSegment> items = new LinkedList<>();
         int orderByStartIndex = ctx.start.getStartIndex();
@@ -1348,6 +1656,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return ((BooleanLiteralValue) visit(ctx.duplicateSpecification())).getValue();
     }
     
+    /**
+     * 访问 {@code Projections} 语法节点，构造 {@code ProjectionsSegment}.
+     */
     @Override
     public ASTNode visitProjections(final ProjectionsContext ctx) {
         List<ProjectionSegment> projections = new LinkedList<>();
@@ -1362,6 +1673,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code TableReferences} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitTableReferences(final TableReferencesContext ctx) {
         TableSegment result = (TableSegment) visit(ctx.tableReference(0));
@@ -1373,6 +1687,13 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 处理 {@code generateJoinTableSourceFromTableReference} 时使用 {@link JoinTableSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param tableSegment 表片段
+     * @return 结果
+     */
     private JoinTableSegment generateJoinTableSourceFromTableReference(final TableReferenceContext ctx, final TableSegment tableSegment) {
         JoinTableSegment result = new JoinTableSegment();
         result.setStartIndex(tableSegment.getStartIndex());
@@ -1383,11 +1704,17 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code WhereClause} 语法节点，构造 {@code WhereSegment}.
+     */
     @Override
     public ASTNode visitWhereClause(final WhereClauseContext ctx) {
         return new WhereSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (ExpressionSegment) visit(ctx.expr()));
     }
     
+    /**
+     * 访问 {@code GroupByClause} 语法节点，构造 {@code GroupBySegment}.
+     */
     @Override
     public ASTNode visitGroupByClause(final GroupByClauseContext ctx) {
         Collection<OrderByItemSegment> items = new LinkedList<>();
@@ -1403,6 +1730,12 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return new GroupBySegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), items, null != ctx.ROLLUP(), null != ctx.ROLLUP() || containsGroupingExtension(ctx.groupByItem()));
     }
     
+    /**
+     * 上层入口见 {@link #visitGroupByClause}.
+     *
+     * @param groupByItems 分组依据条目集合
+     * @return 条件满足时返回 true
+     */
     private boolean containsGroupingExtension(final Collection<GroupByItemContext> groupByItems) {
         for (GroupByItemContext each : groupByItems) {
             if (null != each.rollupCubeClause() || null != each.groupingSetsClause()) {
@@ -1412,6 +1745,12 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return false;
     }
     
+    /**
+     * 上层入口见 {@link #visitGroupByClause}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private Collection<OrderByItemSegment> generateOrderByItemsFromGroupByItem(final GroupByItemContext ctx) {
         Collection<OrderByItemSegment> result = new LinkedList<>();
         if (null != ctx.expr()) {
@@ -1425,6 +1764,12 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 处理 {@code extractValueFromGroupByItemExpression} 时使用 {@link ColumnOrderByItemSegment}、{@link IndexOrderByItemSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code ASTNode} 类型的结果
+     */
     private ASTNode extractValueFromGroupByItemExpression(final ExprContext ctx) {
         ASTNode expression = visit(ctx);
         if (expression instanceof ColumnSegment) {
@@ -1439,10 +1784,22 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return new ExpressionOrderByItemSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), getOriginalText(ctx), OrderDirection.ASC, null, (ExpressionSegment) expression);
     }
     
+    /**
+     * 由 {@link #generateOrderByItemsFromGroupByItem} 和 {@link #generateOrderByItemSegmentsFromGroupingSetsClause} 复用该处理步骤.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果集合，元素类型为 {@code OrderByItemSegment}
+     */
     private Collection<OrderByItemSegment> generateOrderByItemSegmentsFromRollupCubeClause(final RollupCubeClauseContext ctx) {
         return new LinkedList<>(generateOrderByItemSegmentsFromGroupingExprList(ctx.groupingExprList()));
     }
     
+    /**
+     * 上层入口见 {@link #generateOrderByItemsFromGroupByItem}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private Collection<OrderByItemSegment> generateOrderByItemSegmentsFromGroupingSetsClause(final GroupingSetsClauseContext ctx) {
         Collection<OrderByItemSegment> result = new LinkedList<>();
         if (null != ctx.rollupCubeClause()) {
@@ -1458,6 +1815,12 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 由 {@link #generateOrderByItemSegmentsFromRollupCubeClause} 和 {@link #generateOrderByItemSegmentsFromGroupingSetsClause} 复用该处理步骤.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private Collection<OrderByItemSegment> generateOrderByItemSegmentsFromGroupingExprList(final GroupingExprListContext ctx) {
         Collection<OrderByItemSegment> result = new LinkedList<>();
         for (ExpressionListContext each : ctx.expressionList()) {
@@ -1466,6 +1829,12 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #generateOrderByItemSegmentsFromGroupingExprList}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private Collection<OrderByItemSegment> generateOrderByItemSegmentsFromExpressionList(final ExpressionListContext ctx) {
         Collection<OrderByItemSegment> result = new LinkedList<>();
         if (null != ctx.expr()) {
@@ -1477,15 +1846,19 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
+     * 取得原始文本。
      * Get original text.
      *
-     * @param ctx context
+     * @param ctx 当前语法规则的解析上下文 (context)
      * @return original text
      */
     protected String getOriginalText(final ParserRuleContext ctx) {
         return ctx.start.getInputStream().getText(new Interval(ctx.start.getStartIndex(), ctx.stop.getStopIndex()));
     }
     
+    /**
+     * 访问 {@code Insert} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitInsert(final InsertContext ctx) {
         InsertStatement insertStatement;
@@ -1540,6 +1913,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return actual;
     }
     
+    /**
+     * 访问 {@code RowSetFunction} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitRowSetFunction(final RowSetFunctionContext ctx) {
         if (null != ctx.openRowSetFunction()) {
@@ -1553,6 +1929,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         }
     }
     
+    /**
+     * 访问 {@code PredictFunction} 语法节点，构造 {@code FunctionSegment}、{@code LiteralExpressionSegment}.
+     */
     @Override
     public ASTNode visitPredictFunction(final PredictFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.PREDICT().getText(), getOriginalText(ctx));
@@ -1571,6 +1950,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code WithTableHint} 语法节点，构造 {@code WithTableHintSegment}、{@code TableHintLimitedSegment}.
+     */
     @Override
     public ASTNode visitWithTableHint(final WithTableHintContext ctx) {
         WithTableHintSegment result = new WithTableHintSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex());
@@ -1591,6 +1973,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code TableHintLimited} 语法节点，构造 {@code TableHintLimitedSegment}.
+     */
     @Override
     public ASTNode visitTableHintLimited(final TableHintLimitedContext ctx) {
         TableHintLimitedSegment result = new TableHintLimitedSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex());
@@ -1598,6 +1983,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code InsertDefaultValue} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitInsertDefaultValue(final InsertDefaultValueContext ctx) {
         InsertStatement.InsertStatementBuilder result = InsertStatement.builder().databaseType(databaseType).insertColumns(createInsertColumns(ctx.columnNames(), ctx.start.getStartIndex()));
@@ -1607,6 +1995,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result.build();
     }
     
+    /**
+     * 访问 {@code InsertExecClause} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitInsertExecClause(final InsertExecClauseContext ctx) {
         return InsertStatement.builder().databaseType(databaseType)
@@ -1615,6 +2006,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
                 .build();
     }
     
+    /**
+     * 访问 {@code Exec} 语法节点，构造 {@code ExecSegment}.
+     */
     @Override
     public ASTNode visitExec(final ExecContext ctx) {
         ExecSegment result = new ExecSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex());
@@ -1631,6 +2025,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code ProcedureName} 语法节点，构造 {@code FunctionNameSegment}、{@code OwnerSegment}.
+     */
     @Override
     public ASTNode visitProcedureName(final ProcedureNameContext ctx) {
         FunctionNameSegment result = new FunctionNameSegment(ctx.name().start.getStartIndex(), ctx.name().stop.getStopIndex(), (IdentifierValue) visit(ctx.name()));
@@ -1640,6 +2037,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code OutputClause} 语法节点，构造 {@code OutputSegment}、{@code ProjectionsSegment}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitOutputClause(final OutputClauseContext ctx) {
@@ -1671,6 +2071,12 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 处理 {@code createScalarExpressionContext} 时使用 {@link ExpressionProjectionSegment}、{@link AliasSegment}.
+     *
+     * @param context 上下文
+     * @return 结果
+     */
     private ProjectionSegment createScalarExpressionContext(final ScalarExpressionContext context) {
         ExpressionProjectionSegment result = new ExpressionProjectionSegment(context.start.getStartIndex(), context.stop.getStopIndex(),
                 getOriginalText(context), (ExpressionSegment) visit(context.expr()));
@@ -1680,6 +2086,12 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 创建列投影片段.构造过程使用 {@link ColumnSegment}.
+     *
+     * @param context 上下文
+     * @return 结果
+     */
     private ProjectionSegment createColumnProjectionSegment(final OutputWithColumnContext context) {
         ColumnSegment column = new ColumnSegment(context.start.getStartIndex(), context.stop.getStopIndex(), new IdentifierValue(context.name().getText()));
         ColumnProjectionSegment result = new ColumnProjectionSegment(column);
@@ -1689,6 +2101,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code InsertValuesClause} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitInsertValuesClause(final InsertValuesClauseContext ctx) {
         InsertStatement.InsertStatementBuilder result = InsertStatement.builder().databaseType(databaseType)
@@ -1700,6 +2115,12 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result.build();
     }
     
+    /**
+     * 创建插入值集合片段集合.
+     *
+     * @param assignmentValuesContexts assignment values contexts
+     * @return 结果
+     */
     private Collection<InsertValuesSegment> createInsertValuesSegments(final Collection<AssignmentValuesContext> assignmentValuesContexts) {
         Collection<InsertValuesSegment> result = new LinkedList<>();
         for (AssignmentValuesContext each : assignmentValuesContexts) {
@@ -1708,6 +2129,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code InsertSelectClause} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitInsertSelectClause(final InsertSelectClauseContext ctx) {
         InsertStatement.InsertStatementBuilder result = InsertStatement.builder().databaseType(databaseType)
@@ -1719,6 +2143,13 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result.build();
     }
     
+    /**
+     * 创建插入各列.构造过程使用 {@link InsertColumnsSegment}.
+     *
+     * @param columnNames 列名集合
+     * @param startIndex 片段起始位置
+     * @return {@code InsertColumnsSegment} 类型的结果
+     */
     @SuppressWarnings("unchecked")
     private InsertColumnsSegment createInsertColumns(final ColumnNamesContext columnNames, final int startIndex) {
         if (null == columnNames) {
@@ -1729,17 +2160,29 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         }
     }
     
+    /**
+     * 创建插入查询片段.构造过程使用 {@link SubquerySegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code SubquerySegment} 类型的结果
+     */
     private SubquerySegment createInsertSelectSegment(final InsertSelectClauseContext ctx) {
         SelectStatement selectStatement = (SelectStatement) visit(ctx.select());
         return new SubquerySegment(ctx.select().start.getStartIndex(), ctx.select().stop.getStopIndex(), selectStatement, getOriginalText(ctx.select()));
     }
     
+    /**
+     * 访问 {@code WithClause} 语法节点，构造 {@code WithSegment}.
+     */
     @Override
     public ASTNode visitWithClause(final WithClauseContext ctx) {
         Collection<CommonTableExpressionSegment> commonTableExpressionSegments = getCommonTableExpressionSegmentsUsingCteClauseSet(ctx.cteClauseSet());
         return new WithSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), commonTableExpressionSegments);
     }
     
+    /**
+     * 访问 {@code Update} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitUpdate(final UpdateContext ctx) {
         UpdateStatement.UpdateStatementBuilder result = UpdateStatement.builder().databaseType(databaseType);
@@ -1772,6 +2215,13 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return updateStatement;
     }
     
+    /**
+     * 满足 {@code null == fromTable || !(targetTable instanceof SimpleTableSegment)}时返回 {@code false}.
+     *
+     * @param targetTable 目标表
+     * @param fromTable 来源于表
+     * @return 条件满足时返回 true
+     */
     private boolean isTargetTableAliasInFromClause(final TableSegment targetTable, final TableSegment fromTable) {
         if (null == fromTable || !(targetTable instanceof SimpleTableSegment)) {
             return false;
@@ -1781,6 +2231,14 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return isAliasInFromClause(targetSimpleTable, targetName, fromTable) || isTableNameWithAliasInFromClause(targetSimpleTable, fromTable);
     }
     
+    /**
+     * 满足 {@code targetTable.getOwner().isPresent()}时返回 {@code false}.
+     *
+     * @param targetTable 目标表
+     * @param targetName 目标名称
+     * @param fromSegment 来源于片段
+     * @return 条件满足时返回 true
+     */
     private boolean isAliasInFromClause(final SimpleTableSegment targetTable, final String targetName, final TableSegment fromSegment) {
         if (targetTable.getOwner().isPresent()) {
             return false;
@@ -1795,6 +2253,13 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return false;
     }
     
+    /**
+     * 上层入口见 {@link #isTargetTableAliasInFromClause}.
+     *
+     * @param targetTable 目标表
+     * @param fromSegment 来源于片段
+     * @return 条件满足时返回 true
+     */
     private boolean isTableNameWithAliasInFromClause(final SimpleTableSegment targetTable, final TableSegment fromSegment) {
         if (fromSegment instanceof SimpleTableSegment) {
             SimpleTableSegment simpleTableSegment = (SimpleTableSegment) fromSegment;
@@ -1809,6 +2274,13 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return false;
     }
     
+    /**
+     * 判断是否满足 {@code isSameOwner} 的条件，具体匹配项见本方法的分支.
+     *
+     * @param targetTable 目标表
+     * @param fromTable 来源于表
+     * @return 条件满足时返回 true
+     */
     private boolean isSameOwner(final SimpleTableSegment targetTable, final SimpleTableSegment fromTable) {
         if (!targetTable.getOwner().isPresent() && !fromTable.getOwner().isPresent()) {
             return true;
@@ -1825,11 +2297,17 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
                 && (!targetOwner.getOwner().isPresent() || isSameOwner(targetOwner.getOwner().get(), fromOwner.getOwner().get()));
     }
     
+    /**
+     * 访问 {@code OptionHint} 语法节点，构造 {@code OptionHintSegment}.
+     */
     @Override
     public ASTNode visitOptionHint(final OptionHintContext ctx) {
         return new OptionHintSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code SetAssignmentsClause} 语法节点，构造 {@code SetAssignmentSegment}.
+     */
     @Override
     public ASTNode visitSetAssignmentsClause(final SetAssignmentsClauseContext ctx) {
         Collection<ColumnAssignmentSegment> assignments = new LinkedList<>();
@@ -1839,6 +2317,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return new SetAssignmentSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), assignments);
     }
     
+    /**
+     * 访问 {@code AssignmentValues} 语法节点，构造 {@code InsertValuesSegment}.
+     */
     @Override
     public ASTNode visitAssignmentValues(final AssignmentValuesContext ctx) {
         List<ExpressionSegment> segments = new LinkedList<>();
@@ -1848,6 +2329,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return new InsertValuesSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), segments);
     }
     
+    /**
+     * 访问 {@code Assignment} 语法节点，构造 {@code ColumnAssignmentSegment}.
+     */
     @Override
     public ASTNode visitAssignment(final AssignmentContext ctx) {
         ColumnSegment column = (ColumnSegment) visitColumnName(ctx.columnName());
@@ -1857,6 +2341,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return new ColumnAssignmentSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), columnSegments, value);
     }
     
+    /**
+     * 访问 {@code AssignmentValue} 语法节点，构造 {@code CommonExpressionSegment}.
+     */
     @Override
     public ASTNode visitAssignmentValue(final AssignmentValueContext ctx) {
         ExprContext expr = ctx.expr();
@@ -1866,6 +2353,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return new CommonExpressionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.getText(), Collections.emptyList());
     }
     
+    /**
+     * 访问 {@code Delete} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitDelete(final DeleteContext ctx) {
         DeleteStatement.DeleteStatementBuilder result = DeleteStatement.builder().databaseType(databaseType);
@@ -1888,6 +2378,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return deleteStatement;
     }
     
+    /**
+     * 访问 {@code SingleTableClause} 语法节点，构造 {@code FunctionTableSegment}.
+     */
     @Override
     public ASTNode visitSingleTableClause(final SingleTableClauseContext ctx) {
         if (null != ctx.tableName()) {
@@ -1907,6 +2400,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return null;
     }
     
+    /**
+     * 访问 {@code MultipleTablesClause} 语法节点，构造 {@code DeleteMultiTableSegment}.
+     */
     @Override
     public ASTNode visitMultipleTablesClause(final MultipleTablesClauseContext ctx) {
         DeleteMultiTableSegment result = new DeleteMultiTableSegment();
@@ -1916,6 +2412,12 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #visitMultipleTablesClause}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private List<SimpleTableSegment> generateTablesFromTableMultipleTableNames(final MultipleTableNamesContext ctx) {
         List<SimpleTableSegment> result = new LinkedList<>();
         for (TableNameContext each : ctx.tableName()) {
@@ -1924,11 +2426,17 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code DuplicateSpecification} 语法节点，构造 {@code BooleanLiteralValue}.
+     */
     @Override
     public ASTNode visitDuplicateSpecification(final DuplicateSpecificationContext ctx) {
         return new BooleanLiteralValue(null != ctx.DISTINCT());
     }
     
+    /**
+     * 访问 {@code Projection} 语法节点，构造 {@code ShorthandProjectionSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitProjection(final ProjectionContext ctx) {
         if (null != ctx.qualifiedShorthand()) {
@@ -1951,6 +2459,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return createProjection(ctx, alias);
     }
     
+    /**
+     * 访问 {@code Top} 语法节点，构造 {@code NumberLiteralRowNumberValueSegment}、{@code TopProjectionSegment}.
+     */
     @Override
     public ASTNode visitTop(final TopContext ctx) {
         int startIndex = ctx.topNum().getStart().getStartIndex();
@@ -1966,6 +2477,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return new TopProjectionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (RowNumberValueSegment) parameterSegment, alias);
     }
     
+    /**
+     * 访问 {@code Alias} 语法节点，构造 {@code AliasSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitAlias(final AliasContext ctx) {
         if (null != ctx.identifier()) {
@@ -1977,6 +2491,13 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return new AliasSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), new IdentifierValue(ctx.STRING_().getText()));
     }
     
+    /**
+     * 创建投影.构造过程使用 {@link ExpressionProjectionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param alias 别名
+     * @return 结果
+     */
     private ASTNode createProjection(final ProjectionContext ctx, final AliasSegment alias) {
         ASTNode projection = visit(ctx.expr());
         if (projection instanceof AggregationProjectionSegment) {
@@ -2031,24 +2552,47 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 取得片段起始位置包含别名.
+     *
+     * @param sqlSegment SQL片段
+     * @param alias 别名
+     * @return 片段起始位置包含别名
+     */
     private int getStartIndexWithAlias(final SQLSegment sqlSegment, final AliasSegment alias) {
         return null != alias && alias.getStartIndex() < sqlSegment.getStartIndex() ? alias.getStartIndex() : sqlSegment.getStartIndex();
     }
     
+    /**
+     * 取得片段结束位置包含别名.
+     *
+     * @param sqlSegment SQL片段
+     * @param alias 别名
+     * @return 片段结束位置包含别名
+     */
     private int getStopIndexWithAlias(final SQLSegment sqlSegment, final AliasSegment alias) {
         return null != alias && alias.getStopIndex() > sqlSegment.getStopIndex() ? alias.getStopIndex() : sqlSegment.getStopIndex();
     }
     
+    /**
+     * 将 {@code IntoClause} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitIntoClause(final IntoClauseContext ctx) {
         return visit(ctx.tableName());
     }
     
+    /**
+     * 将 {@code FromClause} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitFromClause(final FromClauseContext ctx) {
         return visit(ctx.tableReferences());
     }
     
+    /**
+     * 访问 {@code TableReference} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitTableReference(final TableReferenceContext ctx) {
         TableSegment result;
@@ -2063,6 +2607,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code TableFactor} 语法节点，构造 {@code SubquerySegment}、{@code SubqueryTableSegment}.
+     */
     @Override
     public ASTNode visitTableFactor(final TableFactorContext ctx) {
         if (null != ctx.subquery()) {
@@ -2115,6 +2662,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return visit(ctx.tableReferences());
     }
     
+    /**
+     * 访问 {@code PivotTable} 语法节点，构造 {@code FunctionTableSegment}.
+     */
     @Override
     public ASTNode visitPivotTable(final PivotTableContext ctx) {
         FunctionSegment pivotFunction = (FunctionSegment) visit(ctx.pivotClause());
@@ -2125,6 +2675,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code PivotClause} 语法节点，构造 {@code FunctionSegment}、{@code LiteralExpressionSegment}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitPivotClause(final PivotClauseContext ctx) {
@@ -2160,6 +2713,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code PivotValueList} 语法节点，构造 {@code CollectionValue}.
+     */
     @Override
     public ASTNode visitPivotValueList(final PivotValueListContext ctx) {
         CollectionValue<ExpressionSegment> result = new CollectionValue<>();
@@ -2169,6 +2725,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code PivotValue} 语法节点，构造 {@code LiteralExpressionSegment}.
+     */
     @Override
     public ASTNode visitPivotValue(final PivotValueContext ctx) {
         if (null != ctx.expr()) {
@@ -2177,6 +2736,13 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return new LiteralExpressionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code JoinedTable} 语法节点，构造 {@code JoinTableSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param tableSegment 表片段
+     * @return 结果
+     */
     private JoinTableSegment visitJoinedTable(final JoinedTableContext ctx, final TableSegment tableSegment) {
         JoinTableSegment result = new JoinTableSegment();
         result.setLeft(tableSegment);
@@ -2194,6 +2760,12 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 为 {@link #visitJoinedTable} 计算所需结果，返回路径使用 {@code JoinType.INNER.name()}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code String} 类型的结果
+     */
     private String getJoinType(final JoinedTableContext ctx) {
         if (null != ctx.LEFT()) {
             return JoinType.LEFT.name();
@@ -2219,6 +2791,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         }
     }
     
+    /**
+     * 访问 {@code Subquery} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitSubquery(final SubqueryContext ctx) {
         if (null != ctx.merge()) {
@@ -2227,6 +2802,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return visit(ctx.aggregationClause());
     }
     
+    /**
+     * 访问 {@code CreateTableAsSelectClause} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitCreateTableAsSelectClause(final CreateTableAsSelectClauseContext ctx) {
@@ -2247,6 +2825,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return CreateTableStatement.builder().databaseType(databaseType).table(table).selectStatement(selectStatement).columns(columns).build();
     }
     
+    /**
+     * 访问 {@code UpdateStatistics} 语法节点，构造 {@code SQLServerUpdateStatisticsStatement}.
+     */
     @Override
     public ASTNode visitUpdateStatistics(final UpdateStatisticsContext ctx) {
         List<IndexSegment> indexSegments = null;
@@ -2260,6 +2841,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
                 indexSegments, null == ctx.statisticsWithClause() ? null : (StatisticsStrategySegment) visit(ctx.statisticsWithClause()));
     }
     
+    /**
+     * 访问 {@code StatisticsWithClause} 语法节点，构造 {@code StatisticsStrategySegment}.
+     */
     @Override
     public ASTNode visitStatisticsWithClause(final StatisticsWithClauseContext ctx) {
         StatisticsStrategySegment result = new StatisticsStrategySegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex());
@@ -2272,6 +2856,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code SampleOption} 语法节点，构造 {@code SampleOptionSegment}.
+     */
     @Override
     public ASTNode visitSampleOption(final SampleOptionContext ctx) {
         SampleOptionSegment result = new SampleOptionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex());
@@ -2304,6 +2891,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code StatisticsOptions} 语法节点，构造 {@code StatisticsOptionSegment}.
+     */
     @Override
     public ASTNode visitStatisticsOptions(final StatisticsOptionsContext ctx) {
         StatisticsOptionSegment result = new StatisticsOptionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex());
@@ -2331,6 +2921,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code Merge} 语法节点，构造 {@code ExpressionWithParamsSegment}.
+     */
     @Override
     public ASTNode visitMerge(final MergeContext ctx) {
         MergeStatement.MergeStatementBuilder result = MergeStatement.builder().databaseType(databaseType).target((TableSegment) visit(ctx.mergeIntoClause().tableReferences()));
@@ -2369,6 +2962,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result.build();
     }
     
+    /**
+     * 访问 {@code MergeWhenClause} 语法节点，构造 {@code MergeWhenAndThenSegment}.
+     */
     @Override
     public ASTNode visitMergeWhenClause(final MergeWhenClauseContext ctx) {
         MergeWhenAndThenSegment result = new MergeWhenAndThenSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), getOriginalText(ctx));
@@ -2393,6 +2989,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code MergeInsertClause} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitMergeInsertClause(final MergeInsertClauseContext ctx) {
         InsertStatement result;
@@ -2404,6 +3003,9 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
         return result;
     }
     
+    /**
+     * 访问 {@code MergeUpdateClause} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitMergeUpdateClause(final MergeUpdateClauseContext ctx) {
         return UpdateStatement.builder().databaseType(databaseType).setAssignment((SetAssignmentSegment) visit(ctx.setAssignmentsClause())).build();

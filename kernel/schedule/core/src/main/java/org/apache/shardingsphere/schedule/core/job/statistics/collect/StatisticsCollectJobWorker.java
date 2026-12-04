@@ -39,6 +39,7 @@ import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
+ * 由 {@link org.apache.shardingsphere.schedule.core.job.statistics.collect.listener.StatisticsCollectScheduleJobCronUpdateListener#updated} 构造。
  * Statistics collect job worker.
  */
 @RequiredArgsConstructor
@@ -91,6 +92,11 @@ public final class StatisticsCollectJobWorker {
         }
     }
     
+    /**
+     * 创建作业配置.
+     *
+     * @return {@code JobConfiguration} 类型的结果
+     */
     private JobConfiguration createJobConfiguration() {
         String jobCron = contextManager.getMetaDataContexts().getMetaData().getTemporaryProps().getValue(TemporaryConfigurationPropertyKey.PROXY_META_DATA_COLLECTOR_CRON);
         if (!CronExpression.isValidExpression(jobCron)) {
@@ -102,6 +108,7 @@ public final class StatisticsCollectJobWorker {
     }
     
     /**
+     * 管理当前实例元数据和运行状态的上下文为空时提前结束本次处理。
      * Update job configuration.
      */
     public void updateJobConfiguration() {

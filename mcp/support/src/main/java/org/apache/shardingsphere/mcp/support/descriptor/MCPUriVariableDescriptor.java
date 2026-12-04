@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 由 {@link MCPDescriptorCatalogYamlSwapper#swapUriVariables} 构造。
  * MCP URI variable descriptor.
  */
 @RequiredArgsConstructor

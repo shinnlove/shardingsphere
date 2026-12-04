@@ -34,6 +34,8 @@ import org.apache.shardingsphere.sharding.rule.ShardingRule;
 import java.util.Collections;
 
 /**
+ * 执行与 {@link CreateShardingKeyGenerateStrategyStatement} 对应的 DistSQL 更新操作。通过 {@link org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor} 的 SPI
+ * 描述文件注册。
  * Create sharding key generate strategy executor.
  */
 @Setter
@@ -45,6 +47,11 @@ public final class CreateShardingKeyGenerateStrategyExecutor
     
     private ShardingRule rule;
     
+    /**
+     * 执行更新前的规则约束检查.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#checkBeforeUpdate
+     */
     @Override
     public void checkBeforeUpdate(final CreateShardingKeyGenerateStrategyStatement sqlStatement) {
         if (!sqlStatement.isIfNotExists()) {
@@ -61,25 +68,51 @@ public final class CreateShardingKeyGenerateStrategyExecutor
         }
     }
     
+    /**
+     * 将调用交给 {@code ShardingSpherePreconditions.checkState}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private void checkDuplicateStrategy(final CreateShardingKeyGenerateStrategyStatement sqlStatement) {
         ShardingSpherePreconditions.checkState(!getCurrentRuleConfig().getKeyGenerateStrategies().containsKey(sqlStatement.getName()),
                 () -> new DuplicateRuleException("sharding key generate strategy", database.getName(), Collections.singleton(sqlStatement.getName())));
     }
     
+    /**
+     * 由 {@link #checkBeforeUpdate} 和 {@link #buildToBeCreatedRuleConfiguration} 复用该处理步骤.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 条件满足时返回 true
+     */
     private boolean isSkipped(final CreateShardingKeyGenerateStrategyStatement sqlStatement) {
         return sqlStatement.isIfNotExists() && getCurrentRuleConfig().getKeyGenerateStrategies().containsKey(sqlStatement.getName());
     }
     
+    /**
+     * 将调用交给 {@code ShardingSpherePreconditions.checkState}.
+     *
+     * @param generatorName 生成器名称
+     */
     private void checkDuplicateGeneratedKeyGenerator(final String generatorName) {
         ShardingSpherePreconditions.checkState(!getCurrentRuleConfig().getKeyGenerators().containsKey(generatorName),
                 () -> new DuplicateRuleException("key generator", database.getName(), Collections.singleton(generatorName)));
     }
     
+    /**
+     * 将调用交给 {@code ShardingSpherePreconditions.checkContains}.
+     *
+     * @param keyGeneratorName 主键生成器名称
+     */
     private void checkReferencedKeyGenerator(final String keyGeneratorName) {
         ShardingSpherePreconditions.checkContains(getCurrentRuleConfig().getKeyGenerators().keySet(), keyGeneratorName,
                 () -> new UnregisteredAlgorithmException("Key generator", keyGeneratorName, new SQLExceptionIdentifier(database.getName())));
     }
     
+    /**
+     * 满足 {@code isSkipped(sqlStatement)}时返回 {@code result}.
+     *
+     * @see DatabaseRuleCreateExecutor#buildToBeCreatedRuleConfiguration
+     */
     @Override
     public ShardingRuleConfiguration buildToBeCreatedRuleConfiguration(final CreateShardingKeyGenerateStrategyStatement sqlStatement) {
         ShardingRuleConfiguration result = new ShardingRuleConfiguration();
@@ -93,15 +126,30 @@ public final class CreateShardingKeyGenerateStrategyExecutor
         return result;
     }
     
+    /**
+     * 取得当前规则配置.
+     *
+     * @return Java 分片规则配置
+     */
     private ShardingRuleConfiguration getCurrentRuleConfig() {
         return null == rule ? new ShardingRuleConfiguration() : rule.getConfiguration();
     }
     
+    /**
+     * 适用的规则类型为 {@code ShardingRule.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.aware.DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<ShardingRule> getRuleClass() {
         return ShardingRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code CreateShardingKeyGenerateStrategyStatement.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#getType
+     */
     @Override
     public Class<CreateShardingKeyGenerateStrategyStatement> getType() {
         return CreateShardingKeyGenerateStrategyStatement.class;

@@ -38,6 +38,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 识别 {@code EncryptCreateTable} 对应的改写位置，向 SQL 改写上下文提供替换或插入所需的标记。可在 {@link org.apache.shardingsphere.encrypt.rewrite.token.EncryptTokenGenerateBuilder#getSQLTokenGenerators} 查看构造位置。
  * Create table token generator for encrypt.
  */
 @RequiredArgsConstructor
@@ -45,11 +46,19 @@ public final class EncryptCreateTableTokenGenerator implements CollectionSQLToke
     
     private final EncryptRule rule;
     
+    /**
+     * 判定当前语句片段是否需要生成本类负责的改写标记.
+     *
+     * @see org.apache.shardingsphere.infra.rewrite.sql.token.common.generator.SQLTokenGenerator#isGenerateSQLToken
+     */
     @Override
     public boolean isGenerateSQLToken(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext.getSqlStatement() instanceof CreateTableStatement && !((CreateTableStatement) sqlStatementContext.getSqlStatement()).getColumnDefinitions().isEmpty();
     }
     
+    /**
+     * 此方法实现 {@link CollectionSQLTokenGenerator#generateSQLTokens} 定义的契约.
+     */
     @Override
     public Collection<SQLToken> generateSQLTokens(final CommonSQLStatementContext sqlStatementContext) {
         CreateTableStatement sqlStatement = (CreateTableStatement) sqlStatementContext.getSqlStatement();
@@ -62,6 +71,14 @@ public final class EncryptCreateTableTokenGenerator implements CollectionSQLToke
         return result;
     }
     
+    /**
+     * 满足 {@code !encryptTable.isEncryptColumn(columnName)}时返回 {@code Optional.empty()}.
+     *
+     * @param encryptTable 加密表
+     * @param columns 列集合
+     * @param index 下标
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<SQLToken> getSubstituteColumnToken(final EncryptTable encryptTable, final List<ColumnDefinitionSegment> columns, final int index) {
         ColumnDefinitionSegment column = columns.get(index);
         String columnName = column.getColumnName().getIdentifier().getValue();
@@ -74,6 +91,13 @@ public final class EncryptCreateTableTokenGenerator implements CollectionSQLToke
                 createColumnDefinitionTokens(encryptTable.getEncryptColumn(columnName), column)));
     }
     
+    /**
+     * 上层入口见 {@link #getSubstituteColumnToken}.
+     *
+     * @param encryptColumn 加密列
+     * @param column 列
+     * @return 结果
+     */
     private Collection<SQLToken> createColumnDefinitionTokens(final EncryptColumn encryptColumn, final ColumnDefinitionSegment column) {
         Collection<SQLToken> result = new LinkedList<>();
         String cipherDataType = EncryptColumnDataType.DEFAULT_DATA_TYPE;
@@ -89,6 +113,14 @@ public final class EncryptCreateTableTokenGenerator implements CollectionSQLToke
         return result;
     }
     
+    /**
+     * 创建 {@link ColumnDefinitionToken} 作为返回值.
+     *
+     * @param columnName 列名
+     * @param dataType 数据类型
+     * @param startIndex 片段起始位置
+     * @return {@code ColumnDefinitionToken} 类型的结果
+     */
     private ColumnDefinitionToken createColumnDefinitionToken(final String columnName, final String dataType, final int startIndex) {
         return new ColumnDefinitionToken(columnName, dataType, startIndex);
     }

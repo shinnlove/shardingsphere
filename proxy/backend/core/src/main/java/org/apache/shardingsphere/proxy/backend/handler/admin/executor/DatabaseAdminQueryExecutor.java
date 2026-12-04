@@ -21,11 +21,13 @@ import org.apache.shardingsphere.infra.executor.sql.execute.result.query.QueryRe
 import org.apache.shardingsphere.infra.merge.result.MergedResult;
 
 /**
+ * 定义 Proxy 后端执行中的扩展契约。可从实现 {@link DatabaseMetaDataExecutor} 进入具体处理。
  * Database admin query executor.
  */
 public interface DatabaseAdminQueryExecutor extends DatabaseAdminExecutor {
     
     /**
+     * 取得单个查询结果元数据。
      * Get query result meta data.
      *
      * @return query result meta data
@@ -33,6 +35,7 @@ public interface DatabaseAdminQueryExecutor extends DatabaseAdminExecutor {
     QueryResultMetaData getQueryResultMetaData();
     
     /**
+     * 取得归并后的结果游标。
      * Get merged result.
      *
      * @return  merged result

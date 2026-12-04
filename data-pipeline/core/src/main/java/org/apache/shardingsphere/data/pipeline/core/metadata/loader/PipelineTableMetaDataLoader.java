@@ -20,15 +20,17 @@ package org.apache.shardingsphere.data.pipeline.core.metadata.loader;
 import org.apache.shardingsphere.data.pipeline.core.metadata.model.PipelineTableMetaData;
 
 /**
+ * 定义 数据管道中的扩展契约。可从实现 {@link StandardPipelineTableMetaDataLoader} 进入具体处理。
  * Pipeline table meta data loader.
  */
 public interface PipelineTableMetaDataLoader {
     
     /**
+     * 取得表元数据。
      * Get table meta data, load if meta data absent.
      *
-     * @param schemaName schema name, can be nullable
-     * @param tableName dedicated table name, not table name pattern
+     * @param schemaName Schema 名称 (schema name, can be nullable)
+     * @param tableName 表名 (dedicated table name, not table name pattern)
      * @return got table meta data
      */
     PipelineTableMetaData getTableMetaData(String schemaName, String tableName);

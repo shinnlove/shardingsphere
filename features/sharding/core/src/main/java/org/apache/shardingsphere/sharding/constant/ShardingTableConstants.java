@@ -23,6 +23,7 @@ import lombok.NoArgsConstructor;
 import java.util.regex.Pattern;
 
 /**
+ * 集中定义数据分片使用的常量，例如 {@code DATA_NODE_SUFFIX_PATTERN}。
  * Sharding table constants.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

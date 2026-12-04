@@ -26,10 +26,14 @@ import org.apache.shardingsphere.agent.plugin.tracing.opentelemetry.constant.Ope
 import org.apache.shardingsphere.agent.spi.PluginLifecycleService;
 
 /**
+ * 通过 {@link PluginLifecycleService} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "OpenTelemetry"}。
  * Open telemetry tracing plugin lifecycle service.
  */
 public final class OpenTelemetryTracingPluginLifecycleService implements PluginLifecycleService {
     
+    /**
+     * 此方法实现 {@link PluginLifecycleService#start} 定义的契约.
+     */
     @Override
     public void start(final PluginConfiguration pluginConfig, final boolean isEnhancedForProxy) {
         PluginContext.getInstance().setEnhancedForProxy(isEnhancedForProxy);
@@ -38,16 +42,32 @@ public final class OpenTelemetryTracingPluginLifecycleService implements PluginL
         openTelemetrySdk.getTracer(OpenTelemetryConstants.TRACER_NAME);
     }
     
+    /**
+     * 设置系统属性.
+     *
+     * @param key 键
+     * @param value 值
+     */
     private void setSystemProperty(final String key, final String value) {
         String propertyKey = key.replaceAll("-", ".");
         System.setProperty(propertyKey, String.valueOf(value));
     }
     
+    /**
+     * 此实现的类型标识为 {@code "OpenTelemetry"}.
+     *
+     * @see PluginLifecycleService#getType
+     */
     @Override
     public String getType() {
         return "OpenTelemetry";
     }
     
+    /**
+     * 将调用交给 {@code OpenTelemetryJDBCExecutorCallbackAdvice.endAllPendingSpans}.
+     *
+     * @see PluginLifecycleService#close
+     */
     @Override
     public void close() {
         OpenTelemetryJDBCExecutorCallbackAdvice.endAllPendingSpans();

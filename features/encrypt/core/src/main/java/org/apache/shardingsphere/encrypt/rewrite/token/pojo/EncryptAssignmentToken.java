@@ -23,11 +23,13 @@ import org.apache.shardingsphere.infra.rewrite.sql.token.common.pojo.SQLToken;
 import org.apache.shardingsphere.infra.rewrite.sql.token.common.pojo.Substitutable;
 
 /**
+ * 列加密中的{@code EncryptAssignmentToken}，保存片段结束位置、{@code quoteCharacter}。
  * Assignment token for encrypt.
  */
 @Getter
 public abstract class EncryptAssignmentToken extends SQLToken implements Substitutable {
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     private final QuoteCharacter quoteCharacter;

@@ -32,6 +32,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 由 {@link BatchPreparedStatementExecutor#createBatchExecutionUnits} 构造。
  * Batch execution unit.
  */
 @RequiredArgsConstructor
@@ -48,6 +49,7 @@ public final class BatchExecutionUnit {
     private int actualCallAddBatchTimes;
     
     /**
+     * 将调用交给 {@code jdbcAndActualAddBatchCallTimesMap.put}。
      * Map times of use JDBC API call addBatch and times of actual call addBatch after route.
      *
      * @param jdbcAddBatchTimes times of use JDBC API call addBatch

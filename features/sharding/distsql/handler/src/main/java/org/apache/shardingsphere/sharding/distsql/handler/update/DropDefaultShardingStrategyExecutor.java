@@ -32,6 +32,7 @@ import org.apache.shardingsphere.sharding.rule.ShardingRule;
 import java.util.Optional;
 
 /**
+ * 执行与 {@link DropDefaultShardingStrategyStatement} 对应的 DistSQL 更新操作。通过 {@link org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor} 的 SPI 描述文件注册。
  * Drop default sharding strategy executor.
  */
 @DistSQLExecutorCurrentRuleRequired(ShardingRule.class)
@@ -42,6 +43,11 @@ public final class DropDefaultShardingStrategyExecutor implements DatabaseRuleDr
     
     private ShardingRule rule;
     
+    /**
+     * 执行更新前的规则约束检查.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#checkBeforeUpdate
+     */
     @Override
     public void checkBeforeUpdate(final DropDefaultShardingStrategyStatement sqlStatement) {
         if (!sqlStatement.isIfExists()) {
@@ -49,12 +55,23 @@ public final class DropDefaultShardingStrategyExecutor implements DatabaseRuleDr
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code MissingRequiredRuleException} 说明失败原因.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private void checkExist(final DropDefaultShardingStrategyStatement sqlStatement) {
         Optional<ShardingStrategyConfiguration> shardingStrategyConfig = getStrategyConfiguration(sqlStatement.getDefaultType());
         ShardingSpherePreconditions.checkState(shardingStrategyConfig.isPresent(),
                 () -> new MissingRequiredRuleException(String.format("Default sharding %s strategy", sqlStatement.getDefaultType().toLowerCase()), database.getName()));
     }
     
+    /**
+     * 取得策略配置.
+     *
+     * @param type 类型
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<ShardingStrategyConfiguration> getStrategyConfiguration(final String type) {
         ShardingStrategyConfiguration result = type.equalsIgnoreCase(ShardingStrategyLevelType.TABLE.name())
                 ? rule.getConfiguration().getDefaultTableShardingStrategy()
@@ -62,6 +79,9 @@ public final class DropDefaultShardingStrategyExecutor implements DatabaseRuleDr
         return Optional.ofNullable(result);
     }
     
+    /**
+     * 此方法实现 {@link DatabaseRuleDropExecutor#hasAnyOneToBeDropped} 定义的契约.
+     */
     @Override
     public boolean hasAnyOneToBeDropped(final DropDefaultShardingStrategyStatement sqlStatement) {
         return sqlStatement.getDefaultType().equalsIgnoreCase(ShardingStrategyLevelType.TABLE.name())
@@ -69,6 +89,11 @@ public final class DropDefaultShardingStrategyExecutor implements DatabaseRuleDr
                 : null != rule.getConfiguration().getDefaultDatabaseShardingStrategy();
     }
     
+    /**
+     * 计算该管理语句要求移除的规则配置.
+     *
+     * @see DatabaseRuleDropExecutor#buildToBeDroppedRuleConfiguration
+     */
     @Override
     public ShardingRuleConfiguration buildToBeDroppedRuleConfiguration(final DropDefaultShardingStrategyStatement sqlStatement) {
         ShardingRuleConfiguration result = new ShardingRuleConfiguration();
@@ -83,11 +108,21 @@ public final class DropDefaultShardingStrategyExecutor implements DatabaseRuleDr
         return result;
     }
     
+    /**
+     * 适用的规则类型为 {@code ShardingRule.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.aware.DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<ShardingRule> getRuleClass() {
         return ShardingRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code DropDefaultShardingStrategyStatement.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#getType
+     */
     @Override
     public Class<DropDefaultShardingStrategyStatement> getType() {
         return DropDefaultShardingStrategyStatement.class;

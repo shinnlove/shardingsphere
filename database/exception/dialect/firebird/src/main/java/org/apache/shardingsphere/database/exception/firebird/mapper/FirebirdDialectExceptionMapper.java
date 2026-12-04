@@ -49,10 +49,16 @@ import org.apache.shardingsphere.infra.exception.generic.UnknownSQLException;
 import java.sql.SQLException;
 
 /**
+ * 通过 {@link SQLDialectExceptionMapper} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "Firebird"}。
  * Firebird dialect exception mapper.
  */
 public final class FirebirdDialectExceptionMapper implements SQLDialectExceptionMapper {
     
+    /**
+     * 在处理过程中构造 {@link UnknownSQLException}.
+     *
+     * @see SQLDialectExceptionMapper#convert
+     */
     @Override
     public SQLException convert(final SQLDialectException sqlDialectException) {
         if (sqlDialectException instanceof UnknownDatabaseException) {
@@ -125,10 +131,22 @@ public final class FirebirdDialectExceptionMapper implements SQLDialectException
         return new UnknownSQLException(sqlDialectException).toSQLException();
     }
     
+    /**
+     * 创建 {@link FirebirdSQLException} 作为返回值.
+     *
+     * @param vendorError vendor error
+     * @param messageArgs message args
+     * @return {@code SQLException} 类型的结果
+     */
     private SQLException toSQLException(final VendorError vendorError, final Object... messageArgs) {
         return new FirebirdSQLException(vendorError, messageArgs);
     }
     
+    /**
+     * 适用的数据库方言为 {@code "Firebird"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "Firebird";

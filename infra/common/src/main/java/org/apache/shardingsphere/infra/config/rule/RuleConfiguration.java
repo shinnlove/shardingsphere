@@ -21,11 +21,13 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 定义 扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.infra.config.rule.scope.GlobalRuleConfiguration}。
  * Rule configuration.
  */
 public interface RuleConfiguration {
     
     /**
+     * 取 {@code Collections.emptyList} 的返回值作为本次调用结果。
      * Get logic table names.
      *
      * @return logic table names

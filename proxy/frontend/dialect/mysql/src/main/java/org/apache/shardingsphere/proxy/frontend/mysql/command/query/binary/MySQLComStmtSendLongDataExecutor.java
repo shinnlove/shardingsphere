@@ -27,6 +27,7 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.frontend.mysql.command.MySQLCommandExecutorFactory#newInstance} 构造。调用方可通过 {@link CommandExecutor} 的契约使用该实现。
  * COM_STMT_SEND_LONG_DATA command executor for MySQL.
  */
 @RequiredArgsConstructor
@@ -34,8 +35,12 @@ public final class MySQLComStmtSendLongDataExecutor implements CommandExecutor {
     
     private final MySQLComStmtSendLongDataPacket packet;
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
+    /**
+     * 此方法实现 {@link CommandExecutor#execute} 定义的契约.
+     */
     @Override
     public Collection<DatabasePacket> execute() {
         MySQLServerPreparedStatement preparedStatement = connectionSession.getServerPreparedStatementRegistry().getPreparedStatement(packet.getStatementId());

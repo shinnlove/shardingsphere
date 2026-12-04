@@ -25,6 +25,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DD
 import java.util.Optional;
 
 /**
+ * 表示 {@code DROP TRIGGER} 的语句模型。解析结果中的{@code triggerName} 由这个节点保存。
  * Drop trigger statement.
  */
 @Setter
@@ -32,11 +33,17 @@ public final class DropTriggerStatement extends DDLStatement {
     
     private FunctionNameSegment triggerName;
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public DropTriggerStatement(final DatabaseType databaseType) {
         super(databaseType);
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get trigger name segment.
      *
      * @return trigger name segment

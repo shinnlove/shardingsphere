@@ -28,6 +28,7 @@ import java.net.URL;
 import java.util.Objects;
 
 /**
+ * 从 {@link #getRootPath} 可进入Agent 插件的处理逻辑。
  * Agent path.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -45,6 +46,13 @@ public final class AgentPath {
         return getJarFile(resource.toString()).getParentFile();
     }
     
+    /**
+     * 异常分支抛出 {@code IllegalStateException}.
+     *
+     * @param url 连接地址
+     * @return 配置文件
+     * @throws IllegalStateException 当前状态无法完成该操作
+     */
     private static File getJarFile(final String url) {
         try {
             File result = new File(new URL(url.substring(url.indexOf("file:"), url.indexOf('!'))).toURI());

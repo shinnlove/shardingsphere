@@ -30,6 +30,7 @@ import java.util.Map;
 import java.util.Properties;
 
 /**
+ * 保存 {@code Root} 的 YAML 配置形态。
  * YAML root configuration.
  */
 @Getter
@@ -44,5 +45,6 @@ public final class YamlRootConfiguration implements YamlConfiguration {
     
     private YamlModeConfiguration mode;
     
+    /** 配置属性.  */
     private Properties props = new Properties();
 }

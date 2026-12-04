@@ -21,20 +21,37 @@ import java.util.Collections;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.route.engine.condition.engine.WhereClauseShardingConditionEngine#mergeShardingConditionValues} 构造。调用方可通过
+ * {@link ShardingConditionValue} 的契约使用该实现。
  * Always false sharding condition value.
  */
 public final class AlwaysFalseShardingConditionValue implements ShardingConditionValue {
     
+    /**
+     * 返回固定值 {@code ""}.
+     *
+     * @see ShardingConditionValue#getColumnName
+     */
     @Override
     public String getColumnName() {
         return "";
     }
     
+    /**
+     * 返回固定值 {@code ""}.
+     *
+     * @see ShardingConditionValue#getTableName
+     */
     @Override
     public String getTableName() {
         return "";
     }
     
+    /**
+     * 取 {@code Collections.emptyList} 的返回值作为本次调用结果.
+     *
+     * @see ShardingConditionValue#getParameterMarkerIndexes
+     */
     @Override
     public List<Integer> getParameterMarkerIndexes() {
         return Collections.emptyList();

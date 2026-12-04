@@ -20,20 +20,36 @@ package org.apache.shardingsphere.database.protocol.firebird.packet.command.quer
 import org.apache.shardingsphere.database.protocol.firebird.payload.FirebirdPacketPayload;
 
 /**
+ * 由 {@link FirebirdBinaryProtocolValueFactory#setInt2BinaryProtocolValue} 构造。调用方可通过 {@link FirebirdBinaryProtocolValue} 的契约使用该实现。
  * Binary protocol value for int2 for Firebird.
  */
 public final class FirebirdInt2BinaryProtocolValue implements FirebirdBinaryProtocolValue {
     
+    /**
+     * 取 {@code payload.readInt4} 的返回值作为本次调用结果.
+     *
+     * @see FirebirdBinaryProtocolValue#read
+     */
     @Override
     public Object read(final FirebirdPacketPayload payload) {
         return payload.readInt4();
     }
     
+    /**
+     * 将调用交给 {@code payload.writeInt4}.
+     *
+     * @see FirebirdBinaryProtocolValue#write
+     */
     @Override
     public void write(final FirebirdPacketPayload payload, final Object value) {
         payload.writeInt4((Integer) value);
     }
     
+    /**
+     * 返回固定值 {@code 4}.
+     *
+     * @see FirebirdBinaryProtocolValue#getLength
+     */
     @Override
     public int getLength(final FirebirdPacketPayload payload) {
         return 4;

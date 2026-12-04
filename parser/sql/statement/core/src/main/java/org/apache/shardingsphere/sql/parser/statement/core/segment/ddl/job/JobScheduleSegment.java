@@ -25,6 +25,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.SQLSegment;
 import java.util.Optional;
 
 /**
+ * 在语法树中表示 {@code JOB SCHEDULE} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Job schedule segment.
  */
 @RequiredArgsConstructor
@@ -32,8 +33,10 @@ import java.util.Optional;
 @Setter
 public final class JobScheduleSegment implements SQLSegment {
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     private final boolean everySchedule;
@@ -47,6 +50,7 @@ public final class JobScheduleSegment implements SQLSegment {
     private JobScheduleTimestampSegment endsTimestamp;
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get at timestamp segment.
      *
      * @return at timestamp segment
@@ -56,6 +60,7 @@ public final class JobScheduleSegment implements SQLSegment {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get interval segment.
      *
      * @return interval segment
@@ -65,6 +70,7 @@ public final class JobScheduleSegment implements SQLSegment {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get starts timestamp segment.
      *
      * @return starts timestamp segment
@@ -74,6 +80,7 @@ public final class JobScheduleSegment implements SQLSegment {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get ends timestamp segment.
      *
      * @return ends timestamp segment

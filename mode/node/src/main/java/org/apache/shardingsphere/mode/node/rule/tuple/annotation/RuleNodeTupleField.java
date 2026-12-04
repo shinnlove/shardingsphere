@@ -25,6 +25,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
+ * 定义 {@code RuleNodeTupleField} 注解。其目标与保留期由声明上的元注解决定。
  * Rule node tuple field.
  */
 @Target(ElementType.FIELD)
@@ -38,6 +39,9 @@ public @interface RuleNodeTupleField {
      */
     Type type();
     
+    /**
+     * 枚举 运行模式与元数据治理中的{@code Type} 取值.
+     */
     @RequiredArgsConstructor
     enum Type {
         

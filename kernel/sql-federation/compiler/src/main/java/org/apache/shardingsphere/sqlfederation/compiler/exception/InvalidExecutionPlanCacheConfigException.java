@@ -20,12 +20,19 @@ package org.apache.shardingsphere.sqlfederation.compiler.exception;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 在 联邦查询 路径上报告 {@code InvalidExecutionPlanCacheConfig} 错误。
  * Invalid execution plan cache config exception.
  */
 public final class InvalidExecutionPlanCacheConfigException extends SQLFederationSQLException {
     
     private static final long serialVersionUID = -8736329434228094859L;
     
+    /**
+     * 以 {@code XOpenSQLState.GENERAL_ERROR} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param configKey 配置键
+     * @param configValue 配置值
+     */
     public InvalidExecutionPlanCacheConfigException(final Object configKey, final Object configValue) {
         super(XOpenSQLState.GENERAL_ERROR, 8, "Invalid execution plan cache config: `%s`=`%s`, the value must be positive.", configKey, configValue);
     }

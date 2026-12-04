@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.data.pipeline.core.pojo.TransmissionJobItemInfo;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.cdc.api.CDCJobAPI#getJobItemInfos} 构造。
  * CDC job item info.
  */
 @RequiredArgsConstructor

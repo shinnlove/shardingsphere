@@ -31,6 +31,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 
 /**
+ * 处理 YAML 表示和配置对象之间的映射。可在 {@link org.apache.shardingsphere.proxy.backend.config.ProxyConfigurationLoader#load} 查看构造位置。
  * YAML proxy configuration swapper.
  */
 public final class YamlProxyConfigurationSwapper {
@@ -52,9 +53,10 @@ public final class YamlProxyConfigurationSwapper {
     }
     
     /**
+     * 创建 {@link ProxyDatabaseConfiguration} 作为返回值。
      * Swap YAML database configuration to proxy database configuration input.
      *
-     * @param yamlConfig YAML database configuration
+     * @param yamlConfig YAML 配置对象 (YAML database configuration)
      * @return proxy database configuration input
      */
     public ProxyDatabaseConfiguration swap(final YamlProxyDatabaseConfiguration yamlConfig) {

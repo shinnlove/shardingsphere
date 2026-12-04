@@ -25,6 +25,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
+ * 由 {@link PostgreSQLPortalContextRegistry#get} 创建，用于在该次处理过程中传递上下文。
  * PostgreSQL portal context.
  */
 public final class PortalContext {
@@ -47,6 +48,7 @@ public final class PortalContext {
     }
     
     /**
+     * 取 {@code portals.get} 的返回值作为本次调用结果。
      * Get portal.
      *
      * @param portalName portal name
@@ -57,6 +59,7 @@ public final class PortalContext {
     }
     
     /**
+     * 关闭本对象所管理的底层资源。
      * Close portal.
      *
      * @param portalName portal name
@@ -70,6 +73,7 @@ public final class PortalContext {
     }
     
     /**
+     * 对 {@code portals} 执行清空已有条目操作。
      * Close all portals.
      *
      * @throws SQLException SQL exception

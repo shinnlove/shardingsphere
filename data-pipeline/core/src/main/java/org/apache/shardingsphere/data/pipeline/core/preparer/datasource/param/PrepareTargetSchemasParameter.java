@@ -25,6 +25,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import java.util.Collection;
 
 /**
+ * 数据管道中的{@code PrepareTargetSchemasParameter}，保存{@code targetDatabaseType}、{@code createTableConfigurations}、{@code dataSourceManager}。
  * Prepare target schemas parameter.
  */
 @RequiredArgsConstructor

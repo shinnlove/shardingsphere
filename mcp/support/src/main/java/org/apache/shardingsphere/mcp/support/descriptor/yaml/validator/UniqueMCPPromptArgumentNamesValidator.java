@@ -26,10 +26,14 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
+ * 从 {@link #isValid} 可进入MCP 服务的处理逻辑。
  * Unique MCP prompt argument names validator.
  */
 public final class UniqueMCPPromptArgumentNamesValidator implements ConstraintValidator<UniqueMCPPromptArgumentNames, Collection<?>> {
     
+    /**
+     * 值为空时返回 {@code true}.
+     */
     @Override
     public boolean isValid(final Collection<?> value, final ConstraintValidatorContext context) {
         if (null == value) {

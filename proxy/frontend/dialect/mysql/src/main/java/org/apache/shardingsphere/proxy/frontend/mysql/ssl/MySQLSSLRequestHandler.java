@@ -27,6 +27,7 @@ import org.apache.shardingsphere.proxy.frontend.ssl.ProxySSLContext;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.frontend.mysql.authentication.MySQLAuthenticationEngine#handshake} 构造。
  * MySQL SSL request handler.
  */
 public final class MySQLSSLRequestHandler extends ByteToMessageDecoder {
@@ -52,6 +53,12 @@ public final class MySQLSSLRequestHandler extends ByteToMessageDecoder {
         context.pipeline().remove(this);
     }
     
+    /**
+     * 上层入口见 {@link #decode}.
+     *
+     * @param in in
+     * @return 条件满足时返回 true
+     */
     private boolean isSSLRequest(final ByteBuf in) {
         int clientCapabilitiesFlagOffset = HEADER_LENGTH + in.readerIndex();
         return SSL_REQUEST_LENGTH == in.getUnsignedMediumLE(in.readerIndex())

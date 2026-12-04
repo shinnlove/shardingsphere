@@ -36,16 +36,29 @@ import org.quartz.CronExpression;
 import java.util.Properties;
 
 /**
+ * 执行与 {@link SetDistVariableStatement} 对应的 DistSQL 管理操作。通过 {@link DistSQLUpdateExecutor} 的 SPI 描述文件注册。
  * Set dist variable statement executor.
  */
 public final class SetDistVariableExecutor implements DistSQLUpdateExecutor<SetDistVariableStatement> {
     
+    /**
+     * 在处理过程中构造 {@link UnsupportedVariableException}.
+     *
+     * @see DistSQLUpdateExecutor#executeUpdate
+     */
     @Override
     public void executeUpdate(final SetDistVariableStatement sqlStatement, final ContextManager contextManager) {
         ShardingSpherePreconditions.checkState(getEnumType(sqlStatement.getName()) instanceof TypedPropertyKey, () -> new UnsupportedVariableException(sqlStatement.getName()));
         handleConfigurationProperty(contextManager, (TypedPropertyKey) getEnumType(sqlStatement.getName()), sqlStatement.getValue());
     }
     
+    /**
+     * 异常分支抛出 {@code UnsupportedVariableException}.
+     *
+     * @param name 名称
+     * @return {@code Enum<?>} 类型的结果
+     * @throws UnsupportedVariableException 命中方法体中的异常分支
+     */
     private Enum<?> getEnumType(final String name) {
         try {
             return ConfigurationPropertyKey.valueOf(name.toUpperCase());
@@ -58,6 +71,13 @@ public final class SetDistVariableExecutor implements DistSQLUpdateExecutor<SetD
         }
     }
     
+    /**
+     * 上层入口见 {@link #executeUpdate}.
+     *
+     * @param contextManager 管理当前实例元数据和运行状态的上下文
+     * @param propertyKey 属性键
+     * @param value 值
+     */
     private void handleConfigurationProperty(final ContextManager contextManager, final TypedPropertyKey propertyKey, final String value) {
         MetaDataContexts metaDataContexts = contextManager.getMetaDataContexts();
         Properties props = new Properties();
@@ -67,6 +87,14 @@ public final class SetDistVariableExecutor implements DistSQLUpdateExecutor<SetD
         contextManager.getPersistServiceFacade().getModeFacade().getMetaDataManagerService().alterProperties(props);
     }
     
+    /**
+     * 取得值.
+     *
+     * @param propertyKey 属性键
+     * @param value 值
+     * @return 值
+     * @throws InvalidVariableValueException 命中方法体中的异常分支
+     */
     private Object getValue(final TypedPropertyKey propertyKey, final String value) {
         if (isBooleanType(propertyKey.getType())) {
             return parseBooleanValue(value);
@@ -83,10 +111,22 @@ public final class SetDistVariableExecutor implements DistSQLUpdateExecutor<SetD
         }
     }
     
+    /**
+     * 最终按 {@code boolean.class == propertyType || Boolean.class == propertyType} 判断.
+     *
+     * @param propertyType 属性类型
+     * @return 条件满足时返回 true
+     */
     private boolean isBooleanType(final Class<?> propertyType) {
         return boolean.class == propertyType || Boolean.class == propertyType;
     }
     
+    /**
+     * 满足 {@code "1".equals(value) || "true".equalsIgnoreCase(value)}时返回 {@code true}.
+     *
+     * @param value 值
+     * @return 条件满足时返回 true
+     */
     private boolean parseBooleanValue(final String value) {
         if ("1".equals(value) || "true".equalsIgnoreCase(value)) {
             return true;
@@ -95,12 +135,23 @@ public final class SetDistVariableExecutor implements DistSQLUpdateExecutor<SetD
         return false;
     }
     
+    /**
+     * 校验失败的分支使用 {@code InvalidVariableValueException} 说明失败原因.
+     *
+     * @param propertyKey 属性键
+     * @param value 值
+     */
     private void checkProxyMetaDataCollectorCron(final TypedPropertyKey propertyKey, final String value) {
         if (TemporaryConfigurationPropertyKey.PROXY_META_DATA_COLLECTOR_CRON == propertyKey) {
             ShardingSpherePreconditions.checkState(!Strings.isNullOrEmpty(value) && CronExpression.isValidExpression(value), () -> new InvalidVariableValueException(value));
         }
     }
     
+    /**
+     * 此实现的类型标识为 {@code SetDistVariableStatement.class}.
+     *
+     * @see DistSQLUpdateExecutor#getType
+     */
     @Override
     public Class<SetDistVariableStatement> getType() {
         return SetDistVariableStatement.class;

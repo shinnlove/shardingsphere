@@ -25,6 +25,7 @@ import org.apache.shardingsphere.infra.metadata.identifier.ShardingSphereIdentif
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.datanode.JobDataNodeLineConvertUtils#buildTableNameMapper} 构造。
  * Actual table name and logic table name mapper.
  */
 @RequiredArgsConstructor
@@ -35,9 +36,10 @@ public final class ActualAndLogicTableNameMapper {
     private final Map<ShardingSphereIdentifier, ShardingSphereIdentifier> tableNameMap;
     
     /**
+     * 取得SQL 中使用的逻辑表名。
      * Get logic table name.
      *
-     * @param actualTableName actual table name
+     * @param actualTableName 实际表名 (actual table name)
      * @return logic table name
      */
     public ShardingSphereIdentifier getLogicTableName(final String actualTableName) {
@@ -45,9 +47,10 @@ public final class ActualAndLogicTableNameMapper {
     }
     
     /**
+     * 检查是否包含表。
      * Whether contains table.
      *
-     * @param actualTableName actual table name
+     * @param actualTableName 实际表名 (actual table name)
      * @return contains or not
      */
     public boolean containsTable(final String actualTableName) {

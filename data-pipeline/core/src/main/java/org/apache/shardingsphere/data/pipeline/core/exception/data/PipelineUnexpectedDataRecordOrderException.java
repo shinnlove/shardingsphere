@@ -21,12 +21,20 @@ import org.apache.shardingsphere.data.pipeline.core.ingest.record.DataRecord;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 在 数据管道 路径上报告 {@code PipelineUnexpectedDataRecordOrder} 错误。可从 {@link org.apache.shardingsphere.data.pipeline.core.ingest.record.group.DataRecordGroupEngine#mergeDelete}
+ * 的构造位置查看触发条件。
  * Pipeline unexpected data record order exception.
  */
 public final class PipelineUnexpectedDataRecordOrderException extends PipelineDataException {
     
     private static final long serialVersionUID = 6023695604738387750L;
     
+    /**
+     * 以 {@code XOpenSQLState.GENERAL_ERROR} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param beforeDataRecord before data record
+     * @param afterDataRecord after data record
+     */
     public PipelineUnexpectedDataRecordOrderException(final DataRecord beforeDataRecord, final DataRecord afterDataRecord) {
         super(XOpenSQLState.GENERAL_ERROR, 0, String.format("Before data record is '%s', after data record is '%s'.", beforeDataRecord, afterDataRecord));
     }

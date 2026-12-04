@@ -22,6 +22,7 @@ import io.netty.buffer.ByteBuf;
 import java.nio.charset.Charset;
 
 /**
+ * 定义 数据库线协议中的{@code PacketPayload} 契约。
  * Packet payload.
  */
 public interface PacketPayload {
@@ -34,6 +35,7 @@ public interface PacketPayload {
     ByteBuf getByteBuf();
     
     /**
+     * 取得字符集。
      * Get charset.
      *
      * @return charset

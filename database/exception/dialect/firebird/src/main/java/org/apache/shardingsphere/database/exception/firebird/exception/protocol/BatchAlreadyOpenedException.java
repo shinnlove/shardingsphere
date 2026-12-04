@@ -21,6 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.database.exception.core.exception.SQLDialectException;
 
 /**
+ * 报告 {@code BatchAlreadyOpened} 错误。
  * Batch already opened exception for Firebird.
  */
 @Getter

@@ -50,19 +50,33 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 识别 {@code ShardingProjections} 对应的改写位置，向 SQL 改写上下文提供替换或插入所需的标记。可在 {@link org.apache.shardingsphere.sharding.rewrite.token.ShardingTokenGenerateBuilder#getSQLTokenGenerators}
+ * 查看构造位置。
  * Sharding projections token generator.
  */
 @HighFrequencyInvocation
 @Setter
 public final class ShardingProjectionsTokenGenerator implements OptionalSQLTokenGenerator<SelectStatementContext>, IgnoreForSingleRoute, RouteContextAware {
     
+    /** 本次请求的路由映射.  */
     private RouteContext routeContext;
     
+    /**
+     * 判定当前语句片段是否需要生成本类负责的改写标记.
+     *
+     * @see org.apache.shardingsphere.infra.rewrite.sql.token.common.generator.SQLTokenGenerator#isGenerateSQLToken
+     */
     @Override
     public boolean isGenerateSQLToken(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext instanceof SelectStatementContext && containsDerivedProjections((SelectStatementContext) sqlStatementContext);
     }
     
+    /**
+     * 上层入口见 {@link #isGenerateSQLToken}.
+     *
+     * @param selectStatementContext 选择语句上下文
+     * @return 条件满足时返回 true
+     */
     private boolean containsDerivedProjections(final SelectStatementContext selectStatementContext) {
         for (Projection each : selectStatementContext.getProjectionsContext().getProjections()) {
             if (each instanceof AggregationProjection && !((AggregationProjection) each).getDerivedAggregationProjections().isEmpty() || each instanceof DerivedProjection) {
@@ -72,12 +86,23 @@ public final class ShardingProjectionsTokenGenerator implements OptionalSQLToken
         return false;
     }
     
+    /**
+     * 生成改写标记.
+     *
+     * @see OptionalSQLTokenGenerator#generateSQLToken
+     */
     @Override
     public ProjectionsToken generateSQLToken(final SelectStatementContext selectStatementContext) {
         Map<RouteUnit, Collection<String>> derivedProjectionTexts = getDerivedProjectionTexts(selectStatementContext);
         return new ProjectionsToken(selectStatementContext.getProjectionsContext().getStopIndex() + 1 + " ".length(), derivedProjectionTexts);
     }
     
+    /**
+     * 上层入口见 {@link #generateSQLToken}.
+     *
+     * @param selectStatementContext 选择语句上下文
+     * @return 结果
+     */
     private Map<RouteUnit, Collection<String>> getDerivedProjectionTexts(final SelectStatementContext selectStatementContext) {
         Map<RouteUnit, Collection<String>> result = new HashMap<>(routeContext.getRouteUnits().size(), 1F);
         for (RouteUnit each : routeContext.getRouteUnits()) {
@@ -87,6 +112,13 @@ public final class ShardingProjectionsTokenGenerator implements OptionalSQLToken
         return result;
     }
     
+    /**
+     * 处理 {@code getDerivedProjectionTexts} 时使用 {@link TableExtractor}.
+     *
+     * @param selectStatementContext 选择语句上下文
+     * @param routeUnit 一个目标数据源及其表映射
+     * @return 结果
+     */
     private Collection<String> getDerivedProjectionTexts(final SelectStatementContext selectStatementContext, final RouteUnit routeUnit) {
         Collection<String> result = new LinkedList<>();
         for (Projection each : selectStatementContext.getProjectionsContext().getProjections()) {
@@ -117,6 +149,15 @@ public final class ShardingProjectionsTokenGenerator implements OptionalSQLToken
         return newColumnOrderByItem.getText() + " AS " + projection.getAlias().get().getValue() + " ";
     }
     
+    /**
+     * 处理 {@code generateNewColumnOrderByItem} 时使用 {@link OwnerSegment}、{@link IdentifierValue}.
+     *
+     * @param old old
+     * @param routeUnit 一个目标数据源及其表映射
+     * @param tableExtractor table extractor
+     * @param databaseType 数据库方言类型
+     * @return {@code ColumnOrderByItemSegment} 类型的结果
+     */
     private ColumnOrderByItemSegment generateNewColumnOrderByItem(final ColumnOrderByItemSegment old,
                                                                   final RouteUnit routeUnit, final TableExtractor tableExtractor, final DatabaseType databaseType) {
         Optional<OwnerSegment> ownerSegment = old.getColumn().getOwner();
@@ -131,6 +172,14 @@ public final class ShardingProjectionsTokenGenerator implements OptionalSQLToken
         return new ColumnOrderByItemSegment(newColumnSegment, old.getOrderDirection(), nullsOrderType);
     }
     
+    /**
+     * 取得实际表名.
+     *
+     * @param routeUnit 一个目标数据源及其表映射
+     * @param logicalTableName 逻辑表名
+     * @return 实际表名
+     * @throws IllegalStateException 当前状态无法完成该操作
+     */
     private String getActualTableName(final RouteUnit routeUnit, final String logicalTableName) {
         for (RouteMapper each : routeUnit.getTableMappers()) {
             if (each.getLogicName().equalsIgnoreCase(logicalTableName)) {

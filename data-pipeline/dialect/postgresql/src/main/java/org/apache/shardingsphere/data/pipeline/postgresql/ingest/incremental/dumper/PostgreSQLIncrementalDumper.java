@@ -55,6 +55,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
+ * 由 {@link PostgreSQLIncrementalDumperCreator#create} 构造。调用方可通过 {@link AbstractPipelineLifecycleRunnable} 的契约使用该实现。
  * PostgreSQL incremental dumper.
  */
 @Slf4j
@@ -74,6 +75,14 @@ public final class PostgreSQLIncrementalDumper extends AbstractPipelineLifecycle
     
     private List<AbstractRowEvent> rowEvents = new LinkedList<>();
     
+    /**
+     * 初始化 {@code walPosition}，由 {@code AtomicReference<>} 承担该对象内的相应职责.
+     *
+     * @param dumperContext dumper context
+     * @param position 位置
+     * @param channel 通信通道
+     * @param metaDataLoader meta data loader
+     */
     public PostgreSQLIncrementalDumper(final IncrementalDumperContext dumperContext, final IngestPosition position,
                                        final PipelineChannel channel, final PipelineTableMetaDataLoader metaDataLoader) {
         this.dumperContext = dumperContext;
@@ -84,6 +93,11 @@ public final class PostgreSQLIncrementalDumper extends AbstractPipelineLifecycle
         decodeWithTX = dumperContext.isDecodeWithTX();
     }
     
+    /**
+     * 校验失败的分支使用 {@code IngestException} 说明失败原因.
+     *
+     * @see AbstractPipelineLifecycleRunnable#runBlocking
+     */
     @SneakyThrows(InterruptedException.class)
     @Override
     protected void runBlocking() {
@@ -135,6 +149,11 @@ public final class PostgreSQLIncrementalDumper extends AbstractPipelineLifecycle
         }
     }
     
+    /**
+     * 上层入口见 {@link #consumeWALEvents}.
+     *
+     * @param event 事件
+     */
     private void processEventWithTX(final AbstractWALEvent event) {
         if (event instanceof BeginTXEvent) {
             rowEvents = new ArrayList<>();
@@ -154,6 +173,11 @@ public final class PostgreSQLIncrementalDumper extends AbstractPipelineLifecycle
         }
     }
     
+    /**
+     * 事件 属于 {@code BeginTXEvent}时提前结束本次处理.
+     *
+     * @param event 事件
+     */
     private void processEventIgnoreTX(final AbstractWALEvent event) {
         if (event instanceof BeginTXEvent) {
             return;
@@ -161,6 +185,9 @@ public final class PostgreSQLIncrementalDumper extends AbstractPipelineLifecycle
         channel.push(Collections.singletonList(walEventConverter.convert(event)));
     }
     
+    /**
+     * 此实现保留空方法体，调用后直接返回.
+     */
     @Override
     protected void doStop() {
     }

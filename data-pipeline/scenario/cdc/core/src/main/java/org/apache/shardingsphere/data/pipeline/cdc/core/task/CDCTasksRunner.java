@@ -25,6 +25,7 @@ import org.apache.shardingsphere.data.pipeline.core.task.runner.PipelineTasksRun
 import java.util.Collection;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.cdc.CDCJob#execute} 构造。调用方可通过 {@link PipelineTasksRunner} 的契约使用该实现。
  * CDC tasks runner.
  */
 public final class CDCTasksRunner implements PipelineTasksRunner {
@@ -36,16 +37,27 @@ public final class CDCTasksRunner implements PipelineTasksRunner {
     
     private final Collection<PipelineTask> incrementalTasks;
     
+    /**
+     * 由 {@code jobItemContext.getInventoryTasks()} 初始化 {@code inventoryTasks}.
+     *
+     * @param jobItemContext 作业分片上下文
+     */
     public CDCTasksRunner(final TransmissionJobItemContext jobItemContext) {
         this.jobItemContext = jobItemContext;
         inventoryTasks = jobItemContext.getInventoryTasks();
         incrementalTasks = jobItemContext.getIncrementalTasks();
     }
     
+    /**
+     * 此实现保留空方法体，调用后直接返回.
+     */
     @Override
     public void start() {
     }
     
+    /**
+     * 此方法实现 {@link PipelineTasksRunner#stop} 定义的契约.
+     */
     @Override
     public void stop() {
         jobItemContext.setStopping(true);

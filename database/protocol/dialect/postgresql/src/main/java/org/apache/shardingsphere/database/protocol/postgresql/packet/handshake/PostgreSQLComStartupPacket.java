@@ -26,6 +26,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 
 /**
+ * 表示 {@code PostgreSQLComStartup} 协议包。本类型的 {@link #write} 为空实现。
  * Startup packet for PostgreSQL.
  */
 public final class PostgreSQLComStartupPacket extends PostgreSQLPacket {
@@ -41,6 +42,11 @@ public final class PostgreSQLComStartupPacket extends PostgreSQLPacket {
     
     private final Map<String, String> parametersMap = new HashMap<>();
     
+    /**
+     * 由 {@code payload.readInt4()} 初始化 {@code version}.
+     *
+     * @param payload 协议负载
+     */
     public PostgreSQLComStartupPacket(final PostgreSQLPacketPayload payload) {
         payload.skipReserved(4);
         version = payload.readInt4();
@@ -50,6 +56,7 @@ public final class PostgreSQLComStartupPacket extends PostgreSQLPacket {
     }
     
     /**
+     * 取 {@code parametersMap.get} 的返回值作为本次调用结果。
      * Get database.
      *
      * @return database
@@ -59,6 +66,7 @@ public final class PostgreSQLComStartupPacket extends PostgreSQLPacket {
     }
     
     /**
+     * 取 {@code parametersMap.get} 的返回值作为本次调用结果。
      * Get username.
      *
      * @return username
@@ -68,6 +76,7 @@ public final class PostgreSQLComStartupPacket extends PostgreSQLPacket {
     }
     
     /**
+     * 取 {@code parametersMap.getOrDefault} 的返回值作为本次调用结果。
      * Get client encoding.
      *
      * @return client encoding
@@ -77,6 +86,7 @@ public final class PostgreSQLComStartupPacket extends PostgreSQLPacket {
     }
     
     /**
+     * 取得连接属性集合。
      * Get connection attributes.
      *
      * @return connection attributes
@@ -92,6 +102,11 @@ public final class PostgreSQLComStartupPacket extends PostgreSQLPacket {
         return result;
     }
     
+    /**
+     * 此包的写方法为空，调用时不向协议负载追加字段.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final PostgreSQLPacketPayload payload) {
     }

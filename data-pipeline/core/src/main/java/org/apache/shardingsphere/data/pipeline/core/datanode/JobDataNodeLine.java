@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link JobDataNodeLineConvertUtils#convertDataNodesToLines} 构造。
  * Job data node line.
  */
 @RequiredArgsConstructor
@@ -43,9 +44,10 @@ public final class JobDataNodeLine {
     }
     
     /**
+     * 创建 {@link JobDataNodeLine} 作为返回值。
      * Unmarshal from text.
      *
-     * @param text marshaled line
+     * @param text 文本 (marshaled line)
      * @return unmarshalled job data node line
      */
     public static JobDataNodeLine unmarshal(final String text) {

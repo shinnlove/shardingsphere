@@ -25,14 +25,17 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.Me
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.SelectStatement;
 
 /**
+ * 在语法树中表示 {@code SUBQUERY} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Subquery segment.
  */
 @RequiredArgsConstructor
 @Getter
 public final class SubquerySegment implements ExpressionSegment {
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     @Setter
@@ -43,6 +46,14 @@ public final class SubquerySegment implements ExpressionSegment {
     
     private final String text;
     
+    /**
+     * 构造时同时保存片段起始位置与片段结束位置.
+     *
+     * @param startIndex 片段起始位置
+     * @param stopIndex 片段结束位置
+     * @param select 选择
+     * @param text 文本
+     */
     public SubquerySegment(final int startIndex, final int stopIndex, final SelectStatement select, final String text) {
         this.startIndex = startIndex;
         this.stopIndex = stopIndex;

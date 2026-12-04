@@ -22,10 +22,16 @@ import org.apache.shardingsphere.shadow.config.datasource.ShadowDataSourceConfig
 import org.apache.shardingsphere.shadow.yaml.config.datasource.YamlShadowDataSourceConfiguration;
 
 /**
+ * 将 YAML 节点转换为 {@code ShadowDataSourceConfiguration}，供规则或配置的 Java API 使用。
  * YAML shadow data source configuration swapper.
  */
 public final class YamlShadowDataSourceConfigurationSwapper implements YamlConfigurationSwapper<YamlShadowDataSourceConfiguration, ShadowDataSourceConfiguration> {
     
+    /**
+     * 将 Java 配置写成对应的 YAML 配置节点.
+     *
+     * @see YamlConfigurationSwapper#swapToYamlConfiguration
+     */
     @Override
     public YamlShadowDataSourceConfiguration swapToYamlConfiguration(final ShadowDataSourceConfiguration data) {
         YamlShadowDataSourceConfiguration result = new YamlShadowDataSourceConfiguration();
@@ -34,6 +40,11 @@ public final class YamlShadowDataSourceConfigurationSwapper implements YamlConfi
         return result;
     }
     
+    /**
+     * 从 YAML 节点还原对应的 Java 配置对象.
+     *
+     * @see YamlConfigurationSwapper#swapToObject
+     */
     @Override
     public ShadowDataSourceConfiguration swapToObject(final YamlShadowDataSourceConfiguration yamlConfig) {
         throw new UnsupportedOperationException();

@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.proxy.frontend.event;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.frontend.command.CommandExecutorTask#finish} 构造。
  * Write complete event.
  */
 public final class WriteCompleteEvent {

@@ -34,6 +34,7 @@ import java.math.BigInteger;
 import java.util.Arrays;
 
 /**
+ * 从 {@link #isNumeric} 可进入联邦查询的处理逻辑。
  * MySQL bit count function.
  */
 public final class MySQLBitCountFunction extends SqlUserDefinedFunction {
@@ -46,9 +47,10 @@ public final class MySQLBitCountFunction extends SqlUserDefinedFunction {
     }
     
     /**
+     * 值为空时返回 {@code null}。
      * Bit count.
      *
-     * @param value value
+     * @param value 值 (value)
      * @return bit count
      */
     @SuppressWarnings("unused")
@@ -84,6 +86,12 @@ public final class MySQLBitCountFunction extends SqlUserDefinedFunction {
         return result;
     }
     
+    /**
+     * 值为空时返回 {@code false}.
+     *
+     * @param value 值
+     * @return 条件满足时返回 true
+     */
     private static boolean isNumeric(final String value) {
         if (value.isEmpty()) {
             return false;

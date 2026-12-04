@@ -28,30 +28,56 @@ import org.apache.shardingsphere.shadow.yaml.config.table.YamlShadowTableConfigu
 import org.apache.shardingsphere.shadow.yaml.swapper.table.YamlShadowTableConfigurationSwapper;
 
 /**
+ * 通过 {@link RuleItemConfigurationChangedProcessor} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code new RuleChangedItemType("shadow", "tables")}。
  * Shadow table changed processor.
  */
 public final class ShadowTableChangedProcessor implements RuleItemConfigurationChangedProcessor<ShadowRuleConfiguration, ShadowTableConfiguration> {
     
+    /**
+     * 由 {@link YamlShadowTableConfigurationSwapper} 发起调用，最终取 {@code swapToObject} 的结果，返回类型为 {@code ShadowTableConfiguration}.
+     *
+     * @see RuleItemConfigurationChangedProcessor#swapRuleItemConfiguration
+     */
     @Override
     public ShadowTableConfiguration swapRuleItemConfiguration(final String itemName, final String yamlContent) {
         return new YamlShadowTableConfigurationSwapper().swapToObject(YamlEngine.unmarshal(yamlContent, YamlShadowTableConfiguration.class));
     }
     
+    /**
+     * 查找规则配置.
+     *
+     * @see RuleItemConfigurationChangedProcessor#findRuleConfiguration
+     */
     @Override
     public ShadowRuleConfiguration findRuleConfiguration(final ShardingSphereDatabase database) {
         return database.getRuleMetaData().findSingleRule(ShadowRule.class).map(ShadowRule::getConfiguration).orElseGet(ShadowRuleConfiguration::new);
     }
     
+    /**
+     * 在此实现中调用 {@code put}.
+     *
+     * @see RuleItemConfigurationChangedProcessor#changeRuleItemConfiguration
+     */
     @Override
     public void changeRuleItemConfiguration(final String itemName, final ShadowRuleConfiguration currentRuleConfig, final ShadowTableConfiguration toBeChangedItemConfig) {
         currentRuleConfig.getTables().put(itemName, toBeChangedItemConfig);
     }
     
+    /**
+     * 在此实现中调用 {@code remove}.
+     *
+     * @see RuleItemConfigurationChangedProcessor#dropRuleItemConfiguration
+     */
     @Override
     public void dropRuleItemConfiguration(final String itemName, final ShadowRuleConfiguration currentRuleConfig) {
         currentRuleConfig.getTables().remove(itemName);
     }
     
+    /**
+     * 创建 {@link RuleChangedItemType} 作为返回值.
+     *
+     * @see RuleItemConfigurationChangedProcessor#getType
+     */
     @Override
     public RuleChangedItemType getType() {
         return new RuleChangedItemType("shadow", "tables");

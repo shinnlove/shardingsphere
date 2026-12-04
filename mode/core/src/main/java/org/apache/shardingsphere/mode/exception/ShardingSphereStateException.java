@@ -23,12 +23,19 @@ import org.apache.shardingsphere.mode.state.ShardingSphereState;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.SQLStatement;
 
 /**
+ * 在 运行模式与元数据治理 路径上报告 {@code ShardingSphereState} 错误。
  * ShardingSphere state exception.
  */
 public final class ShardingSphereStateException extends ClusterSQLException {
     
     private static final long serialVersionUID = 3834132923835083492L;
     
+    /**
+     * 以 {@code XOpenSQLState.GENERAL_ERROR} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param state 状态
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     public ShardingSphereStateException(final ShardingSphereState state, final SQLStatement sqlStatement) {
         super(XOpenSQLState.GENERAL_ERROR, 20, "The cluster state is %s, can not support SQL statement '%s'.", state, sqlStatement.getClass().getSimpleName());
     }

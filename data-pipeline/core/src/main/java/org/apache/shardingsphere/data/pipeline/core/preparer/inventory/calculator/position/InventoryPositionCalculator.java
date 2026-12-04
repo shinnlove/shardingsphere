@@ -39,6 +39,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.preparer.inventory.splitter.InventoryDumperContextSplitter#getPositions} 构造。
  * Inventory position calculator.
  */
 @RequiredArgsConstructor
@@ -56,6 +57,7 @@ public final class InventoryPositionCalculator {
     private final int shardingSize;
     
     /**
+     * 处理 {@code getPositions} 时使用 {@link DatabaseTypeRegistry}。
      * Get positions.
      *
      * @return positions
@@ -76,6 +78,11 @@ public final class InventoryPositionCalculator {
         return Collections.singletonList(UniqueKeyIngestPosition.ofUnsplit());
     }
     
+    /**
+     * 处理 {@code getIntegerPositions} 时使用 {@link IntegerPositionHandler}.
+     *
+     * @return 结果集合，元素类型为 {@code IngestPosition}
+     */
     private List<IngestPosition> getIntegerPositions() {
         String uniqueKey = uniqueKeyColumns.get(0).getName();
         Range<BigInteger> uniqueKeyValuesRange = InventoryPositionEstimatedCalculator.getIntegerUniqueKeyValuesRange(qualifiedTable, uniqueKey, dataSource);
@@ -85,11 +92,21 @@ public final class InventoryPositionCalculator {
         return InventoryPositionEstimatedCalculator.getIntegerPositions(tableRecordsCount, uniqueKeyValuesRange, shardingSize);
     }
     
+    /**
+     * 处理 {@code getStringPositions} 时使用 {@link StringPositionHandler}.
+     *
+     * @return 结果集合，元素类型为 {@code IngestPosition}
+     */
     private List<IngestPosition> getStringPositions() {
         String uniqueKey = uniqueKeyColumns.get(0).getName();
         return InventoryPositionExactCalculator.getPositions(qualifiedTable, uniqueKey, shardingSize, dataSource, new StringPositionHandler());
     }
     
+    /**
+     * 处理 {@code getBinaryPositions} 时使用 {@link BinaryPositionHandler}.
+     *
+     * @return 结果集合，元素类型为 {@code IngestPosition}
+     */
     private List<IngestPosition> getBinaryPositions() {
         String uniqueKey = uniqueKeyColumns.get(0).getName();
         return InventoryPositionExactCalculator.getPositions(qualifiedTable, uniqueKey, shardingSize, dataSource, new BinaryPositionHandler());

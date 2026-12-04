@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.data.pipeline.cdc.client.constant;
 
 /**
+ * 枚举 数据管道中的{@code ClientConnectionStatus} 取值。
  * Client connection status.
  */
 public enum ClientConnectionStatus {

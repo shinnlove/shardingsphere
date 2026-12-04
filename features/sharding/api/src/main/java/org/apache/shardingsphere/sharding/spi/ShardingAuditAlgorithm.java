@@ -26,6 +26,7 @@ import org.apache.shardingsphere.infra.spi.annotation.SingletonSPI;
 import java.util.List;
 
 /**
+ * 继承 {@link ShardingSphereAlgorithm}，声明更具体的接口契约。
  * Sharding audit algorithm.
  */
 @SingletonSPI

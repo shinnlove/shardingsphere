@@ -30,16 +30,25 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.t
 import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.type.UnsupportedDistributeSQLStatementAttribute;
 
 /**
+ * 扩展 {@link SupportedSQLChecker}，提供 {@code ShardingTableSupportedChecker} 的专用实现。
  * Table supported checker for sharding.
  */
 @HighFrequencyInvocation
 public final class ShardingTableSupportedChecker implements SupportedSQLChecker<SQLStatementContext, ShardingRule> {
     
+    /**
+     * 此方法实现 {@link SupportedSQLChecker#isCheck} 定义的契约.
+     */
     @Override
     public boolean isCheck(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext.getSqlStatement().getAttributes().findAttribute(UnsupportedDistributeSQLStatementAttribute.class).isPresent();
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnsupportedShardingOperationException} 说明失败原因.
+     *
+     * @see SupportedSQLChecker#check
+     */
     @Override
     public void check(final ShardingRule rule, final ShardingSphereDatabase database, final ShardingSphereSchema currentSchema, final SQLStatementContext sqlStatementContext) {
         for (SimpleTableSegment each : sqlStatementContext.getSqlStatement().getAttributes().getAttribute(TableSQLStatementAttribute.class).getTables()) {

@@ -29,14 +29,17 @@ import java.util.LinkedList;
 import java.util.stream.Collectors;
 
 /**
+ * 在语法树中表示 {@code PIVOT} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Pivot segment.
  */
 @RequiredArgsConstructor
 @Getter
 public final class PivotSegment implements SQLSegment {
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     private final Collection<ColumnSegment> pivotForColumns;
@@ -53,6 +56,14 @@ public final class PivotSegment implements SQLSegment {
     @Setter
     private Collection<ColumnSegment> unpivotColumns;
     
+    /**
+     * 构造时同时保存片段起始位置与片段结束位置.
+     *
+     * @param startIndex 片段起始位置
+     * @param stopIndex 片段结束位置
+     * @param pivotForColumns pivot for columns
+     * @param pivotInColumns pivot in columns
+     */
     public PivotSegment(final int startIndex, final int stopIndex, final Collection<ColumnSegment> pivotForColumns, final Collection<ColumnSegment> pivotInColumns) {
         this.startIndex = startIndex;
         this.stopIndex = stopIndex;

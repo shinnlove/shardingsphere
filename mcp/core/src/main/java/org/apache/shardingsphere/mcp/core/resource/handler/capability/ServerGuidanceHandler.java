@@ -25,22 +25,38 @@ import org.apache.shardingsphere.mcp.support.descriptor.MCPDescriptorCatalogInde
 import org.apache.shardingsphere.mcp.support.protocol.payload.MCPMapPayload;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.core.handler.core.CoreResourceHandlers#addTopLevelHandlers} 构造。调用方可通过 {@link MCPResourceHandler} 的契约使用该实现。
  * Handler for server guidance resource URI.
  */
 public final class ServerGuidanceHandler implements MCPResourceHandler<MCPRequestContext> {
     
     private static final String URI_PATTERN = "shardingsphere://guidance";
     
+    /**
+     * 匹配的上下文类型为 {@code MCPRequestContext.class}.
+     *
+     * @see MCPResourceHandler#getContextType
+     */
     @Override
     public Class<MCPRequestContext> getContextType() {
         return MCPRequestContext.class;
     }
     
+    /**
+     * 资源的 URI 模板为 {@code URI_PATTERN}.
+     *
+     * @see MCPResourceHandler#getResourceUriTemplate
+     */
     @Override
     public String getResourceUriTemplate() {
         return URI_PATTERN;
     }
     
+    /**
+     * 创建 {@link MCPMapPayload} 作为返回值.
+     *
+     * @see MCPResourceHandler#handle
+     */
     @Override
     public MCPSuccessPayload handle(final MCPRequestContext handlerContext, final MCPResourceURIVariables uriVariables) {
         return new MCPMapPayload(MCPDescriptorCatalogIndex.createGuidancePayload());

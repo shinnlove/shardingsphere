@@ -29,6 +29,7 @@ import org.apache.shardingsphere.encrypt.spi.EncryptAlgorithm;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.encrypt.rule.table.EncryptTable#createEncryptColumn} 构造。
  * Encrypt column.
  */
 @RequiredArgsConstructor
@@ -45,6 +46,7 @@ public final class EncryptColumn {
     private LikeQueryColumnItem likeQuery;
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get assisted query column item.
      *
      * @return assisted query column item
@@ -54,6 +56,7 @@ public final class EncryptColumn {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get like query column item.
      *
      * @return like query column item

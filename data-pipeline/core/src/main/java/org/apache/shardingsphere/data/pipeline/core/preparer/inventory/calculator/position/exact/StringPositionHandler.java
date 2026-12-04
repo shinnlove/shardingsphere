@@ -25,20 +25,37 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.preparer.inventory.calculator.position.InventoryPositionCalculator#getStringPositions} 构造。调用方可通过
+ * {@link DataTypePositionHandler} 的契约使用该实现。
  * String position handler.
  */
 public final class StringPositionHandler implements DataTypePositionHandler<String> {
     
+    /**
+     * 取 {@code resultSet.getString} 的返回值作为本次调用结果.
+     *
+     * @see DataTypePositionHandler#readColumnValue
+     */
     @Override
     public String readColumnValue(final ResultSet resultSet, final int columnIndex) throws SQLException {
         return resultSet.getString(columnIndex);
     }
     
+    /**
+     * 将调用交给 {@code preparedStatement.setString}.
+     *
+     * @see DataTypePositionHandler#setPreparedStatementValue
+     */
     @Override
     public void setPreparedStatementValue(final PreparedStatement preparedStatement, final int parameterIndex, final String value) throws SQLException {
         preparedStatement.setString(parameterIndex, value);
     }
     
+    /**
+     * 取 {@code UniqueKeyIngestPosition.ofString} 的返回值作为本次调用结果.
+     *
+     * @see DataTypePositionHandler#createIngestPosition
+     */
     @Override
     public UniqueKeyIngestPosition<String> createIngestPosition(final Range<String> range) {
         return UniqueKeyIngestPosition.ofString(range);

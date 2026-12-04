@@ -24,12 +24,15 @@ import org.apache.shardingsphere.data.pipeline.core.job.config.yaml.config.YamlP
 import java.util.Properties;
 
 /**
+ * 保存 {@code ConsistencyCheckJob} 的 YAML 配置形态。可在
+ * {@link org.apache.shardingsphere.data.pipeline.scenario.consistencycheck.config.yaml.swapper.YamlConsistencyCheckJobConfigurationSwapper#swapToYamlConfiguration} 查看构造位置。
  * Consistency check job configuration for YAML.
  */
 @Getter
 @Setter
 public final class YamlConsistencyCheckJobConfiguration implements YamlPipelineJobConfiguration {
     
+    /** 作业标识.  */
     private String jobId;
     
     private String parentJobId;
@@ -40,6 +43,11 @@ public final class YamlConsistencyCheckJobConfiguration implements YamlPipelineJ
     
     private String sourceDatabaseType;
     
+    /**
+     * 取得逻辑数据库名称.
+     *
+     * @see YamlPipelineJobConfiguration#getDatabaseName
+     */
     @Override
     public String getDatabaseName() {
         throw new UnsupportedOperationException("");

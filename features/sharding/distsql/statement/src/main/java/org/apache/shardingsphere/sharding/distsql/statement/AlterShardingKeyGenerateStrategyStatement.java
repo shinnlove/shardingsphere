@@ -23,6 +23,7 @@ import org.apache.shardingsphere.distsql.statement.type.rdl.rule.database.type.A
 import org.apache.shardingsphere.sharding.distsql.segment.strategy.AbstractKeyGenerateStrategyDefinitionSegment;
 
 /**
+ * 数据分片中的{@code AlterShardingKeyGenerateStrategyStatement}，保存名称、{@code keyGenerateStrategySegment}。
  * Alter sharding key generate strategy statement.
  */
 @RequiredArgsConstructor

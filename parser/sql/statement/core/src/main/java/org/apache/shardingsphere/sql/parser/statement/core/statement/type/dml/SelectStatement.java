@@ -49,6 +49,7 @@ import java.util.LinkedList;
 import java.util.Optional;
 
 /**
+ * 表示 {@code SELECT} 的语句模型。解析结果中的{@code projections}、{@code from}、{@code where} 由这个节点保存。
  * Select statement.
  */
 @Getter
@@ -96,6 +97,30 @@ public final class SelectStatement extends DMLStatement {
     
     private final SQLStatementAttributes attributes;
     
+    /**
+     * 将数据库方言传给 {@code DMLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param projections projections
+     * @param from 来源于
+     * @param where where
+     * @param hierarchicalQuery hierarchical query
+     * @param groupBy 分组依据
+     * @param having having
+     * @param orderBy 顺序依据
+     * @param combine combine
+     * @param with 包含
+     * @param subqueryType 子查询类型
+     * @param limit 数量上限
+     * @param lock lock
+     * @param window window
+     * @param into into
+     * @param model model
+     * @param outfile outfile
+     * @param intoVariables into variables
+     * @param withTableHint 包含表Hint
+     * @param values 值集合
+     */
     @Builder
     private SelectStatement(final DatabaseType databaseType, final ProjectionsSegment projections, final TableSegment from, final WhereSegment where,
                             final HierarchicalQuerySegment hierarchicalQuery, final GroupBySegment groupBy, final HavingSegment having, final OrderBySegment orderBy,
@@ -126,6 +151,7 @@ public final class SelectStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get from.
      *
      * @return from table segment
@@ -135,6 +161,7 @@ public final class SelectStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get where.
      *
      * @return where segment
@@ -144,6 +171,7 @@ public final class SelectStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get hierarchical query.
      *
      * @return hierarchical query segment
@@ -153,6 +181,7 @@ public final class SelectStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get group by segment.
      *
      * @return group by segment
@@ -162,6 +191,7 @@ public final class SelectStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get having segment.
      *
      * @return having segment
@@ -171,6 +201,7 @@ public final class SelectStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get order by segment.
      *
      * @return order by segment
@@ -180,6 +211,7 @@ public final class SelectStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get combine.
      *
      * @return combine
@@ -189,6 +221,7 @@ public final class SelectStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get with.
      *
      * @return with
@@ -198,6 +231,7 @@ public final class SelectStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get subquery type.
      *
      * @return subquery type
@@ -222,6 +256,7 @@ public final class SelectStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get limit.
      *
      * @return limit
@@ -231,6 +266,7 @@ public final class SelectStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get lock.
      *
      * @return lock
@@ -240,6 +276,7 @@ public final class SelectStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get window.
      *
      * @return window
@@ -249,6 +286,7 @@ public final class SelectStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get into.
      *
      * @return into table
@@ -258,6 +296,7 @@ public final class SelectStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get model.
      *
      * @return model
@@ -267,6 +306,7 @@ public final class SelectStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get outfile.
      *
      * @return outfile segment
@@ -276,6 +316,7 @@ public final class SelectStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get with table hint.
      *
      * @return with table hint.

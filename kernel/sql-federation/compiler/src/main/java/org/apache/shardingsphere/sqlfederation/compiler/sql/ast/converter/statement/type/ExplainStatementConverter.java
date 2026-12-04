@@ -33,20 +33,36 @@ import org.apache.shardingsphere.sqlfederation.compiler.sql.ast.converter.statem
 import java.util.Optional;
 
 /**
+ * 扩展 {@link SQLStatementConverter}，提供 {@code ExplainStatementConverter} 的专用实现。
  * Explain statement converter.
  */
 public final class ExplainStatementConverter implements SQLStatementConverter<ExplainStatement, SqlNode> {
     
+    /**
+     * 此方法实现 {@link SQLStatementConverter#convert} 定义的契约.
+     */
     @Override
     public SqlNode convert(final ExplainStatement explainStatement) {
         return new SqlExplain(SqlParserPos.ZERO, convertSQLStatement(explainStatement), SqlExplainLevel.ALL_ATTRIBUTES.symbol(SqlParserPos.ZERO),
                 SqlExplain.Depth.TYPE.symbol(SqlParserPos.ZERO), SqlExplainFormat.TEXT.symbol(SqlParserPos.ZERO), 0);
     }
     
+    /**
+     * 转换SQL语句.
+     *
+     * @param explainStatement explain statement
+     * @return {@code SqlNode} 类型的结果
+     */
     private SqlNode convertSQLStatement(final ExplainStatement explainStatement) {
         return convertSqlNode(explainStatement.getExplainableSQLStatement()).orElseThrow(IllegalStateException::new);
     }
     
+    /**
+     * 转换SQL节点.构造过程使用 {@link SelectStatementConverter}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<SqlNode> convertSqlNode(final SQLStatement sqlStatement) {
         if (sqlStatement instanceof SelectStatement) {
             return Optional.of(new SelectStatementConverter().convert((SelectStatement) sqlStatement));

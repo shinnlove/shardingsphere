@@ -23,10 +23,14 @@ import javax.validation.ConstraintValidator;
 import javax.validation.ConstraintValidatorContext;
 
 /**
+ * 从 {@link #isValid} 可进入MCP 服务的处理逻辑。
  * Valid MCP tool annotations validator.
  */
 public final class ValidMCPToolAnnotationsValidator implements ConstraintValidator<ValidMCPToolAnnotations, YamlMCPToolAnnotations> {
     
+    /**
+     * 实现中调用 {@code equals}.
+     */
     @Override
     public boolean isValid(final YamlMCPToolAnnotations value, final ConstraintValidatorContext context) {
         return null == value || !Boolean.TRUE.equals(value.getReadOnlyHint()) || !Boolean.TRUE.equals(value.getDestructiveHint());

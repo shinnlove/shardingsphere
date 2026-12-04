@@ -25,6 +25,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 由 {@link FetchStreamMergedResult#createFetchOrderByValueGroups} 构造。调用方可通过 {@link FetchGroup} 的契约使用该实现。
  * Fetch order by value group.
  */
 @Getter

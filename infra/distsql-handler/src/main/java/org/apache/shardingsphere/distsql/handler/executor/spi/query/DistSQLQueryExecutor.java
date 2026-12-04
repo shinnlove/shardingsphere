@@ -26,6 +26,7 @@ import java.sql.SQLException;
 import java.util.Collection;
 
 /**
+ * 在 DistSQL 查询阶段由 {@code DistSQLQueryExecutor} 执行请求。
  * DistSQL query executor.
  *
  * @param <T> type of DistSQL statement
@@ -33,23 +34,30 @@ import java.util.Collection;
 public interface DistSQLQueryExecutor<T extends DistSQLStatement> extends TypedSPI {
     
     /**
+     * 取得当前对象提供的列名集合。
      * Get column names.
      *
-     * @param sqlStatement DistSQL statement
+     * @param sqlStatement 语法解析得到的语句对象 (DistSQL statement)
      * @return column names
      */
     Collection<String> getColumnNames(T sqlStatement);
     
     /**
+     * 组装查询输出的数据行，供调用方按结果列读取。
      * Get query result rows.
      *
-     * @param sqlStatement DistSQL statement
-     * @param contextManager context manager
+     * @param sqlStatement 语法解析得到的语句对象 (DistSQL statement)
+     * @param contextManager 管理当前实例元数据和运行状态的上下文 (context manager)
      * @return query result rows
      * @throws SQLException SQL exception
      */
     Collection<LocalDataQueryResultRow> getRows(T sqlStatement, ContextManager contextManager) throws SQLException;
     
+    /**
+     * 取得类型.
+     *
+     * @see TypedSPI#getType
+     */
     @Override
     Class<T> getType();
 }

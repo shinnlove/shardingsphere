@@ -51,6 +51,14 @@ public final class StorageUnitNodeMapCreator {
                 entry -> create(entry.getKey(), entry.getValue(), isInstanceConnectionEnabled), (oldValue, currentValue) -> oldValue, LinkedHashMap::new));
     }
     
+    /**
+     * 本方法包含 {@link DatabaseTypeRegistry}、{@link StorageNode} 的构造逻辑.
+     *
+     * @param storageUnitName 存储单元名称
+     * @param props 配置属性
+     * @param isInstanceConnectionEnabled is instance connection enabled
+     * @return {@code StorageNode} 类型的结果
+     */
     private static StorageNode create(final String storageUnitName, final DataSourcePoolProperties props, final boolean isInstanceConnectionEnabled) {
         Map<String, Object> standardProps = props.getConnectionPropertySynonyms().getStandardProperties();
         String url = standardProps.get("url").toString();

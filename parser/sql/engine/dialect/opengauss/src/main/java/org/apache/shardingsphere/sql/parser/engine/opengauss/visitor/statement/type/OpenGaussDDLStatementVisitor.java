@@ -263,6 +263,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitCreateTable} 处理 {@code CreateTable} 语法分支。
  * DDL statement visitor for openGauss.
  */
 public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisitor implements DDLStatementVisitor {
@@ -271,6 +272,9 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
         super(databaseType);
     }
     
+    /**
+     * 访问 {@code CreateTable} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitCreateTable(final CreateTableContext ctx) {
@@ -295,6 +299,9 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
                 .build();
     }
     
+    /**
+     * 访问 {@code CreateDefinitionClause} 语法节点，构造 {@code CollectionValue}.
+     */
     @Override
     public ASTNode visitCreateDefinitionClause(final CreateDefinitionClauseContext ctx) {
         CollectionValue<CreateDefinitionSegment> result = new CollectionValue<>();
@@ -309,6 +316,9 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
         return result;
     }
     
+    /**
+     * 访问 {@code AlterTable} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitAlterTable(final AlterTableContext ctx) {
@@ -341,16 +351,25 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
         return result.build();
     }
     
+    /**
+     * 访问 {@code AlterAggregate} 语法节点，构造 {@code PostgreSQLAlterAggregateStatement}.
+     */
     @Override
     public ASTNode visitAlterAggregate(final AlterAggregateContext ctx) {
         return new PostgreSQLAlterAggregateStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterDefaultPrivileges} 语法节点，构造 {@code PostgreSQLAlterDefaultPrivilegesStatement}.
+     */
     @Override
     public ASTNode visitAlterDefaultPrivileges(final AlterDefaultPrivilegesContext ctx) {
         return new PostgreSQLAlterDefaultPrivilegesStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterDefinitionClause} 语法节点，构造 {@code CollectionValue}、{@code SetSchemaDefinitionSegment}.
+     */
     @Override
     public ASTNode visitAlterDefinitionClause(final AlterDefinitionClauseContext ctx) {
         CollectionValue<AlterDefinitionSegment> result = new CollectionValue<>();
@@ -371,6 +390,12 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
         return result;
     }
     
+    /**
+     * 取得变更定义片段集合.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 变更定义片段集合
+     */
     @SuppressWarnings("unchecked")
     private Collection<AlterDefinitionSegment> getAlterDefinitionSegments(final AlterTableActionContext ctx) {
         Collection<AlterDefinitionSegment> result = new LinkedList<>();
@@ -398,51 +423,81 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
         return result;
     }
     
+    /**
+     * 访问 {@code AlterForeignTable} 语法节点，构造 {@code PostgreSQLAlterForeignTableStatement}.
+     */
     @Override
     public ASTNode visitAlterForeignTable(final AlterForeignTableContext ctx) {
         return new PostgreSQLAlterForeignTableStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterGroup} 语法节点，构造 {@code PostgreSQLAlterGroupStatement}.
+     */
     @Override
     public ASTNode visitAlterGroup(final AlterGroupContext ctx) {
         return new PostgreSQLAlterGroupStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterPackage} 语法节点，构造 {@code AlterPackageStatement}.
+     */
     @Override
     public ASTNode visitAlterPackage(final AlterPackageContext ctx) {
         return new AlterPackageStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterMaterializedView} 语法节点，构造 {@code AlterMaterializedViewStatement}.
+     */
     @Override
     public ASTNode visitAlterMaterializedView(final AlterMaterializedViewContext ctx) {
         return new AlterMaterializedViewStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AddConstraintSpecification} 语法节点，构造 {@code AddConstraintDefinitionSegment}.
+     */
     @Override
     public ASTNode visitAddConstraintSpecification(final AddConstraintSpecificationContext ctx) {
         return new AddConstraintDefinitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (ConstraintDefinitionSegment) visit(ctx.tableConstraint()));
     }
     
+    /**
+     * 访问 {@code ValidateConstraintSpecification} 语法节点，构造 {@code ValidateConstraintDefinitionSegment}.
+     */
     @Override
     public ASTNode visitValidateConstraintSpecification(final ValidateConstraintSpecificationContext ctx) {
         return new ValidateConstraintDefinitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (ConstraintSegment) visit(ctx.constraintName()));
     }
     
+    /**
+     * 访问 {@code ModifyConstraintSpecification} 语法节点，构造 {@code ModifyConstraintDefinitionSegment}.
+     */
     @Override
     public ASTNode visitModifyConstraintSpecification(final ModifyConstraintSpecificationContext ctx) {
         return new ModifyConstraintDefinitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (ConstraintSegment) visit(ctx.constraintName()));
     }
     
+    /**
+     * 访问 {@code DropConstraintSpecification} 语法节点，构造 {@code DropConstraintDefinitionSegment}.
+     */
     @Override
     public ASTNode visitDropConstraintSpecification(final DropConstraintSpecificationContext ctx) {
         return new DropConstraintDefinitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (ConstraintSegment) visit(ctx.constraintName()));
     }
     
+    /**
+     * 访问 {@code AlterDomain} 语法节点，构造 {@code AlterDomainStatement}.
+     */
     @Override
     public ASTNode visitAlterDomain(final AlterDomainContext ctx) {
         return new AlterDomainStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code RenameTableSpecification} 语法节点，构造 {@code RenameTableDefinitionSegment}、{@code TableNameSegment}.
+     */
     @Override
     public ASTNode visitRenameTableSpecification(final RenameTableSpecificationContext ctx) {
         RenameTableDefinitionSegment result = new RenameTableDefinitionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex());
@@ -451,6 +506,9 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
         return result;
     }
     
+    /**
+     * 访问 {@code AddColumnSpecification} 语法节点，构造 {@code CollectionValue}、{@code AddColumnDefinitionSegment}.
+     */
     @Override
     public ASTNode visitAddColumnSpecification(final AddColumnSpecificationContext ctx) {
         CollectionValue<AddColumnDefinitionSegment> result = new CollectionValue<>();
@@ -464,6 +522,9 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
         return result;
     }
     
+    /**
+     * 访问 {@code ColumnDefinition} 语法节点，构造 {@code ColumnDefinitionSegment}.
+     */
     @Override
     public ASTNode visitColumnDefinition(final ColumnDefinitionContext ctx) {
         ColumnSegment column = (ColumnSegment) visit(ctx.columnName());
@@ -479,10 +540,19 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
         return result;
     }
     
+    /**
+     * 取得文本.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 文本
+     */
     private String getText(final ParserRuleContext ctx) {
         return ctx.start.getInputStream().getText(new Interval(ctx.start.getStartIndex(), ctx.stop.getStopIndex()));
     }
     
+    /**
+     * 访问 {@code TableConstraintUsingIndex} 语法节点，构造 {@code ConstraintDefinitionSegment}.
+     */
     @Override
     public ASTNode visitTableConstraintUsingIndex(final TableConstraintUsingIndexContext ctx) {
         ConstraintDefinitionSegment result = new ConstraintDefinitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex());
@@ -495,6 +565,9 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
         return result;
     }
     
+    /**
+     * 访问 {@code TableConstraint} 语法节点，构造 {@code ConstraintDefinitionSegment}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitTableConstraint(final TableConstraintContext ctx) {
@@ -511,6 +584,9 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
         return result;
     }
     
+    /**
+     * 访问 {@code ModifyColumnSpecification} 语法节点，构造 {@code ColumnDefinitionSegment}、{@code ModifyColumnDefinitionSegment}.
+     */
     @Override
     public ASTNode visitModifyColumnSpecification(final ModifyColumnSpecificationContext ctx) {
         // TODO visit pk and table ref
@@ -521,6 +597,9 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
         return new ModifyColumnDefinitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), columnDefinition);
     }
     
+    /**
+     * 访问 {@code DropColumnSpecification} 语法节点，构造 {@code DropColumnDefinitionSegment}.
+     */
     @Override
     public ASTNode visitDropColumnSpecification(final DropColumnSpecificationContext ctx) {
         DropColumnDefinitionSegment result = new DropColumnDefinitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(),
@@ -529,11 +608,17 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
         return result;
     }
     
+    /**
+     * 访问 {@code RenameColumnSpecification} 语法节点，构造 {@code RenameColumnSegment}.
+     */
     @Override
     public ASTNode visitRenameColumnSpecification(final RenameColumnSpecificationContext ctx) {
         return new RenameColumnSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (ColumnSegment) visit(ctx.columnName(0)), (ColumnSegment) visit(ctx.columnName(1)));
     }
     
+    /**
+     * 访问 {@code DropTable} 语法节点，构造 {@code DropTableStatement}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitDropTable(final DropTableContext ctx) {
@@ -541,12 +626,18 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
         return new DropTableStatement(getDatabaseType(), ((CollectionValue<SimpleTableSegment>) visit(ctx.tableNames())).getValue(), null != ctx.ifExists(), containsCascade);
     }
     
+    /**
+     * 访问 {@code TruncateTable} 语法节点，构造 {@code TruncateStatement}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitTruncateTable(final TruncateTableContext ctx) {
         return new TruncateStatement(getDatabaseType(), ((CollectionValue<SimpleTableSegment>) visit(ctx.tableNamesClause())).getValue(), Collections.emptyList());
     }
     
+    /**
+     * 访问 {@code CreateIndex} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitCreateIndex(final CreateIndexContext ctx) {
@@ -570,6 +661,9 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
                 .build();
     }
     
+    /**
+     * 访问 {@code IndexParams} 语法节点，构造 {@code CollectionValue}、{@code ColumnSegment}.
+     */
     @Override
     public ASTNode visitIndexParams(final IndexParamsContext ctx) {
         CollectionValue<ColumnSegment> result = new CollectionValue<>();
@@ -589,6 +683,9 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
         return result;
     }
     
+    /**
+     * 访问 {@code FunctionExprWindowless} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitFunctionExprWindowless(final FunctionExprWindowlessContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.funcApplication().funcName().getText(), getOriginalText(ctx));
@@ -596,6 +693,12 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
         return result;
     }
     
+    /**
+     * {@code aExprContexts}为空时返回 {@code Collections.emptyList()}.
+     *
+     * @param aExprContexts a expr contexts
+     * @return 表达式集合
+     */
     private Collection<ExpressionSegment> getExpressions(final Collection<FuncArgExprContext> aExprContexts) {
         if (null == aExprContexts) {
             return Collections.emptyList();
@@ -607,6 +710,9 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
         return result;
     }
     
+    /**
+     * 访问 {@code AlterIndex} 语法节点，构造 {@code AlterIndexStatement}.
+     */
     @Override
     public ASTNode visitAlterIndex(final AlterIndexContext ctx) {
         IndexSegment renameIndex = null == ctx.alterIndexDefinitionClause().renameIndexSpecification()
@@ -615,6 +721,12 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
         return new AlterIndexStatement(getDatabaseType(), createIndexSegment((SimpleTableSegment) visit(ctx.qualifiedName())), renameIndex, null);
     }
     
+    /**
+     * 创建索引片段.构造过程使用 {@link IndexNameSegment}.
+     *
+     * @param tableSegment 表片段
+     * @return 结果
+     */
     private IndexSegment createIndexSegment(final SimpleTableSegment tableSegment) {
         IndexNameSegment indexName = new IndexNameSegment(tableSegment.getTableName().getStartIndex(), tableSegment.getTableName().getStopIndex(), tableSegment.getTableName().getIdentifier());
         IndexSegment result = new IndexSegment(tableSegment.getStartIndex(), tableSegment.getStopIndex(), indexName);
@@ -622,6 +734,9 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
         return result;
     }
     
+    /**
+     * 访问 {@code DropIndex} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitDropIndex(final DropIndexContext ctx) {
@@ -632,6 +747,12 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
                 .build();
     }
     
+    /**
+     * 创建索引片段集合.
+     *
+     * @param tableSegments 表片段集合
+     * @return 结果
+     */
     private Collection<IndexSegment> createIndexSegments(final Collection<SimpleTableSegment> tableSegments) {
         Collection<IndexSegment> result = new LinkedList<>();
         for (SimpleTableSegment each : tableSegments) {
@@ -640,6 +761,9 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
         return result;
     }
     
+    /**
+     * 访问 {@code IndexNames} 语法节点，构造 {@code CollectionValue}.
+     */
     @Override
     public ASTNode visitIndexNames(final IndexNamesContext ctx) {
         CollectionValue<IndexSegment> result = new CollectionValue<>();
@@ -649,11 +773,17 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
         return result;
     }
     
+    /**
+     * 将 {@code TableNameClause} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitTableNameClause(final TableNameClauseContext ctx) {
         return visit(ctx.tableName());
     }
     
+    /**
+     * 访问 {@code TableNamesClause} 语法节点，构造 {@code CollectionValue}.
+     */
     @Override
     public ASTNode visitTableNamesClause(final TableNamesClauseContext ctx) {
         Collection<SimpleTableSegment> tableSegments = new LinkedList<>();
@@ -665,47 +795,74 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
         return result;
     }
     
+    /**
+     * 访问 {@code AlterFunction} 语法节点，构造 {@code AlterFunctionStatement}.
+     */
     @Override
     public ASTNode visitAlterFunction(final AlterFunctionContext ctx) {
         return new AlterFunctionStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterProcedure} 语法节点，构造 {@code AlterProcedureStatement}.
+     */
     @Override
     public ASTNode visitAlterProcedure(final AlterProcedureContext ctx) {
         return new AlterProcedureStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateFunction} 语法节点，构造 {@code CreateFunctionStatement}.
+     */
     @Override
     public ASTNode visitCreateFunction(final CreateFunctionContext ctx) {
         return new CreateFunctionStatement(getDatabaseType(), null, null, Collections.emptyList());
     }
     
+    /**
+     * 访问 {@code CreateProcedure} 语法节点，构造 {@code CreateProcedureStatement}.
+     */
     @Override
     public ASTNode visitCreateProcedure(final CreateProcedureContext ctx) {
         return new CreateProcedureStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateForeignTable} 语法节点，构造 {@code PostgreSQLCreateForeignTableStatement}.
+     */
     @Override
     public ASTNode visitCreateForeignTable(final CreateForeignTableContext ctx) {
         return new PostgreSQLCreateForeignTableStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropFunction} 语法节点，构造 {@code DropFunctionStatement}.
+     */
     @Override
     public ASTNode visitDropFunction(final DropFunctionContext ctx) {
         return new DropFunctionStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropForeignTable} 语法节点，构造 {@code PostgreSQLDropForeignTableStatement}.
+     */
     @Override
     public ASTNode visitDropForeignTable(final DropForeignTableContext ctx) {
         return new PostgreSQLDropForeignTableStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropView} 语法节点，构造 {@code DropViewStatement}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitDropView(final DropViewContext ctx) {
         return new DropViewStatement(getDatabaseType(), ((CollectionValue<SimpleTableSegment>) visit(ctx.qualifiedNameList())).getValue(), null != ctx.ifExists());
     }
     
+    /**
+     * 访问 {@code CreateView} 语法节点，构造 {@code CreateViewStatement}.
+     */
     @Override
     public ASTNode visitCreateView(final CreateViewContext ctx) {
         CreateViewStatement result = new CreateViewStatement(getDatabaseType());
@@ -716,6 +873,9 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
         return result;
     }
     
+    /**
+     * 访问 {@code AlterView} 语法节点，构造 {@code AlterViewStatement}、{@code SimpleTableSegment}.
+     */
     @Override
     public ASTNode visitAlterView(final AlterViewContext ctx) {
         AlterViewStatement result = new AlterViewStatement(getDatabaseType());
@@ -728,72 +888,114 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
         return result;
     }
     
+    /**
+     * 访问 {@code DropDatabase} 语法节点，构造 {@code DropDatabaseStatement}.
+     */
     @Override
     public ASTNode visitDropDatabase(final DropDatabaseContext ctx) {
         return new DropDatabaseStatement(getDatabaseType(), ((IdentifierValue) visit(ctx.name())).getValue(), null != ctx.ifExists());
     }
     
+    /**
+     * 访问 {@code DropServer} 语法节点，构造 {@code DropServerStatement}.
+     */
     @Override
     public ASTNode visitDropServer(final DropServerContext ctx) {
         return new DropServerStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropProcedure} 语法节点，构造 {@code DropProcedureStatement}.
+     */
     @Override
     public ASTNode visitDropProcedure(final DropProcedureContext ctx) {
         return new DropProcedureStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropPublication} 语法节点，构造 {@code PostgreSQLDropPublicationStatement}.
+     */
     @Override
     public ASTNode visitDropPublication(final DropPublicationContext ctx) {
         return new PostgreSQLDropPublicationStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropCast} 语法节点，构造 {@code PostgreSQLDropCastStatement}.
+     */
     @Override
     public ASTNode visitDropCast(final DropCastContext ctx) {
         return new PostgreSQLDropCastStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropRule} 语法节点，构造 {@code PostgreSQLDropRuleStatement}.
+     */
     @Override
     public ASTNode visitDropRule(final DropRuleContext ctx) {
         return new PostgreSQLDropRuleStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateDatabase} 语法节点，构造 {@code CreateDatabaseStatement}.
+     */
     @Override
     public ASTNode visitCreateDatabase(final CreateDatabaseContext ctx) {
         return new CreateDatabaseStatement(getDatabaseType(), ((IdentifierValue) visit(ctx.name())).getValue(), false);
     }
     
+    /**
+     * 访问 {@code CreateSequence} 语法节点，构造 {@code CreateSequenceStatement}.
+     */
     @Override
     public ASTNode visitCreateSequence(final CreateSequenceContext ctx) {
         return new CreateSequenceStatement(getDatabaseType(), ((SimpleTableSegment) visit(ctx.qualifiedName())).getTableName().getIdentifier().getValue());
     }
     
+    /**
+     * 访问 {@code AlterSequence} 语法节点，构造 {@code AlterSequenceStatement}.
+     */
     @Override
     public ASTNode visitAlterSequence(final AlterSequenceContext ctx) {
         return new AlterSequenceStatement(getDatabaseType(), ((SimpleTableSegment) visit(ctx.qualifiedName())).getTableName().getIdentifier().getValue());
     }
     
+    /**
+     * 访问 {@code DropSequence} 语法节点，构造 {@code DropSequenceStatement}.
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     @Override
     public ASTNode visitDropSequence(final DropSequenceContext ctx) {
         return new DropSequenceStatement(getDatabaseType(), ((CollectionValue) visit(ctx.qualifiedNameList())).getValue());
     }
     
+    /**
+     * 访问 {@code DropSynonym} 语法节点，构造 {@code DropSynonymStatement}.
+     */
     @Override
     public ASTNode visitDropSynonym(final DropSynonymContext ctx) {
         return new DropSynonymStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropType} 语法节点，构造 {@code DropTypeStatement}.
+     */
     @Override
     public ASTNode visitDropType(final DropTypeContext ctx) {
         return new DropTypeStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropDirectory} 语法节点，构造 {@code DropDirectoryStatement}.
+     */
     @Override
     public ASTNode visitDropDirectory(final DropDirectoryContext ctx) {
         return new DropDirectoryStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code Prepare} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitPrepare(final PrepareContext ctx) {
         return PrepareStatement.builder()
@@ -805,66 +1007,105 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
                 .build();
     }
     
+    /**
+     * 访问 {@code Deallocate} 语法节点，构造 {@code DeallocateStatement}.
+     */
     @Override
     public ASTNode visitDeallocate(final DeallocateContext ctx) {
         return new DeallocateStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateSynonym} 语法节点，构造 {@code CreateSynonymStatement}.
+     */
     @Override
     public ASTNode visitCreateSynonym(final CreateSynonymContext ctx) {
         return new CreateSynonymStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateAggregate} 语法节点，构造 {@code PostgreSQLCreateAggregateStatement}.
+     */
     @Override
     public ASTNode visitCreateAggregate(final CreateAggregateContext ctx) {
         return new PostgreSQLCreateAggregateStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreatePublication} 语法节点，构造 {@code PostgreSQLCreatePublicationStatement}.
+     */
     @Override
     public ASTNode visitCreatePublication(final CreatePublicationContext ctx) {
         return new PostgreSQLCreatePublicationStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateDirectory} 语法节点，构造 {@code CreateDirectoryStatement}.
+     */
     @Override
     public ASTNode visitCreateDirectory(final CreateDirectoryContext ctx) {
         return new CreateDirectoryStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateTablespace} 语法节点，构造 {@code CreateTablespaceStatement}.
+     */
     @Override
     public ASTNode visitCreateTablespace(final CreateTablespaceContext ctx) {
         return new CreateTablespaceStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterTablespace} 语法节点，构造 {@code AlterTablespaceStatement}.
+     */
     @Override
     public ASTNode visitAlterTablespace(final AlterTablespaceContext ctx) {
         return new AlterTablespaceStatement(getDatabaseType(), null, null);
     }
     
+    /**
+     * 访问 {@code DropTablespace} 语法节点，构造 {@code DropTablespaceStatement}.
+     */
     @Override
     public ASTNode visitDropTablespace(final DropTablespaceContext ctx) {
         return new DropTablespaceStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropDomain} 语法节点，构造 {@code DropDomainStatement}.
+     */
     @Override
     public ASTNode visitDropDomain(final DropDomainContext ctx) {
         return new DropDomainStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateDomain} 语法节点，构造 {@code CreateDomainStatement}.
+     */
     @Override
     public ASTNode visitCreateDomain(final CreateDomainContext ctx) {
         return new CreateDomainStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateRule} 语法节点，构造 {@code PostgreSQLCreateRuleStatement}.
+     */
     @Override
     public ASTNode visitCreateRule(final CreateRuleContext ctx) {
         return new PostgreSQLCreateRuleStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateLanguage} 语法节点，构造 {@code PostgreSQLCreateLanguageStatement}.
+     */
     @Override
     public ASTNode visitCreateLanguage(final CreateLanguageContext ctx) {
         return new PostgreSQLCreateLanguageStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateSchema} 语法节点，构造 {@code CreateSchemaStatement}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitCreateSchema(final CreateSchemaContext ctx) {
         CreateSchemaStatement result = new CreateSchemaStatement(getDatabaseType());
@@ -877,6 +1118,9 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
         return result;
     }
     
+    /**
+     * 访问 {@code AlterSchema} 语法节点，构造 {@code AlterSchemaStatement}.
+     */
     @Override
     public ASTNode visitAlterSchema(final AlterSchemaContext ctx) {
         AlterSchemaStatement result = new AlterSchemaStatement(getDatabaseType());
@@ -887,6 +1131,9 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
         return result;
     }
     
+    /**
+     * 访问 {@code DropSchema} 语法节点，构造 {@code DropSchemaStatement}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitDropSchema(final DropSchemaContext ctx) {
@@ -896,6 +1143,9 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
         return result;
     }
     
+    /**
+     * 访问 {@code NameList} 语法节点，构造 {@code CollectionValue}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitNameList(final NameListContext ctx) {
@@ -909,101 +1159,161 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
         return result;
     }
     
+    /**
+     * 访问 {@code AlterLanguage} 语法节点，构造 {@code PostgreSQLAlterLanguageStatement}.
+     */
     @Override
     public ASTNode visitAlterLanguage(final AlterLanguageContext ctx) {
         return new PostgreSQLAlterLanguageStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterSynonym} 语法节点，构造 {@code AlterSynonymStatement}.
+     */
     @Override
     public ASTNode visitAlterSynonym(final AlterSynonymContext ctx) {
         return new AlterSynonymStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterDirectory} 语法节点，构造 {@code AlterDirectoryStatement}.
+     */
     @Override
     public ASTNode visitAlterDirectory(final AlterDirectoryContext ctx) {
         return new AlterDirectoryStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterRule} 语法节点，构造 {@code PostgreSQLAlterRuleStatement}.
+     */
     @Override
     public ASTNode visitAlterRule(final AlterRuleContext ctx) {
         return new PostgreSQLAlterRuleStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterType} 语法节点，构造 {@code AlterTypeStatement}.
+     */
     @Override
     public ASTNode visitAlterType(final AlterTypeContext ctx) {
         return new AlterTypeStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropLanguage} 语法节点，构造 {@code PostgreSQLDropLanguageStatement}.
+     */
     @Override
     public ASTNode visitDropLanguage(final DropLanguageContext ctx) {
         return new PostgreSQLDropLanguageStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateConversion} 语法节点，构造 {@code PostgreSQLCreateConversionStatement}.
+     */
     @Override
     public ASTNode visitCreateConversion(final CreateConversionContext ctx) {
         return new PostgreSQLCreateConversionStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateCast} 语法节点，构造 {@code PostgreSQLCreateCastStatement}.
+     */
     @Override
     public ASTNode visitCreateCast(final CreateCastContext ctx) {
         return new PostgreSQLCreateCastStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateType} 语法节点，构造 {@code CreateTypeStatement}.
+     */
     @Override
     public ASTNode visitCreateType(final CreateTypeContext ctx) {
         return new CreateTypeStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropConversion} 语法节点，构造 {@code PostgreSQLDropConversionStatement}.
+     */
     @Override
     public ASTNode visitDropConversion(final DropConversionContext ctx) {
         return new PostgreSQLDropConversionStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterConversion} 语法节点，构造 {@code PostgreSQLAlterConversionStatement}.
+     */
     @Override
     public ASTNode visitAlterConversion(final AlterConversionContext ctx) {
         return new PostgreSQLAlterConversionStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateTextSearch} 语法节点，构造 {@code PostgreSQLCreateTextSearchStatement}.
+     */
     @Override
     public ASTNode visitCreateTextSearch(final CreateTextSearchContext ctx) {
         return new PostgreSQLCreateTextSearchStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterTextSearchDictionary} 语法节点，构造 {@code PostgreSQLAlterTextSearchStatement}.
+     */
     @Override
     public ASTNode visitAlterTextSearchDictionary(final AlterTextSearchDictionaryContext ctx) {
         return new PostgreSQLAlterTextSearchStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterTextSearchTemplate} 语法节点，构造 {@code PostgreSQLAlterTextSearchStatement}.
+     */
     @Override
     public ASTNode visitAlterTextSearchTemplate(final AlterTextSearchTemplateContext ctx) {
         return new PostgreSQLAlterTextSearchStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterTextSearchParser} 语法节点，构造 {@code PostgreSQLAlterTextSearchStatement}.
+     */
     @Override
     public ASTNode visitAlterTextSearchParser(final AlterTextSearchParserContext ctx) {
         return new PostgreSQLAlterTextSearchStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateExtension} 语法节点，构造 {@code PostgreSQLCreateExtensionStatement}.
+     */
     @Override
     public ASTNode visitCreateExtension(final CreateExtensionContext ctx) {
         return new PostgreSQLCreateExtensionStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterExtension} 语法节点，构造 {@code PostgreSQLAlterExtensionStatement}.
+     */
     @Override
     public ASTNode visitAlterExtension(final AlterExtensionContext ctx) {
         return new PostgreSQLAlterExtensionStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropExtension} 语法节点，构造 {@code PostgreSQLDropExtensionStatement}.
+     */
     @Override
     public ASTNode visitDropExtension(final DropExtensionContext ctx) {
         return new PostgreSQLDropExtensionStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code Declare} 语法节点，构造 {@code PostgreSQLDeclareStatement}.
+     */
     @Override
     public ASTNode visitDeclare(final DeclareContext ctx) {
         return new PostgreSQLDeclareStatement(getDatabaseType(), (CursorNameSegment) visit(ctx.cursorName()), (SelectStatement) visit(ctx.select()));
     }
     
+    /**
+     * 访问 {@code Comment} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitComment(final CommentContext ctx) {
         if (null != ctx.commentClauses().objectTypeAnyName() && null != ctx.commentClauses().objectTypeAnyName().TABLE()) {
@@ -1015,6 +1325,12 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
         return CommentStatement.builder().databaseType(getDatabaseType()).build();
     }
     
+    /**
+     * 处理 {@code commentOnColumn} 时使用 {@link IdentifierValue}、{@link ColumnSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code CommentStatement} 类型的结果
+     */
     @SuppressWarnings("unchecked")
     private CommentStatement commentOnColumn(final CommentContext ctx) {
         Iterator<NameSegment> nameSegmentIterator = ((CollectionValue<NameSegment>) visit(ctx.commentClauses().anyName())).getValue().iterator();
@@ -1025,6 +1341,12 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
         return result.table(createTableSegment(nameSegmentIterator)).build();
     }
     
+    /**
+     * 处理 {@code commentOnTable} 时使用 {@link IdentifierValue}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code CommentStatement} 类型的结果
+     */
     @SuppressWarnings("unchecked")
     private CommentStatement commentOnTable(final CommentContext ctx) {
         Iterator<NameSegment> nameSegmentIterator = ((CollectionValue<NameSegment>) visit(ctx.commentClauses().anyName())).getValue().iterator();
@@ -1032,6 +1354,12 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
                 .table(createTableSegment(nameSegmentIterator)).build();
     }
     
+    /**
+     * 满足 {@code !nameSegmentIterator.hasNext()}时返回 {@code null}.
+     *
+     * @param nameSegmentIterator 名称片段迭代器
+     * @return 结果
+     */
     private SimpleTableSegment createTableSegment(final Iterator<NameSegment> nameSegmentIterator) {
         if (!nameSegmentIterator.hasNext()) {
             return null;
@@ -1053,96 +1381,153 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
         return result;
     }
     
+    /**
+     * 访问 {@code Cursor} 语法节点，构造 {@code CursorStatement}.
+     */
     @Override
     public ASTNode visitCursor(final CursorContext ctx) {
         return new CursorStatement(getDatabaseType(), (CursorNameSegment) visit(ctx.cursorName()), (SelectStatement) visit(ctx.select()));
     }
     
+    /**
+     * 访问 {@code CursorName} 语法节点，构造 {@code CursorNameSegment}.
+     */
     @Override
     public ASTNode visitCursorName(final CursorNameContext ctx) {
         return new CursorNameSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), (IdentifierValue) visit(ctx.name()));
     }
     
+    /**
+     * 访问 {@code Close} 语法节点，构造 {@code CloseStatement}.
+     */
     @Override
     public ASTNode visitClose(final CloseContext ctx) {
         return new CloseStatement(getDatabaseType(), null == ctx.cursorName() ? null : (CursorNameSegment) visit(ctx.cursorName()), null != ctx.ALL());
     }
     
+    /**
+     * 访问 {@code Move} 语法节点，构造 {@code MoveStatement}.
+     */
     @Override
     public ASTNode visitMove(final MoveContext ctx) {
         return new MoveStatement(getDatabaseType(), (CursorNameSegment) visit(ctx.cursorName()), null == ctx.direction() ? null : (DirectionSegment) visit(ctx.direction()));
     }
     
+    /**
+     * 访问 {@code Fetch} 语法节点，构造 {@code FetchStatement}.
+     */
     @Override
     public ASTNode visitFetch(final FetchContext ctx) {
         return new FetchStatement(getDatabaseType(), (CursorNameSegment) visit(ctx.cursorName()), null == ctx.direction() ? null : (DirectionSegment) visit(ctx.direction()));
     }
     
+    /**
+     * 访问 {@code Next} 语法节点，构造 {@code DirectionSegment}.
+     */
     @Override
     public ASTNode visitNext(final NextContext ctx) {
         return new DirectionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), DirectionType.NEXT);
     }
     
+    /**
+     * 访问 {@code Prior} 语法节点，构造 {@code DirectionSegment}.
+     */
     @Override
     public ASTNode visitPrior(final PriorContext ctx) {
         return new DirectionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), DirectionType.PRIOR);
     }
     
+    /**
+     * 访问 {@code First} 语法节点，构造 {@code DirectionSegment}.
+     */
     @Override
     public ASTNode visitFirst(final FirstContext ctx) {
         return new DirectionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), DirectionType.FIRST);
     }
     
+    /**
+     * 访问 {@code Last} 语法节点，构造 {@code DirectionSegment}.
+     */
     @Override
     public ASTNode visitLast(final LastContext ctx) {
         return new DirectionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), DirectionType.LAST);
     }
     
+    /**
+     * 访问 {@code AbsoluteCount} 语法节点，构造 {@code DirectionSegment}.
+     */
     @Override
     public ASTNode visitAbsoluteCount(final AbsoluteCountContext ctx) {
         return new DirectionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), DirectionType.ABSOLUTE_COUNT, ((NumberLiteralValue) visit(ctx.signedIconst())).getValue().longValue());
     }
     
+    /**
+     * 访问 {@code RelativeCount} 语法节点，构造 {@code DirectionSegment}.
+     */
     @Override
     public ASTNode visitRelativeCount(final RelativeCountContext ctx) {
         return new DirectionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), DirectionType.RELATIVE_COUNT, ((NumberLiteralValue) visit(ctx.signedIconst())).getValue().longValue());
     }
     
+    /**
+     * 访问 {@code Count} 语法节点，构造 {@code DirectionSegment}.
+     */
     @Override
     public ASTNode visitCount(final CountContext ctx) {
         return new DirectionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), DirectionType.COUNT, ((NumberLiteralValue) visit(ctx.signedIconst())).getValue().longValue());
     }
     
+    /**
+     * 访问 {@code All} 语法节点，构造 {@code DirectionSegment}.
+     */
     @Override
     public ASTNode visitAll(final AllContext ctx) {
         return new DirectionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), DirectionType.ALL);
     }
     
+    /**
+     * 访问 {@code Forward} 语法节点，构造 {@code DirectionSegment}.
+     */
     @Override
     public ASTNode visitForward(final ForwardContext ctx) {
         return new DirectionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), DirectionType.FORWARD);
     }
     
+    /**
+     * 访问 {@code ForwardCount} 语法节点，构造 {@code DirectionSegment}.
+     */
     @Override
     public ASTNode visitForwardCount(final ForwardCountContext ctx) {
         return new DirectionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), DirectionType.FORWARD_COUNT, ((NumberLiteralValue) visit(ctx.signedIconst())).getValue().longValue());
     }
     
+    /**
+     * 访问 {@code ForwardAll} 语法节点，构造 {@code DirectionSegment}.
+     */
     @Override
     public ASTNode visitForwardAll(final ForwardAllContext ctx) {
         return new DirectionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), DirectionType.FORWARD_ALL);
     }
     
+    /**
+     * 访问 {@code Backward} 语法节点，构造 {@code DirectionSegment}.
+     */
     @Override
     public ASTNode visitBackward(final BackwardContext ctx) {
         return new DirectionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), DirectionType.BACKWARD);
     }
     
+    /**
+     * 访问 {@code BackwardCount} 语法节点，构造 {@code DirectionSegment}.
+     */
     @Override
     public ASTNode visitBackwardCount(final BackwardCountContext ctx) {
         return new DirectionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), DirectionType.BACKWARD_COUNT, ((NumberLiteralValue) visit(ctx.signedIconst())).getValue().longValue());
     }
     
+    /**
+     * 访问 {@code BackwardAll} 语法节点，构造 {@code DirectionSegment}.
+     */
     @Override
     public ASTNode visitBackwardAll(final BackwardAllContext ctx) {
         return new DirectionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), DirectionType.BACKWARD_ALL);

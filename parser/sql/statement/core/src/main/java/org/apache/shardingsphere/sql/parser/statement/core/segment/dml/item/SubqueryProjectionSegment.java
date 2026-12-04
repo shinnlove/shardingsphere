@@ -28,6 +28,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.Iden
 import java.util.Optional;
 
 /**
+ * 语法树中的 {@code SUBQUERY PROJECTION} 节点。
  * Subquery projection segment.
  */
 @RequiredArgsConstructor
@@ -41,22 +42,38 @@ public final class SubqueryProjectionSegment implements ProjectionSegment, Alias
     @Setter
     private AliasSegment alias;
     
+    /**
+     * 取得结果列标签.
+     *
+     * @see ProjectionSegment#getColumnLabel
+     */
     @Override
     public String getColumnLabel() {
         return getAliasName().orElse(text);
     }
     
+    /**
+     * 取得别名名称.
+     *
+     * @see AliasAvailable#getAliasName
+     */
     @Override
     public Optional<String> getAliasName() {
         return null == alias ? Optional.empty() : Optional.ofNullable(alias.getIdentifier().getValue());
     }
     
+    /**
+     * 使用 Optional 表示查找结果.底层值为空时返回 Optional.empty().
+     *
+     * @see AliasAvailable#getAlias
+     */
     @Override
     public Optional<IdentifierValue> getAlias() {
         return Optional.ofNullable(alias).map(AliasSegment::getIdentifier);
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get alias segment.
      *
      * @return alias segment
@@ -65,11 +82,21 @@ public final class SubqueryProjectionSegment implements ProjectionSegment, Alias
         return Optional.ofNullable(alias);
     }
     
+    /**
+     * 委托给 {@code subquery.getStartIndex} 并返回其结果.
+     *
+     * @see org.apache.shardingsphere.sql.parser.statement.core.segment.SQLSegment#getStartIndex
+     */
     @Override
     public int getStartIndex() {
         return subquery.getStartIndex();
     }
     
+    /**
+     * 委托给 {@code subquery.getStopIndex} 并返回其结果.
+     *
+     * @see org.apache.shardingsphere.sql.parser.statement.core.segment.SQLSegment#getStopIndex
+     */
     @Override
     public int getStopIndex() {
         return subquery.getStopIndex();

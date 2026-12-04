@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.rewrite.engine.RouteSQLRewriteEngine#translate} 构造。
  * SQL rewrite unit.
  */
 @RequiredArgsConstructor
@@ -31,5 +32,6 @@ public final class SQLRewriteUnit {
     
     private final String sql;
     
+    /** 参数列表.  */
     private final List<Object> parameters;
 }

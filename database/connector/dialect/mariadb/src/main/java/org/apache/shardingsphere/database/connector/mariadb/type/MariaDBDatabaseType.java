@@ -25,20 +25,34 @@ import java.util.Collections;
 import java.util.Optional;
 
 /**
+ * 通过 {@link DatabaseType} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "MariaDB"}。
  * Database type of MariaDB.
  */
 public final class MariaDBDatabaseType implements DatabaseType {
     
+    /**
+     * 取 {@code Collections.singleton} 的返回值作为本次调用结果.
+     *
+     * @see DatabaseType#getJdbcUrlPrefixes
+     */
     @Override
     public Collection<String> getJdbcUrlPrefixes() {
         return Collections.singleton("jdbc:mariadb:");
     }
     
+    /**
+     * 此方法实现 {@link DatabaseType#getTrunkDatabaseType} 定义的契约.
+     */
     @Override
     public Optional<DatabaseType> getTrunkDatabaseType() {
         return Optional.of(TypedSPILoader.getService(DatabaseType.class, "MySQL"));
     }
     
+    /**
+     * 此实现的类型标识为 {@code "MariaDB"}.
+     *
+     * @see DatabaseType#getType
+     */
     @Override
     public String getType() {
         return "MariaDB";

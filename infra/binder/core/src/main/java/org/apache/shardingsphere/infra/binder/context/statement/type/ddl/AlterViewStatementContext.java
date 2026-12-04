@@ -38,6 +38,7 @@ import java.util.LinkedList;
 import java.util.Optional;
 
 /**
+ * 补充 {@code ALTER VIEW} 在绑定阶段需要的上下文，供规则处理已解析的语句。可在 {@link org.apache.shardingsphere.infra.binder.context.SQLStatementContextFactory#getDDLStatementContext} 查看构造位置。
  * Alter view statement context.
  */
 @Getter
@@ -49,6 +50,13 @@ public final class AlterViewStatementContext implements SQLStatementContext, Whe
     
     private final SelectStatementContext selectStatementContext;
     
+    /**
+     * 初始化 {@code tablesContext}，由 {@code TablesContext} 承担该对象内的相应职责.
+     *
+     * @param metaData 元数据
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param currentDatabaseName 会话当前选用的数据库名
+     */
     public AlterViewStatementContext(final ShardingSphereMetaData metaData, final AlterViewStatement sqlStatement, final String currentDatabaseName) {
         this.sqlStatement = sqlStatement;
         Collection<SimpleTableSegment> tables = new LinkedList<>();
@@ -60,12 +68,26 @@ public final class AlterViewStatementContext implements SQLStatementContext, Whe
         selectStatementContext = selectStatement.map(optional -> createSelectStatementContext(metaData, optional, currentDatabaseName)).orElse(null);
     }
     
+    /**
+     * 创建查询语句上下文.
+     *
+     * @param metaData 元数据
+     * @param selectStatement 选择语句
+     * @param currentDatabaseName 会话当前选用的数据库名
+     * @return 结果
+     */
     private SelectStatementContext createSelectStatementContext(final ShardingSphereMetaData metaData, final SelectStatement selectStatement, final String currentDatabaseName) {
         SelectStatementContext result = new SelectStatementContext(selectStatement, metaData, currentDatabaseName, Collections.emptyList());
         result.setSubqueryType(SubqueryType.VIEW_DEFINITION);
         return result;
     }
     
+    /**
+     * 提取表集合.
+     *
+     * @param selectStatement 选择语句
+     * @param tables 表集合
+     */
     private void extractTables(final SelectStatement selectStatement, final Collection<SimpleTableSegment> tables) {
         TableExtractor extractor = new TableExtractor();
         extractor.extractTablesFromSelect(selectStatement);
@@ -73,6 +95,7 @@ public final class AlterViewStatementContext implements SQLStatementContext, Whe
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get select statement context.
      *
      * @return select statement context
@@ -81,16 +104,27 @@ public final class AlterViewStatementContext implements SQLStatementContext, Whe
         return Optional.ofNullable(selectStatementContext);
     }
     
+    /**
+     * 此方法实现 {@link WhereContextAvailable#getWhereSegments} 定义的契约.
+     */
     @Override
     public Collection<WhereSegment> getWhereSegments() {
         return getSelectStatementContext().isPresent() ? getSelectStatementContext().get().getWhereSegments() : Collections.emptyList();
     }
     
+    /**
+     * 取得列片段集合.
+     *
+     * @see WhereContextAvailable#getColumnSegments
+     */
     @Override
     public Collection<ColumnSegment> getColumnSegments() {
         return getSelectStatementContext().isPresent() ? getSelectStatementContext().get().getColumnSegments() : Collections.emptyList();
     }
     
+    /**
+     * 此方法实现 {@link WhereContextAvailable#getJoinConditions} 定义的契约.
+     */
     @Override
     public Collection<BinaryOperationExpression> getJoinConditions() {
         return getSelectStatementContext().isPresent() ? getSelectStatementContext().get().getJoinConditions() : Collections.emptyList();

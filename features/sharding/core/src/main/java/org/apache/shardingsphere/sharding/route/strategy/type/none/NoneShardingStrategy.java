@@ -28,6 +28,7 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.route.strategy.ShardingStrategyFactory#newInstance} 构造。调用方可通过 {@link ShardingStrategy} 的契约使用该实现。
  * None sharding strategy.
  */
 @Getter
@@ -35,11 +36,19 @@ public final class NoneShardingStrategy implements ShardingStrategy {
     
     private final Collection<String> shardingColumns = Collections.emptyList();
     
+    /**
+     * 此实现直接返回 null.
+     *
+     * @see ShardingStrategy#getShardingAlgorithm
+     */
     @Override
     public ShardingAlgorithm getShardingAlgorithm() {
         return null;
     }
     
+    /**
+     * 此方法实现 {@link ShardingStrategy#doSharding} 定义的契约.
+     */
     @Override
     public Collection<String> doSharding(final Collection<String> availableTargetNames, final Collection<ShardingConditionValue> shardingConditionValues,
                                          final DataNodeInfo dataNodeInfo, final ConfigurationProperties props) {

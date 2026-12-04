@@ -36,6 +36,7 @@ import java.util.LinkedHashSet;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link DropShardingAuditorStatement} 对应的 DistSQL 更新操作。通过 {@link org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor} 的 SPI 描述文件注册。
  * Drop sharding auditor statement executor.
  */
 @DistSQLExecutorCurrentRuleRequired(ShardingRule.class)
@@ -46,6 +47,11 @@ public final class DropShardingAuditorExecutor implements DatabaseRuleDropExecut
     
     private ShardingRule rule;
     
+    /**
+     * 执行更新前的规则约束检查.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#checkBeforeUpdate
+     */
     @Override
     public void checkBeforeUpdate(final DropShardingAuditorStatement sqlStatement) {
         if (!sqlStatement.isIfExists()) {
@@ -56,17 +62,32 @@ public final class DropShardingAuditorExecutor implements DatabaseRuleDropExecut
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnregisteredAlgorithmException} 说明失败原因.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private void checkExist(final DropShardingAuditorStatement sqlStatement) {
         Collection<String> notExistAuditors = sqlStatement.getNames().stream().filter(each -> !rule.getConfiguration().getAuditors().containsKey(each)).collect(Collectors.toList());
         ShardingSpherePreconditions.checkMustEmpty(notExistAuditors, () -> new UnregisteredAlgorithmException("Sharding auditor", notExistAuditors, new SQLExceptionIdentifier(database.getName())));
     }
     
+    /**
+     * 校验失败的分支使用 {@code InUsedAlgorithmException} 说明失败原因.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private void checkInUsed(final DropShardingAuditorStatement sqlStatement) {
         Collection<String> usedAuditors = getUsedAuditors();
         Collection<String> inUsedNames = sqlStatement.getNames().stream().filter(usedAuditors::contains).collect(Collectors.toList());
         ShardingSpherePreconditions.checkMustEmpty(inUsedNames, () -> new InUsedAlgorithmException("Sharding auditor", database.getName(), inUsedNames));
     }
     
+    /**
+     * 上层入口见 {@link #checkInUsed}.
+     *
+     * @return 结果
+     */
     private Collection<String> getUsedAuditors() {
         Collection<String> result = new LinkedHashSet<>();
         rule.getConfiguration().getTables().stream().filter(each -> null != each.getAuditStrategy()).forEach(each -> result.addAll(each.getAuditStrategy().getAuditorNames()));
@@ -78,6 +99,11 @@ public final class DropShardingAuditorExecutor implements DatabaseRuleDropExecut
         return result;
     }
     
+    /**
+     * 计算该管理语句要求移除的规则配置.
+     *
+     * @see DatabaseRuleDropExecutor#buildToBeDroppedRuleConfiguration
+     */
     @Override
     public ShardingRuleConfiguration buildToBeDroppedRuleConfiguration(final DropShardingAuditorStatement sqlStatement) {
         ShardingRuleConfiguration result = new ShardingRuleConfiguration();
@@ -87,16 +113,29 @@ public final class DropShardingAuditorExecutor implements DatabaseRuleDropExecut
         return result;
     }
     
+    /**
+     * 此方法实现 {@link DatabaseRuleDropExecutor#hasAnyOneToBeDropped} 定义的契约.
+     */
     @Override
     public boolean hasAnyOneToBeDropped(final DropShardingAuditorStatement sqlStatement) {
         return !Collections.disjoint(rule.getConfiguration().getAuditors().keySet(), sqlStatement.getNames());
     }
     
+    /**
+     * 适用的规则类型为 {@code ShardingRule.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.aware.DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<ShardingRule> getRuleClass() {
         return ShardingRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code DropShardingAuditorStatement.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#getType
+     */
     @Override
     public Class<DropShardingAuditorStatement> getType() {
         return DropShardingAuditorStatement.class;

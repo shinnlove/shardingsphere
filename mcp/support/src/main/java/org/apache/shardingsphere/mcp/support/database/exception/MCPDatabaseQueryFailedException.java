@@ -23,6 +23,7 @@ import org.apache.shardingsphere.mcp.api.exception.MCPQueryFailedException;
 import java.sql.SQLException;
 
 /**
+ * 在 MCP 服务 路径上报告 {@code MCPDatabaseQueryFailed} 错误。
  * Classified MCP database query failure.
  */
 @Getter

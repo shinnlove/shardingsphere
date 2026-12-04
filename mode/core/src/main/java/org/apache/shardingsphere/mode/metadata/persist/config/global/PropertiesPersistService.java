@@ -29,6 +29,7 @@ import java.util.Optional;
 import java.util.Properties;
 
 /**
+ * 运行模式与元数据治理中的{@code PropertiesPersistService}，保存持久化仓库、{@code versionPersistService}。
  * Properties persist service.
  */
 @RequiredArgsConstructor
@@ -39,6 +40,7 @@ public final class PropertiesPersistService {
     private final VersionPersistService versionPersistService;
     
     /**
+     * 本方法包含 {@link VersionNodePath}、{@link GlobalPropertiesNodePath} 的构造逻辑。
      * Load properties.
      *
      * @return properties
@@ -49,15 +51,21 @@ public final class PropertiesPersistService {
                 .orElse(new Properties());
     }
     
+    /**
+     * 加载当前生效版本.
+     *
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<Integer> loadActiveVersion() {
         String value = repository.query(new VersionNodePath(new GlobalPropertiesNodePath()).getActiveVersionPath());
         return Strings.isNullOrEmpty(value) ? Optional.empty() : Optional.of(Integer.parseInt(value));
     }
     
     /**
+     * 处理 {@code persist} 时使用 {@link VersionNodePath}、{@link GlobalPropertiesNodePath}。
      * Persist properties.
      *
-     * @param props properties
+     * @param props 配置属性 (properties)
      */
     public void persist(final Properties props) {
         VersionNodePath versionNodePath = new VersionNodePath(new GlobalPropertiesNodePath());

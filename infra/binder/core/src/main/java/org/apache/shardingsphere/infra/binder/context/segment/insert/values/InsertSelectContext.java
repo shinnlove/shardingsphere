@@ -26,21 +26,37 @@ import java.util.Collections;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.binder.context.statement.type.dml.InsertStatementBindingContext#getInsertSelectContext} 创建，用于在该次处理过程中传递上下文。
  * Insert select context.
  */
 @Getter
 @ToString
 public final class InsertSelectContext {
     
+    /** 参数列表.  */
     private final List<Object> parameters;
     
     private final SelectStatementContext selectStatementContext;
     
+    /**
+     * 由 {@code getParameters(params, parametersOffset)} 初始化 {@code parameters}.
+     *
+     * @param selectStatementContext 选择语句上下文
+     * @param params 当前调用的参数列表
+     * @param parametersOffset 参数列表偏移量
+     */
     public InsertSelectContext(final SelectStatementContext selectStatementContext, final List<Object> params, final int parametersOffset) {
         this.selectStatementContext = selectStatementContext;
         parameters = getParameters(params, parametersOffset);
     }
     
+    /**
+     * 满足 {@code params.isEmpty() || 0 == parameterCount}时返回 {@code Collections.emptyList()}.
+     *
+     * @param params 当前调用的参数列表
+     * @param parametersOffset 参数列表偏移量
+     * @return 参数列表
+     */
     private List<Object> getParameters(final List<Object> params, final int parametersOffset) {
         int parameterCount = selectStatementContext.getSqlStatement().getParameterCount();
         if (params.isEmpty() || 0 == parameterCount) {

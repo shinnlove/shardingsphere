@@ -37,6 +37,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
+ * 表示 {@code MySQLComStmtExecute} 协议包。
  * COM_STMT_EXECUTE command packet for MySQL.
  *
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/page_protocol_com_stmt_execute.html">COM_STMT_EXECUTE</a>
@@ -62,6 +63,12 @@ public final class MySQLComStmtExecutePacket extends MySQLCommandPacket {
     
     private final List<MySQLPreparedStatementParameterType> newParameterTypes;
     
+    /**
+     * 由 {@code payload.readInt4()} 初始化 {@code statementId}.
+     *
+     * @param payload 协议负载
+     * @param paramCount param count
+     */
     public MySQLComStmtExecutePacket(final MySQLPacketPayload payload, final int paramCount) {
         super(MySQLCommandPacketType.COM_STMT_EXECUTE);
         this.payload = payload;
@@ -82,6 +89,12 @@ public final class MySQLComStmtExecutePacket extends MySQLCommandPacket {
         }
     }
     
+    /**
+     * 取得新参数类型集合.
+     *
+     * @param paramCount param count
+     * @return 新参数类型集合
+     */
     private List<MySQLPreparedStatementParameterType> getNewParameterTypes(final int paramCount) {
         List<MySQLPreparedStatementParameterType> result = new ArrayList<>(paramCount);
         for (int paramIndex = 0; paramIndex < paramCount; paramIndex++) {
@@ -93,11 +106,12 @@ public final class MySQLComStmtExecutePacket extends MySQLCommandPacket {
     }
     
     /**
+     * 读取参数列表。
      * Read parameter values from packet.
      *
      * @param paramTypes parameter type of values
-     * @param longDataIndexes indexes of long data
-     * @param parameterColumnTypes column type of parameters from COM_STMT_PREPARE
+     * @param longDataIndexes 长整数数据索引集合 (indexes of long data)
+     * @param parameterColumnTypes 参数列类型集合 (column type of parameters from COM_STMT_PREPARE)
      * @return parameter values
      * @throws SQLException SQL exception
      */
@@ -121,6 +135,17 @@ public final class MySQLComStmtExecutePacket extends MySQLCommandPacket {
         return result;
     }
     
+    /**
+     * 读取参数值.
+     *
+     * @param binaryProtocolValue 二进制协议值
+     * @param parameterColumnTypes 参数列类型集合
+     * @param paramIndex param index
+     * @param parameterType 参数类型
+     * @param unsignedFlag unsigned flag
+     * @return {@code Object} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Object readParameterValue(final MySQLBinaryProtocolValue binaryProtocolValue, final List<MySQLBinaryColumnType> parameterColumnTypes, final int paramIndex,
                                       final MySQLBinaryColumnType parameterType, final int unsignedFlag) throws SQLException {
         if (isStringParameterType(parameterType) && isBinaryColumnType(parameterColumnTypes, paramIndex)) {
@@ -134,6 +159,13 @@ public final class MySQLComStmtExecutePacket extends MySQLCommandPacket {
         return MySQLBinaryColumnType.DATE == parameterType || MySQLBinaryColumnType.DATE == getParameterColumnType(parameterColumnTypes, paramIndex);
     }
     
+    /**
+     * 取得参数列类型.
+     *
+     * @param parameterColumnTypes 参数列类型集合
+     * @param paramIndex param index
+     * @return 参数列类型
+     */
     private MySQLBinaryColumnType getParameterColumnType(final List<MySQLBinaryColumnType> parameterColumnTypes, final int paramIndex) {
         return paramIndex < parameterColumnTypes.size() ? parameterColumnTypes.get(paramIndex) : null;
     }
@@ -142,6 +174,13 @@ public final class MySQLComStmtExecutePacket extends MySQLCommandPacket {
         return MySQLBinaryColumnType.STRING == parameterType || MySQLBinaryColumnType.VAR_STRING == parameterType || MySQLBinaryColumnType.VARCHAR == parameterType;
     }
     
+    /**
+     * 上层入口见 {@link #readParameterValue}.
+     *
+     * @param parameterColumnTypes 参数列类型集合
+     * @param paramIndex param index
+     * @return 条件满足时返回 true
+     */
     private boolean isBinaryColumnType(final List<MySQLBinaryColumnType> parameterColumnTypes, final int paramIndex) {
         MySQLBinaryColumnType columnType = getParameterColumnType(parameterColumnTypes, paramIndex);
         return MySQLBinaryColumnType.LONG_BLOB == columnType || MySQLBinaryColumnType.MEDIUM_BLOB == columnType
@@ -155,6 +194,13 @@ public final class MySQLComStmtExecutePacket extends MySQLCommandPacket {
         return new String((byte[]) value, payload.getCharset());
     }
     
+    /**
+     * {@code columnType}为空时返回 {@code false}.
+     *
+     * @param parameterColumnTypes 参数列类型集合
+     * @param paramIndex param index
+     * @return 条件满足时返回 true
+     */
     private boolean isCharacterOrNumericColumnType(final List<MySQLBinaryColumnType> parameterColumnTypes, final int paramIndex) {
         MySQLBinaryColumnType columnType = getParameterColumnType(parameterColumnTypes, paramIndex);
         if (null == columnType) {

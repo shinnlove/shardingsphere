@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.sql.parser.statement.core.enums;
 
 /**
+ * 枚举 SQL 解析中的{@code OrderDirection} 取值。
  * Order direction.
  */
 public enum OrderDirection {

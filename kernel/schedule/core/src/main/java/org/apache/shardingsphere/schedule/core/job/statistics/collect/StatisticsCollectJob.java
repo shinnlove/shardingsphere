@@ -25,6 +25,7 @@ import org.apache.shardingsphere.mode.manager.ContextManager;
 import org.apache.shardingsphere.mode.manager.cluster.statistics.StatisticsRefreshEngine;
 
 /**
+ * 由 {@link StatisticsCollectJobWorker#initialize} 构造。
  * Statistics collect job.
  */
 @RequiredArgsConstructor
@@ -33,6 +34,9 @@ public final class StatisticsCollectJob implements SimpleJob {
     
     private final ContextManager contextManager;
     
+    /**
+     * 在处理过程中构造 {@link StatisticsRefreshEngine}.
+     */
     @Override
     public void execute(final ShardingContext shardingContext) {
         log.debug("Running statistics collect job");

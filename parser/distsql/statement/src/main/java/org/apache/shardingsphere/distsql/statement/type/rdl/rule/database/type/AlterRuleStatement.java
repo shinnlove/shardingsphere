@@ -20,6 +20,7 @@ package org.apache.shardingsphere.distsql.statement.type.rdl.rule.database.type;
 import org.apache.shardingsphere.distsql.statement.type.rdl.rule.database.DatabaseRuleDefinitionStatement;
 
 /**
+ * 解析后的 DistSQL 语句节点 {@code AlterRuleStatement}。
  * Alter rule statement.
  */
 public abstract class AlterRuleStatement extends DatabaseRuleDefinitionStatement {

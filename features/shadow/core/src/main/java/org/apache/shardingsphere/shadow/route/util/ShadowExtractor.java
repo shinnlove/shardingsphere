@@ -33,16 +33,18 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 从 {@link #extractValues} 可进入影子库的处理逻辑。
  * Shadow extractor.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ShadowExtractor {
     
     /**
+     * 提取值集合。
      * Extract values.
      *
-     * @param expression expression segment
-     * @param params parameters
+     * @param expression 表达式 (expression segment)
+     * @param params 当前调用的参数列表 (parameters)
      * @return extracted values
      */
     public static Optional<Collection<Comparable<?>>> extractValues(final ExpressionSegment expression, final List<Object> params) {
@@ -62,6 +64,13 @@ public final class ShadowExtractor {
         return result.isEmpty() ? Optional.empty() : Optional.of(result);
     }
     
+    /**
+     * 为 {@link #extractValues} 计算所需结果，返回路径使用 {@code Optional.empty()}.
+     *
+     * @param expression 表达式
+     * @param params 当前调用的参数列表
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<Comparable<?>> extractSimpleExpressionValue(final ExpressionSegment expression, final List<Object> params) {
         if (expression instanceof LiteralExpressionSegment) {
             return extractLiteralExpressionValue((LiteralExpressionSegment) expression);
@@ -72,6 +81,12 @@ public final class ShadowExtractor {
         return Optional.empty();
     }
     
+    /**
+     * 提取字面量表达式值.
+     *
+     * @param expression 表达式
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<Comparable<?>> extractLiteralExpressionValue(final LiteralExpressionSegment expression) {
         return castToComparable(expression.getLiterals());
     }

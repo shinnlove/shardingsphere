@@ -37,6 +37,7 @@ import java.util.LinkedList;
 import java.util.Map;
 
 /**
+ * 影子库中的{@code ShadowRuleConfiguration}，保存数据源集合、{@code tables}、{@code shadowAlgorithms}。
  * Shadow rule configuration.
  */
 @Getter

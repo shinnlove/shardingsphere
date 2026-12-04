@@ -20,6 +20,7 @@ package org.apache.shardingsphere.shadow.distsql.statement;
 import org.apache.shardingsphere.distsql.statement.type.rdl.rule.database.type.DropRuleStatement;
 
 /**
+ * 扩展 {@link DropRuleStatement}，提供 {@code DropDefaultShadowAlgorithmStatement} 的专用实现。
  * Drop default shadow algorithm statement.
  */
 public final class DropDefaultShadowAlgorithmStatement extends DropRuleStatement {

@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.ToString;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.route.engine.tableless.router.TablelessSQLRouter#createSingleRouteContext} 构造。
  * Route mapper.
  */
 @RequiredArgsConstructor

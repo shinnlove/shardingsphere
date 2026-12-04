@@ -27,15 +27,26 @@ import org.apache.shardingsphere.mode.event.DataChangedEvent.Type;
 import java.util.regex.Pattern;
 
 /**
+ * 通过 {@link PipelineMetaDataChangedEventHandler} 服务描述文件注册的提供者。
  * Barrier meta data changed event handler.
  */
 public final class BarrierMetaDataChangedEventHandler implements PipelineMetaDataChangedEventHandler {
     
+    /**
+     * 取得键匹配模式.
+     *
+     * @see PipelineMetaDataChangedEventHandler#getKeyPattern
+     */
     @Override
     public Pattern getKeyPattern() {
         return PipelineMetaDataNode.BARRIER_PATTERN;
     }
     
+    /**
+     * 在此实现中调用 {@code getType}.
+     *
+     * @see PipelineMetaDataChangedEventHandler#handle
+     */
     @Override
     public void handle(final String jobId, final DataChangedEvent event) {
         if (event.getType() == Type.ADDED) {

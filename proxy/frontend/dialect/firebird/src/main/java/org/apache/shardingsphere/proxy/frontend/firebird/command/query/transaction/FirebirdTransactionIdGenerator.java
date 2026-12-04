@@ -27,6 +27,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
+ * Proxy 前端协议中的{@code FirebirdTransactionIdGenerator}，保存{@code connectionRegistry}、{@code activeTransactionRegistry}。
  * Transaction ID generator for Firebird.
  */
 @NoArgsConstructor(access = AccessLevel.NONE)
@@ -39,6 +40,7 @@ public final class FirebirdTransactionIdGenerator {
     private final Map<Integer, Set<Integer>> activeTransactionRegistry = new ConcurrentHashMap<>();
     
     /**
+     * 返回当前保存的 {@code INSTANCE}。
      * Get prepared transaction registry instance.
      *
      * @return prepared statement registry instance
@@ -48,9 +50,10 @@ public final class FirebirdTransactionIdGenerator {
     }
     
     /**
+     * 对 {@code connectionRegistry} 执行写入键值映射操作。
      * Register connection.
      *
-     * @param connectionId connection ID
+     * @param connectionId 连接标识 (connection ID)
      */
     public void registerConnection(final int connectionId) {
         connectionRegistry.put(connectionId, new AtomicInteger());
@@ -70,10 +73,11 @@ public final class FirebirdTransactionIdGenerator {
     }
     
     /**
+     * 最终按 {@code getActiveTransactions(connectionId).contains(transactionId)} 判断。
      * Judge whether transaction is active for connection.
      *
-     * @param connectionId connection ID
-     * @param transactionId transaction ID
+     * @param connectionId 连接标识 (connection ID)
+     * @param transactionId 事务标识 (transaction ID)
      * @return is transaction active or not
      */
     public boolean isTransactionActive(final int connectionId, final int transactionId) {
@@ -81,9 +85,10 @@ public final class FirebirdTransactionIdGenerator {
     }
     
     /**
+     * 最终按 {@code !getActiveTransactions(connectionId).isEmpty()} 判断。
      * Judge whether any transaction is active for connection.
      *
-     * @param connectionId connection ID
+     * @param connectionId 连接标识 (connection ID)
      * @return has active transaction or not
      */
     public boolean hasActiveTransaction(final int connectionId) {
@@ -101,9 +106,10 @@ public final class FirebirdTransactionIdGenerator {
     }
     
     /**
+     * 取得事务标识。
      * Get current transaction ID for connection.
      *
-     * @param connectionId connection ID
+     * @param connectionId 连接标识 (connection ID)
      * @return transaction ID
      */
     public int getTransactionId(final int connectionId) {
@@ -111,21 +117,34 @@ public final class FirebirdTransactionIdGenerator {
     }
     
     /**
+     * 对 {@code connectionRegistry} 执行移除对应条目操作。
      * Unregister connection.
      *
-     * @param connectionId connection ID
+     * @param connectionId 连接标识 (connection ID)
      */
     public void unregisterConnection(final int connectionId) {
         connectionRegistry.remove(connectionId);
         activeTransactionRegistry.remove(connectionId);
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因.
+     *
+     * @param connectionId 连接标识
+     * @return 结果
+     */
     private AtomicInteger getTransactionCounter(final int connectionId) {
         AtomicInteger result = connectionRegistry.get(connectionId);
         ShardingSpherePreconditions.checkNotNull(result, () -> new IllegalStateException("No transaction ID generator found for connectionId: " + connectionId));
         return result;
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因.
+     *
+     * @param connectionId 连接标识
+     * @return 结果
+     */
     private Set<Integer> getActiveTransactions(final int connectionId) {
         Set<Integer> result = activeTransactionRegistry.get(connectionId);
         ShardingSpherePreconditions.checkNotNull(result, () -> new IllegalStateException("No transaction ID generator found for connectionId: " + connectionId));

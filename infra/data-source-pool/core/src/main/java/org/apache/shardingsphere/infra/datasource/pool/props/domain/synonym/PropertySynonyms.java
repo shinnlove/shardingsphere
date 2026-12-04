@@ -26,6 +26,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
+ * {@code PropertySynonyms}，保存{@code standardPropertyKeys}、{@code standardProperties}、{@code localProperties}。
  * Property synonyms.
  */
 @Getter
@@ -56,6 +57,14 @@ public abstract class PropertySynonyms {
         return result;
     }
     
+    /**
+     * 构建本地属性集合.
+     *
+     * @param props 配置属性
+     * @param standardPropertyKeys standard property keys
+     * @param propertySynonyms property synonyms
+     * @return 结果
+     */
     private Map<String, Object> buildLocalProperties(final Map<String, Object> props, final Collection<String> standardPropertyKeys, final Map<String, String> propertySynonyms) {
         Map<String, Object> result = new LinkedHashMap<>(standardPropertyKeys.size(), 1F);
         for (String each : getLocalPropertyKeys(standardPropertyKeys, propertySynonyms)) {
@@ -71,6 +80,13 @@ public abstract class PropertySynonyms {
         return result;
     }
     
+    /**
+     * 取得本地属性键集合.
+     *
+     * @param standardPropertyKey standard property key
+     * @param propertySynonyms property synonyms
+     * @return 本地属性键集合
+     */
     private Collection<String> getLocalPropertyKeys(final Collection<String> standardPropertyKey, final Map<String, String> propertySynonyms) {
         return standardPropertyKey.stream().filter(propertySynonyms::containsKey).map(propertySynonyms::get).collect(Collectors.toSet());
     }

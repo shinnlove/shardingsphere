@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.distsql.segment.AlgorithmSegment;
 
 /**
+ * 解析后的 DistSQL 语句节点 {@code LockClusterStatement}。解析结果中的{@code lockStrategy}、{@code timeoutMillis} 由这个节点保存。
  * Lock cluster statement.
  */
 @RequiredArgsConstructor

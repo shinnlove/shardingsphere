@@ -25,10 +25,12 @@ import java.util.Collection;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.encrypt.rewrite.token.generator.predicate.EncryptPredicateValueTokenGenerator#generateBinarySQLTokens} 构造。调用方可通过 {@link SQLToken} 的契约使用该实现。
  * Predicate equal right value token for encrypt.
  */
 public final class EncryptPredicateEqualRightValueToken extends SQLToken implements Substitutable {
     
+    /** 片段结束位置.  */
     @Getter
     private final int stopIndex;
     
@@ -43,6 +45,9 @@ public final class EncryptPredicateEqualRightValueToken extends SQLToken impleme
         this.paramMarkerIndexes = paramMarkerIndexes;
     }
     
+    /**
+     * 完成 {@code toString} 后返回 {@code "?"}.
+     */
     @Override
     public String toString() {
         if (paramMarkerIndexes.isEmpty()) {
@@ -51,6 +56,12 @@ public final class EncryptPredicateEqualRightValueToken extends SQLToken impleme
         return "?";
     }
     
+    /**
+     * 取得索引值.
+     *
+     * @param indexValues 索引值集合
+     * @return 索引值
+     */
     private String getIndexValue(final Map<Integer, Object> indexValues) {
         return indexValues.get(0) instanceof String ? "'" + indexValues.get(0) + "'" : indexValues.get(0).toString();
     }

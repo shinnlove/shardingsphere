@@ -29,22 +29,27 @@ import org.apache.shardingsphere.timeservice.core.rule.TimestampServiceRule;
 import java.util.List;
 
 /**
+ * 将绑定后的语句和本次参数转换为分片条件。INSERT 的列值对应关系与 WHERE 谓词不同，分别交由两条提取路径处理。
  * Sharding condition engine.
  */
 @RequiredArgsConstructor
 public final class ShardingConditionEngine {
     
+    /** 全局规则元数据.  */
     private final RuleMetaData globalRuleMetaData;
     
+    /** 数据库.  */
     private final ShardingSphereDatabase database;
     
+    /** 运行时分片规则.  */
     private final ShardingRule shardingRule;
     
     /**
+     * 对 InsertStatementContext 使用插入列值引擎，其余按 WHERE 派生可用于分片的值或范围。
      * Create sharding conditions.
      *
-     * @param sqlStatementContext SQL statement context
-     * @param params SQL parameters
+     * @param sqlStatementContext 已绑定的语句上下文 (SQL statement context)
+     * @param params 当前调用的参数列表 (SQL parameters)
      * @return sharding conditions
      */
     public List<ShardingCondition> createShardingConditions(final SQLStatementContext sqlStatementContext, final List<Object> params) {

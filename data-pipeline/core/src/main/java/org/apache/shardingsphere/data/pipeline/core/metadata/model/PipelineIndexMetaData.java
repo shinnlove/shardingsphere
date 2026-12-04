@@ -25,6 +25,7 @@ import org.apache.shardingsphere.infra.metadata.identifier.ShardingSphereIdentif
 import java.util.List;
 
 /**
+ * 数据管道中的{@code PipelineIndexMetaData}，保存名称、列集合、{@code primaryKey}。
  * Pipeline meta data of index.
  */
 @RequiredArgsConstructor

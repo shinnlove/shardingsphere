@@ -41,38 +41,63 @@ import java.sql.SQLException;
 import java.util.Optional;
 
 /**
+ * Proxy 前端协议中的{@code OpenGaussCommandExecuteEngine}，保存{@code delegated}。
  * Command execute engine for openGauss.
  */
 public final class OpenGaussCommandExecuteEngine implements CommandExecuteEngine {
     
     private final PostgreSQLCommandExecuteEngine delegated = new PostgreSQLCommandExecuteEngine();
     
+    /**
+     * 此方法实现 {@link CommandExecuteEngine#getCommandPacketType} 定义的契约.
+     */
     @Override
     public CommandPacketType getCommandPacketType(final PacketPayload payload) {
         return OpenGaussCommandPacketType.valueOf(payload.getByteBuf().getByte(payload.getByteBuf().readerIndex()));
     }
     
+    /**
+     * 此方法实现 {@link CommandExecuteEngine#getCommandPacket} 定义的契约.
+     */
     @Override
     public CommandPacket getCommandPacket(final PacketPayload payload, final CommandPacketType type, final ConnectionSession connectionSession) {
         return OpenGaussCommandPacketFactory.newInstance(type, (PostgreSQLPacketPayload) payload);
     }
     
+    /**
+     * 此方法实现 {@link CommandExecuteEngine#getCommandExecutor} 定义的契约.
+     */
     @Override
     public CommandExecutor getCommandExecutor(final CommandPacketType type, final CommandPacket packet, final ConnectionSession connectionSession) throws SQLException {
         PortalContext portalContext = PostgreSQLPortalContextRegistry.getInstance().get(connectionSession.getConnectionId());
         return OpenGaussCommandExecutorFactory.newInstance(type, (PostgreSQLCommandPacket) packet, connectionSession, portalContext);
     }
     
+    /**
+     * 取 {@code OpenGaussErrorPacketFactory.newInstance} 的返回值作为本次调用结果.
+     *
+     * @see CommandExecuteEngine#getErrorPacket
+     */
     @Override
     public PostgreSQLPacket getErrorPacket(final Exception cause) {
         return OpenGaussErrorPacketFactory.newInstance(cause);
     }
     
+    /**
+     * 取 {@code delegated.getOtherPacket} 的返回值作为本次调用结果.
+     *
+     * @see CommandExecuteEngine#getOtherPacket
+     */
     @Override
     public Optional<DatabasePacket> getOtherPacket(final ConnectionSession connectionSession) {
         return delegated.getOtherPacket(connectionSession);
     }
     
+    /**
+     * 将调用交给 {@code delegated.writeQueryData}.
+     *
+     * @see CommandExecuteEngine#writeQueryData
+     */
     @Override
     public void writeQueryData(final ChannelHandlerContext context,
                                final ProxyDatabaseConnectionManager databaseConnectionManager, final QueryCommandExecutor queryCommandExecutor, final int headerPackagesCount) throws SQLException {

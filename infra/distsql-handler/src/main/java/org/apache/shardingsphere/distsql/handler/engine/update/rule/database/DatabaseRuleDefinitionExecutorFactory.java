@@ -28,6 +28,7 @@ import org.apache.shardingsphere.infra.spi.type.typed.TypedSPILoader;
 import java.util.Optional;
 
 /**
+ * 从 {@link #findInstance} 可进入DistSQL 执行的处理逻辑。
  * Database rule definition executor factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -47,6 +48,12 @@ public final class DatabaseRuleDefinitionExecutorFactory {
         return result;
     }
     
+    /**
+     * 设置属性集合.
+     *
+     * @param database 数据库
+     * @param executor 执行器
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static void setAttributes(final ShardingSphereDatabase database, final DatabaseRuleDefinitionExecutor executor) {
         executor.setDatabase(database);

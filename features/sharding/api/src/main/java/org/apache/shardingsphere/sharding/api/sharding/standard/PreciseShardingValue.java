@@ -24,6 +24,7 @@ import org.apache.shardingsphere.infra.datanode.DataNodeInfo;
 import org.apache.shardingsphere.sharding.api.sharding.ShardingValue;
 
 /**
+ * 数据分片中的{@code PreciseShardingValue}，保存SQL 中使用的逻辑表名、列名、实际节点名称的前后缀等信息。
  * Sharding value for precise.
  * 
  * @param <T> type of sharding value
@@ -33,6 +34,7 @@ import org.apache.shardingsphere.sharding.api.sharding.ShardingValue;
 @ToString
 public final class PreciseShardingValue<T> implements ShardingValue {
     
+    /** SQL 中使用的逻辑表名.  */
     private final String logicTableName;
     
     private final String columnName;

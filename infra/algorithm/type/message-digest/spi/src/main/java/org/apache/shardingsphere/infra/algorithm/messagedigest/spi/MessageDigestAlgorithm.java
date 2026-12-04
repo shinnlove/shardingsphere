@@ -20,6 +20,7 @@ package org.apache.shardingsphere.infra.algorithm.messagedigest.spi;
 import org.apache.shardingsphere.infra.algorithm.core.ShardingSphereAlgorithm;
 
 /**
+ * 继承 {@link ShardingSphereAlgorithm}，声明更具体的接口契约。
  * Message digest algorithm.
  */
 public interface MessageDigestAlgorithm extends ShardingSphereAlgorithm {

@@ -31,6 +31,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
+ * 保存 {@code EncryptRule} 的 YAML 配置形态。可在 {@link org.apache.shardingsphere.encrypt.yaml.swapper.YamlEncryptRuleConfigurationSwapper#swapToYamlConfiguration} 查看构造位置。
  * Encrypt rule configuration for YAML.
  */
 @RuleNodeTupleEntity("encrypt")
@@ -44,6 +45,11 @@ public final class YamlEncryptRuleConfiguration implements YamlRuleConfiguration
     @RuleNodeTupleField(type = Type.ALGORITHM)
     private Map<String, YamlAlgorithmConfiguration> encryptors = new LinkedHashMap<>();
     
+    /**
+     * 返回固定值 {@code EncryptRuleConfiguration.class}.
+     *
+     * @see YamlRuleConfiguration#getRuleConfigurationType
+     */
     @Override
     public Class<EncryptRuleConfiguration> getRuleConfigurationType() {
         return EncryptRuleConfiguration.class;

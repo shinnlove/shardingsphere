@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.mcp.support.database.metadata;
 
 /**
+ * 枚举 MCP 服务中的{@code TransactionCapability} 取值。
  * Runtime transaction capability.
  */
 public enum TransactionCapability {

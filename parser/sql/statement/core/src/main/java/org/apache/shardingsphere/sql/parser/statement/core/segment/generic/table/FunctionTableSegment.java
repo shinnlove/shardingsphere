@@ -30,6 +30,7 @@ import java.util.LinkedList;
 import java.util.Optional;
 
 /**
+ * 在语法树中表示 {@code FUNCTION TABLE} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Function table segment.
  */
 @RequiredArgsConstructor
@@ -37,8 +38,10 @@ import java.util.Optional;
 @Setter
 public final class FunctionTableSegment implements TableSegment {
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     private final ExpressionSegment tableFunction;
@@ -48,16 +51,27 @@ public final class FunctionTableSegment implements TableSegment {
     @Setter
     private AliasSegment alias;
     
+    /**
+     * 取得别名名称.
+     *
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     public Optional<String> getAliasName() {
         return null == alias ? Optional.empty() : Optional.ofNullable(alias.getIdentifier().getValue());
     }
     
+    /**
+     * 使用 Optional 表示查找结果.底层值为空时返回 Optional.empty().
+     *
+     * @see org.apache.shardingsphere.sql.parser.statement.core.segment.generic.AliasAvailable#getAlias
+     */
     @Override
     public Optional<IdentifierValue> getAlias() {
         return Optional.ofNullable(alias).map(AliasSegment::getIdentifier);
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get alias segment.
      *
      * @return alias segment

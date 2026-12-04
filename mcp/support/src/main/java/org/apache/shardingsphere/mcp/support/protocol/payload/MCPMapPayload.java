@@ -23,6 +23,7 @@ import org.apache.shardingsphere.mcp.api.payload.MCPSuccessPayload;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code MCPMapPayload}，保存协议负载。
  * MCP payload adapter for a fully assembled successful payload.
  *
  * <p>The supplied payload is returned as-is. Callers must finish constructing it before wrapping and must not mutate it afterwards.</p>
@@ -32,6 +33,11 @@ public final class MCPMapPayload implements MCPSuccessPayload {
     
     private final Map<String, Object> payload;
     
+    /**
+     * 返回协议负载.
+     *
+     * @see MCPSuccessPayload#toPayload
+     */
     @Override
     public Map<String, Object> toPayload() {
         return payload;

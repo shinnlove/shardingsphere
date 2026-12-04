@@ -21,6 +21,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
+ * 从 {@link #toHexString} 可进入该类型的处理逻辑。
  * Hex string utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

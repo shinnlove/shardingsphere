@@ -22,6 +22,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DALStatement;
 
 /**
+ * 表示 {@code SHOW TABLE} 的语句模型。解析结果中的{@code tableId} 由这个节点保存。
  * Show table statement for Doris.
  */
 @Getter
@@ -29,6 +30,12 @@ public final class DorisShowTableStatement extends DALStatement {
     
     private final long tableId;
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param tableId 表标识
+     */
     public DorisShowTableStatement(final DatabaseType databaseType, final long tableId) {
         super(databaseType);
         this.tableId = tableId;

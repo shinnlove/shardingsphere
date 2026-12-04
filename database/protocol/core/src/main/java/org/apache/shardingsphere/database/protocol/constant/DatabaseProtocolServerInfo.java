@@ -27,6 +27,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 从 {@link #setProtocolVersion} 可进入数据库线协议的处理逻辑。
  * Database protocol server info.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -37,20 +38,22 @@ public final class DatabaseProtocolServerInfo {
     private static final Map<String, String> SERVER_INFORMATION_MAP = new ConcurrentHashMap<>();
     
     /**
+     * 将调用交给 {@code SERVER_INFORMATION_MAP.put}。
      * Set protocol version.
      *
-     * @param databaseName database name
-     * @param protocolVersion protocol version
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param protocolVersion 协议版本 (protocol version)
      */
     public static void setProtocolVersion(final String databaseName, final String protocolVersion) {
         SERVER_INFORMATION_MAP.put(databaseName, String.format(SERVER_INFORMATION_PATTERN, protocolVersion, CommonConstants.PROXY_VERSION.get()));
     }
     
     /**
+     * 取得协议版本。
      * Get protocol version.
      *
-     * @param databaseName database name
-     * @param databaseType database type
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param databaseType 数据库方言类型 (database type)
      * @return protocol version
      */
     public static String getProtocolVersion(final String databaseName, final DatabaseType databaseType) {
@@ -58,9 +61,10 @@ public final class DatabaseProtocolServerInfo {
     }
     
     /**
+     * 取得默认协议版本。
      * Get default protocol version.
      *
-     * @param databaseType database type
+     * @param databaseType 数据库方言类型 (database type)
      * @return default protocol version
      */
     public static String getDefaultProtocolVersion(final DatabaseType databaseType) {

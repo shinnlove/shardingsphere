@@ -39,10 +39,16 @@ import java.util.Collections;
 import java.util.Optional;
 
 /**
+ * 通过 {@link PushDownMetaDataRefresher} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code DropIndexStatement.class}。
  * Drop index push down meta data refresher.
  */
 public final class DropIndexPushDownMetaDataRefresher implements PushDownMetaDataRefresher<DropIndexStatement> {
     
+    /**
+     * 在此实现中调用 {@code getIndexes}.
+     *
+     * @see PushDownMetaDataRefresher#refresh
+     */
     @Override
     public void refresh(final MetaDataManagerPersistService metaDataManagerPersistService, final ShardingSphereDatabase database, final String logicDataSourceName,
                         final String schemaName, final DatabaseType databaseType, final DropIndexStatement sqlStatement, final ConfigurationProperties props) {
@@ -63,6 +69,15 @@ public final class DropIndexPushDownMetaDataRefresher implements PushDownMetaDat
         }
     }
     
+    /**
+     * 查找实际表名.
+     *
+     * @param database 数据库
+     * @param schemaName Schema 名称
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param indexSegment 索引片段
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<String> findActualTableName(final ShardingSphereDatabase database, final String schemaName, final DropIndexStatement sqlStatement, final IndexSegment indexSegment) {
         Optional<SimpleTableSegment> simpleTableSegment = sqlStatement.getSimpleTable();
         if (simpleTableSegment.isPresent()) {
@@ -71,6 +86,11 @@ public final class DropIndexPushDownMetaDataRefresher implements PushDownMetaDat
         return TableRefreshUtils.findActualTableNameByIndex(database, schemaName, indexSegment.getIndexName().getIdentifier());
     }
     
+    /**
+     * 此实现的类型标识为 {@code DropIndexStatement.class}.
+     *
+     * @see PushDownMetaDataRefresher#getType
+     */
     @Override
     public Class<DropIndexStatement> getType() {
         return DropIndexStatement.class;

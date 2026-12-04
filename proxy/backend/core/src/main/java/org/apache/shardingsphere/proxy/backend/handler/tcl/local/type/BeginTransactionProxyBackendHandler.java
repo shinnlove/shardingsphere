@@ -30,18 +30,26 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.tcl.TC
 import java.sql.SQLException;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.backend.handler.tcl.local.LocalTCLProxyBackendHandlerFactory#newInstance} 构造。调用方可通过 {@link ProxyBackendHandler} 的契约使用该实现。
  * Begin transaction proxy backend handler.
  */
 public final class BeginTransactionProxyBackendHandler implements ProxyBackendHandler {
     
     private final TCLStatement sqlStatement;
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
     private final ProxyBackendTransactionManager transactionManager;
     
     private final DialectDatabaseMetaData dialectDatabaseMetaData;
     
+    /**
+     * 构造时同时保存语法解析得到的语句对象与客户端连接会话.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param connectionSession 客户端连接会话
+     */
     public BeginTransactionProxyBackendHandler(final TCLStatement sqlStatement, final ConnectionSession connectionSession) {
         this.sqlStatement = sqlStatement;
         this.connectionSession = connectionSession;
@@ -49,6 +57,11 @@ public final class BeginTransactionProxyBackendHandler implements ProxyBackendHa
         dialectDatabaseMetaData = new DatabaseTypeRegistry(connectionSession.getProtocolType()).getDialectDatabaseMetaData();
     }
     
+    /**
+     * 本方法包含 {@link InTransactionException}、{@link UpdateResponseHeader} 的构造逻辑.
+     *
+     * @see ProxyBackendHandler#execute
+     */
     @Override
     public ResponseHeader execute() throws SQLException {
         if (connectionSession.getTransactionStatus().isInTransaction()) {

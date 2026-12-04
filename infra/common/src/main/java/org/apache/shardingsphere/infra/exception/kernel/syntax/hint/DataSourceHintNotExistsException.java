@@ -20,12 +20,18 @@ package org.apache.shardingsphere.infra.exception.kernel.syntax.hint;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 报告 {@code DataSourceHintNotExists} 错误。
  * Data source hint not exists exception.
  */
 public final class DataSourceHintNotExistsException extends HintSQLException {
     
     private static final long serialVersionUID = -8222967059220727514L;
     
+    /**
+     * 以 {@code XOpenSQLState.SYNTAX_ERROR} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param errorMessage 错误消息
+     */
     public DataSourceHintNotExistsException(final String errorMessage) {
         super(XOpenSQLState.SYNTAX_ERROR, 0, "Hint data source '%s' does not exist.", errorMessage);
     }

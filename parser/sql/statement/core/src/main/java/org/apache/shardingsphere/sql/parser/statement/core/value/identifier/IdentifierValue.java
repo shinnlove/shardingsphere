@@ -27,6 +27,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.util.SQLUtils;
 import org.apache.shardingsphere.sql.parser.statement.core.value.ValueASTNode;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sql.parser.statement.core.extractor.TableExtractor#extractTablesFromMergeReturning} 构造。调用方可通过 {@link ValueASTNode} 的契约使用该实现。
  * Identifier value.
  */
 @RequiredArgsConstructor
@@ -44,6 +45,11 @@ public final class IdentifierValue implements ValueASTNode<String> {
     @ToString.Exclude
     private boolean escapeQuoteCharacters;
     
+    /**
+     * 由 {@code QuoteCharacter.getQuoteCharacter(text)} 初始化 {@code quoteCharacter}.
+     *
+     * @param text 文本
+     */
     public IdentifierValue(final String text) {
         quoteCharacter = QuoteCharacter.getQuoteCharacter(text);
         if (QuoteCharacter.BACK_QUOTE == quoteCharacter) {

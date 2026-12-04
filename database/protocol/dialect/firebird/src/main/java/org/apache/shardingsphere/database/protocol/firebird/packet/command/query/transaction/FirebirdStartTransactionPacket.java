@@ -25,6 +25,7 @@ import org.apache.shardingsphere.database.protocol.firebird.payload.FirebirdPack
 import org.apache.shardingsphere.sql.parser.statement.core.enums.TransactionIsolationLevel;
 
 /**
+ * 表示 {@code FirebirdStartTransaction} 协议包。本类型的 {@link #write} 为空实现。
  * Firebird start transaction packet.
  */
 @Getter
@@ -34,6 +35,11 @@ public final class FirebirdStartTransactionPacket extends FirebirdCommandPacket 
     
     private final FirebirdParameterBuffer tpb = FirebirdTransactionParameterBufferType.createBuffer();
     
+    /**
+     * 由 {@code payload.readInt4()} 初始化 {@code handle}.
+     *
+     * @param payload 协议负载
+     */
     public FirebirdStartTransactionPacket(final FirebirdPacketPayload payload) {
         payload.skipReserved(4);
         handle = payload.readInt4();
@@ -41,6 +47,7 @@ public final class FirebirdStartTransactionPacket extends FirebirdCommandPacket 
     }
     
     /**
+     * 最终按 {@code null != tpb.getValue(FirebirdTransactionParameterBufferType.AUTOCOMMIT)} 判断。
      * Is auto commit.
      *
      * @return auto commit or not
@@ -50,6 +57,7 @@ public final class FirebirdStartTransactionPacket extends FirebirdCommandPacket 
     }
     
     /**
+     * 最终按 {@code null != tpb.getValue(FirebirdTransactionParameterBufferType.READ)} 判断。
      * Is read only.
      *
      * @return read only or not
@@ -76,14 +84,20 @@ public final class FirebirdStartTransactionPacket extends FirebirdCommandPacket 
         return TransactionIsolationLevel.REPEATABLE_READ;
     }
     
+    /**
+     * 此包的写方法为空，调用时不向协议负载追加字段.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final FirebirdPacketPayload payload) {
     }
     
     /**
+     * 取得长度。
      * Get length of packet.
      *
-     * @param payload Firebird packet payload
+     * @param payload 协议负载 (Firebird packet payload)
      * @return Length of packet
      */
     public static int getLength(final FirebirdPacketPayload payload) {

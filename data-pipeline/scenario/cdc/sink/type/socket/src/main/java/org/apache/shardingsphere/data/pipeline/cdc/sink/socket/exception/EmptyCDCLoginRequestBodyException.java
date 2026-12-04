@@ -20,12 +20,16 @@ package org.apache.shardingsphere.data.pipeline.cdc.sink.socket.exception;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 在 数据管道 路径上报告 {@code EmptyCDCLoginRequestBody} 错误。
  * Empty CDC login request body exception.
  */
 public final class EmptyCDCLoginRequestBodyException extends PipelineCDCException {
     
     private static final long serialVersionUID = 6951330476924442374L;
     
+    /**
+     * 以 {@code XOpenSQLState.NOT_FOUND} 标记该异常所属的 SQL 错误类别.
+     */
     public EmptyCDCLoginRequestBodyException() {
         super(XOpenSQLState.NOT_FOUND, 10, "CDC Login request body is empty.");
     }

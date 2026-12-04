@@ -22,11 +22,17 @@ import org.apache.shardingsphere.infra.spi.type.typed.TypedSPI;
 import org.yaml.snakeyaml.constructor.Construct;
 
 /**
+ * 定义 {@code ShardingSphereYamlConstruct} 契约。
  * ShardingSphere YAML construct.
  */
 @SingletonSPI
 public interface ShardingSphereYamlConstruct extends Construct, TypedSPI {
     
+    /**
+     * 取得类型.
+     *
+     * @see TypedSPI#getType
+     */
     @Override
     Class<?> getType();
 }

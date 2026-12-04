@@ -30,6 +30,7 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link ShowShardingAlgorithmsStatement} 对应的 DistSQL 查询操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Show sharding algorithm executor.
  */
 @Setter
@@ -37,22 +38,42 @@ public final class ShowShardingAlgorithmExecutor implements DistSQLQueryExecutor
     
     private ShardingRule rule;
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ShowShardingAlgorithmsStatement sqlStatement) {
         return Arrays.asList("name", "type", "props");
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ShowShardingAlgorithmsStatement sqlStatement, final ContextManager contextManager) {
         return rule.getConfiguration().getShardingAlgorithms().entrySet().stream()
                 .map(entry -> new LocalDataQueryResultRow(entry.getKey(), entry.getValue().getType(), entry.getValue().getProps())).collect(Collectors.toList());
     }
     
+    /**
+     * 适用的规则类型为 {@code ShardingRule.class}.
+     *
+     * @see DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<ShardingRule> getRuleClass() {
         return ShardingRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShowShardingAlgorithmsStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ShowShardingAlgorithmsStatement> getType() {
         return ShowShardingAlgorithmsStatement.class;

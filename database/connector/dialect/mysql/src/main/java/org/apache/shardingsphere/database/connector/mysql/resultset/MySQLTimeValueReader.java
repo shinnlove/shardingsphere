@@ -31,6 +31,7 @@ import java.time.LocalTime;
 import java.util.BitSet;
 
 /**
+ * 由 {@link MySQLResultSetMapper#createTimeValueReader} 构造。调用方可通过 {@link ResultSetTimeValueReader} 的契约使用该实现。
  * MySQL TIME value reader scoped to one JDBC result set.
  */
 final class MySQLTimeValueReader implements ResultSetTimeValueReader {
@@ -39,6 +40,9 @@ final class MySQLTimeValueReader implements ResultSetTimeValueReader {
     
     private BitSet unsupportedTimeColumns;
     
+    /**
+     * 此方法实现 {@link ResultSetTimeValueReader#read} 定义的契约.
+     */
     @Override
     @HighFrequencyInvocation
     public Object read(final ResultSet resultSet, final int columnIndex) throws SQLException {
@@ -58,10 +62,11 @@ final class MySQLTimeValueReader implements ResultSetTimeValueReader {
     }
     
     /**
+     * 结果为空时返回 {@code null}。
      * Read the legacy value, retaining SQL {@code NULL} and non-epoch TIME values.
      *
-     * @param resultSet result set
-     * @param columnIndex column index
+     * @param resultSet JDBC 结果集 (result set)
+     * @param columnIndex 列下标 (column index)
      * @return TIME value, or {@code null} for SQL {@code NULL}
      * @throws SQLException SQL exception
      */

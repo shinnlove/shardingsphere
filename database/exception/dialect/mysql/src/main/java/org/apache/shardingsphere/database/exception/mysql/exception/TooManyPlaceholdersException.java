@@ -20,6 +20,7 @@ package org.apache.shardingsphere.database.exception.mysql.exception;
 import org.apache.shardingsphere.database.exception.core.exception.SQLDialectException;
 
 /**
+ * 报告 {@code TooManyPlaceholders} 错误。
  * Too many placeholders exception.
  */
 public final class TooManyPlaceholdersException extends SQLDialectException {

@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 运行模式与元数据治理中的{@code DataChangedEvent}，保存键、值、类型。
  * Data changed event.
  */
 @RequiredArgsConstructor
@@ -34,6 +35,7 @@ public final class DataChangedEvent {
     private final Type type;
     
     /**
+     * 枚举 运行模式与元数据治理中的{@code Type} 取值。
      * Data changed type.
      */
     public enum Type {

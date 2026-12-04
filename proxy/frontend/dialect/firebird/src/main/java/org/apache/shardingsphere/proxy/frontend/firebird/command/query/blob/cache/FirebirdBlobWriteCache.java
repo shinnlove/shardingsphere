@@ -28,6 +28,7 @@ import java.util.OptionalLong;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * Proxy 前端协议中的{@code FirebirdBlobWriteCache}，保存{@code writesByHandle}、{@code writesById}。
  * Registry for Firebird BLOB.
  *
  * <p>In the Firebird protocol the client transfers a BLOB before the SQL statement: first create_blob,
@@ -46,14 +47,20 @@ public final class FirebirdBlobWriteCache {
     
     private final Map<Integer, Map<Long, FirebirdBlobWrite>> writesById = new ConcurrentHashMap<>(16);
     
+    /**
+     * 返回当前保存的 {@code INSTANCE}.
+     *
+     * @return {@code FirebirdBlobWriteCache} 类型的结果
+     */
     public static FirebirdBlobWriteCache getInstance() {
         return INSTANCE;
     }
     
     /**
+     * 对 {@code writesByHandle} 执行写入键值映射操作。
      * Register connection for BLOB writes.
      *
-     * @param connectionId connection id
+     * @param connectionId 连接标识 (connection id)
      */
     public void registerConnection(final int connectionId) {
         writesByHandle.put(connectionId, new ConcurrentHashMap<>(4));
@@ -61,9 +68,10 @@ public final class FirebirdBlobWriteCache {
     }
     
     /**
+     * 对 {@code writesByHandle} 执行移除对应条目操作。
      * Unregister connection for BLOB writes.
      *
-     * @param connectionId connection id
+     * @param connectionId 连接标识 (connection id)
      */
     public void unregisterConnection(final int connectionId) {
         writesByHandle.remove(connectionId);
@@ -71,9 +79,10 @@ public final class FirebirdBlobWriteCache {
     }
     
     /**
+     * 处理 {@code registerBlob} 时使用 {@link FirebirdBlobWrite}。
      * Register a new BLOB write by handle and id.
      *
-     * @param connectionId connection id
+     * @param connectionId 连接标识 (connection id)
      * @param blobHandle blob handle
      * @param blobId blob id
      * @param streamBlob whether the BLOB is a stream BLOB
@@ -156,9 +165,10 @@ public final class FirebirdBlobWriteCache {
     }
     
     /**
+     * 最终按 {@code null != write && write.isClosed()} 判断。
      * Check if write is closed.
      *
-     * @param connectionId connection id
+     * @param connectionId 连接标识 (connection id)
      * @param blobId blob id
      * @return whether write is closed
      */
@@ -168,9 +178,10 @@ public final class FirebirdBlobWriteCache {
     }
     
     /**
+     * 最终按 {@code null != write && write.isStreamBlob()} 判断。
      * Judge whether a buffered BLOB is a stream BLOB.
      *
-     * @param connectionId connection id
+     * @param connectionId 连接标识 (connection id)
      * @param blobId blob id
      * @return whether the BLOB is a stream BLOB
      */
@@ -193,11 +204,23 @@ public final class FirebirdBlobWriteCache {
         }
     }
     
+    /**
+     * 由 {@link #registerBlob} 和 {@link #appendSegment} 复用该处理步骤.
+     *
+     * @param connectionId 连接标识
+     * @return 按键组织的结果映射
+     */
     private Map<Integer, FirebirdBlobWrite> getHandleMap(final int connectionId) {
         Map<Integer, FirebirdBlobWrite> result = writesByHandle.get(connectionId);
         return null == result ? writesByHandle.computeIfAbsent(connectionId, key -> new ConcurrentHashMap<>(4)) : result;
     }
     
+    /**
+     * 取得标识映射.
+     *
+     * @param connectionId 连接标识
+     * @return 标识映射
+     */
     private Map<Long, FirebirdBlobWrite> getIdMap(final int connectionId) {
         Map<Long, FirebirdBlobWrite> result = writesById.get(connectionId);
         return null == result ? writesById.computeIfAbsent(connectionId, key -> new ConcurrentHashMap<>(4)) : result;

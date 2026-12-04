@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.sql.parser.statement.core.segment.dml.sample;
 
 /**
+ * 枚举 SQL 解析中的{@code SampleStrategy} 取值。
  * Update statistics sample strategy enum.
  */
 public enum SampleStrategy {

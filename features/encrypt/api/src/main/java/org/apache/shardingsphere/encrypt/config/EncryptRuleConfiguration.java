@@ -37,6 +37,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
+ * 列加密中的{@code EncryptRuleConfiguration}，保存{@code tables}、{@code encryptors}。
  * Encrypt rule configuration.
  */
 @RequiredArgsConstructor
@@ -55,6 +56,11 @@ public final class EncryptRuleConfiguration implements DatabaseRuleConfiguration
     @SPITypeExists(spiClassName = "org.apache.shardingsphere.encrypt.spi.EncryptAlgorithm", groups = RuleConfigurationTypeValidationGroup.class)
     private final Map<@NotBlank String, @NotNull AlgorithmConfiguration> encryptors;
     
+    /**
+     * 创建 {@code CaseInsensitiveSet} 作为返回值.
+     *
+     * @see org.apache.shardingsphere.infra.config.rule.RuleConfiguration#getLogicTableNames
+     */
     @Override
     public Collection<String> getLogicTableNames() {
         return new CaseInsensitiveSet<>(tables.stream().map(EncryptTableRuleConfiguration::getName).collect(Collectors.toList()));

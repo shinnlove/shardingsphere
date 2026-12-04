@@ -22,20 +22,27 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.rule.ShardingSphereRule#getAttributes} 构造。
  * Rule attribute.
  */
 public final class RuleAttributes {
     
     private final Collection<RuleAttribute> attributes;
     
+    /**
+     * 由 {@code Arrays.asList(attributes)} 初始化 {@code attributes}.
+     *
+     * @param attributes 属性集合
+     */
     public RuleAttributes(final RuleAttribute... attributes) {
         this.attributes = Arrays.asList(attributes);
     }
     
     /**
+     * 查找属性。
      * Find rule attribute.
      *
-     * @param attributeClass rule attribute class
+     * @param attributeClass 属性类型 (rule attribute class)
      * @param <T> type of rule attribute
      * @return found rule attribute
      */
@@ -50,9 +57,10 @@ public final class RuleAttributes {
     }
     
     /**
+     * 取得属性。
      * Get rule attribute.
      *
-     * @param attributeClass rule attribute class
+     * @param attributeClass 属性类型 (rule attribute class)
      * @param <T> type of rule attribute
      * @return got rule attribute
      */

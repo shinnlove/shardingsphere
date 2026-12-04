@@ -24,15 +24,17 @@ import javax.sql.DataSource;
 import java.sql.SQLException;
 
 /**
+ * 继承 {@link TypedSPI}，声明更具体的接口契约。
  * Data source pool active detector.
  */
 @SingletonSPI
 public interface DataSourcePoolActiveDetector extends TypedSPI {
     
     /**
+     * 检查是否包含当前生效连接。
      * Whether contains active connection.
      *
-     * @param dataSource data source pool to be detected
+     * @param dataSource 数据源 (data source pool to be detected)
      * @return contains active connection or not
      * @throws SQLException SQL exception
      */

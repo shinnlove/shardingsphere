@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * MCP 服务中的{@code RuleArtifact}，保存{@code operationType}、SQL。
  * Rule artifact.
  */
 @RequiredArgsConstructor

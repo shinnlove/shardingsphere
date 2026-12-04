@@ -26,10 +26,16 @@ import java.util.HashSet;
 import java.util.Map;
 
 /**
+ * 通过 {@link DialectKernelSupportedSystemTable} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "PostgreSQL"}。
  * Kernel supported system table for PostgreSQL.
  */
 public final class PostgreSQLKernelSupportedSystemTable implements DialectKernelSupportedSystemTable {
     
+    /**
+     * 取得Schema和表集合映射.
+     *
+     * @see DialectKernelSupportedSystemTable#getSchemaAndTablesMap
+     */
     @Override
     public Map<String, Collection<String>> getSchemaAndTablesMap() {
         Map<String, Collection<String>> result = new HashMap<>(2, 1F);
@@ -38,6 +44,11 @@ public final class PostgreSQLKernelSupportedSystemTable implements DialectKernel
         return result;
     }
     
+    /**
+     * 适用的数据库方言为 {@code "PostgreSQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "PostgreSQL";

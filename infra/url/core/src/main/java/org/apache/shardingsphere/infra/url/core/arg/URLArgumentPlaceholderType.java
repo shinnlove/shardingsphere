@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.infra.url.core.arg;
 
 /**
+ * 枚举 {@code URLArgumentPlaceholderType} 取值。
  * URL argument placeholder type.
  */
 public enum URLArgumentPlaceholderType {

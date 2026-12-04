@@ -24,6 +24,7 @@ import org.apache.shardingsphere.infra.util.yaml.YamlEngine;
 import org.apache.shardingsphere.mode.repository.cluster.ClusterPersistRepository;
 
 /**
+ * 数据管道中的{@code PipelineJobConfigurationGovernanceRepository}，保存持久化仓库。
  * Pipeline job configuration governance repository.
  */
 @RequiredArgsConstructor
@@ -42,9 +43,10 @@ public final class PipelineJobConfigurationGovernanceRepository {
     }
     
     /**
+     * 将调用交给 {@code repository.persist}。
      * Persist pipeline job configuration.
      *
-     * @param jobId job ID
+     * @param jobId 作业标识 (job ID)
      * @param jobConfigPOJO job configuration POJO
      */
     public void persist(final String jobId, final JobConfigurationPOJO jobConfigPOJO) {

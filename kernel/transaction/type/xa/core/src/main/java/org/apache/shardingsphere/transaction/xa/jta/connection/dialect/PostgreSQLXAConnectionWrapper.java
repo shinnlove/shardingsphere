@@ -28,6 +28,7 @@ import java.sql.SQLException;
 import java.util.Properties;
 
 /**
+ * 通过 {@link XAConnectionWrapper} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "PostgreSQL"}。
  * XA connection wrapper for PostgreSQL.
  */
 public final class PostgreSQLXAConnectionWrapper implements XAConnectionWrapper {
@@ -36,6 +37,9 @@ public final class PostgreSQLXAConnectionWrapper implements XAConnectionWrapper 
     
     private Constructor<?> xaConnectionConstructor;
     
+    /**
+     * 此方法实现 {@link XAConnectionWrapper#wrap} 定义的契约.
+     */
     @Override
     public XAConnection wrap(final XADataSource xaDataSource, final Connection connection) throws SQLException {
         if (connection.getAutoCommit()) {
@@ -44,16 +48,29 @@ public final class PostgreSQLXAConnectionWrapper implements XAConnectionWrapper 
         return createXAConnection(connection.unwrap(jdbcConnectionClass));
     }
     
+    /**
+     * 从配置属性初始化本实现需要的运行参数.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#init
+     */
     @Override
     public void init(final Properties props) {
         loadReflection();
     }
     
+    /**
+     * 上层入口见 {@link #init}.
+     */
     private void loadReflection() {
         jdbcConnectionClass = getJDBCConnectionClass();
         xaConnectionConstructor = getXAConnectionConstructor();
     }
     
+    /**
+     * 取得JDBC连接类型.
+     *
+     * @return JDBC连接类型
+     */
     @SuppressWarnings("unchecked")
     @SneakyThrows(ReflectiveOperationException.class)
     private Class<Connection> getJDBCConnectionClass() {
@@ -65,11 +82,22 @@ public final class PostgreSQLXAConnectionWrapper implements XAConnectionWrapper 
         return Class.forName("org.postgresql.xa.PGXAConnection").getConstructor(Class.forName("org.postgresql.core.BaseConnection"));
     }
     
+    /**
+     * 创建XA连接.
+     *
+     * @param connection 数据库连接
+     * @return {@code XAConnection} 类型的结果
+     */
     @SneakyThrows(ReflectiveOperationException.class)
     private XAConnection createXAConnection(final Connection connection) {
         return (XAConnection) xaConnectionConstructor.newInstance(connection);
     }
     
+    /**
+     * 适用的数据库方言为 {@code "PostgreSQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "PostgreSQL";

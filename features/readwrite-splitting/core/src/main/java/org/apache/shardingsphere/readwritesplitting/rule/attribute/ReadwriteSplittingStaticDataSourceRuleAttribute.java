@@ -31,6 +31,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 
 /**
+ * 读写分离中的{@code ReadwriteSplittingStaticDataSourceRuleAttribute}，保存逻辑数据库名称、{@code dataSourceGroupRules}、计算节点实例上下文。
  * Readwrite-splitting static data source rule attribute.
  */
 @RequiredArgsConstructor
@@ -42,6 +43,11 @@ public final class ReadwriteSplittingStaticDataSourceRuleAttribute implements St
     
     private final ComputeNodeInstanceContext computeNodeInstanceContext;
     
+    /**
+     * 更新状态.
+     *
+     * @see StaticDataSourceRuleAttribute#updateStatus
+     */
     @Override
     public void updateStatus(final QualifiedDataSource qualifiedDataSource, final DataSourceState status) {
         ReadwriteSplittingDataSourceGroupRule dataSourceGroupRule = dataSourceGroupRules.get(qualifiedDataSource.getGroupName());
@@ -54,12 +60,22 @@ public final class ReadwriteSplittingStaticDataSourceRuleAttribute implements St
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code ReadwriteSplittingDataSourceRuleNotFoundException} 说明失败原因.
+     *
+     * @see StaticDataSourceRuleAttribute#cleanStorageNodeDataSource
+     */
     @Override
     public void cleanStorageNodeDataSource(final String groupName) {
         ShardingSpherePreconditions.checkContainsKey(dataSourceGroupRules, groupName, () -> new ReadwriteSplittingDataSourceRuleNotFoundException(groupName, databaseName));
         deleteStorageNodeDataSources(dataSourceGroupRules.get(groupName));
     }
     
+    /**
+     * 在此实现中调用 {@code entrySet}.
+     *
+     * @see StaticDataSourceRuleAttribute#cleanStorageNodeDataSources
+     */
     @Override
     public void cleanStorageNodeDataSources() {
         for (Entry<String, ReadwriteSplittingDataSourceGroupRule> entry : dataSourceGroupRules.entrySet()) {

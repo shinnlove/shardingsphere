@@ -23,6 +23,7 @@ import org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPILoa
 import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 
 /**
+ * 数据库方言适配中的{@code DatabaseInstanceJudgeEngine}，保存数据库方言类型。
  * Database instance judger.
  */
 @RequiredArgsConstructor

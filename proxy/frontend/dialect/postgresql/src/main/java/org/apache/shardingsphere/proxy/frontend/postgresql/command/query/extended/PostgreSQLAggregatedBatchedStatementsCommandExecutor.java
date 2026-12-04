@@ -39,15 +39,23 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.frontend.postgresql.command.PostgreSQLCommandExecutorFactory#getExecutorsOfAggregatedBatchedStatements} 构造。调用方可通过 {@link CommandExecutor}
+ *  的契约使用该实现。
  * Aggregated batched statements command executor for PostgreSQL.
  */
 @RequiredArgsConstructor
 public final class PostgreSQLAggregatedBatchedStatementsCommandExecutor implements CommandExecutor {
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
     private final List<PostgreSQLCommandPacket> packets;
     
+    /**
+     * 本方法包含 {@link PostgreSQLBatchedStatementsExecutor}、{@link PostgreSQLCommandCompletePacket} 的构造逻辑.
+     *
+     * @see CommandExecutor#execute
+     */
     @Override
     public Collection<DatabasePacket> execute() throws SQLException {
         PostgreSQLServerPreparedStatement preparedStatement = getPreparedStatement();
@@ -73,11 +81,22 @@ public final class PostgreSQLAggregatedBatchedStatementsCommandExecutor implemen
         return result;
     }
     
+    /**
+     * 取得预编译语句.
+     *
+     * @return 预编译语句
+     */
     private PostgreSQLServerPreparedStatement getPreparedStatement() {
         PostgreSQLComBindPacket bindPacket = (PostgreSQLComBindPacket) packets.get(0);
         return connectionSession.getServerPreparedStatementRegistry().getPreparedStatement(bindPacket.getStatementId());
     }
     
+    /**
+     * 上层入口见 {@link #execute}.
+     *
+     * @param parameterTypes 参数类型集合
+     * @return 结果
+     */
     private List<List<Object>> readParameterSets(final List<PostgreSQLBinaryColumnType> parameterTypes) {
         List<List<Object>> result = new LinkedList<>();
         for (PostgreSQLCommandPacket each : packets) {
@@ -88,6 +107,11 @@ public final class PostgreSQLAggregatedBatchedStatementsCommandExecutor implemen
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #execute}.
+     *
+     * @return 结果
+     */
     private int executePacketCount() {
         int result = 0;
         for (PostgreSQLCommandPacket each : packets) {

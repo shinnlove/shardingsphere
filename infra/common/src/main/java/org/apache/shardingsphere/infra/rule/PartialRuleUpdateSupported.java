@@ -20,6 +20,7 @@ package org.apache.shardingsphere.infra.rule;
 import org.apache.shardingsphere.infra.config.rule.RuleConfiguration;
 
 /**
+ * 定义 {@code PartialRuleUpdateSupported} 契约。
  * Partial rule update supported.
  * 
  * @param <T> rule configuration type
@@ -27,6 +28,7 @@ import org.apache.shardingsphere.infra.config.rule.RuleConfiguration;
 public interface PartialRuleUpdateSupported<T extends RuleConfiguration> {
     
     /**
+     * 更新配置。
      * Update rule configuration.
      *
      * @param toBeUpdatedRuleConfig to be updated configuration

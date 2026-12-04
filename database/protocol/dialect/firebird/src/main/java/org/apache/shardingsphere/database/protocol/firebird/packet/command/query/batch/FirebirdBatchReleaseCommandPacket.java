@@ -22,6 +22,7 @@ import org.apache.shardingsphere.database.protocol.firebird.packet.command.Fireb
 import org.apache.shardingsphere.database.protocol.firebird.payload.FirebirdPacketPayload;
 
 /**
+ * 表示 {@code FirebirdBatchReleaseCommand} 协议包。本类型的 {@link #write} 为空实现。
  * Firebird batch release command packet.
  */
 @Getter
@@ -29,16 +30,27 @@ public final class FirebirdBatchReleaseCommandPacket extends FirebirdCommandPack
     
     private final int statementHandle;
     
+    /**
+     * 由 {@code payload.readInt4()} 初始化 {@code statementHandle}.
+     *
+     * @param payload 协议负载
+     */
     public FirebirdBatchReleaseCommandPacket(final FirebirdPacketPayload payload) {
         payload.skipReserved(4);
         statementHandle = payload.readInt4();
     }
     
+    /**
+     * 此包的写方法为空，调用时不向协议负载追加字段.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final FirebirdPacketPayload payload) {
     }
     
     /**
+     * 返回固定值 {@code 8}。
      * Get length of packet.
      *
      * @return length of packet

@@ -24,6 +24,7 @@ import lombok.NoArgsConstructor;
 import java.util.concurrent.ThreadFactory;
 
 /**
+ * 从 {@link #build} 可进入物理 SQL 执行的处理逻辑。
  * Executor thread factory builder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -32,9 +33,10 @@ public final class ExecutorThreadFactoryBuilder {
     private static final String NAME_FORMAT_PREFIX = "ShardingSphere-";
     
     /**
+     * 由 {@code ThreadFactoryBuilder} 发起调用，最终取 {@code build} 的结果，返回类型为 {@code ThreadFactory}.
      * Build thread factory with thread name format.
      *
-     * @param nameFormat thread name format
+     * @param nameFormat 名称格式 (thread name format)
      * @return thread factory
      */
     public static ThreadFactory build(final String nameFormat) {

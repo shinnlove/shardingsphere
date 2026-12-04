@@ -32,6 +32,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 从 {@link #handle} 可进入数据管道的处理逻辑。
  * MySQL binlog unsigned number handler engine.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

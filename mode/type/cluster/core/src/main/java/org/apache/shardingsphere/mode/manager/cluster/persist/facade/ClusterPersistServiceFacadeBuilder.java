@@ -24,15 +24,26 @@ import org.apache.shardingsphere.mode.repository.cluster.ClusterPersistRepositor
 import org.apache.shardingsphere.mode.spi.repository.PersistRepository;
 
 /**
+ * 通过 {@link ModePersistServiceFacadeBuilder} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "Cluster"}。
  * Cluster persist service facade builder.
  */
 public final class ClusterPersistServiceFacadeBuilder implements ModePersistServiceFacadeBuilder {
     
+    /**
+     * 创建 {@link ClusterPersistServiceFacade} 作为返回值.
+     *
+     * @see ModePersistServiceFacadeBuilder#build
+     */
     @Override
     public ModePersistServiceFacade build(final MetaDataContextManager metaDataContextManager, final PersistRepository repository) {
         return new ClusterPersistServiceFacade(metaDataContextManager, (ClusterPersistRepository) repository);
     }
     
+    /**
+     * 此实现的类型标识为 {@code "Cluster"}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#getType
+     */
     @Override
     public Object getType() {
         return "Cluster";

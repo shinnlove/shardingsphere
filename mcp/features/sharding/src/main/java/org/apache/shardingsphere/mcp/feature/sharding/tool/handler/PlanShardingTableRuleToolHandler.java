@@ -26,6 +26,7 @@ import org.apache.shardingsphere.mcp.support.workflow.model.WorkflowContextSnaps
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.feature.sharding.ShardingMCPHandlerProvider#getToolHandlers} 构造。调用方可通过 {@link AbstractShardingPlanningToolHandler} 的契约使用该实现。
  * Tool handler for sharding table rule planning.
  */
 public final class PlanShardingTableRuleToolHandler extends AbstractShardingPlanningToolHandler {
@@ -34,16 +35,29 @@ public final class PlanShardingTableRuleToolHandler extends AbstractShardingPlan
     
     private final ShardingWorkflowPlanningService planningService = new ShardingWorkflowPlanningService();
     
+    /**
+     * 工具注册名为 {@code ShardingFeatureDefinition.PLAN_TABLE_RULE_TOOL_NAME}.
+     *
+     * @see org.apache.shardingsphere.mcp.api.capability.tool.MCPToolHandler#getToolName
+     */
     @Override
     public String getToolName() {
         return ShardingFeatureDefinition.PLAN_TABLE_RULE_TOOL_NAME;
     }
     
+    /**
+     * 取 {@code requestBinder.bindTableRule} 的返回值作为本次调用结果.
+     *
+     * @see AbstractShardingPlanningToolHandler#bindRequest
+     */
     @Override
     protected ShardingWorkflowRequest bindRequest(final Map<String, Object> arguments) {
         return requestBinder.bindTableRule(arguments);
     }
     
+    /**
+     * 此方法实现 {@link AbstractShardingPlanningToolHandler#plan} 定义的契约.
+     */
     @Override
     protected WorkflowContextSnapshot plan(final MCPFeatureRequestContext requestContext, final ShardingWorkflowRequest request) {
         return planningService.planTableRule(requestContext.getWorkflowSessionContext(), requestContext.getQueryFacade(), request);

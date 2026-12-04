@@ -20,6 +20,7 @@ package org.apache.shardingsphere.database.protocol.opengauss.packet.command;
 import org.apache.shardingsphere.database.protocol.postgresql.packet.command.PostgreSQLCommandPacket;
 
 /**
+ * 表示 {@code OpenGaussCommand} 协议包。
  * Command packet for openGauss.
  */
 public abstract class OpenGaussCommandPacket extends PostgreSQLCommandPacket {

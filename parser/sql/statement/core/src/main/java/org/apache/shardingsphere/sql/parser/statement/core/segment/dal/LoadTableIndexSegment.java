@@ -25,6 +25,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * SQL 解析中的{@code LoadTableIndexSegment}，保存{@code indexes}、{@code partitions}。
  * Load table index segment.
  */
 @Getter

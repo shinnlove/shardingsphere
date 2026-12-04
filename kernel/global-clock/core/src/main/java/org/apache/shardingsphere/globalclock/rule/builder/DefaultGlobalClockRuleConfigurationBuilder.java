@@ -24,20 +24,36 @@ import org.apache.shardingsphere.infra.rule.builder.global.DefaultGlobalRuleConf
 import java.util.Properties;
 
 /**
+ * 通过 {@link DefaultGlobalRuleConfigurationBuilder} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code GlobalClockRuleBuilder.class}。
  * Default global clock rule configuration builder.
  */
 public final class DefaultGlobalClockRuleConfigurationBuilder implements DefaultGlobalRuleConfigurationBuilder<GlobalClockRuleConfiguration, GlobalClockRuleBuilder> {
     
+    /**
+     * 在处理过程中构造 {@link GlobalClockRuleConfiguration}.
+     *
+     * @see org.apache.shardingsphere.infra.rule.builder.DefaultRuleConfigurationBuilder#build
+     */
     @Override
     public GlobalClockRuleConfiguration build() {
         return new GlobalClockRuleConfiguration("TSO", "local", false, new Properties());
     }
     
+    /**
+     * 排序值为 {@code GlobalClockOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return GlobalClockOrder.ORDER;
     }
     
+    /**
+     * 匹配的目标类型为 {@code GlobalClockRuleBuilder.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<GlobalClockRuleBuilder> getTypeClass() {
         return GlobalClockRuleBuilder.class;

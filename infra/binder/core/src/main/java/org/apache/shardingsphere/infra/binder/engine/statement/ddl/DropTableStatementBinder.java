@@ -29,10 +29,16 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
+ * 为 {@code DROP TABLE} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.engine.type.DDLStatementBindEngine#bind} 查看构造位置。
  * Drop table statement binder.
  */
 public final class DropTableStatementBinder implements SQLStatementBinder<DropTableStatement> {
     
+    /**
+     * 结合绑定上下文处理 {@code DROP TABLE}，为下游补齐能够从元数据取得的语义信息.
+     *
+     * @see SQLStatementBinder#bind
+     */
     @Override
     public DropTableStatement bind(final DropTableStatement sqlStatement, final SQLStatementBinderContext binderContext) {
         Collection<SimpleTableSegment> boundTables = sqlStatement.getTables().stream()
@@ -40,6 +46,13 @@ public final class DropTableStatementBinder implements SQLStatementBinder<DropTa
         return copy(sqlStatement, boundTables);
     }
     
+    /**
+     * 在处理过程中构造 {@link DropTableStatement}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param boundTables 绑定后的表集合
+     * @return 结果
+     */
     private DropTableStatement copy(final DropTableStatement sqlStatement, final Collection<SimpleTableSegment> boundTables) {
         DropTableStatement result = new DropTableStatement(sqlStatement.getDatabaseType(), boundTables, sqlStatement.isIfExists(), sqlStatement.isTemporary(), sqlStatement.isContainsCascade());
         SQLStatementCopyUtils.copyAttributes(sqlStatement, result);

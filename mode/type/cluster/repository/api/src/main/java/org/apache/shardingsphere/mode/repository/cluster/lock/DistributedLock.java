@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.mode.repository.cluster.lock;
 
 /**
+ * 定义 运行模式与元数据治理中的{@code DistributedLock} 契约。
  * Distributed lock.
  */
 public interface DistributedLock {

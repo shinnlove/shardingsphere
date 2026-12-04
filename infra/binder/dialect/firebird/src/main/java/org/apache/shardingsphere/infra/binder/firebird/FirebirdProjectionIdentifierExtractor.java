@@ -23,30 +23,54 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.item.Subq
 import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.IdentifierValue;
 
 /**
+ * 通过 {@link DialectProjectionIdentifierExtractor} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "Firebird"}。
  * Projection identifier extractor for Firebird.
  */
 public final class FirebirdProjectionIdentifierExtractor implements DialectProjectionIdentifierExtractor {
     
+    /**
+     * 取 {@code identifierValue.getValue} 的返回值作为本次调用结果.
+     *
+     * @see DialectProjectionIdentifierExtractor#getIdentifierValue
+     */
     @Override
     public String getIdentifierValue(final IdentifierValue identifierValue) {
         return identifierValue.getValue();
     }
     
+    /**
+     * 此方法实现 {@link DialectProjectionIdentifierExtractor#getColumnNameFromFunction} 定义的契约.
+     */
     @Override
     public String getColumnNameFromFunction(final String functionName, final String functionExpression) {
         return functionName;
     }
     
+    /**
+     * 取 {@code expressionSegment.getText} 的返回值作为本次调用结果.
+     *
+     * @see DialectProjectionIdentifierExtractor#getColumnNameFromExpression
+     */
     @Override
     public String getColumnNameFromExpression(final ExpressionSegment expressionSegment) {
         return expressionSegment.getText();
     }
     
+    /**
+     * 取 {@code subquerySegment.getText} 的返回值作为本次调用结果.
+     *
+     * @see DialectProjectionIdentifierExtractor#getColumnNameFromSubquery
+     */
     @Override
     public String getColumnNameFromSubquery(final SubqueryProjectionSegment subquerySegment) {
         return subquerySegment.getText();
     }
     
+    /**
+     * 适用的数据库方言为 {@code "Firebird"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "Firebird";

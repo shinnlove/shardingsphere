@@ -25,6 +25,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * JDBC 驱动中的{@code BatchStatementExecutor}，保存语句、{@code batchedSQLs}。
  * Batch executor for {@link Statement}.
  */
 @RequiredArgsConstructor
@@ -35,9 +36,10 @@ public final class BatchStatementExecutor {
     private final Collection<String> batchedSQLs = new LinkedList<>();
     
     /**
+     * 将调用交给 {@code batchedSQLs.add}。
      * Add SQL for batched execution.
      *
-     * @param sql SQL
+     * @param sql SQL (SQL)
      */
     public void addBatch(final String sql) {
         batchedSQLs.add(sql);
@@ -59,6 +61,7 @@ public final class BatchStatementExecutor {
     }
     
     /**
+     * 将调用交给 {@code batchedSQLs.clear}。
      * Clear batched SQLs.
      */
     public void clear() {

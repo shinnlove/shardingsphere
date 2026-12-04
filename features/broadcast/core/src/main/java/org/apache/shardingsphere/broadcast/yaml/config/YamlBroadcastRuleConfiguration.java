@@ -30,6 +30,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 保存 {@code BroadcastRule} 的 YAML 配置形态。可在 {@link org.apache.shardingsphere.broadcast.yaml.swapper.YamlBroadcastRuleConfigurationSwapper#swapToYamlConfiguration} 查看构造位置。
  * Broadcast rule configuration for YAML.
  */
 @RuleNodeTupleEntity("broadcast")
@@ -40,6 +41,11 @@ public final class YamlBroadcastRuleConfiguration implements YamlRuleConfigurati
     @RuleNodeTupleField(type = Type.TABLE)
     private Collection<String> tables = new LinkedList<>();
     
+    /**
+     * 返回固定值 {@code BroadcastRuleConfiguration.class}.
+     *
+     * @see YamlRuleConfiguration#getRuleConfigurationType
+     */
     @Override
     public Class<? extends RuleConfiguration> getRuleConfigurationType() {
         return BroadcastRuleConfiguration.class;

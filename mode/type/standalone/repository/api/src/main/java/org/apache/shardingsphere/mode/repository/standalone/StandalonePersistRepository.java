@@ -20,6 +20,7 @@ package org.apache.shardingsphere.mode.repository.standalone;
 import org.apache.shardingsphere.mode.spi.repository.PersistRepository;
 
 /**
+ * 继承 {@link PersistRepository}，声明更具体的接口契约。
  * Standalone persist repository.
  */
 public interface StandalonePersistRepository extends PersistRepository {

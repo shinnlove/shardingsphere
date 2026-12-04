@@ -21,6 +21,7 @@ import org.apache.shardingsphere.infra.rewrite.sql.token.common.pojo.Attachable;
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.ExpressionSegment;
 
 /**
+ * 由 {@link org.apache.shardingsphere.encrypt.rewrite.token.generator.insert.EncryptInsertValuesTokenGenerator#addDerivedColumn} 构造。调用方可通过 {@link EncryptInsertColumnToken} 的契约使用该实现。
  * Encrypt insert attachable column token.
  */
 public final class EncryptInsertAttachableColumnToken extends EncryptInsertColumnToken implements Attachable {

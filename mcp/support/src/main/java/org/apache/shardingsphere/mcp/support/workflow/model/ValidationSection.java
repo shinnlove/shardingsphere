@@ -24,6 +24,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
+ * 由 {@link WorkflowContextSnapshot#copyValidationSection} 构造。
  * Validation section.
  */
 @RequiredArgsConstructor

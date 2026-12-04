@@ -24,6 +24,7 @@ import org.apache.shardingsphere.infra.metadata.user.Grantee;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.executor.sql.process.ProcessEngine#completeSQLExecution} 创建，用于在该次处理过程中传递上下文。
  * Execution group report context.
  */
 @RequiredArgsConstructor
@@ -31,6 +32,7 @@ import java.util.Optional;
 public final class ExecutionGroupReportContext {
     
     // TODO processID should same with connectionId
+    /** 本次执行的过程标识.  */
     private final String processId;
     
     private final String databaseName;
@@ -42,6 +44,7 @@ public final class ExecutionGroupReportContext {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get grantee.
      *
      * @return grantee

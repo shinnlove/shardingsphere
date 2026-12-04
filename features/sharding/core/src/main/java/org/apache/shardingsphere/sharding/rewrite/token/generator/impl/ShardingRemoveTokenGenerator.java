@@ -29,11 +29,17 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 识别 {@code ShardingRemove} 对应的改写位置，向 SQL 改写上下文提供替换或插入所需的标记。可在 {@link org.apache.shardingsphere.sharding.rewrite.token.ShardingTokenGenerateBuilder#getSQLTokenGenerators} 查看构造位置。
  * Sharding remove token generator.
  */
 @HighFrequencyInvocation
 public final class ShardingRemoveTokenGenerator implements CollectionSQLTokenGenerator<SelectStatementContext>, IgnoreForSingleRoute {
     
+    /**
+     * 判定当前语句片段是否需要生成本类负责的改写标记.
+     *
+     * @see org.apache.shardingsphere.infra.rewrite.sql.token.common.generator.SQLTokenGenerator#isGenerateSQLToken
+     */
     @Override
     public boolean isGenerateSQLToken(final SQLStatementContext sqlStatementContext) {
         return isContainsAggregationDistinctProjection(sqlStatementContext);
@@ -43,6 +49,11 @@ public final class ShardingRemoveTokenGenerator implements CollectionSQLTokenGen
         return sqlStatementContext instanceof SelectStatementContext && !((SelectStatementContext) sqlStatementContext).getProjectionsContext().getAggregationDistinctProjections().isEmpty();
     }
     
+    /**
+     * 处理 {@code generateSQLTokens} 时使用 {@link RemoveToken}.
+     *
+     * @see CollectionSQLTokenGenerator#generateSQLTokens
+     */
     @Override
     public Collection<SQLToken> generateSQLTokens(final SelectStatementContext sqlStatementContext) {
         Collection<SQLToken> result = new LinkedList<>();

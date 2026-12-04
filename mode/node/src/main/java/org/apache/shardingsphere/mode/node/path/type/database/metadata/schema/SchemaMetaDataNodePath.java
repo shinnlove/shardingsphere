@@ -25,6 +25,7 @@ import org.apache.shardingsphere.mode.node.path.engine.searcher.NodePathSearchCr
 import org.apache.shardingsphere.mode.node.path.type.database.metadata.DatabaseMetaDataNodePath;
 
 /**
+ * 运行模式与元数据治理中的{@code SchemaMetaDataNodePath}，保存数据库、Schema 名称。
  * Schema meta data node path.
  */
 @NodePathEntity("${database}/schemas/${schemaName}")
@@ -35,6 +36,12 @@ public final class SchemaMetaDataNodePath implements NodePath {
     
     private final String schemaName;
     
+    /**
+     * 初始化 {@code database}，由 {@code DatabaseMetaDataNodePath} 承担该对象内的相应职责.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param schemaName Schema 名称
+     */
     public SchemaMetaDataNodePath(final String databaseName, final String schemaName) {
         database = new DatabaseMetaDataNodePath(databaseName);
         this.schemaName = schemaName;

@@ -33,12 +33,16 @@ import org.apache.shardingsphere.infra.exception.generic.UnsupportedSQLOperation
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.mysql.ingest.incremental.client.MySQLBinlogClient#connect} 构造。
  * MySQL negotiate package decoder.
  */
 public final class MySQLNegotiatePackageDecoder extends ByteToMessageDecoder {
     
     private volatile boolean handshakeReceived;
     
+    /**
+     * 处理 {@code decode} 时使用 {@link MySQLPacketPayload}.
+     */
     @Override
     protected void decode(final ChannelHandlerContext ctx, final ByteBuf in, final List<Object> out) {
         MySQLPacketPayload payload = new MySQLPacketPayload(in, ctx.channel().attr(CommonConstants.CHARSET_ATTRIBUTE_KEY).get());
@@ -54,10 +58,23 @@ public final class MySQLNegotiatePackageDecoder extends ByteToMessageDecoder {
         }
     }
     
+    /**
+     * 创建 {@link MySQLHandshakePacket} 作为返回值.
+     *
+     * @param payload 协议负载
+     * @return {@code MySQLHandshakePacket} 类型的结果
+     */
     private MySQLHandshakePacket decodeHandshakePacket(final MySQLPacketPayload payload) {
         return new MySQLHandshakePacket(payload);
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnsupportedSQLOperationException} 说明失败原因.
+     *
+     * @param payload 协议负载
+     * @return {@code MySQLPacket} 类型的结果
+     * @throws UnsupportedSQLOperationException 语句属于当前路径不支持的操作
+     */
     private MySQLPacket decodeResponsePacket(final MySQLPacketPayload payload) {
         int header = payload.getByteBuf().getByte(0) & 0xff;
         switch (header) {

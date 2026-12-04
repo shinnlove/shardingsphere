@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 解析后的 DistSQL 语句节点 {@code AlterComputeNodeStatement}。解析结果中的{@code instanceId}、{@code key}、{@code value} 由这个节点保存。
  * Alter compute node statement.
  */
 @RequiredArgsConstructor

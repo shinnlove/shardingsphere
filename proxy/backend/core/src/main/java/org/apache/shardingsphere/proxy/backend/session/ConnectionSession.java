@@ -37,6 +37,7 @@ import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
+ * Proxy 后端执行中的{@code ConnectionSession}，保存对外使用的数据库协议类型、会话当前选用的数据库名、{@code connectionId}。
  * Connection session.
  */
 @Getter
@@ -69,18 +70,27 @@ public final class ConnectionSession {
     
     private final ServerPreparedStatementRegistry serverPreparedStatementRegistry = new ServerPreparedStatementRegistry();
     
+    /** 连接级上下文.  */
     private final AtomicReference<ConnectionContext> connectionContext = new AtomicReference<>();
     
     private final AtomicReference<Optional<PreparedStatementCacheKey>> currentPreparedStatementCacheKey = new AtomicReference<>(Optional.empty());
     
     private final RequiredSessionVariableRecorder requiredSessionVariableRecorder = new RequiredSessionVariableRecorder();
     
+    /** 本次执行的过程标识.  */
     private volatile String processId;
     
     private volatile Map<String, String> connectionAttributes = Collections.emptyMap();
     
+    /** 本次查询的语句、实参及连接上下文.  */
     private QueryContext queryContext;
     
+    /**
+     * 初始化 {@code transactionStatus}，由 {@code TransactionStatus} 承担该对象内的相应职责.
+     *
+     * @param protocolType 对外使用的数据库协议类型
+     * @param attributeMap 属性映射
+     */
     public ConnectionSession(final DatabaseType protocolType, final AttributeMap attributeMap) {
         this.protocolType = protocolType;
         transactionStatus = new TransactionStatus();
@@ -90,18 +100,20 @@ public final class ConnectionSession {
     }
     
     /**
+     * 将调用交给 {@code connectionContext.set}。
      * Set grantee.
      *
-     * @param grantee grantee
+     * @param grantee 访问主体 (grantee)
      */
     public void setGrantee(final Grantee grantee) {
         connectionContext.set(new ConnectionContext(databaseConnectionManager::getUsedDataSourceNames, grantee));
     }
     
     /**
+     * 设置会话当前选用的数据库名。
      * Change database of current channel.
      *
-     * @param currentDatabaseName current database name
+     * @param currentDatabaseName 会话当前选用的数据库名 (current database name)
      */
     public void setCurrentDatabaseName(final String currentDatabaseName) {
         if (null == currentDatabaseName || !currentDatabaseName.equals(this.currentDatabaseName)) {
@@ -111,6 +123,7 @@ public final class ConnectionSession {
     }
     
     /**
+     * 取 {@code connectionContext.get} 的返回值作为本次调用结果。
      * Get connection context.
      *
      * @return connection context
@@ -120,6 +133,7 @@ public final class ConnectionSession {
     }
     
     /**
+     * 取得本次语句实际使用的逻辑数据库名称。
      * Get used database name.
      *
      * @return used database name
@@ -129,6 +143,7 @@ public final class ConnectionSession {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get isolation level.
      *
      * @return isolation level
@@ -138,15 +153,17 @@ public final class ConnectionSession {
     }
     
     /**
+     * 将调用交给 {@code currentPreparedStatementCacheKey.set}。
      * Begin prepared statement cache.
      *
-     * @param cacheKey prepared statement cache key
+     * @param cacheKey 缓存键 (prepared statement cache key)
      */
     public void beginPreparedStatementCache(final PreparedStatementCacheKey cacheKey) {
         currentPreparedStatementCacheKey.set(Optional.of(cacheKey));
     }
     
     /**
+     * 取 {@code currentPreparedStatementCacheKey.get} 的返回值作为本次调用结果。
      * Get current prepared statement cache key.
      *
      * @return current prepared statement cache key
@@ -156,6 +173,7 @@ public final class ConnectionSession {
     }
     
     /**
+     * 将调用交给 {@code currentPreparedStatementCacheKey.set}。
      * Finish prepared statement cache.
      */
     public void finishPreparedStatementCache() {
@@ -163,15 +181,17 @@ public final class ConnectionSession {
     }
     
     /**
+     * 将调用交给 {@code preparedStatementCacheContext.invalidate}。
      * Invalidate prepared statement cache.
      *
-     * @param cacheKey prepared statement cache key
+     * @param cacheKey 缓存键 (prepared statement cache key)
      */
     public void invalidatePreparedStatementCache(final PreparedStatementCacheKey cacheKey) {
         preparedStatementCacheContext.invalidate(cacheKey);
     }
     
     /**
+     * 清除本次查询的语句、实参及连接上下文。
      * Clear query context.
      */
     public void clearQueryContext() {

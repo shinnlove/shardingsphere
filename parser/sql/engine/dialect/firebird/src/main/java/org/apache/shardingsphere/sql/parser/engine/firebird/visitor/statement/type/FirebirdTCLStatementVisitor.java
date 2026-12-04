@@ -31,6 +31,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.tcl.Sa
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.tcl.SetTransactionStatement;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitSetTransaction} 处理 {@code SetTransaction} 语法分支。
  * TCL statement visitor for Firebird.
  */
 public final class FirebirdTCLStatementVisitor extends FirebirdStatementVisitor implements TCLStatementVisitor {
@@ -39,21 +40,33 @@ public final class FirebirdTCLStatementVisitor extends FirebirdStatementVisitor 
         super(databaseType);
     }
     
+    /**
+     * 访问 {@code SetTransaction} 语法节点，构造 {@code SetTransactionStatement}.
+     */
     @Override
     public ASTNode visitSetTransaction(final SetTransactionContext ctx) {
         return new SetTransactionStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code Commit} 语法节点，构造 {@code CommitStatement}.
+     */
     @Override
     public ASTNode visitCommit(final CommitContext ctx) {
         return new CommitStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code Rollback} 语法节点，构造 {@code RollbackStatement}.
+     */
     @Override
     public ASTNode visitRollback(final RollbackContext ctx) {
         return new RollbackStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code Savepoint} 语法节点，构造 {@code SavepointStatement}.
+     */
     @Override
     public ASTNode visitSavepoint(final SavepointContext ctx) {
         return new SavepointStatement(getDatabaseType(), null);

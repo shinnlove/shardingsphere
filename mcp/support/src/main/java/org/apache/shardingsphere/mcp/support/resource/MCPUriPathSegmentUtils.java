@@ -29,6 +29,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 
 /**
+ * 从 {@link #encodePathSegment} 可进入MCP 服务的处理逻辑。
  * MCP URI path segment utilities.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -77,6 +78,13 @@ public final class MCPUriPathSegmentUtils {
         return Optional.of(result.toString());
     }
     
+    /**
+     * 满足 {@code percentIndex + 2 >= pathSegment.length()}时返回 {@code Optional.empty()}.
+     *
+     * @param pathSegment 路径片段
+     * @param percentIndex percent index
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<Integer> decodePercentEncodedByte(final String pathSegment, final int percentIndex) {
         if (percentIndex + 2 >= pathSegment.length()) {
             return Optional.empty();

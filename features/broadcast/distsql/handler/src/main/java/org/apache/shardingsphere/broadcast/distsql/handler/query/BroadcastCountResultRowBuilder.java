@@ -25,20 +25,36 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 通过 {@link CountResultRowBuilder} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "BROADCAST"}。
  * Broadcast count result row builder.
  */
 public final class BroadcastCountResultRowBuilder implements CountResultRowBuilder<BroadcastRule> {
     
+    /**
+     * 生成数据行.
+     *
+     * @see CountResultRowBuilder#generateRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> generateRows(final BroadcastRule rule, final String databaseName) {
         return Collections.singleton(new LocalDataQueryResultRow("broadcast_table", databaseName, rule.getConfiguration().getTables().size()));
     }
     
+    /**
+     * 适用的规则类型为 {@code BroadcastRule.class}.
+     *
+     * @see CountResultRowBuilder#getRuleClass
+     */
     @Override
     public Class<BroadcastRule> getRuleClass() {
         return BroadcastRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code "BROADCAST"}.
+     *
+     * @see CountResultRowBuilder#getType
+     */
     @Override
     public String getType() {
         return "BROADCAST";

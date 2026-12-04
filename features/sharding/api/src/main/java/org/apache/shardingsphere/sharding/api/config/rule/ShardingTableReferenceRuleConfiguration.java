@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import javax.validation.constraints.NotBlank;
 
 /**
+ * 数据分片中的{@code ShardingTableReferenceRuleConfiguration}，保存名称、{@code reference}。
  * Sharding table reference rule configuration.
  */
 @RequiredArgsConstructor

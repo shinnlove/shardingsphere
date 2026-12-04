@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code RuntimeDatabaseValidationPayload}，保存{@code validationResult}、{@code recovery}。
  * Runtime database validation payload.
  */
 public final class RuntimeDatabaseValidationPayload implements MCPSuccessPayload {
@@ -48,6 +49,7 @@ public final class RuntimeDatabaseValidationPayload implements MCPSuccessPayload
     }
     
     /**
+     * 创建 {@link RuntimeDatabaseValidationPayload} 作为返回值。
      * Create a runtime database validation payload.
      *
      * @param validationResult validation result
@@ -57,6 +59,9 @@ public final class RuntimeDatabaseValidationPayload implements MCPSuccessPayload
         return new RuntimeDatabaseValidationPayload(validationResult);
     }
     
+    /**
+     * 此方法实现 {@link MCPSuccessPayload#toPayload} 定义的契约.
+     */
     @Override
     public Map<String, Object> toPayload() {
         Map<String, Object> result = new LinkedHashMap<>(8, 1F);
@@ -87,6 +92,11 @@ public final class RuntimeDatabaseValidationPayload implements MCPSuccessPayload
         return STATUS_READY.equals(validationResult.getStatus());
     }
     
+    /**
+     * 上层入口见 {@link #toPayload}.
+     *
+     * @return 结果
+     */
     private List<Map<String, Object>> createChecksPayload() {
         List<Map<String, Object>> result = new LinkedList<>();
         for (RuntimeDatabaseValidationCheckResult each : validationResult.getChecks()) {

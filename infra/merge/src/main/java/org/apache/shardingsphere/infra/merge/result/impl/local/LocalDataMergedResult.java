@@ -28,6 +28,7 @@ import java.util.Collection;
 import java.util.Iterator;
 
 /**
+ * 结果归并中的{@code LocalDataMergedResult}，保存{@code rows}、{@code currentRow}。
  * Local data merged result.
  */
 public final class LocalDataMergedResult implements MergedResult {
@@ -36,10 +37,20 @@ public final class LocalDataMergedResult implements MergedResult {
     
     private LocalDataQueryResultRow currentRow;
     
+    /**
+     * 由 {@code rows.iterator()} 初始化 {@code rows}.
+     *
+     * @param rows 数据行
+     */
     public LocalDataMergedResult(final Collection<LocalDataQueryResultRow> rows) {
         this.rows = rows.iterator();
     }
     
+    /**
+     * 推进结果游标，返回是否存在下一行.
+     *
+     * @see MergedResult#next
+     */
     @Override
     public boolean next() {
         if (rows.hasNext()) {
@@ -49,26 +60,51 @@ public final class LocalDataMergedResult implements MergedResult {
         return false;
     }
     
+    /**
+     * 取 {@code currentRow.getCell} 的返回值作为本次调用结果.
+     *
+     * @see MergedResult#getValue
+     */
     @Override
     public Object getValue(final int columnIndex, final Class<?> type) {
         return currentRow.getCell(columnIndex);
     }
     
+    /**
+     * 取 {@code currentRow.getCell} 的返回值作为本次调用结果.
+     *
+     * @see MergedResult#getCalendarValue
+     */
     @Override
     public Object getCalendarValue(final int columnIndex, final Class<?> type, @SuppressWarnings("UseOfObsoleteDateTimeApi") final Calendar calendar) {
         return currentRow.getCell(columnIndex);
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     *
+     * @see MergedResult#getInputStream
+     */
     @Override
     public InputStream getInputStream(final int columnIndex, final String type) throws SQLException {
         throw new SQLFeatureNotSupportedException("getInputStream");
     }
     
+    /**
+     * 取得字符流.
+     *
+     * @see MergedResult#getCharacterStream
+     */
     @Override
     public Reader getCharacterStream(final int columnIndex) throws SQLException {
         throw new SQLFeatureNotSupportedException("getCharacterStream");
     }
     
+    /**
+     * 最终按 {@code null == currentRow} 判断.
+     *
+     * @see MergedResult#wasNull
+     */
     @Override
     public boolean wasNull() {
         return null == currentRow;

@@ -22,10 +22,14 @@ import org.apache.shardingsphere.database.protocol.postgresql.packet.command.que
 import java.math.BigDecimal;
 
 /**
+ * 扩展 {@link PostgreSQLTextValueParser}，提供 {@code PostgreSQLNumericValueParser} 的专用实现。
  * Numeric value parser of PostgreSQL.
  */
 public final class PostgreSQLNumericValueParser implements PostgreSQLTextValueParser<Number> {
     
+    /**
+     * 此方法实现 {@link PostgreSQLTextValueParser#parse} 定义的契约.
+     */
     @Override
     public Number parse(final String value) {
         try {

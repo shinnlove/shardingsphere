@@ -25,20 +25,36 @@ import org.apache.shardingsphere.transaction.constant.TransactionOrder;
 import java.util.Properties;
 
 /**
+ * 通过 {@link DefaultGlobalRuleConfigurationBuilder} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code TransactionRuleBuilder.class}。
  * Default transaction rule configuration builder.
  */
 public final class DefaultTransactionRuleConfigurationBuilder implements DefaultGlobalRuleConfigurationBuilder<TransactionRuleConfiguration, TransactionRuleBuilder> {
     
+    /**
+     * 在处理过程中构造 {@link TransactionRuleConfiguration}.
+     *
+     * @see org.apache.shardingsphere.infra.rule.builder.DefaultRuleConfigurationBuilder#build
+     */
     @Override
     public TransactionRuleConfiguration build() {
         return new TransactionRuleConfiguration(TransactionType.LOCAL.name(), null, new Properties());
     }
     
+    /**
+     * 排序值为 {@code TransactionOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return TransactionOrder.ORDER;
     }
     
+    /**
+     * 匹配的目标类型为 {@code TransactionRuleBuilder.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<TransactionRuleBuilder> getTypeClass() {
         return TransactionRuleBuilder.class;

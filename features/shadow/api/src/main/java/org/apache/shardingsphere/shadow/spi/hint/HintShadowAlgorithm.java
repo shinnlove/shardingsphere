@@ -22,6 +22,7 @@ import org.apache.shardingsphere.shadow.spi.ShadowAlgorithm;
 import java.util.Collection;
 
 /**
+ * 继承 {@link ShadowAlgorithm}，声明更具体的接口契约。
  * Hint shadow algorithm.
  *
  * @param <T> class type of hint value

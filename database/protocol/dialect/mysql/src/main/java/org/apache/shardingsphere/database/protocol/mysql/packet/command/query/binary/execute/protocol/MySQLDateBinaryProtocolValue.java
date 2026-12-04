@@ -29,12 +29,18 @@ import java.time.LocalDateTime;
 import java.util.Date;
 
 /**
+ * 由 {@link MySQLBinaryProtocolValueFactory#setDateBinaryProtocolValue} 构造。调用方可通过 {@link MySQLBinaryProtocolValue} 的契约使用该实现。
  * Binary protocol value for date for MySQL.
  */
 public final class MySQLDateBinaryProtocolValue implements MySQLBinaryProtocolValue {
     
     private static final long NANOS_PER_SECOND = 1_000_000_000L;
     
+    /**
+     * 从协议负载解码当前值.
+     *
+     * @see MySQLBinaryProtocolValue#read
+     */
     @Override
     public Object read(final MySQLPacketPayload payload, final boolean unsigned) throws SQLException {
         int length = payload.readInt1();
@@ -62,6 +68,11 @@ public final class MySQLDateBinaryProtocolValue implements MySQLBinaryProtocolVa
         return Timestamp.valueOf(LocalDateTime.of(payload.readInt2(), payload.readInt1(), payload.readInt1(), payload.readInt1(), payload.readInt1(), payload.readInt1()));
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see MySQLBinaryProtocolValue#write
+     */
     @Override
     @HighFrequencyInvocation
     public void write(final MySQLPacketPayload payload, final Object value) {
@@ -94,22 +105,50 @@ public final class MySQLDateBinaryProtocolValue implements MySQLBinaryProtocolVa
         writeNanos(payload, values.nanos);
     }
     
+    /**
+     * 上层入口见 {@link #write}.
+     *
+     * @param payload 协议负载
+     * @param year year
+     * @param month month
+     * @param dayOfMonth day of month
+     */
     private void writeDate(final MySQLPacketPayload payload, final int year, final int month, final int dayOfMonth) {
         payload.writeInt2(year);
         payload.writeInt1(month);
         payload.writeInt1(dayOfMonth);
     }
     
+    /**
+     * 写入时间.
+     *
+     * @param payload 协议负载
+     * @param hourOfDay hour of day
+     * @param minutes minutes
+     * @param seconds seconds
+     */
     private void writeTime(final MySQLPacketPayload payload, final int hourOfDay, final int minutes, final int seconds) {
         payload.writeInt1(hourOfDay);
         payload.writeInt1(minutes);
         payload.writeInt1(seconds);
     }
     
+    /**
+     * 将调用交给 {@code payload.writeInt4}.
+     *
+     * @param payload 协议负载
+     * @param nanos nanos
+     */
     private void writeNanos(final MySQLPacketPayload payload, final int nanos) {
         payload.writeInt4(nanos / 1000);
     }
     
+    /**
+     * 上层入口见 {@link #write}.
+     *
+     * @param dateTime date time
+     * @return {@code DateTimeValues} 类型的结果
+     */
     private DateTimeValues buildDateTimeValues(final LocalDateTime dateTime) {
         int year = dateTime.getYear();
         int month = dateTime.getMonthValue();
@@ -135,6 +174,9 @@ public final class MySQLDateBinaryProtocolValue implements MySQLBinaryProtocolVa
         return new DateTimeValues(year, month, dayOfMonth, hours, minutes, seconds, nanos);
     }
     
+    /**
+     * 数据库线协议中的{@code DateTimeValues}，保存{@code year}、{@code month}、{@code dayOfMonth}.
+     */
     @RequiredArgsConstructor
     private static class DateTimeValues {
         

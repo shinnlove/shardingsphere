@@ -27,6 +27,7 @@ import java.util.Collection;
 import java.util.Map;
 
 /**
+ * 继承 {@link TypedSPI}，声明更具体的接口契约。
  * Rule configuration decorator.
  * 
  * @param <T> type of rule configuration
@@ -45,6 +46,11 @@ public interface RuleConfigurationDecorator<T extends RuleConfiguration> extends
      */
     T decorate(String databaseName, Map<String, DataSource> dataSources, Collection<ShardingSphereRule> builtRules, T ruleConfig);
     
+    /**
+     * 取得类型.
+     *
+     * @see TypedSPI#getType
+     */
     @Override
     Class<T> getType();
 }

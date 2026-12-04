@@ -23,6 +23,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dal.FromDatab
 import java.util.Optional;
 
 /**
+ * 数据分片中的{@code ShowShardingTableRulesUsedKeyGeneratorStatement}，保存{@code keyGeneratorName}。
  * Show sharding table rules used key generator statement.
  */
 public final class ShowShardingTableRulesUsedKeyGeneratorStatement extends ShowDatabaseRulesStatement {
@@ -35,6 +36,7 @@ public final class ShowShardingTableRulesUsedKeyGeneratorStatement extends ShowD
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get key generator name.
      *
      * @return key generator name.

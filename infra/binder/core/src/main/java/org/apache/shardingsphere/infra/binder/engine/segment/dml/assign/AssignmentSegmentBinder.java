@@ -42,16 +42,18 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
+ * 为 {@code ASSIGNMENT} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  *  Assignment segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class AssignmentSegmentBinder {
     
     /**
+     * 结合绑定上下文处理 {@code ASSIGNMENT}，为下游补齐能够从元数据取得的语义信息。
      * Bind assignment segment.
      *
-     * @param segment assignment segment
-     * @param binderContext SQL statement binder context
+     * @param segment 语句片段 (assignment segment)
+     * @param binderContext 名称绑定上下文 (SQL statement binder context)
      * @param tableBinderContexts table binder contexts
      * @param outerTableBinderContexts outer table binder contexts
      * @return bound assignment segment
@@ -64,10 +66,11 @@ public final class AssignmentSegmentBinder {
     }
     
     /**
+     * 结合绑定上下文处理 {@code ASSIGNMENT}，为下游补齐能够从元数据取得的语义信息。
      * Bind on duplicate key columns segment.
      *
-     * @param segment on duplicate key columns segment
-     * @param binderContext SQL statement binder context
+     * @param segment 语句片段 (on duplicate key columns segment)
+     * @param binderContext 名称绑定上下文 (SQL statement binder context)
      * @param tableBinderContexts table binder contexts
      * @param outerTableBinderContexts outer table binder contexts
      * @return bound on duplicate key columns segment
@@ -81,10 +84,11 @@ public final class AssignmentSegmentBinder {
     }
     
     /**
+     * 结合绑定上下文处理 {@code ASSIGNMENT}，为下游补齐能够从元数据取得的语义信息。
      * Bind on duplicate key columns with the resolved proposed-row alias capability.
      *
-     * @param segment on duplicate key columns segment
-     * @param binderContext SQL statement binder context
+     * @param segment 语句片段 (on duplicate key columns segment)
+     * @param binderContext 名称绑定上下文 (SQL statement binder context)
      * @param tableBinderContexts table binder contexts
      * @param outerTableBinderContexts outer table binder contexts
      * @param hasProposedRowAlias whether the dialect exposes a proposed-row alias
@@ -102,6 +106,16 @@ public final class AssignmentSegmentBinder {
         return result;
     }
     
+    /**
+     * 处理 {@code bindColumnAssignmentSegment} 时使用 {@link ColumnAssignmentSegment}.
+     *
+     * @param columnAssignmentSegment column assignment segment
+     * @param expressionType 表达式类型
+     * @param binderContext 名称绑定上下文
+     * @param tableBinderContexts table binder contexts
+     * @param outerTableBinderContexts outer table binder contexts
+     * @return {@code ColumnAssignmentSegment} 类型的结果
+     */
     private static ColumnAssignmentSegment bindColumnAssignmentSegment(final ColumnAssignmentSegment columnAssignmentSegment, final SegmentType expressionType,
                                                                        final SQLStatementBinderContext binderContext,
                                                                        final Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts,
@@ -115,6 +129,13 @@ public final class AssignmentSegmentBinder {
         return new ColumnAssignmentSegment(columnAssignmentSegment.getStartIndex(), columnAssignmentSegment.getStopIndex(), boundColumns, boundValue);
     }
     
+    /**
+     * 满足 {@code !(binderContext.getSqlStatement() instanceof UpdateStatement)}时返回 {@code tableBinderContexts}.
+     *
+     * @param binderContext 名称绑定上下文
+     * @param tableBinderContexts table binder contexts
+     * @return 结果
+     */
     private static Multimap<CaseInsensitiveString, TableSegmentBinderContext> getAssignmentTableContexts(final SQLStatementBinderContext binderContext,
                                                                                                          final Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts) {
         if (!(binderContext.getSqlStatement() instanceof UpdateStatement)) {

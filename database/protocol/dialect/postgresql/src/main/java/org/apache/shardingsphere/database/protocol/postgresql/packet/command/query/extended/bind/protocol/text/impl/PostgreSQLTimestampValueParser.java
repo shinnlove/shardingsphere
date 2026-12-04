@@ -31,6 +31,7 @@ import java.time.format.DateTimeParseException;
 import java.util.Locale;
 
 /**
+ * 数据库线协议中的{@code PostgreSQLTimestampValueParser}，保存{@code typeName}。
  * Timestamp value parser of PostgreSQL.
  */
 @RequiredArgsConstructor
@@ -46,6 +47,9 @@ public final class PostgreSQLTimestampValueParser implements PostgreSQLTextValue
     
     private final String typeName;
     
+    /**
+     * 此方法实现 {@link PostgreSQLTextValueParser#parse} 定义的契约.
+     */
     @Override
     public Object parse(final String value) {
         try {
@@ -55,6 +59,13 @@ public final class PostgreSQLTimestampValueParser implements PostgreSQLTextValue
         }
     }
     
+    /**
+     * 异常分支抛出 {@code SQLWrapperException}.
+     *
+     * @param value 值
+     * @return {@code Object} 类型的结果
+     * @throws SQLWrapperException 命中方法体中的异常分支
+     */
     private Object parseFallbackValue(final String value) {
         try {
             switch (value.trim().toLowerCase(Locale.ROOT)) {

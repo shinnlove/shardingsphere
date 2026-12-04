@@ -52,6 +52,7 @@ import org.apache.shardingsphere.database.protocol.firebird.packet.handshake.Fir
 import org.apache.shardingsphere.database.protocol.firebird.payload.FirebirdPacketPayload;
 
 /**
+ * 从 {@link #newInstance} 可进入数据库线协议的处理逻辑。
  * Command packet factory for Firebird.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

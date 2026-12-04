@@ -28,6 +28,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.protocol.firebird.packet.command.query.statement.execute.protocol.FirebirdTimeBinaryProtocolValue#write} 构造。
  * Firebird date and time utility class.
  */
 @Getter
@@ -58,6 +59,11 @@ public final class FirebirdDateTimeUtils {
     
     private int fractions;
     
+    /**
+     * 由 {@code localDateTime.getYear()} 初始化 {@code year}.
+     *
+     * @param localDateTime local date time
+     */
     public FirebirdDateTimeUtils(final LocalDateTime localDateTime) {
         year = localDateTime.getYear();
         month = localDateTime.getMonthValue();
@@ -93,6 +99,7 @@ public final class FirebirdDateTimeUtils {
     }
     
     /**
+     * 由 {@link FirebirdDateTimeUtils} 发起调用，最终取 {@code getEncodedDate} 的结果，返回类型为 {@code int}.
      * Encode {@link LocalDateTime} to an integer date representation.
      *
      * @param localDateTime the local date-time to encode
@@ -107,6 +114,7 @@ public final class FirebirdDateTimeUtils {
     }
     
     /**
+     * 完成 {@code setDate} 后返回 {@code this}.
      * Decode encoded date and set internal year, month, and day fields.
      *
      * @param encodedDate encoded date as integer
@@ -138,6 +146,7 @@ public final class FirebirdDateTimeUtils {
     }
     
     /**
+     * 设置时间。
      * Decode encoded time and set internal hour, minute, second, and fraction fields.
      *
      * @param encodedTime encoded time as integer
@@ -164,6 +173,7 @@ public final class FirebirdDateTimeUtils {
     }
     
     /**
+     * 由 {@link FirebirdDateTimeUtils} 发起调用，最终取 {@code asTimestamp} 的结果，返回类型为 {@code Timestamp}.
      * Convert encoded date value to {@link Timestamp}.
      *
      * @param encodedDate encoded date as integer
@@ -174,6 +184,7 @@ public final class FirebirdDateTimeUtils {
     }
     
     /**
+     * 取得时间。
      * Convert encoded time value to {@link LocalTime}.
      *
      * @param encodedTime encoded time as integer
@@ -184,6 +195,7 @@ public final class FirebirdDateTimeUtils {
     }
     
     /**
+     * 由 {@link FirebirdDateTimeUtils} 发起调用，最终取 {@code asTimestamp} 的结果，返回类型为 {@code Timestamp}.
      * Convert encoded date and time values to {@link Timestamp}.
      *
      * @param encodedDate encoded date as integer

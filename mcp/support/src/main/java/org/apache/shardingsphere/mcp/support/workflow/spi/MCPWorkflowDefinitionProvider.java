@@ -22,6 +22,7 @@ import org.apache.shardingsphere.mcp.api.MCPHandlerProvider;
 import java.util.Collection;
 
 /**
+ * 继承 {@link MCPHandlerProvider}，声明更具体的接口契约。
  * Workflow runtime definition provider.
  */
 public interface MCPWorkflowDefinitionProvider extends MCPHandlerProvider {

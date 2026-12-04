@@ -210,6 +210,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitParameterMarker} 处理 {@code ParameterMarker} 语法分支。
  * Statement visitor for Oracle.
  */
 @RequiredArgsConstructor
@@ -240,11 +241,20 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     
     private int cursorForLoopLevel;
     
+    /**
+     * 访问 {@code ParameterMarker} 语法节点，构造 {@code ParameterMarkerValue}.
+     */
     @Override
     public final ASTNode visitParameterMarker(final ParameterMarkerContext ctx) {
         return new ParameterMarkerValue(getParameterMarkerIndex(ctx), ParameterMarkerType.QUESTION);
     }
     
+    /**
+     * 为 {@link #visitParameterMarker} 计算所需结果，返回路径使用 {@code countParameterMarkers(sql)}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code int} 类型的结果
+     */
     private int getParameterMarkerIndex(final ParameterMarkerContext ctx) {
         int startIndex = ctx.getStart().getStartIndex();
         if (startIndex <= 0) {
@@ -283,6 +293,13 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return state.result;
     }
     
+    /**
+     * 满足 {@code !state.inLineComment}时返回 {@code false}.
+     *
+     * @param sql SQL
+     * @param state 状态
+     * @return 条件满足时返回 true
+     */
     private boolean advanceInLineComment(final String sql, final ParameterMarkerScanState state) {
         if (!state.inLineComment) {
             return false;
@@ -295,6 +312,13 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return true;
     }
     
+    /**
+     * 满足 {@code !state.inBlockComment}时返回 {@code false}.
+     *
+     * @param sql SQL
+     * @param state 状态
+     * @return 条件满足时返回 true
+     */
     private boolean advanceInBlockComment(final String sql, final ParameterMarkerScanState state) {
         if (!state.inBlockComment) {
             return false;
@@ -309,6 +333,13 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return true;
     }
     
+    /**
+     * 满足 {@code state.inStringLiteral}时返回 {@code false}.
+     *
+     * @param sql SQL
+     * @param state 状态
+     * @return 条件满足时返回 true
+     */
     private boolean advanceInAlternativeQuotedText(final String sql, final ParameterMarkerScanState state) {
         if (state.inStringLiteral) {
             return false;
@@ -331,10 +362,22 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return false;
     }
     
+    /**
+     * 最终按 {@code 'q' == ch || 'Q' == ch} 判断.
+     *
+     * @param ch ch
+     * @return 条件满足时返回 true
+     */
     private boolean isAlternativeQuoteIndicator(final char ch) {
         return 'q' == ch || 'Q' == ch;
     }
     
+    /**
+     * 最终按 {@code 'n' == ch || 'N' == ch || 'u' == ch || 'U' == ch} 判断.
+     *
+     * @param ch ch
+     * @return 条件满足时返回 true
+     */
     private boolean isNationalOrUnicodeLiteralIndicator(final char ch) {
         return 'n' == ch || 'N' == ch || 'u' == ch || 'U' == ch;
     }
@@ -358,6 +401,13 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         }
     }
     
+    /**
+     * 满足 {@code state.inStringLiteral || '"' != sql.charAt(state.index)}时返回 {@code false}.
+     *
+     * @param sql SQL
+     * @param state 状态
+     * @return 条件满足时返回 true
+     */
     private boolean advanceInQuotedIdentifier(final String sql, final ParameterMarkerScanState state) {
         if (state.inStringLiteral || '"' != sql.charAt(state.index)) {
             return false;
@@ -374,6 +424,13 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return true;
     }
     
+    /**
+     * 满足 {@code sql.charAt(state.index) != '\''}时返回 {@code false}.
+     *
+     * @param sql SQL
+     * @param state 状态
+     * @return 条件满足时返回 true
+     */
     private boolean advanceInOrToggleStringLiteral(final String sql, final ParameterMarkerScanState state) {
         if (sql.charAt(state.index) != '\'') {
             return false;
@@ -387,6 +444,13 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return true;
     }
     
+    /**
+     * 满足 {@code state.inStringLiteral}时返回 {@code false}.
+     *
+     * @param sql SQL
+     * @param state 状态
+     * @return 条件满足时返回 true
+     */
     private boolean enterLineOrBlockComment(final String sql, final ParameterMarkerScanState state) {
         if (state.inStringLiteral) {
             return false;
@@ -405,6 +469,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return false;
     }
     
+    /**
+     * 访问 {@code Literals} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public final ASTNode visitLiterals(final LiteralsContext ctx) {
         if (null != ctx.stringLiterals()) {
@@ -434,6 +501,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         throw new IllegalStateException("Literals must have string, number, dateTime, hex, bit, interval, boolean or null.");
     }
     
+    /**
+     * 访问 {@code DateTimeLiterals} 语法节点，构造 {@code DateTimeLiteralValue}.
+     */
     @Override
     public ASTNode visitDateTimeLiterals(final DateTimeLiteralsContext ctx) {
         if (null != ctx.LBE_()) {
@@ -450,6 +520,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return new DateTimeLiteralValue(dateTimeType, ctx.stringLiterals().getText(), false);
     }
     
+    /**
+     * 访问 {@code StringLiterals} 语法节点，构造 {@code StringLiteralValue}.
+     */
     @Override
     public final ASTNode visitStringLiterals(final StringLiteralsContext ctx) {
         String text = null == ctx.STRING_() ? ctx.getText().substring(1) : ctx.getText();
@@ -464,54 +537,84 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return "'" + text.substring(3, text.length() - 2) + "'";
     }
     
+    /**
+     * 访问 {@code NumberLiterals} 语法节点，构造 {@code NumberLiteralValue}.
+     */
     @Override
     public final ASTNode visitNumberLiterals(final NumberLiteralsContext ctx) {
         return new NumberLiteralValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code HexadecimalLiterals} 语法节点，构造 {@code OtherLiteralValue}.
+     */
     @Override
     public final ASTNode visitHexadecimalLiterals(final HexadecimalLiteralsContext ctx) {
         // TODO deal with hexadecimalLiterals
         return new OtherLiteralValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code BitValueLiterals} 语法节点，构造 {@code OtherLiteralValue}.
+     */
     @Override
     public final ASTNode visitBitValueLiterals(final BitValueLiteralsContext ctx) {
         // TODO deal with bitValueLiterals
         return new OtherLiteralValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code BooleanLiterals} 语法节点，构造 {@code BooleanLiteralValue}.
+     */
     @Override
     public final ASTNode visitBooleanLiterals(final BooleanLiteralsContext ctx) {
         return new BooleanLiteralValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code NullValueLiterals} 语法节点，构造 {@code NullLiteralValue}.
+     */
     @Override
     public final ASTNode visitNullValueLiterals(final NullValueLiteralsContext ctx) {
         return new NullLiteralValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code Identifier} 语法节点，构造 {@code IdentifierValue}.
+     */
     @Override
     public final ASTNode visitIdentifier(final IdentifierContext ctx) {
         UnreservedWordContext unreservedWord = ctx.unreservedWord();
         return null == unreservedWord ? new IdentifierValue(ctx.getText()) : visit(unreservedWord);
     }
     
+    /**
+     * 访问 {@code UnreservedWord} 语法节点，构造 {@code IdentifierValue}.
+     */
     @Override
     public final ASTNode visitUnreservedWord(final UnreservedWordContext ctx) {
         return new IdentifierValue(ctx.getText());
     }
     
+    /**
+     * 将 {@code SchemaName} 分支交给 {@code visit} 处理.
+     */
     @Override
     public final ASTNode visitSchemaName(final SchemaNameContext ctx) {
         return visit(ctx.identifier());
     }
     
+    /**
+     * 将 {@code SynonymName} 分支交给 {@code visit} 处理.
+     */
     @Override
     public final ASTNode visitSynonymName(final SynonymNameContext ctx) {
         return visit(ctx.identifier());
     }
     
+    /**
+     * 访问 {@code TableName} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     */
     @Override
     public final ASTNode visitTableName(final TableNameContext ctx) {
         SimpleTableSegment result = new SimpleTableSegment(new TableNameSegment(ctx.name().getStart().getStartIndex(),
@@ -523,6 +626,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 访问 {@code ColumnName} 语法节点，构造 {@code FunctionSegment}、{@code ColumnSegment}.
+     */
     @Override
     public final ASTNode visitColumnName(final ColumnNameContext ctx) {
         if (isSystemDateTimeFunction(ctx)) {
@@ -545,6 +651,12 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #visitColumnName}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 条件满足时返回 true
+     */
     private boolean isSystemDateTimeFunction(final ColumnNameContext ctx) {
         if (null != ctx.owner() || null != ctx.nestedItem() && !ctx.nestedItem().isEmpty()) {
             return false;
@@ -552,6 +664,12 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return "SYSDATE".equalsIgnoreCase(ctx.name().getText()) || "SYSTIMESTAMP".equalsIgnoreCase(ctx.name().getText());
     }
     
+    /**
+     * 创建序列函数.构造过程使用 {@link FunctionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private FunctionSegment createSequenceFunction(final ColumnNameContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.name().getText(), getOriginalText(ctx));
         OwnerContext owner = ctx.owner();
@@ -561,6 +679,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 访问 {@code ViewName} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     */
     @Override
     public final ASTNode visitViewName(final ViewNameContext ctx) {
         SimpleTableSegment result = new SimpleTableSegment(new TableNameSegment(ctx.name().getStart().getStartIndex(),
@@ -572,6 +693,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 访问 {@code MaterializedViewName} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     */
     @Override
     public final ASTNode visitMaterializedViewName(final MaterializedViewNameContext ctx) {
         SimpleTableSegment result = new SimpleTableSegment(new TableNameSegment(ctx.name().getStart().getStartIndex(),
@@ -583,38 +707,59 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 访问 {@code IndexName} 语法节点，构造 {@code IndexNameSegment}、{@code IndexSegment}.
+     */
     @Override
     public final ASTNode visitIndexName(final IndexNameContext ctx) {
         IndexNameSegment indexName = new IndexNameSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), (IdentifierValue) visit(ctx.name()));
         return new IndexSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), indexName);
     }
     
+    /**
+     * 访问 {@code Function} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public final ASTNode visitFunction(final FunctionContext ctx) {
         return new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ((IdentifierValue) visit(ctx.name())).getValue(), ctx.getText());
     }
     
+    /**
+     * 访问 {@code PackageName} 语法节点，构造 {@code PackageSegment}.
+     */
     @Override
     public final ASTNode visitPackageName(final PackageNameContext ctx) {
         return new PackageSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (IdentifierValue) visit(ctx.name()));
     }
     
+    /**
+     * 访问 {@code TypeName} 语法节点，构造 {@code TypeSegment}.
+     */
     @Override
     public final ASTNode visitTypeName(final TypeNameContext ctx) {
         return new TypeSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (IdentifierValue) visit(ctx.name()));
     }
     
+    /**
+     * 访问 {@code IndexTypeName} 语法节点，构造 {@code IndexTypeSegment}.
+     */
     @Override
     public final ASTNode visitIndexTypeName(final IndexTypeNameContext ctx) {
         return new IndexTypeSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (IdentifierValue) visit(ctx.name()));
     }
     
+    /**
+     * 访问 {@code ConstraintName} 语法节点，构造 {@code IdentifierValue}、{@code ConstraintSegment}.
+     */
     @Override
     public final ASTNode visitConstraintName(final ConstraintNameContext ctx) {
         IdentifierValue constraintName = 1 == ctx.identifier().size() ? (IdentifierValue) visit(ctx.identifier(0)) : new IdentifierValue(ctx.getText());
         return new ConstraintSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), constraintName);
     }
     
+    /**
+     * 访问 {@code TableNames} 语法节点，构造 {@code CollectionValue}.
+     */
     @Override
     public final ASTNode visitTableNames(final TableNamesContext ctx) {
         CollectionValue<SimpleTableSegment> result = new CollectionValue<>();
@@ -624,6 +769,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 访问 {@code ColumnNames} 语法节点，构造 {@code CollectionValue}.
+     */
     @Override
     public final ASTNode visitColumnNames(final ColumnNamesContext ctx) {
         CollectionValue<ColumnSegment> result = new CollectionValue<>();
@@ -633,6 +781,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 访问 {@code Expr} 语法节点，构造 {@code NotExpression}.
+     */
     @Override
     public final ASTNode visitExpr(final ExprContext ctx) {
         if (null != ctx.booleanPrimary()) {
@@ -659,6 +810,14 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return new NotExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), (ExpressionSegment) visit(ctx.expr(0)), false);
     }
     
+    /**
+     * 访问 {@code ParenthesizedExpression} 语法节点，构造 {@code ParenthesesSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param leftParentheses left parentheses
+     * @param rightParentheses right parentheses
+     * @return 结果
+     */
     private ASTNode visitParenthesizedExpression(final ExprContext ctx, final TerminalNode leftParentheses, final TerminalNode rightParentheses) {
         ExprContext expression = ctx;
         while (null != expression.LP_()) {
@@ -674,6 +833,12 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 处理 {@code createMultisetExpression} 时使用 {@link MultisetExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code ASTNode} 类型的结果
+     */
     private ASTNode createMultisetExpression(final ExprContext ctx) {
         ExpressionSegment left = (ColumnSegment) visitColumnName(ctx.multisetExpr().columnName(0));
         ExpressionSegment right = (ColumnSegment) visitColumnName(ctx.multisetExpr().columnName(1));
@@ -682,6 +847,13 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return new MultisetExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, ctx.multisetExpr().multisetOperator().getText(), keyWord, text);
     }
     
+    /**
+     * 处理 {@code createDatetimeExpression} 时使用 {@link DatetimeExpression}、{@link ExpressionProjectionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param datetimeExpr datetime expr
+     * @return {@code ASTNode} 类型的结果
+     */
     private ASTNode createDatetimeExpression(final ExprContext ctx, final DatetimeExprContext datetimeExpr) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.expr(0));
         String text = ctx.start.getInputStream().getText(new Interval(ctx.start.getStartIndex(), ctx.stop.getStopIndex()));
@@ -693,6 +865,13 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return new DatetimeExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, text);
     }
     
+    /**
+     * 处理 {@code createBinaryOperationExpression} 时使用 {@link BinaryOperationExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param operator 运算符
+     * @return {@code ASTNode} 类型的结果
+     */
     private ASTNode createBinaryOperationExpression(final ExprContext ctx, final String operator) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.expr(0));
         ExpressionSegment right = (ExpressionSegment) visit(ctx.expr(1));
@@ -700,6 +879,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return new BinaryOperationExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, operator, text);
     }
     
+    /**
+     * 访问 {@code BooleanPrimary} 语法节点，构造 {@code LiteralExpressionSegment}、{@code BinaryOperationExpression}.
+     */
     @Override
     public final ASTNode visitBooleanPrimary(final BooleanPrimaryContext ctx) {
         if (null != ctx.IS()) {
@@ -734,6 +916,12 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return visit(ctx.predicate());
     }
     
+    /**
+     * 处理 {@code createCompareSegment} 时使用 {@link SubqueryExpressionSegment}、{@link SubquerySegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code ASTNode} 类型的结果
+     */
     private ASTNode createCompareSegment(final BooleanPrimaryContext ctx) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.booleanPrimary());
         ExpressionSegment right;
@@ -748,6 +936,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return new BinaryOperationExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, operator, text);
     }
     
+    /**
+     * 访问 {@code Predicate} 语法节点，构造 {@code CommonExpressionSegment}.
+     */
     @Override
     public final ASTNode visitPredicate(final PredicateContext ctx) {
         if (null != ctx.IN()) {
@@ -768,6 +959,12 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return visit(ctx.bitExpr(0));
     }
     
+    /**
+     * 创建中片段.构造过程使用 {@link ListExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code InExpression} 类型的结果
+     */
     private InExpression createInSegment(final PredicateContext ctx) {
         ExpressionSegment left = createInExpressionLeft(ctx);
         ExpressionSegment right;
@@ -789,6 +986,12 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return new InExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, not);
     }
     
+    /**
+     * 处理 {@code createInExpressionLeft} 时使用 {@link RowExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private ExpressionSegment createInExpressionLeft(final PredicateContext ctx) {
         ExpressionSegment result = (ExpressionSegment) visit(ctx.bitExpr(0));
         if (result instanceof ListExpression) {
@@ -799,6 +1002,12 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 处理 {@code createBinaryOperationExpressionFromLike} 时使用 {@link ListExpression}、{@link BinaryOperationExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code BinaryOperationExpression} 类型的结果
+     */
     private BinaryOperationExpression createBinaryOperationExpressionFromLike(final PredicateContext ctx) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.bitExpr(0));
         ListExpression right = new ListExpression(ctx.simpleExpr(0).start.getStartIndex(), ctx.simpleExpr().get(ctx.simpleExpr().size() - 1).stop.getStopIndex());
@@ -810,6 +1019,12 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return new BinaryOperationExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, operator, text);
     }
     
+    /**
+     * 上层入口见 {@link #createBinaryOperationExpressionFromLike}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code String} 类型的结果
+     */
     private String getLikeOperator(final PredicateContext ctx) {
         if (null != ctx.LIKEC()) {
             return ctx.LIKEC().getText().toUpperCase();
@@ -820,6 +1035,12 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return (null == ctx.LIKE4() ? ctx.LIKE().getText() : ctx.LIKE4().getText()).toUpperCase();
     }
     
+    /**
+     * 处理 {@code createBetweenSegment} 时使用 {@link BetweenExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code BetweenExpression} 类型的结果
+     */
     private BetweenExpression createBetweenSegment(final PredicateContext ctx) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.bitExpr(0));
         ExpressionSegment between = (ExpressionSegment) visit(ctx.bitExpr(1));
@@ -828,6 +1049,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return new BetweenExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, between, and, not);
     }
     
+    /**
+     * 访问 {@code BitExpr} 语法节点，构造 {@code BinaryOperationExpression}.
+     */
     @Override
     public final ASTNode visitBitExpr(final BitExprContext ctx) {
         if (null != ctx.simpleExpr()) {
@@ -840,6 +1064,13 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return new BinaryOperationExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, operator, text);
     }
     
+    /**
+     * 创建表达式片段.构造过程使用 {@link LiteralExpressionSegment}.
+     *
+     * @param astNode ast node
+     * @param context 上下文
+     * @return {@code ASTNode} 类型的结果
+     */
     private ASTNode createExpressionSegment(final ASTNode astNode, final ParserRuleContext context) {
         if (astNode instanceof StringLiteralValue) {
             return new LiteralExpressionSegment(context.start.getStartIndex(), context.stop.getStopIndex(), ((StringLiteralValue) astNode).getValue());
@@ -862,6 +1093,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return astNode;
     }
     
+    /**
+     * 访问 {@code SimpleExpr} 语法节点，构造 {@code SubquerySegment}、{@code OuterJoinExpression}.
+     */
     @Override
     public final ASTNode visitSimpleExpr(final SimpleExprContext ctx) {
         int startIndex = ctx.getStart().getStartIndex();
@@ -901,6 +1135,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return visitRemainSimpleExpr(ctx, startIndex, stopIndex);
     }
     
+    /**
+     * 访问 {@code Pseudorecord} 语法节点，构造 {@code CommonExpressionSegment}、{@code ColumnSegment}.
+     */
     @Override
     public ASTNode visitPseudorecord(final PseudorecordContext ctx) {
         if (null == ctx.NEW() && null == ctx.OLD()) {
@@ -928,10 +1165,24 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 可从本类的 {@link #visitSimpleExpr} 和 {@link #registerParameterMarkers} 跟入此方法.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code ParameterMarkerExpressionSegment} 类型的结果
+     */
     protected ParameterMarkerExpressionSegment createParameterMarkerExpressionSegment(final ParameterMarkerContext ctx) {
         return createParameterMarkerExpressionSegment((ParameterMarkerValue) visit(ctx), ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex());
     }
     
+    /**
+     * 对 {@code globalParameterMarkerSegments} 执行追加条目操作.
+     *
+     * @param parameterMarker parameter marker
+     * @param startIndex 片段起始位置
+     * @param stopIndex 片段结束位置
+     * @return 结果
+     */
     private ParameterMarkerExpressionSegment createParameterMarkerExpressionSegment(final ParameterMarkerValue parameterMarker, final int startIndex, final int stopIndex) {
         ParameterMarkerExpressionSegment result = new ParameterMarkerExpressionSegment(startIndex, stopIndex, parameterMarker.getValue(), parameterMarker.getType());
         globalParameterMarkerSegments.add(result);
@@ -939,6 +1190,14 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 访问 {@code RemainSimpleExpr} 语法节点，构造 {@code BinaryOperationExpression}、{@code UnaryOperationExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param startIndex 片段起始位置
+     * @param stopIndex 片段结束位置
+     * @return {@code ASTNode} 类型的结果
+     */
     private ASTNode visitRemainSimpleExpr(final SimpleExprContext ctx, final int startIndex, final int stopIndex) {
         if (null != ctx.OR_()) {
             ExpressionSegment left = (ExpressionSegment) visit(ctx.simpleExpr(0));
@@ -967,6 +1226,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return new CommonExpressionSegment(startIndex, stopIndex, ctx.getText(), Collections.emptyList());
     }
     
+    /**
+     * 访问 {@code CaseExpression} 语法节点，构造 {@code CaseWhenExpression}.
+     */
     @Override
     public ASTNode visitCaseExpression(final CaseExpressionContext ctx) {
         ExpressionSegment caseExpr = null == ctx.simpleExpr() ? null : (ExpressionSegment) visit(ctx.simpleExpr());
@@ -980,6 +1242,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return new CaseWhenExpression(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), caseExpr, whenExprs, thenExprs, elseExpr);
     }
     
+    /**
+     * 访问 {@code PrivateExprOfDb} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitPrivateExprOfDb(final PrivateExprOfDbContext ctx) {
         if (null != ctx.intervalExpression()) {
@@ -988,6 +1253,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return super.visitPrivateExprOfDb(ctx);
     }
     
+    /**
+     * 访问 {@code IntervalExpression} 语法节点，构造 {@code IntervalExpressionProjection}.
+     */
     @Override
     public ASTNode visitIntervalExpression(final IntervalExpressionContext ctx) {
         IntervalExpressionProjection result = new IntervalExpressionProjection(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (ExpressionSegment) visit(ctx.expr(0)),
@@ -1000,6 +1268,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 访问 {@code IntervalDayToSecondExpression} 语法节点，构造 {@code IntervalDayToSecondExpression}.
+     */
     @Override
     public ASTNode visitIntervalDayToSecondExpression(final IntervalDayToSecondExpressionContext ctx) {
         IntervalDayToSecondExpression result = new IntervalDayToSecondExpression(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(),
@@ -1013,6 +1284,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 访问 {@code IntervalYearToMonthExpression} 语法节点，构造 {@code IntervalYearToMonthExpression}.
+     */
     @Override
     public ASTNode visitIntervalYearToMonthExpression(final IntervalYearToMonthExpressionContext ctx) {
         IntervalYearToMonthExpression result = new IntervalYearToMonthExpression(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(),
@@ -1023,6 +1297,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 访问 {@code FunctionCall} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public final ASTNode visitFunctionCall(final FunctionCallContext ctx) {
         if (null != ctx.aggregationFunction()) {
@@ -1049,6 +1326,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         throw new IllegalStateException("FunctionCallContext must have aggregationFunction, regularFunction, analyticFunction or specialFunction.");
     }
     
+    /**
+     * 访问 {@code AnalyticFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitAnalyticFunction(final AnalyticFunctionContext ctx) {
         String functionName = null == ctx.analyticFunctionName() ? ctx.specifiedAnalyticFunctionName.getText() : ctx.analyticFunctionName().getText();
@@ -1062,6 +1342,12 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #visitAnalyticFunction}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private Collection<ExpressionSegment> getAnalyticFunctionParameters(final AnalyticFunctionContext ctx) {
         Collection<ExpressionSegment> result = getExpressions(ctx.expr());
         if (null != ctx.leadLagInfo()) {
@@ -1072,6 +1358,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 访问 {@code AggregationFunction} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public final ASTNode visitAggregationFunction(final AggregationFunctionContext ctx) {
         String aggregationType = ctx.aggregationFunctionName().getText();
@@ -1080,6 +1369,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
                 : createAggregationFunctionSegment(ctx, aggregationType);
     }
     
+    /**
+     * 访问 {@code WmConcatFunction} 语法节点，构造 {@code FunctionSegment}、{@code OwnerSegment}.
+     */
     @Override
     public ASTNode visitWmConcatFunction(final WmConcatFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.WM_CONCAT().getText(), getOriginalText(ctx));
@@ -1094,6 +1386,13 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 处理 {@code createAggregationFunctionSegment} 时使用 {@link FunctionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param aggregationType aggregation type
+     * @return 结果
+     */
     private FunctionSegment createAggregationFunctionSegment(final AggregationFunctionContext ctx, final String aggregationType) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), aggregationType, getOriginalText(ctx));
         result.getParameters().addAll(getExpressions(ctx.expr()));
@@ -1101,6 +1400,13 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 处理 {@code createAggregationSegment} 时使用 {@link AggregationDistinctProjectionSegment}、{@link AggregationProjectionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param aggregationType aggregation type
+     * @return 结果
+     */
     private ASTNode createAggregationSegment(final AggregationFunctionContext ctx, final String aggregationType) {
         AggregationType type = AggregationType.valueOf(aggregationType.toUpperCase());
         if (null != ctx.DISTINCT() || null != ctx.UNIQUE()) {
@@ -1116,10 +1422,23 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 可从本类的 {@link #createAggregationFunctionSegment} 和 {@link #createAggregationSegment} 跟入此方法.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<WindowItemSegment> createWindowItemSegment(final AggregationFunctionContext ctx) {
         return createWindowItemSegment(getAggregationOrderByClause(ctx), getAggregationOverClause(ctx));
     }
     
+    /**
+     * 满足 {@code null == orderByClause && null == overClause}时返回 {@code Optional.empty()}.
+     *
+     * @param orderByClause order by clause
+     * @param overClause over clause
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<WindowItemSegment> createWindowItemSegment(final OrderByClauseContext orderByClause, final OverClauseContext overClause) {
         if (null == orderByClause && null == overClause) {
             return Optional.empty();
@@ -1150,6 +1469,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return overClauses.isEmpty() ? null : overClauses.get(0);
     }
     
+    /**
+     * 访问 {@code OverClause} 语法节点，构造 {@code WindowItemSegment}.
+     */
     @Override
     public ASTNode visitOverClause(final OverClauseContext ctx) {
         WindowItemSegment result = new WindowItemSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex());
@@ -1160,6 +1482,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 访问 {@code AnalyticClause} 语法节点，构造 {@code WindowItemSegment}.
+     */
     @Override
     public ASTNode visitAnalyticClause(final AnalyticClauseContext ctx) {
         WindowItemSegment result = new WindowItemSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex());
@@ -1175,15 +1500,27 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 取得分区列表片段集合.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 分区列表片段集合
+     */
     protected Collection<ExpressionSegment> getPartitionListSegments(final QueryPartitionClauseContext ctx) {
         return null == ctx.exprs() ? getExpressions(ctx.exprList()) : getExpressions(ctx.exprs().expr());
     }
     
+    /**
+     * 访问 {@code WindowingClause} 语法节点，构造 {@code CommonExpressionSegment}.
+     */
     @Override
     public ASTNode visitWindowingClause(final WindowingClauseContext ctx) {
         return new CommonExpressionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), getOriginalText(ctx), getExpressions(ctx.expr()));
     }
     
+    /**
+     * 访问 {@code XmlFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitXmlFunction(final XmlFunctionContext ctx) {
         if (null != ctx.xmlAggFunction()) {
@@ -1227,6 +1564,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 访问 {@code XmlElementFunction} 语法节点，构造 {@code XmlElementFunctionSegment}.
+     */
     @Override
     public ASTNode visitXmlElementFunction(final XmlElementFunctionContext ctx) {
         XmlElementFunctionSegment result =
@@ -1240,6 +1580,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 访问 {@code XmlCdataFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitXmlCdataFunction(final XmlCdataFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), ctx.XMLCDATA().getText(), getOriginalText(ctx));
@@ -1247,6 +1590,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 访问 {@code XmlAggFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitXmlAggFunction(final XmlAggFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.XMLAGG().getText(), getOriginalText(ctx));
@@ -1268,6 +1614,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         }
     }
     
+    /**
+     * 访问 {@code XmlColattvalFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitXmlColattvalFunction(final XmlColattvalFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), ctx.XMLCOLATTVAL().getText(), getOriginalText(ctx));
@@ -1276,6 +1625,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 访问 {@code XmlExistsFunction} 语法节点，构造 {@code XmlQueryAndExistsFunctionSegment}.
+     */
     @Override
     public ASTNode visitXmlExistsFunction(final XmlExistsFunctionContext ctx) {
         XmlQueryAndExistsFunctionSegment result =
@@ -1285,6 +1637,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 访问 {@code XmlForestFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitXmlForestFunction(final XmlForestFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), ctx.XMLFOREST().getText(), getOriginalText(ctx));
@@ -1293,11 +1648,17 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 访问 {@code XmlParseFunction} 语法节点，构造 {@code ExpressionProjectionSegment}.
+     */
     @Override
     public ASTNode visitXmlParseFunction(final XmlParseFunctionContext ctx) {
         return new ExpressionProjectionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), getOriginalText(ctx), (ExpressionSegment) visit(ctx.expr()));
     }
     
+    /**
+     * 访问 {@code XmlPiFunction} 语法节点，构造 {@code XmlPiFunctionSegment}.
+     */
     @Override
     public ASTNode visitXmlPiFunction(final XmlPiFunctionContext ctx) {
         if (null != ctx.identifier()) {
@@ -1308,6 +1669,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
                 (ExpressionSegment) visit(ctx.expr(0)), (ExpressionSegment) visit(ctx.expr(1)), getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code XmlQueryFunction} 语法节点，构造 {@code XmlQueryAndExistsFunctionSegment}.
+     */
     @Override
     public ASTNode visitXmlQueryFunction(final XmlQueryFunctionContext ctx) {
         XmlQueryAndExistsFunctionSegment result =
@@ -1317,6 +1681,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 访问 {@code XmlRootFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitXmlRootFunction(final XmlRootFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), ctx.XMLROOT().getText(), getOriginalText(ctx));
@@ -1325,6 +1692,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 访问 {@code XmlSerializeFunction} 语法节点，构造 {@code XmlSerializeFunctionSegment}.
+     */
     @Override
     public ASTNode visitXmlSerializeFunction(final XmlSerializeFunctionContext ctx) {
         String dataType = null == ctx.dataType() ? null : ctx.dataType().getText();
@@ -1335,6 +1705,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
                 dataType, encoding, version, identSize, getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code XmlTableFunction} 语法节点，构造 {@code XmlTableFunctionSegment}.
+     */
     @Override
     public ASTNode visitXmlTableFunction(final XmlTableFunctionContext ctx) {
         XmlNamespacesClauseSegment xmlNamespacesClause = null == ctx.xmlNamespacesClause() ? null : (XmlNamespacesClauseSegment) visit(ctx.xmlNamespacesClause());
@@ -1342,6 +1715,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
                 xmlNamespacesClause, ctx.STRING_().getText(), (XmlTableOptionsSegment) visit(ctx.xmlTableOptions()), getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code XmlNamespacesClause} 语法节点，构造 {@code XmlNamespacesClauseSegment}.
+     */
     @Override
     public ASTNode visitXmlNamespacesClause(final XmlNamespacesClauseContext ctx) {
         // TODO : throw exception if more than one defaultString exists in a xml name space clause
@@ -1353,6 +1729,12 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #visitXmlNamespacesClause}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code String} 类型的结果
+     */
     private String getDefaultXmlNamespaceString(final XmlNamespacesClauseContext ctx) {
         for (DefaultStringContext each : ctx.defaultString()) {
             if (null != each && null != each.STRING_()) {
@@ -1362,11 +1744,17 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return null;
     }
     
+    /**
+     * 访问 {@code XmlNamespaceStringAsIdentifier} 语法节点，构造 {@code XmlNamespaceStringAsIdentifierSegment}.
+     */
     @Override
     public ASTNode visitXmlNamespaceStringAsIdentifier(final XmlNamespaceStringAsIdentifierContext ctx) {
         return new XmlNamespaceStringAsIdentifierSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), ctx.STRING_().getText(), ctx.identifier().getText(), getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code XmlTableOptions} 语法节点，构造 {@code XmlTableOptionsSegment}.
+     */
     @Override
     public ASTNode visitXmlTableOptions(final XmlTableOptionsContext ctx) {
         XmlTableOptionsSegment result = new XmlTableOptionsSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), getOriginalText(ctx));
@@ -1380,6 +1768,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 访问 {@code XmlTableColumn} 语法节点，构造 {@code XmlTableColumnSegment}.
+     */
     @Override
     public ASTNode visitXmlTableColumn(final XmlTableColumnContext ctx) {
         String dataType = null == ctx.dataType() ? null : ctx.dataType().getText();
@@ -1388,6 +1779,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return new XmlTableColumnSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), ctx.columnName().getText(), dataType, path, defaultExpr, getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code XmlIsSchemaValidFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitXmlIsSchemaValidFunction(final XmlIsSchemaValidFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), ctx.ISSCHEMAVALID().getText(), getOriginalText(ctx));
@@ -1399,6 +1793,12 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * {@code exprList}为空时返回 {@code Collections.emptyList()}.
+     *
+     * @param exprList expr list
+     * @return 表达式集合
+     */
     private Collection<ExpressionSegment> getExpressions(final ExprListContext exprList) {
         if (null == exprList) {
             return Collections.emptyList();
@@ -1406,6 +1806,12 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return getExpressions(exprList.exprs().expr());
     }
     
+    /**
+     * {@code exprList}为空时返回 {@code Collections.emptyList()}.
+     *
+     * @param exprList expr list
+     * @return 表达式集合
+     */
     private Collection<ExpressionSegment> getExpressions(final List<ExprContext> exprList) {
         if (null == exprList) {
             return Collections.emptyList();
@@ -1417,6 +1823,12 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 为 {@link #createAggregationSegment} 计算所需结果，返回路径使用 {@code result.toString()}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code String} 类型的结果
+     */
     private String getDistinctExpression(final AggregationFunctionContext ctx) {
         StringBuilder result = new StringBuilder();
         for (int i = 3; i < ctx.getChildCount() - 1; i++) {
@@ -1425,6 +1837,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result.toString();
     }
     
+    /**
+     * 访问 {@code SpecialFunction} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public final ASTNode visitSpecialFunction(final SpecialFunctionContext ctx) {
         if (null != ctx.castFunction()) {
@@ -1477,6 +1892,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
                         + "trimFunction, toDateFunction, approxCount, predictionCostFunction, jsonObjectFunction or featureFunction.");
     }
     
+    /**
+     * 访问 {@code JsonObjectFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitJsonObjectFunction(final JsonObjectFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.JSON_OBJECT().getText(), getOriginalText(ctx));
@@ -1486,16 +1904,25 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 访问 {@code PredictionCostFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitPredictionCostFunction(final PredictionCostFunctionContext ctx) {
         return new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.PREDICTION_COST().getText(), getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code ApproxRank} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitApproxRank(final ApproxRankContext ctx) {
         return new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.APPROX_RANK().getText(), getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code CursorFunction} 语法节点，构造 {@code FunctionSegment}、{@code SubqueryExpressionSegment}.
+     */
     @Override
     public ASTNode visitCursorFunction(final CursorFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.CURSOR().toString(), ctx.getText());
@@ -1505,6 +1932,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 访问 {@code ToDateFunction} 语法节点，构造 {@code FunctionSegment}、{@code LiteralExpressionSegment}.
+     */
     @Override
     public ASTNode visitToDateFunction(final ToDateFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.TO_DATE().getText(), getOriginalText(ctx));
@@ -1514,6 +1944,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 访问 {@code TranslateFunction} 语法节点，构造 {@code FunctionSegment}、{@code LiteralExpressionSegment}.
+     */
     @Override
     public final ASTNode visitTranslateFunction(final TranslateFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.TRANSLATE().getText(), getOriginalText(ctx));
@@ -1523,6 +1956,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 访问 {@code SetFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public final ASTNode visitSetFunction(final SetFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.SET().getText(), getOriginalText(ctx));
@@ -1530,6 +1966,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 访问 {@code CastFunction} 语法节点，构造 {@code FunctionSegment}、{@code SubqueryExpressionSegment}.
+     */
     @Override
     public final ASTNode visitCastFunction(final CastFunctionContext ctx) {
         FunctionSegment result;
@@ -1548,6 +1987,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 访问 {@code CharFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public final ASTNode visitCharFunction(final CharFunctionContext ctx) {
         FunctionSegment result;
@@ -1560,6 +2002,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 访问 {@code ExtractFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitExtractFunction(final ExtractFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.EXTRACT().getText(), getOriginalText(ctx));
@@ -1567,6 +2012,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 访问 {@code FormatFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitFormatFunction(final FormatFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.FORMAT().getText(), getOriginalText(ctx));
@@ -1574,6 +2022,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 访问 {@code FirstOrLastValueFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitFirstOrLastValueFunction(final FirstOrLastValueFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(),
@@ -1583,6 +2034,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 访问 {@code TrimFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitTrimFunction(final TrimFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.TRIM().getText(), getOriginalText(ctx));
@@ -1593,11 +2047,17 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 访问 {@code FeatureFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitFeatureFunction(final FeatureFunctionContext ctx) {
         return new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.featureFunctionName().getText(), getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code RegularFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public final ASTNode visitRegularFunction(final RegularFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.regularFunctionName().getText(), getOriginalText(ctx));
@@ -1611,6 +2071,12 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 处理 {@code createRegularFunctionCallNameSegment} 时使用 {@link ProcedureCallNameSegment}、{@link IdentifierValue}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private ProcedureCallNameSegment createRegularFunctionCallNameSegment(final RegularFunctionContext ctx) {
         PackageSegment packageSegment = createRegularFunctionPackageSegment(ctx.owner());
         ProcedureCallNameSegment result = new ProcedureCallNameSegment(
@@ -1620,6 +2086,12 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * {@code ownerContexts}为空时返回 {@code null}.
+     *
+     * @param ownerContexts 归属对象上下文集合
+     * @return 结果
+     */
     private PackageSegment createRegularFunctionPackageSegment(final List<OwnerContext> ownerContexts) {
         if (ownerContexts.isEmpty()) {
             return null;
@@ -1632,6 +2104,12 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 创建归属对象片段.
+     *
+     * @param ownerContexts 归属对象上下文集合
+     * @return 结果
+     */
     private OwnerSegment createOwnerSegment(final List<OwnerContext> ownerContexts) {
         OwnerSegment result = null;
         for (OwnerContext each : ownerContexts) {
@@ -1646,6 +2124,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return ctx.owner().isEmpty() && "REF".equalsIgnoreCase(ctx.regularFunctionName().getText());
     }
     
+    /**
+     * 访问 {@code BuiltinFunctionsExpr} 语法节点，构造 {@code FunctionSegment}、{@code OwnerSegment}.
+     */
     @Override
     public final ASTNode visitBuiltinFunctionsExpr(final BuiltinFunctionsExprContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.builtinFunction().getText(), getOriginalText(ctx));
@@ -1655,6 +2136,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 访问 {@code DataTypeName} 语法节点，构造 {@code KeywordValue}.
+     */
     @Override
     public final ASTNode visitDataTypeName(final DataTypeNameContext ctx) {
         Collection<String> dataTypeNames = new LinkedList<>();
@@ -1664,6 +2148,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return new KeywordValue(String.join(" ", dataTypeNames));
     }
     
+    /**
+     * 访问 {@code OrderByClause} 语法节点，构造 {@code OrderBySegment}.
+     */
     @Override
     public final ASTNode visitOrderByClause(final OrderByClauseContext ctx) {
         Collection<OrderByItemSegment> items = new LinkedList<>();
@@ -1673,6 +2160,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return new OrderBySegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), items);
     }
     
+    /**
+     * 访问 {@code OrderByItem} 语法节点，构造 {@code ColumnOrderByItemSegment}、{@code IndexOrderByItemSegment}.
+     */
     @Override
     public final ASTNode visitOrderByItem(final OrderByItemContext ctx) {
         OrderDirection orderDirection = null == ctx.DESC() ? OrderDirection.ASC : OrderDirection.DESC;
@@ -1689,6 +2179,12 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
                 getOriginalText(ctx.expr()), orderDirection, nullsOrderType, (ExpressionSegment) visit(ctx.expr()));
     }
     
+    /**
+     * 满足 {@code null == ctx.FIRST() && null == ctx.LAST()}时返回 {@code null}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code NullsOrderType} 类型的结果
+     */
     private NullsOrderType generateNullsOrderType(final OrderByItemContext ctx) {
         if (null == ctx.FIRST() && null == ctx.LAST()) {
             return null;
@@ -1696,6 +2192,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return null == ctx.FIRST() ? NullsOrderType.LAST : NullsOrderType.FIRST;
     }
     
+    /**
+     * 访问 {@code DataType} 语法节点，构造 {@code DataTypeSegment}.
+     */
     @Override
     public final ASTNode visitDataType(final DataTypeContext ctx) {
         DataTypeSegment result = new DataTypeSegment();
@@ -1720,6 +2219,12 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         return result;
     }
     
+    /**
+     * 满足 {@code null == ctx.fractionalSecondPrecision()}时提前结束本次处理.
+     *
+     * @param dataType 数据类型
+     * @param ctx 当前语法规则的解析上下文
+     */
     private void appendDatetimeTypeSuffix(final DataTypeSegment dataType, final DatetimeTypeSuffixContext ctx) {
         Collection<String> suffixKeywords = new LinkedList<>();
         for (int i = 0; i < ctx.getChildCount(); i++) {
@@ -1738,6 +2243,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         dataType.setDataLength(dataLength);
     }
     
+    /**
+     * 访问 {@code DataTypeLength} 语法节点，构造 {@code DataTypeLengthSegment}.
+     */
     @Override
     public final ASTNode visitDataTypeLength(final DataTypeLengthContext ctx) {
         DataTypeLengthSegment result = new DataTypeLengthSegment();
@@ -1758,9 +2266,10 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
+     * 取得原始文本。
      * Get original text.
      *
-     * @param ctx context
+     * @param ctx 当前语法规则的解析上下文 (context)
      * @return original text
      */
     protected String getOriginalText(final ParserRuleContext ctx) {
@@ -1768,6 +2277,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
+     * 对 {@code statementParameterMarkerSegments} 执行清空已有条目操作。
      * Pop all statement parameter marker segments.
      *
      * @return all statement parameter marker segments
@@ -1810,6 +2320,9 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
         --cursorForLoopLevel;
     }
     
+    /**
+     * SQL 解析中的{@code ParameterMarkerScanState}，保存下标、结果、{@code inStringLiteral}.
+     */
     private static final class ParameterMarkerScanState {
         
         private int index;

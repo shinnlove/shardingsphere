@@ -28,10 +28,16 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.SQLStatemen
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.SelectStatement;
 
 /**
+ * 扩展 {@link QualifiedReadwriteSplittingDataSourceRouter}，提供 {@code QualifiedReadwriteSplittingPrimaryDataSourceRouter} 的专用实现。
  * Qualified data source primary router for readwrite-splitting.
  */
 public final class QualifiedReadwriteSplittingPrimaryDataSourceRouter implements QualifiedReadwriteSplittingDataSourceRouter {
     
+    /**
+     * 取 {@code isPrimaryRoute} 的返回值作为本次调用结果.
+     *
+     * @see QualifiedReadwriteSplittingDataSourceRouter#isQualified
+     */
     @Override
     public boolean isQualified(final SQLStatementContext sqlStatementContext, final ReadwriteSplittingDataSourceGroupRule rule, final HintValueContext hintValueContext) {
         return isPrimaryRoute(sqlStatementContext, hintValueContext);
@@ -41,12 +47,24 @@ public final class QualifiedReadwriteSplittingPrimaryDataSourceRouter implements
         return isWriteRouteStatement(sqlStatementContext) || isHintWriteRouteOnly(hintValueContext);
     }
     
+    /**
+     * 上层入口见 {@link #isPrimaryRoute}.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @return 条件满足时返回 true
+     */
     private boolean isWriteRouteStatement(final SQLStatementContext sqlStatementContext) {
         SQLStatement sqlStatement = sqlStatementContext.getSqlStatement();
         return containsLockSegment(sqlStatement) || containsLastInsertIdProjection(sqlStatementContext) || !isSelectStatement(sqlStatement)
                 || !SQLStatementContextExtractor.getDataModificationBaseContexts(sqlStatementContext).isEmpty();
     }
     
+    /**
+     * 检查是否包含锁片段.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 条件满足时返回 true
+     */
     private boolean containsLockSegment(final SQLStatement sqlStatement) {
         return sqlStatement instanceof SelectStatement && ((SelectStatement) sqlStatement).getLock().isPresent();
     }
@@ -55,14 +73,31 @@ public final class QualifiedReadwriteSplittingPrimaryDataSourceRouter implements
         return sqlStatementContext instanceof SelectStatementContext && ((SelectStatementContext) sqlStatementContext).getProjectionsContext().isContainsLastInsertIdProjection();
     }
     
+    /**
+     * 最终按 {@code sqlStatement instanceof SelectStatement} 判断.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 条件满足时返回 true
+     */
     private boolean isSelectStatement(final SQLStatement sqlStatement) {
         return sqlStatement instanceof SelectStatement;
     }
     
+    /**
+     * 最终按 {@code HintManager.isWriteRouteOnly() || hintValueContext.isWriteRouteOnly()} 判断.
+     *
+     * @param hintValueContext 从 SQL 提取的 Hint 信息
+     * @return 条件满足时返回 true
+     */
     private boolean isHintWriteRouteOnly(final HintValueContext hintValueContext) {
         return HintManager.isWriteRouteOnly() || hintValueContext.isWriteRouteOnly();
     }
     
+    /**
+     * 取 {@code rule.getWriteDataSource} 的返回值作为本次调用结果.
+     *
+     * @see QualifiedReadwriteSplittingDataSourceRouter#route
+     */
     @Override
     public String route(final ReadwriteSplittingDataSourceGroupRule rule) {
         return rule.getWriteDataSource();

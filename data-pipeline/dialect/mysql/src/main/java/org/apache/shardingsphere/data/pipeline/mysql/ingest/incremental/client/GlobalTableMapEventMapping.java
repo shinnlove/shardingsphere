@@ -25,6 +25,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 从 {@link #getTableMapEventMap} 可进入数据管道的处理逻辑。
  * Global table map event mapping.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -33,9 +34,10 @@ public final class GlobalTableMapEventMapping {
     private static final Map<String, Map<Long, MySQLBinlogTableMapEventPacket>> TABLE_MAP_EVENT_MAPPING = new ConcurrentHashMap<>();
     
     /**
+     * 取得表映射事件映射。
      * Get table map event map by database URL.
      *
-     * @param databaseURL database URL
+     * @param databaseURL 数据库URL (database URL)
      * @return table map event map
      */
     public static Map<Long, MySQLBinlogTableMapEventPacket> getTableMapEventMap(final String databaseURL) {

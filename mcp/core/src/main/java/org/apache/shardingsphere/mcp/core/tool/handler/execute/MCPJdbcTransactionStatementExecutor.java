@@ -28,6 +28,7 @@ import org.apache.shardingsphere.mcp.support.database.capability.MCPDatabaseCapa
 import org.apache.shardingsphere.mcp.support.database.tool.result.SQLExecutionResult;
 
 /**
+ * MCP 服务中的{@code MCPJdbcTransactionStatementExecutor}，保存{@code sessionManager}。
  * MCP JDBC transaction statement executor.
  */
 @RequiredArgsConstructor
@@ -36,10 +37,11 @@ public final class MCPJdbcTransactionStatementExecutor {
     private final MCPSessionManager sessionManager;
     
     /**
+     * 本方法包含 {@link MCPInvalidRequestException}、{@link MCPTransactionStateException} 的构造逻辑。
      * Execute one transaction-control or savepoint command with resolved database capability.
      *
-     * @param sessionId session identifier
-     * @param databaseName logical database name
+     * @param sessionId 会话标识 (session identifier)
+     * @param databaseName 逻辑数据库名称 (logical database name)
      * @param databaseCapability resolved database capability
      * @param classificationResult statement classification result
      * @return execution result
@@ -71,6 +73,14 @@ public final class MCPJdbcTransactionStatementExecutor {
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code MCPInvalidRequestException} 说明失败原因.
+     *
+     * @param sessionId 会话标识
+     * @param databaseCapability database capability
+     * @param classificationResult classification result
+     * @throws MCPInvalidRequestException 命中方法体中的异常分支
+     */
     private void executeSavepointStatement(final String sessionId, final MCPDatabaseCapability databaseCapability, final ClassificationResult classificationResult) {
         String statementType = classificationResult.getStatementType();
         String savepointName = classificationResult.getSavepointName().orElse("");
@@ -89,37 +99,83 @@ public final class MCPJdbcTransactionStatementExecutor {
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalArgumentException} 说明失败原因.
+     *
+     * @param savepointName savepoint name
+     * @return 结果
+     */
     private String getRequiredSavepointName(final String savepointName) {
         String result = savepointName.trim();
         ShardingSpherePreconditions.checkNotEmpty(result, () -> new IllegalArgumentException("Savepoint name is required."));
         return result;
     }
     
+    /**
+     * 校验失败的分支使用 {@code MCPUnsupportedException} 说明失败原因.
+     *
+     * @param sessionId 会话标识
+     * @param databaseName 逻辑数据库名称
+     * @param databaseCapability database capability
+     */
     private void executeBeginTransaction(final String sessionId, final String databaseName, final MCPDatabaseCapability databaseCapability) {
         ShardingSpherePreconditions.checkState(databaseCapability.supportsTransactionControl(), () -> new MCPUnsupportedException("Transaction control is not supported."));
         sessionManager.getTransactionResourceManager().beginTransaction(sessionId, databaseName);
     }
     
+    /**
+     * 校验失败的分支使用 {@code MCPUnsupportedException} 说明失败原因.
+     *
+     * @param sessionId 会话标识
+     * @param databaseCapability database capability
+     */
     private void executeCommit(final String sessionId, final MCPDatabaseCapability databaseCapability) {
         ShardingSpherePreconditions.checkState(databaseCapability.supportsTransactionControl(), () -> new MCPUnsupportedException("Transaction control is not supported."));
         sessionManager.getTransactionResourceManager().commitTransaction(sessionId);
     }
     
+    /**
+     * 校验失败的分支使用 {@code MCPUnsupportedException} 说明失败原因.
+     *
+     * @param sessionId 会话标识
+     * @param databaseCapability database capability
+     */
     private void executeRollback(final String sessionId, final MCPDatabaseCapability databaseCapability) {
         ShardingSpherePreconditions.checkState(databaseCapability.supportsTransactionControl(), () -> new MCPUnsupportedException("Transaction control is not supported."));
         sessionManager.getTransactionResourceManager().rollbackTransaction(sessionId);
     }
     
+    /**
+     * 校验失败的分支使用 {@code MCPUnsupportedException} 说明失败原因.
+     *
+     * @param sessionId 会话标识
+     * @param databaseCapability database capability
+     * @param savepointName savepoint name
+     */
     private void executeSavepoint(final String sessionId, final MCPDatabaseCapability databaseCapability, final String savepointName) {
         ShardingSpherePreconditions.checkState(databaseCapability.supportsSavepoint(), () -> new MCPUnsupportedException("Savepoint is not supported."));
         sessionManager.getTransactionResourceManager().createSavepoint(sessionId, savepointName);
     }
     
+    /**
+     * 校验失败的分支使用 {@code MCPUnsupportedException} 说明失败原因.
+     *
+     * @param sessionId 会话标识
+     * @param databaseCapability database capability
+     * @param savepointName savepoint name
+     */
     private void executeRollbackSavepoint(final String sessionId, final MCPDatabaseCapability databaseCapability, final String savepointName) {
         ShardingSpherePreconditions.checkState(databaseCapability.supportsSavepoint(), () -> new MCPUnsupportedException("Savepoint is not supported."));
         sessionManager.getTransactionResourceManager().rollbackToSavepoint(sessionId, savepointName);
     }
     
+    /**
+     * 校验失败的分支使用 {@code MCPUnsupportedException} 说明失败原因.
+     *
+     * @param sessionId 会话标识
+     * @param databaseCapability database capability
+     * @param savepointName savepoint name
+     */
     private void executeReleaseSavepoint(final String sessionId, final MCPDatabaseCapability databaseCapability, final String savepointName) {
         ShardingSpherePreconditions.checkState(databaseCapability.supportsSavepoint(), () -> new MCPUnsupportedException("Savepoint is not supported."));
         sessionManager.getTransactionResourceManager().releaseSavepoint(sessionId, savepointName);

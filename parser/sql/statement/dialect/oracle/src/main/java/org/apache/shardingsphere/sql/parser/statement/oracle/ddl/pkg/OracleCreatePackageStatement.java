@@ -43,6 +43,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 表示 {@code CREATE PACKAGE} 的语句模型。解析结果中的{@code packageName}、{@code packageEndName}、{@code body} 由这个节点保存。
  * Create package statement for Oracle.
  */
 @Getter
@@ -83,18 +84,19 @@ public final class OracleCreatePackageStatement extends DDLStatement implements 
     private final SQLStatementAttributes attributes;
     
     /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言。
      * Construct an Oracle create package statement.
      *
-     * @param databaseType database type
+     * @param databaseType 数据库方言类型 (database type)
      * @param packageName package name
      * @param packageEndName package end name, or {@code null} when absent
      * @param body whether this statement creates a package body
-     * @param replace whether existing package should be replaced
+     * @param replace 替换 (whether existing package should be replaced)
      * @param ifNotExists whether creation should be skipped when the package exists
      * @param edition edition mode, or {@code null} when unspecified
      * @param authorization authorization mode, or {@code null} when unspecified
      * @param initialization package initialization body, or {@code null} when absent
-     * @param tables tables referenced by package declaration types
+     * @param tables 表集合 (tables referenced by package declaration types)
      */
     public OracleCreatePackageStatement(final DatabaseType databaseType, final PackageSegment packageName, final PackageSegment packageEndName,
                                         final boolean body, final boolean replace, final boolean ifNotExists, final Edition edition, final Authorization authorization,
@@ -112,12 +114,18 @@ public final class OracleCreatePackageStatement extends DDLStatement implements 
                 new PackageTypeNamesSQLStatementAttribute(), new InternalSQLStatementsSQLStatementAttribute(sqlStatements));
     }
     
+    /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果.
+     *
+     * @see CreatePackageStatement#getPackageEndName
+     */
     @Override
     public Optional<PackageSegment> getPackageEndName() {
         return Optional.ofNullable(packageEndName);
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get package edition mode.
      *
      * @return package edition mode
@@ -127,6 +135,7 @@ public final class OracleCreatePackageStatement extends DDLStatement implements 
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get package authorization mode.
      *
      * @return package authorization mode
@@ -136,6 +145,7 @@ public final class OracleCreatePackageStatement extends DDLStatement implements 
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get package initialization body.
      *
      * @return package initialization body
@@ -145,6 +155,7 @@ public final class OracleCreatePackageStatement extends DDLStatement implements 
     }
     
     /**
+     * 枚举 SQL 解析中的{@code Edition} 取值。
      * Oracle package edition mode.
      */
     public enum Edition {
@@ -155,6 +166,7 @@ public final class OracleCreatePackageStatement extends DDLStatement implements 
     }
     
     /**
+     * 枚举 SQL 解析中的{@code Authorization} 取值。
      * Oracle package authorization mode.
      */
     public enum Authorization {

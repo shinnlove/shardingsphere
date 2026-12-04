@@ -29,6 +29,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.job.progress.yaml.swapper.YamlConsistencyCheckJobItemProgressSwapper#swapToObject} 构造。调用方可通过 {@link PipelineJobItemProgress}
+ *  的契约使用该实现。
  * Data consistency check job item progress.
  */
 @RequiredArgsConstructor
@@ -56,6 +58,11 @@ public final class ConsistencyCheckJobItemProgress implements PipelineJobItemPro
     @Setter
     private JobStatus status = JobStatus.RUNNING;
     
+    /**
+     * 由 {@code String.join(",", context.getTableNames())} 初始化 {@code tableNames}.
+     *
+     * @param context 上下文
+     */
     public ConsistencyCheckJobItemProgress(final ConsistencyCheckJobItemProgressContext context) {
         tableNames = String.join(",", context.getTableNames());
         ignoredTableNames = String.join(",", context.getIgnoredTableNames());

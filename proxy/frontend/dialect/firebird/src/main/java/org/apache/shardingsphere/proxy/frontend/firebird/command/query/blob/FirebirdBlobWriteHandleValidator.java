@@ -25,6 +25,7 @@ import org.apache.shardingsphere.proxy.frontend.firebird.command.query.blob.cach
 import org.apache.shardingsphere.proxy.frontend.firebird.command.query.blob.generator.FirebirdBlobHandleGenerator;
 
 /**
+ * 从 {@link #validate} 可进入Proxy 前端协议的处理逻辑。
  * Validates a BLOB handle used for a write operation for Firebird.
  *
  * <p>A handle that is still allocated but absent from the write cache belongs to a BLOB opened for reading,

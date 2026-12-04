@@ -21,6 +21,7 @@ import org.apache.shardingsphere.agent.plugin.core.spi.PluginTypedSPI;
 import org.apache.shardingsphere.agent.plugin.metrics.core.config.MetricConfiguration;
 
 /**
+ * 继承 {@link PluginTypedSPI}，声明更具体的接口契约。
  * Metrics collector factory.
  */
 public interface MetricsCollectorFactory extends PluginTypedSPI {

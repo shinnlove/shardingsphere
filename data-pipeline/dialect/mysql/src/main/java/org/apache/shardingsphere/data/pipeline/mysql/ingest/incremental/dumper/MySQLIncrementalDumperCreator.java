@@ -22,15 +22,26 @@ import org.apache.shardingsphere.data.pipeline.core.ingest.dumper.incremental.Di
 import org.apache.shardingsphere.data.pipeline.core.ingest.dumper.incremental.IncrementalDumper;
 
 /**
+ * 通过 {@link DialectIncrementalDumperCreator} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "MySQL"}。
  * MySQL incremental dumper creator.
  */
 public final class MySQLIncrementalDumperCreator implements DialectIncrementalDumperCreator {
     
+    /**
+     * 创建 {@link MySQLIncrementalDumper} 作为此分支的返回值.
+     *
+     * @see DialectIncrementalDumperCreator#create
+     */
     @Override
     public IncrementalDumper create(final CreateIncrementalDumperParameter param) {
         return new MySQLIncrementalDumper(param.getContext(), param.getPosition(), param.getChannel(), param.getMetaDataLoader());
     }
     
+    /**
+     * 适用的数据库方言为 {@code "MySQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "MySQL";

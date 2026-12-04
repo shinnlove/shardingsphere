@@ -23,6 +23,7 @@ import org.apache.shardingsphere.distsql.statement.type.rdl.rule.database.type.D
 import java.util.Collection;
 
 /**
+ * 数据脱敏中的{@code DropMaskRuleStatement}，保存{@code tables}。
  * Drop mask rule statement.
  */
 @Getter

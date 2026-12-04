@@ -26,6 +26,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * MCP 服务中的{@code BroadcastWorkflowRequest}，保存{@code tables}。
  * Broadcast workflow request.
  */
 @Getter
@@ -34,18 +35,20 @@ public final class BroadcastWorkflowRequest extends WorkflowRequest {
     private final List<String> tables = new LinkedList<>();
     
     /**
+     * 设置表集合。
      * Set target broadcast tables from a comma-separated value.
      *
-     * @param tables target broadcast tables
+     * @param tables 表集合 (target broadcast tables)
      */
     public void setTables(final String tables) {
         setTables(Arrays.stream(null == tables ? new String[0] : tables.split(",")).map(String::trim).filter(each -> !each.isEmpty()).toList());
     }
     
     /**
+     * 满足 {@code null == tables || tables.isEmpty()}时提前结束本次处理。
      * Set target broadcast tables.
      *
-     * @param tables target broadcast tables
+     * @param tables 表集合 (target broadcast tables)
      */
     public void setTables(final Collection<String> tables) {
         if (null == tables || tables.isEmpty()) {
@@ -61,6 +64,7 @@ public final class BroadcastWorkflowRequest extends WorkflowRequest {
     }
     
     /**
+     * 取得目标表集合。
      * Get target broadcast tables from the dedicated list or the common table field.
      *
      * @return target broadcast tables
@@ -69,6 +73,11 @@ public final class BroadcastWorkflowRequest extends WorkflowRequest {
         return tables.isEmpty() && !getTable().isEmpty() ? List.of(getTable()) : tables;
     }
     
+    /**
+     * 在处理过程中构造 {@link BroadcastWorkflowRequest}.
+     *
+     * @see WorkflowRequest#copy
+     */
     @Override
     public BroadcastWorkflowRequest copy() {
         BroadcastWorkflowRequest result = copyTo(new BroadcastWorkflowRequest());
@@ -77,10 +86,11 @@ public final class BroadcastWorkflowRequest extends WorkflowRequest {
     }
     
     /**
+     * 满足 {@code null == previousRequest && null == currentRequest}时返回 {@code null}。
      * Merge the current request with the previous request.
      *
      * @param previousRequest previous workflow request
-     * @param currentRequest current broadcast workflow request
+     * @param currentRequest 当前请求 (current broadcast workflow request)
      * @return merged broadcast workflow request
      */
     public static BroadcastWorkflowRequest merge(final WorkflowRequest previousRequest, final BroadcastWorkflowRequest currentRequest) {

@@ -41,6 +41,7 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 
 /**
+ * MCP 服务中的{@code ShardingWorkflowPlanningService}，保存{@code planningSupport}、{@code inputValidator}、{@code inspectionService}。
  * Sharding workflow planning service.
  */
 public final class ShardingWorkflowPlanningService {
@@ -158,11 +159,12 @@ public final class ShardingWorkflowPlanningService {
     }
     
     /**
+     * 处理 {@code planComponentCleanup} 时使用 {@link WorkflowIssue}。
      * Plan unused sharding rule component cleanup workflow.
      *
      * @param workflowSessionContext workflow session context
      * @param queryFacade feature query facade
-     * @param request sharding workflow request
+     * @param request 请求 (sharding workflow request)
      * @return workflow context snapshot
      */
     public WorkflowContextSnapshot planComponentCleanup(final WorkflowSessionContext workflowSessionContext, final MCPFeatureQueryFacade queryFacade,
@@ -193,6 +195,13 @@ public final class ShardingWorkflowPlanningService {
         return workflowSessionContext.persist(result, WorkflowLifecycle.STEP_REVIEW, WorkflowLifecycle.STATUS_PLANNED);
     }
     
+    /**
+     * 处理 {@code ensureCleanupDropOnly} 时使用 {@link WorkflowIssue}.
+     *
+     * @param request 请求
+     * @param snapshot 快照
+     * @return 条件满足时返回 true
+     */
     private boolean ensureCleanupDropOnly(final ShardingWorkflowRequest request, final WorkflowContextSnapshot snapshot) {
         if (WorkflowLifecycle.OPERATION_DROP.equalsIgnoreCase(request.getOperationType())) {
             return true;
@@ -234,10 +243,25 @@ public final class ShardingWorkflowPlanningService {
         return workflowSessionContext.persist(result, WorkflowLifecycle.STEP_REVIEW, WorkflowLifecycle.STATUS_PLANNED);
     }
     
+    /**
+     * 将调用交给 {@code inputValidator.addRequiredInputIssue}.
+     *
+     * @param snapshot 快照
+     */
     private void addRequiredInputClarification(final WorkflowContextSnapshot snapshot) {
         inputValidator.addRequiredInputIssue(snapshot);
     }
     
+    /**
+     * 由 {@link #planComponentCleanup} 和 {@link #planLifecycleWorkflow} 复用该处理步骤.
+     *
+     * @param workflowSessionContext workflow session context
+     * @param request 请求
+     * @param workflowKind workflow kind
+     * @param defaultOperationType default operation type
+     * @param summary summary
+     * @return 结果
+     */
     private WorkflowContextSnapshot prepareSnapshot(final WorkflowSessionContext workflowSessionContext, final ShardingWorkflowRequest request,
                                                     final WorkflowKind workflowKind, final String defaultOperationType, final String summary) {
         WorkflowContextSnapshot result = workflowSessionContext.getOrCreate(request.getPlanId());
@@ -254,6 +278,15 @@ public final class ShardingWorkflowPlanningService {
         return result;
     }
     
+    /**
+     * 检查是否包含默认策略.
+     *
+     * @param rows 数据行
+     * @param queryFacade query facade
+     * @param databaseName 逻辑数据库名称
+     * @param defaultStrategyType 默认策略类型
+     * @return 条件满足时返回 true
+     */
     private boolean containsDefaultStrategy(final List<Map<String, Object>> rows, final MCPFeatureQueryFacade queryFacade,
                                             final String databaseName, final String defaultStrategyType) {
         queryFacade.checkDatabaseCapability(databaseName);
@@ -262,6 +295,15 @@ public final class ShardingWorkflowPlanningService {
                 && !WorkflowRuleValueUtils.getRuleValue(each, "type").isEmpty());
     }
     
+    /**
+     * 满足 {@code AlgorithmPlanningScope.NONE == planningScope}时返回 {@code true}.
+     *
+     * @param queryFacade query facade
+     * @param request 请求
+     * @param planningScope planning scope
+     * @param snapshot 快照
+     * @return 条件满足时返回 true
+     */
     private boolean planAlgorithms(final MCPFeatureQueryFacade queryFacade, final ShardingWorkflowRequest request,
                                    final AlgorithmPlanningScope planningScope, final WorkflowContextSnapshot snapshot) {
         if (AlgorithmPlanningScope.NONE == planningScope) {
@@ -287,6 +329,13 @@ public final class ShardingWorkflowPlanningService {
         }
     }
     
+    /**
+     * 上层入口见 {@link #planAlgorithms}.
+     *
+     * @param request 请求
+     * @param planningScope planning scope
+     * @return 结果集合，元素类型为 {@code AlgorithmPropertyRequirement}
+     */
     private List<AlgorithmPropertyRequirement> findPropertyRequirements(final ShardingWorkflowRequest request, final AlgorithmPlanningScope planningScope) {
         if (AlgorithmPlanningScope.BOTH == planningScope) {
             return algorithmPropertyTemplateService.findRequirements(request.getAlgorithmType(), request.getKeyGeneratorType());
@@ -296,6 +345,12 @@ public final class ShardingWorkflowPlanningService {
                 : algorithmPropertyTemplateService.findKeyGeneratorRequirements(request.getKeyGeneratorType());
     }
     
+    /**
+     * 由 {@link #planTableRule} 和 {@link #planDefaultStrategy} 复用该处理步骤.
+     *
+     * @param request 请求
+     * @return 条件满足时返回 true
+     */
     private boolean shouldPlanShardingAlgorithm(final ShardingWorkflowRequest request) {
         return !WorkflowLifecycle.OPERATION_DROP.equalsIgnoreCase(request.getOperationType()) && !"none".equalsIgnoreCase(inputValidator.normalizeStrategyType(request));
     }
@@ -309,6 +364,9 @@ public final class ShardingWorkflowPlanningService {
         return !WorkflowLifecycle.OPERATION_DROP.equalsIgnoreCase(request.getOperationType()) && request.getKeyGeneratorName().isEmpty();
     }
     
+    /**
+     * 枚举 MCP 服务中的{@code AlgorithmPlanningScope} 取值.
+     */
     private enum AlgorithmPlanningScope {
         
         NONE,
@@ -323,10 +381,20 @@ public final class ShardingWorkflowPlanningService {
             return includesKeyGenerator ? KEY_GENERATOR : NONE;
         }
         
+        /**
+         * 最终按 {@code SHARDING == this || BOTH == this} 判断.
+         *
+         * @return 条件满足时返回 true
+         */
         private boolean includesShardingAlgorithm() {
             return SHARDING == this || BOTH == this;
         }
         
+        /**
+         * 最终按 {@code KEY_GENERATOR == this || BOTH == this} 判断.
+         *
+         * @return 条件满足时返回 true
+         */
         private boolean includesKeyGenerator() {
             return KEY_GENERATOR == this || BOTH == this;
         }
@@ -357,6 +425,16 @@ public final class ShardingWorkflowPlanningService {
         }
     }
     
+    /**
+     * 上层入口见 {@link #isUnusedComponent}.
+     *
+     * @param rows 数据行
+     * @param queryFacade query facade
+     * @param databaseName 逻辑数据库名称
+     * @param fieldName 字段名称
+     * @param expected expected
+     * @return 条件满足时返回 true
+     */
     private boolean containsNamedRow(final Collection<Map<String, Object>> rows, final MCPFeatureQueryFacade queryFacade, final String databaseName,
                                      final String fieldName, final String expected) {
         queryFacade.checkDatabaseCapability(databaseName);

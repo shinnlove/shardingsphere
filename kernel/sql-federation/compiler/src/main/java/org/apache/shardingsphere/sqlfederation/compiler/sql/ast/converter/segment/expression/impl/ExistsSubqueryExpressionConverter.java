@@ -29,15 +29,17 @@ import org.apache.shardingsphere.sqlfederation.compiler.sql.ast.converter.statem
 import java.util.Collections;
 
 /**
+ * 从 {@link #convert} 可进入联邦查询的处理逻辑。
  * Exists subquery expression converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ExistsSubqueryExpressionConverter {
     
     /**
+     * 在处理过程中构造 {@link SelectStatementConverter}。
      * Convert exists subquery expression to SQL node.
      *
-     * @param expression exists subquery expression
+     * @param expression 表达式 (exists subquery expression)
      * @return SQL node
      */
     public static SqlNode convert(final ExistsSubqueryExpression expression) {

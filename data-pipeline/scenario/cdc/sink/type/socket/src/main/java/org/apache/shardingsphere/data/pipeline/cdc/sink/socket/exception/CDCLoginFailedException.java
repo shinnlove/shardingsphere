@@ -20,12 +20,16 @@ package org.apache.shardingsphere.data.pipeline.cdc.sink.socket.exception;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 在 数据管道 路径上报告 {@code CDCLoginFailed} 错误。
  * CDC login failed exception.
  */
 public final class CDCLoginFailedException extends PipelineCDCException {
     
     private static final long serialVersionUID = -2609355980890040117L;
     
+    /**
+     * 以 {@code XOpenSQLState.DATA_SOURCE_REJECTED_CONNECTION_ATTEMPT} 标记该异常所属的 SQL 错误类别.
+     */
     public CDCLoginFailedException() {
         super(XOpenSQLState.DATA_SOURCE_REJECTED_CONNECTION_ATTEMPT, 11, "Illegal username or password.");
     }

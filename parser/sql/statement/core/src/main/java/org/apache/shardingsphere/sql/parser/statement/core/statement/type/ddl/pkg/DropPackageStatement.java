@@ -26,6 +26,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DD
 import java.util.Optional;
 
 /**
+ * 表示 {@code DROP PACKAGE} 的语句模型。解析结果中的{@code packageName}、{@code body} 由这个节点保存。
  * Drop package statement.
  */
 @Setter
@@ -36,11 +37,17 @@ public final class DropPackageStatement extends DDLStatement {
     @Getter
     private boolean body;
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public DropPackageStatement(final DatabaseType databaseType) {
         super(databaseType);
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get package name segment.
      *
      * @return package name segment

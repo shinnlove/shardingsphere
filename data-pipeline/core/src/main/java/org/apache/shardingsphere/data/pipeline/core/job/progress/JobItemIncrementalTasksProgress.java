@@ -25,6 +25,7 @@ import org.apache.shardingsphere.data.pipeline.core.task.progress.IncrementalTas
 import java.util.Optional;
 
 /**
+ * 由 {@link TransmissionJobItemProgress#getIncrementalTasksProgress} 构造。
  * Job item incremental tasks progress.
  */
 @RequiredArgsConstructor

@@ -81,6 +81,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
+ * 一份逻辑库内可执行的分片规则。构造时解析算法、建立逻辑表到实际节点的索引和绑定关系。请求路由时按逻辑表找策略和候选节点。
  * Sharding rule.
  */
 @Getter
@@ -88,18 +89,22 @@ public final class ShardingRule implements DatabaseRule {
     
     private final ShardingRuleConfiguration configuration;
     
+    /** 数据源名称集合.  */
     private final Collection<String> dataSourceNames;
     
     private final Map<String, ColumnKeyGenerateStrategiesRuleConfiguration> columnKeyGenerateStrategies = new CaseInsensitiveMap<>();
     
+    /** 策略所引用的算法名称到已初始化 SPI 实例的映射.  */
     private final Map<String, ShardingAlgorithm> shardingAlgorithms = new CaseInsensitiveMap<>();
     
+    /** 主键生成器.  */
     private final Map<String, KeyGenerateAlgorithm> keyGenerators = new CaseInsensitiveMap<>();
     
     private final Map<String, ShardingAuditAlgorithm> auditors = new CaseInsensitiveMap<>();
     
     private final Map<String, ShardingTable> shardingTables = new CaseInsensitiveMap<>();
     
+    /** 从组内任一逻辑表名查找其绑定关系.  */
     private final Map<String, BindingTableRule> bindingTableRules = new CaseInsensitiveMap<>();
     
     private final ShardingStrategyConfiguration defaultDatabaseShardingStrategyConfig;
@@ -116,10 +121,19 @@ public final class ShardingRule implements DatabaseRule {
     
     private final ShardingRuleChecker shardingRuleChecker = new ShardingRuleChecker(this);
     
+    /**
+     * 由 {@code createDefaultDatabaseShardingStrategyConfiguration(ruleConfig)} 初始化 {@code defaultDatabaseShardingStrategyConfig}.
+     *
+     * @param ruleConfig 规则配置
+     * @param dataSources 数据源集合
+     * @param computeNodeInstanceContext 计算节点实例上下文
+     * @param builtRules built rules
+     */
     public ShardingRule(final ShardingRuleConfiguration ruleConfig, final Map<String, DataSource> dataSources, final ComputeNodeInstanceContext computeNodeInstanceContext,
                         final Collection<ShardingSphereRule> builtRules) {
         configuration = ruleConfig;
         dataSourceNames = getDataSourceNames(ruleConfig.getTables(), ruleConfig.getAutoTables(), dataSources.keySet());
+        // 将用户自定义的算法名映射到按 type、props 初始化的实现，后续策略按名字取实例。
         ruleConfig.getShardingAlgorithms().forEach((key, value) -> shardingAlgorithms.put(key, TypedSPILoader.getService(ShardingAlgorithm.class, value.getType(), value.getProps())));
         ruleConfig.getKeyGenerators().forEach((key, value) -> keyGenerators.put(key, TypedSPILoader.getService(KeyGenerateAlgorithm.class, value.getType(), value.getProps())));
         ruleConfig.getAuditors().forEach((key, value) -> auditors.put(key, TypedSPILoader.getService(ShardingAuditAlgorithm.class, value.getType(), value.getProps())));
@@ -147,16 +161,36 @@ public final class ShardingRule implements DatabaseRule {
         shardingRuleChecker.check(ruleConfig);
     }
     
+    /**
+     * 创建默认分库策略配置.构造过程使用 {@link NoneShardingStrategyConfiguration}.
+     *
+     * @param ruleConfig 规则配置
+     * @return {@code ShardingStrategyConfiguration} 类型的结果
+     */
     private ShardingStrategyConfiguration createDefaultDatabaseShardingStrategyConfiguration(final ShardingRuleConfiguration ruleConfig) {
         Optional.ofNullable(ruleConfig.getDefaultDatabaseShardingStrategy()).ifPresent(optional -> checkManualShardingAlgorithm(optional.getShardingAlgorithmName(), "default"));
         return null == ruleConfig.getDefaultDatabaseShardingStrategy() ? new NoneShardingStrategyConfiguration() : ruleConfig.getDefaultDatabaseShardingStrategy();
     }
     
+    /**
+     * 创建默认分表策略配置.构造过程使用 {@link NoneShardingStrategyConfiguration}.
+     *
+     * @param ruleConfig 规则配置
+     * @return {@code ShardingStrategyConfiguration} 类型的结果
+     */
     private ShardingStrategyConfiguration createDefaultTableShardingStrategyConfiguration(final ShardingRuleConfiguration ruleConfig) {
         Optional.ofNullable(ruleConfig.getDefaultTableShardingStrategy()).ifPresent(optional -> checkManualShardingAlgorithm(optional.getShardingAlgorithmName(), "default"));
         return null == ruleConfig.getDefaultTableShardingStrategy() ? new NoneShardingStrategyConfiguration() : ruleConfig.getDefaultTableShardingStrategy();
     }
     
+    /**
+     * 满足 {@code tableRuleConfigs.isEmpty() && autoTableRuleConfigs.isEmpty()}时返回 {@code dataSourceNames}.
+     *
+     * @param tableRuleConfigs 表规则配置集合
+     * @param autoTableRuleConfigs 自动表规则配置集合
+     * @param dataSourceNames 数据源名称集合
+     * @return 数据源名称集合
+     */
     private Collection<String> getDataSourceNames(final Collection<ShardingTableRuleConfiguration> tableRuleConfigs,
                                                   final Collection<ShardingAutoTableRuleConfiguration> autoTableRuleConfigs, final Collection<String> dataSourceNames) {
         if (tableRuleConfigs.isEmpty() && autoTableRuleConfigs.isEmpty()) {
@@ -171,22 +205,48 @@ public final class ShardingRule implements DatabaseRule {
         return result;
     }
     
+    /**
+     * 取得数据源名称集合.
+     *
+     * @param shardingAutoTableRuleConfig 分片自动表规则配置
+     * @return 数据源名称集合
+     */
     private Collection<String> getDataSourceNames(final ShardingAutoTableRuleConfiguration shardingAutoTableRuleConfig) {
         List<String> actualDataSources = InlineExpressionParserFactory.newInstance(shardingAutoTableRuleConfig.getActualDataSources()).splitAndEvaluate();
         return new HashSet<>(actualDataSources);
     }
     
+    /**
+     * 取得数据源名称集合.
+     *
+     * @param shardingTableRuleConfig 逻辑表的分片拓扑规则配置
+     * @return 数据源名称集合
+     */
     private Collection<String> getDataSourceNames(final ShardingTableRuleConfiguration shardingTableRuleConfig) {
         List<String> actualDataNodes = InlineExpressionParserFactory.newInstance(shardingTableRuleConfig.getActualDataNodes()).splitAndEvaluate();
         return actualDataNodes.stream().map(each -> new DataNode(each).getDataSourceName()).collect(Collectors.toList());
     }
     
+    /**
+     * 创建分片表集合.
+     *
+     * @param tableRuleConfigs 表规则配置集合
+     * @param defaultKeyGenerateStrategyConfig default key generate strategy config
+     * @return 按键组织的结果映射
+     */
     private Map<String, ShardingTable> createShardingTables(final Collection<ShardingTableRuleConfiguration> tableRuleConfigs,
                                                             final KeyGenerateStrategyConfiguration defaultKeyGenerateStrategyConfig) {
         return tableRuleConfigs.stream().map(each -> createShardingTable(each, defaultKeyGenerateStrategyConfig))
                 .collect(Collectors.toMap(ShardingTable::getLogicTable, Function.identity(), (oldValue, currentValue) -> oldValue, CaseInsensitiveMap::new));
     }
     
+    /**
+     * 创建逻辑表的分片拓扑.
+     *
+     * @param tableRuleConfig 表规则配置
+     * @param defaultKeyGenerateStrategyConfig default key generate strategy config
+     * @return {@code ShardingTable} 类型的结果
+     */
     private ShardingTable createShardingTable(final ShardingTableRuleConfiguration tableRuleConfig, final KeyGenerateStrategyConfiguration defaultKeyGenerateStrategyConfig) {
         Optional.ofNullable(tableRuleConfig.getDatabaseShardingStrategy()).ifPresent(optional -> checkManualShardingAlgorithm(optional.getShardingAlgorithmName(), tableRuleConfig.getLogicTable()));
         Optional.ofNullable(tableRuleConfig.getTableShardingStrategy()).ifPresent(optional -> checkManualShardingAlgorithm(optional.getShardingAlgorithmName(), tableRuleConfig.getLogicTable()));
@@ -194,18 +254,38 @@ public final class ShardingRule implements DatabaseRule {
                 getDefaultGenerateKeyColumn(defaultKeyGenerateStrategyConfig));
     }
     
+    /**
+     * 校验失败的分支使用 {@code AlgorithmInitializationException} 说明失败原因.
+     *
+     * @param shardingAlgorithmName 执行分片计算的算法名称
+     * @param logicTable 逻辑表
+     */
     private void checkManualShardingAlgorithm(final String shardingAlgorithmName, final String logicTable) {
         ShardingAlgorithm shardingAlgorithm = shardingAlgorithms.get(shardingAlgorithmName);
         ShardingSpherePreconditions.checkState(!(shardingAlgorithm instanceof ShardingAutoTableAlgorithm),
                 () -> new AlgorithmInitializationException(shardingAlgorithm, "`%s` tables sharding configuration can not use auto sharding algorithm.", logicTable));
     }
     
+    /**
+     * 创建分片自动表集合.
+     *
+     * @param autoTableRuleConfigs 自动表规则配置集合
+     * @param defaultKeyGenerateStrategyConfig default key generate strategy config
+     * @return 按键组织的结果映射
+     */
     private Map<String, ShardingTable> createShardingAutoTables(final Collection<ShardingAutoTableRuleConfiguration> autoTableRuleConfigs,
                                                                 final KeyGenerateStrategyConfiguration defaultKeyGenerateStrategyConfig) {
         return autoTableRuleConfigs.stream().map(each -> createShardingAutoTable(defaultKeyGenerateStrategyConfig, each))
                 .collect(Collectors.toMap(ShardingTable::getLogicTable, Function.identity(), (oldValue, currentValue) -> oldValue, CaseInsensitiveMap::new));
     }
     
+    /**
+     * 创建分片自动表.构造过程使用 {@link ShardingTable}.
+     *
+     * @param defaultKeyGenerateStrategyConfig default key generate strategy config
+     * @param autoTableRuleConfig 自动表规则配置
+     * @return {@code ShardingTable} 类型的结果
+     */
     private ShardingTable createShardingAutoTable(final KeyGenerateStrategyConfiguration defaultKeyGenerateStrategyConfig, final ShardingAutoTableRuleConfiguration autoTableRuleConfig) {
         checkAutoShardingAlgorithm(autoTableRuleConfig.getShardingStrategy().getShardingAlgorithmName(), autoTableRuleConfig.getLogicTable());
         ShardingAlgorithm shardingAlgorithm = shardingAlgorithms.get(autoTableRuleConfig.getShardingStrategy().getShardingAlgorithmName());
@@ -213,22 +293,47 @@ public final class ShardingRule implements DatabaseRule {
                 getKeyGenerateStrategyConfiguration(configuration, autoTableRuleConfig.getLogicTable()), getDefaultGenerateKeyColumn(defaultKeyGenerateStrategyConfig));
     }
     
+    /**
+     * 检查自动执行分片计算的算法.
+     *
+     * @param shardingAlgorithmName 执行分片计算的算法名称
+     * @param logicTable 逻辑表
+     */
     private void checkAutoShardingAlgorithm(final String shardingAlgorithmName, final String logicTable) {
         ShardingAlgorithm shardingAlgorithm = shardingAlgorithms.get(shardingAlgorithmName);
         ShardingSpherePreconditions.checkState(shardingAlgorithm instanceof ShardingAutoTableAlgorithm,
                 () -> new AlgorithmInitializationException(shardingAlgorithm, "`%s` autoTables sharding configuration must use auto sharding algorithm.", logicTable));
     }
     
+    /**
+     * 由 {@link #createShardingTable} 和 {@link #createShardingAutoTable} 复用该处理步骤.
+     *
+     * @param defaultKeyGenerateStrategyConfig default key generate strategy config
+     * @return {@code String} 类型的结果
+     */
     private String getDefaultGenerateKeyColumn(final KeyGenerateStrategyConfiguration defaultKeyGenerateStrategyConfig) {
         return Optional.ofNullable(defaultKeyGenerateStrategyConfig).map(KeyGenerateStrategyConfiguration::getColumn).orElse(null);
     }
     
+    /**
+     * 由 {@link #createShardingTable} 和 {@link #createShardingAutoTable} 复用该处理步骤.
+     *
+     * @param ruleConfig 规则配置
+     * @param logicTable 逻辑表
+     * @return {@code KeyGenerateStrategyConfiguration} 类型的结果
+     */
     private KeyGenerateStrategyConfiguration getKeyGenerateStrategyConfiguration(final ShardingRuleConfiguration ruleConfig, final String logicTable) {
         return ruleConfig.getKeyGenerateStrategies().values().stream().filter(ColumnKeyGenerateStrategiesRuleConfiguration.class::isInstance)
                 .map(ColumnKeyGenerateStrategiesRuleConfiguration.class::cast).filter(each -> logicTable.equalsIgnoreCase(each.getLogicTable())).findFirst()
                 .map(each -> new KeyGenerateStrategyConfiguration(each.getKeyGenerateColumn(), each.getKeyGeneratorName())).orElse(null);
     }
     
+    /**
+     * 为绑定组内每张逻辑表登记同一个绑定关系，使任一成员都可以作为查找入口.
+     *
+     * @param bindingTableGroups 绑定表分组集合
+     * @return 结果
+     */
     private Map<String, BindingTableRule> createBindingTableRules(final Collection<ShardingTableReferenceRuleConfiguration> bindingTableGroups) {
         Map<String, BindingTableRule> result = new LinkedHashMap<>();
         for (ShardingTableReferenceRuleConfiguration each : bindingTableGroups) {
@@ -240,6 +345,12 @@ public final class ShardingRule implements DatabaseRule {
         return result;
     }
     
+    /**
+     * 创建绑定表关系.
+     *
+     * @param bindingTableGroup 绑定表分组
+     * @return 结果
+     */
     private BindingTableRule createBindingTableRule(final String bindingTableGroup) {
         Map<String, ShardingTable> shardingTables = Splitter.on(",").trimResults().splitToList(bindingTableGroup).stream()
                 .map(this::getShardingTable).collect(Collectors.toMap(ShardingTable::getLogicTable, Function.identity(), (oldValue, currentValue) -> oldValue, LinkedHashMap::new));
@@ -259,37 +370,54 @@ public final class ShardingRule implements DatabaseRule {
     }
     
     /**
+     * 为当前逻辑表选择分库策略，表级配置缺省时采用规则级默认值。
      * Get database sharding strategy configuration.
      *
-     * @param shardingTable sharding table
+     * @param shardingTable 逻辑表的分片拓扑 (sharding table)
      * @return database sharding strategy configuration
      */
     public ShardingStrategyConfiguration getDatabaseShardingStrategyConfiguration(final ShardingTable shardingTable) {
         return getDatabaseShardingStrategyConfiguration(shardingTable, defaultDatabaseShardingStrategyConfig);
     }
     
+    /**
+     * 为当前逻辑表选择分库策略，表级配置缺省时采用规则级默认值.
+     *
+     * @param shardingTable 逻辑表的分片拓扑
+     * @param defaultDatabaseShardingStrategyConfig 默认分库策略配置
+     * @return 分库策略配置
+     */
     private ShardingStrategyConfiguration getDatabaseShardingStrategyConfiguration(final ShardingTable shardingTable, final ShardingStrategyConfiguration defaultDatabaseShardingStrategyConfig) {
         return null == shardingTable.getDatabaseShardingStrategyConfig() ? defaultDatabaseShardingStrategyConfig : shardingTable.getDatabaseShardingStrategyConfig();
     }
     
     /**
+     * 为当前逻辑表选择分表策略，供每个候选数据源内的选表步骤使用。
      * Get table sharding strategy configuration.
      *
-     * @param shardingTable sharding table
+     * @param shardingTable 逻辑表的分片拓扑 (sharding table)
      * @return table sharding strategy configuration
      */
     public ShardingStrategyConfiguration getTableShardingStrategyConfiguration(final ShardingTable shardingTable) {
         return getTableShardingStrategyConfiguration(shardingTable, defaultTableShardingStrategyConfig);
     }
     
+    /**
+     * 为当前逻辑表选择分表策略，供每个候选数据源内的选表步骤使用.
+     *
+     * @param shardingTable 逻辑表的分片拓扑
+     * @param defaultTableShardingStrategyConfig 默认分表策略配置
+     * @return 分表策略配置
+     */
     private ShardingStrategyConfiguration getTableShardingStrategyConfiguration(final ShardingTable shardingTable, final ShardingStrategyConfiguration defaultTableShardingStrategyConfig) {
         return null == shardingTable.getTableShardingStrategyConfig() ? defaultTableShardingStrategyConfig : shardingTable.getTableShardingStrategyConfig();
     }
     
     /**
+     * 取得审计策略配置。
      * Get audit strategy configuration.
      *
-     * @param shardingTable sharding table
+     * @param shardingTable 逻辑表的分片拓扑 (sharding table)
      * @return audit strategy configuration
      */
     public ShardingAuditStrategyConfiguration getAuditStrategyConfiguration(final ShardingTable shardingTable) {
@@ -297,9 +425,10 @@ public final class ShardingRule implements DatabaseRule {
     }
     
     /**
+     * 按逻辑表名在规则索引中查找。调用方可以通过 Optional 判断该表是否由分片规则管理。
      * Find sharding table.
      *
-     * @param logicTableName logic table name
+     * @param logicTableName SQL 中使用的逻辑表名 (logic table name)
      * @return sharding table
      */
     public Optional<ShardingTable> findShardingTable(final String logicTableName) {
@@ -322,10 +451,11 @@ public final class ShardingRule implements DatabaseRule {
     }
     
     /**
+     * 通过数据源名和实际表名反查逻辑分片表，避免仅凭同名物理表区分不同库。
      * Find sharding table via data source name and actual table name.
      *
-     * @param dataSourceName data source name
-     * @param actualTableName actual table name
+     * @param dataSourceName 数据源名称 (data source name)
+     * @param actualTableName 实际表名 (actual table name)
      * @return sharding table
      */
     public Optional<ShardingTable> findShardingTableByDataSourceAndActualTable(final String dataSourceName, final String actualTableName) {
@@ -338,9 +468,10 @@ public final class ShardingRule implements DatabaseRule {
     }
     
     /**
+     * 取得逻辑表的分片拓扑。
      * Get sharding table.
      *
-     * @param logicTableName logic table name
+     * @param logicTableName SQL 中使用的逻辑表名 (logic table name)
      * @return sharding table
      * @throws ShardingTableRuleNotFoundException sharding table rule not found exception
      */
@@ -349,9 +480,10 @@ public final class ShardingRule implements DatabaseRule {
     }
     
     /**
+     * 逻辑表名集合为空时返回 {@code false}。
      * Judge whether logic table is all config binding tables or not.
      *
-     * @param logicTableNames logic table names
+     * @param logicTableNames 逻辑表名集合 (logic table names)
      * @return whether logic table is all config binding tables or not
      */
     public boolean isAllConfigBindingTables(final Collection<String> logicTableNames) {
@@ -367,11 +499,12 @@ public final class ShardingRule implements DatabaseRule {
     }
     
     /**
+     * 判断本次关联是否可以沿绑定表拓扑路由。表名关系与连接条件共同决定后续能否走标准路由。
      * Judge whether logic table is all config binding tables and use sharding columns join.
      *
-     * @param sqlStatementContext sqlStatementContext
-     * @param logicTableNames logic table names
-     * @return whether logic table is all config binding tables and use sharding columns join
+     * @param sqlStatementContext 已绑定的语句上下文 (sqlStatementContext)
+     * @param logicTableNames 逻辑表名集合 (logic table names)
+     * @return 布尔值 (whether logic table is all config binding tables and use sharding columns join)
      */
     public boolean isBindingTablesUseShardingColumnsJoin(final SQLStatementContext sqlStatementContext, final Collection<String> logicTableNames) {
         if (!(sqlStatementContext instanceof SelectStatementContext && ((SelectStatementContext) sqlStatementContext).isContainsJoinQuery())) {
@@ -384,6 +517,12 @@ public final class ShardingRule implements DatabaseRule {
         return isJoinConditionContainsShardingColumns(logicTableNames, select.getWhereSegments());
     }
     
+    /**
+     * 查找绑定表关系.
+     *
+     * @param logicTableNames 逻辑表名集合
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<BindingTableRule> findBindingTableRule(final Collection<String> logicTableNames) {
         for (String each : logicTableNames) {
             Optional<BindingTableRule> result = findBindingTableRule(each);
@@ -395,9 +534,10 @@ public final class ShardingRule implements DatabaseRule {
     }
     
     /**
+     * 使用 Optional 表示查找结果。底层值为空时返回 Optional.empty()。
      * Find binding table rule via logic table name.
      *
-     * @param logicTableName logic table name
+     * @param logicTableName SQL 中使用的逻辑表名 (logic table name)
      * @return binding table rule
      */
     public Optional<BindingTableRule> findBindingTableRule(final String logicTableName) {
@@ -405,9 +545,10 @@ public final class ShardingRule implements DatabaseRule {
     }
     
     /**
+     * 逻辑表名集合为空时返回 {@code false}。
      * Judge whether logic table is all sharding table or not.
      *
-     * @param logicTableNames logic table names
+     * @param logicTableNames 逻辑表名集合 (logic table names)
      * @return whether logic table is all sharding table or not
      */
     public boolean isAllShardingTables(final Collection<String> logicTableNames) {
@@ -423,9 +564,10 @@ public final class ShardingRule implements DatabaseRule {
     }
     
     /**
+     * 取 {@code shardingTables.containsKey} 的返回值作为本次调用结果。
      * Judge whether logic table is sharding table or not.
      *
-     * @param logicTableName logic table name
+     * @param logicTableName SQL 中使用的逻辑表名 (logic table name)
      * @return whether logic table is sharding table or not
      */
     public boolean isShardingTable(final String logicTableName) {
@@ -454,9 +596,10 @@ public final class ShardingRule implements DatabaseRule {
     }
     
     /**
+     * 检查是否包含逻辑表的分片拓扑。
      * Judge whether contains sharding table or not.
      *
-     * @param logicTableNames logic table names
+     * @param logicTableNames 逻辑表名集合 (logic table names)
      * @return whether contains sharding table or not
      */
     public boolean containsShardingTable(final Collection<String> logicTableNames) {
@@ -469,16 +612,24 @@ public final class ShardingRule implements DatabaseRule {
     }
     
     /**
+     * 查找分片列。
      * Find sharding column.
      *
-     * @param columnName column name
-     * @param tableName table name
+     * @param columnName 列名 (column name)
+     * @param tableName 表名 (table name)
      * @return sharding column
      */
     public Optional<String> findShardingColumn(final String columnName, final String tableName) {
         return Optional.ofNullable(shardingTables.get(tableName)).flatMap(optional -> findShardingColumn(optional, columnName));
     }
     
+    /**
+     * 满足 {@code databaseShardingColumn.isPresent()}时返回 {@code databaseShardingColumn}.
+     *
+     * @param shardingTable 逻辑表的分片拓扑
+     * @param columnName 列名
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<String> findShardingColumn(final ShardingTable shardingTable, final String columnName) {
         Optional<String> databaseShardingColumn = findShardingColumn(getDatabaseShardingStrategyConfiguration(shardingTable), columnName);
         if (databaseShardingColumn.isPresent()) {
@@ -487,6 +638,13 @@ public final class ShardingRule implements DatabaseRule {
         return findShardingColumn(getTableShardingStrategyConfiguration(shardingTable), columnName);
     }
     
+    /**
+     * 查找分片列.
+     *
+     * @param shardingStrategyConfig 分片策略配置
+     * @param columnName 列名
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<String> findShardingColumn(final ShardingStrategyConfiguration shardingStrategyConfig, final String columnName) {
         if (shardingStrategyConfig instanceof StandardShardingStrategyConfiguration) {
             String shardingColumn = null == ((StandardShardingStrategyConfiguration) shardingStrategyConfig).getShardingColumn()
@@ -519,6 +677,12 @@ public final class ShardingRule implements DatabaseRule {
                         .map(optional -> optional.equalsIgnoreCase(columnName)).orElse(false));
     }
     
+    /**
+     * 由 {@link #isGenerateKeyColumn} 和 {@link #getKeyGenerateAlgorithm} 复用该处理步骤.
+     *
+     * @param tableName 表名
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<ColumnKeyGenerateStrategiesRuleConfiguration> findColumnKeyGenerateStrategies(final String tableName) {
         return null == columnKeyGenerateStrategies.get(tableName) ? Optional.empty() : Optional.of(columnKeyGenerateStrategies.get(tableName));
     }
@@ -537,9 +701,10 @@ public final class ShardingRule implements DatabaseRule {
     }
     
     /**
+     * 生成键集合。
      * Find the generated keys of logic table.
      *
-     * @param algorithmSQLContext key generate context 
+     * @param algorithmSQLContext 算法SQL上下文 (key generate context)
      * @param keyGenerateCount key generate count
      * @return generated keys
      */
@@ -557,15 +722,22 @@ public final class ShardingRule implements DatabaseRule {
         return getKeyGenerateAlgorithm(logicTableName).isSupportAutoIncrement();
     }
     
+    /**
+     * 由 {@link #generateKeys} 和 {@link #isSupportAutoIncrement} 复用该处理步骤.
+     *
+     * @param logicTableName SQL 中使用的逻辑表名
+     * @return {@code KeyGenerateAlgorithm} 类型的结果
+     */
     private KeyGenerateAlgorithm getKeyGenerateAlgorithm(final String logicTableName) {
         return findColumnKeyGenerateStrategies(logicTableName).map(optional -> keyGenerators.get(optional.getKeyGeneratorName())).orElse(defaultKeyGenerateAlgorithm);
     }
     
     /**
+     * 取得数据节点。
      * Find data node by logic table name.
      *
-     * @param logicTableName logic table name
-     * @return data node
+     * @param logicTableName SQL 中使用的逻辑表名 (logic table name)
+     * @return 实际数据节点 (data node)
      */
     public DataNode getDataNode(final String logicTableName) {
         ShardingTable shardingTable = getShardingTable(logicTableName);
@@ -573,9 +745,10 @@ public final class ShardingRule implements DatabaseRule {
     }
     
     /**
+     * 从语句涉及的表名中过滤出本规则管理的逻辑表，供 ShardingSQLRouter 选择路径。
      * Get sharding logic table names.
      *
-     * @param logicTableNames logic table names
+     * @param logicTableNames 逻辑表名集合 (logic table names)
      * @return sharding logic table names
      */
     public Collection<String> getShardingLogicTableNames(final Collection<String> logicTableNames) {
@@ -603,6 +776,13 @@ public final class ShardingRule implements DatabaseRule {
                 .orElseGet(Collections::emptyMap);
     }
     
+    /**
+     * 最终按 {@code containsDatabaseShardingColumns && containsTableShardingColumns} 判断.
+     *
+     * @param tableNames 参与语句的表名集合
+     * @param whereSegments where segments
+     * @return 条件满足时返回 true
+     */
     private boolean isJoinConditionContainsShardingColumns(final Collection<String> tableNames, final Collection<WhereSegment> whereSegments) {
         Collection<String> databaseJoinConditionTables = new CaseInsensitiveSet<>(tableNames.size(), 1F);
         Collection<String> tableJoinConditionTables = new CaseInsensitiveSet<>(tableNames.size(), 1F);
@@ -624,6 +804,13 @@ public final class ShardingRule implements DatabaseRule {
         return containsDatabaseShardingColumns && containsTableShardingColumns;
     }
     
+    /**
+     * 上层入口见 {@link #isJoinConditionContainsShardingColumns}.
+     *
+     * @param predicates predicates
+     * @param isDatabaseJoinCondition is database join condition
+     * @return 结果
+     */
     private Collection<String> getJoinConditionTables(final Collection<ExpressionSegment> predicates, final boolean isDatabaseJoinCondition) {
         Collection<String> result = new LinkedList<>();
         for (ExpressionSegment each : predicates) {
@@ -649,6 +836,12 @@ public final class ShardingRule implements DatabaseRule {
         return result;
     }
     
+    /**
+     * 满足 {@code !(expression instanceof BinaryOperationExpression)}时返回 {@code false}.
+     *
+     * @param expression 表达式
+     * @return 条件满足时返回 true
+     */
     private boolean isJoinConditionExpression(final ExpressionSegment expression) {
         if (!(expression instanceof BinaryOperationExpression)) {
             return false;
@@ -657,6 +850,11 @@ public final class ShardingRule implements DatabaseRule {
         return binaryExpression.getLeft() instanceof ColumnSegment && binaryExpression.getRight() instanceof ColumnSegment && "=".equals(binaryExpression.getOperator());
     }
     
+    /**
+     * 排序值为 {@code ShardingOrder.ORDER}.
+     *
+     * @see ShardingSphereRule#getOrder
+     */
     @Override
     public int getOrder() {
         return ShardingOrder.ORDER;

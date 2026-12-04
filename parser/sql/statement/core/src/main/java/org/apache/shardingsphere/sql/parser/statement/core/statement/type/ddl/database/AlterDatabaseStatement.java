@@ -26,6 +26,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DD
 import java.util.Optional;
 
 /**
+ * 表示 {@code ALTER DATABASE} 的语句模型。解析结果中的{@code databaseName}、{@code renameDatabaseName}、{@code quotaType} 由这个节点保存。
  * Alter database statement.
  */
 @Getter
@@ -42,11 +43,17 @@ public final class AlterDatabaseStatement extends DDLStatement {
     
     private PropertiesSegment properties;
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public AlterDatabaseStatement(final DatabaseType databaseType) {
         super(databaseType);
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get rename database name.
      *
      * @return rename database name
@@ -56,6 +63,7 @@ public final class AlterDatabaseStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get quota type.
      *
      * @return quota type
@@ -65,6 +73,7 @@ public final class AlterDatabaseStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get quota value.
      *
      * @return quota value

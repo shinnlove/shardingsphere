@@ -25,10 +25,12 @@ import java.util.Collection;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.encrypt.rewrite.token.generator.predicate.EncryptPredicateValueTokenGenerator#generateSQLToken} 构造。调用方可通过 {@link SQLToken} 的契约使用该实现。
  * Predicate in right value token for encrypt.
  */
 public final class EncryptPredicateInRightValueToken extends SQLToken implements Substitutable {
     
+    /** 片段结束位置.  */
     @Getter
     private final int stopIndex;
     

@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.infra.executor.sql.process.lock;
 
 /**
+ * 定义 物理 SQL 执行中的{@code ProcessOperationLockReleaseStrategy} 契约。
  * Process operation lock release strategy.
  */
 @FunctionalInterface

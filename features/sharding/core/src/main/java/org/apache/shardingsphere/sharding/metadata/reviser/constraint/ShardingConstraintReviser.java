@@ -28,6 +28,7 @@ import org.apache.shardingsphere.sharding.rule.ShardingTable;
 import java.util.Optional;
 
 /**
+ * 数据分片中的{@code ShardingConstraintReviser}，保存逻辑表的分片拓扑。
  * Sharding constraint reviser.
  */
 @RequiredArgsConstructor
@@ -35,6 +36,11 @@ public final class ShardingConstraintReviser implements ConstraintReviser<Shardi
     
     private final ShardingTable shardingTable;
     
+    /**
+     * 处理 {@code revise} 时使用 {@link ConstraintMetaData}.
+     *
+     * @see ConstraintReviser#revise
+     */
     @Override
     public Optional<ConstraintMetaData> revise(final String tableName, final ConstraintMetaData originalMetaData, final ShardingRule rule) {
         for (DataNode each : shardingTable.getActualDataNodes()) {
@@ -51,6 +57,13 @@ public final class ShardingConstraintReviser implements ConstraintReviser<Shardi
         return Optional.empty();
     }
     
+    /**
+     * 取得逻辑索引.
+     *
+     * @param actualIndexName 实际索引名称
+     * @param actualTableName 实际表名
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<String> getLogicIndex(final String actualIndexName, final String actualTableName) {
         String indexNameSuffix = "_" + actualTableName;
         return actualIndexName.endsWith(indexNameSuffix) ? Optional.of(actualIndexName.substring(0, actualIndexName.length() - indexNameSuffix.length())) : Optional.empty();

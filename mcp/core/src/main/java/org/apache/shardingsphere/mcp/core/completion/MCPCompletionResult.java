@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 由 {@link MCPCompletionService#complete} 构造。
  * MCP completion result.
  */
 @RequiredArgsConstructor
@@ -41,6 +42,7 @@ public final class MCPCompletionResult {
     private final Map<String, Object> meta;
     
     /**
+     * 返回当前保存的 {@code hasMore}。
      * Judge whether more completion values are available.
      *
      * @return whether more completion values are available

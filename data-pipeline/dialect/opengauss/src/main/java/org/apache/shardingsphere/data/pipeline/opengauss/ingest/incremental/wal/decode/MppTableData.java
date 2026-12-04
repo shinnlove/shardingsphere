@@ -23,6 +23,7 @@ import lombok.Setter;
 import org.apache.shardingsphere.infra.util.json.JsonConfiguration;
 
 /**
+ * 数据管道中的{@code MppTableData}，保存表名、{@code opType}、{@code columnsName}。
  * Mppdb decoding json related class.
  */
 @Getter

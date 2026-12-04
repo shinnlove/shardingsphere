@@ -32,6 +32,7 @@ import java.security.spec.X509EncodedKeySpec;
 import java.util.Base64;
 
 /**
+ * 从 {@link #encryptWithMySQL41} 可进入数据管道的处理逻辑。
  * MySQL Password Encryption.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

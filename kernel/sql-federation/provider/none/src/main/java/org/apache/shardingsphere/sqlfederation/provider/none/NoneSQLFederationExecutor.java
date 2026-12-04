@@ -29,10 +29,16 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 
 /**
+ * 由 {@link NoneSQLFederationProvider#createExecutor} 构造。调用方可通过 {@link SQLFederationExecutor} 的契约使用该实现。
  * None SQL federation executor.
  */
 public final class NoneSQLFederationExecutor implements SQLFederationExecutor {
     
+    /**
+     * 在处理过程中构造 {@link SQLFederationProviderUnsupportedException}.
+     *
+     * @see SQLFederationExecutor#executeQuery
+     */
     @HighFrequencyInvocation
     @Override
     public ResultSet executeQuery(final DriverExecutionPrepareEngine<JDBCExecutionUnit, Connection> prepareEngine,
@@ -40,6 +46,9 @@ public final class NoneSQLFederationExecutor implements SQLFederationExecutor {
         throw new SQLFederationProviderUnsupportedException();
     }
     
+    /**
+     * 此实现的关闭钩子为空，调用时不释放其他资源.
+     */
     @Override
     public void close() {
     }

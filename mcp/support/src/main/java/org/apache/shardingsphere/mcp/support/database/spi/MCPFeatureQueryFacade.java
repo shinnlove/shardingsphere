@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 定义 MCP 服务中的{@code MCPFeatureQueryFacade} 契约。
  * MCP feature direct query facade.
  */
 public interface MCPFeatureQueryFacade {

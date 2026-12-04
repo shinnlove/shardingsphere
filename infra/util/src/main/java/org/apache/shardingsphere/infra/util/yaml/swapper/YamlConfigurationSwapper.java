@@ -20,6 +20,7 @@ package org.apache.shardingsphere.infra.util.yaml.swapper;
 import org.apache.shardingsphere.infra.util.yaml.YamlConfiguration;
 
 /**
+ * 将 YAML 节点转换为 {@code T}，供规则或配置的 Java API 使用。
  * YAML configuration swapper.
  *
  * @param <Y> type of YAML configuration
@@ -28,17 +29,19 @@ import org.apache.shardingsphere.infra.util.yaml.YamlConfiguration;
 public interface YamlConfigurationSwapper<Y extends YamlConfiguration, T> {
     
     /**
+     * 将 Java 配置写成对应的 YAML 配置节点。
      * Swap to YAML configuration.
      *
-     * @param data data to be swapped
+     * @param data 待转换的数据 (data to be swapped)
      * @return YAML configuration
      */
     Y swapToYamlConfiguration(T data);
     
     /**
+     * 从 YAML 节点还原对应的 Java 配置对象。
      * Swap from YAML configuration to object.
      *
-     * @param yamlConfig YAML configuration
+     * @param yamlConfig YAML 配置对象 (YAML configuration)
      * @return swapped object
      */
     T swapToObject(Y yamlConfig);

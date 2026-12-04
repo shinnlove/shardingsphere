@@ -27,14 +27,16 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 从 {@link #createGroupByContext} 可进入SQL 绑定的处理逻辑。
  * Group by context engine.
  */
 public final class GroupByContextEngine {
     
     /**
+     * 处理 {@code createGroupByContext} 时使用 {@link GroupByContext}、{@link OrderByItem}。
      * Create group by context.
      *
-     * @param selectStatement select statement
+     * @param selectStatement 选择语句 (select statement)
      * @return group by context
      */
     public GroupByContext createGroupByContext(final SelectStatement selectStatement) {

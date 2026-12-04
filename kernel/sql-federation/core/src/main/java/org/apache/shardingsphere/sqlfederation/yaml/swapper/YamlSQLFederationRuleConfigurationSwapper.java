@@ -25,12 +25,18 @@ import org.apache.shardingsphere.sqlfederation.rule.builder.DefaultSQLFederation
 import org.apache.shardingsphere.sqlfederation.yaml.config.YamlSQLFederationRuleConfiguration;
 
 /**
+ * 将 YAML 节点转换为 {@code SQLFederationRuleConfiguration}，供规则或配置的 Java API 使用。通过 {@link YamlRuleConfigurationSwapper} 的 SPI 描述文件注册。
  * YAML SQL federation rule configuration swapper.
  */
 public final class YamlSQLFederationRuleConfigurationSwapper implements YamlRuleConfigurationSwapper<YamlSQLFederationRuleConfiguration, SQLFederationRuleConfiguration> {
     
     private final YamlSQLFederationExecutionPlanCacheConfigurationSwapper executionPlanCacheConfigSwapper = new YamlSQLFederationExecutionPlanCacheConfigurationSwapper();
     
+    /**
+     * 将 Java 配置写成对应的 YAML 配置节点.
+     *
+     * @see org.apache.shardingsphere.infra.util.yaml.swapper.YamlConfigurationSwapper#swapToYamlConfiguration
+     */
     @Override
     public YamlSQLFederationRuleConfiguration swapToYamlConfiguration(final SQLFederationRuleConfiguration data) {
         YamlSQLFederationRuleConfiguration result = new YamlSQLFederationRuleConfiguration();
@@ -40,6 +46,11 @@ public final class YamlSQLFederationRuleConfigurationSwapper implements YamlRule
         return result;
     }
     
+    /**
+     * 从 YAML 节点还原对应的 Java 配置对象.
+     *
+     * @see org.apache.shardingsphere.infra.util.yaml.swapper.YamlConfigurationSwapper#swapToObject
+     */
     @Override
     public SQLFederationRuleConfiguration swapToObject(final YamlSQLFederationRuleConfiguration yamlConfig) {
         SQLFederationCacheOption executionPlanCacheConfig = null == yamlConfig.getExecutionPlanCache()
@@ -48,16 +59,31 @@ public final class YamlSQLFederationRuleConfigurationSwapper implements YamlRule
         return new SQLFederationRuleConfiguration(yamlConfig.isAllQueryUseSQLFederation(), executionPlanCacheConfig, yamlConfig.getProviderType());
     }
     
+    /**
+     * 匹配的目标类型为 {@code SQLFederationRuleConfiguration.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<SQLFederationRuleConfiguration> getTypeClass() {
         return SQLFederationRuleConfiguration.class;
     }
     
+    /**
+     * 规则在 YAML 中的标签为 {@code "SQL_FEDERATION"}.
+     *
+     * @see YamlRuleConfigurationSwapper#getRuleTagName
+     */
     @Override
     public String getRuleTagName() {
         return "SQL_FEDERATION";
     }
     
+    /**
+     * 排序值为 {@code SQLFederationOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return SQLFederationOrder.ORDER;

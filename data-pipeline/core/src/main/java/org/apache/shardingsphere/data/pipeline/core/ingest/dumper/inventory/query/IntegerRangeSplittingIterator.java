@@ -22,6 +22,7 @@ import java.util.Iterator;
 import java.util.NoSuchElementException;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.preparer.inventory.calculator.position.estimated.InventoryPositionEstimatedCalculator#getIntegerPositions} 构造。
  * Integer range splitting iterator.
  *
  * <p>It's not thread-safe.</p>
@@ -46,11 +47,17 @@ public final class IntegerRangeSplittingIterator implements Iterator<Range<BigIn
         current = lowerBound;
     }
     
+    /**
+     * 实现中调用 {@code compareTo}.
+     */
     @Override
     public boolean hasNext() {
         return current.compareTo(upperBound) <= 0;
     }
     
+    /**
+     * 满足 {@code !hasNext()}时抛出 {@code NoSuchElementException}.
+     */
     @Override
     public Range<BigInteger> next() {
         if (!hasNext()) {

@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.data.pipeline.core.execute;
 
 /**
+ * 定义 数据管道中的扩展契约。可从实现 {@link org.apache.shardingsphere.data.pipeline.core.task.TaskExecuteCallback} 进入具体处理。
  * Task execute callback.
  */
 public interface ExecuteCallback {

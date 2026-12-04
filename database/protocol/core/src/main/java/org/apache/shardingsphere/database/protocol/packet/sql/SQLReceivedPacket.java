@@ -18,11 +18,13 @@
 package org.apache.shardingsphere.database.protocol.packet.sql;
 
 /**
+ * 表示 {@code SQLReceived} 协议包。
  * SQL received packet.
  */
 public interface SQLReceivedPacket {
     
     /**
+     * 取得SQL。
      * Get SQL.
      *
      * @return SQL.

@@ -34,6 +34,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link ShowMaskRulesStatement} 对应的 DistSQL 查询操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Show mask rule executor.
  */
 @Setter
@@ -41,17 +42,34 @@ public final class ShowMaskRuleExecutor implements DistSQLQueryExecutor<ShowMask
     
     private MaskRule rule;
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ShowMaskRulesStatement sqlStatement) {
         return Arrays.asList("table", "column", "algorithm_type", "algorithm_props");
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ShowMaskRulesStatement sqlStatement, final ContextManager contextManager) {
         return rule.getConfiguration().getTables().stream().filter(each -> null == sqlStatement.getTableName() || each.getName().equalsIgnoreCase(sqlStatement.getTableName()))
                 .map(each -> buildColumnData(each, rule.getConfiguration().getMaskAlgorithms())).flatMap(Collection::stream).collect(Collectors.toList());
     }
     
+    /**
+     * 构建列数据.构造过程使用 {@link LocalDataQueryResultRow}.
+     *
+     * @param tableRuleConfig 表规则配置
+     * @param maskAlgorithmConfigs mask algorithm configs
+     * @return 结果
+     */
     private Collection<LocalDataQueryResultRow> buildColumnData(final MaskTableRuleConfiguration tableRuleConfig, final Map<String, AlgorithmConfiguration> maskAlgorithmConfigs) {
         Collection<LocalDataQueryResultRow> result = new LinkedList<>();
         tableRuleConfig.getColumns().forEach(each -> {
@@ -61,11 +79,21 @@ public final class ShowMaskRuleExecutor implements DistSQLQueryExecutor<ShowMask
         return result;
     }
     
+    /**
+     * 适用的规则类型为 {@code MaskRule.class}.
+     *
+     * @see DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<MaskRule> getRuleClass() {
         return MaskRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShowMaskRulesStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ShowMaskRulesStatement> getType() {
         return ShowMaskRulesStatement.class;

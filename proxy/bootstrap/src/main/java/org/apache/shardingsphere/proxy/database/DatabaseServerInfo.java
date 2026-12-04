@@ -26,6 +26,7 @@ import java.sql.DatabaseMetaData;
 import java.sql.SQLException;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.version.ShardingSphereProxyVersion#setDatabaseVersion} 构造。
  * Database server info.
  */
 @Getter

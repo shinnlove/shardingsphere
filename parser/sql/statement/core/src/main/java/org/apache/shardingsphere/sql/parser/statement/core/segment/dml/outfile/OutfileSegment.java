@@ -25,14 +25,17 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 在语法树中表示 {@code OUTFILE} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Outfile segment.
  */
 @RequiredArgsConstructor
 @Getter
 public final class OutfileSegment implements SQLSegment {
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     private final String filePath;
@@ -48,6 +51,7 @@ public final class OutfileSegment implements SQLSegment {
     private final OutfileLinesSegment lines;
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get character set.
      *
      * @return character set
@@ -57,6 +61,7 @@ public final class OutfileSegment implements SQLSegment {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get columns.
      *
      * @return columns
@@ -66,6 +71,7 @@ public final class OutfileSegment implements SQLSegment {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get lines.
      *
      * @return lines
@@ -75,6 +81,7 @@ public final class OutfileSegment implements SQLSegment {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get format.
      *
      * @return format
@@ -84,6 +91,7 @@ public final class OutfileSegment implements SQLSegment {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get properties.
      *
      * @return properties

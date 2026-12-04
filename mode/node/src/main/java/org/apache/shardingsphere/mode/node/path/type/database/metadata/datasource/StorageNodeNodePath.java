@@ -25,6 +25,7 @@ import org.apache.shardingsphere.mode.node.path.engine.searcher.NodePathSearchCr
 import org.apache.shardingsphere.mode.node.path.type.database.metadata.DatabaseMetaDataNodePath;
 
 /**
+ * 运行模式与元数据治理中的{@code StorageNodeNodePath}，保存数据库、{@code storageNodeName}。
  * Storage node node path.
  */
 @NodePathEntity("${database}/data_sources/nodes/${storageNodeName}")
@@ -35,6 +36,12 @@ public final class StorageNodeNodePath implements NodePath {
     
     private final String storageNodeName;
     
+    /**
+     * 初始化 {@code database}，由 {@code DatabaseMetaDataNodePath} 承担该对象内的相应职责.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param storageNodeName 存储节点名称
+     */
     public StorageNodeNodePath(final String databaseName, final String storageNodeName) {
         database = new DatabaseMetaDataNodePath(databaseName);
         this.storageNodeName = storageNodeName;

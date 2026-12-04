@@ -28,6 +28,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 /**
+ * 通过 {@link DialectIncrementalPositionManager} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "MySQL"}。
  * Incremental position manager for MySQL.
  */
 public final class MySQLIncrementalPositionManager implements DialectIncrementalPositionManager {
@@ -38,6 +39,11 @@ public final class MySQLIncrementalPositionManager implements DialectIncremental
     
     private static final String SHOW_BINARY_LOG_STATUS_SQL = "SHOW BINARY LOG STATUS";
     
+    /**
+     * 处理 {@code init} 时使用 {@link MySQLBinlogPosition}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#init
+     */
     @Override
     public MySQLBinlogPosition init(final String data) {
         String[] array = data.split("#");
@@ -45,6 +51,9 @@ public final class MySQLIncrementalPositionManager implements DialectIncremental
         return new MySQLBinlogPosition(array[0], Long.parseLong(array[1]));
     }
     
+    /**
+     * 实现中调用 {@code getConnection}.
+     */
     @Override
     public MySQLBinlogPosition init(final DataSource dataSource, final String slotNameSuffix) throws SQLException {
         try (Connection connection = dataSource.getConnection()) {
@@ -52,6 +61,13 @@ public final class MySQLIncrementalPositionManager implements DialectIncremental
         }
     }
     
+    /**
+     * 处理 {@code getBinlogPosition} 时使用 {@link MySQLBinlogPosition}.
+     *
+     * @param connection 数据库连接
+     * @return {@code MySQLBinlogPosition} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private MySQLBinlogPosition getBinlogPosition(final Connection connection) throws SQLException {
         String sql = getShowBinlogStatusSQL(connection);
         try (
@@ -62,11 +78,25 @@ public final class MySQLIncrementalPositionManager implements DialectIncremental
         }
     }
     
+    /**
+     * 上层入口见 {@link #getBinlogPosition}.
+     *
+     * @param connection 数据库连接
+     * @return {@code String} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private String getShowBinlogStatusSQL(final Connection connection) throws SQLException {
         DatabaseMetaData databaseMetaData = connection.getMetaData();
         return isShowBinaryLogStatusSupported(databaseMetaData) ? SHOW_BINARY_LOG_STATUS_SQL : SHOW_MASTER_STATUS_SQL;
     }
     
+    /**
+     * 上层入口见 {@link #getShowBinlogStatusSQL}.
+     *
+     * @param databaseMetaData 数据库元数据
+     * @return 条件满足时返回 true
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private boolean isShowBinaryLogStatusSupported(final DatabaseMetaData databaseMetaData) throws SQLException {
         if (!MYSQL_DATABASE_PRODUCT_NAME.equals(databaseMetaData.getDatabaseProductName())) {
             return false;
@@ -75,6 +105,11 @@ public final class MySQLIncrementalPositionManager implements DialectIncremental
         return majorVersion > 8 || 8 == majorVersion && databaseMetaData.getDatabaseMinorVersion() >= 4;
     }
     
+    /**
+     * 适用的数据库方言为 {@code "MySQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "MySQL";

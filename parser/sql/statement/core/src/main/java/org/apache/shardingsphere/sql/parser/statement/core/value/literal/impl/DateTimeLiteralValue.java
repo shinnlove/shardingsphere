@@ -22,6 +22,7 @@ import org.apache.shardingsphere.database.connector.core.metadata.database.enums
 import org.apache.shardingsphere.sql.parser.statement.core.value.literal.LiteralValue;
 
 /**
+ * SQL 解析中的{@code DateTimeLiteralValue}，保存{@code dateTimeType}、{@code dateTimeValue}、{@code quoteCharacter}。
  * Date time literal value.
  */
 public final class DateTimeLiteralValue implements LiteralValue<String> {
@@ -35,6 +36,13 @@ public final class DateTimeLiteralValue implements LiteralValue<String> {
     
     private final boolean containsBrace;
     
+    /**
+     * 由 {@code QuoteCharacter.getQuoteCharacter(dateTimeValue)} 初始化 {@code quoteCharacter}.
+     *
+     * @param dateTimeType date time type
+     * @param dateTimeValue date time value
+     * @param containsBrace contains brace
+     */
     public DateTimeLiteralValue(final String dateTimeType, final String dateTimeValue, final boolean containsBrace) {
         this.dateTimeType = dateTimeType;
         quoteCharacter = QuoteCharacter.getQuoteCharacter(dateTimeValue);
@@ -42,6 +50,11 @@ public final class DateTimeLiteralValue implements LiteralValue<String> {
         this.containsBrace = containsBrace;
     }
     
+    /**
+     * 取得值.
+     *
+     * @see org.apache.shardingsphere.sql.parser.statement.core.value.ValueASTNode#getValue
+     */
     @Override
     public String getValue() {
         String quotedDateTimeValue = quoteCharacter.wrap(dateTimeValue);

@@ -24,12 +24,14 @@ import org.apache.shardingsphere.mode.event.DataChangedEvent;
 import java.util.regex.Pattern;
 
 /**
+ * 定义 数据管道中的扩展契约。可从实现 {@link org.apache.shardingsphere.data.pipeline.core.metadata.node.event.handler.impl.ConfigMetaDataChangedEventHandler} 进入具体处理。
  * Pipeline meta data changed event handler.
  */
 @SingletonSPI
 public interface PipelineMetaDataChangedEventHandler extends ShardingSphereSPI {
     
     /**
+     * 取得键匹配模式。
      * Get key pattern.
      *
      * @return key pattern

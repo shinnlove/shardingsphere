@@ -27,12 +27,15 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 保存 {@code MigrationJob} 的 YAML 配置形态。可在
+ * {@link org.apache.shardingsphere.data.pipeline.scenario.migration.config.yaml.swapper.YamlMigrationJobConfigurationSwapper#swapToYamlConfiguration} 查看构造位置。
  * Migration job configuration for YAML.
  */
 @Getter
 @Setter
 public final class YamlMigrationJobConfiguration implements YamlPipelineJobConfiguration {
     
+    /** 作业标识.  */
     private String jobId;
     
     private String targetDatabaseName;
@@ -60,15 +63,21 @@ public final class YamlMigrationJobConfiguration implements YamlPipelineJobConfi
     
     private int retryTimes = 3;
     
+    /**
+     * 返回目标逻辑数据库名称.
+     *
+     * @see YamlPipelineJobConfiguration#getDatabaseName
+     */
     @Override
     public String getDatabaseName() {
         return targetDatabaseName;
     }
     
     /**
+     * 设置来源集合。
      * Set sources.
      *
-     * @param sources source configurations
+     * @param sources 来源集合 (source configurations)
      */
     public void setSources(final Map<String, YamlPipelineDataSourceConfiguration> sources) {
         sources.values().forEach(this::checkParameters);
@@ -76,15 +85,21 @@ public final class YamlMigrationJobConfiguration implements YamlPipelineJobConfi
     }
     
     /**
+     * 设置目标。
      * Set target.
      *
-     * @param target target configuration
+     * @param target 目标 (target configuration)
      */
     public void setTarget(final YamlPipelineDataSourceConfiguration target) {
         checkParameters(target);
         this.target = target;
     }
     
+    /**
+     * 检查参数列表.
+     *
+     * @param yamlConfig YAML 配置对象
+     */
     private void checkParameters(final YamlPipelineDataSourceConfiguration yamlConfig) {
         Preconditions.checkNotNull(yamlConfig);
         Preconditions.checkNotNull(yamlConfig.getType());

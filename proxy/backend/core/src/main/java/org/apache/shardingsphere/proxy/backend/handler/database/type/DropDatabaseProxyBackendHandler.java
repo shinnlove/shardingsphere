@@ -37,6 +37,8 @@ import org.apache.shardingsphere.proxy.backend.session.ConnectionSession;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.database.DropDatabaseStatement;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.backend.handler.database.DatabaseOperateProxyBackendHandlerFactory#createProxyBackendHandler} 构造。调用方可通过 {@link ProxyBackendHandler}
+ * 的契约使用该实现。
  * Drop database proxy backend handler.
  */
 @RequiredArgsConstructor
@@ -46,8 +48,14 @@ public final class DropDatabaseProxyBackendHandler implements ProxyBackendHandle
     
     private final ContextManager contextManager;
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
+    /**
+     * 在处理过程中构造 {@link UpdateResponseHeader}.
+     *
+     * @see ProxyBackendHandler#execute
+     */
     @Override
     public ResponseHeader execute() {
         ShardingSphereMetaData metaData = contextManager.getMetaDataContexts().getMetaData();
@@ -63,6 +71,13 @@ public final class DropDatabaseProxyBackendHandler implements ProxyBackendHandle
         return new UpdateResponseHeader(sqlStatement);
     }
     
+    /**
+     * 处理 {@code check} 时使用 {@link AuthorityChecker}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param metaData 元数据
+     * @param grantee 访问主体
+     */
     private void check(final DropDatabaseStatement sqlStatement, final ShardingSphereMetaData metaData, final Grantee grantee) {
         String databaseName = sqlStatement.getDatabaseName().toLowerCase();
         AuthorityRule authorityRule = metaData.getGlobalRuleMetaData().getSingleRule(AuthorityRule.class);
@@ -75,6 +90,11 @@ public final class DropDatabaseProxyBackendHandler implements ProxyBackendHandle
         return !Strings.isNullOrEmpty(connectionSession.getUsedDatabaseName()) && connectionSession.getUsedDatabaseName().equals(databaseName);
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnsupportedOperationException} 说明失败原因.
+     *
+     * @param connectionSession 客户端连接会话
+     */
     private void checkSupportedDropCurrentDatabase(final ConnectionSession connectionSession) {
         DialectDatabaseMetaData dialectDatabaseMetaData = new DatabaseTypeRegistry(connectionSession.getProtocolType()).getDialectDatabaseMetaData();
         ShardingSpherePreconditions.checkState(!dialectDatabaseMetaData.getSchemaOption().getDefaultSchema().isPresent(),

@@ -25,12 +25,18 @@ import org.apache.shardingsphere.parser.yaml.config.YamlSQLParserRuleConfigurati
 import org.apache.shardingsphere.sql.parser.engine.api.CacheOption;
 
 /**
+ * 将 YAML 节点转换为 {@code SQLParserRuleConfiguration}，供规则或配置的 Java API 使用。通过 {@link YamlRuleConfigurationSwapper} 的 SPI 描述文件注册。
  * YAML SQL parser rule configuration swapper.
  */
 public final class YamlSQLParserRuleConfigurationSwapper implements YamlRuleConfigurationSwapper<YamlSQLParserRuleConfiguration, SQLParserRuleConfiguration> {
     
     private final YamlSQLParserCacheOptionConfigurationSwapper cacheOptionSwapper = new YamlSQLParserCacheOptionConfigurationSwapper();
     
+    /**
+     * 将 Java 配置写成对应的 YAML 配置节点.
+     *
+     * @see org.apache.shardingsphere.infra.util.yaml.swapper.YamlConfigurationSwapper#swapToYamlConfiguration
+     */
     @Override
     public YamlSQLParserRuleConfiguration swapToYamlConfiguration(final SQLParserRuleConfiguration data) {
         YamlSQLParserRuleConfiguration result = new YamlSQLParserRuleConfiguration();
@@ -39,6 +45,11 @@ public final class YamlSQLParserRuleConfigurationSwapper implements YamlRuleConf
         return result;
     }
     
+    /**
+     * 从 YAML 节点还原对应的 Java 配置对象.
+     *
+     * @see org.apache.shardingsphere.infra.util.yaml.swapper.YamlConfigurationSwapper#swapToObject
+     */
     @Override
     public SQLParserRuleConfiguration swapToObject(final YamlSQLParserRuleConfiguration yamlConfig) {
         CacheOption parseTreeCacheOption = null == yamlConfig.getParseTreeCache()
@@ -50,16 +61,31 @@ public final class YamlSQLParserRuleConfigurationSwapper implements YamlRuleConf
         return new SQLParserRuleConfiguration(parseTreeCacheOption, sqlStatementCacheOption);
     }
     
+    /**
+     * 匹配的目标类型为 {@code SQLParserRuleConfiguration.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<SQLParserRuleConfiguration> getTypeClass() {
         return SQLParserRuleConfiguration.class;
     }
     
+    /**
+     * 规则在 YAML 中的标签为 {@code "SQL_PARSER"}.
+     *
+     * @see YamlRuleConfigurationSwapper#getRuleTagName
+     */
     @Override
     public String getRuleTagName() {
         return "SQL_PARSER";
     }
     
+    /**
+     * 排序值为 {@code SQLParserOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return SQLParserOrder.ORDER;

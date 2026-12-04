@@ -22,6 +22,7 @@ import org.apache.shardingsphere.distsql.statement.type.rql.rule.database.ShowDa
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dal.FromDatabaseSegment;
 
 /**
+ * 读写分离中的{@code ShowReadwriteSplittingRulesStatement}，保存规则名称。
  * Show readwrite-splitting rules statement.
  */
 @Getter

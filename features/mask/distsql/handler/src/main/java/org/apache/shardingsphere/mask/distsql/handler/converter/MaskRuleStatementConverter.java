@@ -34,15 +34,17 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #convert} 可进入数据脱敏的处理逻辑。
  * Mask rule statement converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class MaskRuleStatementConverter {
     
     /**
+     * 在处理过程中构造 {@link MaskRuleConfiguration}。
      * Convert mask rule segments to mask rule configuration.
      *
-     * @param ruleSegments mask rule segments
+     * @param ruleSegments 规则片段集合 (mask rule segments)
      * @return mask rule configuration
      */
     public static MaskRuleConfiguration convert(final Collection<MaskRuleSegment> ruleSegments) {
@@ -55,16 +57,35 @@ public final class MaskRuleStatementConverter {
         return new MaskRuleConfiguration(tables, algorithms);
     }
     
+    /**
+     * 创建脱敏表规则配置.
+     *
+     * @param ruleSegment 规则片段
+     * @return {@code MaskTableRuleConfiguration} 类型的结果
+     */
     private static MaskTableRuleConfiguration createMaskTableRuleConfiguration(final MaskRuleSegment ruleSegment) {
         Collection<MaskColumnRuleConfiguration> columns = ruleSegment.getColumns().stream()
                 .map(each -> createMaskColumnRuleConfiguration(ruleSegment.getTableName(), each)).collect(Collectors.toList());
         return new MaskTableRuleConfiguration(ruleSegment.getTableName(), columns);
     }
     
+    /**
+     * 创建 {@link MaskColumnRuleConfiguration} 作为返回值.
+     *
+     * @param tableName 表名
+     * @param columnSegment 列片段
+     * @return {@code MaskColumnRuleConfiguration} 类型的结果
+     */
     private static MaskColumnRuleConfiguration createMaskColumnRuleConfiguration(final String tableName, final MaskColumnSegment columnSegment) {
         return new MaskColumnRuleConfiguration(columnSegment.getName(), getAlgorithmName(tableName, columnSegment));
     }
     
+    /**
+     * 创建脱敏算法配置集合.
+     *
+     * @param ruleSegment 规则片段
+     * @return 结果
+     */
     private static Map<String, AlgorithmConfiguration> createMaskAlgorithmConfigurations(final MaskRuleSegment ruleSegment) {
         Map<String, AlgorithmConfiguration> result = new HashMap<>(ruleSegment.getColumns().size(), 1F);
         for (MaskColumnSegment each : ruleSegment.getColumns()) {
@@ -73,6 +94,13 @@ public final class MaskRuleStatementConverter {
         return result;
     }
     
+    /**
+     * 取得配置中引用的算法名.
+     *
+     * @param tableName 表名
+     * @param columnSegment 列片段
+     * @return 配置中引用的算法名
+     */
     private static String getAlgorithmName(final String tableName, final MaskColumnSegment columnSegment) {
         return String.format("%s_%s_%s", tableName, columnSegment.getName(), columnSegment.getAlgorithm().getName()).toLowerCase();
     }

@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.infra.util.event;
 
 /**
+ * 定义 {@code DeliverEvent} 契约。
  * Deliver event.
  */
 public interface DeliverEvent {

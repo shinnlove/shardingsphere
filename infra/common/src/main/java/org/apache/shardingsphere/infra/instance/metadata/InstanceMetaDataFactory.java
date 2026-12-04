@@ -24,12 +24,14 @@ import org.apache.shardingsphere.infra.instance.metadata.jdbc.JDBCInstanceMetaDa
 import org.apache.shardingsphere.infra.instance.metadata.proxy.ProxyInstanceMetaData;
 
 /**
+ * 从 {@link #create} 可进入该类型的处理逻辑。
  * Instance meta data factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class InstanceMetaDataFactory {
     
     /**
+     * 本方法包含 {@link JDBCInstanceMetaData}、{@link ProxyInstanceMetaData} 的构造逻辑。
      * Create instance meta data.
      *
      * @param instanceId instance ID

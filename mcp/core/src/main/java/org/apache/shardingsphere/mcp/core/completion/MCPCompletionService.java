@@ -48,6 +48,7 @@ import java.util.Map.Entry;
 import java.util.Objects;
 
 /**
+ * MCP 服务中的{@code MCPCompletionService}，保存{@code runtimeContext}、{@code completionHandlers}、{@code completionRateLimiter}。
  * MCP completion service.
  */
 public final class MCPCompletionService {
@@ -64,6 +65,11 @@ public final class MCPCompletionService {
     
     private final MCPSessionExecutionCoordinator sessionExecutionCoordinator;
     
+    /**
+     * 初始化 {@code completionRateLimiter}，由 {@code MCPCompletionRateLimiter} 承担该对象内的相应职责.
+     *
+     * @param runtimeContext runtime context
+     */
     public MCPCompletionService(final MCPRuntimeContext runtimeContext) {
         this.runtimeContext = runtimeContext;
         completionHandlers = loadCompletionHandlers();
@@ -83,13 +89,14 @@ public final class MCPCompletionService {
     }
     
     /**
+     * 处理 {@code complete} 时使用 {@link MCPFeatureRuntimeRequestContext}、{@link MCPCompletionResult}。
      * Complete one MCP argument.
      *
-     * @param sessionId session id
-     * @param descriptor completion target descriptor
-     * @param argumentName argument name
-     * @param prefix argument prefix
-     * @param contextArguments context arguments
+     * @param sessionId 会话标识 (session id)
+     * @param descriptor 描述符 (completion target descriptor)
+     * @param argumentName 参数名称 (argument name)
+     * @param prefix 前缀 (argument prefix)
+     * @param contextArguments 上下文参数列表 (context arguments)
      * @return completion result
      */
     public MCPCompletionResult complete(final String sessionId, final MCPCompletionTargetDescriptor descriptor, final String argumentName, final String prefix,
@@ -119,6 +126,13 @@ public final class MCPCompletionService {
                 meta);
     }
     
+    /**
+     * 满足 {@code !descriptor.getArguments().contains(argumentName)}时抛出 {@code MCPInvalidRequestException}.
+     *
+     * @param descriptor 描述符
+     * @param argumentName 参数名称
+     * @throws MCPInvalidRequestException 命中方法体中的异常分支
+     */
     private void validateDeclaredArgument(final MCPCompletionTargetDescriptor descriptor, final String argumentName) {
         if (!descriptor.getArguments().contains(argumentName)) {
             throw new MCPInvalidRequestException(String.format("Completion argument `%s` is not declared for %s `%s`.",
@@ -134,6 +148,12 @@ public final class MCPCompletionService {
         }
     }
     
+    /**
+     * 上层入口见 {@link #complete}.
+     *
+     * @param prefix 前缀
+     * @return {@code Comparator<MCPCompletionCandidate>} 类型的结果
+     */
     private Comparator<MCPCompletionCandidate> createCandidateComparator(final String prefix) {
         String normalizedPrefix = prefix.toLowerCase(Locale.ENGLISH);
         return Comparator.comparingInt((MCPCompletionCandidate each) -> getExactMatchRank(each, normalizedPrefix))
@@ -158,6 +178,15 @@ public final class MCPCompletionService {
         return value.toLowerCase(Locale.ENGLISH).contains(prefix.toLowerCase(Locale.ENGLISH));
     }
     
+    /**
+     * 处理 {@code completeCandidates} 时使用 {@link MCPCompletionRequest}.
+     *
+     * @param requestContext 请求上下文
+     * @param descriptor 描述符
+     * @param argumentName 参数名称
+     * @param contextArguments 上下文参数列表
+     * @return {@code MCPCompletionHandlerResult} 类型的结果
+     */
     private MCPCompletionHandlerResult completeCandidates(final MCPFeatureRuntimeRequestContext requestContext, final MCPCompletionTargetDescriptor descriptor, final String argumentName,
                                                           final Map<String, String> contextArguments) {
         MCPCompletionRequest request = new MCPCompletionRequest(descriptor, argumentName, contextArguments);
@@ -174,6 +203,12 @@ public final class MCPCompletionService {
         return handler.complete(handler.getContextType().cast(requestContext), request);
     }
     
+    /**
+     * 上层入口见 {@link #complete}.
+     *
+     * @param context 上下文
+     * @return 结果
+     */
     private Map<String, Object> createMeta(final CompletionMetadataContext context) {
         MCPCompletionTargetDescriptor descriptor = context.descriptor();
         MCPCompletionHandlerResult handlerResult = context.handlerResult();
@@ -212,6 +247,12 @@ public final class MCPCompletionService {
         }
     }
     
+    /**
+     * 上层入口见 {@link #putInferredContext}.
+     *
+     * @param inferredContextArguments inferred context arguments
+     * @return 结果
+     */
     private Map<String, Object> createArgumentProvenance(final Map<String, Object> inferredContextArguments) {
         Map<String, Object> result = new LinkedHashMap<>(inferredContextArguments.size(), 1F);
         for (String each : inferredContextArguments.keySet()) {
@@ -220,6 +261,18 @@ public final class MCPCompletionService {
         return result;
     }
     
+    /**
+     * 为 {@link #createMeta} 计算所需结果，返回路径使用 {@code List.of()}.
+     *
+     * @param descriptor 描述符
+     * @param argumentName 参数名称
+     * @param prefix 前缀
+     * @param contextArguments 上下文参数列表
+     * @param diagnostic diagnostic
+     * @param missingContextArguments missing context arguments
+     * @param nearestResourceUri nearest resource uri
+     * @return 结果集合，元素类型为 {@code Map<String,Object>}
+     */
     private List<Map<String, Object>> createNextActions(final MCPCompletionTargetDescriptor descriptor, final String argumentName, final String prefix,
                                                         final Map<String, String> contextArguments, final String diagnostic, final Collection<String> missingContextArguments,
                                                         final String nearestResourceUri) {
@@ -239,6 +292,15 @@ public final class MCPCompletionService {
         return List.of();
     }
     
+    /**
+     * 上层入口见 {@link #createMeta}.
+     *
+     * @param prefix 前缀
+     * @param diagnostic diagnostic
+     * @param missingContextArguments missing context arguments
+     * @param nearestResourceUri nearest resource uri
+     * @return 结果
+     */
     private Map<String, Object> createRecovery(final String prefix, final String diagnostic, final Collection<String> missingContextArguments, final String nearestResourceUri) {
         Map<String, Object> result = new LinkedHashMap<>(6, 1F);
         String recoveryCategory = "missing_context".equals(diagnostic) ? "missing_context" : "empty_scope";
@@ -272,6 +334,14 @@ public final class MCPCompletionService {
                 .build());
     }
     
+    /**
+     * 上层入口见 {@link #createMeta}.
+     *
+     * @param candidates candidates
+     * @param filteredCandidates filtered candidates
+     * @param missingContextArguments missing context arguments
+     * @return {@code String} 类型的结果
+     */
     private String createDiagnostic(final Collection<MCPCompletionCandidate> candidates, final Collection<MCPCompletionCandidate> filteredCandidates,
                                     final Collection<String> missingContextArguments) {
         if (!missingContextArguments.isEmpty()) {
@@ -283,6 +353,12 @@ public final class MCPCompletionService {
         return filteredCandidates.isEmpty() ? "prefix_filtered_all_candidates" : "ok";
     }
     
+    /**
+     * 创建值明细.
+     *
+     * @param candidate candidate
+     * @return 结果
+     */
     private Map<String, Object> createValueDetail(final MCPCompletionCandidate candidate) {
         Map<String, Object> result = new LinkedHashMap<>(5, 1F);
         result.put("value", candidate.getValue());
@@ -295,6 +371,12 @@ public final class MCPCompletionService {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #createValueDetail}.
+     *
+     * @param candidate candidate
+     * @return {@code String} 类型的结果
+     */
     private String createRankingReason(final MCPCompletionCandidate candidate) {
         if (!candidate.getRankingReason().isEmpty()) {
             return candidate.getRankingReason();
@@ -302,6 +384,12 @@ public final class MCPCompletionService {
         return null == candidate.getUpdateTime() ? "exact-prefix-match-then-lexical" : "provider-update-time-first-when-available";
     }
     
+    /**
+     * 上层入口见 {@link #createMeta}.
+     *
+     * @param candidates candidates
+     * @return 结果
+     */
     private List<String> createRankingPolicy(final Collection<MCPCompletionCandidate> candidates) {
         List<String> result = new LinkedList<>();
         result.add("exact-prefix-match");

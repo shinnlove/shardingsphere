@@ -23,20 +23,36 @@ import java.sql.Timestamp;
 import java.time.LocalDateTime;
 
 /**
+ * 通过 {@link TimestampService} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "System"}。
  * System timestamp service.
  */
 public final class SystemTimestampService implements TimestampService {
     
+    /**
+     * 取得时间戳.
+     *
+     * @see TimestampService#getTimestamp
+     */
     @Override
     public Timestamp getTimestamp() {
         return Timestamp.valueOf(LocalDateTime.now());
     }
     
+    /**
+     * 此实现的类型标识为 {@code "System"}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#getType
+     */
     @Override
     public String getType() {
         return "System";
     }
     
+    /**
+     * 此实现对 {@code isDefault} 的判断固定为 {@code true}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#isDefault
+     */
     @Override
     public boolean isDefault() {
         return true;

@@ -23,11 +23,13 @@ import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.Iden
 import java.util.Optional;
 
 /**
+ * 语法树中的 {@code ALIAS AVAILABLE} 节点。
  * Alias available.
  */
 public interface AliasAvailable extends SQLSegment {
     
     /**
+     * 取得别名名称。
      * Get alias name.
      *
      * @return alias name
@@ -35,6 +37,7 @@ public interface AliasAvailable extends SQLSegment {
     Optional<String> getAliasName();
     
     /**
+     * 取得别名。
      * Get alias.
      *
      * @return alias
@@ -42,6 +45,7 @@ public interface AliasAvailable extends SQLSegment {
     Optional<IdentifierValue> getAlias();
     
     /**
+     * 取得别名片段。
      * Get alias segment.
      *
      * @return alias segment
@@ -49,9 +53,10 @@ public interface AliasAvailable extends SQLSegment {
     Optional<AliasSegment> getAliasSegment();
     
     /**
+     * 设置别名。
      * Set alias.
      *
-     * @param alias alias
+     * @param alias 别名 (alias)
      */
     void setAlias(AliasSegment alias);
 }

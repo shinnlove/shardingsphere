@@ -36,6 +36,7 @@ import java.io.IOException;
 import java.net.InetSocketAddress;
 
 /**
+ * 通过 {@link PluginLifecycleService} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "Prometheus"}。
  * Prometheus plugin lifecycle service.
  */
 @Slf4j
@@ -45,6 +46,9 @@ public final class PrometheusPluginLifecycleService implements PluginLifecycleSe
     
     private HTTPServer httpServer;
     
+    /**
+     * 此方法实现 {@link PluginLifecycleService#start} 定义的契约.
+     */
     @Override
     public void start(final PluginConfiguration pluginConfig, final boolean isEnhancedForProxy) {
         PluginContext.getInstance().setEnhancedForProxy(isEnhancedForProxy);
@@ -63,6 +67,12 @@ public final class PrometheusPluginLifecycleService implements PluginLifecycleSe
         }
     }
     
+    /**
+     * 处理 {@code registerCollector} 时使用 {@link PrometheusMetricsExporter}、{@link BuildInfoExporter}.
+     *
+     * @param isCollectJVMInformation is collect JVM information
+     * @param isEnhancedForProxy is enhanced for proxy
+     */
     private void registerCollector(final boolean isCollectJVMInformation, final boolean isEnhancedForProxy) {
         new PrometheusMetricsExporter(new BuildInfoExporter()).register();
         if (isEnhancedForProxy) {
@@ -75,11 +85,17 @@ public final class PrometheusPluginLifecycleService implements PluginLifecycleSe
         }
     }
     
+    /**
+     * 处理 {@code registerCollectorForProxy} 时使用 {@link PrometheusMetricsExporter}、{@link ProxyStateExporter}.
+     */
     private void registerCollectorForProxy() {
         new PrometheusMetricsExporter(new ProxyStateExporter()).register();
         new PrometheusMetricsExporter(new ProxyMetaDataInfoExporter()).register();
     }
     
+    /**
+     * 处理 {@code registerCollectorForJDBC} 时使用 {@link PrometheusMetricsExporter}、{@link JDBCStateExporter}.
+     */
     private void registerCollectorForJDBC() {
         new PrometheusMetricsExporter(new JDBCStateExporter()).register();
         new PrometheusMetricsExporter(new JDBCMetaDataInfoExporter()).register();
@@ -89,10 +105,21 @@ public final class PrometheusPluginLifecycleService implements PluginLifecycleSe
         return isNullOrEmpty(pluginConfig.getHost()) ? new InetSocketAddress(pluginConfig.getPort()) : new InetSocketAddress(pluginConfig.getHost(), pluginConfig.getPort());
     }
     
+    /**
+     * 最终按 {@code null == value || value.isEmpty()} 判断.
+     *
+     * @param value 值
+     * @return 条件满足时返回 true
+     */
     private boolean isNullOrEmpty(final String value) {
         return null == value || value.isEmpty();
     }
     
+    /**
+     * 在此实现中调用 {@code stop}.
+     *
+     * @see PluginLifecycleService#close
+     */
     @Override
     public void close() {
         if (null != httpServer) {
@@ -100,6 +127,11 @@ public final class PrometheusPluginLifecycleService implements PluginLifecycleSe
         }
     }
     
+    /**
+     * 此实现的类型标识为 {@code "Prometheus"}.
+     *
+     * @see PluginLifecycleService#getType
+     */
     @Override
     public String getType() {
         return "Prometheus";

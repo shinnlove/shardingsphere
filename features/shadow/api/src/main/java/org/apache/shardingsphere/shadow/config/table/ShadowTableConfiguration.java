@@ -26,6 +26,7 @@ import javax.validation.constraints.NotNull;
 import java.util.Collection;
 
 /**
+ * 影子库中的{@code ShadowTableConfiguration}，保存数据源名称集合、{@code shadowAlgorithmNames}。
  * Shadow table configuration.
  */
 @RequiredArgsConstructor

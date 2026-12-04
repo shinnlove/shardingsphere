@@ -31,14 +31,17 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
+ * 根据 JDBC URL 的来源类型查找已注册的加载器。本地文件分支先读取配置再展开参数占位符，模式分支直接返回 ModeConfiguration。
  * ShardingSphere URL load engine.
  */
 @RequiredArgsConstructor
 public final class ShardingSphereURLLoadEngine {
     
+    /** 连接地址.  */
     private final ShardingSphereURL url;
     
     /**
+     * 先查找本地配置加载器，再查找模式配置加载器。两种 SPI 都没有匹配项时报告缺失的来源类型。
      * Load configuration content.
      *
      * @return loaded content

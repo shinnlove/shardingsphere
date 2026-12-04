@@ -21,6 +21,7 @@ import org.apache.shardingsphere.mcp.api.session.MCPSessionIdentity;
 import org.apache.shardingsphere.mcp.api.transport.MCPTransportType;
 
 /**
+ * 定义 MCP 服务中的{@code MCPRequestContext} 契约。
  * MCP request context.
  *
  * <p>The runtime owns this context. Handlers and providers must use it only during the current synchronous invocation.</p>

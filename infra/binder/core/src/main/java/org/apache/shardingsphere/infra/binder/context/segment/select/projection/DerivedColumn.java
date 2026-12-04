@@ -25,6 +25,7 @@ import java.util.Arrays;
 import java.util.Collection;
 
 /**
+ * 枚举 SQL 绑定中的{@code DerivedColumn} 取值。
  * Derived column alias.
  */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
@@ -82,6 +83,11 @@ public enum DerivedColumn {
         return false;
     }
     
+    /**
+     * 取得值集合.
+     *
+     * @return 值集合
+     */
     private static Collection<DerivedColumn> getValues() {
         Collection<DerivedColumn> result = new ArrayList<>(Arrays.asList(values()));
         result.remove(AGGREGATION_DISTINCT_DERIVED);

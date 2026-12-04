@@ -38,6 +38,7 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitCreateTable} 处理 {@code CreateTable} 语法分支。
  * DDL statement visitor for ClickHouse.
  */
 @HighFrequencyInvocation
@@ -47,6 +48,9 @@ public final class ClickHouseDDLStatementVisitor extends ClickHouseStatementVisi
         super(databaseType);
     }
     
+    /**
+     * 访问 {@code CreateTable} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitCreateTable(final ClickHouseStatementParser.CreateTableContext ctx) {
         Collection<ColumnDefinitionSegment> columns = new ArrayList<>(ctx.columnDefinition().size());
@@ -58,6 +62,9 @@ public final class ClickHouseDDLStatementVisitor extends ClickHouseStatementVisi
                 .createTableOption(null == ctx.tableEngineClause() ? null : (CreateTableOptionSegment) visit(ctx.tableEngineClause())).build();
     }
     
+    /**
+     * 访问 {@code ColumnDefinition} 语法节点，构造 {@code ColumnDefinitionSegment}.
+     */
     @Override
     public ASTNode visitColumnDefinition(final ClickHouseStatementParser.ColumnDefinitionContext ctx) {
         boolean notNull = null != ctx.NOT() || null == ctx.NULL() && !"Nullable".equalsIgnoreCase(ctx.dataType().dataTypeName().getText());
@@ -65,6 +72,9 @@ public final class ClickHouseDDLStatementVisitor extends ClickHouseStatementVisi
                 (DataTypeSegment) visit(ctx.dataType()), false, notNull, getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code TableEngineClause} 语法节点，构造 {@code CreateTableOptionSegment}、{@code EngineSegment}.
+     */
     @Override
     public ASTNode visitTableEngineClause(final ClickHouseStatementParser.TableEngineClauseContext ctx) {
         CreateTableOptionSegment result = new CreateTableOptionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex());
@@ -73,6 +83,9 @@ public final class ClickHouseDDLStatementVisitor extends ClickHouseStatementVisi
         return result;
     }
     
+    /**
+     * 访问 {@code DropTable} 语法节点，构造 {@code DropTableStatement}.
+     */
     @Override
     public ASTNode visitDropTable(final ClickHouseStatementParser.DropTableContext ctx) {
         return new DropTableStatement(getDatabaseType(), Collections.singletonList((SimpleTableSegment) visit(ctx.tableName())), null != ctx.ifExists(), null != ctx.TEMPORARY(), false);

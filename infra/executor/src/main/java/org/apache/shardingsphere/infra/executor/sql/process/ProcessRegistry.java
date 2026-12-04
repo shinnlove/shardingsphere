@@ -30,6 +30,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 物理 SQL 执行中的{@code ProcessRegistry}，保存{@code processes}。
  * Process registry.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -40,6 +41,7 @@ public final class ProcessRegistry {
     private final Map<String, Process> processes = new ConcurrentHashMap<>();
     
     /**
+     * 返回当前保存的 {@code INSTANCE}。
      * Get process registry.
      *
      * @return got instance
@@ -67,6 +69,12 @@ public final class ProcessRegistry {
         return !Strings.isNullOrEmpty(process.getSql()) && processes.containsKey(process.getId()) && processes.get(process.getId()).getSql().equalsIgnoreCase(process.getSql());
     }
     
+    /**
+     * 上层入口见 {@link #add}.
+     *
+     * @param oldProcess old process
+     * @param newProcess new process
+     */
     private void merge(final Process oldProcess, final Process newProcess) {
         ShardingSpherePreconditions.checkState(!oldProcess.isInterrupted(), SQLExecutionInterruptedException::new);
         oldProcess.getTotalUnitCount().addAndGet(newProcess.getTotalUnitCount().get());
@@ -77,9 +85,10 @@ public final class ProcessRegistry {
     }
     
     /**
+     * 取 {@code processes.get} 的返回值作为本次调用结果。
      * Get process.
      *
-     * @param id process ID
+     * @param id 标识 (process ID)
      * @return process
      */
     @HighFrequencyInvocation
@@ -88,9 +97,10 @@ public final class ProcessRegistry {
     }
     
     /**
+     * 将调用交给 {@code processes.remove}。
      * Remove process.
      *
-     * @param id process ID
+     * @param id 标识 (process ID)
      */
     @HighFrequencyInvocation
     public void remove(final String id) {
@@ -98,6 +108,7 @@ public final class ProcessRegistry {
     }
     
     /**
+     * 取 {@code processes.values} 的返回值作为本次调用结果。
      * List all processes.
      *
      * @return all processes

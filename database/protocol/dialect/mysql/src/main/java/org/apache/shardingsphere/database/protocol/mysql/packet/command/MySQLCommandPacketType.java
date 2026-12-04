@@ -26,6 +26,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 枚举 数据库线协议中的{@code MySQLCommandPacketType} 取值。
  * Command packet type for MySQL.
  */
 @RequiredArgsConstructor

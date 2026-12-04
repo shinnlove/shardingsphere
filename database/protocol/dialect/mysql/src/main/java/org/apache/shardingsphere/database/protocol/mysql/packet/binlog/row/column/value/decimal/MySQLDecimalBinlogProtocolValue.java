@@ -26,6 +26,8 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.protocol.mysql.packet.binlog.row.column.value.MySQLBinlogProtocolValueFactory#registerDecimalTypeValue} 构造。调用方可通过
+ * {@link MySQLBinlogProtocolValue} 的契约使用该实现。
  * NEWDECIMAL type value of MySQL binlog protocol.
  *
  * @see <a href="https://github.com/mysql/mysql-server/blob/5.7/strings/decimal.c">bin2decimal</a>
@@ -38,12 +40,24 @@ public final class MySQLDecimalBinlogProtocolValue implements MySQLBinlogProtoco
     
     private static final int[] DIG_TO_BYTES = {0, 1, 1, 2, 2, 3, 3, 4, 4, 4};
     
+    /**
+     * 从协议负载解码当前值.
+     *
+     * @see MySQLBinlogProtocolValue#read
+     */
     @Override
     public Serializable read(final MySQLBinlogColumnDef columnDef, final MySQLPacketPayload payload) {
         DecimalMetaData decimalMetaData = new DecimalMetaData(columnDef.getColumnMeta());
         return toDecimal(decimalMetaData, payload.readStringFixByBytes(decimalMetaData.getTotalByteLength()));
     }
     
+    /**
+     * 上层入口见 {@link #read}.
+     *
+     * @param metaData 元数据
+     * @param value 值
+     * @return {@code BigDecimal} 类型的结果
+     */
     private static BigDecimal toDecimal(final DecimalMetaData metaData, final byte[] value) {
         boolean positive = 0x80 == (value[0] & 0x80);
         value[0] ^= 0x80;
@@ -85,6 +99,14 @@ public final class MySQLDecimalBinlogProtocolValue implements MySQLBinlogProtoco
         return result;
     }
     
+    /**
+     * 由 {@link #decodeIntegerValue} 和 {@link #decodeScaleValue} 复用该处理步骤.
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @param length 长度
+     * @return 结果
+     */
     private static int readFixedLengthIntBE(final byte[] bytes, final int offset, final int length) {
         int result = 0;
         for (int i = offset; i < (offset + length); i++) {
@@ -93,6 +115,9 @@ public final class MySQLDecimalBinlogProtocolValue implements MySQLBinlogProtoco
         return result;
     }
     
+    /**
+     * 数据库线协议中的{@code DecimalMetaData}，保存{@code scale}、{@code extraIntegerSize}、{@code integerByteLength}.
+     */
     @Getter
     private static final class DecimalMetaData {
         

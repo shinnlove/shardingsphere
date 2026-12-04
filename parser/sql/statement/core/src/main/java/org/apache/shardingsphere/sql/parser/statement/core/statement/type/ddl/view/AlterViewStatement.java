@@ -31,6 +31,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 表示 {@code ALTER VIEW} 的语句模型。解析结果中的{@code view}、{@code renameView}、{@code constraintDefinition} 由这个节点保存。
  * Alter view statement.
  */
 @Getter
@@ -49,11 +50,17 @@ public final class AlterViewStatement extends DDLStatement {
     
     private List<ViewColumnSegment> columns = new LinkedList<>();
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public AlterViewStatement(final DatabaseType databaseType) {
         super(databaseType);
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get rename view.
      *
      * @return rename view
@@ -63,6 +70,7 @@ public final class AlterViewStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get constraint definition.
      *
      * @return constraint definition
@@ -72,6 +80,7 @@ public final class AlterViewStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get select statement.
      *
      * @return select statement
@@ -81,6 +90,7 @@ public final class AlterViewStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get view definition.
      *
      * @return view definition

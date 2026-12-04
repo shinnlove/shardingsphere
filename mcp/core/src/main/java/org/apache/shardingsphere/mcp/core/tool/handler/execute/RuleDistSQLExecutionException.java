@@ -23,6 +23,7 @@ import org.apache.shardingsphere.mcp.api.exception.MCPInvalidRequestException;
 import java.sql.SQLException;
 
 /**
+ * 在 MCP 服务 路径上报告 {@code RuleDistSQLExecution} 错误。可从 {@link MCPJdbcStatementExecutor#createExecutionException} 的构造位置查看触发条件。
  * Exception for rule DistSQL execution failures that need workflow-aware recovery.
  */
 @Getter

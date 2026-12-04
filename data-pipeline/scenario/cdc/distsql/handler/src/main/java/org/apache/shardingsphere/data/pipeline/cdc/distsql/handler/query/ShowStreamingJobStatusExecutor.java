@@ -35,18 +35,29 @@ import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link ShowStreamingStatusStatement} 对应的 DistSQL 查询操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Show streaming job status executor.
  */
 public final class ShowStreamingJobStatusExecutor implements DistSQLQueryExecutor<ShowStreamingStatusStatement> {
     
     private final CDCJobAPI jobAPI = (CDCJobAPI) TypedSPILoader.getService(TransmissionJobAPI.class, "STREAMING");
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ShowStreamingStatusStatement sqlStatement) {
         return Arrays.asList("item", "data_source", "status", "active", "processed_records_count", "inventory_finished_percentage", "incremental_idle_seconds", "confirmed_position",
                 "current_position", "error_message");
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ShowStreamingStatusStatement sqlStatement, final ContextManager contextManager) {
         Collection<CDCJobItemInfo> jobItemInfos = jobAPI.getJobItemInfos(sqlStatement.getJobId());
@@ -54,6 +65,13 @@ public final class ShowStreamingJobStatusExecutor implements DistSQLQueryExecuto
         return jobItemInfos.stream().map(each -> getRow(each, currentTimeMillis)).collect(Collectors.toList());
     }
     
+    /**
+     * 取得行.
+     *
+     * @param cdcJobItemInfo cdc job item info
+     * @param currentTimeMillis current time millis
+     * @return 行
+     */
     private LocalDataQueryResultRow getRow(final CDCJobItemInfo cdcJobItemInfo, final long currentTimeMillis) {
         TransmissionJobItemInfo transmissionJobItemInfo = cdcJobItemInfo.getTransmissionJobItemInfo();
         TransmissionJobItemProgress jobItemProgress = transmissionJobItemInfo.getJobItemProgress();
@@ -66,6 +84,14 @@ public final class ShowStreamingJobStatusExecutor implements DistSQLQueryExecuto
                 transmissionJobItemInfo.getErrorMessage());
     }
     
+    /**
+     * 为 {@link #getRow} 计算所需结果，返回路径使用 {@code Optional.empty()}.
+     *
+     * @param jobItemProgress 作业分片进度
+     * @param transmissionJobItemInfo transmission job item info
+     * @param currentTimeMillis current time millis
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<Long> getIncrementalIdleSeconds(final TransmissionJobItemProgress jobItemProgress, final TransmissionJobItemInfo transmissionJobItemInfo, final long currentTimeMillis) {
         if (jobItemProgress.getIncremental().getIncrementalLatestActiveTimeMillis() > 0L) {
             long latestActiveTimeMillis = Math.max(transmissionJobItemInfo.getStartTimeMillis(), jobItemProgress.getIncremental().getIncrementalLatestActiveTimeMillis());
@@ -74,6 +100,11 @@ public final class ShowStreamingJobStatusExecutor implements DistSQLQueryExecuto
         return Optional.empty();
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShowStreamingStatusStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ShowStreamingStatusStatement> getType() {
         return ShowStreamingStatusStatement.class;

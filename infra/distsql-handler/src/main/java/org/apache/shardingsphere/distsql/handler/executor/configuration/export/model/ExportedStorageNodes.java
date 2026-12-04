@@ -26,6 +26,7 @@ import java.util.Collection;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.distsql.handler.executor.configuration.export.ExportStorageNodesExecutor#generateExportData} 构造。调用方可通过 {@link JsonConfiguration} 的契约使用该实现。
  * Exported storage nodes.
  */
 @Getter

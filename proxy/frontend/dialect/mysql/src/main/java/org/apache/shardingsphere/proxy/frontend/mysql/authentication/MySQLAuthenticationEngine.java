@@ -63,6 +63,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * Proxy 前端协议中的{@code MySQLAuthenticationEngine}，保存{@code authPluginData}、{@code connectionPhase}、{@code authResponse}。
  * Authentication engine for MySQL.
  */
 @Slf4j
@@ -76,6 +77,11 @@ public final class MySQLAuthenticationEngine implements AuthenticationEngine {
     
     private AuthenticationResult currentAuthResult;
     
+    /**
+     * 处理 {@code handshake} 时使用 {@link MySQLSSLRequestHandler}、{@link MySQLHandshakePacket}.
+     *
+     * @see AuthenticationEngine#handshake
+     */
     @Override
     public int handshake(final ChannelHandlerContext context) {
         int result = ConnectionIdGenerator.getInstance().nextId();
@@ -89,6 +95,11 @@ public final class MySQLAuthenticationEngine implements AuthenticationEngine {
         return result;
     }
     
+    /**
+     * 处理 {@code authenticate} 时使用 {@link Grantee}.
+     *
+     * @see AuthenticationEngine#authenticate
+     */
     @Override
     public AuthenticationResult authenticate(final ChannelHandlerContext context, final PacketPayload payload) {
         AuthorityRule rule = ProxyContext.getInstance().getContextManager().getMetaDataContexts().getMetaData().getGlobalRuleMetaData().getSingleRule(AuthorityRule.class);
@@ -108,6 +119,15 @@ public final class MySQLAuthenticationEngine implements AuthenticationEngine {
         return AuthenticationResultBuilder.finished(grantee.getUsername(), grantee.getHostname(), currentAuthResult.getDatabase(), currentAuthResult.getConnectionAttributes());
     }
     
+    /**
+     * 处理 {@code authenticatePhaseFastPath} 时使用 {@link MySQLHandshakeResponse41Packet}、{@link Grantee}.
+     *
+     * @param context 上下文
+     * @param payload 协议负载
+     * @param rule 当前规则
+     * @return {@code AuthenticationResult} 类型的结果
+     * @throws HandshakeException 命中方法体中的异常分支
+     */
     private AuthenticationResult authenticatePhaseFastPath(final ChannelHandlerContext context, final PacketPayload payload, final AuthorityRule rule) {
         MySQLHandshakeResponse41Packet handshakeResponsePacket;
         try {
@@ -142,11 +162,23 @@ public final class MySQLAuthenticationEngine implements AuthenticationEngine {
         context.channel().attr(MySQLConstants.OPTION_MULTI_STATEMENTS_ATTRIBUTE_KEY).set(handshakeResponsePacket.getMultiStatementsOption());
     }
     
+    /**
+     * 设置字符集.
+     *
+     * @param context 上下文
+     * @param handshakeResponsePacket handshake response packet
+     */
     private void setCharacterSet(final ChannelHandlerContext context, final MySQLHandshakeResponse41Packet handshakeResponsePacket) {
         MySQLCharacterSets characterSet = MySQLCharacterSets.findById(handshakeResponsePacket.getCharacterSet());
         MySQLSessionCharsetContext.create(characterSet).apply(context.channel());
     }
     
+    /**
+     * 设置连接属性集合.
+     *
+     * @param context 上下文
+     * @param handshakeResponsePacket handshake response packet
+     */
     private void setConnectionAttributes(final ChannelHandlerContext context, final MySQLHandshakeResponse41Packet handshakeResponsePacket) {
         context.channel().attr(MySQLConstants.CONNECTION_ATTRIBUTES_ATTRIBUTE_KEY).set(handshakeResponsePacket.getConnectionAttributes());
     }
@@ -159,6 +191,14 @@ public final class MySQLAuthenticationEngine implements AuthenticationEngine {
         authResponse = new MySQLAuthSwitchResponsePacket(payload).getAuthPluginResponse();
     }
     
+    /**
+     * 处理 {@code login} 时使用 {@link AuthenticatorFactory}.
+     *
+     * @param rule 当前规则
+     * @param grantee 访问主体
+     * @param authenticationResponse 字节数组
+     * @return 条件满足时返回 true
+     */
     private boolean login(final AuthorityRule rule, final Grantee grantee, final byte[] authenticationResponse) {
         Optional<ShardingSphereUser> user = rule.findUser(grantee);
         return user.isPresent()
@@ -169,6 +209,12 @@ public final class MySQLAuthenticationEngine implements AuthenticationEngine {
         return null == databaseName || new AuthorityChecker(rule, grantee).isAuthorized(databaseName);
     }
     
+    /**
+     * 由 {@link #authenticate} 和 {@link #authenticatePhaseFastPath} 复用该处理步骤.
+     *
+     * @param context 上下文
+     * @return {@code String} 类型的结果
+     */
     private String getHostAddress(final ChannelHandlerContext context) {
         if (context.channel() instanceof EpollDomainSocketChannel) {
             return context.channel().parent().localAddress().toString();
@@ -177,6 +223,11 @@ public final class MySQLAuthenticationEngine implements AuthenticationEngine {
         return socketAddress instanceof InetSocketAddress ? ((InetSocketAddress) socketAddress).getAddress().getHostAddress() : socketAddress.toString();
     }
     
+    /**
+     * 将调用交给 {@code context.writeAndFlush}.
+     *
+     * @param context 上下文
+     */
     private void writeOKPacket(final ChannelHandlerContext context) {
         context.writeAndFlush(new MySQLOKPacket(MySQLStatusFlag.SERVER_STATUS_AUTOCOMMIT.getValue()));
     }

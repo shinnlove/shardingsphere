@@ -45,6 +45,7 @@ import java.util.Map.Entry;
 import java.util.Optional;
 
 /**
+ * 从 {@link #newInstance} 可进入Proxy 后端执行的处理逻辑。
  * Select admin executor factory for PostgreSQL.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -59,11 +60,12 @@ public final class PostgreSQLSelectAdminExecutorFactory {
     }
     
     /**
+     * 在处理过程中构造 {@link DatabaseMetaDataExecutor}。
      * Create new instance of database admin executor.
      *
-     * @param selectStatementContext select statement context
-     * @param sql SQL
-     * @param parameters SQL parameters
+     * @param selectStatementContext 选择语句上下文 (select statement context)
+     * @param sql SQL (SQL)
+     * @param parameters 参数列表 (SQL parameters)
      * @return created instance
      */
     public static Optional<DatabaseAdminExecutor> newInstance(final SelectStatementContext selectStatementContext, final String sql, final List<Object> parameters) {
@@ -77,6 +79,12 @@ public final class PostgreSQLSelectAdminExecutorFactory {
         return Optional.empty();
     }
     
+    /**
+     * 上层入口见 {@link #newInstance}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 结果
+     */
     private static Map<String, Collection<String>> getSelectedSchemaTables(final SelectStatement sqlStatement) {
         Map<String, Collection<String>> result = new CaseInsensitiveMap<>();
         for (TableSegment each : extractTables(sqlStatement)) {
@@ -92,6 +100,12 @@ public final class PostgreSQLSelectAdminExecutorFactory {
         return result;
     }
     
+    /**
+     * 提取表集合.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 结果
+     */
     private static Collection<TableSegment> extractTables(final SelectStatement sqlStatement) {
         TableExtractor tableExtractor = new TableExtractor();
         tableExtractor.extractTablesFromSelect(sqlStatement);
@@ -110,6 +124,12 @@ public final class PostgreSQLSelectAdminExecutorFactory {
         return DatabaseTypedSPILoader.findService(DialectDatabaseStatisticsCollector.class, DATABASE_TYPE).map(optional -> optional.isStatisticsTables(selectedSchemaTables)).orElse(false);
     }
     
+    /**
+     * {@code selectedSchemaTables}为空时返回 {@code false}.
+     *
+     * @param selectedSchemaTables selected schema tables
+     * @return 条件满足时返回 true
+     */
     private static boolean isSelectedShardingSphereSystemTable(final Map<String, Collection<String>> selectedSchemaTables) {
         if (selectedSchemaTables.isEmpty()) {
             return false;
@@ -125,6 +145,12 @@ public final class PostgreSQLSelectAdminExecutorFactory {
         return true;
     }
     
+    /**
+     * {@code selectedSchemaTables}为空时返回 {@code false}.
+     *
+     * @param selectedSchemaTables selected schema tables
+     * @return 条件满足时返回 true
+     */
     private static boolean isSelectSystemTable(final Map<String, Collection<String>> selectedSchemaTables) {
         if (selectedSchemaTables.isEmpty()) {
             return false;

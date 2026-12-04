@@ -25,6 +25,7 @@ import javax.sql.DataSource;
 import java.sql.SQLException;
 
 /**
+ * 继承 {@link TypedSPI}，声明更具体的接口契约。
  * Pipeline data source creator.
  */
 @SingletonSPI

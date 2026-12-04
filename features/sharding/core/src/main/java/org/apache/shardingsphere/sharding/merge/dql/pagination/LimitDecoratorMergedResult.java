@@ -24,16 +24,26 @@ import org.apache.shardingsphere.infra.merge.result.impl.decorator.DecoratorMerg
 import java.sql.SQLException;
 
 /**
+ * 在底层归并游标上跳过逻辑偏移，随后限制向上游返回的行数。底层各分片可以为此预读更大的候选窗口。
  * Decorator merged result for limit pagination.
  */
 public final class LimitDecoratorMergedResult extends DecoratorMergedResult {
     
     private final PaginationContext paginationContext;
     
+    /** 底层游标跳过偏移后是否已耗尽.  */
     private final boolean skipAll;
     
+    /** 当前游标行号.  */
     private int rowNumber;
     
+    /**
+     * 由 {@code skipOffset()} 初始化 {@code skipAll}.
+     *
+     * @param mergedResult 归并后的结果游标
+     * @param paginationContext 分页上下文
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     public LimitDecoratorMergedResult(final MergedResult mergedResult, final PaginationContext paginationContext) throws SQLException {
         super(mergedResult);
         this.paginationContext = paginationContext;
@@ -50,6 +60,12 @@ public final class LimitDecoratorMergedResult extends DecoratorMergedResult {
         return false;
     }
     
+    /**
+     * 满足 {@code skipAll}时返回 {@code false}.
+     *
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     * @see DecoratorMergedResult#next
+     */
     @Override
     public boolean next() throws SQLException {
         if (skipAll) {

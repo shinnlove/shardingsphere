@@ -25,14 +25,17 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 在语法树中表示 {@code OR PREDICATE} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Or predicate segment.
  */
 @RequiredArgsConstructor
 @Getter
 public final class OrPredicateSegment implements SQLSegment {
     
+    /** 片段起始位置.  */
     private final int startIndex = 0;
     
+    /** 片段结束位置.  */
     private final int stopIndex = 0;
     
     private final Collection<AndPredicate> andPredicates = new LinkedList<>();

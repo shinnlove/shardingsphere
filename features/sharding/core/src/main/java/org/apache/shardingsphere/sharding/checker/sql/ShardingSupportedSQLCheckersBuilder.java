@@ -41,6 +41,7 @@ import java.util.Arrays;
 import java.util.Collection;
 
 /**
+ * 通过 {@link SupportedSQLCheckersBuilder} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code ShardingRule.class}。
  * Sharding SQL supported checker factory.
  */
 public final class ShardingSupportedSQLCheckersBuilder implements SupportedSQLCheckersBuilder<ShardingRule> {
@@ -61,17 +62,32 @@ public final class ShardingSupportedSQLCheckersBuilder implements SupportedSQLCh
             new ShardingTableSupportedChecker(),
             new ShardingMultipleTablesSupportedChecker());
     
+    /**
+     * 返回当前保存的 {@code supportedSQLCheckers}.
+     *
+     * @see SupportedSQLCheckersBuilder#getSupportedSQLCheckers
+     */
     @HighFrequencyInvocation
     @Override
     public Collection<SupportedSQLChecker<?, ShardingRule>> getSupportedSQLCheckers() {
         return supportedSQLCheckers;
     }
     
+    /**
+     * 排序值为 {@code ShardingOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return ShardingOrder.ORDER;
     }
     
+    /**
+     * 匹配的目标类型为 {@code ShardingRule.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<ShardingRule> getTypeClass() {
         return ShardingRule.class;

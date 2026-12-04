@@ -27,6 +27,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.Iden
 import java.util.Collection;
 
 /**
+ * 表示 {@code CACHE INDEX} 的语句模型。解析结果中的{@code name}、{@code tableIndexes}、{@code partitionDefinition} 由这个节点保存。
  * Cache index statement for MySQL.
  */
 @Getter
@@ -38,6 +39,14 @@ public final class MySQLCacheIndexStatement extends DALStatement {
     
     private final PartitionDefinitionSegment partitionDefinition;
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param name 名称
+     * @param tableIndexes 表索引集合
+     * @param partitionDefinition 分区定义
+     */
     public MySQLCacheIndexStatement(final DatabaseType databaseType,
                                     final IdentifierValue name, final Collection<CacheTableIndexSegment> tableIndexes, final PartitionDefinitionSegment partitionDefinition) {
         super(databaseType);

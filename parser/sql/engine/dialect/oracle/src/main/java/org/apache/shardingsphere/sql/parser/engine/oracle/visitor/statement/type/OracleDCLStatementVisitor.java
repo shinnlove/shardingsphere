@@ -44,6 +44,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dcl.us
 import java.util.Collections;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitGrant} 处理 {@code Grant} 语法分支。
  * DCL statement visitor for Oracle.
  */
 public final class OracleDCLStatementVisitor extends OracleStatementVisitor implements DCLStatementVisitor {
@@ -52,6 +53,9 @@ public final class OracleDCLStatementVisitor extends OracleStatementVisitor impl
         super(databaseType);
     }
     
+    /**
+     * 访问 {@code Grant} 语法节点，构造 {@code GrantStatement}.
+     */
     @Override
     public ASTNode visitGrant(final GrantContext ctx) {
         return new GrantStatement(getDatabaseType(), null != ctx.objectPrivilegeClause() && null != ctx.objectPrivilegeClause().onObjectClause().tableName()
@@ -59,6 +63,9 @@ public final class OracleDCLStatementVisitor extends OracleStatementVisitor impl
                 : Collections.emptyList());
     }
     
+    /**
+     * 访问 {@code Revoke} 语法节点，构造 {@code RevokeStatement}.
+     */
     @Override
     public ASTNode visitRevoke(final RevokeContext ctx) {
         return new RevokeStatement(getDatabaseType(), null != ctx.objectPrivilegeClause() && null != ctx.objectPrivilegeClause().onObjectClause().tableName()
@@ -66,36 +73,57 @@ public final class OracleDCLStatementVisitor extends OracleStatementVisitor impl
                 : Collections.emptyList());
     }
     
+    /**
+     * 访问 {@code CreateUser} 语法节点，构造 {@code CreateUserStatement}.
+     */
     @Override
     public ASTNode visitCreateUser(final CreateUserContext ctx) {
         return new CreateUserStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropUser} 语法节点，构造 {@code DropUserStatement}.
+     */
     @Override
     public ASTNode visitDropUser(final DropUserContext ctx) {
         return new DropUserStatement(getDatabaseType(), Collections.emptyList());
     }
     
+    /**
+     * 访问 {@code AlterUser} 语法节点，构造 {@code AlterUserStatement}.
+     */
     @Override
     public ASTNode visitAlterUser(final AlterUserContext ctx) {
         return new AlterUserStatement(getDatabaseType(), null);
     }
     
+    /**
+     * 访问 {@code CreateRole} 语法节点，构造 {@code CreateRoleStatement}.
+     */
     @Override
     public ASTNode visitCreateRole(final CreateRoleContext ctx) {
         return new CreateRoleStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterRole} 语法节点，构造 {@code AlterRoleStatement}.
+     */
     @Override
     public ASTNode visitAlterRole(final AlterRoleContext ctx) {
         return new AlterRoleStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropRole} 语法节点，构造 {@code DropRoleStatement}.
+     */
     @Override
     public ASTNode visitDropRole(final DropRoleContext ctx) {
         return new DropRoleStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code SetRole} 语法节点，构造 {@code SetRoleStatement}.
+     */
     @Override
     public ASTNode visitSetRole(final SetRoleContext ctx) {
         return new SetRoleStatement(getDatabaseType());

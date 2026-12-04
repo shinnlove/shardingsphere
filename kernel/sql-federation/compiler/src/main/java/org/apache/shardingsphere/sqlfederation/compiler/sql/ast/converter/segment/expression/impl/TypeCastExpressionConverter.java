@@ -34,15 +34,17 @@ import java.util.Arrays;
 import java.util.Optional;
 
 /**
+ * 从 {@link #convert} 可进入联邦查询的处理逻辑。
  * Type cast expression converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class TypeCastExpressionConverter {
     
     /**
+     * 满足 {@code !expression.isPresent()}时返回 {@code Optional.empty()}。
      * Convert type cast expression to SQL node.
      *
-     * @param segment type cast expression
+     * @param segment 语句片段 (type cast expression)
      * @return SQL node
      */
     public static Optional<SqlNode> convert(final TypeCastExpression segment) {

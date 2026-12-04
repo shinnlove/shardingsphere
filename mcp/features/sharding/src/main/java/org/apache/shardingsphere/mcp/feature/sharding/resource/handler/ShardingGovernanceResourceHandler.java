@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code ShardingGovernanceResourceHandler}，保存{@code resourceKind}。
  * Sharding governance resource handler.
  */
 public final class ShardingGovernanceResourceHandler extends AbstractShardingResourceHandler {
@@ -37,6 +38,7 @@ public final class ShardingGovernanceResourceHandler extends AbstractShardingRes
     }
     
     /**
+     * 创建 {@link ShardingGovernanceResourceHandler} 作为返回值。
      * Create handler for sharding auditor resources.
      *
      * @return sharding governance resource handler
@@ -46,6 +48,7 @@ public final class ShardingGovernanceResourceHandler extends AbstractShardingRes
     }
     
     /**
+     * 创建 {@link ShardingGovernanceResourceHandler} 作为返回值。
      * Create handler for unused sharding auditor resources.
      *
      * @return sharding governance resource handler
@@ -55,6 +58,7 @@ public final class ShardingGovernanceResourceHandler extends AbstractShardingRes
     }
     
     /**
+     * 创建 {@link ShardingGovernanceResourceHandler} 作为返回值。
      * Create handler for table rules that use a sharding auditor.
      *
      * @return sharding governance resource handler
@@ -64,6 +68,7 @@ public final class ShardingGovernanceResourceHandler extends AbstractShardingRes
     }
     
     /**
+     * 创建 {@link ShardingGovernanceResourceHandler} 作为返回值。
      * Create handler for sharding rule count resources.
      *
      * @return sharding governance resource handler
@@ -72,6 +77,9 @@ public final class ShardingGovernanceResourceHandler extends AbstractShardingRes
         return new ShardingGovernanceResourceHandler(ShardingFeatureDefinition.RULE_COUNT_RESOURCE_URI, ResourceKind.RULE_COUNT);
     }
     
+    /**
+     * 此方法实现 {@link AbstractShardingResourceHandler#query} 定义的契约.
+     */
     @Override
     protected List<Map<String, Object>> query(final MCPFeatureRequestContext requestContext, final MCPResourceURIVariables uriVariables) {
         String databaseName = uriVariables.getValue("database");
@@ -84,6 +92,9 @@ public final class ShardingGovernanceResourceHandler extends AbstractShardingRes
         };
     }
     
+    /**
+     * 枚举 MCP 服务中的{@code ResourceKind} 取值.
+     */
     enum ResourceKind {
         
         AUDITORS, UNUSED_AUDITORS, AUDITOR_USED_TABLE_RULES, RULE_COUNT

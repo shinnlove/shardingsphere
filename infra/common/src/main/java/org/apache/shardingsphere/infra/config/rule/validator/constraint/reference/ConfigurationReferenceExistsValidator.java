@@ -30,6 +30,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * {@code ConfigurationReferenceExistsValidator}，保存{@code referencePaths}、{@code poolProperty}、{@code allowEmpty}。
  * Configuration reference exists validator.
  */
 public final class ConfigurationReferenceExistsValidator implements ConstraintValidator<ConfigurationReferenceExists, Object> {
@@ -40,6 +41,9 @@ public final class ConfigurationReferenceExistsValidator implements ConstraintVa
     
     private boolean allowEmpty;
     
+    /**
+     * 校验失败的分支使用 {@code ValidationException} 说明失败原因.
+     */
     @Override
     public void initialize(final ConfigurationReferenceExists constraintAnnotation) {
         ShardingSpherePreconditions.checkState(0 != constraintAnnotation.referencePaths().length, () -> new ValidationException("At least one configuration reference property is required."));
@@ -53,6 +57,12 @@ public final class ConfigurationReferenceExistsValidator implements ConstraintVa
         allowEmpty = constraintAnnotation.allowEmpty();
     }
     
+    /**
+     * 校验失败的分支使用 {@code ValidationException} 说明失败原因.
+     *
+     * @param referencePath 引用路径
+     * @return 结果
+     */
     private String[] parseReferencePaths(final String referencePath) {
         String[] result = referencePath.split("\\.", -1);
         for (String each : result) {
@@ -61,6 +71,9 @@ public final class ConfigurationReferenceExistsValidator implements ConstraintVa
         return result;
     }
     
+    /**
+     * 校验失败的分支使用 {@code ValidationException} 说明失败原因.
+     */
     @Override
     public boolean isValid(final Object value, final ConstraintValidatorContext context) {
         Object pool = getProperty(value, poolProperty);
@@ -69,6 +82,14 @@ public final class ConfigurationReferenceExistsValidator implements ConstraintVa
         return areReferencesValid(value, referencePaths, configurations, context, null, "");
     }
     
+    /**
+     * 取得属性.
+     *
+     * @param value 值
+     * @param property 属性
+     * @return 属性
+     * @throws ValidationException 命中方法体中的异常分支
+     */
     private Object getProperty(final Object value, final String property) {
         try {
             Method getter = value.getClass().getMethod("get" + Character.toUpperCase(property.charAt(0)) + property.substring(1));
@@ -78,6 +99,17 @@ public final class ConfigurationReferenceExistsValidator implements ConstraintVa
         }
     }
     
+    /**
+     * 值为空时返回 {@code true}.
+     *
+     * @param value 值
+     * @param node 节点
+     * @param pool 连接池
+     * @param context 上下文
+     * @param rootProperty root property
+     * @param path 路径
+     * @return 条件满足时返回 true
+     */
     private boolean areReferencesValid(final Object value, final ReferencePathNode node, final Map<?, ?> pool,
                                        final ConstraintValidatorContext context, final String rootProperty, final String path) {
         if (null == value) {
@@ -97,6 +129,16 @@ public final class ConfigurationReferenceExistsValidator implements ConstraintVa
         return values.stream().allMatch(each -> areReferencesValid(each, node, pool, context, rootProperty, path));
     }
     
+    /**
+     * 校验失败的分支使用 {@code ValidationException} 说明失败原因.
+     *
+     * @param value 值
+     * @param pool 连接池
+     * @param context 上下文
+     * @param rootProperty root property
+     * @param path 路径
+     * @return 条件满足时返回 true
+     */
     private boolean isReferenceValid(final Object value, final Map<?, ?> pool, final ConstraintValidatorContext context, final String rootProperty, final String path) {
         ShardingSpherePreconditions.checkState(value instanceof String, () -> new ValidationException(String.format("Configuration reference property `%s` must be a string.", path)));
         if (allowEmpty && ((String) value).isEmpty() || pool.containsKey(value)) {
@@ -113,12 +155,20 @@ public final class ConfigurationReferenceExistsValidator implements ConstraintVa
                 getProperty(value, each.getKey()), each.getValue(), pool, context, null == rootProperty ? each.getKey() : rootProperty, path.isEmpty() ? each.getKey() : path + "." + each.getKey()));
     }
     
+    /**
+     * {@code ReferencePathNode}，保存{@code children}、{@code pathEnd}.
+     */
     private static final class ReferencePathNode {
         
         private final Map<String, ReferencePathNode> children = new LinkedHashMap<>();
         
         private boolean pathEnd;
         
+        /**
+         * 添加路径.
+         *
+         * @param properties 属性集合
+         */
         private void addPath(final String[] properties) {
             ReferencePathNode current = this;
             for (String each : properties) {

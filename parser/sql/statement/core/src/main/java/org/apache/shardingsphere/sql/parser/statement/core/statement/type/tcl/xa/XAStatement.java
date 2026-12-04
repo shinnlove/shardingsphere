@@ -21,10 +21,16 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.tcl.TCLStatement;
 
 /**
+ * 表示 {@code XA} 的语句模型。
  * XA statement.
  */
 public abstract class XAStatement extends TCLStatement {
     
+    /**
+     * 将数据库方言传给 {@code TCLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     */
     protected XAStatement(final DatabaseType databaseType) {
         super(databaseType);
     }

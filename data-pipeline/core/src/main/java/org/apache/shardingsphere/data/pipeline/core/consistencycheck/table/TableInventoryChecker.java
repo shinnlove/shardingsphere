@@ -23,11 +23,13 @@ import org.apache.shardingsphere.data.pipeline.core.consistencycheck.result.Tabl
 import java.util.Optional;
 
 /**
+ * 定义 数据管道中的扩展契约。可从实现 {@link MatchingTableInventoryChecker} 进入具体处理。
  * Table inventory checker.
  */
 public interface TableInventoryChecker extends PipelineCancellable {
     
     /**
+     * 取 {@code Optional.empty} 的返回值作为本次调用结果。
      * Pre-check for table inventory data.
      *
      * @return check result

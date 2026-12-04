@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * {@code AlgorithmSQLContext}，保存逻辑数据库名称、Schema 名称、表名。
  * Algorithm SQL context.
  */
 @RequiredArgsConstructor

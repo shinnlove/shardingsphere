@@ -23,6 +23,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dcl.UserSegme
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dcl.DCLStatement;
 
 /**
+ * 表示 {@code SET USER} 的语句模型。解析结果中的{@code user} 由这个节点保存。
  * Set user statement for SQLServer.
  */
 @Getter
@@ -30,6 +31,12 @@ public final class SQLServerSetUserStatement extends DCLStatement {
     
     private final UserSegment user;
     
+    /**
+     * 将数据库方言传给 {@code DCLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param user 用户
+     */
     public SQLServerSetUserStatement(final DatabaseType databaseType, final UserSegment user) {
         super(databaseType);
         this.user = user;

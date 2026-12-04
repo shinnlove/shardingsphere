@@ -49,6 +49,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 数据管道中的{@code AbstractRecordTableInventoryCalculator}，保存{@code chunkSize}、{@code streamingChunkCount}、{@code streamingRangeType}。
  * Abstract record table inventory calculator.
  *
  * @param <S> the type of result
@@ -71,6 +72,11 @@ public abstract class AbstractRecordTableInventoryCalculator<S, C> extends Abstr
         this(chunkSize, DEFAULT_STREAMING_CHUNK_COUNT, streamingRangeType);
     }
     
+    /**
+     * 记录集合为空时返回 {@code Optional.empty()}.
+     *
+     * @see AbstractStreamingTableInventoryCalculator#calculateChunk
+     */
     @HighFrequencyInvocation
     @Override
     public Optional<S> calculateChunk(final TableInventoryCalculateParameter param) {
@@ -85,6 +91,13 @@ public abstract class AbstractRecordTableInventoryCalculator<S, C> extends Abstr
         return Optional.of(convertRecordsToResult(records, maxUniqueKeyValue));
     }
     
+    /**
+     * 校验失败的分支使用 {@code PipelineTableDataConsistencyCheckLoadingFailedException} 说明失败原因.
+     *
+     * @param param param
+     * @return 结果集合，元素类型为 {@code C}
+     * @throws PipelineTableDataConsistencyCheckLoadingFailedException 命中方法体中的异常分支
+     */
     private List<C> calculateChunk0(final TableInventoryCalculateParameter param) {
         InventoryColumnValueReaderEngine columnValueReaderEngine = new InventoryColumnValueReaderEngine(param.getDatabaseType());
         try {
@@ -107,6 +120,14 @@ public abstract class AbstractRecordTableInventoryCalculator<S, C> extends Abstr
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code PipelineJobCancelingException} 说明失败原因.
+     *
+     * @param param param
+     * @param columnValueReaderEngine column value reader engine
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private List<C> pointQuery(final TableInventoryCalculateParameter param, final InventoryColumnValueReaderEngine columnValueReaderEngine) throws SQLException {
         List<C> result = new LinkedList<>();
         CalculationContext<C> calculationContext = prepareCalculationContext(param);
@@ -121,6 +142,14 @@ public abstract class AbstractRecordTableInventoryCalculator<S, C> extends Abstr
         return result;
     }
     
+    /**
+     * 校验失败的分支使用 {@code PipelineJobCancelingException} 说明失败原因.
+     *
+     * @param param param
+     * @param columnValueReaderEngine column value reader engine
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private List<C> allQuery(final TableInventoryCalculateParameter param, final InventoryColumnValueReaderEngine columnValueReaderEngine) throws SQLException {
         List<C> result = new LinkedList<>();
         CalculationContext<C> calculationContext = prepareCalculationContext(param);
@@ -140,6 +169,15 @@ public abstract class AbstractRecordTableInventoryCalculator<S, C> extends Abstr
         return result;
     }
     
+    /**
+     * 校验失败的分支使用 {@code PipelineJobCancelingException} 说明失败原因.
+     *
+     * @param param param
+     * @param columnValueReaderEngine column value reader engine
+     * @param round round
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private List<C> rangeQueryWithSingleColumUniqueKey(final TableInventoryCalculateParameter param,
                                                        final InventoryColumnValueReaderEngine columnValueReaderEngine, final int round) throws SQLException {
         List<C> result = new LinkedList<>();
@@ -171,6 +209,14 @@ public abstract class AbstractRecordTableInventoryCalculator<S, C> extends Abstr
         return queryFromBuffer(calculationContext.getRecordDeque());
     }
     
+    /**
+     * 校验失败的分支使用 {@code PipelineJobCancelingException} 说明失败原因.
+     *
+     * @param param param
+     * @param calculationContext calculation context
+     * @param columnValueReaderEngine column value reader engine
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void doRangeQueryWithMultiColumUniqueKeys(final TableInventoryCalculateParameter param, final CalculationContext<C> calculationContext,
                                                       final InventoryColumnValueReaderEngine columnValueReaderEngine) throws SQLException {
         prepareDatabaseResources(calculationContext, param);
@@ -235,6 +281,12 @@ public abstract class AbstractRecordTableInventoryCalculator<S, C> extends Abstr
         return result;
     }
     
+    /**
+     * 结果有值时返回 {@code result}.
+     *
+     * @param param param
+     * @return 结果
+     */
     @SuppressWarnings("unchecked")
     private CalculationContext<C> prepareCalculationContext(final TableInventoryCalculateParameter param) {
         CalculationContext<C> result = (CalculationContext<C>) param.getCalculationContext();
@@ -246,6 +298,13 @@ public abstract class AbstractRecordTableInventoryCalculator<S, C> extends Abstr
         return result;
     }
     
+    /**
+     * 满足 {@code calculationContext.getDatabaseResources().isReady()}时提前结束本次处理.
+     *
+     * @param calculationContext calculation context
+     * @param param param
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void prepareDatabaseResources(final CalculationContext<C> calculationContext, final TableInventoryCalculateParameter param) throws SQLException {
         if (calculationContext.getDatabaseResources().isReady()) {
             return;
@@ -263,6 +322,13 @@ public abstract class AbstractRecordTableInventoryCalculator<S, C> extends Abstr
         databaseResources.setReady(true);
     }
     
+    /**
+     * 取得查询SQL.
+     *
+     * @param param param
+     * @return 查询SQL
+     * @throws UnsupportedOperationException 请求了当前实现不支持的操作
+     */
     private String getQuerySQL(final TableInventoryCalculateParameter param) {
         ShardingSpherePreconditions.checkState(null != param.getUniqueKeys() && !param.getUniqueKeys().isEmpty() && null != param.getFirstUniqueKey(),
                 () -> new UnsupportedOperationException("Record inventory calculator does not support table without unique key and primary key now."));
@@ -279,6 +345,14 @@ public abstract class AbstractRecordTableInventoryCalculator<S, C> extends Abstr
         }
     }
     
+    /**
+     * 设置参数列表.
+     *
+     * @param preparedStatement 预编译语句
+     * @param param param
+     * @throws SQLException 处理过程中抛出此异常
+     * @throws UnsupportedOperationException 请求了当前实现不支持的操作
+     */
     private void setParameters(final PreparedStatement preparedStatement, final TableInventoryCalculateParameter param) throws SQLException {
         QueryType queryType = param.getQueryType();
         if (QueryType.RANGE_QUERY == queryType) {
@@ -318,6 +392,14 @@ public abstract class AbstractRecordTableInventoryCalculator<S, C> extends Abstr
         throw new UnsupportedOperationException("Query type: " + queryType);
     }
     
+    /**
+     * 设置参数.
+     *
+     * @param preparedStatement 预编译语句
+     * @param parameterIndex 参数位置
+     * @param value 值
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void setParameter(final PreparedStatement preparedStatement, final int parameterIndex, final Object value) throws SQLException {
         if (value instanceof BigInteger) {
             INTEGER_POSITION_HANDLER.setPreparedStatementValue(preparedStatement, parameterIndex, (BigInteger) value);
@@ -326,6 +408,13 @@ public abstract class AbstractRecordTableInventoryCalculator<S, C> extends Abstr
         }
     }
     
+    /**
+     * 处理 {@code buildPointRangeQueryCalculateParameter} 时使用 {@link TableInventoryCalculateParameter}.
+     *
+     * @param param param
+     * @param uniqueKeyValue 唯一键值
+     * @return 结果
+     */
     private TableInventoryCalculateParameter buildPointRangeQueryCalculateParameter(final TableInventoryCalculateParameter param, final Object uniqueKeyValue) {
         TableInventoryCalculateParameter result = new TableInventoryCalculateParameter(param.getDataSource(), param.getTable(), param.getColumnNames(),
                 Collections.singletonList(param.getFirstUniqueKey()), QueryType.POINT_QUERY, param.getQueryCondition());
@@ -335,9 +424,25 @@ public abstract class AbstractRecordTableInventoryCalculator<S, C> extends Abstr
         return result;
     }
     
+    /**
+     * 读取记录.
+     *
+     * @param resultSet JDBC 结果集
+     * @param resultSetMetaData JDBC 结果集元数据
+     * @param columnValueReaderEngine column value reader engine
+     * @return {@code C} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     protected abstract C readRecord(ResultSet resultSet, ResultSetMetaData resultSetMetaData, InventoryColumnValueReaderEngine columnValueReaderEngine) throws SQLException;
     
     protected abstract Object getFirstUniqueKeyValue(C dataRecord, String firstUniqueKey);
     
+    /**
+     * 转换记录集合到结果.
+     *
+     * @param records 记录集合
+     * @param maxUniqueKeyValue 最大唯一键值
+     * @return {@code S} 类型的结果
+     */
     protected abstract S convertRecordsToResult(List<C> records, Object maxUniqueKeyValue);
 }

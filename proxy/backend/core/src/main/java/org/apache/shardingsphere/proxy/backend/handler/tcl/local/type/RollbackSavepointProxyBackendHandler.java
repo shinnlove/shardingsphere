@@ -32,18 +32,26 @@ import java.sql.SQLException;
 import java.sql.SQLFeatureNotSupportedException;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.backend.handler.tcl.local.LocalTCLProxyBackendHandlerFactory#newInstance} 构造。调用方可通过 {@link ProxyBackendHandler} 的契约使用该实现。
  * Rollback savepoint proxy backend handler.
  */
 public final class RollbackSavepointProxyBackendHandler implements ProxyBackendHandler {
     
     private final TCLStatement sqlStatement;
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
     private final ProxyBackendTransactionManager transactionManager;
     
     private final DialectDatabaseMetaData dialectDatabaseMetaData;
     
+    /**
+     * 构造时同时保存语法解析得到的语句对象与客户端连接会话.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param connectionSession 客户端连接会话
+     */
     public RollbackSavepointProxyBackendHandler(final TCLStatement sqlStatement, final ConnectionSession connectionSession) {
         this.sqlStatement = sqlStatement;
         this.connectionSession = connectionSession;
@@ -51,6 +59,11 @@ public final class RollbackSavepointProxyBackendHandler implements ProxyBackendH
         dialectDatabaseMetaData = new DatabaseTypeRegistry(connectionSession.getProtocolType()).getDialectDatabaseMetaData();
     }
     
+    /**
+     * 在处理过程中构造 {@link UpdateResponseHeader}.
+     *
+     * @see ProxyBackendHandler#execute
+     */
     @Override
     public ResponseHeader execute() throws SQLException {
         ShardingSpherePreconditions.checkState(isValidSavepointStatus(), () -> new SQLFeatureNotSupportedException("ROLLBACK TO SAVEPOINT can only be used in transaction blocks"));

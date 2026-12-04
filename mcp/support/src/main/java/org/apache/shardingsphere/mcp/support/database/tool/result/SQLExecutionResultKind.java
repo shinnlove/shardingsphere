@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.mcp.support.database.tool.result;
 
 /**
+ * 枚举 MCP 服务中的{@code SQLExecutionResultKind} 取值。
  * SQL execution result kind.
  */
 public enum SQLExecutionResultKind {

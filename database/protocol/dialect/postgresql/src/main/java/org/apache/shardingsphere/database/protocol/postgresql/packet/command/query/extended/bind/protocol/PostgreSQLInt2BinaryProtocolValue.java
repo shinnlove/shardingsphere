@@ -20,20 +20,36 @@ package org.apache.shardingsphere.database.protocol.postgresql.packet.command.qu
 import org.apache.shardingsphere.database.protocol.postgresql.payload.PostgreSQLPacketPayload;
 
 /**
+ * 由 {@link PostgreSQLBinaryProtocolValueFactory#setInt2BinaryProtocolValue} 构造。调用方可通过 {@link PostgreSQLBinaryProtocolValue} 的契约使用该实现。
  * Binary protocol value for int2 for PostgreSQL.
  */
 public final class PostgreSQLInt2BinaryProtocolValue implements PostgreSQLBinaryProtocolValue {
     
+    /**
+     * 返回固定值 {@code 2}.
+     *
+     * @see PostgreSQLBinaryProtocolValue#getColumnLength
+     */
     @Override
     public int getColumnLength(final PostgreSQLPacketPayload payload, final Object value) {
         return 2;
     }
     
+    /**
+     * 从协议负载解码当前值.
+     *
+     * @see PostgreSQLBinaryProtocolValue#read
+     */
     @Override
     public Object read(final PostgreSQLPacketPayload payload, final int parameterValueLength) {
         return payload.getByteBuf().readShort();
     }
     
+    /**
+     * 将调用交给 {@code payload.writeInt2}.
+     *
+     * @see PostgreSQLBinaryProtocolValue#write
+     */
     @Override
     public void write(final PostgreSQLPacketPayload payload, final Object value) {
         payload.writeInt2(((Number) value).intValue());

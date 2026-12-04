@@ -37,6 +37,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * Proxy 前端协议中的{@code CDCServer}，保存{@code addressed}、端口号、{@code bossGroup}。
  * CDC server.
  */
 @RequiredArgsConstructor
@@ -50,6 +51,9 @@ public final class CDCServer implements Runnable {
     
     private EventLoopGroup workerGroup;
     
+    /**
+     * 实现中调用 {@code startInternal}.
+     */
     @Override
     public void run() {
         try {
@@ -64,6 +68,14 @@ public final class CDCServer implements Runnable {
         }
     }
     
+    /**
+     * 处理 {@code startInternal} 时使用 {@link CDCServerHandlerInitializer}.
+     *
+     * @param addresses 监听地址集合
+     * @param port 端口号
+     * @return 结果
+     * @throws InterruptedException 处理过程中抛出此异常
+     */
     private List<ChannelFuture> startInternal(final List<String> addresses, final int port) throws InterruptedException {
         createEventLoopGroup();
         ServerBootstrap bootstrap = new ServerBootstrap();
@@ -83,6 +95,9 @@ public final class CDCServer implements Runnable {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #startInternal}.
+     */
     private void createEventLoopGroup() {
         bossGroup = Epoll.isAvailable() ? new EpollEventLoopGroup(1) : new NioEventLoopGroup(1);
         workerGroup = Epoll.isAvailable() ? new EpollEventLoopGroup() : new NioEventLoopGroup();

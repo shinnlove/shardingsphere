@@ -29,6 +29,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import java.util.Properties;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sqlfederation.compiler.context.CompilerContextFactory#create} 构造。
  * SQL federation connection config builder factory.
  */
 public final class SQLFederationConnectionConfigBuilderFactory {
@@ -48,6 +49,11 @@ public final class SQLFederationConnectionConfigBuilderFactory {
         return null == dialectBuilder ? buildStandardConnectionConfig() : dialectBuilder.build();
     }
     
+    /**
+     * 为 {@link #build} 计算所需结果，返回路径使用 {@code new CalciteConnectionConfigImpl(result)}.
+     *
+     * @return {@code CalciteConnectionConfig} 类型的结果
+     */
     private CalciteConnectionConfig buildStandardConnectionConfig() {
         Properties result = new Properties();
         result.setProperty(CalciteConnectionProperty.LEX.camelName(), Lex.JAVA.name());

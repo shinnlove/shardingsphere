@@ -39,6 +39,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 由 {@link DatabaseAdminProxyBackendHandlerFactory#createProxyBackendHandler} 构造。调用方可通过 {@link ProxyBackendHandler} 的契约使用该实现。
  * Database admin query proxy backend handler.
  */
 @RequiredArgsConstructor
@@ -46,14 +47,21 @@ public final class DatabaseAdminQueryProxyBackendHandler implements ProxyBackend
     
     private final ContextManager contextManager;
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
     private final DatabaseAdminQueryExecutor executor;
     
     private QueryResultMetaData queryResultMetaData;
     
+    /** 归并后的结果游标.  */
     private MergedResult mergedResult;
     
+    /**
+     * 在处理过程中构造 {@link QueryResponseHeader}.
+     *
+     * @see ProxyBackendHandler#execute
+     */
     @Override
     public ResponseHeader execute() throws SQLException {
         executor.execute(connectionSession, contextManager.getMetaDataContexts().getMetaData());
@@ -62,6 +70,12 @@ public final class DatabaseAdminQueryProxyBackendHandler implements ProxyBackend
         return new QueryResponseHeader(createResponseHeader());
     }
     
+    /**
+     * 创建响应头.构造过程使用 {@link QueryHeaderBuilderEngine}.
+     *
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private List<QueryHeader> createResponseHeader() throws SQLException {
         List<QueryHeader> result = new ArrayList<>(queryResultMetaData.getColumnCount());
         ShardingSphereDatabase database = null == connectionSession.getUsedDatabaseName() ? null : contextManager.getDatabase(connectionSession.getUsedDatabaseName());
@@ -74,11 +88,21 @@ public final class DatabaseAdminQueryProxyBackendHandler implements ProxyBackend
         return result;
     }
     
+    /**
+     * 取 {@code mergedResult.next} 的返回值作为本次调用结果.
+     *
+     * @see ProxyBackendHandler#next
+     */
     @Override
     public boolean next() throws SQLException {
         return mergedResult.next();
     }
     
+    /**
+     * 取得行数据.
+     *
+     * @see ProxyBackendHandler#getRowData
+     */
     @Override
     public QueryResponseRow getRowData() throws SQLException {
         List<QueryResponseCell> result = new ArrayList<>(queryResultMetaData.getColumnCount());

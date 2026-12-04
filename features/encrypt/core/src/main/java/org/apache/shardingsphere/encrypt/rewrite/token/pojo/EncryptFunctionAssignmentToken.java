@@ -24,6 +24,8 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 由 {@link org.apache.shardingsphere.encrypt.rewrite.token.generator.insert.EncryptInsertOnUpdateTokenGenerator#generateValuesSQLToken} 构造。调用方可通过 {@link EncryptAssignmentToken}
+ * 的契约使用该实现。
  * Function assignment token for encrypt.
  */
 public final class EncryptFunctionAssignmentToken extends EncryptAssignmentToken {
@@ -37,10 +39,11 @@ public final class EncryptFunctionAssignmentToken extends EncryptAssignmentToken
     }
     
     /**
+     * 对 {@code assignments} 执行追加条目操作。
      * Add assignment.
      *
-     * @param columnName column name
-     * @param value assignment value
+     * @param columnName 列名 (column name)
+     * @param value 值 (assignment value)
      */
     public void addAssignment(final String columnName, final Object value) {
         FunctionAssignment functionAssignment = new FunctionAssignment(columnName, value, getQuoteCharacter());
@@ -49,6 +52,7 @@ public final class EncryptFunctionAssignmentToken extends EncryptAssignmentToken
     }
     
     /**
+     * 取 {@code assignments.isEmpty} 的返回值作为本次调用结果。
      * Judge whether assignments is empty or not.
      *
      * @return whether assignments is empty or not
@@ -62,6 +66,9 @@ public final class EncryptFunctionAssignmentToken extends EncryptAssignmentToken
         return builder.substring(0, builder.length() - 2);
     }
     
+    /**
+     * 列加密中的{@code FunctionAssignment}，保存列名、值、{@code quoteCharacter}.
+     */
     @RequiredArgsConstructor
     private static final class FunctionAssignment {
         

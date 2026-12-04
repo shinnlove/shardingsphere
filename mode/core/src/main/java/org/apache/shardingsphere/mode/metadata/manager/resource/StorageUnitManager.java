@@ -38,6 +38,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
+ * 运行模式与元数据治理中的{@code StorageUnitManager}，保存{@code metaDataContexts}、计算节点实例上下文、{@code resourceSwitchManager}。
  * Storage unit manager.
  */
 @RequiredArgsConstructor
@@ -105,6 +106,13 @@ public final class StorageUnitManager {
         }
     }
     
+    /**
+     * 构建新元数据上下文.构造过程使用 {@link MetaDataContextsFactory}.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param switchingResource switching resource
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void buildNewMetaDataContext(final String databaseName, final SwitchingResource switchingResource) throws SQLException {
         MetaDataContexts reloadMetaDataContexts;
         try {
@@ -120,15 +128,35 @@ public final class StorageUnitManager {
         switchingResource.closeStaleDataSources();
     }
     
+    /**
+     * 构建数据库.构造过程使用 {@link ShardingSphereDatabase}.
+     *
+     * @param originalDatabase 原始数据库
+     * @param props 配置属性
+     * @return 逻辑数据库
+     */
     private ShardingSphereDatabase buildDatabase(final ShardingSphereDatabase originalDatabase, final ConfigurationProperties props) {
         return new ShardingSphereDatabase(
                 originalDatabase.getName(), originalDatabase.getProtocolType(), originalDatabase.getResourceMetaData(), originalDatabase.getRuleMetaData(), buildSchemas(originalDatabase), props);
     }
     
+    /**
+     * 构建Schema集合.
+     *
+     * @param originalDatabase 原始数据库
+     * @return 结果集合，元素类型为 {@code ShardingSphereSchema}
+     */
     private Collection<ShardingSphereSchema> buildSchemas(final ShardingSphereDatabase originalDatabase) {
         return originalDatabase.getAllSchemas().stream().map(each -> buildSchema(originalDatabase, each)).collect(Collectors.toList());
     }
     
+    /**
+     * 构建Schema.构造过程使用 {@link ShardingSphereSchema}.
+     *
+     * @param originalDatabase 原始数据库
+     * @param schema Schema
+     * @return {@code ShardingSphereSchema} 类型的结果
+     */
     private ShardingSphereSchema buildSchema(final ShardingSphereDatabase originalDatabase, final ShardingSphereSchema schema) {
         return new ShardingSphereSchema(
                 schema.getName(), schema.getProtocolType(), schema.getAllTables(), metaDataPersistFacade.getDatabaseMetaDataFacade().getView().load(originalDatabase.getName(), schema.getName()));

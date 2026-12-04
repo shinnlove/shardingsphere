@@ -29,22 +29,43 @@ import java.sql.SQLException;
 import java.util.Properties;
 
 /**
+ * 通过 {@link ConnectionPropertiesParser} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "Hive"}。
  * Connection properties parser of Hive.
  */
 public final class HiveConnectionPropertiesParser implements ConnectionPropertiesParser {
     
+    /**
+     * 取 {@code HiveJdbcUrlParser.parse} 的返回值作为本次调用结果.
+     *
+     * @see ConnectionPropertiesParser#parse
+     */
     @Override
     public ConnectionProperties parse(final String url, final String username, final String catalog) {
         return HiveJdbcUrlParser.parse(url);
     }
     
+    /**
+     * 适用的数据库方言为 {@code "Hive"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "Hive";
     }
     
+    /**
+     * 从 {@link #parse} 可进入数据库方言适配的处理逻辑.
+     */
     private static final class HiveJdbcUrlParser {
         
+        /**
+         * 满足 {@code null == params.getHost() && 0 == params.getPort()}时抛出 {@code RuntimeException}.
+         *
+         * @param url 连接地址
+         * @return {@code ConnectionProperties} 类型的结果
+         * @throws RuntimeException 命中方法体中的异常分支
+         */
         @SneakyThrows({ZooKeeperHiveClientException.class, JdbcUriParseException.class, SQLException.class})
         private static ConnectionProperties parse(final String url) {
             JdbcConnectionParams params = Utils.parseURL(url, new Properties());

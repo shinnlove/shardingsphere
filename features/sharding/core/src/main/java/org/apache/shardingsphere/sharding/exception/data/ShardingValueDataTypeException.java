@@ -22,12 +22,19 @@ import org.apache.shardingsphere.infra.metadata.database.schema.HashColumn;
 import org.apache.shardingsphere.sharding.exception.ShardingSQLException;
 
 /**
+ * 在 数据分片 路径上报告 {@code ShardingValueDataType} 错误。可从
+ * {@link org.apache.shardingsphere.sharding.route.engine.condition.engine.WhereClauseShardingConditionEngine#createShardingCondition} 的构造位置查看触发条件。
  * Sharding value data type exception.
  */
 public final class ShardingValueDataTypeException extends ShardingSQLException {
     
     private static final long serialVersionUID = -4833106947304679015L;
     
+    /**
+     * 以 {@code XOpenSQLState.INVALID_DATA_TYPE} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param column 列
+     */
     public ShardingValueDataTypeException(final HashColumn column) {
         super(XOpenSQLState.INVALID_DATA_TYPE, 21, "Found different types for sharding value '%s'.", column);
     }

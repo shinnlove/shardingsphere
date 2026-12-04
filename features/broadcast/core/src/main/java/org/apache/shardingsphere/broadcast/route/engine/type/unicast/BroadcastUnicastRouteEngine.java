@@ -38,18 +38,26 @@ import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
+ * 由 {@link org.apache.shardingsphere.broadcast.route.engine.BroadcastRouteEngineFactory#getDDLRouteEngine} 构造。调用方可通过 {@link BroadcastRouteEngine} 的契约使用该实现。
  * Broadcast unicast route engine.
  */
 @HighFrequencyInvocation
 @RequiredArgsConstructor
 public final class BroadcastUnicastRouteEngine implements BroadcastRouteEngine {
     
+    /** 已绑定的语句上下文.  */
     private final SQLStatementContext sqlStatementContext;
     
     private final Collection<String> logicTables;
     
+    /** 连接级上下文.  */
     private final ConnectionContext connectionContext;
     
+    /**
+     * 处理 {@code route} 时使用 {@link RouteContext}、{@link RouteUnit}.
+     *
+     * @see BroadcastRouteEngine#route
+     */
     @Override
     public RouteContext route(final BroadcastRule rule) {
         RouteContext result = new RouteContext();
@@ -57,11 +65,23 @@ public final class BroadcastUnicastRouteEngine implements BroadcastRouteEngine {
         return result;
     }
     
+    /**
+     * 处理 {@code createDataSourceRouteMapper} 时使用 {@link RouteMapper}.
+     *
+     * @param dataSourceNames 数据源名称集合
+     * @return {@code RouteMapper} 类型的结果
+     */
     private RouteMapper createDataSourceRouteMapper(final Collection<String> dataSourceNames) {
         String dataSourceName = getDataSourceName(dataSourceNames);
         return new RouteMapper(dataSourceName, dataSourceName);
     }
     
+    /**
+     * 取得数据源名.
+     *
+     * @param dataSourceNames 数据源名称集合
+     * @return 数据源名
+     */
     private String getDataSourceName(final Collection<String> dataSourceNames) {
         return isRouteToFirstDataSource() ? dataSourceNames.iterator().next() : getRandomDataSourceName(dataSourceNames);
     }
@@ -75,12 +95,23 @@ public final class BroadcastUnicastRouteEngine implements BroadcastRouteEngine {
                 || sqlStatementContext.getSqlStatement() instanceof DropViewStatement;
     }
     
+    /**
+     * 上层入口见 {@link #getDataSourceName}.
+     *
+     * @param dataSourceNames 数据源名称集合
+     * @return {@code String} 类型的结果
+     */
     private String getRandomDataSourceName(final Collection<String> dataSourceNames) {
         Collection<String> usedDataSourceNames = connectionContext.getUsedDataSourceNames();
         List<String> availableDataSourceNames = new ArrayList<>(usedDataSourceNames.isEmpty() ? dataSourceNames : usedDataSourceNames);
         return availableDataSourceNames.get(ThreadLocalRandom.current().nextInt(availableDataSourceNames.size()));
     }
     
+    /**
+     * {@code logicTables}为空时返回 {@code Collections.emptyList()}.
+     *
+     * @return 结果
+     */
     private Collection<RouteMapper> createTableRouteMappers() {
         if (logicTables.isEmpty()) {
             return Collections.emptyList();

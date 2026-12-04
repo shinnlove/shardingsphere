@@ -21,12 +21,18 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.sharding.exception.ShardingSQLException;
 
 /**
+ * 在 数据分片 路径上报告 {@code EngagedView} 错误。可从 {@link org.apache.shardingsphere.sharding.checker.sql.ddl.ShardingAlterViewSupportedChecker#checkAlterViewShardingTables} 的构造位置查看触发条件。
  * Engaged view exception.
  */
 public final class EngagedViewException extends ShardingSQLException {
     
     private static final long serialVersionUID = -8312969473716234951L;
     
+    /**
+     * 以 {@code XOpenSQLState.DUPLICATE} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param shardingType 分片类型
+     */
     public EngagedViewException(final String shardingType) {
         super(XOpenSQLState.DUPLICATE, 9, "View name has to bind to %s tables.", shardingType);
     }

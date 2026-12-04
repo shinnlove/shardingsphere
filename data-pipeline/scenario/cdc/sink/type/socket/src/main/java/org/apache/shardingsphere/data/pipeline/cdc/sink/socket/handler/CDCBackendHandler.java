@@ -63,6 +63,7 @@ import java.util.Properties;
 import java.util.Set;
 
 /**
+ * 数据管道中的{@code CDCBackendHandler}，保存{@code jobAPI}、{@code jobConfigManager}。
  * CDC backend handler.
  */
 @Slf4j
@@ -83,12 +84,13 @@ public final class CDCBackendHandler {
     }
     
     /**
+     * 处理 {@code streamData} 时使用 {@link CDCExceptionWrapper}、{@link DatabaseTypeRegistry}。
      * Stream data.
      *
-     * @param requestId request ID
+     * @param requestId 请求标识 (request ID)
      * @param requestBody stream data request body
-     * @param connectionContext connection context
-     * @param channel channel
+     * @param connectionContext 连接级上下文 (connection context)
+     * @param channel 通信通道 (channel)
      * @return CDC response
      */
     public CDCResponse streamData(final String requestId, final StreamDataRequestBody requestBody, final CDCConnectionContext connectionContext, final Channel channel) {
@@ -112,11 +114,12 @@ public final class CDCBackendHandler {
     }
     
     /**
+     * 校验失败的分支使用 {@code PipelineJobNotFoundException} 说明失败原因。
      * Start streaming.
      *
-     * @param jobId job ID
-     * @param channel channel
-     * @param connectionContext connection context
+     * @param jobId 作业标识 (job ID)
+     * @param channel 通信通道 (channel)
+     * @param connectionContext 连接级上下文 (connection context)
      */
     public void startStreaming(final String jobId, final CDCConnectionContext connectionContext, final Channel channel) {
         CDCJobConfiguration cdcJobConfig = jobConfigManager.getJobConfiguration(jobId);
@@ -128,9 +131,10 @@ public final class CDCBackendHandler {
     }
     
     /**
+     * {@code job}为空时提前结束本次处理。
      * Stop streaming.
      *
-     * @param jobId job ID
+     * @param jobId 作业标识 (job ID)
      * @param channelId channel ID
      */
     public void stopStreaming(final String jobId, final ChannelId channelId) {
@@ -150,9 +154,10 @@ public final class CDCBackendHandler {
     }
     
     /**
+     * 校验失败的分支使用 {@code PipelineInternalException} 说明失败原因。
      * Drop streaming.
      *
-     * @param jobId job ID
+     * @param jobId 作业标识 (job ID)
      */
     public void dropStreaming(final String jobId) {
         ShardingSpherePreconditions.checkState(PipelineJobIdUtils.getElasticJobConfigurationPOJO(jobId).isDisabled(),
@@ -161,6 +166,7 @@ public final class CDCBackendHandler {
     }
     
     /**
+     * 将调用交给 {@code jobAPI.ack}。
      * Process ack.
      *
      * @param requestBody request body

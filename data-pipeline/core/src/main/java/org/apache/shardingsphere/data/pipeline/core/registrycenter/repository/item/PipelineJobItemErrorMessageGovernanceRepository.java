@@ -25,6 +25,7 @@ import org.apache.shardingsphere.mode.repository.cluster.ClusterPersistRepositor
 import java.util.Optional;
 
 /**
+ * 数据管道中的{@code PipelineJobItemErrorMessageGovernanceRepository}，保存持久化仓库。
  * Pipeline job item error message governance repository.
  */
 @RequiredArgsConstructor
@@ -33,10 +34,11 @@ public final class PipelineJobItemErrorMessageGovernanceRepository {
     private final ClusterPersistRepository repository;
     
     /**
+     * 将调用交给 {@code repository.update}。
      * Update job item error message.
      *
-     * @param jobId job ID
-     * @param shardingItem sharding item
+     * @param jobId 作业标识 (job ID)
+     * @param shardingItem 分片条目 (sharding item)
      * @param throwable throwable
      */
     public void update(final String jobId, final int shardingItem, final Throwable throwable) {
@@ -44,10 +46,11 @@ public final class PipelineJobItemErrorMessageGovernanceRepository {
     }
     
     /**
+     * 将调用交给 {@code repository.persist}。
      * Clean job item error message.
      *
-     * @param jobId job ID
-     * @param shardingItem sharding item
+     * @param jobId 作业标识 (job ID)
+     * @param shardingItem 分片条目 (sharding item)
      */
     public void clean(final String jobId, final int shardingItem) {
         repository.persist(PipelineMetaDataNode.getJobItemErrorMessagePath(jobId, shardingItem), "");

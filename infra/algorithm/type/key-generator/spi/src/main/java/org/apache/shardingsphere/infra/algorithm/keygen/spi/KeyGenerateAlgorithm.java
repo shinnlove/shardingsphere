@@ -23,20 +23,23 @@ import org.apache.shardingsphere.infra.algorithm.core.context.AlgorithmSQLContex
 import java.util.Collection;
 
 /**
+ * 继承 {@link ShardingSphereAlgorithm}，声明更具体的接口契约。
  * Key generate algorithm.
  */
 public interface KeyGenerateAlgorithm extends ShardingSphereAlgorithm {
     
     /**
+     * 生成键集合。
      * Generate keys.
      *
-     * @param context algorithm SQL context 
+     * @param context 上下文 (algorithm SQL context)
      * @param keyGenerateCount key generate count
      * @return generated keys
      */
     Collection<? extends Comparable<?>> generateKeys(AlgorithmSQLContext context, int keyGenerateCount);
     
     /**
+     * 此实现对 {@code isSupportAutoIncrement} 的判断固定为 {@code false}。
      * Judge whether support auto increment or not.
      *
      * @return whether support auto increment or not

@@ -27,6 +27,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.connector.mysql.metadata.database.MySQLDatabaseMetaData#getDataTypeOption} 构造。调用方可通过 {@link DialectDataTypeOption} 的契约使用该实现。
  * Data type option for MySQL.
  */
 public final class MySQLDataTypeOption implements DialectDataTypeOption {
@@ -54,11 +55,19 @@ public final class MySQLDataTypeOption implements DialectDataTypeOption {
         return result;
     }
     
+    /**
+     * 返回当前保存的 {@code EXTRA_DATA_TYPES}.
+     *
+     * @see DialectDataTypeOption#getExtraDataTypes
+     */
     @Override
     public Map<String, Integer> getExtraDataTypes() {
         return EXTRA_DATA_TYPES;
     }
     
+    /**
+     * 此方法实现 {@link DialectDataTypeOption#findExtraSQLTypeClass} 定义的契约.
+     */
     @Override
     public Optional<Class<?>> findExtraSQLTypeClass(final int dataType, final boolean unsigned) {
         if (Types.TINYINT == dataType || Types.SMALLINT == dataType) {
@@ -73,16 +82,31 @@ public final class MySQLDataTypeOption implements DialectDataTypeOption {
         return Optional.empty();
     }
     
+    /**
+     * 取 {@code delegate.isIntegerDataType} 的返回值作为本次调用结果.
+     *
+     * @see DialectDataTypeOption#isIntegerDataType
+     */
     @Override
     public boolean isIntegerDataType(final int sqlType) {
         return delegate.isIntegerDataType(sqlType);
     }
     
+    /**
+     * 取 {@code delegate.isStringDataType} 的返回值作为本次调用结果.
+     *
+     * @see DialectDataTypeOption#isStringDataType
+     */
     @Override
     public boolean isStringDataType(final int sqlType) {
         return delegate.isStringDataType(sqlType);
     }
     
+    /**
+     * 取 {@code delegate.isBinaryDataType} 的返回值作为本次调用结果.
+     *
+     * @see DialectDataTypeOption#isBinaryDataType
+     */
     @Override
     public boolean isBinaryDataType(final int sqlType, final String dataTypeName) {
         return delegate.isBinaryDataType(sqlType, dataTypeName);

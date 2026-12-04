@@ -29,6 +29,7 @@ import java.util.Collections;
 import java.util.Optional;
 
 /**
+ * Agent 插件中的{@code ProxyMetaDataInfoExporter}，保存配置对象。
  * Proxy meta data information exporter.
  */
 public final class ProxyMetaDataInfoExporter implements MetricsExporter {
@@ -37,6 +38,11 @@ public final class ProxyMetaDataInfoExporter implements MetricsExporter {
             MetricCollectorType.GAUGE_METRIC_FAMILY, "Meta data information of ShardingSphere-Proxy. database_count is logic number of databases; storage_unit_count is number of storage units",
             Collections.singletonList("name"), Collections.emptyMap());
     
+    /**
+     * 满足 {@code null == ProxyContext.getInstance().getContextManager()}时返回 {@code Optional.empty()}.
+     *
+     * @see MetricsExporter#export
+     */
     @Override
     public Optional<GaugeMetricFamilyMetricsCollector> export(final String pluginType) {
         if (null == ProxyContext.getInstance().getContextManager()) {
@@ -50,6 +56,12 @@ public final class ProxyMetaDataInfoExporter implements MetricsExporter {
         return Optional.of(result);
     }
     
+    /**
+     * 取得存储单元数量.
+     *
+     * @param metaDataContexts 元数据上下文集合
+     * @return 存储单元数量
+     */
     private int getStorageUnitCount(final MetaDataContexts metaDataContexts) {
         return metaDataContexts.getMetaData().getAllDatabases().stream().map(each -> each.getResourceMetaData().getStorageUnits().size()).reduce(0, Integer::sum);
     }

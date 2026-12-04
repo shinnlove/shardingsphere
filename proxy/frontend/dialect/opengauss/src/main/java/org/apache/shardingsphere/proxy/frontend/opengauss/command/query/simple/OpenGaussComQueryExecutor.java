@@ -58,6 +58,7 @@ import java.util.Collections;
 import java.util.LinkedList;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.frontend.opengauss.command.OpenGaussCommandExecutorFactory#getCommandExecutor} 构造。调用方可通过 {@link QueryCommandExecutor} 的契约使用该实现。
  * Command query executor for openGauss.
  */
 public final class OpenGaussComQueryExecutor implements QueryCommandExecutor {
@@ -76,6 +77,9 @@ public final class OpenGaussComQueryExecutor implements QueryCommandExecutor {
         proxyBackendHandler = ProxyBackendHandlerFactory.newInstance(databaseType, packet.getSQL(), sqlStatement, connectionSession, packet.getHintValueContext());
     }
     
+    /**
+     * 此方法实现 {@link org.apache.shardingsphere.proxy.frontend.command.executor.CommandExecutor#execute} 定义的契约.
+     */
     @Override
     public Collection<DatabasePacket> execute() throws SQLException {
         ResponseHeader responseHeader = proxyBackendHandler.execute();
@@ -86,11 +90,23 @@ public final class OpenGaussComQueryExecutor implements QueryCommandExecutor {
         return createUpdatePacket((UpdateResponseHeader) responseHeader);
     }
     
+    /**
+     * 处理 {@code createRowDescriptionPacket} 时使用 {@link PostgreSQLRowDescriptionPacket}.
+     *
+     * @param queryResponseHeader 查询响应头
+     * @return {@code PostgreSQLRowDescriptionPacket} 类型的结果
+     */
     private PostgreSQLRowDescriptionPacket createRowDescriptionPacket(final QueryResponseHeader queryResponseHeader) {
         responseType = ResponseType.QUERY;
         return new PostgreSQLRowDescriptionPacket(createColumnDescriptions(queryResponseHeader));
     }
     
+    /**
+     * 处理 {@code createColumnDescriptions} 时使用 {@link PostgreSQLColumnDescription}.
+     *
+     * @param queryResponseHeader 查询响应头
+     * @return 结果
+     */
     private Collection<PostgreSQLColumnDescription> createColumnDescriptions(final QueryResponseHeader queryResponseHeader) {
         Collection<PostgreSQLColumnDescription> result = new LinkedList<>();
         int columnIndex = 0;
@@ -104,6 +120,13 @@ public final class OpenGaussComQueryExecutor implements QueryCommandExecutor {
         return result;
     }
     
+    /**
+     * 创建更新协议包.构造过程使用 {@link PostgreSQLEmptyQueryResponsePacket}.
+     *
+     * @param updateResponseHeader 更新响应头
+     * @return 结果集合，元素类型为 {@code DatabasePacket}
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Collection<DatabasePacket> createUpdatePacket(final UpdateResponseHeader updateResponseHeader) throws SQLException {
         SQLStatement sqlStatement = updateResponseHeader.getSqlStatement();
         if (sqlStatement instanceof CommitStatement || sqlStatement instanceof RollbackStatement) {
@@ -116,6 +139,12 @@ public final class OpenGaussComQueryExecutor implements QueryCommandExecutor {
                 : new PostgreSQLCommandCompletePacket(PostgreSQLCommand.valueOf(sqlStatement.getClass()).map(PostgreSQLCommand::getTag).orElse(""), updateResponseHeader.getUpdateCount()));
     }
     
+    /**
+     * 创建参数状态响应.构造过程使用 {@link PostgreSQLCommandCompletePacket}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 结果
+     */
     private Collection<DatabasePacket> createParameterStatusResponse(final SetStatement sqlStatement) {
         Collection<DatabasePacket> result = new ArrayList<>(2);
         result.add(new PostgreSQLCommandCompletePacket("SET", 0L));
@@ -125,16 +154,31 @@ public final class OpenGaussComQueryExecutor implements QueryCommandExecutor {
         return result;
     }
     
+    /**
+     * 取 {@code proxyBackendHandler.next} 的返回值作为本次调用结果.
+     *
+     * @see QueryCommandExecutor#next
+     */
     @Override
     public boolean next() throws SQLException {
         return proxyBackendHandler.next();
     }
     
+    /**
+     * 创建 {@link PostgreSQLDataRowPacket} 作为返回值.
+     *
+     * @see QueryCommandExecutor#getQueryRowPacket
+     */
     @Override
     public PostgreSQLPacket getQueryRowPacket() throws SQLException {
         return new PostgreSQLDataRowPacket(proxyBackendHandler.getRowData().getData());
     }
     
+    /**
+     * 将调用交给 {@code proxyBackendHandler.close}.
+     *
+     * @see org.apache.shardingsphere.proxy.frontend.command.executor.CommandExecutor#close
+     */
     @Override
     public void close() throws SQLException {
         proxyBackendHandler.close();

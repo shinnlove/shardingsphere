@@ -73,6 +73,7 @@ import java.util.Optional;
 import java.util.regex.Pattern;
 
 /**
+ * 由 {@link CalciteSQLFederationProvider#createExecutor} 构造。调用方可通过 {@link SQLFederationExecutor} 的契约使用该实现。
  * Calcite SQL federation executor.
  */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
@@ -96,6 +97,7 @@ public final class CalciteSQLFederationExecutor implements SQLFederationExecutor
     
     private final SQLFederationProcessor processor;
     
+    /** 本次查询的语句、实参及连接上下文.  */
     private QueryContext queryContext;
     
     private SchemaPlus schemaPlus;
@@ -113,10 +115,11 @@ public final class CalciteSQLFederationExecutor implements SQLFederationExecutor
     }
     
     /**
+     * 取 {@code execute0} 的返回值作为本次调用结果。
      * Execute query.
      *
-     * @param prepareEngine prepare engine
-     * @param callback callback
+     * @param prepareEngine 准备物理连接和语句的执行引擎 (prepare engine)
+     * @param callback 执行回调 (callback)
      * @param federationContext federation context
      * @return result set
      */
@@ -125,6 +128,15 @@ public final class CalciteSQLFederationExecutor implements SQLFederationExecutor
         return execute0(prepareEngine, callback, federationContext);
     }
     
+    /**
+     * 校验失败的分支使用 {@code SQLFederationUnsupportedSQLException} 说明失败原因.
+     *
+     * @param prepareEngine 准备物理连接和语句的执行引擎
+     * @param queryCallback query callback
+     * @param federationContext federation context
+     * @return JDBC 结果集
+     * @throws SQLFederationUnsupportedSQLException 命中方法体中的异常分支
+     */
     private ResultSet execute0(final DriverExecutionPrepareEngine<JDBCExecutionUnit, Connection> prepareEngine,
                                final JDBCExecutorCallback<? extends ExecuteResult> queryCallback, final SQLFederationContext federationContext) {
         queryContext = federationContext.getQueryContext();
@@ -173,6 +185,12 @@ public final class CalciteSQLFederationExecutor implements SQLFederationExecutor
         }
     }
     
+    /**
+     * 满足 {@code !props.<Boolean>getValue(ConfigurationPropertyKey.SQL_SHOW)}时提前结束本次处理.
+     *
+     * @param queryContext 本次查询的语句、实参及连接上下文
+     * @param props 配置属性
+     */
     private void logSQL(final QueryContext queryContext, final ConfigurationProperties props) {
         if (!props.<Boolean>getValue(ConfigurationPropertyKey.SQL_SHOW)) {
             return;
@@ -190,6 +208,12 @@ public final class CalciteSQLFederationExecutor implements SQLFederationExecutor
         }
     }
     
+    /**
+     * 取得Schema路径.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @return Schema路径
+     */
     private List<String> getSchemaPath(final SQLStatementContext sqlStatementContext) {
         DialectDatabaseMetaData dialectDatabaseMetaData = new DatabaseTypeRegistry(sqlStatementContext.getSqlStatement().getDatabaseType()).getDialectDatabaseMetaData();
         // TODO set default schema according to search path result
@@ -201,6 +225,18 @@ public final class CalciteSQLFederationExecutor implements SQLFederationExecutor
         return Collections.singletonList(currentDatabaseName);
     }
     
+    /**
+     * 处理 {@code compileQuery} 时使用 {@link SQLStatementCompiler}、{@link SQLFederationCompilerEngine}.
+     *
+     * @param converter converter
+     * @param databaseName 逻辑数据库名称
+     * @param schemaName Schema 名称
+     * @param federationContext federation context
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param sql SQL
+     * @param convention convention
+     * @return {@code SQLFederationExecutionPlan} 类型的结果
+     */
     private SQLFederationExecutionPlan compileQuery(final SQLFederationRelConverter converter, final String databaseName, final String schemaName, final SQLFederationContext federationContext,
                                                     final SQLStatementContext sqlStatementContext, final String sql, final Convention convention) {
         SQLStatementCompiler sqlStatementCompiler = new SQLStatementCompiler(converter, convention);
@@ -208,6 +244,15 @@ public final class CalciteSQLFederationExecutor implements SQLFederationExecutor
         return compilerEngine.compile(buildCacheKey(federationContext, sqlStatementContext, sql, sqlStatementCompiler), false);
     }
     
+    /**
+     * 构建缓存键.构造过程使用 {@link ExecutionPlanCacheKey}.
+     *
+     * @param federationContext federation context
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param sql SQL
+     * @param sqlStatementCompiler sql statement compiler
+     * @return 结果
+     */
     private ExecutionPlanCacheKey buildCacheKey(final SQLFederationContext federationContext, final SQLStatementContext sqlStatementContext,
                                                 final String sql, final SQLStatementCompiler sqlStatementCompiler) {
         ExecutionPlanCacheKey result = new ExecutionPlanCacheKey(sql, sqlStatementContext.getSqlStatement(), sqlStatementCompiler);
@@ -223,6 +268,11 @@ public final class CalciteSQLFederationExecutor implements SQLFederationExecutor
         return result;
     }
     
+    /**
+     * 结果为空时提前结束本次处理.
+     *
+     * @see SQLFederationExecutor#close
+     */
     @Override
     public void close() throws SQLException {
         Collection<SQLException> result = new LinkedList<>();

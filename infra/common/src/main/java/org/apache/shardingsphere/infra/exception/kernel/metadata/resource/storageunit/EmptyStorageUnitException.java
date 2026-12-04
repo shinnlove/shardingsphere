@@ -21,16 +21,25 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.kernel.metadata.resource.ResourceDefinitionException;
 
 /**
+ * 报告 {@code EmptyStorageUnit} 错误。
  * Empty storage unit exception.
  */
 public final class EmptyStorageUnitException extends ResourceDefinitionException {
     
     private static final long serialVersionUID = 1704331180489268L;
     
+    /**
+     * 以 {@code XOpenSQLState.NOT_FOUND} 标记该异常所属的 SQL 错误类别.
+     */
     public EmptyStorageUnitException() {
         super(XOpenSQLState.NOT_FOUND, 1, "There is no storage unit in any database.");
     }
     
+    /**
+     * 以 {@code XOpenSQLState.NOT_FOUND} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param databaseName 逻辑数据库名称
+     */
     public EmptyStorageUnitException(final String databaseName) {
         super(XOpenSQLState.NOT_FOUND, 1, "There is no storage unit in database '%s'.", databaseName);
     }

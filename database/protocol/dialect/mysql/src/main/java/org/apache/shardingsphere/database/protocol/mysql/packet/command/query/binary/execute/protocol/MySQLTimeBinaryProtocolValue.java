@@ -30,10 +30,16 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 
 /**
+ * 由 {@link MySQLBinaryProtocolValueFactory#setTimeBinaryProtocolValue} 构造。调用方可通过 {@link MySQLBinaryProtocolValue} 的契约使用该实现。
  * Binary protocol value for time for MySQL.
  */
 public final class MySQLTimeBinaryProtocolValue implements MySQLBinaryProtocolValue {
     
+    /**
+     * 从协议负载解码当前值.
+     *
+     * @see MySQLBinaryProtocolValue#read
+     */
     @Override
     public Object read(final MySQLPacketPayload payload, final boolean unsigned) throws SQLException {
         int length = payload.readInt1();
@@ -51,6 +57,12 @@ public final class MySQLTimeBinaryProtocolValue implements MySQLBinaryProtocolVa
         }
     }
     
+    /**
+     * 取得时间戳.
+     *
+     * @param payload 协议负载
+     * @return 时间戳
+     */
     private Timestamp getTimestamp(final MySQLPacketPayload payload) {
         payload.readInt1();
         payload.readInt4();
@@ -59,6 +71,11 @@ public final class MySQLTimeBinaryProtocolValue implements MySQLBinaryProtocolVa
         return result;
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see MySQLBinaryProtocolValue#write
+     */
     @Override
     @HighFrequencyInvocation
     public void write(final MySQLPacketPayload payload, final Object value) {
@@ -84,6 +101,14 @@ public final class MySQLTimeBinaryProtocolValue implements MySQLBinaryProtocolVa
         writeNanos(payload, nanos);
     }
     
+    /**
+     * 写入时间.
+     *
+     * @param payload 协议负载
+     * @param hourOfDay hour of day
+     * @param minutes minutes
+     * @param seconds seconds
+     */
     private void writeTime(final MySQLPacketPayload payload, final int hourOfDay, final int minutes, final int seconds) {
         payload.writeInt1(0);
         payload.writeInt4(0);
@@ -92,6 +117,12 @@ public final class MySQLTimeBinaryProtocolValue implements MySQLBinaryProtocolVa
         payload.writeInt1(seconds);
     }
     
+    /**
+     * 将调用交给 {@code payload.writeInt4}.
+     *
+     * @param payload 协议负载
+     * @param nanos nanos
+     */
     private void writeNanos(final MySQLPacketPayload payload, final int nanos) {
         payload.writeInt4(nanos / 1000);
     }

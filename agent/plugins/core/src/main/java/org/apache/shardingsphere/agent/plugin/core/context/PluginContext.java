@@ -29,6 +29,7 @@ import org.apache.shardingsphere.proxy.backend.context.ProxyContext;
 import java.util.Optional;
 
 /**
+ * Agent 插件中的{@code PluginContext}，保存{@code isEnhancedForProxy}。
  * Plugin Context.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -41,6 +42,7 @@ public final class PluginContext {
     private boolean isEnhancedForProxy;
     
     /**
+     * 返回当前保存的 {@code INSTANCE}。
      * Get instance of plugin context.
      *
      * @return instance
@@ -60,6 +62,7 @@ public final class PluginContext {
     }
     
     /**
+     * 取得管理当前实例元数据和运行状态的上下文。
      * Get context manager.
      *
      * @return context manager

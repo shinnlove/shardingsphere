@@ -22,6 +22,7 @@ import org.apache.shardingsphere.infra.exception.external.sql.ShardingSphereSQLE
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.SQLState;
 
 /**
+ * 报告 {@code FeatureSQL} 错误。
  * Feature SQL exception.
  */
 public abstract class FeatureSQLException extends ShardingSphereSQLException {
@@ -30,14 +31,40 @@ public abstract class FeatureSQLException extends ShardingSphereSQLException {
     
     private static final int TYPE_OFFSET = 2;
     
+    /**
+     * 把SQL 状态码传给 {@code ShardingSphereSQLException}，使捕获方可读取这次失败的信息.
+     *
+     * @param sqlState SQL状态
+     * @param featureCode feature code
+     * @param errorCode 错误编码
+     * @param reason reason
+     * @param messageArgs message args
+     */
     protected FeatureSQLException(final SQLState sqlState, final int featureCode, final int errorCode, final String reason, final Object... messageArgs) {
         super(sqlState, TYPE_OFFSET, getErrorCode(featureCode, errorCode), reason, messageArgs);
     }
     
+    /**
+     * 把SQL 状态码传给 {@code ShardingSphereSQLException}，使捕获方可读取这次失败的信息.
+     *
+     * @param sqlState SQL状态
+     * @param featureCode feature code
+     * @param errorCode 错误编码
+     * @param cause cause
+     * @param reason reason
+     * @param messageArgs message args
+     */
     protected FeatureSQLException(final SQLState sqlState, final int featureCode, final int errorCode, final Exception cause, final String reason, final Object... messageArgs) {
         super(sqlState, TYPE_OFFSET, getErrorCode(featureCode, errorCode), cause, reason, messageArgs);
     }
     
+    /**
+     * 取得错误编码.
+     *
+     * @param featureCode feature code
+     * @param errorCode 错误编码
+     * @return 错误编码
+     */
     private static int getErrorCode(final int featureCode, final int errorCode) {
         Preconditions.checkArgument(featureCode >= 0 && featureCode < 100, "The value range of feature code should be [0, 100).");
         Preconditions.checkArgument(errorCode >= 0 && errorCode < 100, "The value range of error code should be [0, 100).");

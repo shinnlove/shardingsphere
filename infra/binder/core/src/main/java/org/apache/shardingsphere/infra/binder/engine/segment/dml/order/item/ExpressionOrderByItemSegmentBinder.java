@@ -28,19 +28,21 @@ import org.apache.shardingsphere.infra.binder.engine.statement.SQLStatementBinde
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.order.item.ExpressionOrderByItemSegment;
 
 /**
+ * 为 {@code EXPRESSION ORDER BY ITEM} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Expression order by item segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ExpressionOrderByItemSegmentBinder {
     
     /**
+     * 结合绑定上下文处理 {@code EXPRESSION ORDER BY ITEM}，为下游补齐能够从元数据取得的语义信息。
      * Bind expression order by item segment.
      *
-     * @param segment expression order by item segment
-     * @param binderContext SQL statement binder context
+     * @param segment 语句片段 (expression order by item segment)
+     * @param binderContext 名称绑定上下文 (SQL statement binder context)
      * @param tableBinderContexts table binder contexts
      * @param outerTableBinderContexts outer table binder contexts
-     * @param segmentType segment type
+     * @param segmentType 片段类型 (segment type)
      * @return bound expression order by item segment
      */
     public static ExpressionOrderByItemSegment bind(final ExpressionOrderByItemSegment segment, final SQLStatementBinderContext binderContext,

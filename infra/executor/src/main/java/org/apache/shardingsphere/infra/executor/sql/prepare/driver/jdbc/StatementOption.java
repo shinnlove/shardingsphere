@@ -25,6 +25,7 @@ import org.apache.shardingsphere.infra.executor.sql.prepare.driver.StorageResour
 import java.sql.ResultSet;
 
 /**
+ * 物理 SQL 执行中的{@code StatementOption}，保存JDBC 结果集类型、JDBC 结果集并发模式、提交事务时的结果集保持方式。
  * Statement option.
  */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)

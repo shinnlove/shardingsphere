@@ -58,6 +58,8 @@ import java.util.LinkedList;
 import java.util.Optional;
 
 /**
+ * 识别 {@code EncryptPredicateColumn} 对应的改写位置，向 SQL 改写上下文提供替换或插入所需的标记。可在 {@link org.apache.shardingsphere.encrypt.rewrite.token.EncryptTokenGenerateBuilder#getSQLTokenGenerators}
+ * 查看构造位置。
  * Predicate column token generator for encrypt.
  */
 @HighFrequencyInvocation
@@ -69,11 +71,19 @@ public final class EncryptPredicateColumnTokenGenerator implements CollectionSQL
     
     private final DatabaseIdentifierContext identifierContext;
     
+    /**
+     * 判定当前语句片段是否需要生成本类负责的改写标记.
+     *
+     * @see org.apache.shardingsphere.infra.rewrite.sql.token.common.generator.SQLTokenGenerator#isGenerateSQLToken
+     */
     @Override
     public boolean isGenerateSQLToken(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext instanceof WhereContextAvailable;
     }
     
+    /**
+     * 此方法实现 {@link CollectionSQLTokenGenerator#generateSQLTokens} 定义的契约.
+     */
     @Override
     public Collection<SQLToken> generateSQLTokens(final SQLStatementContext sqlStatementContext) {
         Collection<SelectStatementContext> allSubqueryContexts = SQLStatementContextExtractor.getAllSubqueryContexts(sqlStatementContext);
@@ -112,6 +122,16 @@ public final class EncryptPredicateColumnTokenGenerator implements CollectionSQL
         return result;
     }
     
+    /**
+     * 处理 {@code buildSubstitutableColumnNameTokens} 时使用 {@link SubstitutableColumnNameToken}.
+     *
+     * @param encryptColumn 加密列
+     * @param columnSegment 列片段
+     * @param expression 表达式
+     * @param databaseType 数据库方言类型
+     * @param tableName 表名
+     * @return 结果集合，元素类型为 {@code SQLToken}
+     */
     private Collection<SQLToken> buildSubstitutableColumnNameTokens(final EncryptColumn encryptColumn, final ColumnSegment columnSegment,
                                                                     final ExpressionSegment expression, final DatabaseType databaseType, final String tableName) {
         int startIndex = columnSegment.getOwner().isPresent() ? columnSegment.getOwner().get().getStopIndex() + 2 : columnSegment.getStartIndex();
@@ -125,6 +145,17 @@ public final class EncryptPredicateColumnTokenGenerator implements CollectionSQL
         return Collections.singleton(new SubstitutableColumnNameToken(startIndex, stopIndex, columnProjections, databaseType));
     }
     
+    /**
+     * 校验失败的分支使用 {@code MissingMatchedEncryptQueryAlgorithmException} 说明失败原因.
+     *
+     * @param encryptColumn 加密列
+     * @param columnSegment 列片段
+     * @param databaseType 数据库方言类型
+     * @param tableName 表名
+     * @param startIndex 片段起始位置
+     * @param stopIndex 片段结束位置
+     * @return 结果集合，元素类型为 {@code SQLToken}
+     */
     private Collection<SQLToken> generateEncryptLikeTokens(final EncryptColumn encryptColumn, final ColumnSegment columnSegment, final DatabaseType databaseType,
                                                            final String tableName, final int startIndex, final int stopIndex) {
         ShardingSpherePreconditions.checkState(encryptColumn.getLikeQuery().isPresent() || encryptColumn.getCipher().getEncryptor().getMetaData().isSupportLike(),
@@ -137,6 +168,15 @@ public final class EncryptPredicateColumnTokenGenerator implements CollectionSQL
         return expression instanceof BinaryOperationExpression && EncryptConstants.LIKE_OPERATORS.contains(((BinaryOperationExpression) expression).getOperator());
     }
     
+    /**
+     * 处理 {@code createColumnProjections} 时使用 {@link DatabaseTypeRegistry}、{@link ColumnProjection}.
+     *
+     * @param actualColumnName 实际列名
+     * @param columnSegment 列片段
+     * @param derivedColumnSuffix derived column suffix
+     * @param databaseType 数据库方言类型
+     * @return 结果集合，元素类型为 {@code Projection}
+     */
     private Collection<Projection> createColumnProjections(final String actualColumnName, final ColumnSegment columnSegment, final EncryptDerivedColumnSuffix derivedColumnSuffix,
                                                            final DatabaseType databaseType) {
         String columnName = TableSourceType.TEMPORARY_TABLE == columnSegment.getColumnBoundInfo().getTableSourceType()

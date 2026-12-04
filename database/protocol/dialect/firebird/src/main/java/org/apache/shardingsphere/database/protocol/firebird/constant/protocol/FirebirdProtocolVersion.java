@@ -25,6 +25,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 枚举 数据库线协议中的{@code FirebirdProtocolVersion} 取值。
  * Firebird protocol version.
  */
 @RequiredArgsConstructor

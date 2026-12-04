@@ -30,6 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 运行模式与元数据治理中的{@code StatisticsManager}，保存{@code metaDataContexts}。
  * Statistics manager.
  */
 @RequiredArgsConstructor
@@ -38,9 +39,10 @@ public final class StatisticsManager {
     private final MetaDataContexts metaDataContexts;
     
     /**
+     * 处理 {@code addDatabaseStatistics} 时使用 {@link DatabaseStatistics}。
      * Add database statistics.
      *
-     * @param databaseName database name
+     * @param databaseName 逻辑数据库名称 (database name)
      */
     public synchronized void addDatabaseStatistics(final String databaseName) {
         if (metaDataContexts.getStatistics().containsDatabaseStatistics(databaseName)) {
@@ -62,10 +64,11 @@ public final class StatisticsManager {
     }
     
     /**
+     * 处理 {@code addSchemaStatistics} 时使用 {@link SchemaStatistics}。
      * Add schema statistics.
      *
-     * @param databaseName database name
-     * @param schemaName schema name
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param schemaName Schema 名称 (schema name)
      */
     public synchronized void addSchemaStatistics(final String databaseName, final String schemaName) {
         if (metaDataContexts.getStatistics().getDatabaseStatistics(databaseName).containsSchemaStatistics(schemaName)) {
@@ -89,11 +92,12 @@ public final class StatisticsManager {
     }
     
     /**
+     * 处理 {@code addTableStatistics} 时使用 {@link TableStatistics}。
      * Add table statistics.
      *
-     * @param databaseName database name
-     * @param schemaName schema name
-     * @param tableName table name
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param schemaName Schema 名称 (schema name)
+     * @param tableName 表名 (table name)
      */
     public synchronized void addTableStatistics(final String databaseName, final String schemaName, final String tableName) {
         if (!metaDataContexts.getStatistics().containsDatabaseStatistics(databaseName) || !metaDataContexts.getStatistics().getDatabaseStatistics(databaseName).containsSchemaStatistics(schemaName)) {
@@ -120,11 +124,12 @@ public final class StatisticsManager {
     }
     
     /**
+     * 处理 {@code alterRowStatistics} 时使用 {@link YamlRowStatisticsSwapper}。
      * Alter row statistics.
      *
-     * @param databaseName database name
-     * @param schemaName schema name
-     * @param tableName table name
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param schemaName Schema 名称 (schema name)
+     * @param tableName 表名 (table name)
      * @param yamlRowData YAML row data
      */
     public synchronized void alterRowStatistics(final String databaseName, final String schemaName, final String tableName, final YamlRowStatistics yamlRowData) {

@@ -22,6 +22,7 @@ import org.apache.shardingsphere.agent.plugin.metrics.core.collector.MetricsColl
 import java.util.List;
 
 /**
+ * 继承 {@link MetricsCollector}，声明更具体的接口契约。
  * Gauge metric family metrics collector.
  */
 public interface GaugeMetricFamilyMetricsCollector extends MetricsCollector {

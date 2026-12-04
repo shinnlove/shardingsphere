@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.infra.util.json;
 
 /**
+ * 定义 {@code JsonConfiguration} 契约。
  * JSON configuration.
  */
 public interface JsonConfiguration {

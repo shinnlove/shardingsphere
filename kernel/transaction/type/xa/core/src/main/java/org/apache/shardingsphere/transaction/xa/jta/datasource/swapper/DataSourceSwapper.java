@@ -36,6 +36,7 @@ import java.util.Map.Entry;
 import java.util.Optional;
 
 /**
+ * 事务管理中的{@code DataSourceSwapper}，保存数据库方言类型、{@code xaDriverClassNames}。
  * Data source swapper.
  */
 @RequiredArgsConstructor
@@ -59,6 +60,12 @@ public final class DataSourceSwapper {
         return result;
     }
     
+    /**
+     * 按配置顺序尝试候选 XA 驱动类，返回首个可加载的数据源。所有候选均无法初始化时才报告失败.
+     *
+     * @return {@code XADataSource} 类型的结果
+     * @throws XADataSourceInitializeException 命中方法体中的异常分支
+     */
     private XADataSource createXADataSource() {
         for (String each : xaDriverClassNames) {
             try {
@@ -69,6 +76,13 @@ public final class DataSourceSwapper {
         throw new XADataSourceInitializeException(databaseType);
     }
     
+    /**
+     * 加载XA数据源.
+     *
+     * @param xaDataSourceClassName xa data source class name
+     * @return {@code XADataSource} 类型的结果
+     * @throws ReflectiveOperationException 处理过程中抛出此异常
+     */
     private XADataSource loadXADataSource(final String xaDataSourceClassName) throws ReflectiveOperationException {
         Class<?> xaDataSourceClass;
         try {
@@ -79,6 +93,12 @@ public final class DataSourceSwapper {
         return (XADataSource) xaDataSourceClass.getDeclaredConstructor().newInstance();
     }
     
+    /**
+     * 取得数据库访问配置.
+     *
+     * @param dataSource 数据源
+     * @return 数据库访问配置
+     */
     private Map<String, Object> getDatabaseAccessConfiguration(final DataSource dataSource) {
         Map<String, Object> result = new HashMap<>(3, 1F);
         Map<String, Object> standardProps = DataSourcePoolPropertiesCreator.create(
@@ -89,6 +109,12 @@ public final class DataSourceSwapper {
         return result;
     }
     
+    /**
+     * 设置属性集合.
+     *
+     * @param xaDataSource xa data source
+     * @param databaseAccessConfig 数据库访问配置
+     */
     @SneakyThrows(ReflectiveOperationException.class)
     private void setProperties(final XADataSource xaDataSource, final Map<String, Object> databaseAccessConfig) {
         for (Entry<String, Object> entry : databaseAccessConfig.entrySet()) {
@@ -99,6 +125,13 @@ public final class DataSourceSwapper {
         }
     }
     
+    /**
+     * 上层入口见 {@link #setProperties}.
+     *
+     * @param methods methods
+     * @param property 属性
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<Method> findSetterMethod(final Method[] methods, final String property) {
         String setterMethodName = SETTER_PREFIX + CaseFormat.LOWER_CAMEL.to(CaseFormat.UPPER_CAMEL, property);
         return Arrays.stream(methods).filter(each -> each.getName().equals(setterMethodName) && 1 == each.getParameterTypes().length).findFirst();

@@ -24,6 +24,7 @@ import org.apache.shardingsphere.database.protocol.postgresql.packet.identifier.
 import org.apache.shardingsphere.database.protocol.postgresql.payload.PostgreSQLPacketPayload;
 
 /**
+ * 表示 {@code PostgreSQLParameterStatus} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * Parameter status packet for PostgreSQL.
  */
 @RequiredArgsConstructor
@@ -33,12 +34,22 @@ public final class PostgreSQLParameterStatusPacket extends PostgreSQLIdentifierP
     
     private final String value;
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final PostgreSQLPacketPayload payload) {
         payload.writeStringNul(key);
         payload.writeStringNul(value);
     }
     
+    /**
+     * 取得标识符.
+     *
+     * @see PostgreSQLIdentifierPacket#getIdentifier
+     */
     @Override
     public PostgreSQLIdentifierTag getIdentifier() {
         return PostgreSQLMessagePacketType.PARAMETER_STATUS;

@@ -29,6 +29,7 @@ import org.apache.shardingsphere.mode.repository.cluster.ClusterPersistRepositor
 import java.util.Properties;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mode.repository.cluster.zookeeper.ZookeeperRepository#init} 构造。
  * Session connection reconnect listener.
  */
 @Slf4j
@@ -40,11 +41,20 @@ public final class SessionConnectionReconnectListener implements ConnectionState
     
     private final ClusterComputeNodePersistService computeNodePersistService;
     
+    /**
+     * 初始化 {@code computeNodePersistService}，由 {@code ClusterComputeNodePersistService} 承担该对象内的相应职责.
+     *
+     * @param computeNodeInstanceContext 计算节点实例上下文
+     * @param repository 持久化仓库
+     */
     public SessionConnectionReconnectListener(final ComputeNodeInstanceContext computeNodeInstanceContext, final ClusterPersistRepository repository) {
         this.computeNodeInstanceContext = computeNodeInstanceContext;
         computeNodePersistService = new ClusterComputeNodePersistService(repository);
     }
     
+    /**
+     * 满足 {@code ConnectionState.LOST != connectionState}时提前结束本次处理.
+     */
     @Override
     public void stateChanged(final CuratorFramework client, final ConnectionState connectionState) {
         if (ConnectionState.LOST != connectionState) {
@@ -74,10 +84,18 @@ public final class SessionConnectionReconnectListener implements ConnectionState
         }
     }
     
+    /**
+     * 最终按 {@code -1 != computeNodeInstanceContext.getInstance().getWorkerId()} 判断.
+     *
+     * @return 条件满足时返回 true
+     */
     private boolean isNeedGenerateWorkerId() {
         return -1 != computeNodeInstanceContext.getInstance().getWorkerId();
     }
     
+    /**
+     * 将调用交给 {@code Thread.sleep}.
+     */
     @SneakyThrows(InterruptedException.class)
     private void sleepInterval() {
         Thread.sleep(RECONNECT_INTERVAL_SECONDS * 1000L);

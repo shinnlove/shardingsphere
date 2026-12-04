@@ -21,15 +21,26 @@ import io.netty.buffer.ByteBufUtil;
 import org.apache.shardingsphere.database.protocol.firebird.payload.FirebirdPacketPayload;
 
 /**
+ * 扩展 {@link FirebirdBinaryProtocolValue}，提供 {@code FirebirdByteBinaryProtocolValue} 的专用实现。
  * Binary protocol value for byte lenenc for Firebird.
  */
 public final class FirebirdByteBinaryProtocolValue implements FirebirdBinaryProtocolValue {
     
+    /**
+     * 从协议负载解码当前值.
+     *
+     * @see FirebirdBinaryProtocolValue#read
+     */
     @Override
     public Object read(final FirebirdPacketPayload payload) {
         return ByteBufUtil.getBytes(payload.readBuffer());
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see FirebirdBinaryProtocolValue#write
+     */
     @Override
     public void write(final FirebirdPacketPayload payload, final Object value) {
         if (value instanceof String) {
@@ -39,6 +50,11 @@ public final class FirebirdByteBinaryProtocolValue implements FirebirdBinaryProt
         }
     }
     
+    /**
+     * 取得长度.
+     *
+     * @see FirebirdBinaryProtocolValue#getLength
+     */
     @Override
     public int getLength(final FirebirdPacketPayload payload) {
         return payload.getBufferLength(payload.getByteBuf().readerIndex());

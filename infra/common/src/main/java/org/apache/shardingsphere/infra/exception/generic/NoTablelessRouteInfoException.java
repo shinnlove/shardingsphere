@@ -21,12 +21,16 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.type.generic.GenericSQLException;
 
 /**
+ * 报告 {@code NoTablelessRouteInfo} 错误。
  * No tableless route info exception.
  */
 public final class NoTablelessRouteInfoException extends GenericSQLException {
     
     private static final long serialVersionUID = 6012633104276667301L;
     
+    /**
+     * 以 {@code XOpenSQLState.FEATURE_NOT_SUPPORTED} 标记该异常所属的 SQL 错误类别.
+     */
     public NoTablelessRouteInfoException() {
         super(XOpenSQLState.FEATURE_NOT_SUPPORTED, 30, "No tableless route info found.");
     }

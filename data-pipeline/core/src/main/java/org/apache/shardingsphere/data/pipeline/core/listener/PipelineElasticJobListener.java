@@ -25,6 +25,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 从 {@link #beforeJobExecuted} 可进入数据管道的处理逻辑。
  * Pipeline elastic job listener.
  */
 @Slf4j
@@ -33,6 +34,9 @@ public final class PipelineElasticJobListener implements ElasticJobListener {
     // ElasticJobListenerFactory.createListener return new class instance, it's why static variable is used
     private static final Map<String, Long> RUNNING_JOBS = new ConcurrentHashMap<>();
     
+    /**
+     * 对 {@code RUNNING_JOBS} 执行写入键值映射操作.
+     */
     @Override
     public void beforeJobExecuted(final ShardingContexts shardingContexts) {
         if (RUNNING_JOBS.containsKey(shardingContexts.getJobName())) {
@@ -41,6 +45,9 @@ public final class PipelineElasticJobListener implements ElasticJobListener {
         RUNNING_JOBS.put(shardingContexts.getJobName(), System.currentTimeMillis());
     }
     
+    /**
+     * 对 {@code RUNNING_JOBS} 执行移除对应条目操作.
+     */
     @Override
     public void afterJobExecuted(final ShardingContexts shardingContexts) {
         log.info("After {} job execute ", shardingContexts.getJobName());
@@ -48,15 +55,19 @@ public final class PipelineElasticJobListener implements ElasticJobListener {
     }
     
     /**
+     * 取 {@code RUNNING_JOBS.containsKey} 的返回值作为本次调用结果。
      * Is job running.
      *
-     * @param jobId job id
+     * @param jobId 作业标识 (job id)
      * @return true if job is running otherwise false
      */
     public boolean isJobRunning(final String jobId) {
         return RUNNING_JOBS.containsKey(jobId);
     }
     
+    /**
+     * 取 {@code PipelineElasticJobListener.class.getName} 的返回值作为本次调用结果.
+     */
     @Override
     public String getType() {
         return PipelineElasticJobListener.class.getName();

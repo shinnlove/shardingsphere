@@ -31,6 +31,7 @@ import java.util.concurrent.SynchronousQueue;
 import java.util.concurrent.TimeUnit;
 
 /**
+ * 由 {@link MemoryPipelineChannelCreator#newInstance} 构造。调用方可通过 {@link PipelineChannel} 的契约使用该实现。
  * Memory pipeline channel.
  */
 public final class MemoryPipelineChannel implements PipelineChannel {
@@ -44,12 +45,20 @@ public final class MemoryPipelineChannel implements PipelineChannel {
         this.ackCallback = ackCallback;
     }
     
+    /**
+     * 将调用交给 {@code queue.put}.
+     *
+     * @see PipelineChannel#push
+     */
     @SneakyThrows(InterruptedException.class)
     @Override
     public void push(final List<Record> records) {
         queue.put(records);
     }
     
+    /**
+     * 此方法实现 {@link PipelineChannel#fetch} 定义的契约.
+     */
     @SneakyThrows(InterruptedException.class)
     @Override
     public List<Record> fetch(final int batchSize, final long timeoutMillis) {
@@ -67,18 +76,29 @@ public final class MemoryPipelineChannel implements PipelineChannel {
         return result;
     }
     
+    /**
+     * 此方法实现 {@link PipelineChannel#peek} 定义的契约.
+     */
     @Override
     public List<Record> peek() {
         List<Record> result = queue.peek();
         return null == result ? Collections.emptyList() : result;
     }
     
+    /**
+     * 此方法实现 {@link PipelineChannel#poll} 定义的契约.
+     */
     @Override
     public List<Record> poll() {
         List<Record> result = queue.poll();
         return null == result ? Collections.emptyList() : result;
     }
     
+    /**
+     * 将调用交给 {@code ackCallback.onAck}.
+     *
+     * @see PipelineChannel#ack
+     */
     @Override
     public void ack(final List<Record> records) {
         ackCallback.onAck(records);

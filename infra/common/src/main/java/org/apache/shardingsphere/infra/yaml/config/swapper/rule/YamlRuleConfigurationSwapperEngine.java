@@ -28,6 +28,7 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 
 /**
+ * 在 YAML 规则模型与 Java RuleConfiguration 之间分派转换。规则类型决定使用哪一个转换器，分片对应 YamlShardingRuleConfigurationSwapper。
  * YAML rule configuration swapper engine.
  */
 public final class YamlRuleConfigurationSwapperEngine {

@@ -26,6 +26,9 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 从 {@link #create} 可进入MCP 服务的处理逻辑.
+ */
 final class MetadataSearchResourceUriFactory {
     
     private static final String DATABASES_RESOURCE_URI = "shardingsphere://databases";
@@ -45,6 +48,12 @@ final class MetadataSearchResourceUriFactory {
         };
     }
     
+    /**
+     * 上层入口见 {@link #create}.
+     *
+     * @param database 数据库
+     * @return {@code MetadataResourceUris} 类型的结果
+     */
     private MetadataResourceUris createDatabaseResourceUris(final String database) {
         if (!canUseInUri(database)) {
             return notSafe("Metadata hit does not include a database name safe for resource URI derivation.");
@@ -53,6 +62,13 @@ final class MetadataSearchResourceUriFactory {
         return derived(databaseUri, DATABASES_RESOURCE_URI, List.of(createResourceUri(database, "capabilities"), createResourceUri(database, "schemas")));
     }
     
+    /**
+     * 上层入口见 {@link #create}.
+     *
+     * @param database 数据库
+     * @param schema Schema
+     * @return {@code MetadataResourceUris} 类型的结果
+     */
     private MetadataResourceUris createSchemaResourceUris(final String database, final String schema) {
         if (!canUseInUri(database, schema)) {
             return notSafe("Metadata hit does not include database and schema names safe for resource URI derivation.");
@@ -63,6 +79,14 @@ final class MetadataSearchResourceUriFactory {
                         createResourceUri(database, "schemas", schema, "sequences")));
     }
     
+    /**
+     * 上层入口见 {@link #create}.
+     *
+     * @param database 数据库
+     * @param schema Schema
+     * @param table 表
+     * @return {@code MetadataResourceUris} 类型的结果
+     */
     private MetadataResourceUris createTableResourceUris(final String database, final String schema, final String table) {
         if (!canUseInUri(database, schema, table)) {
             return notSafe("Metadata hit does not include database, schema, and table names safe for resource URI derivation.");
@@ -72,6 +96,14 @@ final class MetadataSearchResourceUriFactory {
                 List.of(createResourceUri(database, "schemas", schema, "tables", table, "columns"), createResourceUri(database, "schemas", schema, "tables", table, "indexes")));
     }
     
+    /**
+     * 上层入口见 {@link #create}.
+     *
+     * @param database 数据库
+     * @param schema Schema
+     * @param view view
+     * @return {@code MetadataResourceUris} 类型的结果
+     */
     private MetadataResourceUris createViewResourceUris(final String database, final String schema, final String view) {
         if (!canUseInUri(database, schema, view)) {
             return notSafe("Metadata hit does not include database, schema, and view names safe for resource URI derivation.");
@@ -80,6 +112,16 @@ final class MetadataSearchResourceUriFactory {
         return derived(viewUri, createResourceUri(database, "schemas", schema, "views"), List.of(createResourceUri(database, "schemas", schema, "views", view, "columns")));
     }
     
+    /**
+     * 上层入口见 {@link #create}.
+     *
+     * @param database 数据库
+     * @param schema Schema
+     * @param table 表
+     * @param view view
+     * @param column 列
+     * @return {@code MetadataResourceUris} 类型的结果
+     */
     private MetadataResourceUris createColumnResourceUris(final String database, final String schema, final String table, final String view, final String column) {
         if (canUseInUri(database, schema, table, column)) {
             return derived(createResourceUri(database, "schemas", schema, "tables", table, "columns", column),
@@ -92,6 +134,15 @@ final class MetadataSearchResourceUriFactory {
         return notSafe("Metadata hit does not include database, schema, parent table or view, and column names safe for resource URI derivation.");
     }
     
+    /**
+     * 上层入口见 {@link #create}.
+     *
+     * @param database 数据库
+     * @param schema Schema
+     * @param table 表
+     * @param index 下标
+     * @return {@code MetadataResourceUris} 类型的结果
+     */
     private MetadataResourceUris createIndexResourceUris(final String database, final String schema, final String table, final String index) {
         if (!canUseInUri(database, schema, table, index)) {
             return notSafe("Metadata hit does not include database, schema, table, and index names safe for resource URI derivation.");
@@ -100,6 +151,14 @@ final class MetadataSearchResourceUriFactory {
                 createResourceUri(database, "schemas", schema, "tables", table, "indexes"), List.of());
     }
     
+    /**
+     * 上层入口见 {@link #create}.
+     *
+     * @param database 数据库
+     * @param schema Schema
+     * @param sequence 序列
+     * @return {@code MetadataResourceUris} 类型的结果
+     */
     private MetadataResourceUris createSequenceResourceUris(final String database, final String schema, final String sequence) {
         if (!canUseInUri(database, schema, sequence)) {
             return notSafe("Metadata hit does not include database, schema, and sequence names safe for resource URI derivation.");
@@ -107,6 +166,13 @@ final class MetadataSearchResourceUriFactory {
         return derived(createResourceUri(database, "schemas", schema, "sequences", sequence), createResourceUri(database, "schemas", schema, "sequences"), List.of());
     }
     
+    /**
+     * 上层入口见 {@link #create}.
+     *
+     * @param database 数据库
+     * @param storageUnit 存储单元
+     * @return {@code MetadataResourceUris} 类型的结果
+     */
     private MetadataResourceUris createStorageUnitResourceUris(final String database, final String storageUnit) {
         if (!canUseInUri(database, storageUnit)) {
             return notSafe("Metadata hit does not include database and storage unit names safe for resource URI derivation.");
@@ -125,10 +191,22 @@ final class MetadataSearchResourceUriFactory {
                 "derived", "");
     }
     
+    /**
+     * 创建 {@code MetadataResourceUris} 作为返回值.
+     *
+     * @param reason reason
+     * @return {@code MetadataResourceUris} 类型的结果
+     */
     private MetadataResourceUris notSafe(final String reason) {
         return new MetadataResourceUris(Map.of(), Map.of(), List.of(), "not_safe_to_derive", reason);
     }
     
+    /**
+     * 上层入口见 {@link #derived}.
+     *
+     * @param uri uri
+     * @return {@code String} 类型的结果
+     */
     private String resolveResourceKind(final String uri) {
         if (uri.contains("/columns")) {
             return "column";
@@ -151,6 +229,12 @@ final class MetadataSearchResourceUriFactory {
         return uri.contains("/schemas") ? "schema" : "database";
     }
     
+    /**
+     * 可从本类的 {@link #createDatabaseResourceUris} 跟入此方法.
+     *
+     * @param values 值集合
+     * @return 条件满足时返回 true
+     */
     private boolean canUseInUri(final String... values) {
         for (String each : values) {
             if (!canUsePathSegmentInUri(each)) {
@@ -160,10 +244,22 @@ final class MetadataSearchResourceUriFactory {
         return true;
     }
     
+    /**
+     * 最终按 {@code null != value && !value.isBlank()} 判断.
+     *
+     * @param value 值
+     * @return 条件满足时返回 true
+     */
     private boolean canUsePathSegmentInUri(final String value) {
         return null != value && !value.isBlank();
     }
     
+    /**
+     * 可从本类的 {@link #createDatabaseResourceUris} 跟入此方法.
+     *
+     * @param pathSegments 路径片段集合
+     * @return {@code String} 类型的结果
+     */
     private String createResourceUri(final String... pathSegments) {
         List<String> encodedSegments = new LinkedList<>();
         for (String each : pathSegments) {

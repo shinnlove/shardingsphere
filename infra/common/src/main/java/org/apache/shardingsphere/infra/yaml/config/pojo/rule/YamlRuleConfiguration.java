@@ -21,11 +21,13 @@ import org.apache.shardingsphere.infra.config.rule.RuleConfiguration;
 import org.apache.shardingsphere.infra.util.yaml.YamlConfiguration;
 
 /**
+ * 保存 {@code Rule} 的 YAML 配置形态。
  * YAML rule configuration.
  */
 public interface YamlRuleConfiguration extends YamlConfiguration {
     
     /**
+     * 取得规则配置类型。
      * Get rule configuration type.
      *
      * @return rule configuration type

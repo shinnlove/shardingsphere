@@ -26,15 +26,17 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.paginatio
 import java.util.List;
 
 /**
+ * 由 {@link PaginationContextEngine#createPaginationContext} 构造。
  * Pagination context engine for limit.
  */
 public final class LimitPaginationContextEngine {
     
     /**
+     * 从 LIMIT 片段提取偏移量、行数和实参，构造 PaginationContext。隐式 FETCH 行数在这里视为不支持的操作.
      * Create pagination context.
      *
-     * @param limitSegment limit segment
-     * @param params SQL parameters
+     * @param limitSegment 上限片段 (limit segment)
+     * @param params 当前调用的参数列表 (SQL parameters)
      * @return pagination context
      */
     public PaginationContext createPaginationContext(final LimitSegment limitSegment, final List<Object> params) {

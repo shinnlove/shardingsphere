@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.infra.util.eventbus;
 
 /**
+ * 定义 {@code EventSubscriber} 契约。
  * Event subscriber.
  */
 public interface EventSubscriber {

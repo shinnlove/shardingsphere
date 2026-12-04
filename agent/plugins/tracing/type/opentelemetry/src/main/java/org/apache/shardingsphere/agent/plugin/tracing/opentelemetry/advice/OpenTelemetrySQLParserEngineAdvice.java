@@ -30,10 +30,14 @@ import org.apache.shardingsphere.agent.plugin.tracing.core.constant.AttributeCon
 import org.apache.shardingsphere.agent.plugin.tracing.opentelemetry.constant.OpenTelemetryConstants;
 
 /**
+ * 扩展 {@link TracingSQLParserEngineAdvice}，提供 {@code OpenTelemetrySQLParserEngineAdvice} 的专用实现。
  * OpenTelemetry SQL parser engine advice executor.
  */
 public final class OpenTelemetrySQLParserEngineAdvice extends TracingSQLParserEngineAdvice<Span> {
     
+    /**
+     * 此方法实现 {@link TracingSQLParserEngineAdvice#recordSQLParseInfo} 定义的契约.
+     */
     @Override
     protected Object recordSQLParseInfo(final Span parentSpan, final TargetAdviceObject target, final String sql) {
         Tracer tracer = GlobalOpenTelemetry.getTracer(OpenTelemetryConstants.TRACER_NAME);
@@ -49,6 +53,9 @@ public final class OpenTelemetrySQLParserEngineAdvice extends TracingSQLParserEn
         return result;
     }
     
+    /**
+     * 此方法实现 {@link org.apache.shardingsphere.agent.api.advice.type.InstanceMethodAdvice#afterMethod} 定义的契约.
+     */
     @Override
     public void afterMethod(final TargetAdviceObject target, final TargetAdviceMethod method, final Object[] args, final Object result, final String pluginType) {
         Span span = (Span) target.getAttachment();
@@ -58,6 +65,9 @@ public final class OpenTelemetrySQLParserEngineAdvice extends TracingSQLParserEn
         }
     }
     
+    /**
+     * 此方法实现 {@link org.apache.shardingsphere.agent.api.advice.type.InstanceMethodAdvice#onThrowing} 定义的契约.
+     */
     @Override
     public void onThrowing(final TargetAdviceObject target, final TargetAdviceMethod method, final Object[] args, final Throwable throwable, final String pluginType) {
         Span span = (Span) target.getAttachment();

@@ -24,6 +24,7 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 
 /**
+ * 从 {@link #convertToBytes} 可进入该类型的处理逻辑。
  * Algorithm value utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -41,10 +42,11 @@ public final class AlgorithmValueUtils {
     }
     
     /**
+     * 转换到文本。
      * Convert value to text.
      *
-     * @param value value to be converted
-     * @param charset charset for byte array values, null means UTF-8
+     * @param value 值 (value to be converted)
+     * @param charset 字符集 (charset for byte array values, null means UTF-8)
      * @return converted text
      */
     public static String convertToText(final Object value, final Charset charset) {
@@ -64,15 +66,22 @@ public final class AlgorithmValueUtils {
     }
     
     /**
+     * 取 {@code convertToText} 的返回值作为本次调用结果。
      * Convert value to UTF-8 text.
      *
-     * @param value value to be converted
+     * @param value 值 (value to be converted)
      * @return converted text
      */
     public static String convertToUTF8Text(final Object value) {
         return convertToText(value, StandardCharsets.UTF_8);
     }
     
+    /**
+     * 取得字符集.
+     *
+     * @param charset 字符集
+     * @return 字符集
+     */
     private static Charset getCharset(final Charset charset) {
         return null == charset ? StandardCharsets.UTF_8 : charset;
     }

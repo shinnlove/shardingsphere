@@ -22,6 +22,7 @@ import lombok.NoArgsConstructor;
 import org.apache.shardingsphere.infra.version.ShardingSphereVersion;
 
 /**
+ * 从 {@link #version} 可进入联邦查询的处理逻辑。
  * PostgreSQL system function.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -52,6 +53,7 @@ public final class OpenGaussSystemFunction {
     }
     
     /**
+     * 返回当前保存的 {@code DEFAULT_PASSWORD_DEADLINE}。
      * The type interval is not supported in standard JDBC.
      * Indicates the number of remaining days before the password of the current user expires.
      *
@@ -75,6 +77,7 @@ public final class OpenGaussSystemFunction {
     }
     
     /**
+     * 返回当前保存的 {@code DEFAULT_PASSWORD_NOTIFY_TIME}。
      * Specifies the number of days prior to password expiration that a user will receive a reminder.
      *
      * @return 7 days

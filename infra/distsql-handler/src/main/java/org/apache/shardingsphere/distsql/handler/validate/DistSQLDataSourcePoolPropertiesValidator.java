@@ -42,6 +42,7 @@ public final class DistSQLDataSourcePoolPropertiesValidator {
     }
     
     /**
+     * 校验失败的分支使用 {@code StorageUnitsValidateException} 说明失败原因。
      * Validate data source properties map.
      *
      * @param propsMap data source pool properties map

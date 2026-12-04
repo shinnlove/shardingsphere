@@ -26,6 +26,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DA
 import java.util.Optional;
 
 /**
+ * 表示 {@code SHOW ROUTINE LOAD} 的语句模型。解析结果中的{@code showAll}、{@code jobName} 由这个节点保存。
  * Show routine load statement for Doris.
  */
 @Getter
@@ -36,11 +37,17 @@ public final class DorisShowRoutineLoadStatement extends DALStatement {
     
     private JobNameSegment jobName;
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public DorisShowRoutineLoadStatement(final DatabaseType databaseType) {
         super(databaseType);
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get job name.
      *
      * @return job name segment

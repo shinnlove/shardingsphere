@@ -31,11 +31,14 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.shadow.route.retriever.dml.ShadowDMLStatementDataSourceMappingsRetriever#createShadowDataSourceMappingsRetriever} 构造。调用方可通过
+ * {@link ShadowColumnDataSourceMappingsRetriever} 的契约使用该实现。
  * Shadow insert statement data source mappings retriever.
  */
 @HighFrequencyInvocation
 public final class ShadowInsertStatementDataSourceMappingsRetriever extends ShadowColumnDataSourceMappingsRetriever {
     
+    /** 已绑定的语句上下文.  */
     private final InsertStatementContext sqlStatementContext;
     
     public ShadowInsertStatementDataSourceMappingsRetriever(final InsertStatementContext sqlStatementContext) {
@@ -43,6 +46,11 @@ public final class ShadowInsertStatementDataSourceMappingsRetriever extends Shad
         this.sqlStatementContext = sqlStatementContext;
     }
     
+    /**
+     * 处理 {@code getShadowColumnConditions} 时使用 {@link ShadowColumnCondition}.
+     *
+     * @see ShadowColumnDataSourceMappingsRetriever#getShadowColumnConditions
+     */
     @Override
     protected Collection<ShadowColumnCondition> getShadowColumnConditions(final String shadowColumnName) {
         Collection<ShadowColumnCondition> result = new LinkedList<>();
@@ -63,6 +71,13 @@ public final class ShadowInsertStatementDataSourceMappingsRetriever extends Shad
         return result;
     }
     
+    /**
+     * 取得列值集合.
+     *
+     * @param insertValueContexts 插入值上下文集合
+     * @param columnIndex 列下标
+     * @return 列值集合
+     */
     private Collection<Comparable<?>> getColumnValues(final List<InsertValueContext> insertValueContexts, final int columnIndex) {
         Collection<Comparable<?>> result = new LinkedList<>();
         for (InsertValueContext each : insertValueContexts) {

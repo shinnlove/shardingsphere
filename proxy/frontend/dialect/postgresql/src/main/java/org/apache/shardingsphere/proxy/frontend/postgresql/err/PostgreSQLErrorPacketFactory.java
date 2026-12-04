@@ -35,6 +35,7 @@ import java.sql.SQLException;
 import java.util.Optional;
 
 /**
+ * 从 {@link #newInstance} 可进入Proxy 前端协议的处理逻辑。
  * Error packet factory for PostgreSQL.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -54,10 +55,22 @@ public final class PostgreSQLErrorPacketFactory {
                 .orElseGet(() -> createErrorResponsePacket(SQLExceptionTransformEngine.toSQLException(cause, DATABASE_TYPE)));
     }
     
+    /**
+     * 查找服务端错误消息.
+     *
+     * @param cause cause
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<ServerErrorMessage> findServerErrorMessage(final Exception cause) {
         return cause instanceof PSQLException ? Optional.ofNullable(((PSQLException) cause).getServerErrorMessage()) : Optional.empty();
     }
     
+    /**
+     * 创建错误响应协议包.
+     *
+     * @param serverErrorMessage 服务端错误消息
+     * @return {@code PostgreSQLErrorResponsePacket} 类型的结果
+     */
     private static PostgreSQLErrorResponsePacket createErrorResponsePacket(final ServerErrorMessage serverErrorMessage) {
         return PostgreSQLErrorResponsePacket.newBuilder(serverErrorMessage.getSeverity(), serverErrorMessage.getSQLState(), serverErrorMessage.getMessage())
                 .detail(serverErrorMessage.getDetail()).hint(serverErrorMessage.getHint()).position(serverErrorMessage.getPosition())
@@ -66,6 +79,12 @@ public final class PostgreSQLErrorPacketFactory {
                 .constraintName(serverErrorMessage.getConstraint()).file(serverErrorMessage.getFile()).line(serverErrorMessage.getLine()).routine(serverErrorMessage.getRoutine()).build();
     }
     
+    /**
+     * 创建错误响应协议包.
+     *
+     * @param cause cause
+     * @return {@code PostgreSQLErrorResponsePacket} 类型的结果
+     */
     private static PostgreSQLErrorResponsePacket createErrorResponsePacket(final SQLException cause) {
         if (cause instanceof PostgreSQLException && null != ((PostgreSQLException) cause).getServerErrorMessage()) {
             return createErrorResponsePacket(((PostgreSQLException) cause).getServerErrorMessage());
@@ -77,6 +96,12 @@ public final class PostgreSQLErrorPacketFactory {
         return PostgreSQLErrorResponsePacket.newBuilder(PostgreSQLMessageSeverityLevel.ERROR, sqlState, message).build();
     }
     
+    /**
+     * 创建错误响应协议包.
+     *
+     * @param serverErrorMessage 服务端错误消息
+     * @return {@code PostgreSQLErrorResponsePacket} 类型的结果
+     */
     private static PostgreSQLErrorResponsePacket createErrorResponsePacket(final PostgreSQLException.ServerErrorMessage serverErrorMessage) {
         return PostgreSQLErrorResponsePacket.newBuilder(serverErrorMessage.getSeverity(), serverErrorMessage.getSqlState(), serverErrorMessage.getMessage()).build();
     }

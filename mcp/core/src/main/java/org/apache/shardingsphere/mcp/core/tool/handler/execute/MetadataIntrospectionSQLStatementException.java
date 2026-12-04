@@ -21,6 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.mcp.api.exception.MCPInvalidRequestException;
 
 /**
+ * 在 MCP 服务 路径上报告 {@code MetadataIntrospectionSQLStatement} 错误。可从 {@link SQLStatementSafetyValidator#checkLeadingStatement} 的构造位置查看触发条件。
  * Metadata introspection SQL statement exception.
  */
 @Getter

@@ -25,6 +25,7 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
+ * 定义 {@code IndexReviser} 契约。
  * Index reviser.
  *
  * @param <T> type of rule

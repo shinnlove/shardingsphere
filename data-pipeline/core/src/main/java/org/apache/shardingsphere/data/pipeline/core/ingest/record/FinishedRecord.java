@@ -21,6 +21,7 @@ import lombok.ToString;
 import org.apache.shardingsphere.data.pipeline.core.ingest.position.IngestPosition;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.ingest.dumper.inventory.InventoryDumper#consumeResultSetToChannel} 构造。调用方可通过 {@link Record} 的契约使用该实现。
  * Finished record.
  */
 @ToString(callSuper = true)

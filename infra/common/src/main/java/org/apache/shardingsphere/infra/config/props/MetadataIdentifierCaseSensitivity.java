@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.infra.config.props;
 
 /**
+ * 枚举 {@code MetadataIdentifierCaseSensitivity} 取值。
  * Metadata identifier case sensitivity.
  */
 public enum MetadataIdentifierCaseSensitivity {

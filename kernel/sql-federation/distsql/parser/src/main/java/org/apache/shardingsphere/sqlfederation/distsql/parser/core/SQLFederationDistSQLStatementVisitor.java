@@ -30,20 +30,30 @@ import org.apache.shardingsphere.sqlfederation.distsql.statement.queryable.ShowS
 import org.apache.shardingsphere.sqlfederation.distsql.statement.updatable.AlterSQLFederationRuleStatement;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitShowSQLFederationRule} 处理 {@code ShowSQLFederationRule} 语法分支。
  * SQL statement visitor for SQL federation DistSQL.
  */
 public final class SQLFederationDistSQLStatementVisitor extends SQLFederationDistSQLStatementBaseVisitor<ASTNode> implements SQLVisitor<ASTNode> {
     
+    /**
+     * 访问 {@code ShowSQLFederationRule} 语法节点，构造 {@code ShowSQLFederationRuleStatement}.
+     */
     @Override
     public ASTNode visitShowSQLFederationRule(final ShowSQLFederationRuleContext ctx) {
         return new ShowSQLFederationRuleStatement();
     }
     
+    /**
+     * 将 {@code AlterSQLFederationRule} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitAlterSQLFederationRule(final AlterSQLFederationRuleContext ctx) {
         return visit(ctx.sqlFederationRuleDefinition());
     }
     
+    /**
+     * 访问 {@code SqlFederationRuleDefinition} 语法节点，构造 {@code AlterSQLFederationRuleStatement}.
+     */
     @Override
     public ASTNode visitSqlFederationRuleDefinition(final SqlFederationRuleDefinitionContext ctx) {
         Boolean allQueryUseSQLFederation = null == ctx.allQueryUseSQLFederation() ? null : Boolean.parseBoolean(IdentifierValueUtils.getValue(ctx.allQueryUseSQLFederation().boolean_()));
@@ -52,6 +62,9 @@ public final class SQLFederationDistSQLStatementVisitor extends SQLFederationDis
         return new AlterSQLFederationRuleStatement(allQueryUseSQLFederation, executionPlanCache, providerType);
     }
     
+    /**
+     * 访问 {@code CacheOption} 语法节点，构造 {@code CacheOptionSegment}.
+     */
     @Override
     public CacheOptionSegment visitCacheOption(final CacheOptionContext ctx) {
         return new CacheOptionSegment(

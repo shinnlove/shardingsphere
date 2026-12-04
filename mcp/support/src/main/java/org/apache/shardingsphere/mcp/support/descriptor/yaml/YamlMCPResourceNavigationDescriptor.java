@@ -26,6 +26,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * MCP 服务中的{@code YamlMCPResourceNavigationDescriptor}，保存{@code from}、{@code to}、{@code requiredArguments}。
  * YAML MCP resource navigation descriptor.
  */
 @Getter

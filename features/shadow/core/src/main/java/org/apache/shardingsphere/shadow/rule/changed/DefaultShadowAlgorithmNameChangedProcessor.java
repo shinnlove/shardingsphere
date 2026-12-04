@@ -24,30 +24,54 @@ import org.apache.shardingsphere.shadow.config.ShadowRuleConfiguration;
 import org.apache.shardingsphere.shadow.rule.ShadowRule;
 
 /**
+ * 通过 {@link RuleItemConfigurationChangedProcessor} 服务描述文件注册的提供者。
  * Default shadow algorithm name changed processor.
  */
 public final class DefaultShadowAlgorithmNameChangedProcessor implements RuleItemConfigurationChangedProcessor<ShadowRuleConfiguration, String> {
     
+    /**
+     * 此方法实现 {@link RuleItemConfigurationChangedProcessor#swapRuleItemConfiguration} 定义的契约.
+     */
     @Override
     public String swapRuleItemConfiguration(final String itemName, final String yamlContent) {
         return yamlContent;
     }
     
+    /**
+     * 查找规则配置.
+     *
+     * @see RuleItemConfigurationChangedProcessor#findRuleConfiguration
+     */
     @Override
     public ShadowRuleConfiguration findRuleConfiguration(final ShardingSphereDatabase database) {
         return database.getRuleMetaData().findSingleRule(ShadowRule.class).map(ShadowRule::getConfiguration).orElseGet(ShadowRuleConfiguration::new);
     }
     
+    /**
+     * 将调用交给 {@code currentRuleConfig.setDefaultShadowAlgorithmName}.
+     *
+     * @see RuleItemConfigurationChangedProcessor#changeRuleItemConfiguration
+     */
     @Override
     public void changeRuleItemConfiguration(final String itemName, final ShadowRuleConfiguration currentRuleConfig, final String toBeChangedItemConfig) {
         currentRuleConfig.setDefaultShadowAlgorithmName(toBeChangedItemConfig);
     }
     
+    /**
+     * 将调用交给 {@code currentRuleConfig.setDefaultShadowAlgorithmName}.
+     *
+     * @see RuleItemConfigurationChangedProcessor#dropRuleItemConfiguration
+     */
     @Override
     public void dropRuleItemConfiguration(final String itemName, final ShadowRuleConfiguration currentRuleConfig) {
         currentRuleConfig.setDefaultShadowAlgorithmName(null);
     }
     
+    /**
+     * 创建 {@link RuleChangedItemType} 作为返回值.
+     *
+     * @see RuleItemConfigurationChangedProcessor#getType
+     */
     @Override
     public RuleChangedItemType getType() {
         return new RuleChangedItemType("shadow", "default_shadow_algorithm_name");

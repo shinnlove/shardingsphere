@@ -41,16 +41,23 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
+ * 扩展 {@link SupportedSQLChecker}，提供 {@code EncryptPredicateColumnSupportedChecker} 的专用实现。
  * Predicate column supported checker for encrypt.
  */
 @HighFrequencyInvocation
 public final class EncryptPredicateColumnSupportedChecker implements SupportedSQLChecker<SQLStatementContext, EncryptRule> {
     
+    /**
+     * 此方法实现 {@link SupportedSQLChecker#isCheck} 定义的契约.
+     */
     @Override
     public boolean isCheck(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext instanceof WhereContextAvailable && !((WhereContextAvailable) sqlStatementContext).getWhereSegments().isEmpty();
     }
     
+    /**
+     * 此方法实现 {@link SupportedSQLChecker#check} 定义的契约.
+     */
     @Override
     public void check(final EncryptRule rule, final ShardingSphereDatabase database, final ShardingSphereSchema currentSchema, final SQLStatementContext sqlStatementContext) {
         Collection<SelectStatementContext> allSubqueryContexts = SQLStatementContextExtractor.getAllSubqueryContexts(sqlStatementContext);
@@ -59,6 +66,12 @@ public final class EncryptPredicateColumnSupportedChecker implements SupportedSQ
         check(rule, (WhereContextAvailable) sqlStatementContext);
     }
     
+    /**
+     * 校验失败的分支使用 {@code MissingMatchedEncryptQueryAlgorithmException} 说明失败原因.
+     *
+     * @param rule 当前规则
+     * @param sqlStatementContext 已绑定的语句上下文
+     */
     private void check(final EncryptRule rule, final WhereContextAvailable sqlStatementContext) {
         for (ColumnSegment each : sqlStatementContext.getColumnSegments()) {
             Optional<EncryptTable> encryptTable = rule.findEncryptTable(each.getColumnBoundInfo().getOriginalTable().getValue());
@@ -81,6 +94,13 @@ public final class EncryptPredicateColumnSupportedChecker implements SupportedSQ
         return false;
     }
     
+    /**
+     * 上层入口见 {@link #includesLike}.
+     *
+     * @param expressions 表达式集合
+     * @param targetColumnSegment 目标列片段
+     * @return 条件满足时返回 true
+     */
     private boolean isLikeColumnSegment(final Collection<ExpressionSegment> expressions, final ColumnSegment targetColumnSegment) {
         for (ExpressionSegment each : expressions) {
             if (each instanceof BinaryOperationExpression && EncryptConstants.LIKE_OPERATORS.contains(((BinaryOperationExpression) each).getOperator())

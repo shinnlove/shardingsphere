@@ -31,6 +31,7 @@ import org.apache.shardingsphere.proxy.frontend.netty.FrontendChannelInboundHand
 import org.apache.shardingsphere.proxy.frontend.spi.DatabaseProtocolFrontendEngine;
 
 /**
+ * 通过 {@link DatabaseProtocolFrontendEngine} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "MySQL"}。
  * Frontend engine for MySQL.
  */
 @Getter
@@ -42,20 +43,38 @@ public final class MySQLFrontendEngine implements DatabaseProtocolFrontendEngine
     
     private final DatabasePacketCodecEngine codecEngine = new MySQLPacketCodecEngine();
     
+    /**
+     * 初始化通信通道.
+     *
+     * @see DatabaseProtocolFrontendEngine#initChannel
+     */
     @Override
     public void initChannel(final Channel channel) {
         channel.pipeline().addBefore(FrontendChannelInboundHandler.class.getSimpleName(), MySQLSequenceIdInboundHandler.class.getSimpleName(), new MySQLSequenceIdInboundHandler(channel));
     }
     
+    /**
+     * 在此实现中调用 {@code unregisterConnection}.
+     *
+     * @see DatabaseProtocolFrontendEngine#release
+     */
     @Override
     public void release(final ConnectionSession connectionSession) {
         MySQLStatementIdGenerator.getInstance().unregisterConnection(connectionSession.getConnectionId());
     }
     
+    /**
+     * 此实现保留空方法体，调用后直接返回.
+     */
     @Override
     public void handleException(final ConnectionSession connectionSession, final Exception exception) {
     }
     
+    /**
+     * 适用的数据库方言为 {@code "MySQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "MySQL";

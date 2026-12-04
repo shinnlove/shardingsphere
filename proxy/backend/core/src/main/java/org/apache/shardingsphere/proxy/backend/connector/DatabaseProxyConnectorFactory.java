@@ -23,16 +23,18 @@ import org.apache.shardingsphere.infra.executor.sql.prepare.driver.jdbc.JDBCDriv
 import org.apache.shardingsphere.infra.session.query.QueryContext;
 
 /**
+ * 根据参数和预编译偏好选择 Statement 类型，创建标准数据库连接器，并登记到当前后端连接管理器中。
  * Database proxy connector factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class DatabaseProxyConnectorFactory {
     
     /**
+     * 在处理过程中构造 {@link StandardDatabaseProxyConnector}。
      * Create new instance of {@link DatabaseProxyConnector}.
      *
-     * @param queryContext query context
-     * @param databaseConnectionManager database connection manager
+     * @param queryContext 本次查询的语句、实参及连接上下文 (query context)
+     * @param databaseConnectionManager 后端连接管理器 (database connection manager)
      * @param preferPreparedStatement use prepared statement as possible
      * @return created instance
      */

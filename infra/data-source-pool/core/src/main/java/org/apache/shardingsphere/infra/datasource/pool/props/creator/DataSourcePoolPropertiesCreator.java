@@ -39,15 +39,17 @@ import java.util.Optional;
 import java.util.Properties;
 
 /**
+ * 从 {@link #isValidProperty} 可进入该类型的处理逻辑。
  * Data source pool properties creator.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class DataSourcePoolPropertiesCreator {
     
     /**
+     * 创建 {@link DataSourcePoolProperties} 作为此分支的返回值。
      * Create data source properties.
      *
-     * @param config data source configuration
+     * @param config 配置对象 (data source configuration)
      * @return created data source properties
      */
     public static DataSourcePoolProperties create(final DataSourceConfiguration config) {
@@ -55,9 +57,10 @@ public final class DataSourcePoolPropertiesCreator {
     }
     
     /**
+     * 在处理过程中构造 {@link DataSourcePoolProperties}。
      * Create data source properties.
      *
-     * @param dataSource data source
+     * @param dataSource 数据源 (data source)
      * @return created data source properties
      */
     public static DataSourcePoolProperties create(final DataSource dataSource) {
@@ -65,6 +68,12 @@ public final class DataSourcePoolPropertiesCreator {
         return new DataSourcePoolProperties(realDataSource.getClass().getName(), createProperties(realDataSource));
     }
     
+    /**
+     * 创建属性集合.
+     *
+     * @param config 配置对象
+     * @return 结果
+     */
     @SuppressWarnings({"unchecked", "rawtypes", "CollectionWithoutInitialCapacity"})
     private static Map<String, Object> createProperties(final DataSourceConfiguration config) {
         Map<String, Object> result = new LinkedHashMap<>();
@@ -87,6 +96,12 @@ public final class DataSourcePoolPropertiesCreator {
         return result;
     }
     
+    /**
+     * 创建属性集合.构造过程使用 {@link DataSourcePoolReflection}.
+     *
+     * @param dataSource 数据源
+     * @return 结果
+     */
     private static Map<String, Object> createProperties(final DataSource dataSource) {
         Map<String, Object> props = new DataSourcePoolReflection(dataSource).convertToProperties();
         Map<String, Object> result = new LinkedHashMap<>(props.size(), 1F);
@@ -106,15 +121,22 @@ public final class DataSourcePoolPropertiesCreator {
     }
     
     /**
+     * 创建 {@link DataSourceConfiguration} 作为返回值。
      * Create data source configuration.
      *
-     * @param props data source pool properties
+     * @param props 配置属性 (data source pool properties)
      * @return created data source configuration
      */
     public static DataSourceConfiguration createConfiguration(final DataSourcePoolProperties props) {
         return new DataSourceConfiguration(getConnectionConfiguration(props.getConnectionPropertySynonyms()), getPoolConfiguration(props.getPoolPropertySynonyms(), props.getCustomProperties()));
     }
     
+    /**
+     * 取得连接配置.
+     *
+     * @param connectionPropSynonyms connection prop synonyms
+     * @return 连接配置
+     */
     private static ConnectionConfiguration getConnectionConfiguration(final ConnectionPropertySynonyms connectionPropSynonyms) {
         Map<String, Object> standardProps = connectionPropSynonyms.getStandardProperties();
         return new ConnectionConfiguration(
@@ -122,6 +144,13 @@ public final class DataSourcePoolPropertiesCreator {
                 (String) standardProps.get("username"), (String) standardProps.get("password"));
     }
     
+    /**
+     * 取得连接池配置.
+     *
+     * @param poolPropSynonyms pool prop synonyms
+     * @param customProps custom props
+     * @return 连接池配置
+     */
     private static PoolConfiguration getPoolConfiguration(final PoolPropertySynonyms poolPropSynonyms, final CustomDataSourcePoolProperties customProps) {
         Map<String, Object> standardProps = poolPropSynonyms.getStandardProperties();
         Long connectionTimeoutMilliseconds = toLong(standardProps, "connectionTimeoutMilliseconds");
@@ -135,6 +164,13 @@ public final class DataSourcePoolPropertiesCreator {
         return new PoolConfiguration(connectionTimeoutMilliseconds, idleTimeoutMilliseconds, maxLifetimeMilliseconds, maxPoolSize, minPoolSize, readOnly, newCustomProps);
     }
     
+    /**
+     * 满足 {@code !props.containsKey(name)}时返回 {@code null}.
+     *
+     * @param props 配置属性
+     * @param name 名称
+     * @return {@code Long} 类型的结果
+     */
     private static Long toLong(final Map<String, Object> props, final String name) {
         if (!props.containsKey(name)) {
             return null;
@@ -146,6 +182,13 @@ public final class DataSourcePoolPropertiesCreator {
         }
     }
     
+    /**
+     * 满足 {@code !props.containsKey(name)}时返回 {@code null}.
+     *
+     * @param props 配置属性
+     * @param name 名称
+     * @return {@code Integer} 类型的结果
+     */
     private static Integer toInt(final Map<String, Object> props, final String name) {
         if (!props.containsKey(name)) {
             return null;

@@ -27,6 +27,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.agent.plugin.metrics.prometheus.PrometheusPluginLifecycleService#registerCollector} 构造。
  * Metrics exporter of Prometheus.
  */
 @RequiredArgsConstructor

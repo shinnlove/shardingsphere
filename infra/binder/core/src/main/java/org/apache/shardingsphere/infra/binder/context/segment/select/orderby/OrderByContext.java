@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import java.util.Collection;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.binder.context.segment.select.orderby.engine.OrderByContextEngine#createOrderBy} 创建，用于在该次处理过程中传递上下文。
  * Order by context.
  */
 @RequiredArgsConstructor

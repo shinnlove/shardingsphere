@@ -20,11 +20,13 @@ package org.apache.shardingsphere.database.connector.core.metadata.database.meta
 import java.util.Optional;
 
 /**
+ * 定义 数据库方言适配中的扩展契约。可从实现 {@link DefaultSQLOption} 进入具体处理。
  * Dialect SQL option.
  */
 public interface DialectSQLOption {
     
     /**
+     * 此实现对 {@code isSupportWholeRowProjection} 的判断固定为 {@code false}。
      * Judge whether whole-row projection is supported.
      *
      * @return whether whole-row projection is supported
@@ -34,6 +36,7 @@ public interface DialectSQLOption {
     }
     
     /**
+     * 此实现对 {@code isSupportCTENameShadowing} 的判断固定为 {@code false}。
      * Judge whether a nested WITH clause supports CTE name shadowing.
      *
      * @return whether CTE name shadowing is supported
@@ -43,6 +46,7 @@ public interface DialectSQLOption {
     }
     
     /**
+     * 取 {@code Optional.empty} 的返回值作为本次调用结果。
      * Get dummy table name.
      *
      * @return dummy table name, or empty if not declared
@@ -52,6 +56,7 @@ public interface DialectSQLOption {
     }
     
     /**
+     * 取 {@code Optional.empty} 的返回值作为本次调用结果。
      * Get the alias exposing the proposed row in an insert conflict action.
      *
      * @return proposed row alias, or empty if unsupported

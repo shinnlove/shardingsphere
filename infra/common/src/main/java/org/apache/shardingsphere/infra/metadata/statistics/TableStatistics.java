@@ -26,6 +26,7 @@ import java.util.Comparator;
 import java.util.TreeSet;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.metadata.statistics.builder.dialect.PostgreSQLStatisticsAppender#initTables} 构造。
  * Table statistics.
  */
 @RequiredArgsConstructor

@@ -23,6 +23,7 @@ import org.apache.shardingsphere.infra.rule.ShardingSphereRule;
 import java.util.Collection;
 
 /**
+ * 定义 {@code SchemaTableAggregationReviser} 契约。
  * Schema table aggregation reviser.
  * 
  * @param <T> type of rule

@@ -38,18 +38,30 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link ShowDistVariablesStatement} 对应的 DistSQL 管理操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Show dist variables executor.
  */
 @Setter
 public final class ShowDistVariablesExecutor implements DistSQLQueryExecutor<ShowDistVariablesStatement>, DistSQLExecutorConnectionContextAware {
     
+    /** 连接级上下文.  */
     private DistSQLConnectionContext connectionContext;
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ShowDistVariablesStatement sqlStatement) {
         return Arrays.asList("variable_name", "variable_value");
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ShowDistVariablesStatement sqlStatement, final ContextManager contextManager) {
         ShardingSphereMetaData metaData = contextManager.getMetaDataContexts().getMetaData();
@@ -70,6 +82,12 @@ public final class ShowDistVariablesExecutor implements DistSQLQueryExecutor<Sho
         return result.stream().sorted(Comparator.comparing(each -> each.getCell(1).toString())).collect(Collectors.toList());
     }
     
+    /**
+     * 取得字符串结果.
+     *
+     * @param value 值
+     * @return 字符串结果
+     */
     private String getStringResult(final Object value) {
         if (null == value) {
             return "";
@@ -77,6 +95,11 @@ public final class ShowDistVariablesExecutor implements DistSQLQueryExecutor<Sho
         return value instanceof TypedSPI ? ((TypedSPI) value).getType().toString() : value.toString();
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShowDistVariablesStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ShowDistVariablesStatement> getType() {
         return ShowDistVariablesStatement.class;

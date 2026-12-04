@@ -23,6 +23,8 @@ import org.apache.shardingsphere.infra.algorithm.core.yaml.YamlAlgorithmConfigur
 import org.apache.shardingsphere.infra.util.yaml.YamlConfiguration;
 
 /**
+ * 保存 {@code PipelineRead} 的 YAML 配置形态。可在
+ * {@link org.apache.shardingsphere.data.pipeline.core.job.progress.config.yaml.swapper.YamlPipelineReadConfigurationSwapper#swapToYamlConfiguration} 查看构造位置。
  * YAML pipeline read configuration.
  */
 @Getter

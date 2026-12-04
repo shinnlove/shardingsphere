@@ -26,20 +26,36 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 通过 {@link CountResultRowBuilder} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "SINGLE"}。
  * Single count result row builder.
  */
 public final class SingleCountResultRowBuilder implements CountResultRowBuilder<SingleRule> {
     
+    /**
+     * 生成数据行.
+     *
+     * @see CountResultRowBuilder#generateRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> generateRows(final SingleRule rule, final String databaseName) {
         return Collections.singleton(new LocalDataQueryResultRow("single", databaseName, rule.getAttributes().getAttribute(TableMapperRuleAttribute.class).getLogicTableNames().size()));
     }
     
+    /**
+     * 适用的规则类型为 {@code SingleRule.class}.
+     *
+     * @see CountResultRowBuilder#getRuleClass
+     */
     @Override
     public Class<SingleRule> getRuleClass() {
         return SingleRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code "SINGLE"}.
+     *
+     * @see CountResultRowBuilder#getType
+     */
     @Override
     public String getType() {
         return "SINGLE";

@@ -20,15 +20,26 @@ package org.apache.shardingsphere.database.protocol.postgresql.packet.command.qu
 import org.apache.shardingsphere.database.protocol.postgresql.payload.PostgreSQLPacketPayload;
 
 /**
+ * 由 {@link PostgreSQLBinaryProtocolValueFactory#setByteaBinaryProtocolValue} 构造。调用方可通过 {@link PostgreSQLBinaryProtocolValue} 的契约使用该实现。
  * Binary protocol value for bytea for PostgreSQL.
  */
 public final class PostgreSQLByteaBinaryProtocolValue implements PostgreSQLBinaryProtocolValue {
     
+    /**
+     * 取得列长度.
+     *
+     * @see PostgreSQLBinaryProtocolValue#getColumnLength
+     */
     @Override
     public int getColumnLength(final PostgreSQLPacketPayload payload, final Object value) {
         return ((byte[]) value).length;
     }
     
+    /**
+     * 从协议负载解码当前值.
+     *
+     * @see PostgreSQLBinaryProtocolValue#read
+     */
     @Override
     public Object read(final PostgreSQLPacketPayload payload, final int parameterValueLength) {
         byte[] result = new byte[parameterValueLength];
@@ -36,6 +47,11 @@ public final class PostgreSQLByteaBinaryProtocolValue implements PostgreSQLBinar
         return result;
     }
     
+    /**
+     * 将调用交给 {@code payload.writeBytes}.
+     *
+     * @see PostgreSQLBinaryProtocolValue#write
+     */
     @Override
     public void write(final PostgreSQLPacketPayload payload, final Object value) {
         payload.writeBytes((byte[]) value);

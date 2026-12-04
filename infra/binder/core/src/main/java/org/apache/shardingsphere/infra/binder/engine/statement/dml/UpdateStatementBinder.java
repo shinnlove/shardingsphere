@@ -43,10 +43,16 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.generic.table
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.UpdateStatement;
 
 /**
+ * 为 {@code UPDATE} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.engine.statement.ddl.PrepareStatementBinder#bind} 查看构造位置。
  * Update statement binder.
  */
 public final class UpdateStatementBinder implements SQLStatementBinder<UpdateStatement> {
     
+    /**
+     * 结合绑定上下文处理 {@code UPDATE}，为下游补齐能够从元数据取得的语义信息.
+     *
+     * @see SQLStatementBinder#bind
+     */
     @Override
     public UpdateStatement bind(final UpdateStatement sqlStatement, final SQLStatementBinderContext binderContext) {
         Multimap<CaseInsensitiveString, TableSegmentBinderContext> outerTableBinderContexts = LinkedHashMultimap.create();
@@ -73,6 +79,15 @@ public final class UpdateStatementBinder implements SQLStatementBinder<UpdateSta
         return copy(sqlStatement, boundWith, boundTable, boundFrom, boundSetAssignment, boundWhere, boundOrderBy, boundReturning);
     }
     
+    /**
+     * 为 {@link #bind} 计算所需结果，返回路径使用 {@code table}.
+     *
+     * @param returning returning
+     * @param table 表
+     * @param from 来源于
+     * @param tableContexts 表上下文集合
+     * @return 表
+     */
     private TableSegment getReturningTableScope(final ReturningSegment returning, final TableSegment table, final TableSegment from,
                                                 final Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableContexts) {
         if (null != from) {
@@ -85,6 +100,14 @@ public final class UpdateStatementBinder implements SQLStatementBinder<UpdateSta
         return table;
     }
     
+    /**
+     * 处理 {@code createReturningTableScope} 时使用 {@link JoinTableSegment}、{@link ShorthandProjectionSegment}.
+     *
+     * @param table 表
+     * @param from 来源于
+     * @param tableContexts 表上下文集合
+     * @return 结果
+     */
     private JoinTableSegment createReturningTableScope(final TableSegment table, final TableSegment from,
                                                        final Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableContexts) {
         JoinTableSegment result = new JoinTableSegment();

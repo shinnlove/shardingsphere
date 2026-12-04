@@ -32,6 +32,7 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #findUnusedShardingAlgorithm} 可进入数据分片的处理逻辑。
  * Unused algorithm finder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -73,9 +74,10 @@ public final class UnusedAlgorithmFinder {
     }
     
     /**
+     * 上层入口见 {@link #findUnusedKeyGenerator}。
      * Find in used key generators.
      *
-     * @param ruleConfig sharding rule configuration
+     * @param ruleConfig 规则配置 (sharding rule configuration)
      * @return found in used key generators
      */
     public static Collection<String> findInUsedKeyGenerator(final ShardingRuleConfiguration ruleConfig) {

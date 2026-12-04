@@ -20,10 +20,16 @@ package org.apache.shardingsphere.mode.manager.cluster.statistics;
 import org.apache.shardingsphere.mode.exclusive.ExclusiveOperation;
 
 /**
+ * 由 {@link StatisticsRefreshEngine#refresh} 构造。调用方可通过 {@link ExclusiveOperation} 的契约使用该实现。
  * Refresh statistics operation.
  */
 public final class RefreshStatisticsOperation implements ExclusiveOperation {
     
+    /**
+     * 返回固定值 {@code "refresh_statistics"}.
+     *
+     * @see ExclusiveOperation#getName
+     */
     @Override
     public String getName() {
         return "refresh_statistics";

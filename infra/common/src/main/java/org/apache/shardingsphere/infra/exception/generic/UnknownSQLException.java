@@ -21,6 +21,7 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.type.generic.GenericSQLException;
 
 /**
+ * 报告 {@code UnknownSQL} 错误。
  * Unknown SQL exception.
  */
 public final class UnknownSQLException extends GenericSQLException {

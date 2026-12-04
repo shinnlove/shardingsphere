@@ -24,6 +24,7 @@ import org.apache.shardingsphere.distsql.statement.type.rdl.rule.database.type.D
 import java.util.Collection;
 
 /**
+ * 读写分离中的{@code DropReadwriteSplittingRuleStatement}，保存名称集合。
  * Drop readwrite-splitting rule statement.
  */
 @Getter

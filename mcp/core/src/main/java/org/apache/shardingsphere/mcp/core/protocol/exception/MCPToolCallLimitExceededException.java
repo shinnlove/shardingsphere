@@ -21,6 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.mcp.api.exception.ShardingSphereMCPException;
 
 /**
+ * 在 MCP 服务 路径上报告 {@code MCPToolCallLimitExceeded} 错误。可从 {@link org.apache.shardingsphere.mcp.core.tool.MCPToolCallLimiter#acquire} 的构造位置查看触发条件。
  * Exception thrown when one MCP session exceeds the tool call quota.
  */
 @Getter

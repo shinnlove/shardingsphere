@@ -33,8 +33,18 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+/**
+ * 从 {@link #ensureDatabase} 可进入MCP 服务的处理逻辑.
+ */
 final class ShardingWorkflowInputValidator {
     
+    /**
+     * 满足 {@code !request.getDatabase().isEmpty()}时返回 {@code true}.
+     *
+     * @param request 请求
+     * @param snapshot 快照
+     * @return 条件满足时返回 true
+     */
     boolean ensureDatabase(final ShardingWorkflowRequest request, final WorkflowContextSnapshot snapshot) {
         if (!request.getDatabase().isEmpty()) {
             return true;
@@ -56,6 +66,13 @@ final class ShardingWorkflowInputValidator {
                 && areSupportedIdentifiers(request.getReferenceTables()), snapshot);
     }
     
+    /**
+     * 满足 {@code supported}时返回 {@code true}.
+     *
+     * @param supported supported
+     * @param snapshot 快照
+     * @return 条件满足时返回 true
+     */
     private boolean ensureIdentifiers(final boolean supported, final WorkflowContextSnapshot snapshot) {
         if (supported) {
             return true;
@@ -86,6 +103,13 @@ final class ShardingWorkflowInputValidator {
         return true;
     }
     
+    /**
+     * 为 {@link #ensureCompatibleInputs} 计算所需结果，返回路径使用 {@code ensureCompatibleKeyGeneratorInputs(request, snapshot)}.
+     *
+     * @param request 请求
+     * @param snapshot 快照
+     * @return 条件满足时返回 true
+     */
     private boolean ensureCompatibleTableRuleInputs(final ShardingWorkflowRequest request, final WorkflowContextSnapshot snapshot) {
         if (!request.getDataNodes().isEmpty() && !request.getStorageUnits().isEmpty()) {
             return addConflict(snapshot, "Sharding table rule accepts data_nodes or storage_units, but not both.", List.of("data_nodes", "storage_units"));
@@ -103,6 +127,13 @@ final class ShardingWorkflowInputValidator {
         return ensureCompatibleKeyGeneratorInputs(request, snapshot);
     }
     
+    /**
+     * 满足 {@code 1 == conflictingInputs.size()}时返回 {@code true}.
+     *
+     * @param request 请求
+     * @param snapshot 快照
+     * @return 条件满足时返回 true
+     */
     private boolean ensureCompatibleStrategyInputs(final ShardingWorkflowRequest request, final WorkflowContextSnapshot snapshot) {
         String strategyType = normalizeStrategyType(request);
         List<String> conflictingInputs = new LinkedList<>();
@@ -135,6 +166,13 @@ final class ShardingWorkflowInputValidator {
         return addConflict(snapshot, String.format("Sharding strategy inputs do not match strategy_type `%s`.", strategyType), conflictingInputs);
     }
     
+    /**
+     * 为 {@link #ensureCompatibleInputs} 计算所需结果，返回路径使用 {@code ensureCompatibleKeyGeneratorInputs(request, snapshot)}.
+     *
+     * @param request 请求
+     * @param snapshot 快照
+     * @return 条件满足时返回 true
+     */
     private boolean ensureCompatibleKeyGenerateStrategyInputs(final ShardingWorkflowRequest request, final WorkflowContextSnapshot snapshot) {
         if (!request.getSequenceName().isEmpty() && (!request.getTable().isEmpty() || !request.getColumn().isEmpty())) {
             List<String> conflictingInputs = new LinkedList<>();
@@ -146,6 +184,13 @@ final class ShardingWorkflowInputValidator {
         return ensureCompatibleKeyGeneratorInputs(request, snapshot);
     }
     
+    /**
+     * 由 {@link #ensureCompatibleTableRuleInputs} 和 {@link #ensureCompatibleKeyGenerateStrategyInputs} 复用该处理步骤.
+     *
+     * @param request 请求
+     * @param snapshot 快照
+     * @return 条件满足时返回 true
+     */
     private boolean ensureCompatibleKeyGeneratorInputs(final ShardingWorkflowRequest request, final WorkflowContextSnapshot snapshot) {
         if (request.getKeyGeneratorName().isEmpty() || request.getKeyGeneratorType().isEmpty() && request.getKeyGeneratorProperties().isEmpty()) {
             return true;
@@ -159,12 +204,27 @@ final class ShardingWorkflowInputValidator {
         return addConflict(snapshot, "Use key_generator for a named generator or key_generator_type with key_generator_properties for an inline generator, but not both.", conflictingInputs);
     }
     
+    /**
+     * 由 {@link #ensureCompatibleStrategyInputs} 和 {@link #ensureCompatibleKeyGenerateStrategyInputs} 复用该处理步骤.
+     *
+     * @param inputs inputs
+     * @param fieldName 字段名称
+     * @param value 值
+     */
     private void addIfPresent(final Collection<String> inputs, final String fieldName, final String value) {
         if (!value.isEmpty()) {
             inputs.add(fieldName);
         }
     }
     
+    /**
+     * 处理 {@code addConflict} 时使用 {@link WorkflowIssue}.
+     *
+     * @param snapshot 快照
+     * @param message 消息
+     * @param conflictingInputs conflicting inputs
+     * @return 条件满足时返回 true
+     */
     private boolean addConflict(final WorkflowContextSnapshot snapshot, final String message, final List<String> conflictingInputs) {
         snapshot.getIssues().add(new WorkflowIssue(WorkflowIssueCode.RULE_INPUT_CONFLICT, "error", WorkflowLifecycle.STEP_INTAKING,
                 message, "Remove conflicting inputs and start a new plan without plan_id.", false, Map.of("conflicting_inputs", conflictingInputs)));
@@ -191,6 +251,13 @@ final class ShardingWorkflowInputValidator {
                 && require(snapshot, request.getAlgorithmType(), "algorithm_type", "Please provide auto table sharding algorithm type.");
     }
     
+    /**
+     * 为 {@link #ensureRequiredTableRuleInputs} 计算所需结果，返回路径使用 {@code ensureRequiredKeyGeneratorSelection(request, snapshot)}.
+     *
+     * @param request 请求
+     * @param snapshot 快照
+     * @return 条件满足时返回 true
+     */
     private boolean ensureRequiredTableRuleKeyGenerateInputs(final ShardingWorkflowRequest request, final WorkflowContextSnapshot snapshot) {
         boolean hasGeneratorInputs = !request.getKeyGeneratorName().isEmpty() || !request.getKeyGeneratorType().isEmpty() || !request.getKeyGeneratorProperties().isEmpty();
         if (request.getKeyGenerateColumn().isEmpty()) {
@@ -202,6 +269,13 @@ final class ShardingWorkflowInputValidator {
         return ensureRequiredKeyGeneratorSelection(request, snapshot);
     }
     
+    /**
+     * 由 {@link #ensureRequiredTableRuleKeyGenerateInputs} 和 {@link #ensureRequiredKeyGenerateStrategyInputs} 复用该处理步骤.
+     *
+     * @param request 请求
+     * @param snapshot 快照
+     * @return 条件满足时返回 true
+     */
     private boolean ensureRequiredKeyGeneratorSelection(final ShardingWorkflowRequest request, final WorkflowContextSnapshot snapshot) {
         if (!request.getKeyGeneratorName().isEmpty() || !request.getKeyGeneratorType().isEmpty()) {
             return true;
@@ -211,6 +285,13 @@ final class ShardingWorkflowInputValidator {
                 : require(snapshot, "", "key_generator_type", "Please provide key generator type.");
     }
     
+    /**
+     * 满足 {@code request.getAllowHintDisable().isEmpty()}时返回 {@code true}.
+     *
+     * @param request 请求
+     * @param snapshot 快照
+     * @return 条件满足时返回 true
+     */
     private boolean ensureRequiredAuditInputs(final ShardingWorkflowRequest request, final WorkflowContextSnapshot snapshot) {
         if (request.getAllowHintDisable().isEmpty()) {
             return true;
@@ -224,6 +305,13 @@ final class ShardingWorkflowInputValidator {
         return clarify(snapshot, "allow_hint_disable", "Please provide allow_hint_disable as true or false.");
     }
     
+    /**
+     * 满足 {@code !request.getReferenceTables().isEmpty()}时返回 {@code true}.
+     *
+     * @param request 请求
+     * @param snapshot 快照
+     * @return 条件满足时返回 true
+     */
     boolean ensureRequiredReferenceRuleInputs(final ShardingWorkflowRequest request, final WorkflowContextSnapshot snapshot) {
         if (WorkflowLifecycle.OPERATION_DROP.equalsIgnoreCase(request.getOperationType())) {
             return require(snapshot, request.getRuleName(), "rule", "Please provide table reference rule name.");
@@ -250,10 +338,23 @@ final class ShardingWorkflowInputValidator {
         return ensureRequiredStrategyInputs(request, snapshot);
     }
     
+    /**
+     * 判断默认策略类型条件是否成立.
+     *
+     * @param defaultStrategyType 默认策略类型
+     * @return 条件满足时返回 true
+     */
     private boolean isDefaultStrategyType(final String defaultStrategyType) {
         return "DATABASE".equalsIgnoreCase(defaultStrategyType) || "TABLE".equalsIgnoreCase(defaultStrategyType);
     }
     
+    /**
+     * 由 {@link #ensureRequiredTableRuleInputs} 和 {@link #ensureRequiredDefaultStrategyInputs} 复用该处理步骤.
+     *
+     * @param request 请求
+     * @param snapshot 快照
+     * @return 条件满足时返回 true
+     */
     boolean ensureRequiredStrategyInputs(final ShardingWorkflowRequest request, final WorkflowContextSnapshot snapshot) {
         switch (normalizeStrategyType(request)) {
             case "standard":
@@ -270,6 +371,13 @@ final class ShardingWorkflowInputValidator {
         }
     }
     
+    /**
+     * 上层入口见 {@link #ensureRequiredStrategyInputs}.
+     *
+     * @param request 请求
+     * @param snapshot 快照
+     * @return 条件满足时返回 true
+     */
     private boolean ensureRequiredComplexStrategyInputs(final ShardingWorkflowRequest request, final WorkflowContextSnapshot snapshot) {
         if (!require(snapshot, request.getShardingColumns(), "sharding_columns", "Please provide at least two sharding columns for complex strategy.")) {
             return false;
@@ -316,6 +424,11 @@ final class ShardingWorkflowInputValidator {
                 || clarify(snapshot, "component_type", "Please provide component_type as algorithm, key-generator, or auditor.");
     }
     
+    /**
+     * 处理 {@code addRequiredInputIssue} 时使用 {@link WorkflowIssue}.
+     *
+     * @param snapshot 快照
+     */
     void addRequiredInputIssue(final WorkflowContextSnapshot snapshot) {
         Map<String, Object> details = snapshot.getClarifiedIntent().getUnresolvedFields().isEmpty()
                 ? Map.of()
@@ -328,6 +441,15 @@ final class ShardingWorkflowInputValidator {
         snapshot.setStatus(WorkflowLifecycle.STATUS_CLARIFYING);
     }
     
+    /**
+     * 值非空时返回 {@code true}.
+     *
+     * @param snapshot 快照
+     * @param value 值
+     * @param fieldName 字段名称
+     * @param message 消息
+     * @return 条件满足时返回 true
+     */
     private boolean require(final WorkflowContextSnapshot snapshot, final String value, final String fieldName, final String message) {
         if (!value.isEmpty()) {
             return true;
@@ -353,6 +475,12 @@ final class ShardingWorkflowInputValidator {
         return Arrays.stream(value.split(",")).map(String::trim).filter(each -> !each.isEmpty()).toList();
     }
     
+    /**
+     * 由 {@link #ensureCompatibleStrategyInputs} 和 {@link #ensureRequiredStrategyInputs} 复用该处理步骤.
+     *
+     * @param request 请求
+     * @return {@code String} 类型的结果
+     */
     String normalizeStrategyType(final ShardingWorkflowRequest request) {
         return request.getStrategyType().isEmpty() ? "standard" : request.getStrategyType().trim().toLowerCase(Locale.ENGLISH);
     }

@@ -25,6 +25,7 @@ import org.apache.shardingsphere.distsql.segment.DistSQLSegment;
 import java.util.Optional;
 
 /**
+ * 数据分片中的{@code KeyGenerateStrategySegment}，保存{@code keyGenerateColumn}、{@code keyGenerateAlgorithmSegment}、{@code keyGeneratorName}。
  * Key generate strategy segment.
  */
 @AllArgsConstructor
@@ -46,6 +47,7 @@ public final class KeyGenerateStrategySegment implements DistSQLSegment {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get algorithm segment.
      *
      * @return algorithm segment
@@ -55,6 +57,7 @@ public final class KeyGenerateStrategySegment implements DistSQLSegment {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get key generator name.
      *
      * @return key generator name

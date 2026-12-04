@@ -70,6 +70,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
+ * 数据管道中的{@code MySQLBinlogClient}，保存{@code connectInfo}、{@code decodeWithTX}、{@code blockingEventQueue}。
  * MySQL binlog client.
  */
 @RequiredArgsConstructor
@@ -97,6 +98,7 @@ public final class MySQLBinlogClient {
     private final AtomicInteger continuousFailureCount = new AtomicInteger(0);
     
     /**
+     * 处理 {@code connect} 时使用 {@link ChannelAttrInitializer}、{@link PacketCodec}。
      * Connect to MySQL.
      */
     public synchronized void connect() {
@@ -124,9 +126,10 @@ public final class MySQLBinlogClient {
     }
     
     /**
+     * 最终按 {@code waitExpectedResponse(MySQLOKPacket.class).isPresent()} 判断。
      * Execute command.
      *
-     * @param queryString query string
+     * @param queryString 查询字符串 (query string)
      * @return true if execute successfully, otherwise false
      */
     public synchronized boolean execute(final String queryString) {
@@ -138,9 +141,10 @@ public final class MySQLBinlogClient {
     }
     
     /**
+     * 本方法包含 {@link MySQLComQueryPacket}、{@link PipelineInternalException} 的构造逻辑。
      * Execute update.
      *
-     * @param queryString query string
+     * @param queryString 查询字符串 (query string)
      * @return affected rows
      * @throws PipelineInternalException if could not get MySQL OK packet
      */
@@ -155,9 +159,10 @@ public final class MySQLBinlogClient {
     }
     
     /**
+     * 本方法包含 {@link MySQLComQueryPacket}、{@link PipelineInternalException} 的构造逻辑。
      * Execute query.
      *
-     * @param queryString query string
+     * @param queryString 查询字符串 (query string)
      * @return result set
      * @throws PipelineInternalException if getting MySQL packet failed
      */
@@ -196,6 +201,9 @@ public final class MySQLBinlogClient {
         execute("SET @master_heartbeat_period=" + TimeUnit.SECONDS.toNanos(15L));
     }
     
+    /**
+     * 处理 {@code registerSlave} 时使用 {@link MySQLComRegisterSlaveCommandPacket}.
+     */
     private void registerSlave() {
         responseCallback = new DefaultPromise<>(eventLoopGroup.next());
         InetSocketAddress localAddress = (InetSocketAddress) channel.localAddress();
@@ -206,6 +214,12 @@ public final class MySQLBinlogClient {
         waitExpectedResponse(MySQLOKPacket.class);
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnsupportedSQLOperationException} 说明失败原因.
+     *
+     * @return {@code int} 类型的结果
+     * @throws UnsupportedSQLOperationException 语句属于当前路径不支持的操作
+     */
     private int queryChecksumLength() {
         if (!serverVersion.greaterThanOrEqualTo(5, 6, 0)) {
             return 0;
@@ -222,6 +236,13 @@ public final class MySQLBinlogClient {
         }
     }
     
+    /**
+     * 处理 {@code dumpBinlog} 时使用 {@link MySQLBinlogEventPacketDecoder}、{@link PlaceholderBinlogEvent}.
+     *
+     * @param binlogFileName binlog file name
+     * @param binlogPosition binlog position
+     * @param checksumLength checksum length
+     */
     private void dumpBinlog(final String binlogFileName, final long binlogPosition, final int checksumLength) {
         responseCallback = null;
         channel.pipeline().remove(MySQLCommandPacketDecoder.class);
@@ -238,6 +259,7 @@ public final class MySQLBinlogClient {
     }
     
     /**
+     * 满足 {@code !ready}时返回 {@code Collections.emptyList()}。
      * Poll binlog event.
      *
      * @return binlog event
@@ -257,6 +279,14 @@ public final class MySQLBinlogClient {
         }
     }
     
+    /**
+     * 异常分支抛出 {@code PipelineInternalException}.
+     *
+     * @param type 类型
+     * @param <T> 此调用使用的类型参数
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @throws PipelineInternalException 命中方法体中的异常分支
+     */
     @SuppressWarnings("unchecked")
     private <T> Optional<T> waitExpectedResponse(final Class<T> type) {
         try {
@@ -280,6 +310,7 @@ public final class MySQLBinlogClient {
     }
     
     /**
+     * 满足 {@code null == channel || !channel.isOpen()}时返回 {@code Optional.empty()}。
      * Close netty channel.
      *
      * @param terminate whether to terminate or not
@@ -300,8 +331,14 @@ public final class MySQLBinlogClient {
         return Optional.of(future);
     }
     
+    /**
+     * 从 {@link #channelRead} 可进入数据管道的处理逻辑.
+     */
     private class MySQLCommandResponseHandler extends ChannelInboundHandlerAdapter {
         
+        /**
+         * 实现中调用 {@code setSuccess}.
+         */
         @Override
         public void channelRead(final ChannelHandlerContext ctx, final Object msg) {
             if (null != responseCallback) {
@@ -309,6 +346,9 @@ public final class MySQLBinlogClient {
             }
         }
         
+        /**
+         * 实现中调用 {@code setFailure}.
+         */
         @Override
         public void exceptionCaught(final ChannelHandlerContext ctx, final Throwable cause) {
             if (null != responseCallback) {
@@ -318,16 +358,27 @@ public final class MySQLBinlogClient {
         }
     }
     
+    /**
+     * 数据管道中的{@code MySQLBinlogEventHandler}，保存{@code lastBinlogEvent}、{@code reconnectRequested}.
+     */
     private class MySQLBinlogEventHandler extends ChannelInboundHandlerAdapter {
         
         private final AtomicReference<MySQLBaseBinlogEvent> lastBinlogEvent;
         
         private final AtomicBoolean reconnectRequested = new AtomicBoolean(false);
         
+        /**
+         * 初始化 {@code lastBinlogEvent}，由 {@code AtomicReference<>} 承担该对象内的相应职责.
+         *
+         * @param lastBinlogEvent last binlog event
+         */
         MySQLBinlogEventHandler(final MySQLBaseBinlogEvent lastBinlogEvent) {
             this.lastBinlogEvent = new AtomicReference<>(lastBinlogEvent);
         }
         
+        /**
+         * 满足 {@code !running}时提前结束本次处理.
+         */
         @SuppressWarnings("unchecked")
         @Override
         public void channelRead(final ChannelHandlerContext ctx, final Object msg) throws Exception {
@@ -354,6 +405,9 @@ public final class MySQLBinlogClient {
             }
         }
         
+        /**
+         * 满足 {@code !running}时提前结束本次处理.
+         */
         @Override
         public void channelInactive(final ChannelHandlerContext ctx) {
             log.warn("MySQL binlog channel inactive, channel: {}, running: {}", ctx.channel(), running);

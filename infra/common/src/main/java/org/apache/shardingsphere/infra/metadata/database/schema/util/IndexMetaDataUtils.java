@@ -39,6 +39,7 @@ import java.util.Optional;
 import java.util.regex.Pattern;
 
 /**
+ * 从 {@link #getLogicIndexName} 可进入该类型的处理逻辑。
  * Index meta data utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -63,10 +64,11 @@ public final class IndexMetaDataUtils {
     private static final Pattern TRUNCATED_INDEX_NAME_SUFFIX_PATTERN = Pattern.compile("_t[0-9a-z]{8}$");
     
     /**
+     * 取得逻辑索引名称。
      * Get logic index name.
      *
-     * @param actualIndexName actual index name
-     * @param actualTableName actual table name
+     * @param actualIndexName 实际索引名称 (actual index name)
+     * @param actualTableName 实际表名 (actual table name)
      * @return logic index name
      */
     public static String getLogicIndexName(final String actualIndexName, final String actualTableName) {
@@ -74,10 +76,11 @@ public final class IndexMetaDataUtils {
     }
     
     /**
+     * 取 {@code getLegacyActualIndexName} 的返回值作为本次调用结果。
      * Get actual index name.
      *
-     * @param logicIndexName logic index name
-     * @param actualTableName actual table name
+     * @param logicIndexName 逻辑索引名称 (logic index name)
+     * @param actualTableName 实际表名 (actual table name)
      * @return actual index name
      */
     public static String getActualIndexName(final String logicIndexName, final String actualTableName) {
@@ -85,11 +88,12 @@ public final class IndexMetaDataUtils {
     }
     
     /**
+     * 满足 {@code Strings.isNullOrEmpty(actualTableName)}时返回 {@code logicIndexName}。
      * Get actual index name with database identifier budget.
      *
-     * @param logicIndexName logic index name
-     * @param actualTableName actual table name
-     * @param databaseType database type
+     * @param logicIndexName 逻辑索引名称 (logic index name)
+     * @param actualTableName 实际表名 (actual table name)
+     * @param databaseType 数据库方言类型 (database type)
      * @return actual index name
      */
     public static String getActualIndexName(final String logicIndexName, final String actualTableName, final DatabaseType databaseType) {
@@ -110,10 +114,11 @@ public final class IndexMetaDataUtils {
     }
     
     /**
+     * 由 {@link #isGeneratedActualIndexNameMatch} 和 {@link #isProvablyGeneratedActualIndexName} 复用该处理步骤。
      * Get shortened actual index name for compatibility with the previous shortened suffix format.
      *
-     * @param logicIndexName logic index name
-     * @param actualTableName actual table name
+     * @param logicIndexName 逻辑索引名称 (logic index name)
+     * @param actualTableName 实际表名 (actual table name)
      * @return shortened actual index name
      */
     public static String getShortenedActualIndexName(final String logicIndexName, final String actualTableName) {
@@ -121,10 +126,11 @@ public final class IndexMetaDataUtils {
     }
     
     /**
+     * 由 {@link #isGeneratedActualIndexNameMatch} 和 {@link #isProvablyGeneratedActualIndexName} 复用该处理步骤。
      * Get legacy actual index name.
      *
-     * @param logicIndexName logic index name
-     * @param actualTableName actual table name
+     * @param logicIndexName 逻辑索引名称 (logic index name)
+     * @param actualTableName 实际表名 (actual table name)
      * @return legacy actual index name
      */
     public static String getLegacyActualIndexName(final String logicIndexName, final String actualTableName) {
@@ -132,10 +138,11 @@ public final class IndexMetaDataUtils {
     }
     
     /**
+     * 取得生成的逻辑索引名称。
      * Get logic index name from generated actual index name.
      *
-     * @param actualIndexName actual index name
-     * @param actualTableName actual table name
+     * @param actualIndexName 实际索引名称 (actual index name)
+     * @param actualTableName 实际表名 (actual table name)
      * @return logic index name
      */
     public static String getGeneratedLogicIndexName(final String actualIndexName, final String actualTableName) {
@@ -150,10 +157,11 @@ public final class IndexMetaDataUtils {
     }
     
     /**
+     * 满足 {@code result.isPresent()}时返回 {@code result}。
      * Find logic index name from generated actual index name.
      *
-     * @param actualIndexName actual index name
-     * @param actualTableName actual table name
+     * @param actualIndexName 实际索引名称 (actual index name)
+     * @param actualTableName 实际表名 (actual table name)
      * @param candidateLogicIndexNames candidate logic index names
      * @return matched logic index name
      */
@@ -188,16 +196,25 @@ public final class IndexMetaDataUtils {
     }
     
     /**
+     * 取得参与语句的表名集合。
      * Get table names.
      *
-     * @param database database
-     * @param indexes indexes
+     * @param database 数据库 (database)
+     * @param indexes 索引集合 (indexes)
      * @return table names
      */
     public static Collection<QualifiedTable> getTableNames(final ShardingSphereDatabase database, final Collection<IndexSegment> indexes) {
         return getTableNames(database, database.getDefaultSchemaName(), indexes);
     }
     
+    /**
+     * 取得参与语句的表名集合.
+     *
+     * @param database 数据库
+     * @param schemaName Schema 名称
+     * @param indexes 索引集合
+     * @return 参与语句的表名集合
+     */
     private static Collection<QualifiedTable> getTableNames(final ShardingSphereDatabase database, final String schemaName, final Collection<IndexSegment> indexes) {
         Collection<QualifiedTable> result = new LinkedList<>();
         for (IndexSegment each : indexes) {
@@ -212,14 +229,33 @@ public final class IndexMetaDataUtils {
         return schema.getAllTables().stream().filter(table -> table.containsIndex(logicIndexName)).findFirst().map(ShardingSphereTable::getName);
     }
     
+    /**
+     * 由 {@link #getLogicIndexName} 和 {@link #getLegacyActualIndexName} 复用该处理步骤.
+     *
+     * @param actualTableName 实际表名
+     * @return {@code String} 类型的结果
+     */
     private static String getLegacyActualIndexNameSuffix(final String actualTableName) {
         return Strings.isNullOrEmpty(actualTableName) ? "" : UNDERLINE + actualTableName;
     }
     
+    /**
+     * 由 {@link #getShortenedActualIndexName} 和 {@link #getGeneratedLogicIndexName} 复用该处理步骤.
+     *
+     * @param actualTableName 实际表名
+     * @return {@code String} 类型的结果
+     */
     private static String getShortenedActualIndexNameSuffix(final String actualTableName) {
         return Strings.isNullOrEmpty(actualTableName) ? "" : SHORTENED_INDEX_SUFFIX_PREFIX + shortenActualTableName(actualTableName);
     }
     
+    /**
+     * 由 {@link #isGeneratedActualIndexNameMatch} 和 {@link #isProvablyGeneratedActualIndexName} 复用该处理步骤.
+     *
+     * @param logicIndexName 逻辑索引名称
+     * @param actualTableName 实际表名
+     * @return {@code String} 类型的结果
+     */
     private static String getHashedActualIndexNameSuffix(final String logicIndexName, final String actualTableName) {
         return HASHED_INDEX_SUFFIX_PREFIX + shortenIndexIdentity(logicIndexName, actualTableName);
     }
@@ -242,6 +278,12 @@ public final class IndexMetaDataUtils {
         return toFixedLengthRadixHash(digest(logicIndexName + '\0' + actualTableName));
     }
     
+    /**
+     * 为 {@link #shortenActualTableName} 计算所需结果，返回路径使用 {@code Long.toString(result, Character.MAX_RADIX)}.
+     *
+     * @param digest 字节数组
+     * @return {@code String} 类型的结果
+     */
     private static String toVariableLengthRadixHash(final byte[] digest) {
         long result = 0L;
         for (int i = 0; i < SHORTENED_INDEX_SUFFIX_HASH_BYTES; i++) {
@@ -250,6 +292,12 @@ public final class IndexMetaDataUtils {
         return Long.toString(result, Character.MAX_RADIX);
     }
     
+    /**
+     * 上层入口见 {@link #shortenIndexIdentity}.
+     *
+     * @param digest 字节数组
+     * @return {@code String} 类型的结果
+     */
     private static String toFixedLengthRadixHash(final byte[] digest) {
         long result = 0L;
         for (int i = 0; i < SHORTENED_INDEX_SUFFIX_HASH_BYTES; i++) {
@@ -259,6 +307,14 @@ public final class IndexMetaDataUtils {
         return Strings.padStart(value, LENGTH_SAFE_INDEX_SUFFIX_HASH_LENGTH, '0');
     }
     
+    /**
+     * 满足 {@code !actualIndexName.endsWith(suffix)}时返回 {@code false}.
+     *
+     * @param actualIndexName 实际索引名称
+     * @param logicIndexName 逻辑索引名称
+     * @param actualTableName 实际表名
+     * @return 条件满足时返回 true
+     */
     private static boolean isTruncatedActualIndexNameMatch(final String actualIndexName, final String logicIndexName, final String actualTableName) {
         String suffix = getTruncatedActualIndexNameSuffix(logicIndexName, actualTableName);
         if (!actualIndexName.endsWith(suffix)) {
@@ -274,6 +330,12 @@ public final class IndexMetaDataUtils {
                 || (generatedLogicIndexName + getHashedActualIndexNameSuffix(generatedLogicIndexName, actualTableName)).equals(actualIndexName));
     }
     
+    /**
+     * 取得索引名称最大长度.
+     *
+     * @param databaseType 数据库方言类型
+     * @return 索引名称最大长度
+     */
     private static int getIndexNameMaxLength(final DatabaseType databaseType) {
         return null == databaseType ? Integer.MAX_VALUE
                 : DatabaseTypedSPILoader.findService(DialectDatabaseMetaData.class, databaseType).map(optional -> optional.getIndexOption().getIndexNameMaxLength()).orElse(Integer.MAX_VALUE);
@@ -298,10 +360,23 @@ public final class IndexMetaDataUtils {
         return value.substring(0, endIndex);
     }
     
+    /**
+     * 从 {@code value.getBytes(StandardCharsets.UTF_8).length} 取得结果.
+     *
+     * @param value 值
+     * @return {@code int} 类型的结果
+     */
     private static int getUtf8Length(final String value) {
         return value.getBytes(StandardCharsets.UTF_8).length;
     }
     
+    /**
+     * 异常分支抛出 {@code IllegalStateException}.
+     *
+     * @param value 值
+     * @return {@code byte[]} 类型的结果
+     * @throws IllegalStateException 当前状态无法完成该操作
+     */
     private static byte[] digest(final String value) {
         try {
             return MessageDigest.getInstance(HASH_ALGORITHM).digest(value.getBytes(StandardCharsets.UTF_8));

@@ -38,6 +38,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.backend.opengauss.handler.admin.OpenGaussAdminExecutorCreator#create} 构造。调用方可通过 {@link DatabaseAdminQueryExecutor} 的契约使用该实现。
  * OpenGauss show variable executor.
  */
 @RequiredArgsConstructor
@@ -56,14 +57,25 @@ public final class OpenGaussShowVariableExecutor implements DatabaseAdminQueryEx
     @Getter
     private QueryResultMetaData queryResultMetaData;
     
+    /** 归并后的结果游标.  */
     @Getter
     private MergedResult mergedResult;
     
+    /**
+     * 初始化 {@code delegate}，由 {@code PostgreSQLShowVariableExecutor} 承担该对象内的相应职责.
+     *
+     * @param showStatement 查看语句
+     */
     public OpenGaussShowVariableExecutor(final ShowStatement showStatement) {
         this.showStatement = showStatement;
         delegate = new PostgreSQLShowVariableExecutor(showStatement);
     }
     
+    /**
+     * 本方法包含 {@link RawQueryResultMetaData}、{@link RawQueryResultColumnMetaData}、{@link LocalDataMergedResult} 的构造逻辑.
+     *
+     * @see org.apache.shardingsphere.proxy.backend.handler.admin.executor.DatabaseAdminExecutor#execute
+     */
     @Override
     public void execute(final ConnectionSession connectionSession, final ShardingSphereMetaData metaData) {
         String name = showStatement.getName().toLowerCase(Locale.ROOT);
@@ -82,6 +94,9 @@ public final class OpenGaussShowVariableExecutor implements DatabaseAdminQueryEx
         mergedResult = delegate.getMergedResult();
     }
     
+    /**
+     * 定义 Proxy 后端执行中的{@code VariableRowDataGenerator} 契约.
+     */
     private interface VariableRowDataGenerator {
         
         Object[] getVariable(ConnectionSession connectionSession);

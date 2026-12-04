@@ -27,10 +27,16 @@ import java.util.Arrays;
 import java.util.Collection;
 
 /**
+ * 通过 {@link DialectSQLFederationFunctionRegister} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "MySQL"}。
  * SQL federation function register for MySQL.
  */
 public final class MySQLSQLFederationFunctionRegister implements DialectSQLFederationFunctionRegister {
     
+    /**
+     * 注册函数.
+     *
+     * @see DialectSQLFederationFunctionRegister#registerFunction
+     */
     @Override
     public void registerFunction(final SchemaPlus schemaPlus, final String schemaName) {
         schemaPlus.add("bin", ScalarFunctionImpl.create(MySQLBinFunction.class, "bin"));
@@ -38,6 +44,11 @@ public final class MySQLSQLFederationFunctionRegister implements DialectSQLFeder
         schemaPlus.add("atan2", ScalarFunctionImpl.create(SqlFunctions.class, "atan"));
     }
     
+    /**
+     * 取得不支持函数名称集合.
+     *
+     * @see DialectSQLFederationFunctionRegister#getUnsupportedFunctionNames
+     */
     @Override
     public Collection<String> getUnsupportedFunctionNames() {
         return Arrays.asList(
@@ -90,6 +101,11 @@ public final class MySQLSQLFederationFunctionRegister implements DialectSQLFeder
                 "WEIGHT_STRING");
     }
     
+    /**
+     * 适用的数据库方言为 {@code "MySQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "MySQL";

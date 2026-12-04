@@ -38,6 +38,9 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
 
+/**
+ * MCP 服务中的{@code MCPToolArgumentContract}，保存{@code toolName}、{@code inputSchema}.
+ */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class MCPToolArgumentContract {
     
@@ -79,6 +82,14 @@ final class MCPToolArgumentContract {
         validateObject(arguments, inputSchema, "", arguments);
     }
     
+    /**
+     * 校验对象.
+     *
+     * @param arguments 参数列表
+     * @param schema Schema
+     * @param path 路径
+     * @param rootArguments root arguments
+     */
     private void validateObject(final Map<?, ?> arguments, final Map<?, ?> schema, final String path, final Map<String, Object> rootArguments) {
         validateRequiredArguments(arguments, schema, path, rootArguments);
         for (Entry<?, ?> entry : arguments.entrySet()) {
@@ -87,6 +98,14 @@ final class MCPToolArgumentContract {
         }
     }
     
+    /**
+     * 校验必需参数列表.
+     *
+     * @param arguments 参数列表
+     * @param schema Schema
+     * @param path 路径
+     * @param rootArguments root arguments
+     */
     private void validateRequiredArguments(final Map<?, ?> arguments, final Map<?, ?> schema, final String path, final Map<String, Object> rootArguments) {
         for (String each : getRequiredArgumentNames(schema)) {
             ShardingSpherePreconditions.checkState(arguments.containsKey(each), () -> createMissingArgumentException(rootArguments, appendPath(path, each)));
@@ -96,6 +115,12 @@ final class MCPToolArgumentContract {
         }
     }
     
+    /**
+     * 取得必需参数名称集合.
+     *
+     * @param schema Schema
+     * @return 必需参数名称集合
+     */
     private Collection<String> getRequiredArgumentNames(final Map<?, ?> schema) {
         Object required = schema.get(REQUIRED);
         return required instanceof Collection<?> ? ((Collection<?>) required).stream().filter(String.class::isInstance).map(String.class::cast).toList() : List.of();
@@ -105,11 +130,28 @@ final class MCPToolArgumentContract {
         return STRING.equals(findProperty(schema, argumentName).get(TYPE));
     }
     
+    /**
+     * 检查必需文本参数.
+     *
+     * @param arguments 参数列表
+     * @param rootArguments root arguments
+     * @param path 路径
+     * @param argumentName 参数名称
+     */
     private void checkRequiredTextArgument(final Map<?, ?> arguments, final Map<String, Object> rootArguments, final String path, final String argumentName) {
         String actualValue = Objects.toString(arguments.get(argumentName), "").trim();
         ShardingSpherePreconditions.checkState(!actualValue.isEmpty(), () -> createMissingArgumentException(rootArguments, path));
     }
     
+    /**
+     * 校验属性参数.
+     *
+     * @param value 值
+     * @param schema Schema
+     * @param argumentPath 参数路径
+     * @param rootArguments root arguments
+     * @param argumentName 参数名称
+     */
     private void validatePropertyArgument(final Object value, final Map<?, ?> schema, final String argumentPath, final Map<String, Object> rootArguments, final String argumentName) {
         Map<?, ?> property = findProperty(schema, argumentName);
         if (!property.isEmpty()) {
@@ -125,6 +167,14 @@ final class MCPToolArgumentContract {
         }
     }
     
+    /**
+     * 校验参数.
+     *
+     * @param value 值
+     * @param schema Schema
+     * @param path 路径
+     * @param rootArguments root arguments
+     */
     private void validateArgument(final Object value, final Map<?, ?> schema, final String path, final Map<String, Object> rootArguments) {
         String expectedType = Objects.toString(schema.get(TYPE), "");
         if (!expectedType.isEmpty()) {
@@ -143,6 +193,13 @@ final class MCPToolArgumentContract {
         }
     }
     
+    /**
+     * 最终按 {@code !OBJECT.equals(expectedType) || value instanceof Map<?, ?>} 判断.
+     *
+     * @param value 值
+     * @param expectedType expected type
+     * @return 条件满足时返回 true
+     */
     private boolean isValidType(final Object value, final String expectedType) {
         if (STRING.equals(expectedType)) {
             return value instanceof String;
@@ -162,6 +219,13 @@ final class MCPToolArgumentContract {
         return !OBJECT.equals(expectedType) || value instanceof Map<?, ?>;
     }
     
+    /**
+     * 校验整数范围.
+     *
+     * @param value 值
+     * @param schema Schema
+     * @param path 路径
+     */
     private void validateIntegerRange(final Object value, final Map<?, ?> schema, final String path) {
         if (!(schema.get(MINIMUM) instanceof Number) || !(schema.get(MAXIMUM) instanceof Number)) {
             return;
@@ -172,6 +236,14 @@ final class MCPToolArgumentContract {
         ShardingSpherePreconditions.checkState(isIntegerWithinRange(actualValue, minimumValue, maximumValue), () -> createInvalidIntegerArgumentException(value, schema, path));
     }
     
+    /**
+     * 为不符合整数参数约束的工具输入构造异常，并附上范围及建议值.
+     *
+     * @param value 值
+     * @param schema Schema
+     * @param path 路径
+     * @return {@code RuntimeException} 类型的结果
+     */
     private RuntimeException createInvalidIntegerArgumentException(final Object value, final Map<?, ?> schema, final String path) {
         int minimum = getIntegerSchemaValue(schema, MINIMUM);
         int maximum = getIntegerSchemaValue(schema, MAXIMUM);
@@ -179,14 +251,36 @@ final class MCPToolArgumentContract {
                 new MCPInvalidRequestException(String.format("%s is out of range.", path)));
     }
     
+    /**
+     * 由 {@link #validateIntegerRange} 和 {@link #getSuggestedIntegerValue} 复用该处理步骤.
+     *
+     * @param value 值
+     * @return {@code BigInteger} 类型的结果
+     */
     private BigInteger toBigInteger(final Object value) {
         return value instanceof BigInteger bigInteger ? bigInteger : BigInteger.valueOf(((Number) value).longValue());
     }
     
+    /**
+     * 取得整数Schema值.
+     *
+     * @param schema Schema
+     * @param key 键
+     * @return 整数Schema值
+     */
     private int getIntegerSchemaValue(final Map<?, ?> schema, final String key) {
         return ((Number) schema.get(key)).intValue();
     }
     
+    /**
+     * 上层入口见 {@link #createInvalidIntegerArgumentException}.
+     *
+     * @param value 值
+     * @param schema Schema
+     * @param minimumValue minimum value
+     * @param maximumValue maximum value
+     * @return {@code int} 类型的结果
+     */
     private int getSuggestedIntegerValue(final Object value, final Map<?, ?> schema, final int minimumValue, final int maximumValue) {
         Object defaultValue = schema.get(DEFAULT_VALUE);
         if (isValidType(defaultValue, INTEGER) && isIntegerWithinRange(defaultValue, minimumValue, maximumValue)) {
@@ -195,14 +289,38 @@ final class MCPToolArgumentContract {
         return toBigInteger(value).compareTo(BigInteger.valueOf(minimumValue)) < 0 ? minimumValue : maximumValue;
     }
     
+    /**
+     * 判断是否满足 {@code isIntegerWithinRange} 的条件，具体匹配项见本方法的分支.
+     *
+     * @param value 值
+     * @param minimumValue minimum value
+     * @param maximumValue maximum value
+     * @return 条件满足时返回 true
+     */
     private boolean isIntegerWithinRange(final Object value, final int minimumValue, final int maximumValue) {
         return isIntegerWithinRange(toBigInteger(value), BigInteger.valueOf(minimumValue), BigInteger.valueOf(maximumValue));
     }
     
+    /**
+     * 最终按 {@code value.compareTo(minimumValue) >= 0 && value.compareTo(maximumValue) <= 0} 判断.
+     *
+     * @param value 值
+     * @param minimumValue minimum value
+     * @param maximumValue maximum value
+     * @return 条件满足时返回 true
+     */
     private boolean isIntegerWithinRange(final BigInteger value, final BigInteger minimumValue, final BigInteger maximumValue) {
         return value.compareTo(minimumValue) >= 0 && value.compareTo(maximumValue) <= 0;
     }
     
+    /**
+     * 上层入口见 {@link #validateArgument}.
+     *
+     * @param value 值
+     * @param schema Schema
+     * @param path 路径
+     * @param rootArguments root arguments
+     */
     private void validateEnumValue(final Object value, final Map<?, ?> schema, final String path, final Map<String, Object> rootArguments) {
         Object enumValues = schema.get(ENUM);
         if (enumValues instanceof Collection<?> && !((Collection<?>) enumValues).contains(value)) {
@@ -210,6 +328,14 @@ final class MCPToolArgumentContract {
         }
     }
     
+    /**
+     * 满足 {@code !(schema.get(ITEMS) instanceof Map<?, ?>)}时提前结束本次处理.
+     *
+     * @param values 值集合
+     * @param schema Schema
+     * @param path 路径
+     * @param rootArguments root arguments
+     */
     private void validateArrayArgument(final Collection<?> values, final Map<?, ?> schema, final String path, final Map<String, Object> rootArguments) {
         if (!(schema.get(ITEMS) instanceof Map<?, ?>)) {
             return;
@@ -221,6 +347,13 @@ final class MCPToolArgumentContract {
         }
     }
     
+    /**
+     * 由 {@link #validateRequiredArguments} 和 {@link #checkRequiredTextArgument} 复用该处理步骤.
+     *
+     * @param arguments 参数列表
+     * @param argumentName 参数名称
+     * @return {@code RuntimeException} 类型的结果
+     */
     private RuntimeException createMissingArgumentException(final Map<String, Object> arguments, final String argumentName) {
         if (!MCPPayloadFieldNames.EXECUTION_MODE.equals(argumentName)) {
             return new MCPMissingToolArgumentException(argumentName);
@@ -229,6 +362,14 @@ final class MCPToolArgumentContract {
         return new MCPExecutionModeRequiredException(toolName, allowedValues, createExecutionModeSuggestedArguments(arguments, allowedValues));
     }
     
+    /**
+     * 上层入口见 {@link #validateEnumValue}.
+     *
+     * @param arguments 参数列表
+     * @param argumentName 参数名称
+     * @param allowedValues allowed values
+     * @return {@code RuntimeException} 类型的结果
+     */
     private RuntimeException createInvalidEnumException(final Map<String, Object> arguments, final String argumentName, final List<String> allowedValues) {
         if (MCPPayloadFieldNames.EXECUTION_MODE.equals(argumentName)) {
             return new MCPInvalidExecutionModeException(toolName, allowedValues, createExecutionModeSuggestedArguments(arguments, allowedValues));
@@ -239,16 +380,39 @@ final class MCPToolArgumentContract {
         return createContractViolationException(arguments, argumentName, "invalid_enum_value", "", allowedValues);
     }
     
+    /**
+     * 创建 {@link MCPToolArgumentContractViolationException} 作为返回值.
+     *
+     * @param arguments 参数列表
+     * @param argumentName 参数名称
+     * @param category category
+     * @param expectedType expected type
+     * @param allowedValues allowed values
+     * @return {@code RuntimeException} 类型的结果
+     */
     private RuntimeException createContractViolationException(final Map<String, Object> arguments, final String argumentName, final String category, final String expectedType,
                                                               final List<String> allowedValues) {
         return new MCPToolArgumentContractViolationException(toolName, argumentName, category, expectedType, allowedValues, createSuggestedArguments(arguments, argumentName));
     }
     
+    /**
+     * 由 {@link #validateEnumValue} 和 {@link #createMissingArgumentException} 复用该处理步骤.
+     *
+     * @param schema Schema
+     * @return 结果集合，元素类型为 {@code String}
+     */
     private List<String> getEnumValues(final Map<?, ?> schema) {
         Object enumValues = schema.get(ENUM);
         return enumValues instanceof Collection<?> ? ((Collection<?>) enumValues).stream().filter(String.class::isInstance).map(String.class::cast).toList() : List.of();
     }
     
+    /**
+     * 由 {@link #createMissingArgumentException} 和 {@link #createInvalidEnumException} 复用该处理步骤.
+     *
+     * @param arguments 参数列表
+     * @param allowedValues allowed values
+     * @return 结果
+     */
     private Map<String, Object> createExecutionModeSuggestedArguments(final Map<String, Object> arguments, final List<String> allowedValues) {
         Map<String, Object> result = new LinkedHashMap<>(arguments);
         result.remove(MCPPayloadFieldNames.EXECUTION_MODE);
@@ -259,6 +423,12 @@ final class MCPToolArgumentContract {
         return result;
     }
     
+    /**
+     * 由 {@link #createExecutionModeSuggestedArguments} 和 {@link #createApprovedStepsSuggestedArguments} 复用该处理步骤.
+     *
+     * @param allowedValues allowed values
+     * @return {@code String} 类型的结果
+     */
     private String findSafestExecutionMode(final List<String> allowedValues) {
         if (allowedValues.contains("preview")) {
             return "preview";
@@ -269,6 +439,12 @@ final class MCPToolArgumentContract {
         return allowedValues.isEmpty() ? "" : allowedValues.get(0);
     }
     
+    /**
+     * 上层入口见 {@link #createInvalidEnumException}.
+     *
+     * @param arguments 参数列表
+     * @return 结果
+     */
     private Map<String, Object> createApprovedStepsSuggestedArguments(final Map<String, Object> arguments) {
         Map<String, Object> result = new LinkedHashMap<>(arguments);
         result.remove(WorkflowFieldNames.APPROVED_STEPS);
@@ -279,6 +455,13 @@ final class MCPToolArgumentContract {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #createContractViolationException}.
+     *
+     * @param arguments 参数列表
+     * @param argumentPath 参数路径
+     * @return 结果
+     */
     private Map<String, Object> createSuggestedArguments(final Map<String, Object> arguments, final String argumentPath) {
         String argumentName = getRootArgumentName(argumentPath);
         if (getRequiredArgumentNames(inputSchema).contains(argumentName)) {
@@ -289,6 +472,12 @@ final class MCPToolArgumentContract {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #createSuggestedArguments}.
+     *
+     * @param argumentPath 参数路径
+     * @return {@code String} 类型的结果
+     */
     private String getRootArgumentName(final String argumentPath) {
         int dotIndex = argumentPath.indexOf('.');
         int arrayIndex = argumentPath.indexOf('[');
@@ -296,6 +485,13 @@ final class MCPToolArgumentContract {
         return -1 == endIndex ? argumentPath : argumentPath.substring(0, endIndex);
     }
     
+    /**
+     * 满足 {@code -1 == dotIndex}时返回 {@code arrayIndex}.
+     *
+     * @param dotIndex dot index
+     * @param arrayIndex array index
+     * @return {@code int} 类型的结果
+     */
     private int getRootArgumentNameEndIndex(final int dotIndex, final int arrayIndex) {
         if (-1 == dotIndex) {
             return arrayIndex;
@@ -306,6 +502,13 @@ final class MCPToolArgumentContract {
         return Math.min(dotIndex, arrayIndex);
     }
     
+    /**
+     * 查找属性.
+     *
+     * @param schema Schema
+     * @param argumentName 参数名称
+     * @return 按键组织的结果映射
+     */
     private Map<?, ?> findProperty(final Map<?, ?> schema, final String argumentName) {
         Object properties = schema.get(PROPERTIES);
         if (!(properties instanceof Map<?, ?>) || !(((Map<?, ?>) properties).get(argumentName) instanceof Map<?, ?>)) {
@@ -314,6 +517,13 @@ final class MCPToolArgumentContract {
         return (Map<?, ?>) ((Map<?, ?>) properties).get(argumentName);
     }
     
+    /**
+     * 由 {@link #validateObject} 和 {@link #validateRequiredArguments} 复用该处理步骤.
+     *
+     * @param path 路径
+     * @param argumentName 参数名称
+     * @return {@code String} 类型的结果
+     */
     private String appendPath(final String path, final String argumentName) {
         return path.isEmpty() ? argumentName : path + "." + argumentName;
     }

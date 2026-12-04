@@ -35,6 +35,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.binder.engine.segment.dml.expression.type.ColumnSegmentBinder#getTableSegmentBinderContexts} 创建，用于在该次处理过程中传递上下文。
  * Simple table segment binder context.
  */
 @RequiredArgsConstructor
@@ -60,6 +61,12 @@ public final class SimpleTableSegmentBinderContext implements TableSegmentBinder
     
     private boolean skipColumnBind;
     
+    /**
+     * 初始化 {@code columnLabelProjectionSegments}，由 {@code CaseInsensitiveMap<>} 承担该对象内的相应职责.
+     *
+     * @param projectionSegments 投影片段集合
+     * @param tableSourceType 表来源类型
+     */
     public SimpleTableSegmentBinderContext(final Collection<ProjectionSegment> projectionSegments, final TableSourceType tableSourceType) {
         columnLabelProjectionSegments = new CaseInsensitiveMap<>(projectionSegments.size(), 1F);
         projectionSegments.forEach(each -> putColumnLabelProjectionSegments(each, columnLabelProjectionSegments));
@@ -81,21 +88,41 @@ public final class SimpleTableSegmentBinderContext implements TableSegmentBinder
         }
     }
     
+    /**
+     * 使用 Optional 表示查找结果.底层值为空时返回 Optional.empty().
+     *
+     * @see TableSegmentBinderContext#findProjectionSegmentByColumnLabel
+     */
     @Override
     public Optional<ProjectionSegment> findProjectionSegmentByColumnLabel(final String columnLabel) {
         return Optional.ofNullable(columnLabelProjectionSegments.get(columnLabel));
     }
     
+    /**
+     * 取得投影片段集合.
+     *
+     * @see TableSegmentBinderContext#getProjectionSegments
+     */
     @Override
     public Collection<ProjectionSegment> getProjectionSegments() {
         return orderedProjectionSegments.isEmpty() ? columnLabelProjectionSegments.values() : orderedProjectionSegments;
     }
     
+    /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果.
+     *
+     * @see TableSegmentBinderContext#getOriginalTableName
+     */
     @Override
     public Optional<IdentifierValue> getOriginalTableName() {
         return Optional.ofNullable(originalTableName);
     }
     
+    /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果.
+     *
+     * @see TableSegmentBinderContext#getOriginalOwner
+     */
     @Override
     public Optional<OwnerSegment> getOriginalOwner() {
         return Optional.ofNullable(originalOwner);

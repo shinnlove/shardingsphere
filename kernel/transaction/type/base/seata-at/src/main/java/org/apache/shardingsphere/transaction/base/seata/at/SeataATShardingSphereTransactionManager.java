@@ -46,6 +46,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 通过 {@link ShardingSphereDistributedTransactionManager} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code TransactionType.BASE.name()}。
  * Seata AT transaction manager.
  */
 public final class SeataATShardingSphereTransactionManager implements ShardingSphereDistributedTransactionManager {
@@ -60,6 +61,9 @@ public final class SeataATShardingSphereTransactionManager implements ShardingSp
     
     private final int globalTXTimeout;
     
+    /**
+     * 由 {@code config.getConfig("client.application.id")} 初始化 {@code applicationId}.
+     */
     public SeataATShardingSphereTransactionManager() {
         FileConfiguration config = new FileConfiguration("seata.conf");
         enableSeataAT = config.getBoolean("shardingsphere.transaction.seata.at.enable", true);
@@ -68,6 +72,11 @@ public final class SeataATShardingSphereTransactionManager implements ShardingSp
         globalTXTimeout = config.getInt("shardingsphere.transaction.seata.tx.timeout", 60);
     }
     
+    /**
+     * 在此实现中调用 {@code initSeataRPCClient}.
+     *
+     * @see ShardingSphereDistributedTransactionManager#init
+     */
     @Override
     public void init(final Map<String, DatabaseType> databaseTypes, final Map<String, DataSource> dataSources, final String providerType) {
         if (enableSeataAT) {
@@ -82,17 +91,32 @@ public final class SeataATShardingSphereTransactionManager implements ShardingSp
         RMClient.init(applicationId, transactionServiceGroup);
     }
     
+    /**
+     * 取得事务类型.
+     *
+     * @see ShardingSphereDistributedTransactionManager#getTransactionType
+     */
     @Override
     public TransactionType getTransactionType() {
         return TransactionType.BASE;
     }
     
+    /**
+     * 最终按 {@code null != SeataTransactionHolder.get()} 判断.
+     *
+     * @see ShardingSphereDistributedTransactionManager#isInTransaction
+     */
     @Override
     public boolean isInTransaction() {
         checkSeataATEnabled();
         return null != SeataTransactionHolder.get();
     }
     
+    /**
+     * 取得连接.
+     *
+     * @see ShardingSphereDistributedTransactionManager#getConnection
+     */
     @Override
     public Connection getConnection(final String databaseName, final String dataSourceName, final TransactionOptionReplayCallback transactionOptionReplayCallback) throws SQLException {
         checkSeataATEnabled();
@@ -106,6 +130,9 @@ public final class SeataATShardingSphereTransactionManager implements ShardingSp
         return result;
     }
     
+    /**
+     * 实现中调用 {@code begin}.
+     */
     @Override
     public void begin() {
         begin(globalTXTimeout);
@@ -121,6 +148,9 @@ public final class SeataATShardingSphereTransactionManager implements ShardingSp
         SeataTransactionHolder.set(globalTransaction);
     }
     
+    /**
+     * 此方法实现 {@link ShardingSphereDistributedTransactionManager#commit} 定义的契约.
+     */
     @Override
     @SneakyThrows(TransactionException.class)
     public void commit(final boolean rollbackOnly) {
@@ -137,6 +167,9 @@ public final class SeataATShardingSphereTransactionManager implements ShardingSp
         }
     }
     
+    /**
+     * 此方法实现 {@link ShardingSphereDistributedTransactionManager#rollback} 定义的契约.
+     */
     @Override
     @SneakyThrows(TransactionException.class)
     public void rollback() {
@@ -150,15 +183,26 @@ public final class SeataATShardingSphereTransactionManager implements ShardingSp
         }
     }
     
+    /**
+     * 将调用交给 {@code ShardingSpherePreconditions.checkState}.
+     */
     private void checkSeataATEnabled() {
         ShardingSpherePreconditions.checkState(enableSeataAT, SeataATDisabledException::new);
     }
     
+    /**
+     * 此方法实现 {@link ShardingSphereDistributedTransactionManager#containsProviderType} 定义的契约.
+     */
     @Override
     public boolean containsProviderType(final String providerType) {
         return true;
     }
     
+    /**
+     * 对 {@code dataSourceMap} 执行清空已有条目操作.
+     *
+     * @see ShardingSphereDistributedTransactionManager#close
+     */
     @Override
     public void close() {
         dataSourceMap.clear();
@@ -168,6 +212,11 @@ public final class SeataATShardingSphereTransactionManager implements ShardingSp
         ConfigurationFactory.reload();
     }
     
+    /**
+     * 取 {@code TransactionType.BASE.name} 的返回值作为本次调用结果.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#getType
+     */
     @Override
     public String getType() {
         return TransactionType.BASE.name();

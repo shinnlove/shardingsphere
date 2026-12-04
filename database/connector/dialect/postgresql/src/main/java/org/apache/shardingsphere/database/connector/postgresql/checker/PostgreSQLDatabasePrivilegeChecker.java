@@ -33,12 +33,18 @@ import java.sql.SQLException;
 import java.util.Collections;
 
 /**
+ * 通过 {@link DialectDatabasePrivilegeChecker} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "PostgreSQL"}。
  * Database environment checker for PostgreSQL.
  */
 public final class PostgreSQLDatabasePrivilegeChecker implements DialectDatabasePrivilegeChecker {
     
     private static final String SHOW_GRANTS_SQL = "SELECT * FROM pg_roles WHERE rolname = ?";
     
+    /**
+     * 满足 {@code PrivilegeCheckType.PIPELINE != privilegeCheckType}时提前结束本次处理.
+     *
+     * @see DialectDatabasePrivilegeChecker#check
+     */
     @Override
     public void check(final DataSource dataSource, final PrivilegeCheckType privilegeCheckType) {
         if (PrivilegeCheckType.PIPELINE != privilegeCheckType) {
@@ -62,6 +68,11 @@ public final class PostgreSQLDatabasePrivilegeChecker implements DialectDatabase
         }
     }
     
+    /**
+     * 适用的数据库方言为 {@code "PostgreSQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "PostgreSQL";

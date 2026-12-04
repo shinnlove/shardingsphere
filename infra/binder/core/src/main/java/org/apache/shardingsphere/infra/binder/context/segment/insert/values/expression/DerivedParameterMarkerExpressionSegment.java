@@ -20,6 +20,7 @@ package org.apache.shardingsphere.infra.binder.context.segment.insert.values.exp
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.simple.ParameterMarkerExpressionSegment;
 
 /**
+ * 扩展 {@link ParameterMarkerExpressionSegment}，提供 {@code DerivedParameterMarkerExpressionSegment} 的专用实现。
  * Derived parameter marker expression segment.
  */
 public final class DerivedParameterMarkerExpressionSegment extends ParameterMarkerExpressionSegment implements DerivedSimpleExpressionSegment {

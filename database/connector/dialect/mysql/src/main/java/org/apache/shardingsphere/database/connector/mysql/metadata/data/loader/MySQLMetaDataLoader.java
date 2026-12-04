@@ -45,6 +45,7 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 
 /**
+ * 通过 {@link DialectMetaDataLoader} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "MySQL"}。
  * Meta data loader for MySQL.
  */
 public final class MySQLMetaDataLoader implements DialectMetaDataLoader {
@@ -68,6 +69,11 @@ public final class MySQLMetaDataLoader implements DialectMetaDataLoader {
     
     private static final String VIEW_META_DATA_SQL = "SELECT TABLE_NAME FROM information_schema.VIEWS WHERE TABLE_SCHEMA=? AND TABLE_NAME IN (%s)";
     
+    /**
+     * 本方法包含 {@link TableMetaData}、{@link SchemaMetaData} 的构造逻辑.
+     *
+     * @see DialectMetaDataLoader#load
+     */
     @Override
     public Collection<SchemaMetaData> load(final MetaDataLoaderMaterial material) throws SQLException {
         Collection<TableMetaData> tableMetaDataList = new LinkedList<>();
@@ -88,6 +94,13 @@ public final class MySQLMetaDataLoader implements DialectMetaDataLoader {
         return Collections.singletonList(new SchemaMetaData(material.getDefaultSchemaName(), tableMetaDataList));
     }
     
+    /**
+     * 处理 {@code revisePrimaryKeyColumnMetaData} 时使用 {@link ColumnMetaData}.
+     *
+     * @param columnMetaDataList 列元数据列表
+     * @param indexMetaDataList 索引元数据列表
+     * @return 结果
+     */
     private Collection<ColumnMetaData> revisePrimaryKeyColumnMetaData(final Collection<ColumnMetaData> columnMetaDataList, final Collection<IndexMetaData> indexMetaDataList) {
         Collection<String> primaryKeyColumns = indexMetaDataList.stream()
                 .filter(each -> PRIMARY_KEY_INDEX_NAME.equalsIgnoreCase(each.getName())).findFirst().map(IndexMetaData::getColumns).orElse(Collections.emptyList());
@@ -99,6 +112,14 @@ public final class MySQLMetaDataLoader implements DialectMetaDataLoader {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #load}.
+     *
+     * @param dataSource 数据源
+     * @param tableNames 参与语句的表名集合
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Collection<String> loadViewNames(final DataSource dataSource, final Collection<String> tableNames) throws SQLException {
         Collection<String> result = new LinkedList<>();
         try (
@@ -118,6 +139,14 @@ public final class MySQLMetaDataLoader implements DialectMetaDataLoader {
         return String.format(VIEW_META_DATA_SQL, tableNames.stream().map(each -> String.format("'%s'", each)).collect(Collectors.joining(",")));
     }
     
+    /**
+     * 加载约束元数据映射.
+     *
+     * @param dataSource 数据源
+     * @param tables 表集合
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Map<String, Collection<ConstraintMetaData>> loadConstraintMetaDataMap(final DataSource dataSource, final Collection<String> tables) throws SQLException {
         Map<String, Collection<ConstraintMetaData>> result = new LinkedHashMap<>(tables.size(), 1F);
         try (
@@ -139,10 +168,24 @@ public final class MySQLMetaDataLoader implements DialectMetaDataLoader {
         return result;
     }
     
+    /**
+     * 取得约束元数据SQL.
+     *
+     * @param tableNames 参与语句的表名集合
+     * @return 约束元数据SQL
+     */
     private String getConstraintMetaDataSQL(final Collection<String> tableNames) {
         return String.format(CONSTRAINT_META_DATA_SQL, tableNames.stream().map(each -> String.format("'%s'", each)).collect(Collectors.joining(",")));
     }
     
+    /**
+     * 加载列元数据映射.
+     *
+     * @param dataSource 数据源
+     * @param tables 表集合
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Map<String, Collection<ColumnMetaData>> loadColumnMetaDataMap(final DataSource dataSource, final Collection<String> tables) throws SQLException {
         Map<String, Collection<ColumnMetaData>> result = new HashMap<>(tables.size(), 1F);
         try (
@@ -163,6 +206,13 @@ public final class MySQLMetaDataLoader implements DialectMetaDataLoader {
         return result;
     }
     
+    /**
+     * 加载列元数据.
+     *
+     * @param resultSet JDBC 结果集
+     * @return {@code ColumnMetaData} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private ColumnMetaData loadColumnMetaData(final ResultSet resultSet) throws SQLException {
         String columnName = resultSet.getString("COLUMN_NAME");
         String dataType = resultSet.getString("DATA_TYPE");
@@ -177,10 +227,24 @@ public final class MySQLMetaDataLoader implements DialectMetaDataLoader {
         return new ColumnMetaData(columnName, DataTypeRegistry.getDataType(getDatabaseType(), dataType).orElse(Types.OTHER), primaryKey, generated, caseSensitive, visible, unsigned, nullable);
     }
     
+    /**
+     * 取得表元数据SQL.
+     *
+     * @param tables 表集合
+     * @return 表元数据SQL
+     */
     private String getTableMetaDataSQL(final Collection<String> tables) {
         return tables.isEmpty() ? TABLE_META_DATA_SQL : String.format(TABLE_META_DATA_SQL_IN_TABLES, tables.stream().map(each -> String.format("'%s'", each)).collect(Collectors.joining(",")));
     }
     
+    /**
+     * 加载索引元数据.
+     *
+     * @param dataSource 数据源
+     * @param tableNames 参与语句的表名集合
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Map<String, Collection<IndexMetaData>> loadIndexMetaData(final DataSource dataSource, final Collection<String> tableNames) throws SQLException {
         Map<String, Map<String, IndexMetaData>> tableToIndex = new HashMap<>(tableNames.size(), 1F);
         try (
@@ -216,10 +280,24 @@ public final class MySQLMetaDataLoader implements DialectMetaDataLoader {
         return result;
     }
     
+    /**
+     * 取得索引元数据SQL.
+     *
+     * @param tableNames 参与语句的表名集合
+     * @return 索引元数据SQL
+     */
     private String getIndexMetaDataSQL(final Collection<String> tableNames) {
         return String.format(INDEX_META_DATA_SQL, tableNames.stream().map(each -> String.format("'%s'", each)).collect(Collectors.joining(",")));
     }
     
+    /**
+     * 满足 {@code !Strings.isNullOrEmpty(catalog)}时返回 {@code catalog}.
+     *
+     * @param connection 数据库连接
+     * @param tableNames 参与语句的表名集合
+     * @return 逻辑数据库名称
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private String getDatabaseName(final Connection connection, final Collection<String> tableNames) throws SQLException {
         String catalog = connection.getCatalog();
         if (!Strings.isNullOrEmpty(catalog)) {
@@ -228,6 +306,11 @@ public final class MySQLMetaDataLoader implements DialectMetaDataLoader {
         return tableNames.isEmpty() ? null : GlobalDataSourceRegistry.getInstance().getCachedDatabaseTables().get(tableNames.iterator().next());
     }
     
+    /**
+     * 适用的数据库方言为 {@code "MySQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "MySQL";

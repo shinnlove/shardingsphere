@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.infra.executor.sql.execute.result.ExecuteResult;
 
 /**
+ * 物理 SQL 执行中的{@code UpdateResult}，保存{@code updateCount}、{@code lastInsertId}。
  * Update result.
  */
 @RequiredArgsConstructor

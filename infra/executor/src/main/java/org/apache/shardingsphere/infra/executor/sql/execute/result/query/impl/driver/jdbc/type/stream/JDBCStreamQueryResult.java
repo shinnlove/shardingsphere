@@ -48,6 +48,7 @@ import java.util.Calendar;
 import java.util.Optional;
 
 /**
+ * 物理 SQL 执行中的{@code JDBCStreamQueryResult}，保存JDBC 结果集、{@code containsJDBCResultSet}、{@code timeValueReader}。
  * JDBC query result for stream loading.
  */
 @Getter
@@ -83,11 +84,21 @@ public final class JDBCStreamQueryResult extends AbstractStreamQueryResult {
         timeValueReader = DatabaseTypedSPILoader.findService(DialectResultSetMapper.class, storageType).flatMap(DialectResultSetMapper::createTimeValueReader).orElse(null);
     }
     
+    /**
+     * 取 {@code resultSet.next} 的返回值作为本次调用结果.
+     *
+     * @see org.apache.shardingsphere.infra.executor.sql.execute.result.query.QueryResult#next
+     */
     @Override
     public boolean next() throws SQLException {
         return resultSet.next();
     }
     
+    /**
+     * 取得值.
+     *
+     * @see org.apache.shardingsphere.infra.executor.sql.execute.result.query.QueryResult#getValue
+     */
     @Override
     @HighFrequencyInvocation
     public Object getValue(final int columnIndex, final Class<?> type) throws SQLException {
@@ -152,10 +163,11 @@ public final class JDBCStreamQueryResult extends AbstractStreamQueryResult {
     }
     
     /**
+     * 取得对象值。
      * Read an object value, retaining {@code null} for SQL {@code NULL}.
      *
-     * @param columnIndex column index
-     * @param type expected value type
+     * @param columnIndex 列下标 (column index)
+     * @param type 类型 (expected value type)
      * @return object value, or {@code null} for SQL {@code NULL}
      * @throws SQLException SQL exception
      */
@@ -166,6 +178,11 @@ public final class JDBCStreamQueryResult extends AbstractStreamQueryResult {
         return resultSet.getObject(columnIndex);
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnsupportedDataTypeConversionException} 说明失败原因.
+     *
+     * @see org.apache.shardingsphere.infra.executor.sql.execute.result.query.QueryResult#getCalendarValue
+     */
     @Override
     public Object getCalendarValue(final int columnIndex, final Class<?> type, @SuppressWarnings("UseOfObsoleteDateTimeApi") final Calendar calendar) throws SQLException {
         if (Date.class == type) {
@@ -180,6 +197,11 @@ public final class JDBCStreamQueryResult extends AbstractStreamQueryResult {
         throw new UnsupportedDataTypeConversionException(type, calendar).toSQLException();
     }
     
+    /**
+     * 异常分支抛出 {@code UnsupportedStreamCharsetConversionException}.
+     *
+     * @see org.apache.shardingsphere.infra.executor.sql.execute.result.query.QueryResult#getInputStream
+     */
     @SuppressWarnings("deprecation")
     @Override
     public InputStream getInputStream(final int columnIndex, final String type) throws SQLException {
@@ -195,21 +217,39 @@ public final class JDBCStreamQueryResult extends AbstractStreamQueryResult {
         }
     }
     
+    /**
+     * 取 {@code resultSet.getCharacterStream} 的返回值作为本次调用结果.
+     *
+     * @see org.apache.shardingsphere.infra.executor.sql.execute.result.query.QueryResult#getCharacterStream
+     */
     @Override
     public Reader getCharacterStream(final int columnIndex) throws SQLException {
         return resultSet.getCharacterStream(columnIndex);
     }
     
+    /**
+     * 取 {@code resultSet.wasNull} 的返回值作为本次调用结果.
+     *
+     * @see org.apache.shardingsphere.infra.executor.sql.execute.result.query.QueryResult#wasNull
+     */
     @Override
     public boolean wasNull() throws SQLException {
         return resultSet.wasNull();
     }
     
+    /**
+     * 取得JDBCJDBC 结果集.
+     *
+     * @see org.apache.shardingsphere.infra.executor.sql.execute.result.query.QueryResult#getJDBCResultSet
+     */
     @Override
     public Optional<ResultSet> getJDBCResultSet() {
         return containsJDBCResultSet ? Optional.of(resultSet) : Optional.empty();
     }
     
+    /**
+     * 将调用交给 {@code resultSet.close}.
+     */
     @Override
     public void close() throws SQLException {
         resultSet.close();

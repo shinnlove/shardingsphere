@@ -29,16 +29,25 @@ import org.apache.shardingsphere.infra.metadata.database.schema.model.ShardingSp
 import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.type.WithSQLStatementAttribute;
 
 /**
+ * 扩展 {@link SupportedSQLChecker}，提供 {@code EncryptWithClauseSupportedChecker} 的专用实现。
  * With clause supported checker for encrypt.
  */
 @HighFrequencyInvocation
 public final class EncryptWithClauseSupportedChecker implements SupportedSQLChecker<SQLStatementContext, EncryptRule> {
     
+    /**
+     * 此方法实现 {@link SupportedSQLChecker#isCheck} 定义的契约.
+     */
     @Override
     public boolean isCheck(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext.getSqlStatement().getAttributes().findAttribute(WithSQLStatementAttribute.class).map(WithSQLStatementAttribute::containsWith).orElse(false);
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnsupportedEncryptSQLException} 说明失败原因.
+     *
+     * @see SupportedSQLChecker#check
+     */
     @Override
     public void check(final EncryptRule rule, final ShardingSphereDatabase database, final ShardingSphereSchema currentSchema, final SQLStatementContext sqlStatementContext) {
         for (String each : SQLStatementContextExtractor.getTableNames(database, sqlStatementContext)) {

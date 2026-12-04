@@ -24,17 +24,28 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.SQLStatemen
 import java.util.Collection;
 
 /**
+ * 通过 {@link DialectCommonSQLStatementContextWarpProvider} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "openGauss"}。
  * Common SQL Statement context warp provider for openGauss.
  */
 public final class OpenGaussSQLStatementContextWarpProvider implements DialectCommonSQLStatementContextWarpProvider {
     
     private final PostgreSQLSQLStatementContextWarpProvider delegate = new PostgreSQLSQLStatementContextWarpProvider();
     
+    /**
+     * 取 {@code delegate.getNeedToWarpSQLStatementTypes} 的返回值作为本次调用结果.
+     *
+     * @see DialectCommonSQLStatementContextWarpProvider#getNeedToWarpSQLStatementTypes
+     */
     @Override
     public Collection<Class<? extends SQLStatement>> getNeedToWarpSQLStatementTypes() {
         return delegate.getNeedToWarpSQLStatementTypes();
     }
     
+    /**
+     * 适用的数据库方言为 {@code "openGauss"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "openGauss";

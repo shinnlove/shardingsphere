@@ -37,6 +37,7 @@ import java.util.Optional;
 import java.util.StringJoiner;
 
 /**
+ * 数据管道中的{@code PipelineImportSQLBuilder}，保存{@code dialectSQLBuilder}、{@code sqlSegmentBuilder}、{@code sqlCache}。
  * Pipeline import SQL builder engine.
  */
 @HighFrequencyInvocation
@@ -59,11 +60,12 @@ public final class PipelineImportSQLBuilder {
     private final boolean schemaAvailable;
     
     /**
+     * 初始化 {@code sqlSegmentBuilder}，由 {@code PipelineSQLSegmentBuilder} 承担该对象内的相应职责。
      * Create an import builder with endpoint identifier policies.
      *
-     * @param databaseType database type
-     * @param identifierContext endpoint identifier context
-     * @param actualTableNames whether record table names are resolved actual names; schemas and columns remain references
+     * @param databaseType 数据库方言类型 (database type)
+     * @param identifierContext 标识符上下文 (endpoint identifier context)
+     * @param actualTableNames 实际参与语句的表名集合 (whether record table names are resolved actual names; schemas and columns remain references)
      */
     public PipelineImportSQLBuilder(final DatabaseType databaseType, final DatabaseIdentifierContext identifierContext, final boolean actualTableNames) {
         dialectSQLBuilder = DatabaseTypedSPILoader.getService(DialectPipelineSQLBuilder.class, databaseType);
@@ -74,10 +76,11 @@ public final class PipelineImportSQLBuilder {
     }
     
     /**
+     * 构建插入SQL。
      * Build insert SQL.
      *
-     * @param schemaName schema name
-     * @param dataRecord data record
+     * @param schemaName Schema 名称 (schema name)
+     * @param dataRecord 数据记录 (data record)
      * @return insert SQL
      */
     public String buildInsertSQL(final String schemaName, final DataRecord dataRecord) {
@@ -88,11 +91,25 @@ public final class PipelineImportSQLBuilder {
         return sqlCache.getIfPresent(sqlCacheKey);
     }
     
+    /**
+     * 上层入口见 {@link #buildInsertSQL}.
+     *
+     * @param schemaName Schema 名称
+     * @param dataRecord 数据记录
+     * @return {@code String} 类型的结果
+     */
     private String buildInsertSQL0(final String schemaName, final DataRecord dataRecord) {
         String insertMainClause = buildInsertMainClause(schemaName, dataRecord);
         return dialectSQLBuilder.buildInsertOnDuplicateClause(dataRecord, sqlSegmentBuilder).map(optional -> String.join(" ", insertMainClause, optional)).orElse(insertMainClause);
     }
     
+    /**
+     * 上层入口见 {@link #buildInsertSQL0}.
+     *
+     * @param schemaName Schema 名称
+     * @param dataRecord 数据记录
+     * @return {@code String} 类型的结果
+     */
     private String buildInsertMainClause(final String schemaName, final DataRecord dataRecord) {
         StringJoiner columnsLiteral = new StringJoiner(",");
         StringJoiner valuesLiteral = new StringJoiner(",");
@@ -103,6 +120,13 @@ public final class PipelineImportSQLBuilder {
         return String.format("INSERT INTO %s(%s) VALUES(%s)", getQualifiedTableName(schemaName, dataRecord.getTableName()), columnsLiteral, valuesLiteral);
     }
     
+    /**
+     * 由 {@link #buildInsertMainClause} 和 {@link #buildUpdateSQL0} 复用该处理步骤.
+     *
+     * @param schemaName Schema 名称
+     * @param tableName 表名
+     * @return {@code String} 类型的结果
+     */
     private String getQualifiedTableName(final String schemaName, final String tableName) {
         if (!actualTableNames) {
             return sqlSegmentBuilder.getQualifiedTableName(schemaName, tableName);
@@ -112,11 +136,12 @@ public final class PipelineImportSQLBuilder {
     }
     
     /**
+     * 构建更新SQL。
      * Build update SQL.
      *
-     * @param schemaName schema name
-     * @param dataRecord data record
-     * @param conditionColumns condition columns
+     * @param schemaName Schema 名称 (schema name)
+     * @param dataRecord 数据记录 (data record)
+     * @param conditionColumns 条件各列 (condition columns)
      * @return update SQL
      */
     public String buildUpdateSQL(final String schemaName, final DataRecord dataRecord, final Collection<Column> conditionColumns) {
@@ -133,11 +158,25 @@ public final class PipelineImportSQLBuilder {
         return String.format(Objects.requireNonNull(sqlCache.getIfPresent(sqlCacheKey)), updateSetClause);
     }
     
+    /**
+     * 上层入口见 {@link #buildUpdateSQL}.
+     *
+     * @param schemaName Schema 名称
+     * @param dataRecord 数据记录
+     * @param conditionColumns 条件各列
+     * @return {@code String} 类型的结果
+     */
     private String buildUpdateSQL0(final String schemaName, final DataRecord dataRecord, final Collection<Column> conditionColumns) {
         String updateMainClause = String.format("UPDATE %s SET %%s", getQualifiedTableName(schemaName, dataRecord.getTableName()));
         return buildWhereClause(conditionColumns).map(updateMainClause::concat).orElse(updateMainClause);
     }
     
+    /**
+     * {@code conditionColumns}为空时返回 {@code Optional.empty()}.
+     *
+     * @param conditionColumns 条件各列
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<String> buildWhereClause(final Collection<Column> conditionColumns) {
         if (conditionColumns.isEmpty()) {
             return Optional.empty();
@@ -150,11 +189,12 @@ public final class PipelineImportSQLBuilder {
     }
     
     /**
+     * 构建删除SQL。
      * Build delete SQL.
      *
-     * @param schemaName schema name
-     * @param dataRecord data record
-     * @param conditionColumns condition columns
+     * @param schemaName Schema 名称 (schema name)
+     * @param dataRecord 数据记录 (data record)
+     * @param conditionColumns 条件各列 (condition columns)
      * @return delete SQL
      */
     public String buildDeleteSQL(final String schemaName, final DataRecord dataRecord, final Collection<Column> conditionColumns) {
@@ -165,6 +205,14 @@ public final class PipelineImportSQLBuilder {
         return sqlCache.getIfPresent(sqlCacheKey);
     }
     
+    /**
+     * 上层入口见 {@link #buildDeleteSQL}.
+     *
+     * @param schemaName Schema 名称
+     * @param dataRecord 数据记录
+     * @param conditionColumns 条件各列
+     * @return {@code String} 类型的结果
+     */
     private String buildDeleteSQL0(final String schemaName, final DataRecord dataRecord, final Collection<Column> conditionColumns) {
         String deleteMainClause = buildDeleteMainClause(schemaName, dataRecord);
         return buildWhereClause(conditionColumns).map(deleteMainClause::concat).orElse(deleteMainClause);

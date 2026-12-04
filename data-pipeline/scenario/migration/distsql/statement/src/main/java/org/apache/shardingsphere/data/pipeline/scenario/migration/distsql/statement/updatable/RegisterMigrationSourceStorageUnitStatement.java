@@ -25,6 +25,7 @@ import org.apache.shardingsphere.distsql.segment.DataSourceSegment;
 import java.util.Collection;
 
 /**
+ * 数据管道中的{@code RegisterMigrationSourceStorageUnitStatement}，保存数据源集合。
  * Register migration source storage unit statement.
  */
 @RequiredArgsConstructor

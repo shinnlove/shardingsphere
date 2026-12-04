@@ -23,6 +23,7 @@ import lombok.ToString;
 import org.apache.shardingsphere.database.connector.core.metadata.data.model.ConstraintMetaData;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.yaml.schema.swapper.YamlConstraintSwapper#swapToObject} 构造。
  * ShardingSphere constraint.
  */
 @RequiredArgsConstructor

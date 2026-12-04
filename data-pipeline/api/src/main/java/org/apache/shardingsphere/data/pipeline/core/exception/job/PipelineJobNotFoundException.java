@@ -20,12 +20,18 @@ package org.apache.shardingsphere.data.pipeline.core.exception.job;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 在 数据管道 路径上报告 {@code PipelineJobNotFound} 错误。
  * Pipeline job not found exception.
  */
 public final class PipelineJobNotFoundException extends PipelineJobException {
     
     private static final long serialVersionUID = -903289953649758722L;
     
+    /**
+     * 以 {@code XOpenSQLState.NOT_FOUND} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param jobId 作业标识
+     */
     public PipelineJobNotFoundException(final String jobId) {
         super(XOpenSQLState.NOT_FOUND, 1, String.format("Can not find pipeline job '%s'.", jobId));
     }

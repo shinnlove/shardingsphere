@@ -20,6 +20,7 @@ package org.apache.shardingsphere.sql.parser.statement.core.segment.generic.tabl
 import org.apache.shardingsphere.sql.parser.statement.core.segment.generic.AliasAvailable;
 
 /**
+ * 定义 SQL 解析中的扩展契约。可从实现 {@link JoinTableSegment} 进入具体处理。
  * Table segment.
  */
 public interface TableSegment extends AliasAvailable {

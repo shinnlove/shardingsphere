@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 由 {@link MCPDescriptorCatalogYamlSwapper#swap} 构造。
  * MCP descriptor catalog.
  */
 @RequiredArgsConstructor

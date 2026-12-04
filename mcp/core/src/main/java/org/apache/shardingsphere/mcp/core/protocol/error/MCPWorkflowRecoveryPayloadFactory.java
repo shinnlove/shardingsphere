@@ -34,6 +34,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 从 {@link #createMissingExecutionModeRecovery} 可进入MCP 服务的处理逻辑。
  * MCP workflow recovery payload factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -105,6 +106,19 @@ final class MCPWorkflowRecoveryPayloadFactory {
                 cause.getToolName(), cause.getAllowedValues(), cause.getSuggestedArguments(), "Retry database_gateway_apply_workflow with execution_mode=preview first.", false, false);
     }
     
+    /**
+     * 由 {@link #createMissingUpdateExecutionModeRecovery} 和 {@link #createMissingWorkflowExecutionModeRecovery} 复用该处理步骤.
+     *
+     * @param category category
+     * @param modelAction model action
+     * @param toolName 工具名称
+     * @param allowedValues allowed values
+     * @param sourceSuggestedArguments source suggested arguments
+     * @param retryReason retry reason
+     * @param missingField missing field
+     * @param retryTool retry tool
+     * @return 结果
+     */
     private static Map<String, Object> createExecutionModeRecovery(final String category, final String modelAction, final String toolName, final List<String> allowedValues,
                                                                    final Map<String, Object> sourceSuggestedArguments, final String retryReason, final boolean missingField,
                                                                    final boolean retryTool) {

@@ -26,6 +26,7 @@ import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 
 /**
+ * 联邦查询中的{@code SQLFederationRuleConfiguration}，保存{@code allQueryUseSQLFederation}、{@code executionPlanCache}、{@code providerType}。
  * SQL federation rule configuration.
  */
 @RequiredArgsConstructor

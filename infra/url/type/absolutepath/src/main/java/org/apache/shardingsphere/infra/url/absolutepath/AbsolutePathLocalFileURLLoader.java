@@ -28,20 +28,35 @@ import java.util.Properties;
 import java.util.stream.Collectors;
 
 /**
+ * 通过 {@link ShardingSphereLocalFileURLLoader} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "absolutepath:"}。
  * Absolute path URL loader.
  */
 public final class AbsolutePathLocalFileURLLoader implements ShardingSphereLocalFileURLLoader {
     
+    /**
+     * 此方法实现 {@link ShardingSphereLocalFileURLLoader#load} 定义的契约.
+     */
     @Override
     @SneakyThrows(IOException.class)
     public String load(final String configSubject, final Properties queryProps) {
         return Files.readAllLines(getAbsoluteFile(configSubject).toPath(), StandardCharsets.UTF_8).stream().collect(Collectors.joining(System.lineSeparator()));
     }
     
+    /**
+     * 创建 {@code File} 作为返回值.
+     *
+     * @param configurationSubject configuration subject
+     * @return 配置文件
+     */
     private File getAbsoluteFile(final String configurationSubject) {
         return new File(configurationSubject);
     }
     
+    /**
+     * 此实现的类型标识为 {@code "absolutepath:"}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#getType
+     */
     @Override
     public String getType() {
         return "absolutepath:";

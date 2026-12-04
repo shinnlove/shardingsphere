@@ -26,17 +26,28 @@ import java.sql.SQLException;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.connector.oracle.metadata.database.OracleDatabaseMetaData#getSchemaOption} 构造。调用方可通过 {@link DialectSchemaOption} 的契约使用该实现。
  * Schema option for Oracle.
  */
 public final class OracleSchemaOption implements DialectSchemaOption {
     
     private final DialectSchemaOption delegate = new DefaultSchemaOption(false, null, DialectSchemaSemantics.NATIVE_SCHEMA);
     
+    /**
+     * 取 {@code delegate.isSchemaAvailable} 的返回值作为本次调用结果.
+     *
+     * @see DialectSchemaOption#isSchemaAvailable
+     */
     @Override
     public boolean isSchemaAvailable() {
         return delegate.isSchemaAvailable();
     }
     
+    /**
+     * 取得Schema.
+     *
+     * @see DialectSchemaOption#getSchema
+     */
     @Override
     public String getSchema(final Connection connection) {
         try {
@@ -46,16 +57,31 @@ public final class OracleSchemaOption implements DialectSchemaOption {
         }
     }
     
+    /**
+     * 取 {@code delegate.getDefaultSchema} 的返回值作为本次调用结果.
+     *
+     * @see DialectSchemaOption#getDefaultSchema
+     */
     @Override
     public Optional<String> getDefaultSchema() {
         return delegate.getDefaultSchema();
     }
     
+    /**
+     * 取 {@code delegate.getDefaultSystemSchema} 的返回值作为本次调用结果.
+     *
+     * @see DialectSchemaOption#getDefaultSystemSchema
+     */
     @Override
     public Optional<String> getDefaultSystemSchema() {
         return delegate.getDefaultSystemSchema();
     }
     
+    /**
+     * 取 {@code delegate.getSchemaSemantics} 的返回值作为本次调用结果.
+     *
+     * @see DialectSchemaOption#getSchemaSemantics
+     */
     @Override
     public DialectSchemaSemantics getSchemaSemantics() {
         return delegate.getSchemaSemantics();

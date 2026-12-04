@@ -25,16 +25,18 @@ import org.apache.shardingsphere.infra.algorithm.core.config.AlgorithmConfigurat
 import org.apache.shardingsphere.infra.spi.type.typed.TypedSPILoader;
 
 /**
+ * 从 {@link #create} 可进入数据管道的处理逻辑。
  * Incremental channel creator.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class IncrementalChannelCreator {
     
     /**
+     * 在处理过程中构造 {@link IncrementalTaskAckCallback}。
      * Create pipeline channel for incremental task.
      *
      * @param channelConfig pipeline channel configuration
-     * @param progress incremental task progress
+     * @param progress 进度 (incremental task progress)
      * @return created pipeline channel
      */
     public static PipelineChannel create(final AlgorithmConfiguration channelConfig, final IncrementalTaskProgress progress) {

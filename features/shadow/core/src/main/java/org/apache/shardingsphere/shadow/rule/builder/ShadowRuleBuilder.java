@@ -29,21 +29,37 @@ import org.apache.shardingsphere.shadow.rule.ShadowRule;
 import java.util.Collection;
 
 /**
+ * 通过 {@link DatabaseRuleBuilder} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code ShadowRuleConfiguration.class}。
  * Shadow rule builder.
  */
 public final class ShadowRuleBuilder implements DatabaseRuleBuilder<ShadowRuleConfiguration> {
     
+    /**
+     * 创建 {@link ShadowRule} 作为返回值.
+     *
+     * @see DatabaseRuleBuilder#build
+     */
     @Override
     public ShadowRule build(final ShadowRuleConfiguration ruleConfig, final String databaseName, final DatabaseType protocolType,
                             final ResourceMetaData resourceMetaData, final Collection<ShardingSphereRule> builtRules, final ComputeNodeInstanceContext computeNodeInstanceContext) {
         return new ShadowRule(ruleConfig);
     }
     
+    /**
+     * 排序值为 {@code ShadowOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return ShadowOrder.ORDER;
     }
     
+    /**
+     * 匹配的目标类型为 {@code ShadowRuleConfiguration.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<ShadowRuleConfiguration> getTypeClass() {
         return ShadowRuleConfiguration.class;

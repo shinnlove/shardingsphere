@@ -28,10 +28,14 @@ import org.apache.shardingsphere.sqlfederation.compiler.context.connection.confi
 import java.util.Properties;
 
 /**
+ * 通过 {@link DialectSQLFederationConnectionConfigBuilder} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "openGauss"}。
  * SQL federation connection config builder for openGauss.
  */
 public final class OpenGaussSQLFederationConnectionConfigBuilder implements DialectSQLFederationConnectionConfigBuilder {
     
+    /**
+     * 此方法实现 {@link DialectSQLFederationConnectionConfigBuilder#build} 定义的契约.
+     */
     @Override
     public CalciteConnectionConfig build() {
         Properties result = new Properties();
@@ -42,6 +46,11 @@ public final class OpenGaussSQLFederationConnectionConfigBuilder implements Dial
         return new CalciteConnectionConfigImpl(result);
     }
     
+    /**
+     * 适用的数据库方言为 {@code "openGauss"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "openGauss";

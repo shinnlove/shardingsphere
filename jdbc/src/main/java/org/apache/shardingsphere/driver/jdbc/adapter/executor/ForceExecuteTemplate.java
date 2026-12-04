@@ -22,6 +22,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 从 {@link #execute} 可进入JDBC 驱动的处理逻辑。
  * Force execute template.
  *
  * @param <T> type of targets to be executed
@@ -47,6 +48,12 @@ public final class ForceExecuteTemplate<T> {
         throwSQLExceptionIfNecessary(exceptions);
     }
     
+    /**
+     * {@code exceptions}为空时提前结束本次处理.
+     *
+     * @param exceptions exceptions
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void throwSQLExceptionIfNecessary(final Collection<SQLException> exceptions) throws SQLException {
         if (exceptions.isEmpty()) {
             return;

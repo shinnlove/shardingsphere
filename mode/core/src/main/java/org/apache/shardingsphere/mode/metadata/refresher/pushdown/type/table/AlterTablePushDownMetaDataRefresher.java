@@ -31,12 +31,16 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 通过 {@link PushDownMetaDataRefresher} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code AlterTableStatement.class}。
  * Alter table push down meta data refresher.
  */
 public final class AlterTablePushDownMetaDataRefresher implements PushDownMetaDataRefresher<AlterTableStatement> {
     
     private final TableMetaDataRefresherLoader metaDataLoader = new TableMetaDataRefresherLoader();
     
+    /**
+     * 此方法实现 {@link PushDownMetaDataRefresher#refresh} 定义的契约.
+     */
     @Override
     public void refresh(final MetaDataManagerPersistService metaDataManagerPersistService, final ShardingSphereDatabase database, final String logicDataSourceName,
                         final String schemaName, final DatabaseType databaseType, final AlterTableStatement sqlStatement, final ConfigurationProperties props) throws SQLException {
@@ -53,6 +57,11 @@ public final class AlterTablePushDownMetaDataRefresher implements PushDownMetaDa
         metaDataManagerPersistService.dropTables(database, schemaName, droppedTables);
     }
     
+    /**
+     * 此实现的类型标识为 {@code AlterTableStatement.class}.
+     *
+     * @see PushDownMetaDataRefresher#getType
+     */
     @Override
     public Class<AlterTableStatement> getType() {
         return AlterTableStatement.class;

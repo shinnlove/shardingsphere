@@ -21,15 +21,24 @@ import org.apache.shardingsphere.infra.config.rule.checker.DatabaseRuleConfigura
 import org.apache.shardingsphere.single.config.SingleRuleConfiguration;
 
 /**
+ * 通过 {@link DatabaseRuleConfigurationEmptyChecker} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code SingleRuleConfiguration.class}。
  * Single rule configuration empty checker.
  */
 public final class SingleRuleConfigurationEmptyChecker implements DatabaseRuleConfigurationEmptyChecker<SingleRuleConfiguration> {
     
+    /**
+     * 此方法实现 {@link DatabaseRuleConfigurationEmptyChecker#isEmpty} 定义的契约.
+     */
     @Override
     public boolean isEmpty(final SingleRuleConfiguration ruleConfig) {
         return ruleConfig.getTables().isEmpty() && !ruleConfig.getDefaultDataSource().isPresent();
     }
     
+    /**
+     * 此实现的类型标识为 {@code SingleRuleConfiguration.class}.
+     *
+     * @see DatabaseRuleConfigurationEmptyChecker#getType
+     */
     @Override
     public Class<SingleRuleConfiguration> getType() {
         return SingleRuleConfiguration.class;

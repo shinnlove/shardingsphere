@@ -21,12 +21,18 @@ import org.apache.shardingsphere.encrypt.exception.EncryptSQLException;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 在 列加密 路径上报告 {@code EncryptLogicColumnNotFound} 错误。可从 {@link org.apache.shardingsphere.encrypt.rule.table.EncryptTable#getLogicColumnByAssistedQueryColumn} 的构造位置查看触发条件。
  * Encrypt logic column not found exception.
  */
 public final class EncryptLogicColumnNotFoundException extends EncryptSQLException {
     
     private static final long serialVersionUID = 3934531389314348880L;
     
+    /**
+     * 以 {@code XOpenSQLState.NOT_FOUND} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param actualColumn 实际列
+     */
     public EncryptLogicColumnNotFoundException(final String actualColumn) {
         super(XOpenSQLState.NOT_FOUND, 2, "Can not find logic encrypt column by '%s'.", actualColumn);
     }

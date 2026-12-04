@@ -44,6 +44,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.encrypt.rewrite.parameter.EncryptParameterRewritersRegistry#getParameterRewriters} 构造。调用方可通过 {@link ParameterRewriter} 的契约使用该实现。
  * Assignment parameter rewriter for encrypt.
  */
 @RequiredArgsConstructor
@@ -53,6 +54,11 @@ public final class EncryptAssignmentParameterRewriter implements ParameterRewrit
     
     private final ShardingSphereDatabase database;
     
+    /**
+     * 已绑定的语句上下文 属于 {@code UpdateStatementContext}时返回 {@code true}.
+     *
+     * @see ParameterRewriter#isNeedRewrite
+     */
     @Override
     public boolean isNeedRewrite(final SQLStatementContext sqlStatementContext) {
         if (sqlStatementContext instanceof UpdateStatementContext) {
@@ -64,6 +70,9 @@ public final class EncryptAssignmentParameterRewriter implements ParameterRewrit
         return false;
     }
     
+    /**
+     * 此方法实现 {@link ParameterRewriter#rewrite} 定义的契约.
+     */
     @Override
     public void rewrite(final ParameterBuilder paramBuilder, final SQLStatementContext sqlStatementContext, final List<Object> params) {
         String schemaName = sqlStatementContext.getTablesContext().getSchemaName()
@@ -85,6 +94,12 @@ public final class EncryptAssignmentParameterRewriter implements ParameterRewrit
         }
     }
     
+    /**
+     * 为 {@link #rewrite} 计算所需结果，返回路径使用 {@code ((UpdateStatement) sqlStatement).getSetAssignment()}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return {@code SetAssignmentSegment} 类型的结果
+     */
     private SetAssignmentSegment getSetAssignmentSegment(final SQLStatement sqlStatement) {
         if (sqlStatement instanceof InsertStatement) {
             Optional<SetAssignmentSegment> result = ((InsertStatement) sqlStatement).getSetAssignment();

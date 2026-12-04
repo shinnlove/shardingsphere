@@ -26,6 +26,8 @@ import java.sql.Date;
 import java.time.LocalDate;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.protocol.mysql.packet.binlog.row.column.value.MySQLBinlogProtocolValueFactory#registerTimeTypeValue} 构造。调用方可通过
+ * {@link MySQLBinlogProtocolValue} 的契约使用该实现。
  * DATE type value of MySQL binlog protocol.
  * Stored as a 3 byte value where bits 1 to 5 store the day, bits 6 to 9 store the month and the remaining bits store the year.
  *
@@ -33,6 +35,11 @@ import java.time.LocalDate;
  */
 public final class MySQLDateBinlogProtocolValue implements MySQLBinlogProtocolValue {
     
+    /**
+     * 满足 {@code 0 == date}时返回 {@code MySQLTimeValueUtils.ZERO_OF_DATE}.
+     *
+     * @see MySQLBinlogProtocolValue#read
+     */
     @Override
     public Serializable read(final MySQLBinlogColumnDef columnDef, final MySQLPacketPayload payload) {
         int date = payload.getByteBuf().readUnsignedMediumLE();

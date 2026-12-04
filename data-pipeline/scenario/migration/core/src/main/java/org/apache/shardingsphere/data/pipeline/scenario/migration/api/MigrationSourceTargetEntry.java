@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.infra.datanode.DataNode;
 
 /**
+ * 数据管道中的{@code MigrationSourceTargetEntry}，保存来源、{@code targetTableName}。
  * Migration source target entry.
  */
 @RequiredArgsConstructor

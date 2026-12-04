@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import java.util.Collection;
 
 /**
+ * 由 {@link MCPDescriptorCatalogYamlSwapper#swapResourceNavigationDescriptors} 构造。
  * MCP resource navigation descriptor.
  */
 @RequiredArgsConstructor

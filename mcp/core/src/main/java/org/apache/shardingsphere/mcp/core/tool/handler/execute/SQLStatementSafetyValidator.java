@@ -40,6 +40,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
+/**
+ * 由 {@link MCPStatementAnalyzer#analyze} 构造.
+ */
 final class SQLStatementSafetyValidator {
     
     private static final Pattern WHITESPACE_PATTERN = Pattern.compile("\\s+");
@@ -52,6 +55,14 @@ final class SQLStatementSafetyValidator {
     private static final List<String> METADATA_LOOKUP_FUNCTION_NAMES = List.of("TO_REGCLASS", "TO_REGTYPE", "TO_REGPROC", "TO_REGPROCEDURE", "TO_REGOPER",
             "TO_REGOPERATOR", "TO_REGNAMESPACE", "TO_REGROLE", "OBJECT_ID");
     
+    /**
+     * 满足 {@code isMetadataIntrospectionStatement(upperSql)}时抛出 {@code MetadataIntrospectionSQLStatementException}.
+     *
+     * @param upperSql upper sql
+     * @param executableComment executable comment
+     * @throws MCPBannedSQLStatementException 命中方法体中的异常分支
+     * @throws MetadataIntrospectionSQLStatementException 命中方法体中的异常分支
+     */
     void checkLeadingStatement(final String upperSql, final boolean executableComment) {
         if (executableComment || upperSql.startsWith("USE ") || upperSql.startsWith("SET ") || upperSql.startsWith("COPY ") || upperSql.startsWith("LOAD ")
                 || upperSql.startsWith("CALL ") || isAlterSystemStatement(upperSql)) {
@@ -62,6 +73,11 @@ final class SQLStatementSafetyValidator {
         }
     }
     
+    /**
+     * 检查解析后的语句.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     void checkParsedStatement(final SQLStatement sqlStatement) {
         new SQLStatementTreeWalker(this::checkStatement, this::checkExpression).walk(sqlStatement);
     }
@@ -80,6 +96,12 @@ final class SQLStatementSafetyValidator {
         };
     }
     
+    /**
+     * 上层入口见 {@link #checkStatement}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 条件满足时返回 true
+     */
     private boolean containsExecutableComment(final SQLStatement sqlStatement) {
         for (CommentSegment each : sqlStatement.getComments()) {
             String text = each.getText().trim();
@@ -90,6 +112,13 @@ final class SQLStatementSafetyValidator {
         return false;
     }
     
+    /**
+     * 检查语句.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @throws MCPBannedSQLStatementException 命中方法体中的异常分支
+     * @throws MCPLockingReadStatementException 命中方法体中的异常分支
+     */
     private void checkStatement(final SQLStatement sqlStatement) {
         if (isBannedStatementType(sqlStatement) || containsExecutableComment(sqlStatement)) {
             throw new MCPBannedSQLStatementException();
@@ -104,6 +133,12 @@ final class SQLStatementSafetyValidator {
         }
     }
     
+    /**
+     * 检查表达式.
+     *
+     * @param expression 表达式
+     * @throws MCPBannedSQLStatementException 命中方法体中的异常分支
+     */
     private void checkExpression(final ExpressionSegment expression) {
         if (expression instanceof FunctionSegment function) {
             checkFunction(function);
@@ -114,6 +149,12 @@ final class SQLStatementSafetyValidator {
         }
     }
     
+    /**
+     * 检查函数.
+     *
+     * @param function 函数
+     * @throws MCPBannedSQLStatementException 命中方法体中的异常分支
+     */
     private void checkFunction(final FunctionSegment function) {
         String functionName = function.getFunctionName().toUpperCase(Locale.ENGLISH);
         if (SIDE_EFFECTING_FUNCTION_NAMES.contains(functionName) || METADATA_LOOKUP_FUNCTION_NAMES.contains(functionName)
@@ -127,11 +168,23 @@ final class SQLStatementSafetyValidator {
                 || "DESC".equals(upperSql) || upperSql.startsWith("DESC ");
     }
     
+    /**
+     * 最终按 {@code 2 <= words.length && "ALTER".equals(words[0]) && "SYSTEM".equals(words[1])} 判断.
+     *
+     * @param upperSql upper sql
+     * @return 条件满足时返回 true
+     */
     private boolean isAlterSystemStatement(final String upperSql) {
         String[] words = WHITESPACE_PATTERN.split(upperSql, 3);
         return 2 <= words.length && "ALTER".equals(words[0]) && "SYSTEM".equals(words[1]);
     }
     
+    /**
+     * 提取语句类型.
+     *
+     * @param upperSql upper sql
+     * @return {@code String} 类型的结果
+     */
     private String extractStatementType(final String upperSql) {
         if (upperSql.startsWith("SHOW RULES USED STORAGE UNIT")) {
             return "SHOW RULES USED STORAGE UNIT";

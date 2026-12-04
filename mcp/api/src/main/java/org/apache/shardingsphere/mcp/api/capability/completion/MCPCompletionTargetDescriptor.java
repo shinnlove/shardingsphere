@@ -24,6 +24,7 @@ import java.util.Collection;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code MCPCompletionTargetDescriptor}，保存{@code referenceType}、{@code reference}、{@code arguments}。
  * MCP completion target descriptor.
  */
 @RequiredArgsConstructor

@@ -31,6 +31,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
+ * 由 {@link FirebirdMetaDataLoader#loadNonFixedLengthColumnSizes} 构造。
  * Loader for Firebird column sizes with not fixed length.
  */
 @RequiredArgsConstructor
@@ -38,6 +39,12 @@ final class FirebirdNonFixedLengthColumnSizeLoader {
     
     private final MetaDataLoaderMaterial material;
     
+    /**
+     * 满足 {@code material.getActualTableNames().isEmpty()}时返回 {@code Collections.emptyMap()}.
+     *
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     Map<String, Map<String, Integer>> load() throws SQLException {
         if (material.getActualTableNames().isEmpty()) {
             return Collections.emptyMap();
@@ -51,6 +58,14 @@ final class FirebirdNonFixedLengthColumnSizeLoader {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #load}.
+     *
+     * @param connection 数据库连接
+     * @param formattedTableName formatted table name
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Map<String, Integer> loadTableColumnSizes(final MetaDataLoaderConnection connection, final String formattedTableName) throws SQLException {
         Map<String, Integer> result = new HashMap<>();
         try (ResultSet resultSet = connection.getMetaData().getColumns(connection.getCatalog(), connection.getSchema(), formattedTableName, "%")) {

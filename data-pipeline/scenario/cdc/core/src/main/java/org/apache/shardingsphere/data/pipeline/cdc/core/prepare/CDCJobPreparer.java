@@ -63,6 +63,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.cdc.CDCJob#initTasks} 构造。
  * CDC job preparer.
  */
 @RequiredArgsConstructor
@@ -104,6 +105,12 @@ public final class CDCJobPreparer {
         initIncrementalTask(jobItemContext, incrementalImporterUsed, incrementalChannelProgressPairs);
     }
     
+    /**
+     * 校验失败的分支使用 {@code PrepareJobWithGetBinlogPositionException} 说明失败原因.
+     *
+     * @param jobItemContext 作业分片上下文
+     * @throws PrepareJobWithGetBinlogPositionException 命中方法体中的异常分支
+     */
     private void initIncrementalPosition(final CDCJobItemContext jobItemContext) {
         CDCTaskConfiguration taskConfig = jobItemContext.getTaskConfig();
         JobItemIncrementalTasksProgress initIncremental = null == jobItemContext.getInitProgress() ? null : jobItemContext.getInitProgress().getIncremental();
@@ -116,6 +123,13 @@ public final class CDCJobPreparer {
         }
     }
     
+    /**
+     * 处理 {@code initInventoryTasks} 时使用 {@link InventoryDumperContextSplitter}、{@link InventoryDumperContext}.
+     *
+     * @param jobItemContext 作业分片上下文
+     * @param importerUsed importer used
+     * @param channelProgressPairs channel progress pairs
+     */
     private void initInventoryTasks(final CDCJobItemContext jobItemContext, final AtomicBoolean importerUsed, final List<CDCChannelProgressPair> channelProgressPairs) {
         long startTimeMillis = System.currentTimeMillis();
         CDCTaskConfiguration taskConfig = jobItemContext.getTaskConfig();
@@ -142,6 +156,13 @@ public final class CDCJobPreparer {
         log.info("Init inventory tasks cost {} ms", System.currentTimeMillis() - startTimeMillis);
     }
     
+    /**
+     * 处理 {@code initIncrementalTask} 时使用 {@link CDCChannelProgressPair}、{@link CreateIncrementalDumperParameter}.
+     *
+     * @param jobItemContext 作业分片上下文
+     * @param importerUsed importer used
+     * @param channelProgressPairs channel progress pairs
+     */
     private void initIncrementalTask(final CDCJobItemContext jobItemContext, final AtomicBoolean importerUsed, final List<CDCChannelProgressPair> channelProgressPairs) {
         CDCTaskConfiguration taskConfig = jobItemContext.getTaskConfig();
         IncrementalDumperContext dumperContext = taskConfig.getDumperContext();

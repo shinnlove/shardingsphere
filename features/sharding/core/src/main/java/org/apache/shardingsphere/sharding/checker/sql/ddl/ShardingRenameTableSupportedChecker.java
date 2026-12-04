@@ -33,15 +33,26 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
+ * 扩展 {@link SupportedSQLChecker}，提供 {@code ShardingRenameTableSupportedChecker} 的专用实现。
  * Rename table supported checker for sharding.
  */
 public final class ShardingRenameTableSupportedChecker implements SupportedSQLChecker<SQLStatementContext, ShardingRule> {
     
+    /**
+     * 最终按 {@code sqlStatementContext.getSqlStatement() instanceof RenameTableStatement} 判断.
+     *
+     * @see SupportedSQLChecker#isCheck
+     */
     @Override
     public boolean isCheck(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext.getSqlStatement() instanceof RenameTableStatement;
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnsupportedShardingOperationException} 说明失败原因.
+     *
+     * @see SupportedSQLChecker#check
+     */
     @Override
     public void check(final ShardingRule rule, final ShardingSphereDatabase database, final ShardingSphereSchema currentSchema, final SQLStatementContext sqlStatementContext) {
         Collection<String> tableNames = sqlStatementContext.getTablesContext().getSimpleTables().stream()

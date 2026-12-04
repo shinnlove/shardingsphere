@@ -27,10 +27,14 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
+ * 通过 {@link FederationMetaDataRefresher} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code DropViewStatement.class}。
  * Drop view federation meta data refresher.
  */
 public final class DropViewFederationMetaDataRefresher implements FederationMetaDataRefresher<DropViewStatement> {
     
+    /**
+     * 此方法实现 {@link FederationMetaDataRefresher#refresh} 定义的契约.
+     */
     @Override
     public void refresh(final MetaDataManagerPersistService metaDataManagerPersistService,
                         final DatabaseType databaseType, final ShardingSphereDatabase database, final String schemaName, final DropViewStatement sqlStatement) {
@@ -38,6 +42,11 @@ public final class DropViewFederationMetaDataRefresher implements FederationMeta
         metaDataManagerPersistService.dropViews(database, schemaName, droppedViews);
     }
     
+    /**
+     * 此实现的类型标识为 {@code DropViewStatement.class}.
+     *
+     * @see FederationMetaDataRefresher#getType
+     */
     @Override
     public Class<DropViewStatement> getType() {
         return DropViewStatement.class;

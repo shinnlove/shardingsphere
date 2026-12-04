@@ -34,6 +34,7 @@ import org.apache.shardingsphere.mode.spi.rule.RuleItemConfigurationChangedProce
 import java.sql.SQLException;
 
 /**
+ * 运行模式与元数据治理中的{@code DatabaseRuleItemManager}，保存{@code metaDataContexts}、{@code databaseRuleConfigManager}、{@code metaDataPersistFacade}。
  * Database rule item manager.
  */
 @RequiredArgsConstructor
@@ -46,9 +47,10 @@ public final class DatabaseRuleItemManager {
     private final MetaDataPersistFacade metaDataPersistFacade;
     
     /**
+     * 校验失败的分支使用 {@code SQLWrapperException} 说明失败原因。
      * Alter rule item.
      *
-     * @param databaseRuleNodePath database rule node path
+     * @param databaseRuleNodePath 数据库规则节点路径 (database rule node path)
      * @throws SQLWrapperException SQL wrapper exception
      */
     @SuppressWarnings({"rawtypes", "unchecked"})
@@ -74,9 +76,10 @@ public final class DatabaseRuleItemManager {
     }
     
     /**
+     * 校验失败的分支使用 {@code SQLWrapperException} 说明失败原因。
      * Drop rule item.
      *
-     * @param databaseRuleNodePath database rule node path
+     * @param databaseRuleNodePath 数据库规则节点路径 (database rule node path)
      * @throws SQLWrapperException SQL wrapper exception
      */
     @SuppressWarnings({"rawtypes", "unchecked"})

@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.data.pipeline.mysql.ingest.incremental.binlog.event;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.mysql.ingest.incremental.client.MySQLBinlogClient#dumpBinlog} 构造。调用方可通过 {@link MySQLBaseBinlogEvent} 的契约使用该实现。
  * Placeholder binlog event, unsupported binlog event will replace it into this class.
  */
 public final class PlaceholderBinlogEvent extends MySQLBaseBinlogEvent {

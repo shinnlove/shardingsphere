@@ -47,6 +47,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.rewrite.context.ShardingSQLRewriteContextDecorator#decorate} 构造。调用方可通过 {@link SQLTokenGeneratorBuilder} 的契约使用该实现。
  * SQL token generator builder for sharding.
  */
 @RequiredArgsConstructor
@@ -54,10 +55,17 @@ public final class ShardingTokenGenerateBuilder implements SQLTokenGeneratorBuil
     
     private final ShardingRule rule;
     
+    /** 本次请求的路由映射.  */
     private final RouteContext routeContext;
     
+    /** 已绑定的语句上下文.  */
     private final SQLStatementContext sqlStatementContext;
     
+    /**
+     * 处理 {@code getSQLTokenGenerators} 时使用 {@link ShardingTableTokenGenerator}、{@link ShardingDistinctProjectionPrefixTokenGenerator}.
+     *
+     * @see SQLTokenGeneratorBuilder#getSQLTokenGenerators
+     */
     @Override
     public Collection<SQLTokenGenerator> getSQLTokenGenerators() {
         Collection<SQLTokenGenerator> result = new LinkedList<>();
@@ -81,6 +89,12 @@ public final class ShardingTokenGenerateBuilder implements SQLTokenGeneratorBuil
         return result;
     }
     
+    /**
+     * 添加改写标记生成器.
+     *
+     * @param sqlTokenGenerators sql token generators
+     * @param toBeAddedSQLTokenGenerator to be added SQL token generator
+     */
     private void addSQLTokenGenerator(final Collection<SQLTokenGenerator> sqlTokenGenerators, final SQLTokenGenerator toBeAddedSQLTokenGenerator) {
         if (toBeAddedSQLTokenGenerator instanceof IgnoreForSingleRoute && routeContext.isSingleRouting()) {
             return;

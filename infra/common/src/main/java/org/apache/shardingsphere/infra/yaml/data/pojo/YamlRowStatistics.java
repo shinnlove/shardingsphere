@@ -25,6 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 保存 {@code RowStatistics} 的 YAML 配置形态。可在 {@link org.apache.shardingsphere.infra.yaml.data.swapper.YamlRowStatisticsSwapper#swapToYamlConfiguration} 查看构造位置。
  * YAML row statistics.
  */
 @Getter

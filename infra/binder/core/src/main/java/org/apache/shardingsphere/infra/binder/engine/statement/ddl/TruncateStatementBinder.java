@@ -29,10 +29,16 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
+ * 为 {@code TRUNCATE} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.engine.type.DDLStatementBindEngine#bind} 查看构造位置。
  * Truncate statement binder.
  */
 public final class TruncateStatementBinder implements SQLStatementBinder<TruncateStatement> {
     
+    /**
+     * 结合绑定上下文处理 {@code TRUNCATE}，为下游补齐能够从元数据取得的语义信息.
+     *
+     * @see SQLStatementBinder#bind
+     */
     @Override
     public TruncateStatement bind(final TruncateStatement sqlStatement, final SQLStatementBinderContext binderContext) {
         Collection<SimpleTableSegment> boundTables = sqlStatement.getTables().stream()
@@ -40,6 +46,13 @@ public final class TruncateStatementBinder implements SQLStatementBinder<Truncat
         return copy(sqlStatement, boundTables);
     }
     
+    /**
+     * 在处理过程中构造 {@link TruncateStatement}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param boundTables 绑定后的表集合
+     * @return 结果
+     */
     private TruncateStatement copy(final TruncateStatement sqlStatement, final Collection<SimpleTableSegment> boundTables) {
         TruncateStatement result = new TruncateStatement(sqlStatement.getDatabaseType(), boundTables, sqlStatement.getPartitions());
         SQLStatementCopyUtils.copyAttributes(sqlStatement, result);

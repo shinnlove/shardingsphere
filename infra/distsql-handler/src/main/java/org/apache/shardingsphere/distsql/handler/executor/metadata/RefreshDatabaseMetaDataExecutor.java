@@ -27,10 +27,14 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 执行与 {@link RefreshDatabaseMetaDataStatement} 对应的 DistSQL 管理操作。通过 {@link DistSQLUpdateExecutor} 的 SPI 描述文件注册。
  * Refresh database meta data executor.
  */
 public final class RefreshDatabaseMetaDataExecutor implements DistSQLUpdateExecutor<RefreshDatabaseMetaDataStatement> {
     
+    /**
+     * 此方法实现 {@link DistSQLUpdateExecutor#executeUpdate} 定义的契约.
+     */
     @Override
     public void executeUpdate(final RefreshDatabaseMetaDataStatement sqlStatement, final ContextManager contextManager) {
         Collection<ShardingSphereDatabase> databases = sqlStatement.getDatabaseName().map(optional -> (Collection<ShardingSphereDatabase>) Collections.singleton(contextManager.getDatabase(optional)))
@@ -42,6 +46,11 @@ public final class RefreshDatabaseMetaDataExecutor implements DistSQLUpdateExecu
         }
     }
     
+    /**
+     * 此实现的类型标识为 {@code RefreshDatabaseMetaDataStatement.class}.
+     *
+     * @see DistSQLUpdateExecutor#getType
+     */
     @Override
     public Class<RefreshDatabaseMetaDataStatement> getType() {
         return RefreshDatabaseMetaDataStatement.class;

@@ -31,6 +31,7 @@ import java.sql.SQLException;
 import java.util.Optional;
 
 /**
+ * 定义 Proxy 前端协议中的{@code CommandExecuteEngine} 契约。
  * Command execute engine.
  */
 public interface CommandExecuteEngine {
@@ -65,6 +66,7 @@ public interface CommandExecuteEngine {
     CommandExecutor getCommandExecutor(CommandPacketType type, CommandPacket packet, ConnectionSession connectionSession) throws SQLException;
     
     /**
+     * 取得错误协议包。
      * Get error packet.
      *
      * @param cause cause of error
@@ -81,10 +83,11 @@ public interface CommandExecuteEngine {
     Optional<DatabasePacket> getOtherPacket(ConnectionSession connectionSession);
     
     /**
+     * 写入查询数据。
      * Write query data.
      *
-     * @param context channel handler context
-     * @param databaseConnectionManager database connection manager
+     * @param context 上下文 (channel handler context)
+     * @param databaseConnectionManager 后端连接管理器 (database connection manager)
      * @param queryCommandExecutor query command executor
      * @param headerPackagesCount count of header packages
      * @throws SQLException SQL exception

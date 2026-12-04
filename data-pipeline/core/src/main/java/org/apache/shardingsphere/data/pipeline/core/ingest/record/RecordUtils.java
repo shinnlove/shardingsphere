@@ -26,16 +26,18 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 从 {@link #extractConditionColumns} 可进入数据管道的处理逻辑。
  * Record utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class RecordUtils {
     
     /**
+     * 满足 {@code uniqueKeyColumn.isPresent()}时返回 {@code result}。
      * Extract condition columns(include primary and sharding columns) from data record.
      *
-     * @param dataRecord data record
-     * @param shardingColumns sharding columns
+     * @param dataRecord 数据记录 (data record)
+     * @param shardingColumns 分片各列 (sharding columns)
      * @return condition columns
      */
     public static List<Column> extractConditionColumns(final DataRecord dataRecord, final Collection<String> shardingColumns) {

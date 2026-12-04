@@ -18,12 +18,19 @@
 package org.apache.shardingsphere.mcp.api.exception;
 
 /**
+ * 在 MCP 服务 路径上报告 {@code MCPTransactionState} 错误。
  * Exception for MCP transaction state errors.
  */
 public class MCPTransactionStateException extends ShardingSphereMCPException {
     
     private static final long serialVersionUID = 4334035448011961475L;
     
+    /**
+     * 把错误信息传给 {@code ShardingSphereMCPException}，使捕获方可读取这次失败的信息.
+     *
+     * @param message 消息
+     * @param cause cause
+     */
     public MCPTransactionStateException(final String message, final Exception cause) {
         super(message, cause);
     }

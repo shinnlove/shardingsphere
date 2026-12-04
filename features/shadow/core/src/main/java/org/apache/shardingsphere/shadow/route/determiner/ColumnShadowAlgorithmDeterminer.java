@@ -28,6 +28,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 从 {@link #isShadow} 可进入影子库的处理逻辑。
  * Column shadow algorithm determiner.
  */
 @HighFrequencyInvocation
@@ -50,6 +51,12 @@ public final class ColumnShadowAlgorithmDeterminer {
         return true;
     }
     
+    /**
+     * 处理 {@code createColumnShadowValues} 时使用 {@link PreciseColumnShadowValue}.
+     *
+     * @param shadowCondition shadow condition
+     * @return 结果
+     */
     private static Collection<PreciseColumnShadowValue<Comparable<?>>> createColumnShadowValues(final ShadowCondition shadowCondition) {
         Collection<PreciseColumnShadowValue<Comparable<?>>> result = new LinkedList<>();
         for (Comparable<?> each : shadowCondition.getColumnCondition().getValues()) {

@@ -27,6 +27,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.DM
 import java.util.Optional;
 
 /**
+ * 表示 {@code ALTER ROUTINE LOAD} 的语句模型。解析结果中的{@code jobName}、{@code jobProperties}、{@code dataSource} 由这个节点保存。
  * Doris alter routine load statement.
  */
 @Getter
@@ -41,22 +42,47 @@ public final class DorisAlterRoutineLoadStatement extends DMLStatement {
     
     private PropertiesSegment dataSourceProperties;
     
+    /**
+     * 将数据库方言传给 {@code DMLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public DorisAlterRoutineLoadStatement(final DatabaseType databaseType) {
         super(databaseType);
     }
     
+    /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果.
+     *
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     public Optional<JobNameSegment> getJobName() {
         return Optional.ofNullable(jobName);
     }
     
+    /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果.
+     *
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     public Optional<PropertiesSegment> getJobProperties() {
         return Optional.ofNullable(jobProperties);
     }
     
+    /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果.
+     *
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     public Optional<String> getDataSource() {
         return Optional.ofNullable(dataSource);
     }
     
+    /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果.
+     *
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     public Optional<PropertiesSegment> getDataSourceProperties() {
         return Optional.ofNullable(dataSourceProperties);
     }

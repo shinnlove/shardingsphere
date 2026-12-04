@@ -22,11 +22,13 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.data.pipeline.distsql.statement.updatable.UpdatablePipelineRALStatement;
 
 /**
+ * 数据管道中的{@code CommitMigrationStatement}，保存作业标识。
  * Commit migration statement.
  */
 @RequiredArgsConstructor
 @Getter
 public final class CommitMigrationStatement extends UpdatablePipelineRALStatement {
     
+    /** 作业标识.  */
     private final String jobId;
 }

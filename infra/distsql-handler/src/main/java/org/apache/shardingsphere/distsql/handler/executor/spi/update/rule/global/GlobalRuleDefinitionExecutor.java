@@ -24,6 +24,7 @@ import org.apache.shardingsphere.infra.rule.ShardingSphereRule;
 import org.apache.shardingsphere.infra.spi.type.typed.TypedSPI;
 
 /**
+ * 执行与 {@link GlobalRuleDefinitionStatement} 对应的 DistSQL 更新操作。
  * Global rule definition executor.
  *
  * @param <T> type of rule definition statement
@@ -32,13 +33,19 @@ import org.apache.shardingsphere.infra.spi.type.typed.TypedSPI;
 public interface GlobalRuleDefinitionExecutor<T extends GlobalRuleDefinitionStatement, R extends ShardingSphereRule> extends DistSQLExecutorRuleAware<R>, TypedSPI {
     
     /**
+     * 收集这条管理语句要求变更的规则配置。
      * Build to be altered rule configuration.
      *
-     * @param sqlStatement SQL statement
+     * @param sqlStatement 语法解析得到的语句对象 (SQL statement)
      * @return built to be altered rule configuration
      */
     RuleConfiguration buildToBeAlteredRuleConfiguration(T sqlStatement);
     
+    /**
+     * 取得类型.
+     *
+     * @see TypedSPI#getType
+     */
     @Override
     Class<T> getType();
 }

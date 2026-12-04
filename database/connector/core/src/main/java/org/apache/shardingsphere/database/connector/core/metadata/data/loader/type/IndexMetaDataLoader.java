@@ -31,6 +31,7 @@ import java.util.LinkedList;
 import java.util.Map;
 
 /**
+ * 从 {@link #load} 可进入数据库方言适配的处理逻辑。
  * Index meta data loader.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -41,11 +42,12 @@ public final class IndexMetaDataLoader {
     private static final int ORACLE_VIEW_NOT_APPROPRIATE_VENDOR_CODE = 1702;
     
     /**
+     * 在处理过程中构造 {@link IndexMetaData}。
      * Load index meta data list.
      * In a few jdbc implementation(eg. oracle), return value of getIndexInfo contains a statistics record that not an index itself and INDEX_NAME is null.
      *
-     * @param connection connection
-     * @param table table name
+     * @param connection 数据库连接 (connection)
+     * @param table 表 (table name)
      * @return index meta data list
      * @throws SQLException SQL exception
      */

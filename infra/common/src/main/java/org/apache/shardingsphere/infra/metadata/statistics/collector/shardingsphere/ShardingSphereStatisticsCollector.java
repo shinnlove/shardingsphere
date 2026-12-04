@@ -29,6 +29,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 扩展 {@link DialectDatabaseStatisticsCollector}，提供 {@code ShardingSphereStatisticsCollector} 的专用实现。
  * Statistics collector for ShardingSphere.
  */
 public final class ShardingSphereStatisticsCollector implements DialectDatabaseStatisticsCollector {
@@ -44,12 +45,18 @@ public final class ShardingSphereStatisticsCollector implements DialectDatabaseS
         }
     }
     
+    /**
+     * 此方法实现 {@link DialectDatabaseStatisticsCollector#collectRowColumnValues} 定义的契约.
+     */
     @Override
     public Optional<Collection<Map<String, Object>>> collectRowColumnValues(final String databaseName, final String schemaName, final String tableName, final ShardingSphereMetaData metaData) {
         return TypedSPILoader.findService(ShardingSphereTableStatisticsCollector.class, String.format("%s.%s", schemaName, tableName))
                 .map(optional -> optional.collect(databaseName, schemaName, tableName, metaData));
     }
     
+    /**
+     * 此方法实现 {@link DialectDatabaseStatisticsCollector#isStatisticsTables} 定义的契约.
+     */
     @Override
     public boolean isStatisticsTables(final Map<String, Collection<String>> schemaTables) {
         return !schemaTables.isEmpty() && schemaTables.entrySet().stream()

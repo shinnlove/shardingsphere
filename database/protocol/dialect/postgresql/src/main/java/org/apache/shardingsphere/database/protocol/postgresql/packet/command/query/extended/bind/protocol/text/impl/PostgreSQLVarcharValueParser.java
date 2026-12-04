@@ -20,10 +20,14 @@ package org.apache.shardingsphere.database.protocol.postgresql.packet.command.qu
 import org.apache.shardingsphere.database.protocol.postgresql.packet.command.query.extended.bind.protocol.text.PostgreSQLTextValueParser;
 
 /**
+ * 扩展 {@link PostgreSQLTextValueParser}，提供 {@code PostgreSQLVarcharValueParser} 的专用实现。
  * Varchar value parser of PostgreSQL.
  */
 public final class PostgreSQLVarcharValueParser implements PostgreSQLTextValueParser<String> {
     
+    /**
+     * 此方法实现 {@link PostgreSQLTextValueParser#parse} 定义的契约.
+     */
     @Override
     public String parse(final String value) {
         return value;

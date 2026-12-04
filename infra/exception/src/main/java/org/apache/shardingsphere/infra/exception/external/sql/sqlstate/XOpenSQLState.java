@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 枚举 {@code XOpenSQLState} 取值。
  * XOpen standard SQL state.
  */
 @RequiredArgsConstructor

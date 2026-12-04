@@ -40,6 +40,8 @@ import org.apache.shardingsphere.sharding.rule.ShardingRule;
 import java.util.Optional;
 
 /**
+ * 执行与 {@link AlterDefaultShardingStrategyStatement} 对应的 DistSQL 更新操作。通过 {@link org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor} 的 SPI 描述文件注册
+ * 。
  * Alter default sharding strategy executor.
  */
 @DistSQLExecutorCurrentRuleRequired(ShardingRule.class)
@@ -50,6 +52,11 @@ public final class AlterDefaultShardingStrategyExecutor implements DatabaseRuleA
     
     private ShardingRule rule;
     
+    /**
+     * 执行更新前的规则约束检查.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#checkBeforeUpdate
+     */
     @Override
     public void checkBeforeUpdate(final AlterDefaultShardingStrategyStatement sqlStatement) {
         if (!"none".equalsIgnoreCase(sqlStatement.getStrategyType())) {
@@ -58,6 +65,11 @@ public final class AlterDefaultShardingStrategyExecutor implements DatabaseRuleA
         checkExist(sqlStatement);
     }
     
+    /**
+     * 检查算法.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private void checkAlgorithm(final AlterDefaultShardingStrategyStatement sqlStatement) {
         ShardingSpherePreconditions.checkState(ShardingStrategyType.isValidType(sqlStatement.getStrategyType()), () -> new InvalidAlgorithmDefinitionException(sqlStatement.getStrategyType()));
         ShardingSpherePreconditions.checkState(ShardingStrategyType.getValueOf(sqlStatement.getStrategyType()).isValid(sqlStatement.getShardingColumn()),
@@ -65,16 +77,33 @@ public final class AlterDefaultShardingStrategyExecutor implements DatabaseRuleA
         ShardingSpherePreconditions.checkState(isAlgorithmDefinitionExists(sqlStatement), () -> new MissingRequiredAlgorithmException("Sharding", new SQLExceptionIdentifier("")));
     }
     
+    /**
+     * 最终按 {@code null != sqlStatement.getAlgorithmSegment()} 判断.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 条件满足时返回 true
+     */
     private boolean isAlgorithmDefinitionExists(final AlterDefaultShardingStrategyStatement sqlStatement) {
         return null != sqlStatement.getAlgorithmSegment();
     }
     
+    /**
+     * 校验失败的分支使用 {@code MissingRequiredRuleException} 说明失败原因.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private void checkExist(final AlterDefaultShardingStrategyStatement sqlStatement) {
         Optional<ShardingStrategyConfiguration> strategyConfig = getStrategyConfiguration(sqlStatement.getDefaultType());
         ShardingSpherePreconditions.checkState(strategyConfig.isPresent(),
                 () -> new MissingRequiredRuleException(String.format("Default sharding %s strategy", sqlStatement.getDefaultType().toLowerCase()), database.getName()));
     }
     
+    /**
+     * 取得策略配置.
+     *
+     * @param type 类型
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<ShardingStrategyConfiguration> getStrategyConfiguration(final String type) {
         ShardingStrategyConfiguration result = type.equalsIgnoreCase(ShardingStrategyLevelType.TABLE.name())
                 ? rule.getConfiguration().getDefaultTableShardingStrategy()
@@ -82,6 +111,11 @@ public final class AlterDefaultShardingStrategyExecutor implements DatabaseRuleA
         return Optional.ofNullable(result);
     }
     
+    /**
+     * 收集这条管理语句要求变更的规则配置.
+     *
+     * @see DatabaseRuleAlterExecutor#buildToBeAlteredRuleConfiguration
+     */
     @Override
     public ShardingRuleConfiguration buildToBeAlteredRuleConfiguration(final AlterDefaultShardingStrategyStatement sqlStatement) {
         ShardingRuleConfiguration result = new ShardingRuleConfiguration();
@@ -96,24 +130,58 @@ public final class AlterDefaultShardingStrategyExecutor implements DatabaseRuleA
         return result;
     }
     
+    /**
+     * 取 {@code createDefaultAlgorithm} 的返回值作为本次调用结果.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param shardingRuleConfig 运行时分片规则配置
+     * @return 执行分片计算的算法名称
+     */
     private String getShardingAlgorithmName(final AlterDefaultShardingStrategyStatement sqlStatement, final ShardingRuleConfiguration shardingRuleConfig) {
         return createDefaultAlgorithm(sqlStatement, shardingRuleConfig);
     }
     
+    /**
+     * 创建默认算法.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param shardingRuleConfig 运行时分片规则配置
+     * @return 结果
+     */
     private String createDefaultAlgorithm(final AlterDefaultShardingStrategyStatement sqlStatement, final ShardingRuleConfiguration shardingRuleConfig) {
         String result = getDefaultShardingAlgorithmName(sqlStatement.getDefaultType(), sqlStatement.getAlgorithmSegment().getName());
         shardingRuleConfig.getShardingAlgorithms().put(result, createAlgorithmConfiguration(sqlStatement.getAlgorithmSegment()));
         return result;
     }
     
+    /**
+     * 创建 {@link AlgorithmConfiguration} 作为返回值.
+     *
+     * @param segment 语句片段
+     * @return {@code AlgorithmConfiguration} 类型的结果
+     */
     private AlgorithmConfiguration createAlgorithmConfiguration(final AlgorithmSegment segment) {
         return new AlgorithmConfiguration(segment.getName(), segment.getProps());
     }
     
+    /**
+     * 取得默认执行分片计算的算法名称.
+     *
+     * @param defaultType 默认类型
+     * @param algorithmType 算法类型
+     * @return 默认执行分片计算的算法名称
+     */
     private String getDefaultShardingAlgorithmName(final String defaultType, final String algorithmType) {
         return String.format("default_%s_%s", defaultType, algorithmType).toLowerCase();
     }
     
+    /**
+     * 设置策略配置.
+     *
+     * @param ruleConfig 规则配置
+     * @param type 类型
+     * @param shardingStrategyConfig 分片策略配置
+     */
     private void setStrategyConfiguration(final ShardingRuleConfiguration ruleConfig, final String type, final ShardingStrategyConfiguration shardingStrategyConfig) {
         if (type.equalsIgnoreCase(ShardingStrategyLevelType.TABLE.name())) {
             ruleConfig.setDefaultTableShardingStrategy(shardingStrategyConfig);
@@ -122,6 +190,11 @@ public final class AlterDefaultShardingStrategyExecutor implements DatabaseRuleA
         }
     }
     
+    /**
+     * 计算该管理语句要求移除的规则配置.
+     *
+     * @see DatabaseRuleAlterExecutor#buildToBeDroppedRuleConfiguration
+     */
     @Override
     public ShardingRuleConfiguration buildToBeDroppedRuleConfiguration(final ShardingRuleConfiguration toBeAlteredRuleConfig) {
         ShardingRuleConfiguration result = new ShardingRuleConfiguration();
@@ -129,11 +202,21 @@ public final class AlterDefaultShardingStrategyExecutor implements DatabaseRuleA
         return result;
     }
     
+    /**
+     * 适用的规则类型为 {@code ShardingRule.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.aware.DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<ShardingRule> getRuleClass() {
         return ShardingRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code AlterDefaultShardingStrategyStatement.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#getType
+     */
     @Override
     public Class<AlterDefaultShardingStrategyStatement> getType() {
         return AlterDefaultShardingStrategyStatement.class;

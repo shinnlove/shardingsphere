@@ -27,20 +27,36 @@ import org.apache.shardingsphere.timeservice.core.rule.constant.TimestampService
 import java.util.Collection;
 
 /**
+ * 通过 {@link GlobalRuleBuilder} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code TimestampServiceRuleConfiguration.class}。
  * Timestamp service rule builder.
  */
 public final class TimestampServiceRuleBuilder implements GlobalRuleBuilder<TimestampServiceRuleConfiguration> {
     
+    /**
+     * 创建 {@link TimestampServiceRule} 作为返回值.
+     *
+     * @see GlobalRuleBuilder#build
+     */
     @Override
     public TimestampServiceRule build(final TimestampServiceRuleConfiguration ruleConfig, final Collection<ShardingSphereDatabase> databases, final ConfigurationProperties props) {
         return new TimestampServiceRule(ruleConfig);
     }
     
+    /**
+     * 排序值为 {@code TimestampServiceOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return TimestampServiceOrder.ORDER;
     }
     
+    /**
+     * 匹配的目标类型为 {@code TimestampServiceRuleConfiguration.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<TimestampServiceRuleConfiguration> getTypeClass() {
         return TimestampServiceRuleConfiguration.class;

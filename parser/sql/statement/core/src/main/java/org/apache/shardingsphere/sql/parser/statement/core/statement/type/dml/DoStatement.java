@@ -24,13 +24,21 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.Expr
 import java.util.List;
 
 /**
+ * 表示 {@code DO} 的语句模型。解析结果中的{@code parameters} 由这个节点保存。
  * Do statement.
  */
 @Getter
 public final class DoStatement extends DMLStatement {
     
+    /** 参数列表.  */
     private final List<ExpressionSegment> parameters;
     
+    /**
+     * 将数据库方言传给 {@code DMLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param parameters 参数列表
+     */
     public DoStatement(final DatabaseType databaseType, final List<ExpressionSegment> parameters) {
         super(databaseType);
         this.parameters = parameters;

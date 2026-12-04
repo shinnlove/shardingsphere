@@ -33,6 +33,8 @@ import java.util.Collection;
 import java.util.List;
 
 /**
+ * 识别 {@code EncryptInsertPredicateValue} 对应的改写位置，向 SQL 改写上下文提供替换或插入所需的标记。可在
+ * {@link org.apache.shardingsphere.encrypt.rewrite.token.EncryptTokenGenerateBuilder#getSQLTokenGenerators} 查看构造位置。
  * Insert predicate value token generator for encrypt.
  */
 @HighFrequencyInvocation
@@ -46,14 +48,25 @@ public final class EncryptInsertPredicateValueTokenGenerator implements Collecti
     
     private final Collection<EncryptCondition> encryptConditions;
     
+    /** 参数列表.  */
     private List<Object> parameters;
     
+    /**
+     * 判定当前语句片段是否需要生成本类负责的改写标记.
+     *
+     * @see org.apache.shardingsphere.infra.rewrite.sql.token.common.generator.SQLTokenGenerator#isGenerateSQLToken
+     */
     @Override
     public boolean isGenerateSQLToken(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext instanceof InsertStatementContext && null != ((InsertStatementContext) sqlStatementContext).getInsertSelectContext()
                 && !((InsertStatementContext) sqlStatementContext).getInsertSelectContext().getSelectStatementContext().getWhereSegments().isEmpty() && !encryptConditions.isEmpty();
     }
     
+    /**
+     * 处理 {@code generateSQLTokens} 时使用 {@link EncryptPredicateValueTokenGenerator}.
+     *
+     * @see CollectionSQLTokenGenerator#generateSQLTokens
+     */
     @Override
     public Collection<SQLToken> generateSQLTokens(final InsertStatementContext sqlStatementContext) {
         EncryptPredicateValueTokenGenerator generator = new EncryptPredicateValueTokenGenerator(rule, database, encryptConditions);

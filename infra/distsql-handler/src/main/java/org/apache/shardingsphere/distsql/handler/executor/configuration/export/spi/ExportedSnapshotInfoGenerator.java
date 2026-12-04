@@ -24,6 +24,7 @@ import org.apache.shardingsphere.infra.spi.ShardingSphereSPI;
 import java.util.Optional;
 
 /**
+ * 继承 {@link ShardingSphereSPI}，声明更具体的接口契约。
  * Generates snapshot information for exported cluster metadata.
  */
 public interface ExportedSnapshotInfoGenerator extends ShardingSphereSPI {

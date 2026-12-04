@@ -39,16 +39,23 @@ import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.Iden
 import java.util.List;
 
 /**
+ * 由 {@link EncryptInsertSelectProjectionSupportedChecker#check} 构造。调用方可通过 {@link SupportedSQLChecker} 的契约使用该实现。
  * Select projection supported checker for encrypt.
  */
 @HighFrequencyInvocation
 public final class EncryptSelectProjectionSupportedChecker implements SupportedSQLChecker<SelectStatementContext, EncryptRule> {
     
+    /**
+     * 此方法实现 {@link SupportedSQLChecker#isCheck} 定义的契约.
+     */
     @Override
     public boolean isCheck(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext instanceof SelectStatementContext && !sqlStatementContext.getTablesContext().getSimpleTables().isEmpty();
     }
     
+    /**
+     * 此方法实现 {@link SupportedSQLChecker#check} 定义的契约.
+     */
     @Override
     public void check(final EncryptRule rule, final ShardingSphereDatabase database, final ShardingSphereSchema currentSchema, final SelectStatementContext sqlStatementContext) {
         checkSelectStatementContext(rule, sqlStatementContext);
@@ -57,6 +64,12 @@ public final class EncryptSelectProjectionSupportedChecker implements SupportedS
         }
     }
     
+    /**
+     * 检查查询语句上下文.
+     *
+     * @param rule 当前规则
+     * @param selectStatementContext 选择语句上下文
+     */
     private void checkSelectStatementContext(final EncryptRule rule, final SelectStatementContext selectStatementContext) {
         checkNotContainEncryptProjectionInCombineSegment(rule, selectStatementContext);
         for (ProjectionSegment each : selectStatementContext.getSqlStatement().getProjections().getProjections()) {
@@ -64,11 +77,24 @@ public final class EncryptSelectProjectionSupportedChecker implements SupportedS
         }
     }
     
+    /**
+     * 将调用交给 {@code ShardingSpherePreconditions.checkState}.
+     *
+     * @param rule 当前规则
+     * @param selectStatementContext 选择语句上下文
+     */
     private void checkNotContainEncryptProjectionInCombineSegment(final EncryptRule rule, final SelectStatementContext selectStatementContext) {
         ShardingSpherePreconditions.checkState(!containsEncryptProjectionInCombineSegment(rule, selectStatementContext),
                 () -> new UnsupportedSQLOperationException("Can not support encrypt projection in combine statement."));
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnsupportedSQLOperationException} 说明失败原因.
+     *
+     * @param rule 当前规则
+     * @param selectStatementContext 选择语句上下文
+     * @return 条件满足时返回 true
+     */
     private boolean containsEncryptProjectionInCombineSegment(final EncryptRule rule, final SelectStatementContext selectStatementContext) {
         if (!selectStatementContext.getSqlStatement().getCombine().isPresent()) {
             return false;
@@ -85,6 +111,14 @@ public final class EncryptSelectProjectionSupportedChecker implements SupportedS
         return false;
     }
     
+    /**
+     * 最终按 {@code null != leftColumnEncryptor || null != rightColumnEncryptor} 判断.
+     *
+     * @param rule 当前规则
+     * @param leftProjection left projection
+     * @param rightProjection right projection
+     * @return 条件满足时返回 true
+     */
     private boolean containsEncryptProjectionInCombineSegment(final EncryptRule rule, final Projection leftProjection, final Projection rightProjection) {
         ColumnSegmentBoundInfo leftColumnInfo = getColumnSegmentBoundInfo(leftProjection);
         EncryptAlgorithm leftColumnEncryptor =
@@ -95,6 +129,12 @@ public final class EncryptSelectProjectionSupportedChecker implements SupportedS
         return null != leftColumnEncryptor || null != rightColumnEncryptor;
     }
     
+    /**
+     * 取得列片段绑定后的信息.
+     *
+     * @param projection 投影
+     * @return 列片段绑定后的信息
+     */
     private ColumnSegmentBoundInfo getColumnSegmentBoundInfo(final Projection projection) {
         return projection instanceof ColumnProjection
                 ? new ColumnSegmentBoundInfo(null, ((ColumnProjection) projection).getOriginalTable(), ((ColumnProjection) projection).getOriginalColumn(),
@@ -102,6 +142,12 @@ public final class EncryptSelectProjectionSupportedChecker implements SupportedS
                 : new ColumnSegmentBoundInfo(new IdentifierValue(projection.getColumnLabel()));
     }
     
+    /**
+     * 将调用交给 {@code ShardingSpherePreconditions.checkState}.
+     *
+     * @param selectStatementContext 选择语句上下文
+     * @param projectionSegment 投影片段
+     */
     private void checkNotContainEncryptShorthandExpandWithSubqueryStatement(final SelectStatementContext selectStatementContext, final ProjectionSegment projectionSegment) {
         ShardingSpherePreconditions.checkState(!(projectionSegment instanceof ShorthandProjectionSegment) || !selectStatementContext.containsTableSubquery(),
                 () -> new UnsupportedSQLOperationException("Can not support encrypt shorthand expand with subquery statement."));

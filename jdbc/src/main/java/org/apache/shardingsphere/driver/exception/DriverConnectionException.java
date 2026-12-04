@@ -22,6 +22,7 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.SQLState;
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.ConnectionSQLException;
 
 /**
+ * 在 JDBC 驱动 路径上报告 {@code DriverConnection} 错误。
  * Driver connection exception.
  */
 public abstract class DriverConnectionException extends ConnectionSQLException {
@@ -30,14 +31,37 @@ public abstract class DriverConnectionException extends ConnectionSQLException {
     
     private static final int DRIVER_CODE = 2;
     
+    /**
+     * 把SQL 状态码传给 {@code ConnectionSQLException}，使捕获方可读取这次失败的信息.
+     *
+     * @param sqlState SQL状态
+     * @param errorCode 错误编码
+     * @param reason reason
+     * @param messageArgs message args
+     */
     protected DriverConnectionException(final SQLState sqlState, final int errorCode, final String reason, final Object... messageArgs) {
         super(sqlState, getErrorCode(errorCode), reason, messageArgs);
     }
     
+    /**
+     * 把SQL 状态码传给 {@code ConnectionSQLException}，使捕获方可读取这次失败的信息.
+     *
+     * @param sqlState SQL状态
+     * @param errorCode 错误编码
+     * @param cause cause
+     * @param reason reason
+     * @param messageArgs message args
+     */
     protected DriverConnectionException(final SQLState sqlState, final int errorCode, final Exception cause, final String reason, final Object... messageArgs) {
         super(sqlState, getErrorCode(errorCode), cause, reason, messageArgs);
     }
     
+    /**
+     * 取得错误编码.
+     *
+     * @param errorCode 错误编码
+     * @return 错误编码
+     */
     private static int getErrorCode(final int errorCode) {
         Preconditions.checkArgument(errorCode >= 0 && errorCode < 100, "The value range of error code should be [0, 100).");
         return DRIVER_CODE * 100 + errorCode;

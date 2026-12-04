@@ -64,6 +64,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.frontend.postgresql.command.query.extended.bind.PostgreSQLComBindExecutor#execute} 构造。
  * PostgreSQL portal.
  */
 public final class Portal {
@@ -86,6 +87,16 @@ public final class Portal {
     
     private ResponseHeader responseHeader;
     
+    /**
+     * 由 {@code preparedStatement.getSqlStatementContext().getSqlStatement()} 初始化 {@code sqlStatement}.
+     *
+     * @param name 名称
+     * @param preparedStatement 预编译语句
+     * @param params 当前调用的参数列表
+     * @param resultFormats result formats
+     * @param databaseConnectionManager 后端连接管理器
+     * @throws SQLException 处理过程中抛出此异常
+     */
     public Portal(final String name, final PostgreSQLServerPreparedStatement preparedStatement, final List<Object> params, final List<PostgreSQLValueFormat> resultFormats,
                   final ProxyDatabaseConnectionManager databaseConnectionManager) throws SQLException {
         this.name = name;
@@ -113,6 +124,7 @@ public final class Portal {
     }
     
     /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因。
      * Describe portal.
      *
      * @return portal description packet
@@ -128,10 +140,22 @@ public final class Portal {
         throw new IllegalStateException(String.format("Can not describe portal `%s` before bind", name));
     }
     
+    /**
+     * 创建 {@link PostgreSQLRowDescriptionPacket} 作为返回值.
+     *
+     * @param queryResponseHeader 查询响应头
+     * @return {@code PostgreSQLRowDescriptionPacket} 类型的结果
+     */
     private PostgreSQLRowDescriptionPacket createRowDescriptionPacket(final QueryResponseHeader queryResponseHeader) {
         return new PostgreSQLRowDescriptionPacket(createColumnDescriptions(queryResponseHeader));
     }
     
+    /**
+     * 处理 {@code createColumnDescriptions} 时使用 {@link PostgreSQLColumnDescription}.
+     *
+     * @param queryResponseHeader 查询响应头
+     * @return 结果
+     */
     private Collection<PostgreSQLColumnDescription> createColumnDescriptions(final QueryResponseHeader queryResponseHeader) {
         Collection<PostgreSQLColumnDescription> result = new LinkedList<>();
         int columnIndex = 0;
@@ -147,9 +171,10 @@ public final class Portal {
     }
     
     /**
+     * 完成 {@code execute} 后返回 {@code result}.
      * Execute portal.
      *
-     * @param maxRows max rows of query result
+     * @param maxRows 最大数据行 (max rows of query result)
      * @return execute result
      * @throws SQLException SQL exception
      */
@@ -171,6 +196,12 @@ public final class Portal {
         return result;
     }
     
+    /**
+     * 创建参数状态响应.构造过程使用 {@link PostgreSQLCommandCompletePacket}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 结果
+     */
     private List<PostgreSQLPacket> createParameterStatusResponse(final SetStatement sqlStatement) {
         List<PostgreSQLPacket> result = new ArrayList<>(2);
         result.add(new PostgreSQLCommandCompletePacket("SET", 0L));
@@ -187,6 +218,12 @@ public final class Portal {
         return result;
     }
     
+    /**
+     * 创建参数状态响应.构造过程使用 {@link PostgreSQLCommandCompletePacket}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 结果
+     */
     private List<PostgreSQLPacket> createParameterStatusResponse(final PostgreSQLResetParameterStatement sqlStatement) {
         List<PostgreSQLPacket> result = new ArrayList<>(2);
         result.add(new PostgreSQLCommandCompletePacket("RESET", 0L));
@@ -196,18 +233,42 @@ public final class Portal {
         return result;
     }
     
+    /**
+     * 取 {@code CLIENT_ENCODING.equalsIgnoreCase} 的返回值作为本次调用结果.
+     *
+     * @param variableName variable name
+     * @return 条件满足时返回 true
+     */
     private boolean isClientEncodingVariable(final String variableName) {
         return CLIENT_ENCODING.equalsIgnoreCase(variableName);
     }
     
+    /**
+     * 取 {@code proxyBackendHandler.next} 的返回值作为本次调用结果.
+     *
+     * @return 条件满足时返回 true
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private boolean hasNext() throws SQLException {
         return proxyBackendHandler.next();
     }
     
+    /**
+     * 创建 {@link PostgreSQLDataRowPacket} 作为返回值.
+     *
+     * @return {@code PostgreSQLPacket} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private PostgreSQLPacket nextPacket() throws SQLException {
         return new PostgreSQLDataRowPacket(getData(proxyBackendHandler.getRowData()));
     }
     
+    /**
+     * 取得数据.
+     *
+     * @param queryResponseRow 查询响应行
+     * @return 数据
+     */
     private List<Object> getData(final QueryResponseRow queryResponseRow) {
         Collection<QueryResponseCell> cells = queryResponseRow.getCells();
         List<Object> result = new ArrayList<>(cells.size());
@@ -223,10 +284,22 @@ public final class Portal {
         return resultFormats.isEmpty() ? PostgreSQLValueFormat.TEXT : resultFormats.get(columnIndex % resultFormats.size());
     }
     
+    /**
+     * 创建 {@link BinaryCell} 作为返回值.
+     *
+     * @param cell cell
+     * @return {@code BinaryCell} 类型的结果
+     */
     private BinaryCell createBinaryCell(final QueryResponseCell cell) {
         return new BinaryCell(PostgreSQLBinaryColumnType.valueOfJDBCType(cell.getJdbcType(), cell.getColumnTypeName().orElse(null)), getCellData(cell));
     }
     
+    /**
+     * 由 {@link #getData} 和 {@link #createBinaryCell} 复用该处理步骤.
+     *
+     * @param cell cell
+     * @return {@code Object} 类型的结果
+     */
     private Object getCellData(final QueryResponseCell cell) {
         if (PostgreSQLBinaryColumnType.isBit(cell.getJdbcType(), cell.getColumnTypeName().orElse(null))) {
             return PostgreSQLTextBitUtils.getTextValue(cell.getData());
@@ -237,6 +310,13 @@ public final class Portal {
         return cell.getData();
     }
     
+    /**
+     * 处理 {@code createExecutionCompletedPacket} 时使用 {@link PostgreSQLPortalSuspendedPacket}、{@link PostgreSQLEmptyQueryResponsePacket}.
+     *
+     * @param isSuspended is suspended
+     * @param fetchedRows fetched rows
+     * @return {@code PostgreSQLIdentifierPacket} 类型的结果
+     */
     private PostgreSQLIdentifierPacket createExecutionCompletedPacket(final boolean isSuspended, final int fetchedRows) {
         if (isSuspended) {
             suspendPortal();
@@ -249,15 +329,24 @@ public final class Portal {
         return new PostgreSQLCommandCompletePacket(sqlCommand, Math.max(fetchedRows, getUpdateCount()));
     }
     
+    /**
+     * 将调用交给 {@code databaseConnectionManager.markResourceInUse}.
+     */
     private void suspendPortal() {
         databaseConnectionManager.markResourceInUse(proxyBackendHandler);
     }
     
+    /**
+     * 取得更新数量.
+     *
+     * @return 更新数量
+     */
     private long getUpdateCount() {
         return responseHeader instanceof UpdateResponseHeader ? ((UpdateResponseHeader) responseHeader).getUpdateCount() : 0L;
     }
     
     /**
+     * 对 {@code proxyBackendHandler} 执行关闭资源操作。
      * Close portal.
      *
      * @throws SQLException SQL exception

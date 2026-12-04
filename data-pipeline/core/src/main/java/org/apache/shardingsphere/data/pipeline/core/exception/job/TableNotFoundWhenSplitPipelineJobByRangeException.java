@@ -20,12 +20,18 @@ package org.apache.shardingsphere.data.pipeline.core.exception.job;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 在 数据管道 路径上报告 {@code TableNotFoundWhenSplitPipelineJobByRange} 错误。
  * Table not found when split pipeline job by range exception.
  */
 public final class TableNotFoundWhenSplitPipelineJobByRangeException extends PipelineJobException {
     
     private static final long serialVersionUID = -8509592086832334026L;
     
+    /**
+     * 以 {@code XOpenSQLState.NOT_FOUND} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param tableName 表名
+     */
     public TableNotFoundWhenSplitPipelineJobByRangeException(final String tableName) {
         super(XOpenSQLState.NOT_FOUND, 3, String.format("Can not get meta data for table '%s' when split by range.", tableName));
     }

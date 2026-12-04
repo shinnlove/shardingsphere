@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 枚举 MCP 服务中的{@code MCPToolElicitationFallbackReason} 取值。
  * MCP tool elicitation fallback reason.
  */
 @RequiredArgsConstructor

@@ -30,16 +30,18 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
+ * 从 {@link #convert} 可进入DistSQL的处理逻辑。
  * Data source segments converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class DataSourceSegmentsConverter {
     
     /**
+     * 在处理过程中构造 {@link DataSourcePoolProperties}。
      * Convert data source segments to data source properties map.
      *
-     * @param databaseType database type
-     * @param dataSourceSegments data source segments
+     * @param databaseType 数据库方言类型 (database type)
+     * @param dataSourceSegments 数据源片段集合 (data source segments)
      * @return data source properties map
      */
     public static Map<String, DataSourcePoolProperties> convert(final DatabaseType databaseType, final Collection<DataSourceSegment> dataSourceSegments) {
@@ -50,6 +52,13 @@ public final class DataSourceSegmentsConverter {
         return result;
     }
     
+    /**
+     * 创建属性集合.
+     *
+     * @param databaseType 数据库方言类型
+     * @param segment 语句片段
+     * @return 结果
+     */
     @SuppressWarnings({"unchecked", "rawtypes", "CollectionWithoutInitialCapacity"})
     private static Map<String, Object> createProperties(final DatabaseType databaseType, final DataSourceSegment segment) {
         Map<String, Object> result = new LinkedHashMap<>();
@@ -62,6 +71,13 @@ public final class DataSourceSegmentsConverter {
         return result;
     }
     
+    /**
+     * 取得URL.
+     *
+     * @param databaseType 数据库方言类型
+     * @param segment 语句片段
+     * @return URL
+     */
     private static String getURL(final DatabaseType databaseType, final DataSourceSegment segment) {
         String result = null;
         if (segment instanceof URLBasedDataSourceSegment) {

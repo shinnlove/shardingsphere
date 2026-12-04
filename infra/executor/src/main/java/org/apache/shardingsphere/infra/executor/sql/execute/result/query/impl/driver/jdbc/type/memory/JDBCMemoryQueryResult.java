@@ -26,6 +26,7 @@ import java.sql.SQLException;
 import java.util.Optional;
 
 /**
+ * 物理 SQL 执行中的{@code JDBCMemoryQueryResult}，保存{@code jdbcResultSet}。
  * JDBC query result for memory loading.
  */
 public final class JDBCMemoryQueryResult extends AbstractMemoryQueryResult {
@@ -41,6 +42,11 @@ public final class JDBCMemoryQueryResult extends AbstractMemoryQueryResult {
         jdbcResultSet = containsJDBCResultSet ? resultSet : null;
     }
     
+    /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果.
+     *
+     * @see org.apache.shardingsphere.infra.executor.sql.execute.result.query.QueryResult#getJDBCResultSet
+     */
     @Override
     public Optional<ResultSet> getJDBCResultSet() {
         return Optional.ofNullable(jdbcResultSet);

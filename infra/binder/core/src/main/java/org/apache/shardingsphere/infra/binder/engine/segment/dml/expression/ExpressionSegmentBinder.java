@@ -69,17 +69,19 @@ import java.util.ArrayList;
 import java.util.Collection;
 
 /**
+ * 为 {@code EXPRESSION} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Expression segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ExpressionSegmentBinder {
     
     /**
+     * 结合绑定上下文处理 {@code EXPRESSION}，为下游补齐能够从元数据取得的语义信息。
      * Bind expression segment.
      *
-     * @param segment expression segment
-     * @param parentSegmentType parent segment type
-     * @param binderContext SQL statement binder context
+     * @param segment 语句片段 (expression segment)
+     * @param parentSegmentType 父级片段类型 (parent segment type)
+     * @param binderContext 名称绑定上下文 (SQL statement binder context)
      * @param tableBinderContexts table binder contexts
      * @param outerTableBinderContexts outer table binder contexts
      * @return bound expression segment
@@ -162,6 +164,16 @@ public final class ExpressionSegmentBinder {
         return segment;
     }
     
+    /**
+     * 处理 {@code bindListExpression} 时使用 {@link ListExpression}.
+     *
+     * @param segment 语句片段
+     * @param parentSegmentType 父级片段类型
+     * @param binderContext 名称绑定上下文
+     * @param tableBinderContexts table binder contexts
+     * @param outerTableBinderContexts outer table binder contexts
+     * @return 结果
+     */
     private static ListExpression bindListExpression(final ListExpression segment, final SegmentType parentSegmentType, final SQLStatementBinderContext binderContext,
                                                      final Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts,
                                                      final Multimap<CaseInsensitiveString, TableSegmentBinderContext> outerTableBinderContexts) {
@@ -172,6 +184,16 @@ public final class ExpressionSegmentBinder {
         return result;
     }
     
+    /**
+     * 满足 {@code segment.getChildren().isEmpty()}时返回 {@code segment}.
+     *
+     * @param segment 语句片段
+     * @param parentSegmentType 父级片段类型
+     * @param binderContext 名称绑定上下文
+     * @param tableBinderContexts table binder contexts
+     * @param outerTableBinderContexts outer table binder contexts
+     * @return 结果
+     */
     private static CommonExpressionSegment bindCommonExpression(final CommonExpressionSegment segment, final SegmentType parentSegmentType, final SQLStatementBinderContext binderContext,
                                                                 final Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts,
                                                                 final Multimap<CaseInsensitiveString, TableSegmentBinderContext> outerTableBinderContexts) {

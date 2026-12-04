@@ -34,6 +34,7 @@ import java.util.Collections;
 import java.util.Optional;
 
 /**
+ * 执行与 {@link CountRuleStatement} 对应的 DistSQL 管理操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Rule count executor.
  */
 @Setter
@@ -41,11 +42,21 @@ public final class RuleCountExecutor implements DistSQLQueryExecutor<CountRuleSt
     
     private ShardingSphereDatabase database;
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final CountRuleStatement sqlStatement) {
         return Arrays.asList("rule_name", "database", "count");
     }
     
+    /**
+     * 满足 {@code !rowBuilder.isPresent()}时返回 {@code Collections.emptyList()}.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final CountRuleStatement sqlStatement, final ContextManager contextManager) {
@@ -57,6 +68,11 @@ public final class RuleCountExecutor implements DistSQLQueryExecutor<CountRuleSt
         return rule.isPresent() ? rowBuilder.get().generateRows(rule.get(), database.getName()) : Collections.emptyList();
     }
     
+    /**
+     * 此实现的类型标识为 {@code CountRuleStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<CountRuleStatement> getType() {
         return CountRuleStatement.class;

@@ -25,21 +25,37 @@ import java.util.Arrays;
 import java.util.Collection;
 
 /**
+ * 通过 {@link CountResultRowBuilder} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "SHARDING"}。
  * Sharding count result row builder.
  */
 public final class ShardingCountResultRowBuilder implements CountResultRowBuilder<ShardingRule> {
     
+    /**
+     * 生成数据行.
+     *
+     * @see CountResultRowBuilder#generateRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> generateRows(final ShardingRule rule, final String databaseName) {
         return Arrays.asList(new LocalDataQueryResultRow("sharding_table", databaseName, rule.getShardingTables().size()),
                 new LocalDataQueryResultRow("sharding_table_reference", databaseName, rule.getConfiguration().getBindingTableGroups().size()));
     }
     
+    /**
+     * 适用的规则类型为 {@code ShardingRule.class}.
+     *
+     * @see CountResultRowBuilder#getRuleClass
+     */
     @Override
     public Class<ShardingRule> getRuleClass() {
         return ShardingRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code "SHARDING"}.
+     *
+     * @see CountResultRowBuilder#getType
+     */
     @Override
     public String getType() {
         return "SHARDING";

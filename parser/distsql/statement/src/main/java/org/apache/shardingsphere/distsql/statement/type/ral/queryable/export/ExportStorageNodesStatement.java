@@ -24,6 +24,7 @@ import org.apache.shardingsphere.distsql.statement.type.ral.queryable.QueryableR
 import java.util.Optional;
 
 /**
+ * 解析后的 DistSQL 语句节点 {@code ExportStorageNodesStatement}。解析结果中的{@code databaseName}、{@code filePath} 由这个节点保存。
  * Export storage nodes statement.
  */
 @RequiredArgsConstructor
@@ -35,6 +36,7 @@ public final class ExportStorageNodesStatement extends QueryableRALStatement {
     private final String filePath;
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get file path.
      *
      * @return file path

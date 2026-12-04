@@ -24,6 +24,7 @@ import org.apache.shardingsphere.mode.manager.ContextManager;
 import java.sql.SQLException;
 
 /**
+ * 在 DistSQL 更新阶段由 {@code DistSQLUpdateExecutor} 执行请求。
  * DistSQL update executor.
  * 
  * @param <T> type of DistSQL statement
@@ -39,6 +40,11 @@ public interface DistSQLUpdateExecutor<T extends DistSQLStatement> extends Typed
      */
     void executeUpdate(T sqlStatement, ContextManager contextManager) throws SQLException;
     
+    /**
+     * 取得类型.
+     *
+     * @see TypedSPI#getType
+     */
     @Override
     Class<T> getType();
 }

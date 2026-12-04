@@ -24,6 +24,8 @@ import org.apache.shardingsphere.agent.plugin.metrics.core.config.MetricConfigur
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.agent.plugin.metrics.prometheus.collector.PrometheusMetricsCollectorFactory#create} 构造。调用方可通过 {@link GaugeMetricFamilyMetricsCollector}
+ * 的契约使用该实现。
  * Metrics gauge metric family collector of Prometheus.
  */
 public final class PrometheusMetricsGaugeMetricFamilyCollector implements GaugeMetricFamilyMetricsCollector {
@@ -34,16 +36,31 @@ public final class PrometheusMetricsGaugeMetricFamilyCollector implements GaugeM
         gaugeMetricFamily = new GaugeMetricFamily(config.getId(), config.getHelp(), config.getLabels());
     }
     
+    /**
+     * 将调用交给 {@code gaugeMetricFamily.addMetric}.
+     *
+     * @see GaugeMetricFamilyMetricsCollector#addMetric
+     */
     @Override
     public void addMetric(final List<String> labelValues, final double value) {
         gaugeMetricFamily.addMetric(labelValues, value);
     }
     
+    /**
+     * 返回当前保存的 {@code gaugeMetricFamily}.
+     *
+     * @see GaugeMetricFamilyMetricsCollector#getRawMetricFamilyObject
+     */
     @Override
     public Object getRawMetricFamilyObject() {
         return gaugeMetricFamily;
     }
     
+    /**
+     * 在此实现中调用 {@code clear}.
+     *
+     * @see GaugeMetricFamilyMetricsCollector#cleanMetrics
+     */
     @Override
     public void cleanMetrics() {
         gaugeMetricFamily.samples.clear();

@@ -21,6 +21,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
+ * 定义 {@code ORDER} 常量，其值为 {@code 45}。
  * Readwrite-splitting order.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

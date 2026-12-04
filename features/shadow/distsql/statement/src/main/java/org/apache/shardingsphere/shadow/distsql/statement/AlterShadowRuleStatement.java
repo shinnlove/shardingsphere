@@ -25,6 +25,7 @@ import org.apache.shardingsphere.shadow.distsql.segment.ShadowRuleSegment;
 import java.util.Collection;
 
 /**
+ * 影子库中的{@code AlterShadowRuleStatement}，保存已启用的规则。
  * Alter shadow rule statement.
  */
 @RequiredArgsConstructor

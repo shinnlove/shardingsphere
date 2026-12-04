@@ -23,6 +23,7 @@ import org.apache.shardingsphere.infra.rule.ShardingSphereRule;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.SQLStatement;
 
 /**
+ * 在 DistSQL 更新阶段由 {@code DatabaseRuleDropExecutor} 执行请求。
  * Database rule drop executor.
  *
  * @param <T> type of SQL statement
@@ -32,10 +33,11 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.SQLStatemen
 public interface DatabaseRuleDropExecutor<T extends SQLStatement, R extends ShardingSphereRule, C extends RuleConfiguration> extends DatabaseRuleDefinitionExecutor<T, R> {
     
     /**
+     * 计算该管理语句要求移除的规则配置。
      * TODO Remove temporary default implementation
      * Build to be dropped rule configuration.
      *
-     * @param sqlStatement SQL statement
+     * @param sqlStatement 语法解析得到的语句对象 (SQL statement)
      * @return to be dropped rule configuration
      */
     default C buildToBeDroppedRuleConfiguration(final T sqlStatement) {
@@ -43,9 +45,10 @@ public interface DatabaseRuleDropExecutor<T extends SQLStatement, R extends Shar
     }
     
     /**
+     * 收集这条管理语句要求变更的规则配置。
      * Build to be altered rule configuration.
      *
-     * @param sqlStatement SQL statement
+     * @param sqlStatement 语法解析得到的语句对象 (SQL statement)
      * @return to be altered rule configuration
      */
     default C buildToBeAlteredRuleConfiguration(final T sqlStatement) {
@@ -53,9 +56,10 @@ public interface DatabaseRuleDropExecutor<T extends SQLStatement, R extends Shar
     }
     
     /**
+     * 此实现对 {@code hasAnyOneToBeDropped} 的判断固定为 {@code true}。
      * Whether there is dropped data.
      *
-     * @param sqlStatement SQL statement
+     * @param sqlStatement 语法解析得到的语句对象 (SQL statement)
      * @return dropped data exists or does not exist
      */
     default boolean hasAnyOneToBeDropped(final T sqlStatement) {

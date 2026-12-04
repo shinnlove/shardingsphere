@@ -41,6 +41,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link InventoryTaskSplitter#split} 构造。
  * Inventory dumper context splitter.
  */
 @RequiredArgsConstructor
@@ -65,6 +66,13 @@ public final class InventoryDumperContextSplitter {
                 .stream().map(entry -> createTableSplitDumperContext(entry.getKey(), entry.getValue())).collect(Collectors.toList());
     }
     
+    /**
+     * 处理 {@code createTableSplitDumperContext} 时使用 {@link InventoryDumperContext}、{@link IngestPlaceholderPosition}.
+     *
+     * @param actualTableName 实际表名
+     * @param logicTableName SQL 中使用的逻辑表名
+     * @return 结果
+     */
     private InventoryDumperContext createTableSplitDumperContext(final ShardingSphereIdentifier actualTableName, final ShardingSphereIdentifier logicTableName) {
         InventoryDumperContext result = new InventoryDumperContext(dumperContext.getCommonContext());
         result.setActualTableName(actualTableName.toString());
@@ -90,11 +98,25 @@ public final class InventoryDumperContextSplitter {
         return result;
     }
     
+    /**
+     * 取得表唯一键集合.
+     *
+     * @param dumperContext dumper context
+     * @param jobItemContext 作业分片上下文
+     * @return 表唯一键集合
+     */
     private List<PipelineColumnMetaData> getTableUniqueKeys(final InventoryDumperContext dumperContext, final TransmissionJobItemContext jobItemContext) {
         String schemaName = dumperContext.getCommonContext().getTableAndSchemaNameMapper().getSchemaName(dumperContext.getLogicTableName());
         return PipelineTableMetaDataUtils.getUniqueKeyColumns(schemaName, dumperContext.getActualTableName(), jobItemContext.getSourceMetaDataLoader());
     }
     
+    /**
+     * 处理 {@code getPositions} 时使用 {@link InventoryPositionCalculator}、{@link QualifiedTable}.
+     *
+     * @param dumperContext dumper context
+     * @param jobItemContext 作业分片上下文
+     * @return 结果集合，元素类型为 {@code IngestPosition}
+     */
     private Collection<IngestPosition> getPositions(final InventoryDumperContext dumperContext, final TransmissionJobItemContext jobItemContext) {
         TransmissionJobItemProgress initProgress = jobItemContext.getInitProgress();
         if (null != initProgress) {
@@ -115,6 +137,16 @@ public final class InventoryDumperContextSplitter {
                 dumperContext.getUniqueKeyColumns(), tableRecordsCount, shardingSize).getPositions();
     }
     
+    /**
+     * 处理 {@code createPrimaryKeySplitDumperContext} 时使用 {@link InventoryDumperContext}.
+     *
+     * @param dumperContext dumper context
+     * @param position 位置
+     * @param shardingItem 分片条目
+     * @param batchSize 批量大小
+     * @param rateLimitAlgorithm rate limit algorithm
+     * @return 结果
+     */
     private InventoryDumperContext createPrimaryKeySplitDumperContext(final InventoryDumperContext dumperContext, final IngestPosition position,
                                                                       final int shardingItem, final int batchSize, final JobRateLimitAlgorithm rateLimitAlgorithm) {
         InventoryDumperContext result = new InventoryDumperContext(dumperContext.getCommonContext());

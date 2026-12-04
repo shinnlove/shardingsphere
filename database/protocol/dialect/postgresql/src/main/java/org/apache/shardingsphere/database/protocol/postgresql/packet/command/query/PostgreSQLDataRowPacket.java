@@ -36,6 +36,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Collection;
 
 /**
+ * 表示 {@code PostgreSQLDataRow} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * Data row packet for PostgreSQL.
  */
 @RequiredArgsConstructor
@@ -46,6 +47,11 @@ public final class PostgreSQLDataRowPacket extends PostgreSQLIdentifierPacket {
     
     private final Collection<Object> data;
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     @HighFrequencyInvocation
     protected void write(final PostgreSQLPacketPayload payload) {
@@ -59,6 +65,12 @@ public final class PostgreSQLDataRowPacket extends PostgreSQLIdentifierPacket {
         }
     }
     
+    /**
+     * 写入二进制值.
+     *
+     * @param payload 协议负载
+     * @param each each
+     */
     private void writeBinaryValue(final PostgreSQLPacketPayload payload, final BinaryCell each) {
         Object value = each.getData();
         if (null == value) {
@@ -70,6 +82,12 @@ public final class PostgreSQLDataRowPacket extends PostgreSQLIdentifierPacket {
         binaryProtocolValue.write(payload, value);
     }
     
+    /**
+     * 写入文本值.
+     *
+     * @param payload 协议负载
+     * @param each each
+     */
     private void writeTextValue(final PostgreSQLPacketPayload payload, final Object each) {
         if (null == each) {
             payload.writeInt4(0xFFFFFFFF);
@@ -102,6 +120,13 @@ public final class PostgreSQLDataRowPacket extends PostgreSQLIdentifierPacket {
         return result;
     }
     
+    /**
+     * 异常分支抛出 {@code IllegalStateException}.
+     *
+     * @param payload 协议负载
+     * @param data 待转换的数据
+     * @throws IllegalStateException 当前状态无法完成该操作
+     */
     private void writeSQLXMLData(final PostgreSQLPacketPayload payload, final Object data) {
         try {
             byte[] dataBytes = ((SQLXML) data).getString().getBytes(payload.getCharset());
@@ -112,6 +137,11 @@ public final class PostgreSQLDataRowPacket extends PostgreSQLIdentifierPacket {
         }
     }
     
+    /**
+     * 取得标识符.
+     *
+     * @see PostgreSQLIdentifierPacket#getIdentifier
+     */
     @Override
     public PostgreSQLIdentifierTag getIdentifier() {
         return PostgreSQLMessagePacketType.DATA_ROW;

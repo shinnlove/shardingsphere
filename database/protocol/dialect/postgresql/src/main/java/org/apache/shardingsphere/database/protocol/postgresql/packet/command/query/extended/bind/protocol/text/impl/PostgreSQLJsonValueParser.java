@@ -24,10 +24,16 @@ import org.postgresql.util.PGobject;
 import java.sql.SQLException;
 
 /**
+ * 扩展 {@link PostgreSQLTextValueParser}，提供 {@code PostgreSQLJsonValueParser} 的专用实现。
  * Json value parser of PostgreSQL.
  */
 public final class PostgreSQLJsonValueParser implements PostgreSQLTextValueParser<PGobject> {
     
+    /**
+     * 在处理过程中构造 {@link SQLWrapperException}.
+     *
+     * @see PostgreSQLTextValueParser#parse
+     */
     @Override
     public PGobject parse(final String value) {
         try {

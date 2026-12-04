@@ -24,6 +24,7 @@ import org.apache.shardingsphere.database.protocol.postgresql.packet.identifier.
 import org.apache.shardingsphere.database.protocol.postgresql.payload.PostgreSQLPacketPayload;
 
 /**
+ * 表示 {@code PostgreSQLReadyForQuery} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * Ready for query packet for PostgreSQL.
  */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
@@ -39,6 +40,11 @@ public final class PostgreSQLReadyForQueryPacket extends PostgreSQLPacket {
     
     private final byte status;
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final PostgreSQLPacketPayload payload) {
         payload.getByteBuf().writeBytes(PREFIX);

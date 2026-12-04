@@ -28,16 +28,18 @@ import org.apache.shardingsphere.sql.parser.spi.SQLStatementVisitorFacade;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.SQLStatementType;
 
 /**
+ * 从 {@link #newInstance} 可进入SQL 解析的处理逻辑。
  * SQL statement visitor factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class SQLStatementVisitorFactory {
     
     /**
+     * 完成 {@code newInstance} 后返回 {@code createParseTreeVisitor(databaseType, facade, visitorRule.getType())}.
      * Create new instance of SQL visitor.
      *
-     * @param databaseType database type
-     * @param visitorRule SQL visitor rule
+     * @param databaseType 数据库方言类型 (database type)
+     * @param visitorRule 访问器规则 (SQL visitor rule)
      * @return created instance
      */
     public static SQLStatementVisitor newInstance(final DatabaseType databaseType, final SQLVisitorRule visitorRule) {
@@ -45,6 +47,15 @@ public final class SQLStatementVisitorFactory {
         return createParseTreeVisitor(databaseType, facade, visitorRule.getType());
     }
     
+    /**
+     * 异常分支抛出 {@code SQLParsingException}.
+     *
+     * @param databaseType 数据库方言类型
+     * @param visitorFacade visitor facade
+     * @param type 类型
+     * @return {@code SQLStatementVisitor} 类型的结果
+     * @throws SQLParsingException 命中方法体中的异常分支
+     */
     @SneakyThrows(ReflectiveOperationException.class)
     private static SQLStatementVisitor createParseTreeVisitor(final DatabaseType databaseType, final SQLStatementVisitorFacade visitorFacade, final SQLStatementType type) {
         switch (type) {

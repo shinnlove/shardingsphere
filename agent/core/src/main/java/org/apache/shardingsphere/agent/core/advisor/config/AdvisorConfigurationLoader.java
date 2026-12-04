@@ -34,6 +34,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
+ * 从 {@link #load} 可进入Agent 插件的处理逻辑。
  * Advisor configuration loader.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -42,6 +43,7 @@ public final class AdvisorConfigurationLoader {
     private static final Logger LOGGER = Logger.getLogger(AdvisorConfigurationLoader.class.getName());
     
     /**
+     * 完成 {@code load} 后返回 {@code result}.
      * Load advisor configurations.
      *
      * @param pluginJars plugin jars
@@ -69,6 +71,13 @@ public final class AdvisorConfigurationLoader {
         }
     }
     
+    /**
+     * 取得资源流.
+     *
+     * @param pluginJars plugin jars
+     * @param pluginType plugin type
+     * @return 资源流
+     */
     private static InputStream getResourceStream(final Collection<JarFile> pluginJars, final String pluginType) {
         String entryName = String.join("/", "META-INF", "conf", getFileName(pluginType));
         for (JarFile each : pluginJars) {
@@ -83,10 +92,22 @@ public final class AdvisorConfigurationLoader {
         return null;
     }
     
+    /**
+     * 取得文件名称.
+     *
+     * @param pluginType plugin type
+     * @return 文件名称
+     */
     private static String getFileName(final String pluginType) {
         return String.join("-", pluginType.toLowerCase(), "advisors.yaml");
     }
     
+    /**
+     * 合并配置集合.
+     *
+     * @param advisorConfigMap advisor config map
+     * @param toBeMergedAdvisorConfigs to be merged advisor configs
+     */
     private static void mergeConfigurations(final Map<String, AdvisorConfiguration> advisorConfigMap, final Collection<AdvisorConfiguration> toBeMergedAdvisorConfigs) {
         for (AdvisorConfiguration each : toBeMergedAdvisorConfigs) {
             advisorConfigMap.computeIfAbsent(each.getTargetClassName(), key -> new AdvisorConfiguration(each.getTargetClassName())).getAdvisors().addAll(each.getAdvisors());

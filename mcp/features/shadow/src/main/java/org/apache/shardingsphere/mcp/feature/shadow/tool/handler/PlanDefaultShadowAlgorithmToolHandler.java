@@ -32,22 +32,38 @@ import org.apache.shardingsphere.mcp.support.workflow.service.WorkflowRequestBin
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.feature.shadow.ShadowMCPHandlerProvider#getToolHandlers} 构造。调用方可通过 {@link MCPToolHandler} 的契约使用该实现。
  * Tool handler for default shadow algorithm workflow planning.
  */
 public final class PlanDefaultShadowAlgorithmToolHandler implements MCPToolHandler<MCPFeatureRequestContext> {
     
     private final ShadowWorkflowPlanningService planningService = new ShadowWorkflowPlanningService();
     
+    /**
+     * 匹配的上下文类型为 {@code MCPFeatureRequestContext.class}.
+     *
+     * @see MCPToolHandler#getContextType
+     */
     @Override
     public Class<MCPFeatureRequestContext> getContextType() {
         return MCPFeatureRequestContext.class;
     }
     
+    /**
+     * 工具注册名为 {@code ShadowFeatureDefinition.PLAN_DEFAULT_ALGORITHM_TOOL_NAME}.
+     *
+     * @see MCPToolHandler#getToolName
+     */
     @Override
     public String getToolName() {
         return ShadowFeatureDefinition.PLAN_DEFAULT_ALGORITHM_TOOL_NAME;
     }
     
+    /**
+     * 在处理过程中构造 {@link MCPMapPayload}.
+     *
+     * @see MCPToolHandler#handle
+     */
     @Override
     public MCPSuccessPayload handle(final MCPFeatureRequestContext requestContext, final Map<String, Object> arguments) {
         ShadowDefaultAlgorithmWorkflowRequest request = WorkflowRequestBinder.bindPlanningRequest(ShadowDefaultAlgorithmWorkflowRequest::new, arguments, this::bindFeatureArguments);

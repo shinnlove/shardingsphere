@@ -24,6 +24,7 @@ import org.apache.shardingsphere.database.protocol.mysql.packet.MySQLPacket;
 import org.apache.shardingsphere.database.protocol.mysql.payload.MySQLPacketPayload;
 
 /**
+ * 表示 {@code MySQLColumnDefinition41} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * Column definition above MySQL 4.1 packet protocol.
  *
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/page_protocol_com_query_response_text_resultset_column_definition.html">ColumnDefinition41</a>
@@ -69,6 +70,11 @@ public final class MySQLColumnDefinition41Packet extends MySQLPacket {
         this(characterSet, 0, schema, table, orgTable, name, orgName, columnLength, columnType, decimals, containDefaultValues);
     }
     
+    /**
+     * 由 {@code payload.readStringLenenc()} 初始化 {@code schema}.
+     *
+     * @param payload 协议负载
+     */
     public MySQLColumnDefinition41Packet(final MySQLPacketPayload payload) {
         Preconditions.checkArgument(CATALOG.equals(payload.readStringLenenc()));
         schema = payload.readStringLenenc();
@@ -86,6 +92,11 @@ public final class MySQLColumnDefinition41Packet extends MySQLPacket {
         containDefaultValues = false;
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final MySQLPacketPayload payload) {
         payload.writeStringLenenc(CATALOG);

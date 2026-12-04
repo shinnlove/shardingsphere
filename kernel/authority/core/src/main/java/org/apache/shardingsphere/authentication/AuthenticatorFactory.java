@@ -26,6 +26,7 @@ import java.util.Arrays;
 import java.util.Locale;
 
 /**
+ * 权限规则中的{@code AuthenticatorFactory}，保存{@code authenticatorTypeClass}、当前规则。
  * Authenticator factory.
  * 
  * @param <E> type of enum

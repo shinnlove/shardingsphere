@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.infra.state.datasource;
 
 /**
+ * 枚举 {@code DataSourceState} 取值。
  * Data source state.
  */
 public enum DataSourceState {

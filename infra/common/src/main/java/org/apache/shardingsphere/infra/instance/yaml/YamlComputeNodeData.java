@@ -22,6 +22,7 @@ import lombok.Setter;
 import org.apache.shardingsphere.infra.util.yaml.YamlConfiguration;
 
 /**
+ * 保存 {@code ComputeNodeData} 的 YAML 配置形态。可在 {@link YamlComputeNodeDataSwapper#swapToYamlConfiguration} 查看构造位置。
  * YAML compute node data.
  */
 @Getter

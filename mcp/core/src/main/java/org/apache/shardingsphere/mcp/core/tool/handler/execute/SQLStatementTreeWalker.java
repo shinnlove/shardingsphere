@@ -98,6 +98,9 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.Up
 
 import java.util.function.Consumer;
 
+/**
+ * 由 {@link SQLStatementObjectExtractor#extractQualifiedFunctions} 构造.
+ */
 @RequiredArgsConstructor
 final class SQLStatementTreeWalker {
     
@@ -105,6 +108,11 @@ final class SQLStatementTreeWalker {
     
     private final Consumer<ExpressionSegment> expressionConsumer;
     
+    /**
+     * 语法解析得到的语句对象为空时提前结束本次处理.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     void walk(final SQLStatement sqlStatement) {
         if (null == sqlStatement) {
             return;
@@ -246,6 +254,11 @@ final class SQLStatementTreeWalker {
         walk(combine.getRight().getSelect());
     }
     
+    /**
+     * {@code projections}为空时提前结束本次处理.
+     *
+     * @param projections projections
+     */
     private void walkProjections(final ProjectionsSegment projections) {
         if (null == projections) {
             return;
@@ -333,6 +346,11 @@ final class SQLStatementTreeWalker {
         }
     }
     
+    /**
+     * 表达式为空时提前结束本次处理.
+     *
+     * @param expression 表达式
+     */
     private void walkExpression(final ExpressionSegment expression) {
         if (null == expression) {
             return;
@@ -434,6 +452,11 @@ final class SQLStatementTreeWalker {
         }
     }
     
+    /**
+     * {@code options}为空时提前结束本次处理.
+     *
+     * @param options 选项
+     */
     private void walkXmlTableOptions(final XmlTableOptionsSegment options) {
         if (null == options) {
             return;

@@ -29,21 +29,37 @@ import org.apache.shardingsphere.readwritesplitting.rule.ReadwriteSplittingRule;
 import java.util.Collection;
 
 /**
+ * 通过 {@link DatabaseRuleBuilder} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code ReadwriteSplittingRuleConfiguration.class}。
  * Readwrite-splitting rule builder.
  */
 public final class ReadwriteSplittingRuleBuilder implements DatabaseRuleBuilder<ReadwriteSplittingRuleConfiguration> {
     
+    /**
+     * 创建 {@link ReadwriteSplittingRule} 作为返回值.
+     *
+     * @see DatabaseRuleBuilder#build
+     */
     @Override
     public ReadwriteSplittingRule build(final ReadwriteSplittingRuleConfiguration ruleConfig, final String databaseName, final DatabaseType protocolType,
                                         final ResourceMetaData resourceMetaData, final Collection<ShardingSphereRule> builtRules, final ComputeNodeInstanceContext computeNodeInstanceContext) {
         return new ReadwriteSplittingRule(databaseName, ruleConfig, computeNodeInstanceContext);
     }
     
+    /**
+     * 排序值为 {@code ReadwriteSplittingOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return ReadwriteSplittingOrder.ORDER;
     }
     
+    /**
+     * 匹配的目标类型为 {@code ReadwriteSplittingRuleConfiguration.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<ReadwriteSplittingRuleConfiguration> getTypeClass() {
         return ReadwriteSplittingRuleConfiguration.class;

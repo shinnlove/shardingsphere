@@ -39,6 +39,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.merge.ddl.fetch.FetchStreamMergedResult#getFetchOrderByValueGroups} 构造。
  * Order by value.
  */
 public final class OrderByValue implements Comparable<OrderByValue> {
@@ -54,6 +55,15 @@ public final class OrderByValue implements Comparable<OrderByValue> {
     
     private List<Comparable<?>> orderValues;
     
+    /**
+     * 由 {@code getOrderValuesCaseSensitive(schema)} 初始化 {@code orderValuesCaseSensitive}.
+     *
+     * @param queryResult 单个查询结果
+     * @param orderByItems 顺序依据条目集合
+     * @param selectStatementContext 选择语句上下文
+     * @param schema Schema
+     * @throws SQLException 处理过程中抛出此异常
+     */
     public OrderByValue(final QueryResult queryResult, final Collection<OrderByItem> orderByItems,
                         final SelectStatementContext selectStatementContext, final ShardingSphereSchema schema) throws SQLException {
         this.queryResult = queryResult;
@@ -70,6 +80,14 @@ public final class OrderByValue implements Comparable<OrderByValue> {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #getOrderValuesCaseSensitive}.
+     *
+     * @param schema Schema
+     * @param eachOrderByItem each order by item
+     * @return 条件满足时返回 true
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private boolean getOrderValuesCaseSensitiveFromTables(final ShardingSphereSchema schema, final OrderByItem eachOrderByItem) throws SQLException {
         for (SimpleTableSegment each : selectStatementContext.getTablesContext().getSimpleTables()) {
             IdentifierValue tableName = each.getTableName().getIdentifier();
@@ -94,6 +112,7 @@ public final class OrderByValue implements Comparable<OrderByValue> {
     }
     
     /**
+     * 推进结果游标，返回是否存在下一行。
      * Iterate next data.
      *
      * @return has next data
@@ -105,6 +124,12 @@ public final class OrderByValue implements Comparable<OrderByValue> {
         return result;
     }
     
+    /**
+     * 取得顺序值集合.
+     *
+     * @return 顺序值集合
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private List<Comparable<?>> getOrderValues() throws SQLException {
         List<Comparable<?>> result = new ArrayList<>(orderByItems.size());
         for (OrderByItem each : orderByItems) {
@@ -114,6 +139,12 @@ public final class OrderByValue implements Comparable<OrderByValue> {
         return result;
     }
     
+    /**
+     * 值为空时返回 {@code null}.
+     *
+     * @param value 值
+     * @return {@code Comparable<?>} 类型的结果
+     */
     private static Comparable<?> toComparable(final Object value) {
         if (null == value) {
             return null;

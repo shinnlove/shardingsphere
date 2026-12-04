@@ -21,6 +21,7 @@ import org.apache.shardingsphere.data.pipeline.distsql.statement.PipelineRALStat
 import org.apache.shardingsphere.distsql.statement.type.ral.queryable.QueryableRALStatement;
 
 /**
+ * 扩展 {@link QueryableRALStatement}，提供 {@code QueryablePipelineRALStatement} 的专用实现。
  * Queryable pipeline RAL statement.
  */
 public abstract class QueryablePipelineRALStatement extends QueryableRALStatement implements PipelineRALStatement {

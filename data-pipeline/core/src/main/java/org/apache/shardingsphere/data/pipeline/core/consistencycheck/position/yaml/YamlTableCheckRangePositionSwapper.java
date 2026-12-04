@@ -22,10 +22,16 @@ import org.apache.shardingsphere.data.pipeline.core.ingest.position.type.pk.Uniq
 import org.apache.shardingsphere.infra.util.yaml.swapper.YamlConfigurationSwapper;
 
 /**
+ * 将 YAML 节点转换为 {@code TableCheckRangePosition}，供规则或配置的 Java API 使用。
  * Yaml table check range position swapper.
  */
 public final class YamlTableCheckRangePositionSwapper implements YamlConfigurationSwapper<YamlTableCheckRangePosition, TableCheckRangePosition> {
     
+    /**
+     * 将 Java 配置写成对应的 YAML 配置节点.
+     *
+     * @see YamlConfigurationSwapper#swapToYamlConfiguration
+     */
     @Override
     public YamlTableCheckRangePosition swapToYamlConfiguration(final TableCheckRangePosition data) {
         YamlTableCheckRangePosition result = new YamlTableCheckRangePosition();
@@ -42,6 +48,11 @@ public final class YamlTableCheckRangePositionSwapper implements YamlConfigurati
         return result;
     }
     
+    /**
+     * 从 YAML 节点还原对应的 Java 配置对象.
+     *
+     * @see YamlConfigurationSwapper#swapToObject
+     */
     @Override
     public TableCheckRangePosition swapToObject(final YamlTableCheckRangePosition yamlConfig) {
         return new TableCheckRangePosition(yamlConfig.getSplittingItem(), yamlConfig.getSourceDataNode(), yamlConfig.getLogicTableName(),

@@ -41,6 +41,7 @@ import java.util.Map.Entry;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 扩展 {@link TracingJDBCExecutorCallbackAdvice}，提供 {@code OpenTelemetryJDBCExecutorCallbackAdvice} 的专用实现。
  * OpenTelemetry JDBC executor callback advice executor.
  */
 public final class OpenTelemetryJDBCExecutorCallbackAdvice extends TracingJDBCExecutorCallbackAdvice<Span> {
@@ -56,9 +57,11 @@ public final class OpenTelemetryJDBCExecutorCallbackAdvice extends TracingJDBCEx
     private static final ThreadLocal<Integer> PENDING_SPAN_COUNT = new ThreadLocal<>();
     
     /**
+     * 最终按 {@code super.isPluginEnabled() || getPendingSpanCount() > 0} 判断。
      * Keeps the completion hooks of a pending invocation runnable while the plugin is disabled.
      *
      * @return true when the plugin is enabled or the current thread owns a pending span
+     * @see org.apache.shardingsphere.agent.plugin.core.advice.AbstractInstanceMethodAdvice#isPluginEnabled
      */
     @Override
     @HighFrequencyInvocation
@@ -66,11 +69,21 @@ public final class OpenTelemetryJDBCExecutorCallbackAdvice extends TracingJDBCEx
         return super.isPluginEnabled() || getPendingSpanCount() > 0;
     }
     
+    /**
+     * 由 {@link #isPluginEnabled} 和 {@link #recordExecuteInfo} 复用该处理步骤.
+     *
+     * @return {@code int} 类型的结果
+     */
     private static int getPendingSpanCount() {
         Integer result = PENDING_SPAN_COUNT.get();
         return null == result ? 0 : result;
     }
     
+    /**
+     * 满足 {@code !super.isPluginEnabled()}时提前结束本次处理.
+     *
+     * @see TracingJDBCExecutorCallbackAdvice#recordExecuteInfo
+     */
     @Override
     protected void recordExecuteInfo(final Span parentSpan, final TargetAdviceObject target, final JDBCExecutionUnit executionUnit, final boolean isTrunkThread,
                                      final ConnectionProperties connectionProps, final DatabaseType databaseType) {
@@ -94,6 +107,9 @@ public final class OpenTelemetryJDBCExecutorCallbackAdvice extends TracingJDBCEx
         PENDING_SPAN_COUNT.set(getPendingSpanCount() + 1);
     }
     
+    /**
+     * 此方法实现 {@link org.apache.shardingsphere.agent.api.advice.type.InstanceMethodAdvice#afterMethod} 定义的契约.
+     */
     @Override
     @HighFrequencyInvocation
     public void afterMethod(final TargetAdviceObject target, final TargetAdviceMethod method, final Object[] args, final Object result, final String pluginType) {
@@ -123,6 +139,9 @@ public final class OpenTelemetryJDBCExecutorCallbackAdvice extends TracingJDBCEx
         span.end();
     }
     
+    /**
+     * 此方法实现 {@link org.apache.shardingsphere.agent.api.advice.type.InstanceMethodAdvice#onThrowing} 定义的契约.
+     */
     @Override
     public void onThrowing(final TargetAdviceObject target, final TargetAdviceMethod method, final Object[] args, final Throwable throwable, final String pluginType) {
         PendingSpan pending = PENDING_SPANS.get((JDBCExecutionUnit) args[0]);
@@ -132,6 +151,7 @@ public final class OpenTelemetryJDBCExecutorCallbackAdvice extends TracingJDBCEx
     }
     
     /**
+     * 对 {@code PENDING_SPAN_COUNT} 执行移除对应条目操作。
      * Ends and releases every span that is still pending, and clears the caller thread's pending span count.
      */
     public static void endAllPendingSpans() {
@@ -145,6 +165,7 @@ public final class OpenTelemetryJDBCExecutorCallbackAdvice extends TracingJDBCEx
     }
     
     /**
+     * Agent 插件中的{@code PendingSpan}，保存{@code span}、{@code throwable}。
      * A span started for one invocation, together with the throwable recorded by a preceding {@code onThrowing} call.
      */
     @RequiredArgsConstructor

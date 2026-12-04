@@ -32,6 +32,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DA
 import java.util.Optional;
 
 /**
+ * 表示 {@code SHOW QUERY STATS} 的语句模型。解析结果中的{@code database}、{@code fromTable}、{@code all} 由这个节点保存。
  * Show query stats statement for Doris.
  */
 @Getter
@@ -47,6 +48,15 @@ public final class DorisShowQueryStatsStatement extends DALStatement {
     
     private final SQLStatementAttributes attributes;
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param database 数据库
+     * @param fromTable 来源于表
+     * @param all all
+     * @param verbose verbose
+     */
     public DorisShowQueryStatsStatement(final DatabaseType databaseType, final DatabaseSegment database, final FromTableSegment fromTable, final boolean all, final boolean verbose) {
         super(databaseType);
         this.database = database;
@@ -61,6 +71,7 @@ public final class DorisShowQueryStatsStatement extends DALStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get database.
      *
      * @return database
@@ -70,6 +81,7 @@ public final class DorisShowQueryStatsStatement extends DALStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get from table.
      *
      * @return from table
@@ -79,6 +91,7 @@ public final class DorisShowQueryStatsStatement extends DALStatement {
     }
     
     /**
+     * 取得表。
      * Get table.
      *
      * @return table

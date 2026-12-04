@@ -38,6 +38,7 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #load} 可进入数据库方言适配的处理逻辑。
  * Column meta data loader.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -53,11 +54,12 @@ public final class ColumnMetaDataLoader {
     private static final String IS_NULLABLE = "IS_NULLABLE";
     
     /**
+     * 在处理过程中构造 {@link ColumnMetaData}。
      * Load column meta data list.
      *
-     * @param connection connection
-     * @param tableNamePattern table name pattern
-     * @param databaseType database type
+     * @param connection 数据库连接 (connection)
+     * @param tableNamePattern 表名匹配模式 (table name pattern)
+     * @param databaseType 数据库方言类型 (database type)
      * @return column meta data list
      * @throws SQLException SQL exception
      */
@@ -98,12 +100,28 @@ public final class ColumnMetaDataLoader {
         return result;
     }
     
+    /**
+     * 生成空结果SQL.
+     *
+     * @param table 表
+     * @param columnNames 列名集合
+     * @param databaseType 数据库方言类型
+     * @return {@code String} 类型的结果
+     */
     private static String generateEmptyResultSQL(final String table, final List<String> columnNames, final DatabaseType databaseType) {
         DialectDatabaseMetaData dialectDatabaseMetaData = new DatabaseTypeRegistry(databaseType).getDialectDatabaseMetaData();
         String wrappedColumnNames = columnNames.stream().map(each -> dialectDatabaseMetaData.getQuoteCharacter().wrap(each)).collect(Collectors.joining(","));
         return String.format("SELECT %s FROM %s WHERE 1 != 1", wrappedColumnNames, dialectDatabaseMetaData.getQuoteCharacter().wrap(table));
     }
     
+    /**
+     * 加载主键键集合.
+     *
+     * @param connection 数据库连接
+     * @param table 表
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private static Collection<String> loadPrimaryKeys(final Connection connection, final String table) throws SQLException {
         Collection<String> result = new HashSet<>();
         try (ResultSet resultSet = connection.getMetaData().getPrimaryKeys(connection.getCatalog(), connection.getSchema(), table)) {

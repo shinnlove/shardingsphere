@@ -24,10 +24,14 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * 扩展 {@link ReadDataSourcesFilter}，提供 {@code DisabledReadDataSourcesFilter} 的专用实现。
  * Disabled read data sources filter.
  */
 public final class DisabledReadDataSourcesFilter implements ReadDataSourcesFilter {
     
+    /**
+     * 此方法实现 {@link ReadDataSourcesFilter#filter} 定义的契约.
+     */
     @Override
     public List<String> filter(final ReadwriteSplittingDataSourceGroupRule rule, final List<String> toBeFilteredReadDataSources) {
         List<String> result = new LinkedList<>(toBeFilteredReadDataSources);

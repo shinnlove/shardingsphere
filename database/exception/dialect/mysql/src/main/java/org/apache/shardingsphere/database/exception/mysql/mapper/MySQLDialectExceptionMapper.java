@@ -50,10 +50,16 @@ import org.apache.shardingsphere.infra.exception.generic.UnknownSQLException;
 import java.sql.SQLException;
 
 /**
+ * 通过 {@link SQLDialectExceptionMapper} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "MySQL"}。
  * MySQL dialect exception mapper.
  */
 public final class MySQLDialectExceptionMapper implements SQLDialectExceptionMapper {
     
+    /**
+     * 在处理过程中构造 {@link UnknownSQLException}.
+     *
+     * @see SQLDialectExceptionMapper#convert
+     */
     @Override
     public SQLException convert(final SQLDialectException sqlDialectException) {
         if (sqlDialectException instanceof UnknownDatabaseException) {
@@ -139,10 +145,22 @@ public final class MySQLDialectExceptionMapper implements SQLDialectExceptionMap
         return new UnknownSQLException(sqlDialectException).toSQLException();
     }
     
+    /**
+     * 创建 {@code SQLException} 作为返回值.
+     *
+     * @param vendorError vendor error
+     * @param messageArgs message args
+     * @return {@code SQLException} 类型的结果
+     */
     private SQLException toSQLException(final VendorError vendorError, final Object... messageArgs) {
         return new SQLException(String.format(vendorError.getReason(), messageArgs), vendorError.getSqlState().getValue(), vendorError.getVendorCode());
     }
     
+    /**
+     * 适用的数据库方言为 {@code "MySQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "MySQL";

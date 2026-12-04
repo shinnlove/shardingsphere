@@ -28,10 +28,14 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 为 SnakeYAML 建立规则标签到 YAML 类型的映射。分片模块提供规则转换器，标签 !SHARDING 因此能还原为相应 YAML 配置类型。
  * YAML rule configuration shortcuts.
  */
 public final class YamlRuleConfigurationShortcuts implements ShardingSphereYamlShortcuts {
     
+    /**
+     * 此方法实现 {@link ShardingSphereYamlShortcuts#getYamlShortcuts} 定义的契约.
+     */
     @SuppressWarnings("rawtypes")
     @Override
     @SneakyThrows(ReflectiveOperationException.class)

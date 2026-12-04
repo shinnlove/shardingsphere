@@ -44,6 +44,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 运行模式与元数据治理中的{@code ClusterComputeNodePersistService}，保存持久化仓库。
  * Cluster compute node persist service.
  */
 @RequiredArgsConstructor
@@ -62,6 +63,11 @@ public final class ClusterComputeNodePersistService implements ComputeNodePersis
         updateState(computeNodeInstance.getMetaData().getId(), computeNodeInstance.getState().getCurrentState());
     }
     
+    /**
+     * 处理 {@code persistOnline} 时使用 {@link ComputeNodeData}、{@link OnlineNodePath}.
+     *
+     * @param computeNodeInstance compute node instance
+     */
     private void persistOnline(final ComputeNodeInstance computeNodeInstance) {
         ComputeNodeData computeNodeData = new ComputeNodeData(
                 computeNodeInstance.getMetaData().getDatabaseName(), computeNodeInstance.getMetaData().getAttributes(), computeNodeInstance.getMetaData().getVersion());
@@ -70,6 +76,7 @@ public final class ClusterComputeNodePersistService implements ComputeNodePersis
     }
     
     /**
+     * 将调用交给 {@code repository.delete}。
      * Compute node offline.
      *
      * @param computeNodeInstance compute node instance
@@ -79,9 +86,10 @@ public final class ClusterComputeNodePersistService implements ComputeNodePersis
     }
     
     /**
+     * 处理 {@code loadInstance} 时使用 {@link ComputeNodeInstance}。
      * Load compute node instance.
      *
-     * @param instanceMetaData instance meta data
+     * @param instanceMetaData 实例身份信息 (instance meta data)
      * @return loaded instance
      */
     public ComputeNodeInstance loadInstance(final InstanceMetaData instanceMetaData) {
@@ -91,11 +99,18 @@ public final class ClusterComputeNodePersistService implements ComputeNodePersis
         return result;
     }
     
+    /**
+     * 加载状态.
+     *
+     * @param instanceId instance id
+     * @return {@code String} 类型的结果
+     */
     private String loadState(final String instanceId) {
         return repository.query(NodePathGenerator.toPath(new StatusNodePath(instanceId)));
     }
     
     /**
+     * 将调用交给 {@code repository.persistEphemeral}。
      * Update state.
      *
      * @param instanceId instance ID
@@ -106,16 +121,18 @@ public final class ClusterComputeNodePersistService implements ComputeNodePersis
     }
     
     /**
+     * 将调用交给 {@code repository.persistEphemeral}。
      * Persist worker ID.
      *
      * @param instanceId instance ID
-     * @param workerId worker ID
+     * @param workerId 工作节点标识 (worker ID)
      */
     public void persistWorkerId(final String instanceId, final int workerId) {
         repository.persistEphemeral(NodePathGenerator.toPath(new ComputeNodeWorkerIDNodePath(instanceId)), String.valueOf(workerId));
     }
     
     /**
+     * 加载工作节点标识。
      * Load worker ID.
      *
      * @param instanceId instance ID
@@ -132,6 +149,7 @@ public final class ClusterComputeNodePersistService implements ComputeNodePersis
     }
     
     /**
+     * 处理 {@code getAssignedWorkerIds} 时使用 {@link ComputeNodeWorkerIDNodePath}。
      * Get assigned worker IDs.
      *
      * @return assigned worker IDs
@@ -142,11 +160,20 @@ public final class ClusterComputeNodePersistService implements ComputeNodePersis
                 .filter(Objects::nonNull).map(Integer::parseInt).collect(Collectors.toSet());
     }
     
+    /**
+     * 此方法实现 {@link ComputeNodePersistService#loadAllInstances} 定义的契约.
+     */
     @Override
     public Collection<ComputeNodeInstance> loadAllInstances() {
         return Arrays.stream(InstanceType.values()).flatMap(each -> loadInstances(each).stream()).collect(Collectors.toList());
     }
     
+    /**
+     * 处理 {@code loadInstances} 时使用 {@link OnlineNodePath}、{@link YamlComputeNodeDataSwapper}.
+     *
+     * @param instanceType instance type
+     * @return 结果
+     */
     private Collection<ComputeNodeInstance> loadInstances(final InstanceType instanceType) {
         Collection<ComputeNodeInstance> result = new LinkedList<>();
         for (String each : repository.getChildrenKeys(NodePathGenerator.toPath(new OnlineNodePath(instanceType, null)))) {

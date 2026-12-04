@@ -24,11 +24,17 @@ import org.apache.shardingsphere.infra.util.yaml.swapper.YamlConfigurationSwappe
 import org.apache.shardingsphere.infra.yaml.config.pojo.mode.YamlModeConfiguration;
 
 /**
+ * 将 YAML 节点转换为 {@code ModeConfiguration}，供规则或配置的 Java API 使用。
  * YAML mode configuration swapper.
  */
 @SuppressWarnings("unchecked")
 public final class YamlModeConfigurationSwapper implements YamlConfigurationSwapper<YamlModeConfiguration, ModeConfiguration> {
     
+    /**
+     * 将 Java 配置写成对应的 YAML 配置节点.
+     *
+     * @see YamlConfigurationSwapper#swapToYamlConfiguration
+     */
     @Override
     public YamlModeConfiguration swapToYamlConfiguration(final ModeConfiguration data) {
         YamlModeConfiguration result = new YamlModeConfiguration();
@@ -40,6 +46,11 @@ public final class YamlModeConfigurationSwapper implements YamlConfigurationSwap
         return result;
     }
     
+    /**
+     * 从 YAML 节点还原对应的 Java 配置对象.
+     *
+     * @see YamlConfigurationSwapper#swapToObject
+     */
     @Override
     public ModeConfiguration swapToObject(final YamlModeConfiguration yamlConfig) {
         if (null == yamlConfig.getRepository()) {

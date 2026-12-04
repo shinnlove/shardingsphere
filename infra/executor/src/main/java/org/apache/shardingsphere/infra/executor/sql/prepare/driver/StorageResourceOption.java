@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.infra.executor.sql.prepare.driver;
 
 /**
+ * 定义 物理 SQL 执行中的扩展契约。可从实现 {@link org.apache.shardingsphere.infra.executor.sql.prepare.driver.jdbc.StatementOption} 进入具体处理。
  * Storage resource option.
  */
 public interface StorageResourceOption {

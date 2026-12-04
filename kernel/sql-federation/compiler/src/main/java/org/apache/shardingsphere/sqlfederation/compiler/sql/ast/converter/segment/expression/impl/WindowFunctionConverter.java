@@ -39,15 +39,17 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * 从 {@link #convert} 可进入联邦查询的处理逻辑。
  * Window function converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class WindowFunctionConverter {
     
     /**
+     * 本方法调用 {@code SqlStdOperatorTable.instance().lookupOperatorOverloads} 处理当前请求.
      * Convert function segment to SQL node.
      *
-     * @param segment function segment
+     * @param segment 语句片段 (function segment)
      * @return SQL node
      */
     public static SqlBasicCall convert(final FunctionSegment segment) {
@@ -57,6 +59,12 @@ public final class WindowFunctionConverter {
         return new SqlBasicCall(functions.iterator().next(), getWindowFunctionParameters(segment.getParameters()), SqlParserPos.ZERO);
     }
     
+    /**
+     * 上层入口见 {@link #convert}.
+     *
+     * @param sqlSegments SQL片段集合
+     * @return 结果
+     */
     private static List<SqlNode> getWindowFunctionParameters(final Collection<ExpressionSegment> sqlSegments) {
         List<SqlNode> result = new LinkedList<>();
         for (ExpressionSegment each : sqlSegments) {

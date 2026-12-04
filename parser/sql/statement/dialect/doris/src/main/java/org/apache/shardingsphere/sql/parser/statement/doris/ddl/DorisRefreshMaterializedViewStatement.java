@@ -24,6 +24,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DD
 import java.util.List;
 
 /**
+ * 表示 {@code REFRESH MATERIALIZED VIEW} 的语句模型。解析结果中的{@code mvName}、{@code auto}、{@code complete} 由这个节点保存。
  * Refresh materialized view statement for Doris.
  */
 @Getter
@@ -37,6 +38,15 @@ public final class DorisRefreshMaterializedViewStatement extends DDLStatement {
     
     private final List<String> partitionNames;
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param mvName mv name
+     * @param auto 自动
+     * @param complete complete
+     * @param partitionNames 分区名称集合
+     */
     public DorisRefreshMaterializedViewStatement(final DatabaseType databaseType, final String mvName, final boolean auto, final boolean complete, final List<String> partitionNames) {
         super(databaseType);
         this.mvName = mvName;

@@ -27,6 +27,7 @@ import org.apache.shardingsphere.infra.session.query.QueryContext;
 import java.util.Collection;
 
 /**
+ * 继承 {@link SQLRouter}，声明更具体的接口契约。
  * Decorate SQL router.
  * 
  * @param <T> type of rule

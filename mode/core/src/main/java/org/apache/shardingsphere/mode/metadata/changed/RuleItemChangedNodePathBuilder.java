@@ -28,16 +28,18 @@ import org.apache.shardingsphere.mode.node.rule.node.DatabaseRuleNodeGenerator;
 import java.util.Optional;
 
 /**
+ * 从 {@link #build} 可进入运行模式与元数据治理的处理逻辑。
  * Rule item changed node path builder.
  */
 public final class RuleItemChangedNodePathBuilder {
     
     /**
+     * 满足 {@code !ruleType.isPresent()}时返回 {@code Optional.empty()}。
      * Build rule item.
      *
-     * @param databaseName database name
-     * @param path path
-     * @param eventType event type
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param path 路径 (path)
+     * @param eventType 事件类型 (event type)
      * @return built database rule node path
      */
     public Optional<DatabaseRuleNodePath> build(final String databaseName, final String path, final Type eventType) {
@@ -65,6 +67,15 @@ public final class RuleItemChangedNodePathBuilder {
         return buildUniqueItem(databaseName, path, eventType, databaseRuleNode);
     }
     
+    /**
+     * 构建唯一条目.构造过程使用 {@link DatabaseRuleNodePath}.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param path 路径
+     * @param eventType 事件类型
+     * @param databaseRuleNode 数据库规则节点
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<DatabaseRuleNodePath> buildUniqueItem(final String databaseName, final String path, final Type eventType, final DatabaseRuleNode databaseRuleNode) {
         for (String each : databaseRuleNode.getUniqueItems()) {
             DatabaseRuleNodePath databaseRuleNodePath = new DatabaseRuleNodePath(databaseName, databaseRuleNode.getRuleType(), new DatabaseRuleItem(each));

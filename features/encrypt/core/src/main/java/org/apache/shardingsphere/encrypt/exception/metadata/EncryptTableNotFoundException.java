@@ -21,12 +21,18 @@ import org.apache.shardingsphere.encrypt.exception.EncryptSQLException;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 在 列加密 路径上报告 {@code EncryptTableNotFound} 错误。可从 {@link org.apache.shardingsphere.encrypt.rule.EncryptRule#getEncryptTable} 的构造位置查看触发条件。
  * Encrypt table not found exception.
  */
 public final class EncryptTableNotFoundException extends EncryptSQLException {
     
     private static final long serialVersionUID = 8909641495852822938L;
     
+    /**
+     * 以 {@code XOpenSQLState.NOT_FOUND} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param tableName 表名
+     */
     public EncryptTableNotFoundException(final String tableName) {
         super(XOpenSQLState.NOT_FOUND, 1, "Can not find encrypt table '%s'.", tableName);
     }

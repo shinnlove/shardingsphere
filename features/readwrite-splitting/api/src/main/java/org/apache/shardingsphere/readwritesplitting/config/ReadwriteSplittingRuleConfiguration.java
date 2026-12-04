@@ -34,6 +34,7 @@ import java.util.Collection;
 import java.util.Map;
 
 /**
+ * 读写分离中的{@code ReadwriteSplittingRuleConfiguration}，保存{@code dataSourceGroups}、{@code loadBalancers}。
  * Readwrite-splitting rule configuration.
  */
 @RequiredArgsConstructor

@@ -29,6 +29,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.SQLStatemen
 import java.sql.SQLException;
 
 /**
+ * 由 {@link DatabaseAdminProxyBackendHandlerFactory#createProxyBackendHandler} 构造。调用方可通过 {@link ProxyBackendHandler} 的契约使用该实现。
  * Database admin update proxy backend handler.
  */
 @RequiredArgsConstructor
@@ -36,12 +37,18 @@ public final class DatabaseAdminUpdateProxyBackendHandler implements ProxyBacken
     
     private final ContextManager contextManager;
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
     private final SQLStatement sqlStatement;
     
     private final DatabaseAdminExecutor executor;
     
+    /**
+     * 在处理过程中构造 {@link UpdateResponseHeader}.
+     *
+     * @see ProxyBackendHandler#execute
+     */
     @Override
     public ResponseHeader execute() throws SQLException {
         executor.execute(connectionSession, contextManager.getMetaDataContexts().getMetaData());

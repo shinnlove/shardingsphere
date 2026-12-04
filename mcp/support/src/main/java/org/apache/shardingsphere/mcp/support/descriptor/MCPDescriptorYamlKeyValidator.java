@@ -27,6 +27,9 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * 从 {@link #validate} 可进入MCP 服务的处理逻辑.
+ */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 final class MCPDescriptorYamlKeyValidator {
     
@@ -60,6 +63,12 @@ final class MCPDescriptorYamlKeyValidator {
     
     private static final Collection<String> RESOURCE_NAVIGATION_KEYS = Set.of("from", "to", "requiredArguments", "carriedArguments", "description");
     
+    /**
+     * 满足 {@code yamlContent.isBlank()}时提前结束本次处理.
+     *
+     * @param resourceName 资源名称
+     * @param yamlBytes YAML 配置内容
+     */
     static void validate(final String resourceName, final byte[] yamlBytes) {
         String yamlContent = new String(yamlBytes, StandardCharsets.UTF_8);
         if (yamlContent.isBlank()) {
@@ -75,6 +84,12 @@ final class MCPDescriptorYamlKeyValidator {
         validateResourceNavigation(resourceName, root.get("resourceNavigation"));
     }
     
+    /**
+     * 校验资源集合.
+     *
+     * @param resourceName 资源名称
+     * @param resources 资源集合
+     */
     private static void validateResources(final String resourceName, final Object resources) {
         int index = 0;
         for (Object each : asList(resourceName, "$.resources", resources)) {
@@ -86,6 +101,12 @@ final class MCPDescriptorYamlKeyValidator {
         }
     }
     
+    /**
+     * 上层入口见 {@link #validate}.
+     *
+     * @param resourceName 资源名称
+     * @param resourceTemplates resource templates
+     */
     private static void validateResourceTemplates(final String resourceName, final Object resourceTemplates) {
         int index = 0;
         for (Object each : asList(resourceName, "$.resourceTemplates", resourceTemplates)) {
@@ -97,6 +118,13 @@ final class MCPDescriptorYamlKeyValidator {
         }
     }
     
+    /**
+     * {@code metadata}为空时提前结束本次处理.
+     *
+     * @param resourceName 资源名称
+     * @param path 路径
+     * @param metadata 元数据
+     */
     private static void validateResourceMetadata(final String resourceName, final String path, final Object metadata) {
         if (null == metadata) {
             return;
@@ -106,6 +134,13 @@ final class MCPDescriptorYamlKeyValidator {
         validateUriVariables(resourceName, path + ".uriVariables", metadataMap.get("uriVariables"));
     }
     
+    /**
+     * 上层入口见 {@link #validateResourceMetadata}.
+     *
+     * @param resourceName 资源名称
+     * @param path 路径
+     * @param uriVariables uri variables
+     */
     private static void validateUriVariables(final String resourceName, final String path, final Object uriVariables) {
         int index = 0;
         for (Object each : asList(resourceName, path, uriVariables)) {
@@ -114,6 +149,12 @@ final class MCPDescriptorYamlKeyValidator {
         }
     }
     
+    /**
+     * 上层入口见 {@link #validate}.
+     *
+     * @param resourceName 资源名称
+     * @param tools tools
+     */
     private static void validateTools(final String resourceName, final Object tools) {
         int index = 0;
         for (Object each : asList(resourceName, "$.tools", tools)) {
@@ -125,6 +166,13 @@ final class MCPDescriptorYamlKeyValidator {
         }
     }
     
+    /**
+     * 由 {@link #validateResources} 和 {@link #validateResourceTemplates} 复用该处理步骤.
+     *
+     * @param resourceName 资源名称
+     * @param path 路径
+     * @param annotations annotations
+     */
     private static void validateResourceAnnotations(final String resourceName, final String path, final Object annotations) {
         if (null != annotations) {
             Map<?, ?> annotationMap = validateAnnotationMap(resourceName, path, annotations, RESOURCE_ANNOTATION_KEYS);
@@ -132,6 +180,13 @@ final class MCPDescriptorYamlKeyValidator {
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalArgumentException} 说明失败原因.
+     *
+     * @param resourceName 资源名称
+     * @param path 路径
+     * @param annotationMap annotation map
+     */
     private static void validateResourceAnnotationTypes(final String resourceName, final String path, final Map<?, ?> annotationMap) {
         if (annotationMap.containsKey("audience")) {
             ShardingSpherePreconditions.checkState(annotationMap.get("audience") instanceof Iterable,
@@ -154,6 +209,13 @@ final class MCPDescriptorYamlKeyValidator {
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalArgumentException} 说明失败原因.
+     *
+     * @param resourceName 资源名称
+     * @param path 路径
+     * @param annotations annotations
+     */
     private static void validateToolAnnotations(final String resourceName, final String path, final Object annotations) {
         ShardingSpherePreconditions.checkState(null != annotations, () -> new IllegalArgumentException(String.format("MCP descriptor resource `%s` must declare `%s`.", resourceName, path)));
         Map<?, ?> annotationMap = validateAnnotationMap(resourceName, path, annotations, TOOL_ANNOTATION_KEYS);
@@ -169,6 +231,12 @@ final class MCPDescriptorYamlKeyValidator {
         }
     }
     
+    /**
+     * 上层入口见 {@link #validate}.
+     *
+     * @param resourceName 资源名称
+     * @param prompts prompts
+     */
     private static void validatePrompts(final String resourceName, final Object prompts) {
         int index = 0;
         for (Object each : asList(resourceName, "$.prompts", prompts)) {
@@ -180,6 +248,13 @@ final class MCPDescriptorYamlKeyValidator {
         }
     }
     
+    /**
+     * 上层入口见 {@link #validatePrompts}.
+     *
+     * @param resourceName 资源名称
+     * @param path 路径
+     * @param arguments 参数列表
+     */
     private static void validatePromptArguments(final String resourceName, final String path, final Object arguments) {
         int index = 0;
         for (Object each : asList(resourceName, path, arguments)) {
@@ -188,6 +263,12 @@ final class MCPDescriptorYamlKeyValidator {
         }
     }
     
+    /**
+     * 上层入口见 {@link #validate}.
+     *
+     * @param resourceName 资源名称
+     * @param completionTargets completion targets
+     */
     private static void validateCompletionTargets(final String resourceName, final Object completionTargets) {
         int index = 0;
         for (Object each : asList(resourceName, "$.completionTargets", completionTargets)) {
@@ -196,6 +277,12 @@ final class MCPDescriptorYamlKeyValidator {
         }
     }
     
+    /**
+     * 上层入口见 {@link #validate}.
+     *
+     * @param resourceName 资源名称
+     * @param resourceNavigation resource navigation
+     */
     private static void validateResourceNavigation(final String resourceName, final Object resourceNavigation) {
         int index = 0;
         for (Object each : asList(resourceName, "$.resourceNavigation", resourceNavigation)) {
@@ -204,12 +291,29 @@ final class MCPDescriptorYamlKeyValidator {
         }
     }
     
+    /**
+     * 由 {@link #validateTools} 和 {@link #validatePrompts} 复用该处理步骤.
+     *
+     * @param resourceName 资源名称
+     * @param path 路径
+     * @param value 值
+     * @param allowedKeys allowed keys
+     */
     private static void validateOptionalMap(final String resourceName, final String path, final Object value, final Collection<String> allowedKeys) {
         if (null != value) {
             validateKeys(resourceName, path, asMap(resourceName, path, value), allowedKeys);
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalArgumentException} 说明失败原因.
+     *
+     * @param resourceName 资源名称
+     * @param path 路径
+     * @param value 值
+     * @param allowedKeys allowed keys
+     * @return 结果
+     */
     private static Map<?, ?> validateAnnotationMap(final String resourceName, final String path, final Object value, final Collection<String> allowedKeys) {
         Map<?, ?> result = asMap(resourceName, path, value);
         validateKeys(resourceName, path, result, allowedKeys);
@@ -218,6 +322,14 @@ final class MCPDescriptorYamlKeyValidator {
         return result;
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalArgumentException} 说明失败原因.
+     *
+     * @param resourceName 资源名称
+     * @param path 路径
+     * @param value 值
+     * @return {@code Iterable<?>} 类型的结果
+     */
     private static Iterable<?> asList(final String resourceName, final String path, final Object value) {
         if (null == value) {
             return Set.of();
@@ -227,12 +339,28 @@ final class MCPDescriptorYamlKeyValidator {
         return (Iterable<?>) value;
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalArgumentException} 说明失败原因.
+     *
+     * @param resourceName 资源名称
+     * @param path 路径
+     * @param value 值
+     * @return 按键组织的结果映射
+     */
     private static Map<?, ?> asMap(final String resourceName, final String path, final Object value) {
         ShardingSpherePreconditions.checkState(value instanceof Map,
                 () -> new IllegalArgumentException(String.format("MCP descriptor resource `%s` expects map at `%s`.", resourceName, path)));
         return (Map<?, ?>) value;
     }
     
+    /**
+     * 校验键集合.
+     *
+     * @param resourceName 资源名称
+     * @param path 路径
+     * @param value 值
+     * @param allowedKeys allowed keys
+     */
     private static void validateKeys(final String resourceName, final String path, final Map<?, ?> value, final Collection<String> allowedKeys) {
         for (Object each : value.keySet()) {
             ShardingSpherePreconditions.checkState(each instanceof String && allowedKeys.contains(each),

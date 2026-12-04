@@ -28,6 +28,7 @@ import org.apache.shardingsphere.agent.plugin.metrics.core.config.MetricConfigur
 import java.util.Collections;
 
 /**
+ * Agent 插件中的{@code AbstractExecuteErrorsCountAdvice}，保存配置对象。
  * Abstract execute errors count advice for ShardingSphere-JDBC.
  */
 public abstract class AbstractExecuteErrorsCountAdvice extends AbstractInstanceMethodAdvice {
@@ -35,10 +36,20 @@ public abstract class AbstractExecuteErrorsCountAdvice extends AbstractInstanceM
     private final MetricConfiguration config = new MetricConfiguration("jdbc_statement_execute_errors_total", MetricCollectorType.COUNTER,
             "Total number of statement execute error", Collections.singletonList("statement_type"));
     
+    /**
+     * 在此实现中调用 {@code inc}.
+     *
+     * @see org.apache.shardingsphere.agent.api.advice.type.InstanceMethodAdvice#onThrowing
+     */
     @Override
     public void onThrowing(final TargetAdviceObject target, final TargetAdviceMethod method, final Object[] args, final Throwable throwable, final String pluginType) {
         MetricsCollectorRegistry.<CounterMetricsCollector>get(config, pluginType).inc(getStatementType());
     }
     
+    /**
+     * 取得语句类型.
+     *
+     * @return 语句类型
+     */
     protected abstract String getStatementType();
 }

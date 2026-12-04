@@ -21,12 +21,19 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.sharding.exception.ShardingSQLException;
 
 /**
+ * 在 数据分片 路径上报告 {@code MismatchedInlineShardingAlgorithmExpressionAndColumn} 错误。
  * Mismatched inline sharding algorithm's expression and column exception.
  */
 public final class MismatchedInlineShardingAlgorithmExpressionAndColumnException extends ShardingSQLException {
     
     private static final long serialVersionUID = 1306301016127278233L;
     
+    /**
+     * 以 {@code XOpenSQLState.CHECK_OPTION_VIOLATION} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param algorithmExpression 算法表达式
+     * @param columnName 列名
+     */
     public MismatchedInlineShardingAlgorithmExpressionAndColumnException(final String algorithmExpression, final String columnName) {
         super(XOpenSQLState.CHECK_OPTION_VIOLATION, 52, "Inline sharding algorithms expression '%s' and sharding column '%s' do not match.", algorithmExpression, columnName);
     }

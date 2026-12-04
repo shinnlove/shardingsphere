@@ -26,6 +26,7 @@ import org.apache.shardingsphere.infra.binder.context.statement.SQLStatementCont
 import java.util.Collections;
 
 /**
+ * Proxy 后端执行中的{@code DistSQLStatementContext}，保存语法解析得到的语句对象。
  * SQL statement context for DistSQL.
  */
 @RequiredArgsConstructor
@@ -34,6 +35,11 @@ public final class DistSQLStatementContext implements SQLStatementContext {
     
     private final DistSQLStatement sqlStatement;
     
+    /**
+     * 创建 {@link TablesContext} 作为返回值.
+     *
+     * @see SQLStatementContext#getTablesContext
+     */
     @Override
     public TablesContext getTablesContext() {
         return new TablesContext(Collections.emptyList());

@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 由 {@link MCPDescriptorCatalogYamlSwapper#swapPromptDescriptors} 构造。
  * MCP prompt template binding.
  */
 @RequiredArgsConstructor

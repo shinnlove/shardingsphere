@@ -20,6 +20,7 @@ package org.apache.shardingsphere.parser.distsql.statement.queryable;
 import org.apache.shardingsphere.distsql.statement.type.rql.rule.global.ShowGlobalRulesStatement;
 
 /**
+ * 扩展 {@link ShowGlobalRulesStatement}，提供 {@code ShowSQLParserRuleStatement} 的专用实现。
  * Show SQL parser rule statement.
  */
 public final class ShowSQLParserRuleStatement extends ShowGlobalRulesStatement {

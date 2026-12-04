@@ -23,6 +23,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.S
 import java.util.Collection;
 
 /**
+ * 定义 SQL 解析中的扩展契约。可从实现 {@link org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.table.AlterTableStatement.AlterTableConstraintSQLStatementAttribute} 进入具体处理。
  * Constraint SQL statement attribute.
  */
 public interface ConstraintSQLStatementAttribute extends SQLStatementAttribute {

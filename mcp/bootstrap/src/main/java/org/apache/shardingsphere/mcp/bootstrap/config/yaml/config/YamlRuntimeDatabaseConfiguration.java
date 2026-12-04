@@ -24,6 +24,8 @@ import org.apache.shardingsphere.infra.util.yaml.YamlConfiguration;
 import javax.validation.constraints.NotBlank;
 
 /**
+ * 保存 {@code RuntimeDatabase} 的 YAML 配置形态。可在 {@link org.apache.shardingsphere.mcp.bootstrap.config.yaml.swapper.YamlRuntimeDatabaseConfigurationSwapper#swapToYamlConfiguration}
+ * 查看构造位置。
  * YAML runtime database configuration.
  */
 @Getter

@@ -23,6 +23,7 @@ import lombok.ToString;
 import org.apache.shardingsphere.data.pipeline.core.ingest.dumper.DumperCommonContext;
 
 /**
+ * 数据管道中的{@code IncrementalDumperContext}，保存{@code commonContext}、作业标识、{@code decodeWithTX}。
  * Incremental dumper context.
  */
 @RequiredArgsConstructor
@@ -32,6 +33,7 @@ public final class IncrementalDumperContext {
     
     private final DumperCommonContext commonContext;
     
+    /** 作业标识.  */
     private final String jobId;
     
     private final boolean decodeWithTX;

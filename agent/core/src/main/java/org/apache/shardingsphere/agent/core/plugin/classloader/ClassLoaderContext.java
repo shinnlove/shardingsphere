@@ -26,6 +26,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.jar.JarFile;
 
 /**
+ * 由 {@link org.apache.shardingsphere.agent.core.builder.AgentTransformer#transform} 创建，用于在该次处理过程中传递上下文。
  * Class loader context.
  */
 @RequiredArgsConstructor

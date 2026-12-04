@@ -27,6 +27,7 @@ import java.time.ZoneId;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
+ * 数据管道中的{@code AbstractPipelineLifecycleRunnable}，保存{@code running}、{@code startTimeMillis}。
  * Abstract pipeline lifecycle runnable.
  */
 @Slf4j
@@ -36,12 +37,22 @@ public abstract class AbstractPipelineLifecycleRunnable implements PipelineLifec
     
     private volatile long startTimeMillis;
     
+    /**
+     * 最终按 {@code null != running && running} 判断.
+     *
+     * @return 条件满足时返回 true
+     */
     @HighFrequencyInvocation
     protected boolean isRunning() {
         Boolean running = this.running.get();
         return null != running && running;
     }
     
+    /**
+     * 满足 {@code null != running.get() || !running.compareAndSet(null, true)}时提前结束本次处理.
+     *
+     * @see PipelineLifecycleRunnable#start
+     */
     @Override
     public final void start() {
         if (null != running.get() || !running.compareAndSet(null, true)) {
@@ -53,6 +64,11 @@ public abstract class AbstractPipelineLifecycleRunnable implements PipelineLifec
     
     protected abstract void runBlocking();
     
+    /**
+     * 满足 {@code !running}时提前结束本次处理.
+     *
+     * @see PipelineLifecycleRunnable#stop
+     */
     @Override
     public final void stop() {
         Boolean running = this.running.get();
@@ -77,6 +93,9 @@ public abstract class AbstractPipelineLifecycleRunnable implements PipelineLifec
     
     protected abstract void doStop();
     
+    /**
+     * 实现中调用 {@code start}.
+     */
     @Override
     public final void run() {
         start();

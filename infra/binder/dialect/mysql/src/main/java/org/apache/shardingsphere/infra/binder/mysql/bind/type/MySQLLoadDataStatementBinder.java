@@ -30,16 +30,29 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.generic.table
 import org.apache.shardingsphere.sql.parser.statement.mysql.dml.MySQLLoadDataStatement;
 
 /**
+ * 为 {@code LOAD DATA} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.mysql.bind.MySQLSQLBindEngine#bind} 查看构造位置。
  * Load data statement binder for MySQL.
  */
 public final class MySQLLoadDataStatementBinder implements SQLStatementBinder<MySQLLoadDataStatement> {
     
+    /**
+     * 结合绑定上下文处理 {@code LOAD DATA}，为下游补齐能够从元数据取得的语义信息.
+     *
+     * @see SQLStatementBinder#bind
+     */
     @Override
     public MySQLLoadDataStatement bind(final MySQLLoadDataStatement sqlStatement, final SQLStatementBinderContext binderContext) {
         Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts = LinkedHashMultimap.create();
         return copy(sqlStatement, SimpleTableSegmentBinder.bind(sqlStatement.getTable(), binderContext, tableBinderContexts));
     }
     
+    /**
+     * 本方法包含 {@link MySQLLoadDataStatement}、{@link PartitionDefinitionSegment} 的构造逻辑.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param boundTableSegment 绑定后的表片段
+     * @return 结果
+     */
     private MySQLLoadDataStatement copy(final MySQLLoadDataStatement sqlStatement, final SimpleTableSegment boundTableSegment) {
         MySQLLoadDataStatement result = new MySQLLoadDataStatement(sqlStatement.getDatabaseType(), boundTableSegment);
         result.setStopIndex(sqlStatement.getStopIndex());

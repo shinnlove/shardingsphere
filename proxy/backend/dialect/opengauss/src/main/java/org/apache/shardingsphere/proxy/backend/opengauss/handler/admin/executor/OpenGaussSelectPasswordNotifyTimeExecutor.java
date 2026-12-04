@@ -32,20 +32,33 @@ import java.sql.Types;
 import java.util.Collections;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.backend.opengauss.handler.admin.factory.OpenGaussSystemFunctionQueryExecutorFactory#newInstance} 构造。调用方可通过
+ * {@link DatabaseAdminQueryExecutor} 的契约使用该实现。
  * OpenGauss select password notify time executor.
  */
 public final class OpenGaussSelectPasswordNotifyTimeExecutor implements DatabaseAdminQueryExecutor {
     
     private static final int DEFAULT_PASSWORD_NOTIFY_TIME = 7;
     
+    /** 归并后的结果游标.  */
     @Getter
     private MergedResult mergedResult;
     
+    /**
+     * 本方法包含 {@link LocalDataMergedResult}、{@link LocalDataQueryResultRow} 的构造逻辑.
+     *
+     * @see org.apache.shardingsphere.proxy.backend.handler.admin.executor.DatabaseAdminExecutor#execute
+     */
     @Override
     public void execute(final ConnectionSession connectionSession, final ShardingSphereMetaData metaData) {
         mergedResult = new LocalDataMergedResult(Collections.singleton(new LocalDataQueryResultRow(DEFAULT_PASSWORD_NOTIFY_TIME)));
     }
     
+    /**
+     * 取得单个查询结果元数据.
+     *
+     * @see DatabaseAdminQueryExecutor#getQueryResultMetaData
+     */
     @Override
     public QueryResultMetaData getQueryResultMetaData() {
         String columnName = "gs_password_notifytime";

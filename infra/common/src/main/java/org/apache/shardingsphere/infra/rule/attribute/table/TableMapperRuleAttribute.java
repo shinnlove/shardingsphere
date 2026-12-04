@@ -23,11 +23,13 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 继承 {@link RuleAttribute}，声明更具体的接口契约。
  * Table mapper rule attribute.
  */
 public interface TableMapperRuleAttribute extends RuleAttribute {
     
     /**
+     * 取得逻辑表名集合。
      * Get logic table mapper.
      *
      * @return logic table mapper
@@ -35,6 +37,7 @@ public interface TableMapperRuleAttribute extends RuleAttribute {
     Collection<String> getLogicTableNames();
     
     /**
+     * 取 {@code Collections.emptySet} 的返回值作为本次调用结果。
      * Get actual table mapper.
      *
      * @return actual table mapper
@@ -44,6 +47,7 @@ public interface TableMapperRuleAttribute extends RuleAttribute {
     }
     
     /**
+     * 取得分布式参与语句的表名集合。
      * Get distributed table mapper.
      *
      * @return distributed table mapper

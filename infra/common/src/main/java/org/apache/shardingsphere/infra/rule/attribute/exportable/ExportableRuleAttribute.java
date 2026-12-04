@@ -22,6 +22,7 @@ import org.apache.shardingsphere.infra.rule.attribute.RuleAttribute;
 import java.util.Map;
 
 /**
+ * 继承 {@link RuleAttribute}，声明更具体的接口契约。
  * Exportable rule attribute.
  */
 public interface ExportableRuleAttribute extends RuleAttribute {

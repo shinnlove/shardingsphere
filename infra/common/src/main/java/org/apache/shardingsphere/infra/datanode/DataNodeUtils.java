@@ -28,16 +28,18 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 从 {@link #buildDataNode} 可进入该类型的处理逻辑。
  * Data node utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class DataNodeUtils {
     
     /**
+     * 构建数据节点。
      * Build data node.
      *
-     * @param dataNode data node
-     * @param dataSources dataSource map
+     * @param dataNode 实际数据节点 (data node)
+     * @param dataSources 数据源集合 (dataSource map)
      * @return data node collection
      */
     public static Collection<DataNode> buildDataNode(final DataNode dataNode, final Map<String, Collection<String>> dataSources) {

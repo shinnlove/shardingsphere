@@ -21,10 +21,16 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.connector.core.metadata.database.metadata.DialectDatabaseMetaData#getFunctionOption} 构造。调用方可通过 {@link DialectFunctionOption} 的契约使用该实现。
  * Default function option.
  */
 public final class DefaultFunctionOption implements DialectFunctionOption {
     
+    /**
+     * 取 {@code Collections.emptySet} 的返回值作为本次调用结果.
+     *
+     * @see DialectFunctionOption#getUnparenthesizedFunctionNames
+     */
     @Override
     public Collection<String> getUnparenthesizedFunctionNames() {
         return Collections.emptySet();

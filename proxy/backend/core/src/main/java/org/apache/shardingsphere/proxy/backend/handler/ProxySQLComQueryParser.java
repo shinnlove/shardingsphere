@@ -31,17 +31,19 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.Em
 import org.apache.shardingsphere.sql.parser.statement.core.util.SQLUtils;
 
 /**
+ * 从 {@link #parse} 可进入Proxy 后端执行的处理逻辑。
  * Proxy SQL com query parser.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ProxySQLComQueryParser {
     
     /**
+     * 在处理过程中构造 {@link EmptyStatement}。
      * Parse SQL.
      *
-     * @param sql SQL to be parsed
-     * @param databaseType database type
-     * @param connectionSession connection session
+     * @param sql SQL (SQL to be parsed)
+     * @param databaseType 数据库方言类型 (database type)
+     * @param connectionSession 客户端连接会话 (connection session)
      * @return SQL statement
      */
     public static SQLStatement parse(final String sql, final DatabaseType databaseType, final ConnectionSession connectionSession) {
@@ -54,6 +56,13 @@ public final class ProxySQLComQueryParser {
         return rule.getSQLParserEngine(parserDatabaseType).parse(sql, false);
     }
     
+    /**
+     * 满足 {@code Strings.isNullOrEmpty(databaseName)}时返回 {@code defaultDatabaseType}.
+     *
+     * @param defaultDatabaseType 默认数据库方言类型
+     * @param connectionSession 客户端连接会话
+     * @return 数据库类型
+     */
     private static DatabaseType getParserDatabaseType(final DatabaseType defaultDatabaseType, final ConnectionSession connectionSession) {
         String databaseName = connectionSession.getUsedDatabaseName();
         if (Strings.isNullOrEmpty(databaseName)) {

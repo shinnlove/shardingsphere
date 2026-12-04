@@ -21,15 +21,26 @@ import org.apache.shardingsphere.infra.spi.type.typed.plugin.PluginTypeAndClassM
 import org.apache.shardingsphere.sharding.spi.ShardingAlgorithm;
 
 /**
+ * 通过 {@link PluginTypeAndClassMapper} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "SHARDING_ALGORITHM"}。
  * Sharding algorithm type and class mapper.
  */
 public final class ShardingAlgorithmTypeAndClassMapper implements PluginTypeAndClassMapper {
     
+    /**
+     * 返回固定值 {@code ShardingAlgorithm.class}.
+     *
+     * @see PluginTypeAndClassMapper#getPluginClass
+     */
     @Override
     public Class<ShardingAlgorithm> getPluginClass() {
         return ShardingAlgorithm.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code "SHARDING_ALGORITHM"}.
+     *
+     * @see PluginTypeAndClassMapper#getType
+     */
     @Override
     public String getType() {
         return "SHARDING_ALGORITHM";

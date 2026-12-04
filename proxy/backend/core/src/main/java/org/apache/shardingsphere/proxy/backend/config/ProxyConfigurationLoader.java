@@ -47,13 +47,16 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
+ * 从配置目录识别全局文件和每库文件。{@link #loadDatabaseConfigurations} 逐库检查名称唯一性，加载结果会在交给启动器前统一校验。
  * Proxy configuration loader.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ProxyConfigurationLoader {
     
+    /** Proxy 全局配置的默认文件名.  */
     private static final String GLOBAL_CONFIG_FILE = "global.yaml";
     
+    /** 每库配置文件的新命名格式，匹配当前目录下的文件名.  */
     private static final Pattern DATABASE_CONFIG_FILE_PATTERN = Pattern.compile("database-.+\\.yaml");
     
     // TODO remove COMPATIBLE_GLOBAL_CONFIG_FILE in next major version
@@ -75,11 +78,12 @@ public final class ProxyConfigurationLoader {
     private static final Pattern COMPATIBLE_DATABASE_CONFIG_FILE_PATTERN = Pattern.compile("config-.+\\.yaml");
     
     /**
+     * 装配全局配置和按逻辑库名索引的库配置，验证后把结果交给 Proxy 启动器。
      * Load configuration of ShardingSphere-Proxy.
      *
-     * @param path configuration path of ShardingSphere-Proxy
-     * @return configuration load result of ShardingSphere-Proxy
-     * @throws IOException IO exception
+     * @param path 路径 (configuration path of ShardingSphere-Proxy)
+     * @return 载入并校验后的代理配置 (configuration load result of ShardingSphere-Proxy)
+     * @throws IOException 配置或底层 I/O 操作失败 (IO exception)
      */
     public static ProxyConfigurationLoadResult load(final String path) throws IOException {
         YamlProxyServerConfiguration serverConfig = loadServerConfiguration(getGlobalConfigFile(path));
@@ -91,6 +95,12 @@ public final class ProxyConfigurationLoader {
         return result;
     }
     
+    /**
+     * 依次探查文件系统的 global.yaml、server.yaml，再按同样的新旧顺序尝试类路径资源.
+     *
+     * @param path 路径
+     * @return 配置文件
+     */
     private static File getGlobalConfigFile(final String path) {
         File globalFile = new File(path, GLOBAL_CONFIG_FILE);
         if (globalFile.exists()) {
@@ -107,6 +117,12 @@ public final class ProxyConfigurationLoader {
         return getResourceFile(String.join("/", path, COMPATIBLE_GLOBAL_CONFIG_FILE));
     }
     
+    /**
+     * 满足 {@code result.exists()}时返回 {@code result}.
+     *
+     * @param path 路径
+     * @return 配置文件
+     */
     @SneakyThrows(URISyntaxException.class)
     private static File getResourceFile(final String path) {
         File result = new File(path);
@@ -117,6 +133,13 @@ public final class ProxyConfigurationLoader {
         return null == url ? result : new File(url.toURI());
     }
     
+    /**
+     * 加载服务端配置.
+     *
+     * @param yamlFile YAML 配置文件
+     * @return {@code YamlProxyServerConfiguration} 类型的结果
+     * @throws IOException 配置或底层 I/O 操作失败
+     */
     private static YamlProxyServerConfiguration loadServerConfiguration(final File yamlFile) throws IOException {
         YamlProxyServerConfiguration result = YamlEngine.unmarshal(yamlFile, YamlProxyServerConfiguration.class);
         return rebuildGlobalRuleConfiguration(result);
@@ -145,6 +168,13 @@ public final class ProxyConfigurationLoader {
         return serverConfig;
     }
     
+    /**
+     * 加载数据库配置集合.
+     *
+     * @param configPath 配置路径
+     * @return 结果
+     * @throws IOException 配置或底层 I/O 操作失败
+     */
     private static Collection<ProxyDatabaseConfiguration> loadDatabaseConfigurations(final File configPath) throws IOException {
         File[] ruleConfigFiles = findRuleConfigurationFiles(configPath);
         Collection<String> loadedDatabaseNames = new HashSet<>(ruleConfigFiles.length);
@@ -159,6 +189,13 @@ public final class ProxyConfigurationLoader {
         return result;
     }
     
+    /**
+     * 跳过空配置，校验库名和同一文件内重复的规则类型，再交回上层进行跨文件重名检查.
+     *
+     * @param yamlFile YAML 配置文件
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @throws IOException 配置或底层 I/O 操作失败
+     */
     private static Optional<ProxyDatabaseConfiguration> loadDatabaseConfiguration(final File yamlFile) throws IOException {
         YamlProxyDatabaseConfiguration yamlConfig = YamlEngine.unmarshal(yamlFile, YamlProxyDatabaseConfiguration.class);
         if (yamlConfig.isEmpty()) {
@@ -171,6 +208,12 @@ public final class ProxyConfigurationLoader {
         return Optional.of(result);
     }
     
+    /**
+     * 按 Java 规则配置类计数，同一库文件内出现多份同类型规则时给出重复标签错误.
+     *
+     * @param ruleConfigs 规则配置集合
+     * @param yamlFile YAML 配置文件
+     */
     private static void checkDuplicateRule(final Collection<RuleConfiguration> ruleConfigs, final File yamlFile) {
         if (ruleConfigs.isEmpty()) {
             return;
@@ -181,6 +224,12 @@ public final class ProxyConfigurationLoader {
                 () -> new IllegalStateException(String.format("Duplicate rule tag `!%s` in file `%s`", getDuplicateRuleTagName(duplicateRuleConfig.get().getKey()), yamlFile.getName())));
     }
     
+    /**
+     * 上层入口见 {@link #checkDuplicateRule}.
+     *
+     * @param ruleConfigClass 规则配置类
+     * @return {@code Object} 类型的结果
+     */
     @SuppressWarnings("rawtypes")
     private static Object getDuplicateRuleTagName(final Class<? extends RuleConfiguration> ruleConfigClass) {
         Optional<YamlRuleConfigurationSwapper> result = ShardingSphereServiceLoader.getServiceInstances(YamlRuleConfigurationSwapper.class)
@@ -188,6 +237,12 @@ public final class ProxyConfigurationLoader {
         return result.orElseThrow(() -> new IllegalStateException("Not find rule tag name of class " + ruleConfigClass));
     }
     
+    /**
+     * 在当前目录匹配 database-*.yaml 和兼容的 config-*.yaml，文件内容中的 databaseName 决定逻辑库名.
+     *
+     * @param path 路径
+     * @return {@code File[]} 类型的结果
+     */
     private static File[] findRuleConfigurationFiles(final File path) {
         return path.listFiles(each -> DATABASE_CONFIG_FILE_PATTERN.matcher(each.getName()).matches() || COMPATIBLE_DATABASE_CONFIG_FILE_PATTERN.matcher(each.getName()).matches());
     }

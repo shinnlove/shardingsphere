@@ -26,6 +26,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.binder.context.segment.insert.keygen.engine.GeneratedKeyContextEngine#createGenerateKeyContext} 创建，用于在该次处理过程中传递上下文。
  * Generated key context.
  */
 @RequiredArgsConstructor

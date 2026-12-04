@@ -30,12 +30,16 @@ import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
 
 /**
+ * 扩展 {@link MySQLAuthenticator}，提供 {@code MySQLCachingSha2PasswordAuthenticator} 的专用实现。
  * Caching sha2 password authenticator for MySQL.
  *
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/page_caching_sha2_authentication_exchanges.html">Caching_sha2_password information</a>
  */
 public final class MySQLCachingSha2PasswordAuthenticator implements MySQLAuthenticator {
     
+    /**
+     * 此方法实现 {@link org.apache.shardingsphere.authentication.Authenticator#authenticate} 定义的契约.
+     */
     @Override
     public boolean authenticate(final ShardingSphereUser user, final Object[] authInfo) {
         byte[] authResponse = (byte[]) authInfo[0];
@@ -73,6 +77,11 @@ public final class MySQLCachingSha2PasswordAuthenticator implements MySQLAuthent
         }
     }
     
+    /**
+     * 取 {@code MySQLAuthenticationMethod.CACHING_SHA2_PASSWORD.getMethodName} 的返回值作为本次调用结果.
+     *
+     * @see org.apache.shardingsphere.authentication.Authenticator#getAuthenticationMethodName
+     */
     @Override
     public String getAuthenticationMethodName() {
         return MySQLAuthenticationMethod.CACHING_SHA2_PASSWORD.getMethodName();

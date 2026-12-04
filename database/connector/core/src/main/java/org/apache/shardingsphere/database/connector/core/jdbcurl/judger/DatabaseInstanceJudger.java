@@ -22,6 +22,7 @@ import lombok.NoArgsConstructor;
 import org.apache.shardingsphere.database.connector.core.jdbcurl.parser.ConnectionProperties;
 
 /**
+ * 从 {@link #isInSameDatabaseInstance} 可进入数据库方言适配的处理逻辑。
  * Database instance judger.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

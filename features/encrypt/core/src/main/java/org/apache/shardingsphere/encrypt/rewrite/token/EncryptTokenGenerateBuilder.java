@@ -48,11 +48,13 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 由 {@link org.apache.shardingsphere.encrypt.rewrite.context.EncryptSQLRewriteContextDecorator#createSQLTokenGeneratorBuilder} 构造。调用方可通过 {@link SQLTokenGeneratorBuilder} 的契约使用该实现。
  * SQL token generator builder for encrypt.
  */
 @RequiredArgsConstructor
 public final class EncryptTokenGenerateBuilder implements SQLTokenGeneratorBuilder {
     
+    /** 已绑定的语句上下文.  */
     private final SQLStatementContext sqlStatementContext;
     
     private final Collection<EncryptCondition> encryptConditions;
@@ -61,6 +63,11 @@ public final class EncryptTokenGenerateBuilder implements SQLTokenGeneratorBuild
     
     private final SQLRewriteContext sqlRewriteContext;
     
+    /**
+     * 处理 {@code getSQLTokenGenerators} 时使用 {@link EncryptSelectProjectionTokenGenerator}、{@link EncryptInsertSelectProjectionTokenGenerator}.
+     *
+     * @see SQLTokenGeneratorBuilder#getSQLTokenGenerators
+     */
     @Override
     public Collection<SQLTokenGenerator> getSQLTokenGenerators() {
         Collection<SQLTokenGenerator> result = new LinkedList<>();
@@ -86,6 +93,12 @@ public final class EncryptTokenGenerateBuilder implements SQLTokenGeneratorBuild
         return result;
     }
     
+    /**
+     * 添加改写标记生成器.
+     *
+     * @param sqlTokenGenerators sql token generators
+     * @param toBeAddedSQLTokenGenerator to be added SQL token generator
+     */
     private void addSQLTokenGenerator(final Collection<SQLTokenGenerator> sqlTokenGenerators, final SQLTokenGenerator toBeAddedSQLTokenGenerator) {
         if (toBeAddedSQLTokenGenerator.isGenerateSQLToken(sqlStatementContext)) {
             sqlTokenGenerators.add(toBeAddedSQLTokenGenerator);

@@ -27,6 +27,7 @@ import org.apache.shardingsphere.infra.util.yaml.YamlEngine;
 import org.apache.shardingsphere.mode.repository.cluster.ClusterPersistRepository;
 
 /**
+ * 数据管道中的{@code PipelineJobOffsetGovernanceRepository}，保存持久化仓库。
  * Pipeline job offset governance repository.
  */
 @RequiredArgsConstructor
@@ -35,19 +36,21 @@ public final class PipelineJobOffsetGovernanceRepository {
     private final ClusterPersistRepository repository;
     
     /**
+     * 将调用交给 {@code repository.persist}。
      * Persist job offset info.
      *
-     * @param jobId job id
-     * @param jobOffsetInfo job offset info
+     * @param jobId 作业标识 (job id)
+     * @param jobOffsetInfo 作业偏移量信息 (job offset info)
      */
     public void persist(final String jobId, final JobOffsetInfo jobOffsetInfo) {
         repository.persist(PipelineMetaDataNode.getJobOffsetPath(jobId), YamlEngine.marshal(new YamlJobOffsetInfoSwapper().swapToYamlConfiguration(jobOffsetInfo)));
     }
     
     /**
+     * 本方法包含 {@link YamlJobOffsetInfoSwapper}、{@link YamlJobOffsetInfo} 的构造逻辑。
      * Load job offset info.
      *
-     * @param jobId job id
+     * @param jobId 作业标识 (job id)
      * @return job offset info
      */
     public JobOffsetInfo load(final String jobId) {

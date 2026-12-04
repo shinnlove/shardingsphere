@@ -22,20 +22,40 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import java.util.Collection;
 
 /**
+ * 报告 {@code DuplicateRule} 错误。可从 {@link org.apache.shardingsphere.infra.config.rule.checker.DatabaseRuleConfigurationCheckEngine#checkTablesNotDuplicated} 的构造位置查看触发条件。
  * Duplicate rule exception.
  */
 public final class DuplicateRuleException extends RuleDefinitionException {
     
     private static final long serialVersionUID = -1738699538105858939L;
     
+    /**
+     * 以 {@code XOpenSQLState.DUPLICATE} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param ruleType 规则类型
+     * @param databaseName 逻辑数据库名称
+     * @param ruleNames 规则名称集合
+     */
     public DuplicateRuleException(final String ruleType, final String databaseName, final Collection<String> ruleNames) {
         super(XOpenSQLState.DUPLICATE, 4, "Duplicate %s rule names '%s' in database '%s'.", ruleType, ruleNames, databaseName);
     }
     
+    /**
+     * 以 {@code XOpenSQLState.DUPLICATE} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param ruleType 规则类型
+     * @param ruleNames 规则名称集合
+     */
     public DuplicateRuleException(final String ruleType, final Collection<String> ruleNames) {
         super(XOpenSQLState.DUPLICATE, 4, "Duplicate %s rule names '%s'.", ruleType, ruleNames);
     }
     
+    /**
+     * 以 {@code XOpenSQLState.DUPLICATE} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param type 类型
+     * @param databaseName 逻辑数据库名称
+     */
     public DuplicateRuleException(final String type, final String databaseName) {
         super(XOpenSQLState.DUPLICATE, 4, "Duplicate '%s' in database '%s'.", type, databaseName);
     }

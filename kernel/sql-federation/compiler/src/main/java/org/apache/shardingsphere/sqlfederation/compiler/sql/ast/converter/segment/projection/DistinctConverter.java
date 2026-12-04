@@ -28,6 +28,7 @@ import java.util.Collections;
 import java.util.Optional;
 
 /**
+ * 从 {@link #convert} 可进入联邦查询的处理逻辑。
  * Distinct converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

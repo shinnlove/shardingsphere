@@ -29,6 +29,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.In
 import java.util.Optional;
 
 /**
+ * 表示 {@code CREATE STREAMING JOB} 的语句模型。解析结果中的{@code jobName}、{@code jobProperties}、{@code comment} 由这个节点保存。
  * Create streaming job statement for Doris.
  */
 @Getter
@@ -51,11 +52,17 @@ public final class DorisCreateStreamingJobStatement extends DDLStatement {
     
     private InsertStatement insertStatement;
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public DorisCreateStreamingJobStatement(final DatabaseType databaseType) {
         super(databaseType);
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get job properties.
      *
      * @return job properties
@@ -65,6 +72,7 @@ public final class DorisCreateStreamingJobStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get comment.
      *
      * @return comment
@@ -74,6 +82,7 @@ public final class DorisCreateStreamingJobStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get source type.
      *
      * @return source type
@@ -83,6 +92,7 @@ public final class DorisCreateStreamingJobStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get source properties.
      *
      * @return source properties
@@ -92,6 +102,7 @@ public final class DorisCreateStreamingJobStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get target database.
      *
      * @return target database
@@ -101,6 +112,7 @@ public final class DorisCreateStreamingJobStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get target properties.
      *
      * @return target properties

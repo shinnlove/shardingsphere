@@ -30,6 +30,7 @@ import java.util.Arrays;
 import java.util.Collection;
 
 /**
+ * 由 {@link ReadwriteSplittingSQLRouter#decorateRouteContext} 构造。
  * Data source router for readwrite-splitting.
  */
 public final class ReadwriteSplittingDataSourceRouter {
@@ -44,10 +45,11 @@ public final class ReadwriteSplittingDataSourceRouter {
     }
     
     /**
+     * 处理 {@code route} 时使用 {@link StandardReadwriteSplittingDataSourceRouter}。
      * Route.
      *
-     * @param sqlStatementContext SQL statement context
-     * @param hintValueContext hint value context
+     * @param sqlStatementContext 已绑定的语句上下文 (SQL statement context)
+     * @param hintValueContext 从 SQL 提取的 Hint 信息 (hint value context)
      * @return routed data source name
      */
     public String route(final SQLStatementContext sqlStatementContext, final HintValueContext hintValueContext) {

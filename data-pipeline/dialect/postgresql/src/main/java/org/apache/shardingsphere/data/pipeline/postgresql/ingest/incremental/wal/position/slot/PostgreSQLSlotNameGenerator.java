@@ -25,6 +25,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 
 /**
+ * 从 {@link #getUniqueSlotName} 可进入数据管道的处理逻辑。
  * PostgreSQL slot name generator.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

@@ -21,12 +21,18 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.sharding.exception.ShardingSQLException;
 
 /**
+ * 在 数据分片 路径上报告 {@code InvalidBindingTables} 错误。可从 {@link org.apache.shardingsphere.sharding.rule.checker.ShardingRuleChecker#checkBindingTableConfiguration} 的构造位置查看触发条件。
  * Invalid binding tables exception.
  */
 public final class InvalidBindingTablesException extends ShardingSQLException {
     
     private static final long serialVersionUID = 6913516240331555395L;
     
+    /**
+     * 以 {@code XOpenSQLState.CHECK_OPTION_VIOLATION} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param message 消息
+     */
     public InvalidBindingTablesException(final String message) {
         super(XOpenSQLState.CHECK_OPTION_VIOLATION, 10, message);
     }

@@ -24,6 +24,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
+ * 保存 {@code PluginCategory} 的 YAML 配置形态。
  * YAML plugin category configuration.
  */
 @Getter

@@ -24,6 +24,7 @@ import org.apache.shardingsphere.infra.util.yaml.YamlConfiguration;
 import java.util.Properties;
 
 /**
+ * 保存 {@code PersistRepository} 的 YAML 配置形态。
  * YAML persist repository configuration.
  */
 @Getter
@@ -32,5 +33,6 @@ public final class YamlPersistRepositoryConfiguration implements YamlConfigurati
     
     private String type;
     
+    /** 配置属性.  */
     private Properties props = new Properties();
 }

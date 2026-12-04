@@ -21,6 +21,7 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 定义 数据库方言适配中的扩展契约。可从实现 {@link DefaultFunctionOption} 进入具体处理。
  * Dialect function option.
  */
 public interface DialectFunctionOption {
@@ -33,6 +34,7 @@ public interface DialectFunctionOption {
     Collection<String> getUnparenthesizedFunctionNames();
     
     /**
+     * 取 {@code Collections.emptySet} 的返回值作为本次调用结果。
      * Get unparenthesized qualified function names.
      *
      * @return unparenthesized qualified function names

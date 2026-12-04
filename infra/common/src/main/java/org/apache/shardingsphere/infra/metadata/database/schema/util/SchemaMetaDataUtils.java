@@ -49,16 +49,18 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #getMetaDataLoaderMaterials} 可进入该类型的处理逻辑。
  * Schema meta data utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class SchemaMetaDataUtils {
     
     /**
+     * 处理 {@code getMetaDataLoaderMaterials} 时使用 {@link DataNodes}。
      * Get meta data loader materials.
      *
-     * @param tableNames table name collection
-     * @param protocolType protocol type
+     * @param tableNames 参与语句的表名集合 (table name collection)
+     * @param protocolType 对外使用的数据库协议类型 (protocol type)
      * @param material material
      * @return meta data loader materials
      */
@@ -87,6 +89,14 @@ public final class SchemaMetaDataUtils {
         return result;
     }
     
+    /**
+     * 取得默认Schema 名称.
+     *
+     * @param material material
+     * @param dataSourceName 数据源名称
+     * @param storageType 存储类型
+     * @return 默认Schema 名称
+     */
     private static String getDefaultSchemaName(final GenericSchemaBuilderMaterial material, final String dataSourceName, final DatabaseType storageType) {
         DialectSchemaOption schemaOption = new DatabaseTypeRegistry(storageType).getDialectDatabaseMetaData().getSchemaOption();
         return schemaOption.isSchemaAvailable() || DialectSchemaSemantics.DATABASE_AS_SCHEMA == schemaOption.getSchemaSemantics()
@@ -94,6 +104,17 @@ public final class SchemaMetaDataUtils {
                 : material.getDefaultSchemaName();
     }
     
+    /**
+     * 处理 {@code buildMaterials} 时使用 {@link MetaDataLoaderMaterial}.
+     *
+     * @param material material
+     * @param dataSourceName 数据源名称
+     * @param actualTableNames 实际参与语句的表名集合
+     * @param storageType 存储类型
+     * @param defaultSchemaName 默认Schema 名称
+     * @param loadTableMetadataBatchSize 加载表元数据批量大小
+     * @return 结果
+     */
     private static Collection<MetaDataLoaderMaterial> buildMaterials(final GenericSchemaBuilderMaterial material, final String dataSourceName, final Collection<String> actualTableNames,
                                                                      final DatabaseType storageType, final String defaultSchemaName,
                                                                      final int loadTableMetadataBatchSize) {
@@ -105,10 +126,24 @@ public final class SchemaMetaDataUtils {
         return result;
     }
     
+    /**
+     * 取得数据源.
+     *
+     * @param material material
+     * @param dataSourceName 数据源名称
+     * @return 数据源
+     */
     private static DataSource getDataSource(final GenericSchemaBuilderMaterial material, final String dataSourceName) {
         return material.getStorageUnits().get(dataSourceName.contains(".") ? dataSourceName.split("\\.")[0] : dataSourceName).getDataSource();
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnsupportedActualDataNodeStructureException} 说明失败原因.
+     *
+     * @param notSupportThreeTierStructureStorageTypes not support three tier structure storage types
+     * @param dataNodes 实际数据节点集合
+     * @param tableName 表名
+     */
     private static void checkDataSourceTypeIncludeInstanceAndSetDatabaseTableMap(final Collection<DatabaseType> notSupportThreeTierStructureStorageTypes,
                                                                                  final DataNodes dataNodes, final String tableName) {
         for (DataNode dataNode : dataNodes.getDataNodes(tableName)) {
@@ -127,6 +162,16 @@ public final class SchemaMetaDataUtils {
                 .filter(each -> !new DatabaseTypeRegistry(each).getDialectDatabaseMetaData().getConnectionOption().isSupportThreeTierStorageStructure()).collect(Collectors.toList());
     }
     
+    /**
+     * 上层入口见 {@link #getMetaDataLoaderMaterials}.
+     *
+     * @param material material
+     * @param dataSourceTableGroups 数据源表分组集合
+     * @param dataNodes 实际数据节点集合
+     * @param table 表
+     * @param protocolType 对外使用的数据库协议类型
+     * @param tableNameLoadedFromStorage table name loaded from storage
+     */
     private static void addOneActualTableDataNode(final GenericSchemaBuilderMaterial material,
                                                   final Map<String, Collection<String>> dataSourceTableGroups, final DataNodes dataNodes, final String table,
                                                   final DatabaseType protocolType, final boolean tableNameLoadedFromStorage) {
@@ -140,11 +185,28 @@ public final class SchemaMetaDataUtils {
         addDataSourceTableGroups(dataSourceName, tableName, dataSourceTableGroups);
     }
     
+    /**
+     * 上层入口见 {@link #addOneActualTableDataNode}.
+     *
+     * @param material material
+     * @param dataNode 实际数据节点
+     * @return 条件满足时返回 true
+     */
     private static boolean isSameDataSourceNameSchemaName(final GenericSchemaBuilderMaterial material, final DataNode dataNode) {
         String dataSourceName = dataNode.getDataSourceName().contains(".") ? dataNode.getDataSourceName().split("\\.")[0] : dataNode.getDataSourceName();
         return material.getStorageUnits().containsKey(dataSourceName) && (null == dataNode.getSchemaName() || dataNode.getSchemaName().equalsIgnoreCase(material.getDefaultSchemaName()));
     }
     
+    /**
+     * 上层入口见 {@link #getMetaDataLoaderMaterials}.
+     *
+     * @param material material
+     * @param dataSourceTableGroups 数据源表分组集合
+     * @param dataNodes 实际数据节点集合
+     * @param table 表
+     * @param protocolType 对外使用的数据库协议类型
+     * @param tableNameLoadedFromStorage table name loaded from storage
+     */
     private static void addAllActualTableDataNode(final GenericSchemaBuilderMaterial material,
                                                   final Map<String, Collection<String>> dataSourceTableGroups, final DataNodes dataNodes, final String table,
                                                   final DatabaseType protocolType, final boolean tableNameLoadedFromStorage) {
@@ -157,16 +219,41 @@ public final class SchemaMetaDataUtils {
         }
     }
     
+    /**
+     * 取得表名.
+     *
+     * @param material material
+     * @param protocolType 对外使用的数据库协议类型
+     * @param dataNode 实际数据节点
+     * @param tableNameLoadedFromStorage table name loaded from storage
+     * @return 表名
+     */
     private static String getTableName(final GenericSchemaBuilderMaterial material, final DatabaseType protocolType, final DataNode dataNode,
                                        final boolean tableNameLoadedFromStorage) {
         return tableNameLoadedFromStorage ? dataNode.getTableName() : normalizeTableName(material, protocolType, dataNode.getDataSourceName(), dataNode.getTableName());
     }
     
+    /**
+     * 处理 {@code normalizeTableName} 时使用 {@link IdentifierValue}.
+     *
+     * @param material material
+     * @param protocolType 对外使用的数据库协议类型
+     * @param dataSourceName 数据源名称
+     * @param tableName 表名
+     * @return {@code String} 类型的结果
+     */
     private static String normalizeTableName(final GenericSchemaBuilderMaterial material, final DatabaseType protocolType, final String dataSourceName, final String tableName) {
         DatabaseType storageType = material.getStorageUnits().get(dataSourceName).getStorageType();
         return protocolType.equals(storageType) ? tableName : material.getIdentifierContext().normalizeStorage(IdentifierScope.TABLE, new IdentifierValue(tableName));
     }
     
+    /**
+     * 添加数据源表分组集合.
+     *
+     * @param dataSourceName 数据源名称
+     * @param tableName 表名
+     * @param dataSourceTableGroups 数据源表分组集合
+     */
     private static void addDataSourceTableGroups(final String dataSourceName, final String tableName, final Map<String, Collection<String>> dataSourceTableGroups) {
         Collection<String> tables = dataSourceTableGroups.getOrDefault(dataSourceName, new LinkedList<>());
         tables.add(tableName);

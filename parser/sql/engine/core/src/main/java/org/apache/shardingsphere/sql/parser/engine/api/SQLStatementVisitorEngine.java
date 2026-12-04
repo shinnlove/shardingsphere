@@ -30,6 +30,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.generic.Comme
 import org.apache.shardingsphere.sql.parser.statement.core.statement.SQLStatement;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。
  * SQL statement visitor engine.
  */
 @RequiredArgsConstructor

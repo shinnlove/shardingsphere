@@ -27,6 +27,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
+ * 通过 {@link ConnectionPropertiesParser} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "SQL92"}。
  * Connection properties parser of SQL92.
  */
 public final class SQL92ConnectionPropertiesParser implements ConnectionPropertiesParser {
@@ -35,6 +36,11 @@ public final class SQL92ConnectionPropertiesParser implements ConnectionProperti
     
     private static final Pattern URL_PATTERN = Pattern.compile("jdbc:.*", Pattern.CASE_INSENSITIVE);
     
+    /**
+     * 本方法包含 {@link UnrecognizedDatabaseURLException}、{@link ConnectionProperties} 的构造逻辑.
+     *
+     * @see ConnectionPropertiesParser#parse
+     */
     @Override
     public ConnectionProperties parse(final String url, final String username, final String catalog) {
         Matcher matcher = URL_PATTERN.matcher(url);
@@ -42,6 +48,11 @@ public final class SQL92ConnectionPropertiesParser implements ConnectionProperti
         return new ConnectionProperties("", DEFAULT_PORT, "", null, new Properties());
     }
     
+    /**
+     * 适用的数据库方言为 {@code "SQL92"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "SQL92";

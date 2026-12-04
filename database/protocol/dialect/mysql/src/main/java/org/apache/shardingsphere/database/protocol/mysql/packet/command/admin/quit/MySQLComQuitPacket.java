@@ -21,6 +21,7 @@ import org.apache.shardingsphere.database.protocol.mysql.packet.command.MySQLCom
 import org.apache.shardingsphere.database.protocol.mysql.packet.command.MySQLCommandPacketType;
 
 /**
+ * 表示 {@code MySQLComQuit} 协议包。
  * COM_QUIT command packet for MySQL.
  * 
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/page_protocol_com_quit.html">COM_QUIT</a>

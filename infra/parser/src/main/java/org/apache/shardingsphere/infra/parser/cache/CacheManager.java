@@ -23,6 +23,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 由 {@link SQLStatementCacheBuilder#build} 构造。
  * Cache manager.
  * @param <K> the type of keys maintained by this cache
  * @param <V> the type of mapped values

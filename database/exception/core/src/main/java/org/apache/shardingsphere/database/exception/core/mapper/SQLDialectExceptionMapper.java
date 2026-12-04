@@ -24,6 +24,7 @@ import org.apache.shardingsphere.infra.spi.annotation.SingletonSPI;
 import java.sql.SQLException;
 
 /**
+ * 继承 {@link DatabaseTypedSPI}，声明更具体的接口契约。
  * SQL dialect exception mapper.
  */
 @SingletonSPI

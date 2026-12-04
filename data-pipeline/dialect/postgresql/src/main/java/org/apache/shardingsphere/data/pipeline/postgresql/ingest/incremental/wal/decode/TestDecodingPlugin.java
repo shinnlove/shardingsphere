@@ -40,6 +40,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.postgresql.ingest.incremental.dumper.PostgreSQLIncrementalDumper#dump} 构造。调用方可通过 {@link DecodingPlugin} 的契约使用该实现。
  * Test decoding plugin.
  */
 @HighFrequencyInvocation
@@ -48,6 +49,11 @@ public final class TestDecodingPlugin implements DecodingPlugin {
     
     private final BaseTimestampUtils timestampUtils;
     
+    /**
+     * 处理 {@code decode} 时使用 {@link BeginTXEvent}、{@link CommitTXEvent}.
+     *
+     * @see DecodingPlugin#decode
+     */
     @Override
     public AbstractWALEvent decode(final ByteBuffer data, final BaseLogSequenceNumber logSequenceNumber) {
         AbstractWALEvent result;
@@ -63,10 +69,23 @@ public final class TestDecodingPlugin implements DecodingPlugin {
         return result;
     }
     
+    /**
+     * 取 {@code readNextSegment} 的返回值作为本次调用结果.
+     *
+     * @param data 待转换的数据
+     * @return {@code String} 类型的结果
+     */
     private String readEventType(final ByteBuffer data) {
         return readNextSegment(data);
     }
     
+    /**
+     * 读取表事件.
+     *
+     * @param data 待转换的数据
+     * @return 结果
+     * @throws IngestException 命中方法体中的异常分支
+     */
     private AbstractRowEvent readTableEvent(final ByteBuffer data) {
         String tableName = readTableName(data);
         String rowEventType = readRowEventType(data);
@@ -96,6 +115,12 @@ public final class TestDecodingPlugin implements DecodingPlugin {
         return result;
     }
     
+    /**
+     * 处理 {@code readWriteRowEvent} 时使用 {@link WriteRowEvent}.
+     *
+     * @param data 待转换的数据
+     * @return 结果
+     */
     private AbstractRowEvent readWriteRowEvent(final ByteBuffer data) {
         WriteRowEvent result = new WriteRowEvent();
         List<Object> afterColumns = new LinkedList<>();
@@ -106,6 +131,12 @@ public final class TestDecodingPlugin implements DecodingPlugin {
         return result;
     }
     
+    /**
+     * 读取更新行事件.
+     *
+     * @param data 待转换的数据
+     * @return 结果
+     */
     private AbstractRowEvent readUpdateRowEvent(final ByteBuffer data) {
         UpdateRowEvent result = new UpdateRowEvent();
         List<Object> afterColumns = new LinkedList<>();
@@ -116,6 +147,12 @@ public final class TestDecodingPlugin implements DecodingPlugin {
         return result;
     }
     
+    /**
+     * 读取删除行事件.
+     *
+     * @param data 待转换的数据
+     * @return 结果
+     */
     private AbstractRowEvent readDeleteRowEvent(final ByteBuffer data) {
         DeleteRowEvent result = new DeleteRowEvent();
         List<Object> afterColumns = new LinkedList<>();
@@ -126,15 +163,33 @@ public final class TestDecodingPlugin implements DecodingPlugin {
         return result;
     }
     
+    /**
+     * 取 {@code readNextSegment} 的返回值作为本次调用结果.
+     *
+     * @param data 待转换的数据
+     * @return {@code String} 类型的结果
+     */
     private String readTableName(final ByteBuffer data) {
         return readNextSegment(data);
     }
     
+    /**
+     * 读取行事件类型.
+     *
+     * @param data 待转换的数据
+     * @return {@code String} 类型的结果
+     */
     private String readRowEventType(final ByteBuffer data) {
         String result = readNextSegment(data);
         return result.substring(0, result.length() - 1);
     }
     
+    /**
+     * 读取列.
+     *
+     * @param data 待转换的数据
+     * @return {@code Object} 类型的结果
+     */
     private Object readColumn(final ByteBuffer data) {
         skipColumnName(data);
         String columnType = readColumnType(data);
@@ -151,6 +206,12 @@ public final class TestDecodingPlugin implements DecodingPlugin {
         }
     }
     
+    /**
+     * 读取列类型.
+     *
+     * @param data 待转换的数据
+     * @return {@code String} 类型的结果
+     */
     private String readColumnType(final ByteBuffer data) {
         StringBuilder eventType = new StringBuilder();
         while (data.hasRemaining()) {
@@ -163,6 +224,14 @@ public final class TestDecodingPlugin implements DecodingPlugin {
         return eventType.toString();
     }
     
+    /**
+     * 读取列数据.
+     *
+     * @param data 待转换的数据
+     * @param columnType 列类型
+     * @return {@code Object} 类型的结果
+     * @throws DecodingException 命中方法体中的异常分支
+     */
     private Object readColumnData(final ByteBuffer data, final String columnType) {
         data.mark();
         if ('n' == data.get() && data.remaining() >= 3 && 'u' == data.get() && 'l' == data.get()) {
@@ -214,6 +283,12 @@ public final class TestDecodingPlugin implements DecodingPlugin {
         }
     }
     
+    /**
+     * 由 {@link #decode} 和 {@link #readEventType} 复用该处理步骤.
+     *
+     * @param data 待转换的数据
+     * @return {@code String} 类型的结果
+     */
     private String readNextSegment(final ByteBuffer data) {
         StringBuilder eventType = new StringBuilder();
         while (data.hasRemaining()) {
@@ -226,6 +301,13 @@ public final class TestDecodingPlugin implements DecodingPlugin {
         return eventType.toString();
     }
     
+    /**
+     * 校验失败的分支使用 {@code IngestException} 说明失败原因.
+     *
+     * @param data 待转换的数据
+     * @return {@code String} 类型的结果
+     * @throws IngestException 命中方法体中的异常分支
+     */
     private String readNextJson(final ByteBuffer data) {
         data.get();
         int offset = 0;
@@ -253,6 +335,14 @@ public final class TestDecodingPlugin implements DecodingPlugin {
         return null;
     }
     
+    /**
+     * 读取字符串片段.
+     *
+     * @param data 待转换的数据
+     * @param startPosition 启动位置
+     * @param offset 偏移量
+     * @return {@code String} 类型的结果
+     */
     private String readStringSegment(final ByteBuffer data, final int startPosition, final int offset) {
         byte[] result = new byte[offset];
         for (int i = 0; i < offset; i++) {
@@ -261,6 +351,12 @@ public final class TestDecodingPlugin implements DecodingPlugin {
         return new String(result, StandardCharsets.UTF_8);
     }
     
+    /**
+     * 为 {@link #readColumnData} 计算所需结果，返回路径使用 {@code readStringSegment(data, startPosition, offset)}.
+     *
+     * @param data 待转换的数据
+     * @return {@code String} 类型的结果
+     */
     private String readNextString(final ByteBuffer data) {
         int offset = 0;
         data.get();

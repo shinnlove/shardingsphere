@@ -39,19 +39,27 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.backend.handler.data.DatabaseProxyBackendHandlerFactory#newInstance} 构造。调用方可通过 {@link DatabaseProxyBackendHandler} 的契约使用该实现。
  * Unicast database proxy backend handler.
  */
 @RequiredArgsConstructor
 public final class UnicastDatabaseProxyBackendHandler implements DatabaseProxyBackendHandler {
     
+    /** 本次查询的语句、实参及连接上下文.  */
     private final QueryContext queryContext;
     
     private final ContextManager contextManager;
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
     private DatabaseProxyConnector databaseProxyConnector;
     
+    /**
+     * 在处理过程中构造 {@link EmptyStorageUnitException}.
+     *
+     * @see org.apache.shardingsphere.proxy.backend.handler.ProxyBackendHandler#execute
+     */
     @Override
     public ResponseHeader execute() throws SQLException {
         String originalDatabaseName = connectionSession.getCurrentDatabaseName();
@@ -66,6 +74,11 @@ public final class UnicastDatabaseProxyBackendHandler implements DatabaseProxyBa
         }
     }
     
+    /**
+     * 处理 {@code getFirstDatabaseName} 时使用 {@link AuthorityChecker}.
+     *
+     * @return {@code String} 类型的结果
+     */
     private String getFirstDatabaseName() {
         Collection<String> databaseNames = contextManager.getAllDatabaseNames();
         ShardingSpherePreconditions.checkNotEmpty(databaseNames, NoDatabaseSelectedException::new);
@@ -80,16 +93,31 @@ public final class UnicastDatabaseProxyBackendHandler implements DatabaseProxyBa
         return result.get();
     }
     
+    /**
+     * 取 {@code databaseProxyConnector.next} 的返回值作为本次调用结果.
+     *
+     * @see org.apache.shardingsphere.proxy.backend.handler.ProxyBackendHandler#next
+     */
     @Override
     public boolean next() throws SQLException {
         return databaseProxyConnector.next();
     }
     
+    /**
+     * 取 {@code databaseProxyConnector.getRowData} 的返回值作为本次调用结果.
+     *
+     * @see org.apache.shardingsphere.proxy.backend.handler.ProxyBackendHandler#getRowData
+     */
     @Override
     public QueryResponseRow getRowData() throws SQLException {
         return databaseProxyConnector.getRowData();
     }
     
+    /**
+     * 关闭底层委托持有的资源.
+     *
+     * @see org.apache.shardingsphere.proxy.backend.handler.ProxyBackendHandler#close
+     */
     @Override
     public void close() throws SQLException {
         if (null != databaseProxyConnector) {

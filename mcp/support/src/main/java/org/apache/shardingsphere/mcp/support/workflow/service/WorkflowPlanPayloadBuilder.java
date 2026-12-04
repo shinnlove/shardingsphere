@@ -36,15 +36,17 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 从 {@link #build} 可进入MCP 服务的处理逻辑。
  * Workflow plan payload builder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class WorkflowPlanPayloadBuilder {
     
     /**
+     * 上层入口见 {@link #buildWithArtifacts}。
      * Build one workflow-plan payload map.
      *
-     * @param snapshot workflow snapshot
+     * @param snapshot 快照 (workflow snapshot)
      * @return workflow-plan payload
      */
     public static Map<String, Object> build(final WorkflowContextSnapshot snapshot) {
@@ -70,6 +72,12 @@ public final class WorkflowPlanPayloadBuilder {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #build}.
+     *
+     * @param snapshot 快照
+     * @return {@code String} 类型的结果
+     */
     private static String createSummary(final WorkflowContextSnapshot snapshot) {
         String workflowKind = snapshot.getWorkflowKind().getValue();
         if (WorkflowLifecycle.STATUS_CLARIFYING.equals(snapshot.getStatus())) {
@@ -101,6 +109,12 @@ public final class WorkflowPlanPayloadBuilder {
         return WorkflowLifecycle.STATUS_FAILED.equals(snapshot.getStatus()) ? "terminal" : "planning";
     }
     
+    /**
+     * 满足 {@code null == snapshot.getRequest()}时提前结束本次处理.
+     *
+     * @param result 结果
+     * @param snapshot 快照
+     */
     private static void appendSecretReferenceSummary(final Map<String, Object> result, final WorkflowContextSnapshot snapshot) {
         if (null == snapshot.getRequest()) {
             return;
@@ -111,6 +125,12 @@ public final class WorkflowPlanPayloadBuilder {
         }
     }
     
+    /**
+     * 上层入口见 {@link #build}.
+     *
+     * @param clarifiedIntent clarified intent
+     * @return 结果
+     */
     private static Map<String, Object> createIntentInference(final ClarifiedIntent clarifiedIntent) {
         Map<String, Object> result = new LinkedHashMap<>(3, 1F);
         result.put(WorkflowFieldNames.OPERATION_TYPE, clarifiedIntent.getOperationType());
@@ -119,6 +139,12 @@ public final class WorkflowPlanPayloadBuilder {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #build}.
+     *
+     * @param snapshot 快照
+     * @return 结果
+     */
     private static Map<String, Object> createReviewFocus(final WorkflowContextSnapshot snapshot) {
         Map<String, Object> result = new LinkedHashMap<>(5, 1F);
         boolean manualOnly = WorkflowLifecycle.EXECUTION_MODE_MANUAL_ONLY.equals(snapshot.getInteractionPlan().getExecutionMode());
@@ -129,6 +155,12 @@ public final class WorkflowPlanPayloadBuilder {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #build}.
+     *
+     * @param snapshot 快照
+     * @return 结果
+     */
     private static Map<String, Object> createArgumentProvenance(final WorkflowContextSnapshot snapshot) {
         WorkflowRequest request = snapshot.getRequest();
         if (null == request) {
@@ -150,6 +182,13 @@ public final class WorkflowPlanPayloadBuilder {
         return result;
     }
     
+    /**
+     * 为 {@link #createArgumentProvenance} 计算所需结果，返回路径使用 {@code "user_provided"}.
+     *
+     * @param fieldName 字段名称
+     * @param value 值
+     * @return {@code String} 类型的结果
+     */
     private static String resolveModeProvenance(final String fieldName, final String value) {
         if (value.isEmpty() || isDefaultMode(fieldName, value)) {
             return "server_defaulted";
@@ -157,12 +196,25 @@ public final class WorkflowPlanPayloadBuilder {
         return "user_provided";
     }
     
+    /**
+     * 判断默认模式条件是否成立.
+     *
+     * @param fieldName 字段名称
+     * @param value 值
+     * @return 条件满足时返回 true
+     */
     private static boolean isDefaultMode(final String fieldName, final String value) {
         return WorkflowFieldNames.DELIVERY_MODE.equals(fieldName)
                 ? WorkflowLifecycle.DELIVERY_MODE_ALL_AT_ONCE.equals(value)
                 : WorkflowLifecycle.EXECUTION_MODE_REVIEW_THEN_EXECUTE.equals(value);
     }
     
+    /**
+     * 可从本类的 {@link #createArgumentProvenance} 跟入此方法.
+     *
+     * @param snapshot 快照
+     * @return 按键组织的结果映射
+     */
     private static Map<String, Object> getInferredValues(final WorkflowContextSnapshot snapshot) {
         return null == snapshot.getClarifiedIntent() ? Map.of() : snapshot.getClarifiedIntent().getInferredValues();
     }
@@ -177,6 +229,12 @@ public final class WorkflowPlanPayloadBuilder {
         }
     }
     
+    /**
+     * 上层入口见 {@link #createReviewFocus}.
+     *
+     * @param snapshot 快照
+     * @return 结果
+     */
     private static List<String> createReviewArtifactCategories(final WorkflowContextSnapshot snapshot) {
         List<String> result = new LinkedList<>();
         if (!snapshot.getRuleArtifacts().isEmpty()) {
@@ -188,6 +246,12 @@ public final class WorkflowPlanPayloadBuilder {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #createReviewFocus}.
+     *
+     * @param snapshot 快照
+     * @return 结果
+     */
     private static List<String> createReviewSideEffectScope(final WorkflowContextSnapshot snapshot) {
         List<String> result = new LinkedList<>();
         if (!snapshot.getRuleArtifacts().isEmpty()) {
@@ -196,6 +260,12 @@ public final class WorkflowPlanPayloadBuilder {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #createReviewFocus}.
+     *
+     * @param snapshot 快照
+     * @return {@code String} 类型的结果
+     */
     private static String createNextReviewAction(final WorkflowContextSnapshot snapshot) {
         if (WorkflowLifecycle.STATUS_CLARIFYING.equals(snapshot.getStatus())) {
             return "answer_clarification_questions";

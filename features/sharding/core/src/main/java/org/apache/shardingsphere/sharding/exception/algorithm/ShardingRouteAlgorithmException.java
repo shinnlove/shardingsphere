@@ -23,12 +23,19 @@ import org.apache.shardingsphere.sharding.exception.ShardingSQLException;
 import java.util.Collection;
 
 /**
+ * 在 数据分片 路径上报告 {@code ShardingRouteAlgorithm} 错误。
  * Sharding route algorithm exception.
  */
 public final class ShardingRouteAlgorithmException extends ShardingSQLException {
     
     private static final long serialVersionUID = -1935526748399934543L;
     
+    /**
+     * 以 {@code XOpenSQLState.GENERAL_ERROR} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param routedTargetName routed target name
+     * @param availableTargetNames 算法可选择的目标名
+     */
     public ShardingRouteAlgorithmException(final String routedTargetName, final Collection<String> availableTargetNames) {
         super(XOpenSQLState.GENERAL_ERROR, 51, "Routed target '%s' does not exist, available targets are '%s'.", routedTargetName, availableTargetNames.toString());
     }

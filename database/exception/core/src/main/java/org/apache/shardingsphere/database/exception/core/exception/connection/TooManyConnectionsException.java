@@ -20,6 +20,7 @@ package org.apache.shardingsphere.database.exception.core.exception.connection;
 import org.apache.shardingsphere.database.exception.core.exception.SQLDialectException;
 
 /**
+ * 报告 {@code TooManyConnections} 错误。
  * Too many connections exception.
  */
 public final class TooManyConnectionsException extends SQLDialectException {

@@ -27,20 +27,36 @@ import org.apache.shardingsphere.infra.rule.builder.global.GlobalRuleBuilder;
 import java.util.Collection;
 
 /**
+ * 通过 {@link GlobalRuleBuilder} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code GlobalClockRuleConfiguration.class}。
  * Global clock rule builder.
  */
 public final class GlobalClockRuleBuilder implements GlobalRuleBuilder<GlobalClockRuleConfiguration> {
     
+    /**
+     * 创建 {@link GlobalClockRule} 作为返回值.
+     *
+     * @see GlobalRuleBuilder#build
+     */
     @Override
     public GlobalClockRule build(final GlobalClockRuleConfiguration ruleConfig, final Collection<ShardingSphereDatabase> databases, final ConfigurationProperties props) {
         return new GlobalClockRule(ruleConfig);
     }
     
+    /**
+     * 排序值为 {@code GlobalClockOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return GlobalClockOrder.ORDER;
     }
     
+    /**
+     * 匹配的目标类型为 {@code GlobalClockRuleConfiguration.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<GlobalClockRuleConfiguration> getTypeClass() {
         return GlobalClockRuleConfiguration.class;

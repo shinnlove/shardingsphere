@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.ToString;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.consistencycheck.table.DataMatchTableDataConsistencyChecker.DataMatchTableInventoryChecker#preCheck} 构造。
  * Table data consistency check result.
  */
 @Getter
@@ -42,6 +43,7 @@ public final class TableDataConsistencyCheckResult {
     }
     
     /**
+     * 最终按 {@code null != ignoredType} 判断。
      * Is ignored.
      *
      * @return ignored or not
@@ -51,6 +53,7 @@ public final class TableDataConsistencyCheckResult {
     }
     
     /**
+     * 最终按 {@code null == ignoredType && matched} 判断。
      * Is count and content matched.
      *
      * @return matched or not
@@ -60,6 +63,7 @@ public final class TableDataConsistencyCheckResult {
     }
     
     /**
+     * 最终按 {@code isMatched() || isIgnored()} 判断。
      * Is successful.
      *
      * @return successful or not

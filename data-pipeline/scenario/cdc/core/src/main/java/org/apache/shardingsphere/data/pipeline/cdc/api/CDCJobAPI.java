@@ -96,6 +96,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
+ * 通过 {@link TransmissionJobAPI} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "STREAMING"}。
  * CDC job API.
  */
 @Slf4j
@@ -111,6 +112,9 @@ public final class CDCJobAPI implements TransmissionJobAPI {
     
     private final YamlRuleConfigurationSwapperEngine ruleConfigSwapperEngine;
     
+    /**
+     * 初始化 {@code jobType}，由 {@code CDCJobType} 承担该对象内的相应职责.
+     */
     public CDCJobAPI() {
         jobType = new CDCJobType();
         jobManager = new PipelineJobManager(jobType);
@@ -120,11 +124,12 @@ public final class CDCJobAPI implements TransmissionJobAPI {
     }
     
     /**
+     * 本方法包含 {@link PipelineContextKey}、{@link PipelineJobCreationWithInvalidShardingCountException} 的构造逻辑。
      * Create CDC job.
      *
      * @param param CDC job parameter
      * @param sinkType sink type
-     * @param sinkProps sink properties
+     * @param sinkProps 配置属性 (sink properties)
      * @return job id
      */
     public String create(final StreamDataParameter param, final CDCSinkType sinkType, final Properties sinkProps) {
@@ -147,6 +152,15 @@ public final class CDCJobAPI implements TransmissionJobAPI {
         return jobConfig.getJobId();
     }
     
+    /**
+     * 构建作业配置.构造过程使用 {@link CDCJobId}.
+     *
+     * @param param param
+     * @param sinkType sink type
+     * @param sinkProps 配置属性
+     * @param contextKey 上下文键
+     * @return {@code CDCJobConfiguration} 类型的结果
+     */
     private CDCJobConfiguration buildJobConfiguration(final StreamDataParameter param, final CDCSinkType sinkType, final Properties sinkProps, final PipelineContextKey contextKey) {
         List<String> schemaTableNames = param.getSchemaTableNames();
         Collections.sort(schemaTableNames);
@@ -160,6 +174,12 @@ public final class CDCJobAPI implements TransmissionJobAPI {
                 tableFirstDataNodes, jobDataNodeLines, param.isDecodeWithTransaction(), new SinkConfiguration(sinkType, sinkProps), 1, 0);
     }
     
+    /**
+     * 取得数据源配置.
+     *
+     * @param database 数据库
+     * @return 数据源配置
+     */
     private ShardingSpherePipelineDataSourceConfiguration getDataSourceConfiguration(final ShardingSphereDatabase database) {
         Map<String, Map<String, Object>> dataSourcePoolProps = new HashMap<>(database.getResourceMetaData().getStorageUnits().size(), 1F);
         for (Entry<String, StorageUnit> entry : database.getResourceMetaData().getStorageUnits().entrySet()) {
@@ -172,11 +192,21 @@ public final class CDCJobAPI implements TransmissionJobAPI {
         return new ShardingSpherePipelineDataSourceConfiguration(targetRootConfig);
     }
     
+    /**
+     * 检查作业配置.
+     *
+     * @param jobConfig 作业配置
+     */
     private void checkJobConfiguration(final CDCJobConfiguration jobConfig) {
         checkDataSources(jobConfig);
         checkSchemaTableNames(jobConfig.getSchemaTableNames());
     }
     
+    /**
+     * 检查数据源集合.
+     *
+     * @param jobConfig 作业配置
+     */
     private void checkDataSources(final CDCJobConfiguration jobConfig) {
         Map<String, DataSourcePoolProperties> dataSources = jobConfig.getDataSourceConfig().getDataSourcePoolPropertiesMap();
         for (DataNode each : getDataNodes(jobConfig)) {
@@ -185,10 +215,21 @@ public final class CDCJobAPI implements TransmissionJobAPI {
         }
     }
     
+    /**
+     * 取得数据节点集合.
+     *
+     * @param jobConfig 作业配置
+     * @return 数据节点集合
+     */
     private Collection<DataNode> getDataNodes(final CDCJobConfiguration jobConfig) {
         return jobConfig.getJobShardingDataNodes().stream().flatMap(each -> each.getEntries().stream()).flatMap(dataNodeEntry -> dataNodeEntry.getDataNodes().stream()).collect(Collectors.toList());
     }
     
+    /**
+     * 检查Schema参与语句的表名集合.
+     *
+     * @param schemaTableNames Schema参与语句的表名集合
+     */
     private void checkSchemaTableNames(final Collection<String> schemaTableNames) {
         Set<ShardingSphereIdentifier> tableNames = new HashSet<>(schemaTableNames.size(), 1F);
         for (String each : schemaTableNames) {
@@ -198,6 +239,12 @@ public final class CDCJobAPI implements TransmissionJobAPI {
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code PrepareJobWithGetBinlogPositionException} 说明失败原因.
+     *
+     * @param jobConfig 作业配置
+     * @throws PrepareJobWithGetBinlogPositionException 命中方法体中的异常分支
+     */
     @SuppressWarnings({"rawtypes", "unchecked"})
     private void initIncrementalPosition(final CDCJobConfiguration jobConfig) {
         String jobId = jobConfig.getJobId();
@@ -218,6 +265,14 @@ public final class CDCJobAPI implements TransmissionJobAPI {
         }
     }
     
+    /**
+     * 处理 {@code buildDumperContext} 时使用 {@link IncrementalDumperContext}、{@link DumperCommonContext}.
+     *
+     * @param jobConfig 作业配置
+     * @param jobShardingItem 作业分片条目
+     * @param tableAndSchemaNameMapper table and schema name mapper
+     * @return {@code IncrementalDumperContext} 类型的结果
+     */
     private IncrementalDumperContext buildDumperContext(final CDCJobConfiguration jobConfig, final int jobShardingItem, final TableAndSchemaNameMapper tableAndSchemaNameMapper) {
         JobDataNodeLine dataNodeLine = jobConfig.getJobShardingDataNodes().get(jobShardingItem);
         String dataSourceName = dataNodeLine.getEntries().iterator().next().getDataNodes().iterator().next().getDataSourceName();
@@ -226,6 +281,15 @@ public final class CDCJobAPI implements TransmissionJobAPI {
                 jobConfig.getJobId(), jobConfig.isDecodeWithTX());
     }
     
+    /**
+     * 处理 {@code getTransmissionJobItemProgress} 时使用 {@link TransmissionJobItemProgress}、{@link IncrementalTaskPositionManager}.
+     *
+     * @param jobConfig 作业配置
+     * @param dataSourceManager data source manager
+     * @param incrementalDumperContext incremental dumper context
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private TransmissionJobItemProgress getTransmissionJobItemProgress(final CDCJobConfiguration jobConfig, final PipelineDataSourceManager dataSourceManager,
                                                                        final IncrementalDumperContext incrementalDumperContext) throws SQLException {
         TransmissionJobItemProgress result = new TransmissionJobItemProgress();
@@ -238,9 +302,10 @@ public final class CDCJobAPI implements TransmissionJobAPI {
     }
     
     /**
+     * 处理 {@code start} 时使用 {@link CDCJob}。
      * Start CDC job.
      *
-     * @param jobId job id
+     * @param jobId 作业标识 (job id)
      * @param sink sink
      */
     public void start(final String jobId, final PipelineSink sink) {
@@ -339,9 +404,10 @@ public final class CDCJobAPI implements TransmissionJobAPI {
     }
     
     /**
+     * 处理 {@code getJobItemInfos} 时使用 {@link PipelineJobConfigurationManager}、{@link TransmissionJobManager}。
      * Get job item infos.
      *
-     * @param jobId job id
+     * @param jobId 作业标识 (job id)
      * @return job item infos
      */
     public Collection<CDCJobItemInfo> getJobItemInfos(final String jobId) {
@@ -357,6 +423,14 @@ public final class CDCJobAPI implements TransmissionJobAPI {
         return result;
     }
     
+    /**
+     * 取得当前位置.
+     *
+     * @param database 数据库
+     * @param dataSourceName 数据源名称
+     * @return 当前位置
+     * @throws PipelineInternalException 命中方法体中的异常分支
+     */
     private String getCurrentPosition(final ShardingSphereDatabase database, final String dataSourceName) {
         StorageUnit storageUnit = database.getResourceMetaData().getStorageUnits().get(dataSourceName);
         DialectPipelineSQLBuilder sqlBuilder = DatabaseTypedSPILoader.getService(DialectPipelineSQLBuilder.class, storageUnit.getStorageType());
@@ -375,14 +449,25 @@ public final class CDCJobAPI implements TransmissionJobAPI {
         }
     }
     
+    /**
+     * 此实现保留空方法体，调用后直接返回.
+     */
     @Override
     public void commit(final String jobId) {
     }
     
+    /**
+     * 此实现保留空方法体，调用后直接返回.
+     */
     @Override
     public void rollback(final String jobId) {
     }
     
+    /**
+     * 此实现的类型标识为 {@code "STREAMING"}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#getType
+     */
     @Override
     public String getType() {
         return "STREAMING";

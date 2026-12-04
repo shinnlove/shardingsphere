@@ -54,6 +54,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitCreateView} 处理 {@code CreateView} 语法分支。
  * DDL statement visitor for Presto.
  */
 public final class PrestoDDLStatementVisitor extends PrestoStatementVisitor implements DDLStatementVisitor {
@@ -62,6 +63,9 @@ public final class PrestoDDLStatementVisitor extends PrestoStatementVisitor impl
         super(databaseType);
     }
     
+    /**
+     * 访问 {@code CreateView} 语法节点，构造 {@code CreateViewStatement}.
+     */
     @Override
     public ASTNode visitCreateView(final CreateViewContext ctx) {
         CreateViewStatement result = new CreateViewStatement(getDatabaseType());
@@ -72,12 +76,18 @@ public final class PrestoDDLStatementVisitor extends PrestoStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code DropView} 语法节点，构造 {@code DropViewStatement}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitDropView(final DropViewContext ctx) {
         return new DropViewStatement(getDatabaseType(), ((CollectionValue<SimpleTableSegment>) visit(ctx.viewNames())).getValue(), null != ctx.ifExists());
     }
     
+    /**
+     * 访问 {@code CreateTable} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitCreateTable(final CreateTableContext ctx) {
@@ -103,10 +113,19 @@ public final class PrestoDDLStatementVisitor extends PrestoStatementVisitor impl
                 .build();
     }
     
+    /**
+     * 创建查询语句.构造过程使用 {@link PrestoDMLStatementVisitor}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code SelectStatement} 类型的结果
+     */
     private SelectStatement createSelectStatement(final SelectContext ctx) {
         return (SelectStatement) new PrestoDMLStatementVisitor(getDatabaseType()).visit(ctx);
     }
     
+    /**
+     * 访问 {@code CreateDefinitionClause} 语法节点，构造 {@code CollectionValue}.
+     */
     @Override
     public ASTNode visitCreateDefinitionClause(final CreateDefinitionClauseContext ctx) {
         CollectionValue<CreateDefinitionSegment> result = new CollectionValue<>();
@@ -118,11 +137,17 @@ public final class PrestoDDLStatementVisitor extends PrestoStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code CharsetName} 语法节点，构造 {@code CharsetNameSegment}.
+     */
     @Override
     public ASTNode visitCharsetName(final CharsetNameContext ctx) {
         return new CharsetNameSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.getText());
     }
     
+    /**
+     * 访问 {@code ColumnDefinition} 语法节点，构造 {@code ColumnSegment}、{@code ColumnDefinitionSegment}.
+     */
     @Override
     public ASTNode visitColumnDefinition(final ColumnDefinitionContext ctx) {
         ColumnSegment column = new ColumnSegment(ctx.column_name.start.getStartIndex(), ctx.column_name.stop.getStopIndex(), (IdentifierValue) visit(ctx.column_name));
@@ -130,16 +155,30 @@ public final class PrestoDDLStatementVisitor extends PrestoStatementVisitor impl
         return new ColumnDefinitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), column, dataTypeSegment, false, false, getText(ctx));
     }
     
+    /**
+     * 取得文本.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 文本
+     */
     private String getText(final ParserRuleContext ctx) {
         return ctx.start.getInputStream().getText(new Interval(ctx.start.getStartIndex(), ctx.stop.getStopIndex()));
     }
     
+    /**
+     * 访问 {@code DropTable} 语法节点，构造 {@code DropTableStatement}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitDropTable(final DropTableContext ctx) {
         return new DropTableStatement(getDatabaseType(), ((CollectionValue<SimpleTableSegment>) visit(ctx.tableList())).getValue(), null != ctx.ifExists(), false);
     }
     
+    /**
+     * 访问 {@code FunctionName} 语法节点，构造 {@code FunctionNameSegment}.
+     *
+     * @see PrestoStatementVisitor#visitFunctionName
+     */
     @Override
     public ASTNode visitFunctionName(final FunctionNameContext ctx) {
         FunctionNameSegment result = new FunctionNameSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), (IdentifierValue) visit(ctx.identifier()));

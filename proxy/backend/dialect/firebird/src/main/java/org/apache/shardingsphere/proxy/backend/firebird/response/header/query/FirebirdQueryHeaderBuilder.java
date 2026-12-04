@@ -25,6 +25,7 @@ import org.apache.shardingsphere.proxy.backend.response.header.query.QueryHeader
 import java.sql.SQLException;
 
 /**
+ * 通过 {@link QueryHeaderBuilder} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "Firebird"}。
  * Query header builder for Firebird.
  */
 public final class FirebirdQueryHeaderBuilder implements QueryHeaderBuilder {
@@ -35,6 +36,11 @@ public final class FirebirdQueryHeaderBuilder implements QueryHeaderBuilder {
     
     private static final boolean UNUSED_BOOLEAN_FIELD = false;
     
+    /**
+     * 在处理过程中构造 {@link QueryHeader}.
+     *
+     * @see QueryHeaderBuilder#build
+     */
     @Override
     public QueryHeader build(final ShardingSphereResultSetMetaData resultSetMetaData, final ShardingSphereDatabase database, final String columnName, final String columnLabel,
                              final int columnIndex) throws SQLException {
@@ -45,6 +51,11 @@ public final class FirebirdQueryHeaderBuilder implements QueryHeaderBuilder {
                 UNUSED_INT_FIELD, UNUSED_BOOLEAN_FIELD, UNUSED_BOOLEAN_FIELD, UNUSED_BOOLEAN_FIELD, UNUSED_BOOLEAN_FIELD);
     }
     
+    /**
+     * 适用的数据库方言为 {@code "Firebird"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "Firebird";

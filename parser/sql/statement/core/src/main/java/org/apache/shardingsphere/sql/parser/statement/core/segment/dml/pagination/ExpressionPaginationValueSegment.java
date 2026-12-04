@@ -20,11 +20,13 @@ package org.apache.shardingsphere.sql.parser.statement.core.segment.dml.paginati
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.ExpressionSegment;
 
 /**
+ * 定义 SQL 解析中的扩展契约。可从实现 {@link org.apache.shardingsphere.sql.parser.statement.core.segment.dml.pagination.limit.ExpressionLimitValueSegment} 进入具体处理。
  * Pagination value segment for expression.
  */
 public interface ExpressionPaginationValueSegment extends PaginationValueSegment {
     
     /**
+     * 取得表达式。
      * Get expression segment.
      *
      * @return expression segment

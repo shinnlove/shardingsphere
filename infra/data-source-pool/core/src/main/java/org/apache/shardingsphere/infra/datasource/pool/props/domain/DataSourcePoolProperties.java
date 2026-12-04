@@ -35,6 +35,7 @@ import java.util.Map.Entry;
 import java.util.Optional;
 
 /**
+ * {@code DataSourcePoolProperties}，保存{@code poolClassName}、{@code connectionPropertySynonyms}、{@code poolPropertySynonyms}。
  * Data source pool properties.
  */
 @Getter
@@ -50,6 +51,12 @@ public final class DataSourcePoolProperties {
     
     private final CustomDataSourcePoolProperties customProperties;
     
+    /**
+     * 初始化 {@code connectionPropertySynonyms}，由 {@code ConnectionPropertySynonyms} 承担该对象内的相应职责.
+     *
+     * @param poolClassName 连接池类型名称
+     * @param props 配置属性
+     */
     public DataSourcePoolProperties(final String poolClassName, final Map<String, Object> props) {
         Optional<DataSourcePoolMetaData> metaData = TypedSPILoader.findService(DataSourcePoolMetaData.class, poolClassName);
         this.poolClassName = metaData.map(optional -> optional.getType().toString()).orElse(poolClassName);
@@ -90,6 +97,7 @@ public final class DataSourcePoolProperties {
     }
     
     /**
+     * 可从本类的 {@link #equalsByLocalProperties} 和 {@link #hashCode} 跟入此方法.
      * Get all local properties.
      *
      * @return all local properties

@@ -33,6 +33,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * SQL 绑定中的{@code PaginationContextEngine}，保存{@code option}。
  * Pagination context engine.
  */
 @RequiredArgsConstructor
@@ -41,11 +42,12 @@ public final class PaginationContextEngine {
     private final DialectPaginationOption option;
     
     /**
+     * 创建分页上下文。构造过程使用 {@link LimitPaginationContextEngine}。
      * Create pagination context.
      *
-     * @param selectStatement SQL statement
+     * @param selectStatement 选择语句 (SQL statement)
      * @param projectionsContext projections context
-     * @param params SQL parameters
+     * @param params 当前调用的参数列表 (SQL parameters)
      * @param whereSegments where segments
      * @return pagination context
      */

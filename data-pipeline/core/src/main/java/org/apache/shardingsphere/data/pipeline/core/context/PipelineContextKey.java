@@ -24,6 +24,7 @@ import org.apache.shardingsphere.infra.instance.metadata.InstanceType;
 import java.util.Objects;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.job.id.PipelineJobIdUtils#parseContextKey} 构造。
  * Pipeline context key.
  */
 @RequiredArgsConstructor
@@ -38,6 +39,9 @@ public final class PipelineContextKey {
         this("", instanceType);
     }
     
+    /**
+     * 满足 {@code this == obj}时返回 {@code true}.
+     */
     @Override
     public boolean equals(final Object obj) {
         if (this == obj) {

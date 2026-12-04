@@ -24,6 +24,8 @@ import java.util.Arrays;
 import java.util.Collection;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.connector.sql92.sqlserver.metadata.database.SQLServerDatabaseMetaData#getFunctionOption} 构造。调用方可通过 {@link DialectFunctionOption}
+ * 的契约使用该实现。
  * Function option of SQLServer.
  */
 public final class SQLServerFunctionOption implements DialectFunctionOption {
@@ -31,6 +33,11 @@ public final class SQLServerFunctionOption implements DialectFunctionOption {
     private static final Collection<String> UNPARENTHESIZED_FUNCTION_NAMES = new CaseInsensitiveSet<>(Arrays.asList(
             "CURRENT_TIMESTAMP", "CURRENT_USER", "SESSION_USER", "SYSTEM_USER", "USER"));
     
+    /**
+     * 返回当前保存的 {@code UNPARENTHESIZED_FUNCTION_NAMES}.
+     *
+     * @see DialectFunctionOption#getUnparenthesizedFunctionNames
+     */
     @Override
     public Collection<String> getUnparenthesizedFunctionNames() {
         return UNPARENTHESIZED_FUNCTION_NAMES;

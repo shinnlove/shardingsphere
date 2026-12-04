@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.agent.api.advice;
 
 /**
+ * 定义 Agent 插件中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.agent.api.advice.type.ConstructorAdvice}。
  * Agent advice.
  */
 public interface AgentAdvice {

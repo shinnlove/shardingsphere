@@ -37,15 +37,17 @@ import org.apache.shardingsphere.sql.parser.statement.mysql.dal.show.table.MySQL
 import java.util.Optional;
 
 /**
+ * 从 {@link #newInstance} 可进入Proxy 后端执行的处理逻辑。
  * Show admin executor factory for MySQL.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class MySQLShowAdminExecutorFactory {
     
     /**
+     * 处理 {@code newInstance} 时使用 {@link MySQLShowDatabasesExecutor}、{@link MySQLShowTablesExecutor}。
      * New instance of show admin executor for MySQL.
      *
-     * @param sqlStatement SQL statement
+     * @param sqlStatement 语法解析得到的语句对象 (SQL statement)
      * @return created instance
      */
     public static Optional<DatabaseAdminExecutor> newInstance(final SQLStatement sqlStatement) {

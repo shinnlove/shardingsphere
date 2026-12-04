@@ -22,6 +22,7 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.SQLState;
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.TransactionSQLException;
 
 /**
+ * 在 事务管理 路径上报告 {@code SeataATTransactionSQL} 错误。
  * Seata AT transaction SQL exception.
  */
 public abstract class SeataATTransactionSQLException extends TransactionSQLException {
@@ -30,10 +31,24 @@ public abstract class SeataATTransactionSQLException extends TransactionSQLExcep
     
     private static final int SEATA_CODE = 4;
     
+    /**
+     * 把SQL 状态码传给 {@code TransactionSQLException}，使捕获方可读取这次失败的信息.
+     *
+     * @param sqlState SQL状态
+     * @param errorCode 错误编码
+     * @param reason reason
+     * @param messageArgs message args
+     */
     protected SeataATTransactionSQLException(final SQLState sqlState, final int errorCode, final String reason, final Object... messageArgs) {
         super(sqlState, getErrorCode(errorCode), reason, messageArgs);
     }
     
+    /**
+     * 取得错误编码.
+     *
+     * @param errorCode 错误编码
+     * @return 错误编码
+     */
     private static int getErrorCode(final int errorCode) {
         Preconditions.checkArgument(errorCode >= 0 && errorCode < 100, "The value range of error code should be [0, 100).");
         return SEATA_CODE * 100 + errorCode;

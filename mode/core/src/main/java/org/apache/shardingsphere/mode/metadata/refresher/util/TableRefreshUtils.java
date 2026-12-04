@@ -45,16 +45,18 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 
 /**
+ * 从 {@link #getTableLoadCandidateName} 可进入运行模式与元数据治理的处理逻辑。
  * Table refresh utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class TableRefreshUtils {
     
     /**
+     * 取 {@code getLoadCandidateName} 的返回值作为本次调用结果。
      * Get table load candidate name.
      *
-     * @param database database
-     * @param tableIdentifierValue table identifier value
+     * @param database 数据库 (database)
+     * @param tableIdentifierValue 表标识符值 (table identifier value)
      * @return table load candidate name
      */
     public static String getTableLoadCandidateName(final ShardingSphereDatabase database, final IdentifierValue tableIdentifierValue) {
@@ -62,9 +64,10 @@ public final class TableRefreshUtils {
     }
     
     /**
+     * 取 {@code getLoadCandidateName} 的返回值作为本次调用结果。
      * Get view load candidate name.
      *
-     * @param database database
+     * @param database 数据库 (database)
      * @param viewIdentifierValue view identifier value
      * @return view load candidate name
      */
@@ -73,11 +76,12 @@ public final class TableRefreshUtils {
     }
     
     /**
+     * 取得实际表名。
      * Get actual table name.
      *
-     * @param database database
-     * @param schemaName schema name
-     * @param tableIdentifierValue table identifier value
+     * @param database 数据库 (database)
+     * @param schemaName Schema 名称 (schema name)
+     * @param tableIdentifierValue 表标识符值 (table identifier value)
      * @return actual table name
      */
     public static String getActualTableName(final ShardingSphereDatabase database, final String schemaName,
@@ -87,11 +91,12 @@ public final class TableRefreshUtils {
     }
     
     /**
+     * 取得实际参与语句的表名集合。
      * Get actual table names.
      *
-     * @param database database
-     * @param schemaName schema name
-     * @param tableIdentifierValues table identifier values
+     * @param database 数据库 (database)
+     * @param schemaName Schema 名称 (schema name)
+     * @param tableIdentifierValues 表标识符值集合 (table identifier values)
      * @return actual table names
      */
     public static Collection<String> getActualTableNames(final ShardingSphereDatabase database, final String schemaName,
@@ -141,12 +146,13 @@ public final class TableRefreshUtils {
     }
     
     /**
+     * 取得实际索引名称。
      * Get actual index name.
      *
-     * @param database database
-     * @param schemaName schema name
-     * @param tableName table name
-     * @param indexIdentifierValue index identifier value
+     * @param database 数据库 (database)
+     * @param schemaName Schema 名称 (schema name)
+     * @param tableName 表名 (table name)
+     * @param indexIdentifierValue 索引标识符值 (index identifier value)
      * @return actual index name
      */
     public static String getActualIndexName(final ShardingSphereDatabase database, final String schemaName, final String tableName,
@@ -156,12 +162,13 @@ public final class TableRefreshUtils {
     }
     
     /**
+     * 取得实际列名集合。
      * Get actual column names.
      *
-     * @param database database
-     * @param schemaName schema name
-     * @param tableName table name
-     * @param columnIdentifierValues column identifier values
+     * @param database 数据库 (database)
+     * @param schemaName Schema 名称 (schema name)
+     * @param tableName 表名 (table name)
+     * @param columnIdentifierValues 列标识符值集合 (column identifier values)
      * @return actual column names
      */
     public static Collection<String> getActualColumnNames(final ShardingSphereDatabase database, final String schemaName, final String tableName,
@@ -178,11 +185,12 @@ public final class TableRefreshUtils {
     }
     
     /**
+     * Schema为空时返回 {@code Optional.empty()}。
      * Find actual table name by index name.
      *
-     * @param database database
-     * @param schemaName schema name
-     * @param indexIdentifierValue index identifier value
+     * @param database 数据库 (database)
+     * @param schemaName Schema 名称 (schema name)
+     * @param indexIdentifierValue 索引标识符值 (index identifier value)
      * @return actual table name
      */
     public static Optional<String> findActualTableNameByIndex(final ShardingSphereDatabase database, final String schemaName,
@@ -223,11 +231,12 @@ public final class TableRefreshUtils {
     }
     
     /**
+     * 已启用的规则为空时返回 {@code false}。
      * Judge whether the rule need to be refreshed.
      *
-     * @param ruleMetaData rule meta data
-     * @param schemaName schema name
-     * @param tableName table name
+     * @param ruleMetaData 规则元数据 (rule meta data)
+     * @param schemaName Schema 名称 (schema name)
+     * @param tableName 表名 (table name)
      * @return whether the rule need to be refreshed
      */
     public static boolean isNeedRefresh(final RuleMetaData ruleMetaData, final String schemaName, final String tableName) {
@@ -261,10 +270,28 @@ public final class TableRefreshUtils {
         return Joiner.on(".").join(segments);
     }
     
+    /**
+     * 由 {@link #getTableLoadCandidateName} 和 {@link #getViewLoadCandidateName} 复用该处理步骤.
+     *
+     * @param database 数据库
+     * @param identifierValue 标识符值
+     * @param scope scope
+     * @return {@code String} 类型的结果
+     */
     private static String getLoadCandidateName(final ShardingSphereDatabase database, final IdentifierValue identifierValue, final IdentifierScope scope) {
         return database.getIdentifierContext().normalizeStorage(scope, identifierValue);
     }
     
+    /**
+     * 取得实际对象名称.
+     *
+     * @param database 数据库
+     * @param schemaName Schema 名称
+     * @param objectIdentifierValue 对象标识符值
+     * @param scope scope
+     * @param actualNameStream 实际名称流
+     * @return 实际对象名称
+     */
     private static String getActualObjectName(final ShardingSphereDatabase database, final String schemaName,
                                               final IdentifierValue objectIdentifierValue,
                                               final IdentifierScope scope, final Function<ShardingSphereSchema, Stream<String>> actualNameStream) {
@@ -280,6 +307,19 @@ public final class TableRefreshUtils {
         return database.getIdentifierContext().normalizeStorage(scope, objectIdentifierValue);
     }
     
+    /**
+     * 取得实际对象名称.
+     *
+     * @param database 数据库
+     * @param schemaName Schema 名称
+     * @param tableName 表名
+     * @param objectIdentifierValue 对象标识符值
+     * @param scope scope
+     * @param actualObjects 实际对象集合
+     * @param actualNameMapper actual name mapper
+     * @param <T> 此调用使用的类型参数
+     * @return 实际对象名称
+     */
     private static <T> String getActualObjectName(final ShardingSphereDatabase database, final String schemaName, final String tableName,
                                                   final IdentifierValue objectIdentifierValue, final IdentifierScope scope,
                                                   final Function<ShardingSphereTable, Collection<T>> actualObjects, final Function<T, String> actualNameMapper) {
@@ -296,6 +336,18 @@ public final class TableRefreshUtils {
         return database.getIdentifierContext().normalizeStorage(scope, objectIdentifierValue);
     }
     
+    /**
+     * 表为空时返回 {@code Optional.empty()}.
+     *
+     * @param table 表
+     * @param objectIdentifierValue 对象标识符值
+     * @param identifierContext 标识符上下文
+     * @param scope scope
+     * @param actualObjects 实际对象集合
+     * @param actualNameMapper actual name mapper
+     * @param <T> 此调用使用的类型参数
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static <T> Optional<String> getMatchedObjectName(final ShardingSphereTable table, final IdentifierValue objectIdentifierValue,
                                                              final DatabaseIdentifierContext identifierContext, final IdentifierScope scope,
                                                              final Function<ShardingSphereTable, Collection<T>> actualObjects, final Function<T, String> actualNameMapper) {

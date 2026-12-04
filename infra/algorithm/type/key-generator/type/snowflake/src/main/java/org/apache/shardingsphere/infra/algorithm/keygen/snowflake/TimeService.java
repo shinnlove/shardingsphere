@@ -18,11 +18,13 @@
 package org.apache.shardingsphere.infra.algorithm.keygen.snowflake;
 
 /**
+ * 从 {@link #getCurrentMillis} 可进入该类型的处理逻辑。
  * Time service.
  */
 public class TimeService {
     
     /**
+     * 取 {@code System.currentTimeMillis} 的返回值作为本次调用结果。
      * Get current millis.
      *
      * @return current millis

@@ -28,6 +28,7 @@ import java.util.Collection;
 import java.util.HashSet;
 
 /**
+ * 由 {@link ReadwriteSplittingRule#createStaticDataSourceGroupRules} 构造。
  * Readwrite-splitting data source group rule.
  */
 @Getter
@@ -43,6 +44,13 @@ public final class ReadwriteSplittingDataSourceGroupRule {
     
     private final Collection<String> disabledDataSourceNames = new HashSet<>();
     
+    /**
+     * 由 {@code config.getName()} 初始化 {@code name}.
+     *
+     * @param config 配置对象
+     * @param transactionalReadQueryStrategy transactional read query strategy
+     * @param loadBalancer load balancer
+     */
     public ReadwriteSplittingDataSourceGroupRule(final ReadwriteSplittingDataSourceGroupRuleConfiguration config,
                                                  final TransactionalReadQueryStrategy transactionalReadQueryStrategy, final LoadBalanceAlgorithm loadBalancer) {
         name = config.getName();
@@ -51,11 +59,18 @@ public final class ReadwriteSplittingDataSourceGroupRule {
         readwriteSplittingGroup = createStaticReadwriteSplittingGroup(config);
     }
     
+    /**
+     * 创建 {@link StaticReadwriteSplittingGroup} 作为返回值.
+     *
+     * @param config 配置对象
+     * @return {@code StaticReadwriteSplittingGroup} 类型的结果
+     */
     private StaticReadwriteSplittingGroup createStaticReadwriteSplittingGroup(final ReadwriteSplittingDataSourceGroupRuleConfiguration config) {
         return new StaticReadwriteSplittingGroup(config.getWriteDataSourceName(), config.getReadDataSourceNames());
     }
     
     /**
+     * 取 {@code readwriteSplittingGroup.getWriteDataSource} 的返回值作为本次调用结果。
      * Get write data source name.
      *
      * @return write data source name
@@ -65,18 +80,20 @@ public final class ReadwriteSplittingDataSourceGroupRule {
     }
     
     /**
+     * 将调用交给 {@code disabledDataSourceNames.remove}。
      * Enable data source.
      *
-     * @param dataSourceName data source name to be enabled.
+     * @param dataSourceName 数据源名称 (data source name to be enabled.)
      */
     public void enableDataSource(final String dataSourceName) {
         disabledDataSourceNames.remove(dataSourceName);
     }
     
     /**
+     * 将调用交给 {@code disabledDataSourceNames.add}。
      * Disable data source.
      *
-     * @param dataSourceName data source name to be disabled.
+     * @param dataSourceName 数据源名称 (data source name to be disabled.)
      */
     public void disableDataSource(final String dataSourceName) {
         disabledDataSourceNames.add(dataSourceName);

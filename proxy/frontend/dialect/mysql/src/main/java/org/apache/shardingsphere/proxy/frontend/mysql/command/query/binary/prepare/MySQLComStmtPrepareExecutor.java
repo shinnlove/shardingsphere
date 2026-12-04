@@ -64,6 +64,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.frontend.mysql.command.MySQLCommandExecutorFactory#newInstance} 构造。调用方可通过 {@link CommandExecutor} 的契约使用该实现。
  * COM_STMT_PREPARE command executor for MySQL.
  */
 @RequiredArgsConstructor
@@ -75,8 +76,14 @@ public final class MySQLComStmtPrepareExecutor implements CommandExecutor {
     
     private final MySQLComStmtPreparePacket packet;
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
+    /**
+     * 本方法包含 {@link SQLBindEngine}、{@link MySQLServerPreparedStatement} 的构造逻辑.
+     *
+     * @see CommandExecutor#execute
+     */
     @Override
     public Collection<DatabasePacket> execute() {
         failedIfContainsMultiStatements();
@@ -91,6 +98,10 @@ public final class MySQLComStmtPrepareExecutor implements CommandExecutor {
         return createPackets(sqlStatementContext, statementId, serverPreparedStatement);
     }
     
+    /**
+     * 异常分支抛出 {@code UnsupportedPreparedStatementException}.
+     * @throws UnsupportedPreparedStatementException 命中方法体中的异常分支
+     */
     private void failedIfContainsMultiStatements() {
         // TODO Multi statements should be identified by SQL Parser instead of checking if sql contains ";".
         if (connectionSession.getAttributeMap().hasAttr(MySQLConstants.OPTION_MULTI_STATEMENTS_ATTRIBUTE_KEY)
@@ -100,6 +111,14 @@ public final class MySQLComStmtPrepareExecutor implements CommandExecutor {
         }
     }
     
+    /**
+     * 处理 {@code createPackets} 时使用 {@link MySQLComStmtPrepareOKPacket}、{@link MySQLEofPacket}.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param statementId 语句标识
+     * @param serverPreparedStatement 服务端预编译语句
+     * @return 结果
+     */
     private Collection<DatabasePacket> createPackets(final SQLStatementContext sqlStatementContext, final int statementId, final MySQLServerPreparedStatement serverPreparedStatement) {
         int parameterCount = sqlStatementContext.getSqlStatement().getParameterCount();
         ShardingSpherePreconditions.checkState(parameterCount <= MAX_PARAMETER_COUNT, TooManyPlaceholdersException::new);
@@ -129,6 +148,12 @@ public final class MySQLComStmtPrepareExecutor implements CommandExecutor {
                 : loadProjectionColumnDefinition41Packets(selectStatementContext, characterSet, serverPreparedStatement, isNativeYearTypeEnabled(), Collections.emptyList());
     }
     
+    /**
+     * 上层入口见 {@link #createProjectionColumnDefinition41Packets}.
+     *
+     * @param selectStatementContext 选择语句上下文
+     * @return 条件满足时返回 true
+     */
     private boolean isProjectionMetadataDerivableLocally(final SelectStatementContext selectStatementContext) {
         if (selectStatementContext.getProjectionsContext().containsUnexpandedShorthandProjection()) {
             return false;
@@ -147,6 +172,14 @@ public final class MySQLComStmtPrepareExecutor implements CommandExecutor {
         return true;
     }
     
+    /**
+     * 上层入口见 {@link #createProjectionColumnDefinition41Packets}.
+     *
+     * @param selectStatementContext 选择语句上下文
+     * @param characterSet 字符集
+     * @param serverPreparedStatement 服务端预编译语句
+     * @return 结果集合，元素类型为 {@code MySQLPacket}
+     */
     private Collection<MySQLPacket> createProjectionColumnDefinition41PacketsByLocalMetadata(final SelectStatementContext selectStatementContext, final int characterSet,
                                                                                              final MySQLServerPreparedStatement serverPreparedStatement) {
         Collection<Projection> projections = selectStatementContext.getProjectionsContext().getExpandProjections();
@@ -168,10 +201,25 @@ public final class MySQLComStmtPrepareExecutor implements CommandExecutor {
         return dateProjection && isNativeYearTypeEnabled() ? loadProjectionColumnDefinition41Packets(selectStatementContext, characterSet, serverPreparedStatement, true, result) : result;
     }
     
+    /**
+     * 由 {@link #createProjectionColumnDefinition41Packets} 和 {@link #createProjectionColumnDefinition41PacketsByLocalMetadata} 复用该处理步骤.
+     *
+     * @return 条件满足时返回 true
+     */
     private boolean isNativeYearTypeEnabled() {
         return !ProxyContext.getInstance().getContextManager().getMetaDataContexts().getMetaData().getGlobalRuleMetaData().getSingleRule(SQLFederationRule.class).isSqlFederationEnabled();
     }
     
+    /**
+     * 由 {@link #createProjectionColumnDefinition41Packets} 和 {@link #createProjectionColumnDefinition41PacketsByLocalMetadata} 复用该处理步骤.
+     *
+     * @param selectStatementContext 选择语句上下文
+     * @param characterSet 字符集
+     * @param serverPreparedStatement 服务端预编译语句
+     * @param useNativeYearType use native year type
+     * @param localPackets local packets
+     * @return 结果集合，元素类型为 {@code MySQLPacket}
+     */
     private Collection<MySQLPacket> loadProjectionColumnDefinition41Packets(final SelectStatementContext selectStatementContext, final int characterSet,
                                                                             final MySQLServerPreparedStatement serverPreparedStatement, final boolean useNativeYearType,
                                                                             final Collection<MySQLPacket> localPackets) {
@@ -182,6 +230,13 @@ public final class MySQLComStmtPrepareExecutor implements CommandExecutor {
         }
     }
     
+    /**
+     * 上层入口见 {@link #loadProjectionColumnDefinition41Packets}.
+     *
+     * @param selectStatementContext 选择语句上下文
+     * @param characterSet 字符集
+     * @return 结果
+     */
     private Collection<MySQLPacket> createDefaultProjectionColumnDefinition41Packets(final SelectStatementContext selectStatementContext, final int characterSet) {
         Collection<MySQLPacket> result = new ArrayList<>(selectStatementContext.getProjectionsContext().getExpandProjections().size());
         for (int index = 0; index < selectStatementContext.getProjectionsContext().getExpandProjections().size(); index++) {
@@ -190,6 +245,14 @@ public final class MySQLComStmtPrepareExecutor implements CommandExecutor {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #createPackets}.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param characterSet 字符集
+     * @param serverPreparedStatement 服务端预编译语句
+     * @return 结果
+     */
     private Collection<MySQLPacket> createParameterColumnDefinition41Packets(final SQLStatementContext sqlStatementContext, final int characterSet,
                                                                              final MySQLServerPreparedStatement serverPreparedStatement) {
         List<ShardingSphereColumn> columnsOfParameterMarkers = MySQLComStmtPrepareParameterMarkerExtractor.resolveColumnsForParameterMarkers(sqlStatementContext, getSchema(sqlStatementContext));
@@ -220,10 +283,26 @@ public final class MySQLComStmtPrepareExecutor implements CommandExecutor {
         return result;
     }
     
+    /**
+     * 取得参数列类型.
+     *
+     * @param jdbcType jdbc type
+     * @return 参数列类型
+     */
     private MySQLBinaryColumnType getParameterColumnType(final int jdbcType) {
         return isCharacterLargeObject(jdbcType) ? MySQLBinaryColumnType.LONG_BLOB : MySQLBinaryColumnType.valueOfJDBCType(jdbcType);
     }
     
+    /**
+     * {@code cachedPacket}有值时返回 {@code cachedPacket}.
+     *
+     * @param characterSet 字符集
+     * @param columnPacketCache 列协议包缓存
+     * @param column 列
+     * @param columnDefinitionFlag 列定义标志
+     * @param columnType 列类型
+     * @return 结果
+     */
     private MySQLColumnDefinition41Packet createMySQLColumnDefinition41PacketByCache(final int characterSet, final Map<ShardingSphereColumn, MySQLColumnDefinition41Packet> columnPacketCache,
                                                                                      final ShardingSphereColumn column, final int columnDefinitionFlag, final MySQLBinaryColumnType columnType) {
         MySQLColumnDefinition41Packet cachedPacket = columnPacketCache.get(column);
@@ -235,6 +314,12 @@ public final class MySQLComStmtPrepareExecutor implements CommandExecutor {
         return result;
     }
     
+    /**
+     * 取得Schema.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @return Schema
+     */
     private ShardingSphereSchema getSchema(final SQLStatementContext sqlStatementContext) {
         String databaseName = sqlStatementContext.getTablesContext().getDatabaseName().orElseGet(connectionSession::getCurrentDatabaseName);
         ShardingSphereDatabase database = ProxyContext.getInstance().getContextManager().getMetaDataContexts().getMetaData().getDatabase(databaseName);
@@ -242,6 +327,12 @@ public final class MySQLComStmtPrepareExecutor implements CommandExecutor {
                 .orElseGet(() -> database.findDefaultSchema().orElse(null));
     }
     
+    /**
+     * 由 {@link #createParameterColumnDefinition41Packets} 和 {@link #calculateProjectionColumnDefinitionFlag} 复用该处理步骤.
+     *
+     * @param column 列
+     * @return 结果
+     */
     private int calculateColumnDefinitionFlag(final ShardingSphereColumn column) {
         int result = 0;
         result |= column.isPrimaryKey() ? MySQLColumnDefinitionFlag.PRIMARY_KEY.getValue() : 0;
@@ -253,10 +344,24 @@ public final class MySQLComStmtPrepareExecutor implements CommandExecutor {
         return calculateColumnDefinitionFlag(column) | (isCharacterLargeObject(column.getDataType()) ? MySQLColumnDefinitionFlag.BLOB.getValue() : 0);
     }
     
+    /**
+     * 最终按 {@code Types.CLOB == jdbcType || Types.NCLOB == jdbcType} 判断.
+     *
+     * @param jdbcType jdbc type
+     * @return 条件满足时返回 true
+     */
     private boolean isCharacterLargeObject(final int jdbcType) {
         return Types.CLOB == jdbcType || Types.NCLOB == jdbcType;
     }
     
+    /**
+     * 创建 {@link MySQLColumnDefinition41Packet} 作为返回值.
+     *
+     * @param characterSet 字符集
+     * @param columnDefinitionFlag 列定义标志
+     * @param columnType 列类型
+     * @return {@code MySQLColumnDefinition41Packet} 类型的结果
+     */
     private MySQLColumnDefinition41Packet createMySQLColumnDefinition41Packet(final int characterSet, final int columnDefinitionFlag, final MySQLBinaryColumnType columnType) {
         return new MySQLColumnDefinition41Packet(characterSet, columnDefinitionFlag, "", "", "", "", "", 0, columnType, 0, false);
     }

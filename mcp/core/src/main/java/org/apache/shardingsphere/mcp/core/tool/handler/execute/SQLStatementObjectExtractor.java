@@ -63,10 +63,19 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 
+/**
+ * 由 {@link MCPStatementAnalyzer#analyze} 构造.
+ */
 final class SQLStatementObjectExtractor {
     
     private static final Set<String> NAMESPACE_PRIVILEGE_OBJECT_TYPES = Set.of("DATABASE", "SCHEMA");
     
+    /**
+     * 在处理过程中构造 {@link TableExtractor}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 结果
+     */
     Collection<SQLStatementObjectName> extract(final SQLStatement sqlStatement) {
         Collection<SQLStatementObjectName> result = new LinkedHashSet<>();
         extractDirectTargets(sqlStatement, result);
@@ -82,6 +91,12 @@ final class SQLStatementObjectExtractor {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #extract}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param result 结果
+     */
     private void extractDCLTargets(final SQLStatement sqlStatement, final Collection<SQLStatementObjectName> result) {
         Collection<PrivilegeObjectSegment> privilegeObjects;
         if (sqlStatement instanceof GrantStatement grant) {
@@ -109,6 +124,12 @@ final class SQLStatementObjectExtractor {
         }).walk(sqlStatement);
     }
     
+    /**
+     * 上层入口见 {@link #extract}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param result 结果
+     */
     private void extractDirectTargets(final SQLStatement sqlStatement, final Collection<SQLStatementObjectName> result) {
         if (sqlStatement instanceof InsertStatement insert) {
             insert.getTable().ifPresent(optional -> addTable(optional, result));
@@ -174,6 +195,13 @@ final class SQLStatementObjectExtractor {
         }
     }
     
+    /**
+     * 异常分支抛出 {@code MCPUnsupportedSQLStatementException}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param result 结果
+     * @throws MCPUnsupportedSQLStatementException 命中方法体中的异常分支
+     */
     private void extractSequenceTargets(final SQLStatement sqlStatement, final Collection<SQLStatementObjectName> result) {
         if (sqlStatement instanceof CreateSequenceStatement createSequenceStatement) {
             addName(createSequenceStatement.getSequenceName(), result);
@@ -208,6 +236,12 @@ final class SQLStatementObjectExtractor {
         });
     }
     
+    /**
+     * 添加查询表集合.
+     *
+     * @param selectStatement 选择语句
+     * @param result 结果
+     */
     private void addSelectTables(final SelectStatement selectStatement, final Collection<SQLStatementObjectName> result) {
         TableExtractor extractor = new TableExtractor();
         extractor.extractTablesFromSelect(selectStatement);
@@ -220,6 +254,12 @@ final class SQLStatementObjectExtractor {
         objectNames.removeIf(each -> !each.isQualified() && aliases.contains(each.getObjectName().toUpperCase(Locale.ENGLISH)));
     }
     
+    /**
+     * 上层入口见 {@link #removeCommonTableExpressionAliases}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param result 结果
+     */
     private void collectCommonTableExpressionAliases(final SQLStatement sqlStatement, final Collection<String> result) {
         findWithSegment(sqlStatement).ifPresent(with -> {
             for (CommonTableExpressionSegment each : with.getCommonTableExpressions()) {
@@ -236,6 +276,12 @@ final class SQLStatementObjectExtractor {
         }
     }
     
+    /**
+     * 查找包含片段.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<WithSegment> findWithSegment(final SQLStatement sqlStatement) {
         if (sqlStatement instanceof SelectStatement select) {
             return select.getWith();
@@ -252,6 +298,12 @@ final class SQLStatementObjectExtractor {
         return sqlStatement instanceof MergeStatement merge ? merge.getWith() : Optional.empty();
     }
     
+    /**
+     * 添加表片段.
+     *
+     * @param tableSegment 表片段
+     * @param result 结果
+     */
     private void addTableSegment(final TableSegment tableSegment, final Collection<SQLStatementObjectName> result) {
         if (tableSegment instanceof SimpleTableSegment simpleTable) {
             addTable(simpleTable, result);
@@ -268,18 +320,36 @@ final class SQLStatementObjectExtractor {
         }
     }
     
+    /**
+     * 添加表片段集合.
+     *
+     * @param tableSegments 表片段集合
+     * @param result 结果
+     */
     private void addTableSegments(final Collection<TableSegment> tableSegments, final Collection<SQLStatementObjectName> result) {
         for (TableSegment each : tableSegments) {
             addTableSegment(each, result);
         }
     }
     
+    /**
+     * 添加表集合.
+     *
+     * @param tables 表集合
+     * @param result 结果
+     */
     private void addTables(final Collection<SimpleTableSegment> tables, final Collection<SQLStatementObjectName> result) {
         for (SimpleTableSegment each : tables) {
             addTable(each, result);
         }
     }
     
+    /**
+     * 表为空时提前结束本次处理.
+     *
+     * @param table 表
+     * @param result 结果
+     */
     private void addTable(final SimpleTableSegment table, final Collection<SQLStatementObjectName> result) {
         if (null == table) {
             return;
@@ -287,10 +357,22 @@ final class SQLStatementObjectExtractor {
         result.add(SQLStatementObjectName.from(table.getOwner(), table.getTableName().getIdentifier()));
     }
     
+    /**
+     * 将调用交给 {@code result.add}.
+     *
+     * @param index 下标
+     * @param result 结果
+     */
     private void addIndex(final IndexSegment index, final Collection<SQLStatementObjectName> result) {
         result.add(SQLStatementObjectName.from(index.getOwner(), index.getIndexName().getIdentifier()));
     }
     
+    /**
+     * 添加名称.
+     *
+     * @param name 名称
+     * @param result 结果
+     */
     private void addName(final String name, final Collection<SQLStatementObjectName> result) {
         if (null != name && !name.isEmpty()) {
             result.add(SQLStatementObjectName.fromNormalizedName(name));

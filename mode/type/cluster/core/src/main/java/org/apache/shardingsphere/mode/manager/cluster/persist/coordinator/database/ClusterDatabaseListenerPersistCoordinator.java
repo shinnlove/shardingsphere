@@ -23,6 +23,7 @@ import org.apache.shardingsphere.mode.node.path.type.global.state.coordinator.da
 import org.apache.shardingsphere.mode.repository.cluster.ClusterPersistRepository;
 
 /**
+ * 运行模式与元数据治理中的{@code ClusterDatabaseListenerPersistCoordinator}，保存持久化仓库。
  * Cluster database listener persist coordinator.
  */
 @RequiredArgsConstructor
@@ -31,9 +32,10 @@ public final class ClusterDatabaseListenerPersistCoordinator {
     private final ClusterPersistRepository repository;
     
     /**
+     * 将调用交给 {@code repository.persistEphemeral}。
      * Persist database listener assisted state.
      *
-     * @param databaseName database name
+     * @param databaseName 逻辑数据库名称 (database name)
      * @param clusterDatabaseListenerCoordinatorType database changed listener assisted type
      */
     public void persist(final String databaseName, final ClusterDatabaseListenerCoordinatorType clusterDatabaseListenerCoordinatorType) {
@@ -41,9 +43,10 @@ public final class ClusterDatabaseListenerPersistCoordinator {
     }
     
     /**
+     * 将调用交给 {@code repository.delete}。
      * Delete database listener assisted state.
      *
-     * @param databaseName database name
+     * @param databaseName 逻辑数据库名称 (database name)
      */
     public void delete(final String databaseName) {
         repository.delete(NodePathGenerator.toPath(new DatabaseListenerCoordinatorNodePath(databaseName)));

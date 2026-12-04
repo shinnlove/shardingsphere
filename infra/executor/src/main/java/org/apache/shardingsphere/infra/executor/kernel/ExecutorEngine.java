@@ -35,6 +35,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 
 /**
+ * 调度执行组。并行分支先提交后续组，首组在调用线程执行，最后依次收集 Future。串行分支依次在当前路径执行各组。
  * Executor engine.
  */
 @Getter
@@ -42,14 +43,20 @@ public final class ExecutorEngine implements AutoCloseable {
     
     private final ExecutorServiceManager executorServiceManager;
     
+    /**
+     * 初始化 {@code executorServiceManager}，由 {@code ExecutorServiceManager} 承担该对象内的相应职责.
+     *
+     * @param executorSize 执行器大小
+     */
     private ExecutorEngine(final int executorSize) {
         executorServiceManager = new ExecutorServiceManager(executorSize);
     }
     
     /**
+     * 创建 {@link ExecutorEngine} 作为返回值。
      * Create executor engine with executor size.
      *
-     * @param executorSize executor size
+     * @param executorSize 执行器大小 (executor size)
      * @return created executor engine
      */
     public static ExecutorEngine createExecutorEngineWithSize(final int executorSize) {
@@ -57,16 +64,17 @@ public final class ExecutorEngine implements AutoCloseable {
     }
     
     /**
+     * 满足 {@code executionGroupContext.getInputGroups().isEmpty()}时返回 {@code Collections.emptyList()}。
      * Execute.
      *
-     * @param executionGroupContext execution group context
+     * @param executionGroupContext 执行分组上下文 (execution group context)
      * @param firstCallback first executor callback
-     * @param callback other executor callback
+     * @param callback 执行回调 (other executor callback)
      * @param serial whether using multi thread execute or not
      * @param <I> type of input value
      * @param <O> type of return value
      * @return execute result
-     * @throws SQLException throw if execute failure
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求 (throw if execute failure)
      */
     @HighFrequencyInvocation
     public <I, O> List<O> execute(final ExecutionGroupContext<I> executionGroupContext,
@@ -78,6 +86,18 @@ public final class ExecutorEngine implements AutoCloseable {
                 : parallelExecute(executionGroupContext.getInputGroups().iterator(), executionGroupContext.getReportContext().getProcessId(), firstCallback, callback);
     }
     
+    /**
+     * 在当前线程依次执行各组.首组可使用专用回调，其余组复用普通回调.
+     *
+     * @param executionGroups 执行分组集合
+     * @param processId 本次执行的过程标识
+     * @param firstCallback first callback
+     * @param callback 执行回调
+     * @param <I> 此调用使用的类型参数
+     * @param <O> 此调用使用的类型参数
+     * @return 结果
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     private <I, O> List<O> serialExecute(final Iterator<ExecutionGroup<I>> executionGroups, final String processId, final ExecutorCallback<I, O> firstCallback,
                                          final ExecutorCallback<I, O> callback) throws SQLException {
         ExecutionGroup<I> firstInputs = executionGroups.next();
@@ -88,9 +108,22 @@ public final class ExecutorEngine implements AutoCloseable {
         return result;
     }
     
+    /**
+     * 先将首组以外的任务提交给线程池，再在调用线程处理首组，然后收集其余结果.
+     *
+     * @param executionGroups 执行分组集合
+     * @param processId 本次执行的过程标识
+     * @param firstCallback first callback
+     * @param callback 执行回调
+     * @param <I> 此调用使用的类型参数
+     * @param <O> 此调用使用的类型参数
+     * @return 结果集合，元素类型为 {@code O}
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     private <I, O> List<O> parallelExecute(final Iterator<ExecutionGroup<I>> executionGroups, final String processId, final ExecutorCallback<I, O> firstCallback,
                                            final ExecutorCallback<I, O> callback) throws SQLException {
         ExecutionGroup<I> firstInputs = executionGroups.next();
+        // 先提交其他组，让它们与调用线程处理的首组重叠执行。
         Collection<Future<Collection<O>>> restResultFutures = asyncExecute(executionGroups, processId, callback);
         return getGroupResults(syncExecute(firstInputs, processId, null == firstCallback ? callback : firstCallback), restResultFutures);
     }
@@ -111,6 +144,15 @@ public final class ExecutorEngine implements AutoCloseable {
         return executorServiceManager.getExecutorService().submit(() -> callback.execute(executionGroup.getInputs(), false, processId));
     }
     
+    /**
+     * 先加入首组结果，再按保存的 Future 顺序等待其他组，组成上层收到的结果集合.
+     *
+     * @param firstResults first results
+     * @param restFutures rest futures
+     * @param <O> 此调用使用的类型参数
+     * @return 分组结果集
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     private <O> List<O> getGroupResults(final Collection<O> firstResults, final Collection<Future<Collection<O>>> restFutures) throws SQLException {
         List<O> result = new LinkedList<>(firstResults);
         for (Future<Collection<O>> each : restFutures) {
@@ -126,6 +168,15 @@ public final class ExecutorEngine implements AutoCloseable {
         return result;
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnknownSQLException} 说明失败原因.
+     *
+     * @param exception 异常
+     * @param <O> 此调用使用的类型参数
+     * @return 结果集合，元素类型为 {@code O}
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     * @throws UnknownSQLException 命中方法体中的异常分支
+     */
     private <O> List<O> throwException(final Exception exception) throws SQLException {
         if (exception.getCause() instanceof SQLException) {
             throw (SQLException) exception.getCause();
@@ -133,6 +184,9 @@ public final class ExecutorEngine implements AutoCloseable {
         throw new UnknownSQLException(exception);
     }
     
+    /**
+     * 将调用交给 {@code executorServiceManager.close}.
+     */
     @Override
     public void close() {
         executorServiceManager.close();

@@ -35,6 +35,7 @@ import java.util.LinkedList;
 import java.util.Map;
 
 /**
+ * 联邦查询中的{@code ExecutorContext}，保存{@code processEngine}、{@code connectionOffsets}、{@code previewExecutionUnits}。
  * Executor context.
  */
 @RequiredArgsConstructor
@@ -59,6 +60,7 @@ public final class ExecutorContext {
     
     private final String currentSchemaName;
     
+    /** 本次执行的过程标识.  */
     private final String processId;
     
     public ExecutorContext(final DriverExecutionPrepareEngine<JDBCExecutionUnit, Connection> prepareEngine,
@@ -68,6 +70,7 @@ public final class ExecutorContext {
     }
     
     /**
+     * 最终按 {@code null == jdbcExecutor} 判断。
      * Judge whether is preview.
      *
      * @return true if is preview, false otherwise

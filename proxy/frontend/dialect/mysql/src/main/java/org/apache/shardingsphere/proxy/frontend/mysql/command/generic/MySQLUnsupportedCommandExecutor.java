@@ -26,6 +26,7 @@ import org.apache.shardingsphere.proxy.frontend.exception.UnsupportedCommandExce
 import java.util.Collection;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.frontend.mysql.command.MySQLCommandExecutorFactory#newInstance} 构造。调用方可通过 {@link CommandExecutor} 的契约使用该实现。
  * Unsupported command packet executor for MySQL.
  */
 @RequiredArgsConstructor
@@ -33,6 +34,11 @@ public final class MySQLUnsupportedCommandExecutor implements CommandExecutor {
     
     private final MySQLCommandPacketType type;
     
+    /**
+     * 在处理过程中构造 {@link UnsupportedCommandException}.
+     *
+     * @see CommandExecutor#execute
+     */
     @Override
     public Collection<DatabasePacket> execute() {
         throw new UnsupportedCommandException(type.toString());

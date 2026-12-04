@@ -26,6 +26,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DA
 import java.util.Optional;
 
 /**
+ * 表示 {@code SHOW LOAD WARNINGS} 的语句模型。解析结果中的{@code database}、{@code conditionType}、{@code conditionValue} 由这个节点保存。
  * Show load warnings statement for Doris.
  */
 @Getter
@@ -38,11 +39,17 @@ public final class DorisShowLoadWarningsStatement extends DALStatement {
     
     private String conditionValue;
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public DorisShowLoadWarningsStatement(final DatabaseType databaseType) {
         super(databaseType);
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get database.
      *
      * @return database
@@ -52,6 +59,7 @@ public final class DorisShowLoadWarningsStatement extends DALStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get condition type.
      *
      * @return condition type
@@ -61,6 +69,7 @@ public final class DorisShowLoadWarningsStatement extends DALStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get condition value.
      *
      * @return condition value

@@ -30,10 +30,17 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.ddl.table.Ren
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.table.RenameTableStatement;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.route.engine.checker.ShardingRouteContextCheckerFactory#getDDLRouteContextChecker} 构造。调用方可通过 {@link ShardingRouteContextChecker}
+ * 的契约使用该实现。
  * Sharding rename table route context checker.
  */
 public final class ShardingRenameTableRouteContextChecker implements ShardingRouteContextChecker {
     
+    /**
+     * 校验失败的分支使用 {@code ShardingDDLRouteException} 说明失败原因.
+     *
+     * @see ShardingRouteContextChecker#check
+     */
     @Override
     public void check(final ShardingRule shardingRule, final QueryContext queryContext, final ShardingSphereDatabase database, final ConfigurationProperties props, final RouteContext routeContext) {
         RenameTableStatement renameTableStatement = (RenameTableStatement) queryContext.getSqlStatementContext().getSqlStatement();

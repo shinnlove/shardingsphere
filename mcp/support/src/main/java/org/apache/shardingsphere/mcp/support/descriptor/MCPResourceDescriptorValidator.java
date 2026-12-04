@@ -32,12 +32,14 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
+ * 从 {@link #validate} 可进入MCP 服务的处理逻辑。
  * Validator for MCP resource descriptors.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class MCPResourceDescriptorValidator {
     
     /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因。
      * Validate fixed and templated resources in one descriptor catalog.
      *
      * @param catalog descriptor catalog
@@ -60,15 +62,34 @@ public final class MCPResourceDescriptorValidator {
         }
     }
     
+    /**
+     * 将调用交给 {@code ShardingSpherePreconditions.checkState}.
+     *
+     * @param descriptor 描述符
+     * @param registered 已注册
+     */
     private static void validateResourceDescriptor(final MCPResourceDescriptor descriptor, final Map<String, MCPResourceDescriptor> registered) {
         ShardingSpherePreconditions.checkState(null == registered.putIfAbsent(descriptor.getUriTemplate(), descriptor),
                 () -> new IllegalStateException(String.format("Duplicate MCP resource descriptor `%s`.", descriptor.getUriTemplate())));
     }
     
+    /**
+     * 查找ShardingSphere资源元数据.
+     *
+     * @param catalog catalog
+     * @param uriTemplate uri template
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<ShardingSphereMCPResourceMetadata> findShardingSphereResourceMetadata(final MCPDescriptorCatalog catalog, final String uriTemplate) {
         return catalog.getShardingSphereDescriptors().getResourceMetadata().stream().filter(each -> uriTemplate.equals(each.getUriTemplate())).findFirst();
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因.
+     *
+     * @param descriptor 描述符
+     * @param uriVariables uri variables
+     */
     private static void validateResourceVariables(final MCPResourceDescriptor descriptor, final Collection<MCPUriVariableDescriptor> uriVariables) {
         List<String> templateVariables = new MCPUriTemplate(descriptor.getUriTemplate()).getVariableNames();
         Set<String> registeredTemplateVariables = new HashSet<>();
@@ -91,6 +112,12 @@ public final class MCPResourceDescriptorValidator {
         }
     }
     
+    /**
+     * 将调用交给 {@code ShardingSpherePreconditions.checkState}.
+     *
+     * @param value 值
+     * @param label 标签
+     */
     private static void checkNotBlank(final String value, final String label) {
         ShardingSpherePreconditions.checkState(null != value && !value.isBlank(), () -> new IllegalStateException(String.format("%s is required.", label)));
     }

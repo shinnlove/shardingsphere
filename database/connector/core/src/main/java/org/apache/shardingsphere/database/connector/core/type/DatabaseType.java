@@ -24,6 +24,7 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
+ * 继承 {@link TypedSPI}，声明更具体的接口契约。
  * Database type.
  */
 @SingletonSPI
@@ -37,6 +38,7 @@ public interface DatabaseType extends TypedSPI {
     Collection<String> getJdbcUrlPrefixes();
     
     /**
+     * 取 {@code Optional.empty} 的返回值作为本次调用结果。
      * Get trunk database type.
      *
      * @return trunk database type
@@ -45,6 +47,11 @@ public interface DatabaseType extends TypedSPI {
         return Optional.empty();
     }
     
+    /**
+     * 取得类型.
+     *
+     * @see TypedSPI#getType
+     */
     @Override
     String getType();
 }

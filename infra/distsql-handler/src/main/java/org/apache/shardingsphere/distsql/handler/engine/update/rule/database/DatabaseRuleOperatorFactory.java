@@ -30,16 +30,18 @@ import org.apache.shardingsphere.infra.exception.generic.UnsupportedSQLOperation
 import org.apache.shardingsphere.mode.manager.ContextManager;
 
 /**
+ * 从 {@link #newInstance} 可进入DistSQL 执行的处理逻辑。
  * Database rule operator factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class DatabaseRuleOperatorFactory {
     
     /**
+     * 本方法包含 {@link CreateDatabaseRuleOperator}、{@link AlterDatabaseRuleOperator}、{@link DropDatabaseRuleOperator} 的构造逻辑。
      * Create new instance of database rule operator.
      *
-     * @param contextManager context manager
-     * @param executor database rule definition executor
+     * @param contextManager 管理当前实例元数据和运行状态的上下文 (context manager)
+     * @param executor 执行器 (database rule definition executor)
      * @return created instance
      * @throws UnsupportedSQLOperationException if invalid database rule definition executor
      */

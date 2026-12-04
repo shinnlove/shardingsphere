@@ -28,6 +28,7 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link ShowPluginsExecutor#getRows} 构造。
  * Plugin meta data query result row.
  */
 public final class PluginMetaDataQueryResultRow {
@@ -42,6 +43,11 @@ public final class PluginMetaDataQueryResultRow {
     
     private final String description;
     
+    /**
+     * 由 {@code String.valueOf(plugin.getType())} 初始化 {@code type}.
+     *
+     * @param plugin plugin
+     */
     public PluginMetaDataQueryResultRow(final TypedSPI plugin) {
         containsDatabaseTypes = plugin instanceof DatabaseSupportedTypedSPI;
         type = String.valueOf(plugin.getType());

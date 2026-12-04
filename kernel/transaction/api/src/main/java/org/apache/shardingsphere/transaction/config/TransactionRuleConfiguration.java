@@ -29,6 +29,7 @@ import javax.validation.constraints.Pattern;
 import java.util.Properties;
 
 /**
+ * 事务管理中的{@code TransactionRuleConfiguration}，保存{@code defaultType}、{@code providerType}、配置属性。
  * Transaction rule configuration.
  */
 @RequiredArgsConstructor
@@ -43,5 +44,6 @@ public final class TransactionRuleConfiguration implements GlobalRuleConfigurati
     
     private final String providerType;
     
+    /** 配置属性.  */
     private final Properties props;
 }

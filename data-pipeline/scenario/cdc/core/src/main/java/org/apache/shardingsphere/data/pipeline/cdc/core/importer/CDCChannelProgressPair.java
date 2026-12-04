@@ -23,6 +23,7 @@ import org.apache.shardingsphere.data.pipeline.core.channel.PipelineChannel;
 import org.apache.shardingsphere.data.pipeline.core.job.progress.listener.PipelineJobProgressListener;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.cdc.core.prepare.CDCJobPreparer#initIncrementalTask} 构造。
  * CDC channel and progress listener pair.
  */
 @RequiredArgsConstructor

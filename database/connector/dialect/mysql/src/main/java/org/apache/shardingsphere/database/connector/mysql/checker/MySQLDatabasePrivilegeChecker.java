@@ -34,6 +34,7 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
+ * 通过 {@link DialectDatabasePrivilegeChecker} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "MySQL"}。
  * Database environment checker for MySQL.
  */
 public final class MySQLDatabasePrivilegeChecker implements DialectDatabasePrivilegeChecker {
@@ -56,6 +57,11 @@ public final class MySQLDatabasePrivilegeChecker implements DialectDatabasePrivi
         REQUIRED_PRIVILEGES_FOR_MESSAGE.put(PrivilegeCheckType.XA, Collections.singleton("XA_RECOVER_ADMIN"));
     }
     
+    /**
+     * 异常分支抛出 {@code CheckDatabaseEnvironmentFailedException}.
+     *
+     * @see DialectDatabasePrivilegeChecker#check
+     */
     @Override
     public void check(final DataSource dataSource, final PrivilegeCheckType privilegeCheckType) {
         try (Connection connection = dataSource.getConnection()) {
@@ -68,6 +74,14 @@ public final class MySQLDatabasePrivilegeChecker implements DialectDatabasePrivi
         }
     }
     
+    /**
+     * 检查权限.
+     *
+     * @param connection 数据库连接
+     * @param privilegeCheckType 权限检查类型
+     * @throws CheckDatabaseEnvironmentFailedException 命中方法体中的异常分支
+     * @throws MissingRequiredPrivilegeException 命中方法体中的异常分支
+     */
     private void checkPrivilege(final Connection connection, final PrivilegeCheckType privilegeCheckType) {
         try (
                 PreparedStatement preparedStatement = connection.prepareStatement(SHOW_GRANTS_SQL);
@@ -97,6 +111,13 @@ public final class MySQLDatabasePrivilegeChecker implements DialectDatabasePrivi
         }
     }
     
+    /**
+     * 取得查询必需权限.
+     *
+     * @param connection 数据库连接
+     * @return 查询必需权限
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private String[][] getSelectRequiredPrivilege(final Connection connection) throws SQLException {
         String onCatalog = String.format("ON `%s`.*", connection.getCatalog().toUpperCase());
         return new String[][]{{"ALL PRIVILEGES", "ON *.*"}, {"SELECT", "ON *.*"}, {"ALL PRIVILEGES", onCatalog}, {"SELECT", onCatalog}};
@@ -107,6 +128,11 @@ public final class MySQLDatabasePrivilegeChecker implements DialectDatabasePrivi
         return Arrays.stream(requiredPrivileges).anyMatch(each -> Arrays.stream(each).allMatch(normalizedGrantedPrivileges::contains));
     }
     
+    /**
+     * 适用的数据库方言为 {@code "MySQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "MySQL";

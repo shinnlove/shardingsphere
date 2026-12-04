@@ -24,6 +24,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.generic.Owner
 import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.IdentifierValue;
 
 /**
+ * SQL 解析中的{@code ColumnSegmentBoundInfo}，保存{@code tableBoundInfo}、{@code originalTable}、{@code originalColumn}。
  * Column segment bound info.
  */
 @Getter
@@ -52,6 +53,7 @@ public final class ColumnSegmentBoundInfo {
     }
     
     /**
+     * 取 {@code tableBoundInfo.getOriginalDatabase} 的返回值作为本次调用结果。
      * Get original database.
      *
      * @return original database
@@ -61,6 +63,7 @@ public final class ColumnSegmentBoundInfo {
     }
     
     /**
+     * 取 {@code tableBoundInfo.getOriginalSchema} 的返回值作为本次调用结果。
      * Get original schema.
      *
      * @return original schema

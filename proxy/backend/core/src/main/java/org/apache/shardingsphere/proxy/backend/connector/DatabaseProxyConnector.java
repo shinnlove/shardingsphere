@@ -23,6 +23,7 @@ import java.sql.ResultSet;
 import java.sql.Statement;
 
 /**
+ * 定义 Proxy 后端执行中的扩展契约。可从实现 {@link StandardDatabaseProxyConnector} 进入具体处理。
  * Database proxy connector.
  */
 public interface DatabaseProxyConnector extends DatabaseProxyBackendHandler {

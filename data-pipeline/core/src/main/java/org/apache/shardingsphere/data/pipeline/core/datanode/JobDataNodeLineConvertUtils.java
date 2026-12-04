@@ -32,15 +32,17 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #convertDataNodesToLines} 可进入数据管道的处理逻辑。
  * Job data node line convert utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class JobDataNodeLineConvertUtils {
     
     /**
+     * 处理 {@code convertDataNodesToLines} 时使用 {@link JobDataNodeLine}。
      * Convert data nodes to lines.
      *
-     * @param tableAndDataNodesMap table and data nodes map
+     * @param tableAndDataNodesMap 表和实际数据节点集合映射 (table and data nodes map)
      * @return job data node line list
      */
     public static List<JobDataNodeLine> convertDataNodesToLines(final Map<String, List<DataNode>> tableAndDataNodesMap) {
@@ -53,6 +55,12 @@ public final class JobDataNodeLineConvertUtils {
         return result.stream().map(Pair::getValue).collect(Collectors.toList());
     }
     
+    /**
+     * 取得作业实际数据节点条目集合.
+     *
+     * @param dataNodeMap 实际数据节点映射
+     * @return 作业实际数据节点条目集合
+     */
     private static List<JobDataNodeEntry> getJobDataNodeEntries(final Map<String, List<DataNode>> dataNodeMap) {
         return dataNodeMap.entrySet().stream().map(entry -> new JobDataNodeEntry(entry.getKey(), entry.getValue())).collect(Collectors.toList());
     }
@@ -69,6 +77,7 @@ public final class JobDataNodeLineConvertUtils {
     }
     
     /**
+     * 处理 {@code buildTableNameMapper} 时使用 {@link ShardingSphereIdentifier}、{@link ActualAndLogicTableNameMapper}。
      * Build actual and logic table name mapper.
      *
      * @param dataNodeLine data node line

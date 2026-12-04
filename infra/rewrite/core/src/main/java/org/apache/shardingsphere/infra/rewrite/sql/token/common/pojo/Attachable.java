@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.infra.rewrite.sql.token.common.pojo;
 
 /**
+ * 定义 SQL 改写中的扩展契约。可从实现 {@link org.apache.shardingsphere.infra.rewrite.sql.token.common.pojo.generic.InsertColumnsToken} 进入具体处理。
  * Attach available.
  */
 public interface Attachable {

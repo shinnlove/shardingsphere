@@ -30,6 +30,7 @@ import java.sql.SQLException;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.encrypt.merge.dal.EncryptDALResultDecorator#decorate} 构造。调用方可通过 {@link DecoratorMergedResult} 的契约使用该实现。
  * Encrypt show columns merged result.
  */
 public final class EncryptShowColumnsMergedResult extends DecoratorMergedResult {
@@ -40,6 +41,13 @@ public final class EncryptShowColumnsMergedResult extends DecoratorMergedResult 
     
     private final int columnNameResultSetIndex;
     
+    /**
+     * 由 {@code attribute.getNameResultSetIndex()} 初始化 {@code columnNameResultSetIndex}.
+     *
+     * @param mergedResult 归并后的结果游标
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param rule 当前规则
+     */
     public EncryptShowColumnsMergedResult(final MergedResult mergedResult, final SQLStatementContext sqlStatementContext, final EncryptRule rule) {
         super(mergedResult);
         ShardingSpherePreconditions.checkState(1 == sqlStatementContext.getTablesContext().getSimpleTables().size(),
@@ -50,6 +58,11 @@ public final class EncryptShowColumnsMergedResult extends DecoratorMergedResult 
         columnNameResultSetIndex = attribute.getNameResultSetIndex();
     }
     
+    /**
+     * 满足 {@code hasNext && !encryptTable.isPresent()}时返回 {@code true}.
+     *
+     * @see DecoratorMergedResult#next
+     */
     @Override
     public boolean next() throws SQLException {
         boolean hasNext = getMergedResult().next();
@@ -63,6 +76,13 @@ public final class EncryptShowColumnsMergedResult extends DecoratorMergedResult 
         return next(encryptTable.get());
     }
     
+    /**
+     * 推进结果游标，返回是否存在下一行.
+     *
+     * @param encryptTable 加密表
+     * @return 条件满足时返回 true
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private boolean next(final EncryptTable encryptTable) throws SQLException {
         while (encryptTable.isDerivedColumn(getMergedResult().getValue(columnNameResultSetIndex, String.class).toString())) {
             boolean isFinished = !getMergedResult().next();
@@ -73,6 +93,11 @@ public final class EncryptShowColumnsMergedResult extends DecoratorMergedResult 
         return true;
     }
     
+    /**
+     * 取得值.
+     *
+     * @see DecoratorMergedResult#getValue
+     */
     @Override
     public Object getValue(final int columnIndex, final Class<?> type) throws SQLException {
         if (columnNameResultSetIndex == columnIndex) {
@@ -81,6 +106,13 @@ public final class EncryptShowColumnsMergedResult extends DecoratorMergedResult 
         return getMergedResult().getValue(columnIndex, type);
     }
     
+    /**
+     * 取得列名值.
+     *
+     * @param type 类型
+     * @return 列名值
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private String getColumnNameValue(final Class<?> type) throws SQLException {
         String columnName = getMergedResult().getValue(columnNameResultSetIndex, type).toString();
         Optional<EncryptTable> encryptTable = rule.findEncryptTable(tableName);

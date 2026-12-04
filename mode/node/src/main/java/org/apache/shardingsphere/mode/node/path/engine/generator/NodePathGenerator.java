@@ -27,6 +27,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
+ * 从 {@link #toPath} 可进入运行模式与元数据治理的处理逻辑。
  * Node path generator.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -35,9 +36,10 @@ public final class NodePathGenerator {
     private static final String PATH_DELIMITER = "/";
     
     /**
+     * 处理 {@code toPath} 时使用 {@link NodePathSegment}。
      * Generate to path.
      *
-     * @param nodePath node path
+     * @param nodePath 节点路径 (node path)
      * @return path
      */
     public static String toPath(final NodePath nodePath) {

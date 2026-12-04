@@ -21,6 +21,7 @@ import com.google.common.base.Objects;
 import lombok.Getter;
 
 /**
+ * 由 {@link StorageNodeAggregator#aggregateDataSources} 构造。
  * Storage node.
  */
 @Getter
@@ -35,11 +36,21 @@ public final class StorageNode {
         instanceStorageNode = false;
     }
     
+    /**
+     * 由 {@code String.format("%s_%s_%s", hostname, port, username)} 初始化 {@code name}.
+     *
+     * @param hostname hostname
+     * @param port 端口号
+     * @param username 用户名
+     */
     public StorageNode(final String hostname, final int port, final String username) {
         name = String.format("%s_%s_%s", hostname, port, username);
         instanceStorageNode = true;
     }
     
+    /**
+     * 以 {@code obj instanceof StorageNode && ((StorageNode) obj).name.equalsIgnoreCase(name)} 的结果判断当前条件.
+     */
     @Override
     public boolean equals(final Object obj) {
         return obj instanceof StorageNode && ((StorageNode) obj).name.equalsIgnoreCase(name);
@@ -50,6 +61,9 @@ public final class StorageNode {
         return Objects.hashCode(name.toUpperCase());
     }
     
+    /**
+     * 返回名称.
+     */
     @Override
     public String toString() {
         return name;

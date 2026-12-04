@@ -35,6 +35,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 识别 {@code GeneratedKeyInsertValues} 对应的改写位置，向 SQL 改写上下文提供替换或插入所需的标记。
  * Insert values token generator for sharding.
  */
 @Setter
@@ -42,12 +43,22 @@ public final class GeneratedKeyInsertValuesTokenGenerator extends BaseGeneratedK
     
     private List<SQLToken> previousSQLTokens;
     
+    /**
+     * 判定当前语句片段是否需要生成本类负责的改写标记.
+     *
+     * @see org.apache.shardingsphere.infra.rewrite.sql.token.common.generator.SQLTokenGenerator#isGenerateSQLToken
+     */
     @Override
     protected boolean isGenerateSQLToken(final InsertStatementContext insertStatementContext) {
         return !insertStatementContext.getSqlStatement().getValues().isEmpty() && insertStatementContext.getGeneratedKeyContext().isPresent()
                 && !insertStatementContext.getGeneratedKeyContext().get().getGeneratedValues().isEmpty();
     }
     
+    /**
+     * 生成改写标记.
+     *
+     * @see org.apache.shardingsphere.infra.rewrite.sql.token.common.generator.OptionalSQLTokenGenerator#generateSQLToken
+     */
     @Override
     public SQLToken generateSQLToken(final InsertStatementContext insertStatementContext) {
         Optional<InsertValuesToken> result = findPreviousSQLToken();
@@ -68,6 +79,11 @@ public final class GeneratedKeyInsertValuesTokenGenerator extends BaseGeneratedK
         return result.get();
     }
     
+    /**
+     * 为 {@link #generateSQLToken} 计算所需结果，返回路径使用 {@code Optional.empty()}.
+     *
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<InsertValuesToken> findPreviousSQLToken() {
         for (SQLToken each : previousSQLTokens) {
             if (each instanceof InsertValuesToken) {
@@ -77,6 +93,13 @@ public final class GeneratedKeyInsertValuesTokenGenerator extends BaseGeneratedK
         return Optional.empty();
     }
     
+    /**
+     * 最终按 {@code params.get(insertValueCount).isEmpty()} 判断.
+     *
+     * @param params 当前调用的参数列表
+     * @param insertValueCount 插入值数量
+     * @return 条件满足时返回 true
+     */
     private boolean isToAddDerivedLiteralExpression(final List<List<Object>> params, final int insertValueCount) {
         return params.get(insertValueCount).isEmpty();
     }

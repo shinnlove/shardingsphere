@@ -27,6 +27,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 由 {@link MCPDescriptorCatalogYamlSwapper#swap} 构造。
  * MCP protocol descriptor catalog.
  */
 @RequiredArgsConstructor

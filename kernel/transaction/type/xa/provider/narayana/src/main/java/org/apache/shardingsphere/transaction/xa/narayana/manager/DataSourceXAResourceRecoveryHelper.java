@@ -30,6 +30,7 @@ import javax.transaction.xa.Xid;
 import java.sql.SQLException;
 
 /**
+ * 由 {@link NarayanaXATransactionManagerProvider#registerRecoveryResource} 构造。
  * XAResourceRecoveryHelper implementation which gets XIDs, which needs to be recovered, from the database.
  */
 @RequiredArgsConstructor
@@ -57,6 +58,9 @@ public final class DataSourceXAResourceRecoveryHelper implements XAResourceRecov
         return true;
     }
     
+    /**
+     * 取得XA资源集合.
+     */
     @Override
     public XAResource[] getXAResources() {
         if (connect()) {
@@ -82,6 +86,9 @@ public final class DataSourceXAResourceRecoveryHelper implements XAResourceRecov
         return null == user && null == password ? xaDataSource.getXAConnection() : xaDataSource.getXAConnection(user, password);
     }
     
+    /**
+     * 实现中调用 {@code recover}.
+     */
     @Override
     public Xid[] recover(final int flag) throws XAException {
         try {
@@ -104,51 +111,83 @@ public final class DataSourceXAResourceRecoveryHelper implements XAResourceRecov
         }
     }
     
+    /**
+     * 实现中调用 {@code start}.
+     */
     @Override
     public void start(final Xid xid, final int flags) throws XAException {
         getDelegate().start(xid, flags);
     }
     
+    /**
+     * 实现中调用 {@code end}.
+     */
     @Override
     public void end(final Xid xid, final int flags) throws XAException {
         getDelegate().end(xid, flags);
     }
     
+    /**
+     * 实现中调用 {@code prepare}.
+     */
     @Override
     public int prepare(final Xid xid) throws XAException {
         return getDelegate().prepare(xid);
     }
     
+    /**
+     * 实现中调用 {@code commit}.
+     */
     @Override
     public void commit(final Xid xid, final boolean onePhase) throws XAException {
         getDelegate().commit(xid, onePhase);
     }
     
+    /**
+     * 实现中调用 {@code rollback}.
+     */
     @Override
     public void rollback(final Xid xid) throws XAException {
         getDelegate().rollback(xid);
     }
     
+    /**
+     * 实现中调用 {@code isSameRM}.
+     */
     @Override
     public boolean isSameRM(final XAResource xaResource) throws XAException {
         return getDelegate().isSameRM(xaResource);
     }
     
+    /**
+     * 实现中调用 {@code forget}.
+     */
     @Override
     public void forget(final Xid xid) throws XAException {
         getDelegate().forget(xid);
     }
     
+    /**
+     * 从 {@code getDelegate().getTransactionTimeout()} 取得结果.
+     */
     @Override
     public int getTransactionTimeout() throws XAException {
         return getDelegate().getTransactionTimeout();
     }
     
+    /**
+     * 实现中调用 {@code setTransactionTimeout}.
+     */
     @Override
     public boolean setTransactionTimeout(final int seconds) throws XAException {
         return getDelegate().setTransactionTimeout(seconds);
     }
     
+    /**
+     * 由 {@link #recover} 和 {@link #start} 复用该处理步骤.
+     *
+     * @return {@code XAResource} 类型的结果
+     */
     private XAResource getDelegate() {
         Preconditions.checkNotNull(delegate, "Connection has not been opened");
         return delegate;

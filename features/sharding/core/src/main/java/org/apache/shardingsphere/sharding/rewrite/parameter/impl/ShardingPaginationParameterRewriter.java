@@ -30,18 +30,35 @@ import org.apache.shardingsphere.infra.route.context.RouteContext;
 import java.util.List;
 
 /**
+ * 专门处理参数化分页。跨目标时调整物理查询的偏移和行数，以便结果汇总后再按原始页窗口截取。
  * Sharding pagination parameter rewriter.
  */
 @RequiredArgsConstructor
 public final class ShardingPaginationParameterRewriter implements ParameterRewriter {
     
+    /** 本次请求的路由映射.  */
     private final RouteContext routeContext;
     
+    /**
+     * 限定为有分页的 SELECT 且路由跨越多个目标.单路由可以沿用原窗口.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @return 布尔值
+     * @see ParameterRewriter#isNeedRewrite
+     */
     @Override
     public boolean isNeedRewrite(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext instanceof SelectStatementContext && ((SelectStatementContext) sqlStatementContext).getPaginationContext().isHasPagination() && !routeContext.isSingleRouting();
     }
     
+    /**
+     * 把占位符形式的 offset 和 rowCount 写入参数构建器.位置来自绑定后的分页上下文，字面量改写另由 token 路径负责.
+     *
+     * @param paramBuilder 保存参数改写结果的构建器
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param params 当前调用的参数列表
+     * @see ParameterRewriter#rewrite
+     */
     @Override
     public void rewrite(final ParameterBuilder paramBuilder, final SQLStatementContext sqlStatementContext, final List<Object> params) {
         PaginationContext pagination = ((SelectStatementContext) sqlStatementContext).getPaginationContext();

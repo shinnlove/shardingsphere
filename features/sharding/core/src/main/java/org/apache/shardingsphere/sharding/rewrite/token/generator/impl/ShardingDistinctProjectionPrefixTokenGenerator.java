@@ -25,16 +25,28 @@ import org.apache.shardingsphere.sharding.rewrite.token.generator.IgnoreForSingl
 import org.apache.shardingsphere.sharding.rewrite.token.pojo.DistinctProjectionPrefixToken;
 
 /**
+ * 识别 {@code ShardingDistinctProjectionPrefix} 对应的改写位置，向 SQL 改写上下文提供替换或插入所需的标记。可在
+ * {@link org.apache.shardingsphere.sharding.rewrite.token.ShardingTokenGenerateBuilder#getSQLTokenGenerators} 查看构造位置。
  * Sharding distinct projection prefix token generator.
  */
 @HighFrequencyInvocation
 public final class ShardingDistinctProjectionPrefixTokenGenerator implements OptionalSQLTokenGenerator<SelectStatementContext>, IgnoreForSingleRoute {
     
+    /**
+     * 判定当前语句片段是否需要生成本类负责的改写标记.
+     *
+     * @see org.apache.shardingsphere.infra.rewrite.sql.token.common.generator.SQLTokenGenerator#isGenerateSQLToken
+     */
     @Override
     public boolean isGenerateSQLToken(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext instanceof SelectStatementContext && !((SelectStatementContext) sqlStatementContext).getProjectionsContext().getAggregationDistinctProjections().isEmpty();
     }
     
+    /**
+     * 创建 {@link DistinctProjectionPrefixToken} 作为返回值.
+     *
+     * @see OptionalSQLTokenGenerator#generateSQLToken
+     */
     @Override
     public DistinctProjectionPrefixToken generateSQLToken(final SelectStatementContext selectStatementContext) {
         return new DistinctProjectionPrefixToken(selectStatementContext.getProjectionsContext().getStartIndex());

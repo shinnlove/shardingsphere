@@ -34,6 +34,7 @@ import java.util.jar.Manifest;
 import java.util.zip.ZipEntry;
 
 /**
+ * 由 {@link ClassLoaderContext#getPluginClassLoader} 构造。
  * Agent plugin class loader.
  */
 public final class AgentPluginClassLoader extends ClassLoader {
@@ -49,6 +50,9 @@ public final class AgentPluginClassLoader extends ClassLoader {
         this.extraJars = extraJars;
     }
     
+    /**
+     * 查找类型.
+     */
     @Override
     protected Class<?> findClass(final String name) throws ClassNotFoundException {
         String path = convertClassNameToPath(name);
@@ -67,10 +71,23 @@ public final class AgentPluginClassLoader extends ClassLoader {
         throw new ClassNotFoundException(name);
     }
     
+    /**
+     * 转换类型名称到路径.
+     *
+     * @param className 类型名称
+     * @return {@code String} 类型的结果
+     */
     private String convertClassNameToPath(final String className) {
         return String.join("", className.replace(".", "/"), ".class");
     }
     
+    /**
+     * 满足 {@code -1 == index}时提前结束本次处理.
+     *
+     * @param className 类型名称
+     * @param extraJar extra jar
+     * @throws IOException 处理过程中抛出此异常
+     */
     private void definePackage(final String className, final JarFile extraJar) throws IOException {
         int index = className.lastIndexOf('.');
         if (-1 == index) {
@@ -98,6 +115,13 @@ public final class AgentPluginClassLoader extends ClassLoader {
         return defineClass(name, data, 0, data.length);
     }
     
+    /**
+     * 为 {@link #defineClass} 计算所需结果，返回路径使用 {@code result.toByteArray()}.
+     *
+     * @param inStream 中流
+     * @return {@code byte[]} 类型的结果
+     * @throws IOException 处理过程中抛出此异常
+     */
     private static byte[] toByteArray(final InputStream inStream) throws IOException {
         int buffSize = 2048;
         ByteArrayOutputStream result = new ByteArrayOutputStream();
@@ -114,6 +138,9 @@ public final class AgentPluginClassLoader extends ClassLoader {
         return result.toByteArray();
     }
     
+    /**
+     * 查找资源集合.
+     */
     @Override
     protected Enumeration<URL> findResources(final String name) {
         Collection<URL> result = new LinkedList<>();
@@ -123,11 +150,21 @@ public final class AgentPluginClassLoader extends ClassLoader {
         return Collections.enumeration(result);
     }
     
+    /**
+     * 查找资源.
+     */
     @Override
     protected URL findResource(final String name) {
         return extraJars.stream().map(each -> findResource(name, each)).filter(Optional::isPresent).findFirst().filter(Optional::isPresent).map(Optional::get).orElse(null);
     }
     
+    /**
+     * {@code entry}为空时返回 {@code Optional.empty()}.
+     *
+     * @param name 名称
+     * @param extraJar extra jar
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<URL> findResource(final String name, final JarFile extraJar) {
         JarEntry entry = extraJar.getJarEntry(name);
         if (null == entry) {

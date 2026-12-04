@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import java.util.List;
 
 /**
+ * 将一组可一起调度的执行输入放在同一集合内。执行引擎以组为单位选择当前线程或工作线程。
  * Execution group.
  *
  * @param <T> type of execution input value

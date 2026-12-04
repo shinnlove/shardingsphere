@@ -24,6 +24,7 @@ import org.apache.shardingsphere.mcp.api.payload.MCPSuccessPayload;
 import java.util.Map;
 
 /**
+ * 定义 MCP 服务中的{@code MCPToolHandler} 契约。
  * MCP tool handler.
  *
  * <p>Implementations must support concurrent invocations and must not retain request context or arguments after {@link #handle} returns.</p>
@@ -33,6 +34,7 @@ import java.util.Map;
 public interface MCPToolHandler<T extends MCPRequestContext> {
     
     /**
+     * 给出本实现处理的上下文类型。
      * Get required request context type.
      *
      * @return required request context type
@@ -40,6 +42,7 @@ public interface MCPToolHandler<T extends MCPRequestContext> {
     Class<T> getContextType();
     
     /**
+     * 返回注册或分派该工具时使用的名称。
      * Get canonical tool name.
      *
      * @return canonical tool name

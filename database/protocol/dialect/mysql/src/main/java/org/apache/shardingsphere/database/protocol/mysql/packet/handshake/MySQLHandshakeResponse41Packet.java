@@ -30,6 +30,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 表示 {@code MySQLHandshakeResponse41} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * Handshake response above MySQL 4.1 packet protocol.
  * 
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/page_protocol_connection_phase_packets_protocol_handshake_response.html">HandshakeResponse41</a>
@@ -57,6 +58,11 @@ public final class MySQLHandshakeResponse41Packet extends MySQLPacket {
     
     private Map<String, String> connectionAttributes;
     
+    /**
+     * 由 {@code payload.readInt4()} 初始化 {@code capabilityFlags}.
+     *
+     * @param payload 协议负载
+     */
     public MySQLHandshakeResponse41Packet(final MySQLPacketPayload payload) {
         capabilityFlags = payload.readInt4();
         multiStatementsOption = readMultiStatementsOption(capabilityFlags);
@@ -86,6 +92,12 @@ public final class MySQLHandshakeResponse41Packet extends MySQLPacket {
         return payload.readStringNulByBytes();
     }
     
+    /**
+     * 读取数据库.
+     *
+     * @param payload 协议负载
+     * @return {@code String} 类型的结果
+     */
     private String readDatabase(final MySQLPacketPayload payload) {
         return 0 == (capabilityFlags & MySQLCapabilityFlag.CLIENT_CONNECT_WITH_DB.getValue()) ? null : payload.readStringNul();
     }
@@ -98,6 +110,12 @@ public final class MySQLHandshakeResponse41Packet extends MySQLPacket {
         return result.isEmpty() && isKnownAuthPluginName(payload) ? payload.readStringNul() : result;
     }
     
+    /**
+     * 上层入口见 {@link #readAuthPluginName}.
+     *
+     * @param payload 协议负载
+     * @return 条件满足时返回 true
+     */
     private boolean isKnownAuthPluginName(final MySQLPacketPayload payload) {
         for (MySQLAuthenticationMethod each : MySQLAuthenticationMethod.values()) {
             if (isAuthPluginName(payload, each.getMethodName())) {
@@ -107,6 +125,13 @@ public final class MySQLHandshakeResponse41Packet extends MySQLPacket {
         return false;
     }
     
+    /**
+     * 最终按 {@code 0 == payload.getByteBuf().getByte(readerIndex + authPluginNameBytes.length)} 判断.
+     *
+     * @param payload 协议负载
+     * @param authPluginName auth plugin name
+     * @return 条件满足时返回 true
+     */
     private boolean isAuthPluginName(final MySQLPacketPayload payload, final String authPluginName) {
         byte[] authPluginNameBytes = authPluginName.getBytes(payload.getCharset());
         if (payload.getByteBuf().readableBytes() <= authPluginNameBytes.length) {
@@ -121,6 +146,12 @@ public final class MySQLHandshakeResponse41Packet extends MySQLPacket {
         return 0 == payload.getByteBuf().getByte(readerIndex + authPluginNameBytes.length);
     }
     
+    /**
+     * 读取连接属性集合.
+     *
+     * @param payload 协议负载
+     * @return 结果
+     */
     private Map<String, String> readConnectionAttributes(final MySQLPacketPayload payload) {
         if (0 == (capabilityFlags & MySQLCapabilityFlag.CLIENT_CONNECT_ATTRS.getValue()) || !payload.getByteBuf().isReadable()) {
             return new HashMap<>();
@@ -140,9 +171,10 @@ public final class MySQLHandshakeResponse41Packet extends MySQLPacket {
     }
     
     /**
+     * 设置数据库。
      * Set database.
      *
-     * @param database database
+     * @param database 数据库 (database)
      */
     public void setDatabase(final String database) {
         this.database = database;
@@ -159,6 +191,11 @@ public final class MySQLHandshakeResponse41Packet extends MySQLPacket {
         capabilityFlags |= MySQLCapabilityFlag.CLIENT_PLUGIN_AUTH.getValue();
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final MySQLPacketPayload payload) {
         payload.writeInt4(capabilityFlags);
@@ -182,6 +219,11 @@ public final class MySQLHandshakeResponse41Packet extends MySQLPacket {
         }
     }
     
+    /**
+     * 写入数据库.
+     *
+     * @param payload 协议负载
+     */
     private void writeDatabase(final MySQLPacketPayload payload) {
         if (0 != (capabilityFlags & MySQLCapabilityFlag.CLIENT_CONNECT_WITH_DB.getValue())) {
             payload.writeStringNul(database);

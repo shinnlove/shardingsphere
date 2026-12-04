@@ -62,15 +62,17 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * 从 {@link #extractSubquerySegmentsFromValuesSegment} 可进入SQL 解析的处理逻辑。
  * Subquery extractor.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class SubqueryExtractor {
     
     /**
+     * 提取子查询片段集合。
      * Extract subquery segment from select statement.
      *
-     * @param selectStatement select statement
+     * @param selectStatement 选择语句 (select statement)
      * @param needRecursive need recursive
      * @return subquery segments
      */
@@ -81,6 +83,14 @@ public final class SubqueryExtractor {
         return result;
     }
     
+    /**
+     * 提取子查询片段集合.
+     *
+     * @param result 结果
+     * @param selectStatement 选择语句
+     * @param needRecursive need recursive
+     * @param parentSubqueryType 父级子查询类型
+     */
     private static void extractSubquerySegments(final List<SubquerySegment> result, final SelectStatement selectStatement, final boolean needRecursive, final SubqueryType parentSubqueryType) {
         if (selectStatement.getValues().isEmpty()) {
             extractSubquerySegmentsFromProjections(result, selectStatement.getProjections(), needRecursive);
@@ -109,9 +119,10 @@ public final class SubqueryExtractor {
     }
     
     /**
+     * 提取子查询片段集合。
      * Extract subquery segments from an insert statement, excluding its INSERT SELECT source.
      *
-     * @param insertStatement insert statement
+     * @param insertStatement 插入语句 (insert statement)
      * @param needRecursive whether to include nested subqueries
      * @return subquery segments
      */
@@ -166,6 +177,14 @@ public final class SubqueryExtractor {
         }
     }
     
+    /**
+     * 由 {@link #extractSubquerySegmentsFromCTEs} 和 {@link #extractSubquerySegmentsFromProjections} 复用该处理步骤.
+     *
+     * @param needRecursive need recursive
+     * @param result 结果
+     * @param subquery 子查询
+     * @param parentSubqueryType 父级子查询类型
+     */
     private static void extractRecursive(final boolean needRecursive, final List<SubquerySegment> result, final SubquerySegment subquery, final SubqueryType parentSubqueryType) {
         if (needRecursive) {
             SelectStatement select = subquery.getSelect();
@@ -180,6 +199,13 @@ public final class SubqueryExtractor {
         }
     }
     
+    /**
+     * 满足 {@code null == projections || projections.getProjections().isEmpty()}时提前结束本次处理.
+     *
+     * @param result 结果
+     * @param projections projections
+     * @param needRecursive need recursive
+     */
     private static void extractSubquerySegmentsFromProjections(final List<SubquerySegment> result, final ProjectionsSegment projections, final boolean needRecursive) {
         if (null == projections || projections.getProjections().isEmpty()) {
             return;
@@ -219,6 +245,13 @@ public final class SubqueryExtractor {
         }
     }
     
+    /**
+     * 上层入口见 {@link #extractSubquerySegmentsFromTableSegment}.
+     *
+     * @param result 结果
+     * @param subqueryTableSegment 子查询表片段
+     * @param needRecursive need recursive
+     */
     private static void extractSubquerySegmentsFromSubqueryTableSegment(final List<SubquerySegment> result, final SubqueryTableSegment subqueryTableSegment, final boolean needRecursive) {
         SubquerySegment subquery = subqueryTableSegment.getSubquery();
         subquery.setSelect(subquery.getSelect().withSubqueryType(SubqueryType.TABLE));
@@ -230,6 +263,14 @@ public final class SubqueryExtractor {
         extractSubquerySegmentsFromExpression(result, expressionSegment, SubqueryType.PREDICATE, needRecursive);
     }
     
+    /**
+     * 由 {@link #extractSubquerySegmentsFromValuesSegment} 和 {@link #extractSubquerySegmentsFromSetAssignment} 复用该处理步骤.
+     *
+     * @param result 结果
+     * @param expressionSegment 表达式片段
+     * @param subqueryType 子查询类型
+     * @param needRecursive need recursive
+     */
     private static void extractSubquerySegmentsFromExpression(final List<SubquerySegment> result, final ExpressionSegment expressionSegment,
                                                               final SubqueryType subqueryType, final boolean needRecursive) {
         if (expressionSegment instanceof SubqueryExpressionSegment) {
@@ -300,6 +341,14 @@ public final class SubqueryExtractor {
         }
     }
     
+    /**
+     * 上层入口见 {@link #extractSubquerySegmentsFromExpression}.
+     *
+     * @param result 结果
+     * @param expressionSegment 表达式片段
+     * @param subqueryType 子查询类型
+     * @param needRecursive need recursive
+     */
     private static void extractSubquerySegmentsFromCaseWhenExpression(final List<SubquerySegment> result, final CaseWhenExpression expressionSegment, final SubqueryType subqueryType,
                                                                       final boolean needRecursive) {
         extractSubquerySegmentsFromExpression(result, expressionSegment.getCaseExpr(), subqueryType, needRecursive);

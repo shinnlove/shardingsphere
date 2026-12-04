@@ -23,6 +23,7 @@ import org.apache.shardingsphere.mode.node.path.NodePath;
 import org.apache.shardingsphere.mode.node.path.NodePathEntity;
 
 /**
+ * 运行模式与元数据治理中的{@code WorkerIDReservationNodePath}，保存{@code preselectedWorkerId}。
  * Worker ID reservation node path.
  */
 @NodePathEntity("/reservation/worker_id/${preselectedWorkerId}")

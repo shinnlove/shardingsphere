@@ -43,16 +43,18 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.tcl.St
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.tcl.TCLStatement;
 
 /**
+ * 从 {@link #newInstance} 可进入Proxy 后端执行的处理逻辑。
  * Local TCL proxy backend handler factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class LocalTCLProxyBackendHandlerFactory {
     
     /**
+     * 处理 {@code newInstance} 时使用 {@link BeginTransactionProxyBackendHandler}、{@link SetAutoCommitProxyBackendHandler}。
      * New instance of local TCL proxy backend handler.
      *
-     * @param queryContext query context
-     * @param connectionSession connection session
+     * @param queryContext 本次查询的语句、实参及连接上下文 (query context)
+     * @param connectionSession 客户端连接会话 (connection session)
      * @return created instance
      */
     public static ProxyBackendHandler newInstance(final QueryContext queryContext, final ConnectionSession connectionSession) {

@@ -29,6 +29,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DA
 import java.util.Optional;
 
 /**
+ * 表示 {@code DESCRIBE} 的语句模型。解析结果中的{@code table}、{@code columnWildcard}、{@code showAll} 由这个节点保存。
  * Describe statement for MySQL.
  */
 @Getter
@@ -46,6 +47,14 @@ public final class MySQLDescribeStatement extends DALStatement {
         this(databaseType, table, columnWildcard, false);
     }
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param table 表
+     * @param columnWildcard column wildcard
+     * @param showAll show all
+     */
     public MySQLDescribeStatement(final DatabaseType databaseType, final SimpleTableSegment table, final ColumnSegment columnWildcard, final boolean showAll) {
         super(databaseType);
         this.table = table;
@@ -55,6 +64,7 @@ public final class MySQLDescribeStatement extends DALStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get column wildcard.
      *
      * @return column wildcard

@@ -24,6 +24,7 @@ import java.sql.SQLException;
 import java.util.Collections;
 
 /**
+ * 定义 Proxy 后端执行中的扩展契约。可从实现 {@link org.apache.shardingsphere.proxy.backend.handler.skip.SkipProxyBackendHandler} 进入具体处理。
  * Proxy backend handler.
  */
 public interface ProxyBackendHandler {
@@ -47,6 +48,7 @@ public interface ProxyBackendHandler {
     }
     
     /**
+     * 创建 {@link QueryResponseRow} 作为返回值。
      * Get row data.
      *
      * @return row data

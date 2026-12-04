@@ -30,6 +30,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.De
 import java.util.Collection;
 
 /**
+ * 补充 {@code DELETE} 在绑定阶段需要的上下文，供规则处理已解析的语句。可在 {@link org.apache.shardingsphere.infra.binder.context.SQLStatementContextFactory#getDMLStatementContext} 查看构造位置。
  * Delete statement context.
  */
 @Getter
@@ -37,6 +38,11 @@ public final class DeleteStatementContext implements SQLStatementContext, WhereC
     
     private final DeleteStatementBaseContext baseContext;
     
+    /**
+     * 初始化 {@code baseContext}，由 {@code DeleteStatementBaseContext} 承担该对象内的相应职责.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     public DeleteStatementContext(final DeleteStatement sqlStatement) {
         baseContext = new DeleteStatementBaseContext(sqlStatement);
     }
@@ -45,26 +51,51 @@ public final class DeleteStatementContext implements SQLStatementContext, WhereC
         baseContext = new DeleteStatementBaseContext(sqlStatement, metaData, currentDatabaseName);
     }
     
+    /**
+     * 取 {@code baseContext.getWhereSegments} 的返回值作为本次调用结果.
+     *
+     * @see WhereContextAvailable#getWhereSegments
+     */
     @Override
     public Collection<WhereSegment> getWhereSegments() {
         return baseContext.getWhereSegments();
     }
     
+    /**
+     * 取 {@code baseContext.getColumnSegments} 的返回值作为本次调用结果.
+     *
+     * @see WhereContextAvailable#getColumnSegments
+     */
     @Override
     public Collection<ColumnSegment> getColumnSegments() {
         return baseContext.getColumnSegments();
     }
     
+    /**
+     * 取 {@code baseContext.getJoinConditions} 的返回值作为本次调用结果.
+     *
+     * @see WhereContextAvailable#getJoinConditions
+     */
     @Override
     public Collection<BinaryOperationExpression> getJoinConditions() {
         return baseContext.getJoinConditions();
     }
     
+    /**
+     * 取 {@code baseContext.getSqlStatement} 的返回值作为本次调用结果.
+     *
+     * @see SQLStatementContext#getSqlStatement
+     */
     @Override
     public DeleteStatement getSqlStatement() {
         return baseContext.getSqlStatement();
     }
     
+    /**
+     * 取 {@code baseContext.getTablesContext} 的返回值作为本次调用结果.
+     *
+     * @see SQLStatementContext#getTablesContext
+     */
     @Override
     public TablesContext getTablesContext() {
         return baseContext.getTablesContext();

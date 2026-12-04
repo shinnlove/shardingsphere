@@ -27,6 +27,7 @@ import org.apache.shardingsphere.parser.rule.SQLParserRule;
 import java.util.Collection;
 
 /**
+ * 由 {@link CompilerContextFactory#create} 创建，用于在该次处理过程中传递上下文。
  * Compiler context.
  */
 @RequiredArgsConstructor

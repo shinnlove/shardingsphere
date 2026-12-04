@@ -30,6 +30,7 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
+ * 从 {@link #getProcessId} 可进入物理 SQL 执行的处理逻辑。
  * Process engine.
  */
 @HighFrequencyInvocation
@@ -56,12 +57,23 @@ public final class ProcessEngine {
         return connect(new ExecutionGroupReportContext(getProcessId(), databaseName, grantee));
     }
     
+    /**
+     * 处理 {@code connect} 时使用 {@link ExecutionGroupContext}、{@link Process}.
+     *
+     * @param reportContext report context
+     * @return {@code String} 类型的结果
+     */
     private String connect(final ExecutionGroupReportContext reportContext) {
         ExecutionGroupContext<? extends SQLExecutionUnit> executionGroupContext = new ExecutionGroupContext<>(Collections.emptyList(), reportContext);
         ProcessRegistry.getInstance().add(new Process(executionGroupContext));
         return executionGroupContext.getReportContext().getProcessId();
     }
     
+    /**
+     * 由 {@code UUID} 发起调用，最终取 {@code replace} 的结果，返回类型为 {@code String}.
+     *
+     * @return 本次执行的过程标识
+     */
     private String getProcessId() {
         return new UUID(ThreadLocalRandom.current().nextLong(), ThreadLocalRandom.current().nextLong()).toString().replace("-", "");
     }
@@ -86,10 +98,11 @@ public final class ProcessEngine {
     }
     
     /**
+     * 满足 {@code Strings.isNullOrEmpty(processId)}时提前结束本次处理。
      * Complete SQL unit execution.
      *
-     * @param executionUnit execution unit
-     * @param processId process ID
+     * @param executionUnit 目标数据源及其物理 SQL 单元 (execution unit)
+     * @param processId 本次执行的过程标识 (process ID)
      */
     public void completeSQLUnitExecution(final SQLExecutionUnit executionUnit, final String processId) {
         if (Strings.isNullOrEmpty(processId)) {
@@ -104,9 +117,10 @@ public final class ProcessEngine {
     }
     
     /**
+     * 满足 {@code Strings.isNullOrEmpty(processId)}时提前结束本次处理。
      * Complete SQL execution.
      *
-     * @param processId process ID
+     * @param processId 本次执行的过程标识 (process ID)
      */
     public void completeSQLExecution(final String processId) {
         if (Strings.isNullOrEmpty(processId)) {

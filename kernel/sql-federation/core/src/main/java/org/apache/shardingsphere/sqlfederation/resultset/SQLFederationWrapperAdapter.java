@@ -24,10 +24,14 @@ import java.sql.SQLFeatureNotSupportedException;
 import java.sql.Wrapper;
 
 /**
+ * 从 {@link #unwrap} 可进入联邦查询的处理逻辑。
  * SQL federation wrapper adapter.
  */
 public abstract class SQLFederationWrapperAdapter implements Wrapper {
     
+    /**
+     * 校验失败的分支使用 {@code SQLFeatureNotSupportedException} 说明失败原因.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public final <T> T unwrap(final Class<T> iface) throws SQLException {
@@ -36,6 +40,9 @@ public abstract class SQLFederationWrapperAdapter implements Wrapper {
         return (T) this;
     }
     
+    /**
+     * 取 {@code iface.isInstance} 的返回值作为本次调用结果.
+     */
     @Override
     public final boolean isWrapperFor(final Class<?> iface) {
         return iface.isInstance(this);

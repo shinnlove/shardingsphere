@@ -45,6 +45,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.single.route.SingleSQLRouter#createRouteContext} 构造。
  * Single route engine.
  */
 @RequiredArgsConstructor
@@ -57,11 +58,12 @@ public final class SingleRouteEngine {
     private final HintValueContext hintValueContext;
     
     /**
+     * 处理 {@code route} 时使用 {@link RouteContext}。
      * Route.
      *
-     * @param routeContext route context
+     * @param routeContext 本次请求的路由映射 (route context)
      * @param singleRule single rule
-     * @param database database
+     * @param database 数据库 (database)
      * @return route context
      */
     public RouteContext route(final RouteContext routeContext, final SingleRule singleRule, final ShardingSphereDatabase database) {
@@ -75,6 +77,13 @@ public final class SingleRouteEngine {
         return routeContext;
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnsupportedSQLOperationException} 说明失败原因.
+     *
+     * @param routeContext 本次请求的路由映射
+     * @param rule 当前规则
+     * @param database 数据库
+     */
     private void routeStatement(final RouteContext routeContext, final SingleRule rule, final ShardingSphereDatabase database) {
         if (sqlStatement instanceof DDLStatement) {
             routeDDLStatement(routeContext, rule, database);
@@ -85,6 +94,12 @@ public final class SingleRouteEngine {
         }
     }
     
+    /**
+     * 取得数据节点集合.
+     *
+     * @param routeContext 本次请求的路由映射
+     * @return 数据节点集合
+     */
     private Collection<DataNode> getDataNodes(final RouteContext routeContext) {
         Collection<DataNode> result = new LinkedList<>();
         for (Collection<DataNode> each : routeContext.getOriginalDataNodes()) {
@@ -109,6 +124,15 @@ public final class SingleRouteEngine {
         }
     }
     
+    /**
+     * 异常分支抛出 {@code TableExistsException}.
+     *
+     * @param routeContext 本次请求的路由映射
+     * @param containsIfNotExists contains if not exists
+     * @param dataNode 实际数据节点
+     * @param table 表
+     * @throws TableExistsException 命中方法体中的异常分支
+     */
     private void routeDDLStatementWithExistTable(final RouteContext routeContext, final boolean containsIfNotExists, final DataNode dataNode, final QualifiedTable table) {
         if (containsIfNotExists || hintValueContext.isSkipMetadataValidate()) {
             String dataSourceName = dataNode.getDataSourceName();
@@ -119,6 +143,14 @@ public final class SingleRouteEngine {
         }
     }
     
+    /**
+     * 由 {@link #routeStatement} 和 {@link #routeDDLStatement} 复用该处理步骤.
+     *
+     * @param singleRule single rule
+     * @param routeContext 本次请求的路由映射
+     * @param logicTables 逻辑表集合
+     * @param database 数据库
+     */
     private void fillRouteContext(final SingleRule singleRule, final RouteContext routeContext, final Collection<QualifiedTable> logicTables, final ShardingSphereDatabase database) {
         for (QualifiedTable each : logicTables) {
             String tableName = each.getTableName();
@@ -136,6 +168,12 @@ public final class SingleRouteEngine {
         }
     }
     
+    /**
+     * 取得数据源路由单元集合.
+     *
+     * @param newRouteContext 新本次请求的路由映射
+     * @return 数据源路由单元集合
+     */
     private Map<String, RouteUnit> getDataSourceRouteUnits(final RouteContext newRouteContext) {
         return newRouteContext.getRouteUnits().stream().collect(Collectors.toMap(each -> each.getDataSourceMapper().getLogicName(), Function.identity()));
     }

@@ -123,6 +123,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitParameterMarker} 处理 {@code ParameterMarker} 语法分支。
  * Statement visitor for Firebird.
  */
 @RequiredArgsConstructor
@@ -133,11 +134,17 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
     
     private final Collection<ParameterMarkerSegment> parameterMarkerSegments = new LinkedList<>();
     
+    /**
+     * 访问 {@code ParameterMarker} 语法节点，构造 {@code ParameterMarkerValue}.
+     */
     @Override
     public final ASTNode visitParameterMarker(final ParameterMarkerContext ctx) {
         return new ParameterMarkerValue(parameterMarkerSegments.size(), ParameterMarkerType.QUESTION);
     }
     
+    /**
+     * 访问 {@code Literals} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public final ASTNode visitLiterals(final LiteralsContext ctx) {
         if (null != ctx.stringLiterals()) {
@@ -161,6 +168,9 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
         throw new IllegalStateException("Literals must have string, number, dateTime, hex, bit, boolean or null.");
     }
     
+    /**
+     * 访问 {@code StringLiterals} 语法节点，构造 {@code StringLiteralValue}.
+     */
     @Override
     public final ASTNode visitStringLiterals(final StringLiteralsContext ctx) {
         return new StringLiteralValue(ctx.STRING_().stream().map(each -> new StringLiteralValue(getSingleQuotedText(each.getText()))).collect(Collectors.toList()));
@@ -170,38 +180,59 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
         return '\'' == text.charAt(0) ? text : "'" + text.substring(3, text.length() - 2).replace("'", "''") + "'";
     }
     
+    /**
+     * 访问 {@code NumberLiterals} 语法节点，构造 {@code NumberLiteralValue}.
+     */
     @Override
     public final ASTNode visitNumberLiterals(final NumberLiteralsContext ctx) {
         return new NumberLiteralValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code HexadecimalLiterals} 语法节点，构造 {@code OtherLiteralValue}.
+     */
     @Override
     public final ASTNode visitHexadecimalLiterals(final HexadecimalLiteralsContext ctx) {
         // TODO deal with hexadecimalLiterals
         return new OtherLiteralValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code BitValueLiterals} 语法节点，构造 {@code OtherLiteralValue}.
+     */
     @Override
     public final ASTNode visitBitValueLiterals(final BitValueLiteralsContext ctx) {
         // TODO deal with bitValueLiterals
         return new OtherLiteralValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code BooleanLiterals} 语法节点，构造 {@code BooleanLiteralValue}.
+     */
     @Override
     public final ASTNode visitBooleanLiterals(final BooleanLiteralsContext ctx) {
         return new BooleanLiteralValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code NullValueLiterals} 语法节点，构造 {@code NullLiteralValue}.
+     */
     @Override
     public final ASTNode visitNullValueLiterals(final NullValueLiteralsContext ctx) {
         return new NullLiteralValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code Identifier} 语法节点，构造 {@code IdentifierValue}.
+     */
     @Override
     public final ASTNode visitIdentifier(final IdentifierContext ctx) {
         return new IdentifierValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code TableName} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     */
     @Override
     public final ASTNode visitTableName(final TableNameContext ctx) {
         SimpleTableSegment result = new SimpleTableSegment(new TableNameSegment(ctx.name().getStart().getStartIndex(), ctx.name().getStop().getStopIndex(), (IdentifierValue) visit(ctx.name())));
@@ -212,6 +243,9 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
         return result;
     }
     
+    /**
+     * 访问 {@code ColumnName} 语法节点，构造 {@code ColumnSegment}、{@code OwnerSegment}.
+     */
     @Override
     public final ASTNode visitColumnName(final ColumnNameContext ctx) {
         ColumnSegment result = new ColumnSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (IdentifierValue) visit(ctx.name()));
@@ -222,6 +256,9 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
         return result;
     }
     
+    /**
+     * 访问 {@code TableNames} 语法节点，构造 {@code CollectionValue}.
+     */
     @Override
     public final ASTNode visitTableNames(final TableNamesContext ctx) {
         CollectionValue<SimpleTableSegment> result = new CollectionValue<>();
@@ -231,6 +268,9 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
         return result;
     }
     
+    /**
+     * 访问 {@code ColumnNames} 语法节点，构造 {@code CollectionValue}.
+     */
     @Override
     public final ASTNode visitColumnNames(final ColumnNamesContext ctx) {
         CollectionValue<ColumnSegment> result = new CollectionValue<>();
@@ -240,6 +280,9 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
         return result;
     }
     
+    /**
+     * 访问 {@code Expr} 语法节点，构造 {@code NotExpression}.
+     */
     @Override
     public final ASTNode visitExpr(final ExprContext ctx) {
         if (null != ctx.booleanPrimary()) {
@@ -257,12 +300,22 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
         return new NotExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), (ExpressionSegment) visit(ctx.expr(0)), false);
     }
     
+    /**
+     * 处理 {@code createBinaryOperationExpression} 时使用 {@link BinaryOperationExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param operator 运算符
+     * @return {@code ASTNode} 类型的结果
+     */
     private ASTNode createBinaryOperationExpression(final ExprContext ctx, final String operator) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.expr(0));
         ExpressionSegment right = (ExpressionSegment) visit(ctx.expr(1));
         return new BinaryOperationExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, operator, getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code BooleanPrimary} 语法节点，构造 {@code LiteralExpressionSegment}、{@code BinaryOperationExpression}.
+     */
     @Override
     public final ASTNode visitBooleanPrimary(final BooleanPrimaryContext ctx) {
         if (null != ctx.IS()) {
@@ -292,6 +345,12 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
         return visit(ctx.predicate());
     }
     
+    /**
+     * 处理 {@code createCompareSegment} 时使用 {@link SubqueryExpressionSegment}、{@link SubquerySegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code ASTNode} 类型的结果
+     */
     private ASTNode createCompareSegment(final BooleanPrimaryContext ctx) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.booleanPrimary());
         ExpressionSegment right = null == ctx.predicate()
@@ -302,6 +361,9 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
         return new BinaryOperationExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, operator, getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code Predicate} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public final ASTNode visitPredicate(final PredicateContext ctx) {
         if (null != ctx.IN()) {
@@ -319,6 +381,12 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
         return visit(ctx.bitExpr(0));
     }
     
+    /**
+     * 创建中片段.构造过程使用 {@link SubqueryExpressionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code InExpression} 类型的结果
+     */
     private InExpression createInSegment(final PredicateContext ctx) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.bitExpr(0));
         ExpressionSegment right;
@@ -335,6 +403,12 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
         return new InExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, null != ctx.NOT());
     }
     
+    /**
+     * 处理 {@code createBetweenSegment} 时使用 {@link BetweenExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code BetweenExpression} 类型的结果
+     */
     private BetweenExpression createBetweenSegment(final PredicateContext ctx) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.bitExpr(0));
         ExpressionSegment between = (ExpressionSegment) visit(ctx.bitExpr(1));
@@ -342,6 +416,12 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
         return new BetweenExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, between, and, null != ctx.NOT());
     }
     
+    /**
+     * 处理 {@code createBinaryOperationExpressionFromLike} 时使用 {@link ListExpression}、{@link BinaryOperationExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code BinaryOperationExpression} 类型的结果
+     */
     private BinaryOperationExpression createBinaryOperationExpressionFromLike(final PredicateContext ctx) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.bitExpr(0));
         ListExpression right = new ListExpression(ctx.simpleExpr(0).start.getStartIndex(), ctx.simpleExpr().get(ctx.simpleExpr().size() - 1).stop.getStopIndex());
@@ -352,12 +432,24 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
         return new BinaryOperationExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, operator, getOriginalText(ctx));
     }
     
+    /**
+     * 处理 {@code createBinaryOperationExpressionFromPredicate} 时使用 {@link BinaryOperationExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code BinaryOperationExpression} 类型的结果
+     */
     private BinaryOperationExpression createBinaryOperationExpressionFromPredicate(final PredicateContext ctx) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.bitExpr(0));
         ExpressionSegment right = null == ctx.ESCAPE() ? (ExpressionSegment) visit(ctx.bitExpr(1)) : createEscapedPattern(ctx);
         return new BinaryOperationExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, getPredicateOperator(ctx), getOriginalText(ctx));
     }
     
+    /**
+     * 处理 {@code createEscapedPattern} 时使用 {@link ListExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private ListExpression createEscapedPattern(final PredicateContext ctx) {
         ListExpression result = new ListExpression(ctx.bitExpr(1).start.getStartIndex(), ctx.bitExpr(2).stop.getStopIndex());
         result.getItems().add((ExpressionSegment) visit(ctx.bitExpr(1)));
@@ -365,6 +457,12 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #createBinaryOperationExpressionFromPredicate}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code String} 类型的结果
+     */
     private String getPredicateOperator(final PredicateContext ctx) {
         if (null != ctx.STARTING()) {
             return null == ctx.NOT() ? "STARTING WITH" : "NOT STARTING WITH";
@@ -375,6 +473,9 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
         return null == ctx.NOT() ? "SIMILAR TO" : "NOT SIMILAR TO";
     }
     
+    /**
+     * 访问 {@code BitExpr} 语法节点，构造 {@code BinaryOperationExpression}.
+     */
     @Override
     public final ASTNode visitBitExpr(final BitExprContext ctx) {
         if (null != ctx.simpleExpr()) {
@@ -386,6 +487,9 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
         return new BinaryOperationExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, operator, getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code SimpleExpr} 语法节点，构造 {@code SubquerySegment}、{@code ExistsSubqueryExpression}.
+     */
     @Override
     public final ASTNode visitSimpleExpr(final SimpleExprContext ctx) {
         int startIndex = ctx.getStart().getStartIndex();
@@ -436,12 +540,18 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
         return new CommonExpressionSegment(startIndex, stopIndex, ctx.getText(), Collections.emptyList());
     }
     
+    /**
+     * 访问 {@code IntervalExpression} 语法节点，构造 {@code IntervalExpression}.
+     */
     @Override
     public final ASTNode visitIntervalExpression(final IntervalExpressionContext ctx) {
         IntervalUnit intervalUnit = IntervalUnit.valueOf(ctx.intervalUnit().getText().toUpperCase());
         return new IntervalExpression(ctx.INTERVAL().getSymbol().getStartIndex(), ctx.getStop().getStopIndex(), (ExpressionSegment) visit(ctx.expr()), intervalUnit, getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code FunctionCall} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public final ASTNode visitFunctionCall(final FunctionCallContext ctx) {
         if (null != ctx.aggregationFunction()) {
@@ -456,11 +566,21 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
         throw new IllegalStateException("FunctionCallContext must have aggregationFunction, regularFunction or specialFunction.");
     }
     
+    /**
+     * 访问 {@code AggregationFunction} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public final ASTNode visitAggregationFunction(final AggregationFunctionContext ctx) {
         return createAggregationSegment(ctx, ctx.aggregationFunctionName().getText());
     }
     
+    /**
+     * 处理 {@code createAggregationSegment} 时使用 {@link AggregationDistinctProjectionSegment}、{@link AggregationProjectionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param aggregationType aggregation type
+     * @return 结果
+     */
     private ASTNode createAggregationSegment(final AggregationFunctionContext ctx, final String aggregationType) {
         AggregationType type = AggregationType.valueOf(aggregationType.toUpperCase());
         if (null != ctx.distinct()) {
@@ -474,6 +594,12 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
         return result;
     }
     
+    /**
+     * 为 {@link #createAggregationSegment} 计算所需结果，返回路径使用 {@code result.toString()}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code String} 类型的结果
+     */
     private String getDistinctExpression(final AggregationFunctionContext ctx) {
         StringBuilder result = new StringBuilder();
         for (int i = 3; i < ctx.getChildCount() - 1; i++) {
@@ -482,6 +608,12 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
         return result.toString();
     }
     
+    /**
+     * 取得表达式集合.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 表达式集合
+     */
     private Collection<ExpressionSegment> getExpressions(final AggregationFunctionContext ctx) {
         Collection<ExpressionSegment> result = new LinkedList<>();
         for (ExprContext each : ctx.expr()) {
@@ -490,6 +622,9 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
         return result;
     }
     
+    /**
+     * 访问 {@code SpecialFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public final ASTNode visitSpecialFunction(final SpecialFunctionContext ctx) {
         if (null != ctx.castFunction()) {
@@ -501,6 +636,9 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
         return new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.getChild(0).getChild(0).getText(), getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code CastFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public final ASTNode visitCastFunction(final CastFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.CAST().getText(), getOriginalText(ctx));
@@ -512,6 +650,9 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
         return result;
     }
     
+    /**
+     * 访问 {@code GenIdFunction} 语法节点，构造 {@code FunctionSegment}、{@code ParameterMarkerExpressionSegment}.
+     */
     @Override
     public final ASTNode visitGenIdFunction(final GenIdFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.GEN_ID().getText(), getOriginalText(ctx));
@@ -528,11 +669,17 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
         return result;
     }
     
+    /**
+     * 访问 {@code RegularFunction} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public final ASTNode visitRegularFunction(final RegularFunctionContext ctx) {
         return null == ctx.completeRegularFunction() ? visit(ctx.contextVariables()) : visit(ctx.completeRegularFunction());
     }
     
+    /**
+     * 访问 {@code CompleteRegularFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitCompleteRegularFunction(final CompleteRegularFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.regularFunctionName().getText(), getOriginalText(ctx));
@@ -540,17 +687,26 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
         return result;
     }
     
+    /**
+     * 访问 {@code Variable} 语法节点，构造 {@code VariableSegment}.
+     */
     @Override
     public ASTNode visitVariable(final VariableContext ctx) {
         String variableName = null == ctx.identifier() ? ctx.DEFAULT().getText() : ctx.identifier().getText();
         return new VariableSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), variableName);
     }
     
+    /**
+     * 访问 {@code ContextVariables} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitContextVariables(final ContextVariablesContext ctx) {
         return new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.getText(), getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code DataTypeName} 语法节点，构造 {@code KeywordValue}.
+     */
     @Override
     public final ASTNode visitDataTypeName(final DataTypeNameContext ctx) {
         Collection<String> dataTypeNames = new LinkedList<>();
@@ -560,6 +716,9 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
         return new KeywordValue(String.join(" ", dataTypeNames));
     }
     
+    /**
+     * 访问 {@code OrderByClause} 语法节点，构造 {@code OrderBySegment}.
+     */
     @Override
     public final ASTNode visitOrderByClause(final OrderByClauseContext ctx) {
         Collection<OrderByItemSegment> items = new LinkedList<>();
@@ -569,6 +728,9 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
         return new OrderBySegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), items);
     }
     
+    /**
+     * 访问 {@code OrderByItem} 语法节点，构造 {@code IndexOrderByItemSegment}、{@code ColumnOrderByItemSegment}.
+     */
     @Override
     public final ASTNode visitOrderByItem(final OrderByItemContext ctx) {
         OrderDirection orderDirection = null == ctx.DESC() ? OrderDirection.ASC : OrderDirection.DESC;
@@ -585,6 +747,12 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
                 (ExpressionSegment) expr);
     }
     
+    /**
+     * 满足 {@code null == ctx.FIRST() && null == ctx.LAST()}时返回 {@code null}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code NullsOrderType} 类型的结果
+     */
     @Nullable
     private NullsOrderType generateNullsOrderType(final OrderByItemContext ctx) {
         if (null == ctx.FIRST() && null == ctx.LAST()) {
@@ -593,6 +761,9 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
         return null == ctx.FIRST() ? NullsOrderType.LAST : NullsOrderType.FIRST;
     }
     
+    /**
+     * 访问 {@code DataType} 语法节点，构造 {@code DataTypeSegment}.
+     */
     @Override
     public final ASTNode visitDataType(final DataTypeContext ctx) {
         if (null != ctx.blobDataType()) {
@@ -608,6 +779,9 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
         return result;
     }
     
+    /**
+     * 访问 {@code BlobDataType} 语法节点，构造 {@code DataTypeSegment}.
+     */
     @Override
     public final ASTNode visitBlobDataType(final BlobDataTypeContext ctx) {
         DataTypeSegment result = new DataTypeSegment();
@@ -617,6 +791,12 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
         return result;
     }
     
+    /**
+     * 为 {@link #visitBlobDataType} 计算所需结果，返回路径使用 {@code result.toString()}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code String} 类型的结果
+     */
     private String buildBlobDataTypeName(final BlobDataTypeContext ctx) {
         StringBuilder result = new StringBuilder(ctx.BLOB().getText());
         appendClause(result, ctx.blobSubTypeDefinition());
@@ -634,6 +814,9 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
         }
     }
     
+    /**
+     * 访问 {@code DataTypeLength} 语法节点，构造 {@code DataTypeLengthSegment}.
+     */
     @Override
     public final ASTNode visitDataTypeLength(final DataTypeLengthContext ctx) {
         DataTypeLengthSegment result = new DataTypeLengthSegment();
@@ -647,6 +830,9 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
         return result;
     }
     
+    /**
+     * 访问 {@code WithClause} 语法节点，构造 {@code WithSegment}.
+     */
     @Override
     public ASTNode visitWithClause(final WithClauseContext ctx) {
         Collection<CommonTableExpressionSegment> commonTableExpressions = new LinkedList<>();
@@ -656,6 +842,9 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
         return new WithSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), commonTableExpressions, null != ctx.RECURSIVE());
     }
     
+    /**
+     * 访问 {@code CteClause} 语法节点，构造 {@code CommonTableExpressionSegment}、{@code SubquerySegment}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitCteClause(final CteClauseContext ctx) {
@@ -668,9 +857,10 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
     }
     
     /**
+     * 取得原始文本。
      * Get original text.
      *
-     * @param ctx context
+     * @param ctx 当前语法规则的解析上下文 (context)
      * @return original text
      */
     protected String getOriginalText(final ParserRuleContext ctx) {

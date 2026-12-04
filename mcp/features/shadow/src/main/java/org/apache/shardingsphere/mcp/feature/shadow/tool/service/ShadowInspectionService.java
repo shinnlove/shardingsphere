@@ -26,6 +26,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
+ * 从 {@link #queryRules} 可进入MCP 服务的处理逻辑。
  * Shadow rule inspection service.
  */
 public final class ShadowInspectionService {
@@ -127,6 +128,12 @@ public final class ShadowInspectionService {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #appendPropertyGuidance}.
+     *
+     * @param algorithmType 算法类型
+     * @return {@code String} 类型的结果
+     */
     private String resolvePropertyGuidance(final String algorithmType) {
         String actualType = algorithmType.trim().toUpperCase(Locale.ENGLISH);
         if ("VALUE_MATCH".equals(actualType)) {

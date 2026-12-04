@@ -101,18 +101,23 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * Proxy 对普通数据库请求的执行入口。先判断是否走联邦执行，常规路径由 KernelProcessor 生成执行上下文，再将结果组织为协议层需要的响应。
  * Standard database proxy connector.
  */
 public final class StandardDatabaseProxyConnector implements DatabaseProxyConnector {
     
     private final JDBCDriverType driverType;
     
+    /** 本次查询的语句、实参及连接上下文.  */
     private final QueryContext queryContext;
     
+    /** 后端连接管理器.  */
     private final ProxyDatabaseConnectionManager databaseConnectionManager;
     
+    /** 管理当前实例元数据和运行状态的上下文.  */
     private final ContextManager contextManager;
     
+    /** 数据库.  */
     private final ShardingSphereDatabase database;
     
     private final boolean containsDerivedProjections;
@@ -125,8 +130,16 @@ public final class StandardDatabaseProxyConnector implements DatabaseProxyConnec
     
     private List<QueryHeader> queryHeaders;
     
+    /** 归并后的结果游标.  */
     private MergedResult mergedResult;
     
+    /**
+     * 由 {@code ProxyContext.getInstance().getContextManager()} 初始化 {@code contextManager}.
+     *
+     * @param driverType 驱动类型
+     * @param queryContext 本次查询的语句、实参及连接上下文
+     * @param databaseConnectionManager 后端连接管理器
+     */
     public StandardDatabaseProxyConnector(final JDBCDriverType driverType, final QueryContext queryContext, final ProxyDatabaseConnectionManager databaseConnectionManager) {
         this.driverType = driverType;
         this.queryContext = queryContext;
@@ -156,6 +169,12 @@ public final class StandardDatabaseProxyConnector implements DatabaseProxyConnec
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalArgumentException} 说明失败原因.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param cursorName cursor name
+     */
     private void prepareCursorStatementContext(final SQLStatementContext sqlStatementContext, final String cursorName) {
         CursorConnectionContext cursorContext = databaseConnectionManager.getConnectionSession().getConnectionContext().getCursorContext();
         if (sqlStatementContext instanceof CursorStatementContext) {
@@ -171,16 +190,32 @@ public final class StandardDatabaseProxyConnector implements DatabaseProxyConnec
         }
     }
     
+    /**
+     * 将调用交给 {@code cachedStatements.add}.
+     *
+     * @param statement 语句
+     */
     @Override
     public void add(final Statement statement) {
         cachedStatements.add(statement);
     }
     
+    /**
+     * 将调用交给 {@code cachedResultSets.add}.
+     *
+     * @param resultSet JDBC 结果集
+     */
     @Override
     public void add(final ResultSet resultSet) {
         cachedResultSets.add(resultSet);
     }
     
+    /**
+     * 本方法包含 {@link FederationMetaDataRefreshEngine}、{@link UpdateResponseHeader} 的构造逻辑.
+     *
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     * @see org.apache.shardingsphere.proxy.backend.handler.ProxyBackendHandler#execute
+     */
     @Override
     public ResponseHeader execute() throws SQLException {
         if (proxySQLExecutor.getSqlFederationEngine().decide(queryContext, contextManager.getMetaDataContexts().getMetaData().getGlobalRuleMetaData())) {
@@ -197,11 +232,23 @@ public final class StandardDatabaseProxyConnector implements DatabaseProxyConnec
                 : doExecute(executionContext);
     }
     
+    /**
+     * 把 Proxy 会话中准备的 QueryContext 传给与 JDBC 共用的 KernelProcessor.
+     *
+     * @return 可下推的执行上下文
+     */
     private ExecutionContext generateExecutionContext() {
         ShardingSphereMetaData metaData = contextManager.getMetaDataContexts().getMetaData();
         return new KernelProcessor().generateExecutionContext(queryContext, metaData.getGlobalRuleMetaData(), metaData.getProps());
     }
     
+    /**
+     * 满足 {@code !databaseConnectionManager.getConnectionSession().isAutoCommit()}时返回 {@code false}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param multiExecutionUnits multi execution units
+     * @return 条件满足时返回 true
+     */
     private boolean isNeedImplicitCommitTransaction(final SQLStatement sqlStatement, final boolean multiExecutionUnits) {
         if (!databaseConnectionManager.getConnectionSession().isAutoCommit()) {
             return false;
@@ -211,10 +258,24 @@ public final class StandardDatabaseProxyConnector implements DatabaseProxyConnec
         return multiExecutionUnits && TransactionType.isDistributedTransaction(transactionType) && !transactionStatus.isInTransaction() && isWriteDMLStatement(sqlStatement);
     }
     
+    /**
+     * 以 {@code sqlStatement instanceof DMLStatement && !(sqlStatement instanceof SelectStatement)} 的结果判断当前条件.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 条件满足时返回 true
+     */
     private boolean isWriteDMLStatement(final SQLStatement sqlStatement) {
         return sqlStatement instanceof DMLStatement && !(sqlStatement instanceof SelectStatement);
     }
     
+    /**
+     * 处理 {@code doExecuteWithImplicitCommitTransaction} 时使用 {@link ProxyBackendTransactionManager}.
+     *
+     * @param callback 执行回调
+     * @param <T> 此调用使用的类型参数
+     * @return 结果
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     private <T> T doExecuteWithImplicitCommitTransaction(final ImplicitTransactionCallback<T> callback) throws SQLException {
         T result;
         ProxyBackendTransactionManager transactionManager = new ProxyBackendTransactionManager(databaseConnectionManager);
@@ -231,6 +292,13 @@ public final class StandardDatabaseProxyConnector implements DatabaseProxyConnec
         return result;
     }
     
+    /**
+     * 处理 {@code doExecute} 时使用 {@link UpdateResponseHeader}、{@link PushDownSQLExecutionCheckEngine}.
+     *
+     * @param executionContext 下推执行上下文
+     * @return {@code ResponseHeader} 类型的结果
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     @HighFrequencyInvocation
     private ResponseHeader doExecute(final ExecutionContext executionContext) throws SQLException {
         if (executionContext.getExecutionUnits().isEmpty()) {
@@ -266,12 +334,24 @@ public final class StandardDatabaseProxyConnector implements DatabaseProxyConnec
         return processExecuteUpdate(updateResults);
     }
     
+    /**
+     * 处理 {@code isCurrentTransactionCommitRequired} 时使用 {@link DatabaseTypeRegistry}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 条件满足时返回 true
+     */
     private boolean isCurrentTransactionCommitRequired(final SQLStatement sqlStatement) {
         DialectTransactionOption transactionOption = new DatabaseTypeRegistry(sqlStatement.getDatabaseType()).getDialectDatabaseMetaData().getTransactionOption();
         return !databaseConnectionManager.getConnectionSession().isAutoCommit() && sqlStatement instanceof DDLStatement
                 && DDLCommitPolicy.COMMIT_CURRENT_TRANSACTION == transactionOption.getDDLCommitPolicy();
     }
     
+    /**
+     * 处理 {@code doExecuteFederation} 时使用 {@link DatabaseTypeRegistry}、{@link SQLFederationContext}.
+     *
+     * @return {@code ResponseHeader} 类型的结果
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     private ResponseHeader doExecuteFederation() throws SQLException {
         SQLStatement sqlStatement = queryContext.getSqlStatementContext().getSqlStatement();
         DialectDatabaseMetaData dialectDatabaseMetaData = new DatabaseTypeRegistry(sqlStatement.getDatabaseType()).getDialectDatabaseMetaData();
@@ -285,6 +365,13 @@ public final class StandardDatabaseProxyConnector implements DatabaseProxyConnec
         return processExecuteQueryFederation(proxySQLExecutor.getSqlFederationEngine().executeQuery(prepareEngine, callback, context));
     }
     
+    /**
+     * 创建驱动执行准备物理连接和语句的执行引擎.
+     *
+     * @param isReturnGeneratedKeys is return generated keys
+     * @param metaData 元数据
+     * @return {@code DriverExecutionPrepareEngine<JDBCExecutionUnit,Connection>} 类型的结果
+     */
     private DriverExecutionPrepareEngine<JDBCExecutionUnit, Connection> createDriverExecutionPrepareEngine(final boolean isReturnGeneratedKeys, final MetaDataContexts metaData) {
         int maxConnectionsSizePerQuery = metaData.getMetaData().getProps().<Integer>getValue(ConfigurationPropertyKey.MAX_CONNECTIONS_SIZE_PER_QUERY);
         JDBCBackendStatement statementManager = (JDBCBackendStatement) databaseConnectionManager.getConnectionSession().getStatementManager();
@@ -292,6 +379,13 @@ public final class StandardDatabaseProxyConnector implements DatabaseProxyConnec
                 new StatementOption(isReturnGeneratedKeys), database.getRuleMetaData().getRules(), metaData.getMetaData());
     }
     
+    /**
+     * 处理 {@code processExecuteQueryFederation} 时使用 {@link ShardingSphereResultSetMetaData}、{@link QueryHeaderBuilderEngine}.
+     *
+     * @param resultSet JDBC 结果集
+     * @return {@code ResponseHeader} 类型的结果
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     private ResponseHeader processExecuteQueryFederation(final ResultSet resultSet) throws SQLException {
         ShardingSphereResultSetMetaData resultSetMetaData = new ShardingSphereResultSetMetaData(resultSet.getMetaData(), database, queryContext.getSqlStatementContext());
         int columnCount = resultSetMetaData.getColumnCount();
@@ -304,12 +398,29 @@ public final class StandardDatabaseProxyConnector implements DatabaseProxyConnec
         return new QueryResponseHeader(queryHeaders);
     }
     
+    /**
+     * 处理 {@code processExecuteQuery} 时使用 {@link QueryResponseHeader}.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param queryResults 各目标返回的查询结果
+     * @param queryResultSample 用于取得公共列信息的结果样本
+     * @return {@code QueryResponseHeader} 类型的结果
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     private QueryResponseHeader processExecuteQuery(final SQLStatementContext sqlStatementContext, final List<QueryResult> queryResults, final QueryResult queryResultSample) throws SQLException {
         queryHeaders = createQueryHeaders(sqlStatementContext, queryResultSample);
         mergedResult = mergeQuery(queryResults);
         return new QueryResponseHeader(queryHeaders);
     }
     
+    /**
+     * 处理 {@code createQueryHeaders} 时使用 {@link QueryHeaderBuilderEngine}、{@link ShardingSphereResultSetMetaData}.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param queryResultSample 用于取得公共列信息的结果样本
+     * @return 结果
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     private List<QueryHeader> createQueryHeaders(final SQLStatementContext sqlStatementContext, final QueryResult queryResultSample) throws SQLException {
         int columnCount = getColumnCount(sqlStatementContext, queryResultSample);
         List<QueryHeader> result = new ArrayList<>(columnCount);
@@ -326,18 +437,39 @@ public final class StandardDatabaseProxyConnector implements DatabaseProxyConnec
         return result;
     }
     
+    /**
+     * 返回列的数量.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param queryResultSample 用于取得公共列信息的结果样本
+     * @return 列数量
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     private int getColumnCount(final SQLStatementContext sqlStatementContext, final QueryResult queryResultSample) throws SQLException {
         return containsDerivedProjections
                 ? ShardingSphereResultSetUtils.getVisibleColumnCount((SelectStatementContext) sqlStatementContext, queryResultSample.getMetaData().getResultSetMetaData())
                 : queryResultSample.getMetaData().getColumnCount();
     }
     
+    /**
+     * 使用当前逻辑数据库和会话信息归并物理结果，供协议前端迭代读取.
+     *
+     * @param queryResults 各目标返回的查询结果
+     * @return 归并结果游标
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     private MergedResult mergeQuery(final List<QueryResult> queryResults) throws SQLException {
         MergeEngine mergeEngine = new MergeEngine(contextManager.getMetaDataContexts().getMetaData(),
                 database, contextManager.getMetaDataContexts().getMetaData().getProps(), databaseConnectionManager.getConnectionSession().getConnectionContext());
         return mergeEngine.merge(queryResults, queryContext);
     }
     
+    /**
+     * 处理 {@code processExecuteUpdate} 时使用 {@link UpdateResponseHeader}.
+     *
+     * @param updateResults 更新结果集
+     * @return 结果
+     */
     private UpdateResponseHeader processExecuteUpdate(final Collection<UpdateResult> updateResults) {
         Optional<GeneratedKeyContext> generatedKeyContext = queryContext.getSqlStatementContext() instanceof InsertStatementContext
                 ? ((InsertStatementContext) queryContext.getSqlStatementContext()).getGeneratedKeyContext()
@@ -353,6 +485,11 @@ public final class StandardDatabaseProxyConnector implements DatabaseProxyConnec
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #processExecuteUpdate}.
+     *
+     * @return 条件满足时返回 true
+     */
     private boolean isNeedAccumulate() {
         Collection<String> tableNames = queryContext.getSqlStatementContext().getTablesContext().getTableNames();
         for (DataNodeRuleAttribute each : database.getRuleMetaData().getAttributes(DataNodeRuleAttribute.class)) {
@@ -363,11 +500,23 @@ public final class StandardDatabaseProxyConnector implements DatabaseProxyConnec
         return false;
     }
     
+    /**
+     * 最终按 {@code null != mergedResult && mergedResult.next()} 判断.
+     *
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     * @see org.apache.shardingsphere.proxy.backend.handler.ProxyBackendHandler#next
+     */
     @Override
     public boolean next() throws SQLException {
         return null != mergedResult && mergedResult.next();
     }
     
+    /**
+     * 取得行数据.
+     *
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     * @see org.apache.shardingsphere.proxy.backend.handler.ProxyBackendHandler#getRowData
+     */
     @Override
     public QueryResponseRow getRowData() throws SQLException {
         List<QueryResponseCell> cells = new ArrayList<>(queryHeaders.size());
@@ -378,6 +527,12 @@ public final class StandardDatabaseProxyConnector implements DatabaseProxyConnec
         return new QueryResponseRow(cells);
     }
     
+    /**
+     * 结果为空时提前结束本次处理.
+     *
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     * @see org.apache.shardingsphere.proxy.backend.handler.ProxyBackendHandler#close
+     */
     @Override
     public void close() throws SQLException {
         Collection<SQLException> result = new LinkedList<>();
@@ -392,6 +547,11 @@ public final class StandardDatabaseProxyConnector implements DatabaseProxyConnec
         throw ex;
     }
     
+    /**
+     * 对 {@code cachedResultSets} 执行清空已有条目操作.
+     *
+     * @return 结果
+     */
     private Collection<SQLException> closeResultSets() {
         Collection<SQLException> result = new LinkedList<>();
         for (ResultSet each : cachedResultSets) {
@@ -405,6 +565,11 @@ public final class StandardDatabaseProxyConnector implements DatabaseProxyConnec
         return result;
     }
     
+    /**
+     * 对 {@code cachedStatements} 执行清空已有条目操作.
+     *
+     * @return 结果
+     */
     private Collection<SQLException> closeStatements() {
         Collection<SQLException> result = new LinkedList<>();
         for (Statement each : cachedStatements) {

@@ -25,6 +25,7 @@ import org.apache.shardingsphere.mcp.core.resource.handler.ResourceDefinitionReg
 import org.apache.shardingsphere.mcp.core.session.MCPSessionExecutionCoordinator;
 
 /**
+ * MCP 服务中的{@code MCPResourceController}，保存{@code runtimeContext}、{@code sessionExecutionCoordinator}。
  * MCP resource controller.
  */
 public final class MCPResourceController {
@@ -39,9 +40,10 @@ public final class MCPResourceController {
     }
     
     /**
+     * 本方法包含 {@link MCPFeatureRuntimeRequestContext}、{@link UnsupportedResourceUriException} 的构造逻辑。
      * Handle resource URI.
      *
-     * @param sessionId session identifier
+     * @param sessionId 会话标识 (session identifier)
      * @param resourceUri resource URI
      * @return successful resource payload
      */

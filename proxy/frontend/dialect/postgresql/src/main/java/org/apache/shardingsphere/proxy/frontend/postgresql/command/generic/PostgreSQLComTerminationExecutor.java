@@ -24,10 +24,16 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.frontend.postgresql.command.PostgreSQLCommandExecutorFactory#getCommandExecutor} 构造。调用方可通过 {@link CommandExecutor} 的契约使用该实现。
  * Command termination executor for PostgreSQL.
  */
 public final class PostgreSQLComTerminationExecutor implements CommandExecutor {
     
+    /**
+     * 取 {@code Collections.emptyList} 的返回值作为本次调用结果.
+     *
+     * @see CommandExecutor#execute
+     */
     @Override
     public Collection<DatabasePacket> execute() {
         return Collections.emptyList();

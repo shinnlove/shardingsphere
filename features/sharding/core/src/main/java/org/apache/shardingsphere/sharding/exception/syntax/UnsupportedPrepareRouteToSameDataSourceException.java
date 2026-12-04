@@ -21,12 +21,17 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.sharding.exception.ShardingSQLException;
 
 /**
+ * 在 数据分片 路径上报告 {@code UnsupportedPrepareRouteToSameDataSource} 错误。可从 {@link org.apache.shardingsphere.sharding.route.engine.checker.ddl.ShardingPrepareRouteContextChecker#check}
+ * 的构造位置查看触发条件。
  * Unsupported prepare route to same data source exception.
  */
 public final class UnsupportedPrepareRouteToSameDataSourceException extends ShardingSQLException {
     
     private static final long serialVersionUID = -451667286925533523L;
     
+    /**
+     * 以 {@code XOpenSQLState.CHECK_OPTION_VIOLATION} 标记该异常所属的 SQL 错误类别.
+     */
     public UnsupportedPrepareRouteToSameDataSourceException() {
         super(XOpenSQLState.CHECK_OPTION_VIOLATION, 33, "PREPARE statement can not support sharding tables route to same data sources.");
     }

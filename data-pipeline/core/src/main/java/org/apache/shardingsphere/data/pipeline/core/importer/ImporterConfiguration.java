@@ -34,6 +34,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 数据管道中的{@code ImporterConfiguration}，保存{@code dataSourceConfig}、{@code tableAndRequiredColumnsMap}、{@code tableAndSchemaNameMapper}。
  * Importer configuration.
  */
 @RequiredArgsConstructor
@@ -57,9 +58,10 @@ public final class ImporterConfiguration {
     private final int concurrency;
     
     /**
+     * 取得分片各列。
      * Get sharding columns.
      *
-     * @param logicTableName logic table name
+     * @param logicTableName SQL 中使用的逻辑表名 (logic table name)
      * @return sharding columns
      */
     public Collection<String> getShardingColumns(final String logicTableName) {
@@ -67,9 +69,10 @@ public final class ImporterConfiguration {
     }
     
     /**
+     * 查找Schema名。
      * Find schema name.
      *
-     * @param logicTableName logic table name
+     * @param logicTableName SQL 中使用的逻辑表名 (logic table name)
      * @return schema name
      */
     public Optional<String> findSchemaName(final String logicTableName) {

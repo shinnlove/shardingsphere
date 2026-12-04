@@ -23,12 +23,19 @@ import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.catego
 import java.util.Objects;
 
 /**
+ * 报告 {@code UnsupportedDataTypeConversion} 错误。
  * Unsupported data type conversion exception.
  */
 public final class UnsupportedDataTypeConversionException extends DataSQLException {
     
     private static final long serialVersionUID = 4808672149254705863L;
     
+    /**
+     * 以 {@code XOpenSQLState.INVALID_DATA_TYPE} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param convertType 转换类型
+     * @param value 值
+     */
     public UnsupportedDataTypeConversionException(final Class<?> convertType, final Object value) {
         super(XOpenSQLState.INVALID_DATA_TYPE, 0, "Unsupported conversion data type '%s' for value '%s'.", convertType.getName(), Objects.toString(value));
     }

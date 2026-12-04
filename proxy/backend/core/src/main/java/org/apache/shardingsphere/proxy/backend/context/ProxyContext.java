@@ -26,6 +26,7 @@ import org.apache.shardingsphere.proxy.backend.handler.ProxyBackendHandlerFactor
 import org.apache.shardingsphere.proxy.backend.handler.distsql.DistSQLProxyBackendHandlerFactory;
 
 /**
+ * Proxy 后端执行中的{@code ProxyContext}，保存{@code backendDataSource}、管理当前实例元数据和运行状态的上下文、{@code backendHandlerFactory}。
  * Proxy context.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -43,9 +44,10 @@ public final class ProxyContext {
     private DistSQLProxyBackendHandlerFactory distSQLBackendHandlerFactory;
     
     /**
+     * 处理 {@code init} 时使用 {@link ProxyBackendHandlerFactory}、{@link DistSQLProxyBackendHandlerFactory}。
      * Initialize proxy context.
      *
-     * @param contextManager context manager
+     * @param contextManager 管理当前实例元数据和运行状态的上下文 (context manager)
      */
     public static void init(final ContextManager contextManager) {
         INSTANCE.contextManager = contextManager;
@@ -54,6 +56,7 @@ public final class ProxyContext {
     }
     
     /**
+     * 返回当前保存的 {@code INSTANCE}。
      * Get instance of proxy context.
      *
      * @return got instance

@@ -35,6 +35,7 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.frontend.firebird.command.FirebirdCommandExecutorFactory#newInstance} 构造。调用方可通过 {@link CommandExecutor} 的契约使用该实现。
  * Database info command executor for Firebird.
  */
 @RequiredArgsConstructor
@@ -42,13 +43,24 @@ public final class FirebirdSQLInfoExecutor implements CommandExecutor {
     
     private final FirebirdInfoPacket packet;
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
+    /**
+     * 本方法包含 {@link FirebirdGenericResponsePacket}、{@link FirebirdSQLInfoReturnPacket} 的构造逻辑.
+     *
+     * @see CommandExecutor#execute
+     */
     @Override
     public Collection<DatabasePacket> execute() {
         return Collections.singleton(new FirebirdGenericResponsePacket().setData(new FirebirdSQLInfoReturnPacket(packet.getInfoItems(), getRecordsInfo())));
     }
     
+    /**
+     * 取得记录集合信息.
+     *
+     * @return 记录集合信息
+     */
     private FirebirdSQLRecordsInfo getRecordsInfo() {
         FirebirdServerPreparedStatement preparedStatement = connectionSession.getServerPreparedStatementRegistry().getPreparedStatement(packet.getHandle());
         if (null == preparedStatement) {

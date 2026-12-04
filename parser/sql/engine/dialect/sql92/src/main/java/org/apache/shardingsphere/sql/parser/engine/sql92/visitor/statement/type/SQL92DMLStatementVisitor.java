@@ -104,6 +104,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitInsertValuesClause} 处理 {@code InsertValuesClause} 语法分支。
  * DML statement visitor for SQL92.
  */
 public final class SQL92DMLStatementVisitor extends SQL92StatementVisitor implements DMLStatementVisitor {
@@ -112,6 +113,9 @@ public final class SQL92DMLStatementVisitor extends SQL92StatementVisitor implem
         super(databaseType);
     }
     
+    /**
+     * 访问 {@code Insert} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitInsert(final InsertContext ctx) {
         InsertStatement insertStatement = (InsertStatement) visit(ctx.insertValuesClause());
@@ -125,6 +129,9 @@ public final class SQL92DMLStatementVisitor extends SQL92StatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code InsertValuesClause} 语法节点，构造 {@code InsertColumnsSegment}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitInsertValuesClause(final InsertValuesClauseContext ctx) {
@@ -140,6 +147,12 @@ public final class SQL92DMLStatementVisitor extends SQL92StatementVisitor implem
         return result.build();
     }
     
+    /**
+     * 创建插入值集合片段集合.
+     *
+     * @param assignmentValuesContexts assignment values contexts
+     * @return 结果
+     */
     private Collection<InsertValuesSegment> createInsertValuesSegments(final Collection<AssignmentValuesContext> assignmentValuesContexts) {
         Collection<InsertValuesSegment> result = new LinkedList<>();
         for (AssignmentValuesContext each : assignmentValuesContexts) {
@@ -148,6 +161,9 @@ public final class SQL92DMLStatementVisitor extends SQL92StatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code Update} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitUpdate(final UpdateContext ctx) {
         UpdateStatement.UpdateStatementBuilder result = UpdateStatement.builder()
@@ -162,6 +178,9 @@ public final class SQL92DMLStatementVisitor extends SQL92StatementVisitor implem
         return updateStatement;
     }
     
+    /**
+     * 访问 {@code SetAssignmentsClause} 语法节点，构造 {@code SetAssignmentSegment}.
+     */
     @Override
     public ASTNode visitSetAssignmentsClause(final SetAssignmentsClauseContext ctx) {
         Collection<ColumnAssignmentSegment> assignments = new LinkedList<>();
@@ -171,6 +190,9 @@ public final class SQL92DMLStatementVisitor extends SQL92StatementVisitor implem
         return new SetAssignmentSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), assignments);
     }
     
+    /**
+     * 访问 {@code AssignmentValues} 语法节点，构造 {@code InsertValuesSegment}.
+     */
     @Override
     public ASTNode visitAssignmentValues(final AssignmentValuesContext ctx) {
         List<ExpressionSegment> segments = new LinkedList<>();
@@ -180,6 +202,9 @@ public final class SQL92DMLStatementVisitor extends SQL92StatementVisitor implem
         return new InsertValuesSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), segments);
     }
     
+    /**
+     * 访问 {@code Assignment} 语法节点，构造 {@code ColumnAssignmentSegment}.
+     */
     @Override
     public ASTNode visitAssignment(final AssignmentContext ctx) {
         ColumnSegment column = (ColumnSegment) visitColumnName(ctx.columnName());
@@ -191,6 +216,9 @@ public final class SQL92DMLStatementVisitor extends SQL92StatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code AssignmentValue} 语法节点，构造 {@code CommonExpressionSegment}.
+     */
     @Override
     public ASTNode visitAssignmentValue(final AssignmentValueContext ctx) {
         ExprContext expr = ctx.expr();
@@ -200,6 +228,9 @@ public final class SQL92DMLStatementVisitor extends SQL92StatementVisitor implem
         return new CommonExpressionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.getText(), Collections.emptyList());
     }
     
+    /**
+     * 访问 {@code Delete} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitDelete(final DeleteContext ctx) {
         DeleteStatement.DeleteStatementBuilder result = DeleteStatement.builder().databaseType(getDatabaseType()).table((TableSegment) visit(ctx.singleTableClause()));
@@ -211,6 +242,9 @@ public final class SQL92DMLStatementVisitor extends SQL92StatementVisitor implem
         return deleteStatement;
     }
     
+    /**
+     * 访问 {@code SingleTableClause} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitSingleTableClause(final SingleTableClauseContext ctx) {
         SimpleTableSegment result = (SimpleTableSegment) visit(ctx.tableName());
@@ -220,6 +254,9 @@ public final class SQL92DMLStatementVisitor extends SQL92StatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code Select} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitSelect(final SelectContext ctx) {
         // TODO :Unsupported for withClause.
@@ -228,12 +265,18 @@ public final class SQL92DMLStatementVisitor extends SQL92StatementVisitor implem
         return result;
     }
     
+    /**
+     * 将 {@code CombineClause} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitCombineClause(final CombineClauseContext ctx) {
         // TODO :Unsupported for union SQL.
         return visit(ctx.selectClause(0));
     }
     
+    /**
+     * 访问 {@code SelectClause} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitSelectClause(final SelectClauseContext ctx) {
         ProjectionsSegment projections = (ProjectionsSegment) visit(ctx.projections());
@@ -266,6 +309,11 @@ public final class SQL92DMLStatementVisitor extends SQL92StatementVisitor implem
         return SelectStatement.builder().databaseType(getDatabaseType()).projections(projections).from(from).where(where).groupBy(groupBy).orderBy(orderBy).having(having).build();
     }
     
+    /**
+     * 上层入口见 {@link #visitSelectClause}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     */
     private void collectLimitParameterMarkers(final LimitClauseContext ctx) {
         ParameterMarkerContext rowCount = ctx.limitRowCount().parameterMarker();
         ParameterMarkerContext offset = null == ctx.limitOffset() ? null : ctx.limitOffset().parameterMarker();
@@ -285,6 +333,9 @@ public final class SQL92DMLStatementVisitor extends SQL92StatementVisitor implem
         }
     }
     
+    /**
+     * 访问 {@code HavingClause} 语法节点，构造 {@code HavingSegment}.
+     */
     @Override
     public ASTNode visitHavingClause(final HavingClauseContext ctx) {
         ExpressionSegment expr = (ExpressionSegment) visit(ctx.expr());
@@ -295,11 +346,17 @@ public final class SQL92DMLStatementVisitor extends SQL92StatementVisitor implem
         return ((BooleanLiteralValue) visit(ctx.duplicateSpecification())).getValue();
     }
     
+    /**
+     * 访问 {@code DuplicateSpecification} 语法节点，构造 {@code BooleanLiteralValue}.
+     */
     @Override
     public ASTNode visitDuplicateSpecification(final DuplicateSpecificationContext ctx) {
         return new BooleanLiteralValue(null != ctx.DISTINCT());
     }
     
+    /**
+     * 访问 {@code Projections} 语法节点，构造 {@code ShorthandProjectionSegment}、{@code ProjectionsSegment}.
+     */
     @Override
     public ASTNode visitProjections(final ProjectionsContext ctx) {
         Collection<ProjectionSegment> projections = new LinkedList<>();
@@ -314,6 +371,9 @@ public final class SQL92DMLStatementVisitor extends SQL92StatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code Projection} 语法节点，构造 {@code ShorthandProjectionSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitProjection(final ProjectionContext ctx) {
         // FIXME :The stop index of project is the stop index of projection, instead of alias.
@@ -334,6 +394,9 @@ public final class SQL92DMLStatementVisitor extends SQL92StatementVisitor implem
         return createProjection(ctx, alias);
     }
     
+    /**
+     * 访问 {@code Alias} 语法节点，构造 {@code AliasSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitAlias(final AliasContext ctx) {
         return null == ctx.identifier()
@@ -341,6 +404,13 @@ public final class SQL92DMLStatementVisitor extends SQL92StatementVisitor implem
                 : new AliasSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), (IdentifierValue) visit(ctx.identifier()));
     }
     
+    /**
+     * 创建投影.构造过程使用 {@link ExpressionProjectionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param alias 别名
+     * @return 结果
+     */
     private ASTNode createProjection(final ProjectionContext ctx, final AliasSegment alias) {
         ASTNode projection = visit(ctx.expr());
         if (projection instanceof AggregationProjectionSegment) {
@@ -396,11 +466,17 @@ public final class SQL92DMLStatementVisitor extends SQL92StatementVisitor implem
         return result;
     }
     
+    /**
+     * 将 {@code FromClause} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitFromClause(final FromClauseContext ctx) {
         return visit(ctx.tableReferences());
     }
     
+    /**
+     * 访问 {@code TableReferences} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitTableReferences(final TableReferencesContext ctx) {
         TableSegment result = (TableSegment) visit(ctx.escapedTableReference(0));
@@ -412,6 +488,13 @@ public final class SQL92DMLStatementVisitor extends SQL92StatementVisitor implem
         return result;
     }
     
+    /**
+     * 处理 {@code generateJoinTableSourceFromEscapedTableReference} 时使用 {@link JoinTableSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param tableSegment 表片段
+     * @return 结果
+     */
     private JoinTableSegment generateJoinTableSourceFromEscapedTableReference(final EscapedTableReferenceContext ctx, final TableSegment tableSegment) {
         JoinTableSegment result = new JoinTableSegment();
         result.setStartIndex(tableSegment.getStartIndex());
@@ -422,11 +505,17 @@ public final class SQL92DMLStatementVisitor extends SQL92StatementVisitor implem
         return result;
     }
     
+    /**
+     * 将 {@code EscapedTableReference} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitEscapedTableReference(final EscapedTableReferenceContext ctx) {
         return visit(ctx.tableReference());
     }
     
+    /**
+     * 访问 {@code TableReference} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitTableReference(final TableReferenceContext ctx) {
         TableSegment result;
@@ -441,6 +530,9 @@ public final class SQL92DMLStatementVisitor extends SQL92StatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code TableFactor} 语法节点，构造 {@code SubquerySegment}、{@code SubqueryTableSegment}.
+     */
     @Override
     public ASTNode visitTableFactor(final TableFactorContext ctx) {
         if (null != ctx.subquery()) {
@@ -462,6 +554,13 @@ public final class SQL92DMLStatementVisitor extends SQL92StatementVisitor implem
         return visit(ctx.tableReferences());
     }
     
+    /**
+     * 访问 {@code JoinedTable} 语法节点，构造 {@code JoinTableSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param tableSegment 表片段
+     * @return 结果
+     */
     private JoinTableSegment visitJoinedTable(final JoinedTableContext ctx, final TableSegment tableSegment) {
         JoinTableSegment result = new JoinTableSegment();
         result.setLeft(tableSegment);
@@ -476,6 +575,12 @@ public final class SQL92DMLStatementVisitor extends SQL92StatementVisitor implem
         return result;
     }
     
+    /**
+     * 为 {@link #visitJoinedTable} 计算所需结果，返回路径使用 {@code JoinType.INNER.name()}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code String} 类型的结果
+     */
     private String getJoinType(final JoinedTableContext ctx) {
         if (null != ctx.LEFT()) {
             return JoinType.LEFT.name();
@@ -499,12 +604,18 @@ public final class SQL92DMLStatementVisitor extends SQL92StatementVisitor implem
         }
     }
     
+    /**
+     * 访问 {@code WhereClause} 语法节点，构造 {@code WhereSegment}.
+     */
     @Override
     public ASTNode visitWhereClause(final WhereClauseContext ctx) {
         ExpressionSegment segment = (ExpressionSegment) visit(ctx.expr());
         return new WhereSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), segment);
     }
     
+    /**
+     * 访问 {@code GroupByClause} 语法节点，构造 {@code GroupBySegment}.
+     */
     @Override
     public ASTNode visitGroupByClause(final GroupByClauseContext ctx) {
         Collection<OrderByItemSegment> items = new LinkedList<>();
@@ -514,6 +625,9 @@ public final class SQL92DMLStatementVisitor extends SQL92StatementVisitor implem
         return new GroupBySegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), items);
     }
     
+    /**
+     * 将 {@code Subquery} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitSubquery(final SubqueryContext ctx) {
         return visit(ctx.combineClause());

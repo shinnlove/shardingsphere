@@ -21,6 +21,8 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
+ * 保存 {@code StandardShardingStrategy} 的 YAML 配置形态。可在
+ * {@link org.apache.shardingsphere.sharding.yaml.swapper.strategy.YamlShardingStrategyConfigurationSwapper#createYamlStandardShardingStrategyConfiguration} 查看构造位置。
  * Standard strategy configuration for YAML.
  */
 @Getter

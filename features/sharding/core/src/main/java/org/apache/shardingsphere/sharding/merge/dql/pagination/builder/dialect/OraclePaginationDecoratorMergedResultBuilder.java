@@ -26,15 +26,26 @@ import org.apache.shardingsphere.sharding.merge.dql.pagination.builder.Paginatio
 import java.sql.SQLException;
 
 /**
+ * 通过 {@link PaginationDecoratorMergedResultBuilder} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "Oracle"}。
  * Pagination decorator merged result builder for Oracle.
  */
 public final class OraclePaginationDecoratorMergedResultBuilder implements PaginationDecoratorMergedResultBuilder {
     
+    /**
+     * 创建 {@link RowNumberDecoratorMergedResult} 作为返回值.
+     *
+     * @see PaginationDecoratorMergedResultBuilder#build
+     */
     @Override
     public DecoratorMergedResult build(final MergedResult mergedResult, final PaginationContext paginationContext) throws SQLException {
         return new RowNumberDecoratorMergedResult(mergedResult, paginationContext);
     }
     
+    /**
+     * 适用的数据库方言为 {@code "Oracle"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "Oracle";

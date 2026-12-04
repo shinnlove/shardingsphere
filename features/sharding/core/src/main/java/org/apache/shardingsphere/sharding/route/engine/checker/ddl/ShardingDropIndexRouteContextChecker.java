@@ -37,10 +37,17 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.route.engine.checker.ShardingRouteContextCheckerFactory#getDDLRouteContextChecker} 构造。调用方可通过 {@link ShardingRouteContextChecker}
+ * 的契约使用该实现。
  * Sharding drop index route context checker.
  */
 public final class ShardingDropIndexRouteContextChecker implements ShardingRouteContextChecker {
     
+    /**
+     * 校验失败的分支使用 {@code SchemaNotFoundException} 说明失败原因.
+     *
+     * @see ShardingRouteContextChecker#check
+     */
     @Override
     public void check(final ShardingRule shardingRule, final QueryContext queryContext, final ShardingSphereDatabase database, final ConfigurationProperties props, final RouteContext routeContext) {
         DropIndexStatement dropIndexStatement = (DropIndexStatement) queryContext.getSqlStatementContext().getSqlStatement();
@@ -60,6 +67,15 @@ public final class ShardingDropIndexRouteContextChecker implements ShardingRoute
         }
     }
     
+    /**
+     * 校验删除索引一个目标数据源及其表映射.
+     *
+     * @param shardingRule 运行时分片规则
+     * @param routeContext 本次请求的路由映射
+     * @param indexSegments 索引片段集合
+     * @param logicTableName SQL 中使用的逻辑表名
+     * @throws ShardingDDLRouteException 命中方法体中的异常分支
+     */
     private void validateDropIndexRouteUnit(final ShardingRule shardingRule, final RouteContext routeContext, final Collection<IndexSegment> indexSegments, final String logicTableName) {
         if (ShardingSupportedCheckUtils.isRouteUnitDataNodeDifferentSize(shardingRule, routeContext, logicTableName)) {
             Collection<String> indexNames = indexSegments.stream().map(each -> each.getIndexName().getIdentifier().getValue()).collect(Collectors.toList());

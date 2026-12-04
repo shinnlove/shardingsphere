@@ -22,6 +22,7 @@ import java.sql.SQLException;
 import java.util.Optional;
 
 /**
+ * 定义 数据库线协议中的扩展契约。可从实现 {@link PostgreSQLColumnTypeOIDResolver} 进入具体处理。
  * Column type OID resolver.
  */
 @FunctionalInterface

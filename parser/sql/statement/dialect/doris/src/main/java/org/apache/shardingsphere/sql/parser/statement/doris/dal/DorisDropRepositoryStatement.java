@@ -24,6 +24,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dal.Repositor
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DALStatement;
 
 /**
+ * 表示 {@code DROP REPOSITORY} 的语句模型。解析结果中的{@code repositoryName} 由这个节点保存。
  * Drop repository statement for Doris.
  */
 @Getter
@@ -32,6 +33,11 @@ public final class DorisDropRepositoryStatement extends DALStatement {
     
     private RepositoryNameSegment repositoryName;
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public DorisDropRepositoryStatement(final DatabaseType databaseType) {
         super(databaseType);
     }

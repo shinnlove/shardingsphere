@@ -29,6 +29,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.Se
 import java.util.List;
 
 /**
+ * 由 {@link SelectStatementContext#bindParameters} 创建，用于在该次处理过程中传递上下文。
  * Select SQL statement binding context.
  */
 public final class SelectStatementBindingContext implements SQLStatementContext {
@@ -45,11 +46,21 @@ public final class SelectStatementBindingContext implements SQLStatementContext 
                 .createPaginationContext(baseContext.getSqlStatement(), baseContext.getProjectionsContext(), params, baseContext.getWhereSegments());
     }
     
+    /**
+     * 取 {@code baseContext.getSqlStatement} 的返回值作为本次调用结果.
+     *
+     * @see SQLStatementContext#getSqlStatement
+     */
     @Override
     public SelectStatement getSqlStatement() {
         return baseContext.getSqlStatement();
     }
     
+    /**
+     * 取 {@code baseContext.getTablesContext} 的返回值作为本次调用结果.
+     *
+     * @see SQLStatementContext#getTablesContext
+     */
     @Override
     public TablesContext getTablesContext() {
         return baseContext.getTablesContext();

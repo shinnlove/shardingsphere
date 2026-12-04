@@ -36,26 +36,49 @@ import java.util.Arrays;
 import java.util.Collection;
 
 /**
+ * 通过 {@link GlobalDataChangedEventHandler} 服务描述文件注册的提供者。
  * Database listener changed handler.
  */
 public final class DatabaseListenerChangedHandler implements GlobalDataChangedEventHandler {
     
+    /**
+     * 创建 {@link DatabaseListenerCoordinatorNodePath} 作为返回值.
+     *
+     * @see GlobalDataChangedEventHandler#getSubscribedNodePath
+     */
     @Override
     public NodePath getSubscribedNodePath() {
         return new DatabaseListenerCoordinatorNodePath(null);
     }
     
+    /**
+     * 取 {@code Arrays.asList} 的返回值作为本次调用结果.
+     *
+     * @see GlobalDataChangedEventHandler#getSubscribedTypes
+     */
     @Override
     public Collection<Type> getSubscribedTypes() {
         return Arrays.asList(Type.ADDED, Type.UPDATED);
     }
     
+    /**
+     * 在此实现中调用 {@code ifPresent}.
+     *
+     * @see GlobalDataChangedEventHandler#handle
+     */
     @Override
     public void handle(final ContextManager contextManager, final DataChangedEvent event) {
         NodePathSearcher.find(event.getKey(), DatabaseListenerCoordinatorNodePath.createDatabaseSearchCriteria())
                 .ifPresent(optional -> handle(contextManager, optional, ClusterDatabaseListenerCoordinatorType.valueOf(event.getValue())));
     }
     
+    /**
+     * 本方法包含 {@link DatabaseMetaDataNodePath}、{@link DatabaseMetaDataChangedListener}、{@link StatisticsRefreshEngine} 的构造逻辑.
+     *
+     * @param contextManager 管理当前实例元数据和运行状态的上下文
+     * @param databaseName 逻辑数据库名称
+     * @param type 类型
+     */
     private void handle(final ContextManager contextManager, final String databaseName, final ClusterDatabaseListenerCoordinatorType type) {
         ClusterPersistRepository repository = (ClusterPersistRepository) contextManager.getPersistServiceFacade().getRepository();
         String databasePath = NodePathGenerator.toPath(new DatabaseMetaDataNodePath(databaseName));

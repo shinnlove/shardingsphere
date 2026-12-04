@@ -30,6 +30,7 @@ import org.apache.shardingsphere.database.protocol.mysql.payload.MySQLPacketPayl
 import org.apache.shardingsphere.infra.spi.type.typed.TypedSPILoader;
 
 /**
+ * 表示 {@code MySQLHandshake} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * Handshake packet protocol for MySQL.
  *
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/page_protocol_connection_phase_packets_protocol_handshake_v10.html">Handshake</a>
@@ -55,6 +56,13 @@ public final class MySQLHandshakePacket extends MySQLPacket {
     
     private String authPluginName;
     
+    /**
+     * 由 {@code MySQLCapabilityFlag.calculateHandshakeCapabilityFlagsUpper()} 初始化 {@code capabilityFlagsUpper}.
+     *
+     * @param connectionId 连接标识
+     * @param sslEnabled ssl enabled
+     * @param authPluginData auth plugin data
+     */
     public MySQLHandshakePacket(final int connectionId, final boolean sslEnabled, final MySQLAuthenticationPluginData authPluginData) {
         serverVersion = DatabaseProtocolServerInfo.getDefaultProtocolVersion(TypedSPILoader.getService(DatabaseType.class, "MySQL"));
         this.connectionId = connectionId;
@@ -66,6 +74,11 @@ public final class MySQLHandshakePacket extends MySQLPacket {
         authPluginName = MySQLAuthenticationMethod.CACHING_SHA2_PASSWORD.getMethodName();
     }
     
+    /**
+     * 由 {@code payload.readStringNul()} 初始化 {@code serverVersion}.
+     *
+     * @param payload 协议负载
+     */
     public MySQLHandshakePacket(final MySQLPacketPayload payload) {
         Preconditions.checkArgument(protocolVersion == payload.readInt1());
         serverVersion = payload.readStringNul();
@@ -90,6 +103,11 @@ public final class MySQLHandshakePacket extends MySQLPacket {
         capabilityFlagsUpper |= MySQLCapabilityFlag.CLIENT_PLUGIN_AUTH.getValue() >> 16;
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final MySQLPacketPayload payload) {
         payload.writeInt1(protocolVersion);
@@ -118,6 +136,11 @@ public final class MySQLHandshakePacket extends MySQLPacket {
         }
     }
     
+    /**
+     * 取 {@code isClientSecureConnection} 的返回值作为本次调用结果.
+     *
+     * @return 条件满足时返回 true
+     */
     private boolean isClientSecureConnection() {
         return isClientSecureConnection(capabilityFlagsLower);
     }
@@ -126,14 +149,28 @@ public final class MySQLHandshakePacket extends MySQLPacket {
         return 0 != (capabilityFlagsLower & MySQLCapabilityFlag.CLIENT_SECURE_CONNECTION.getValue() & 0x00000ffff);
     }
     
+    /**
+     * 取 {@code isClientPluginAuth} 的返回值作为本次调用结果.
+     *
+     * @return 条件满足时返回 true
+     */
     private boolean isClientPluginAuth() {
         return isClientPluginAuth(capabilityFlagsUpper);
     }
     
+    /**
+     * 判断是否满足 {@code isClientPluginAuth} 的条件，具体匹配项见本方法的分支.
+     *
+     * @param capabilityFlagsUpper capability flags upper
+     * @return 条件满足时返回 true
+     */
     private static boolean isClientPluginAuth(final int capabilityFlagsUpper) {
         return 0 != (capabilityFlagsUpper & MySQLCapabilityFlag.CLIENT_PLUGIN_AUTH.getValue() >> 16);
     }
     
+    /**
+     * 数据库线协议中的{@code HandshakePayload}，保存{@code capabilityFlagsLower}、{@code characterSet}、{@code statusFlag}.
+     */
     private static final class HandshakePayload {
         
         private final int capabilityFlagsLower;
@@ -148,6 +185,16 @@ public final class MySQLHandshakePacket extends MySQLPacket {
         
         private final String authPluginName;
         
+        /**
+         * 由 {@code readAuthPluginName(payload, capabilityFlagsUpper)} 初始化 {@code authPluginName}.
+         *
+         * @param payload 协议负载
+         * @param authPluginDataPart1 字节数组
+         * @param capabilityFlagsLower capability flags lower
+         * @param characterSet 字符集
+         * @param statusFlag 状态标志
+         * @param capabilityFlagsUpper capability flags upper
+         */
         private HandshakePayload(final MySQLPacketPayload payload, final byte[] authPluginDataPart1, final int capabilityFlagsLower, final int characterSet, final MySQLStatusFlag statusFlag,
                                  final int capabilityFlagsUpper) {
             payload.readInt1();

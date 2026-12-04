@@ -21,12 +21,18 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 报告 {@code UnsupportedTranslatedDatabase} 错误。
  * Unsupported translated database exception.
  */
 public final class UnsupportedTranslatedDatabaseException extends SQLTranslationException {
     
     private static final long serialVersionUID = -8311552562051028033L;
     
+    /**
+     * 以 {@code XOpenSQLState.FEATURE_NOT_SUPPORTED} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public UnsupportedTranslatedDatabaseException(final DatabaseType databaseType) {
         super(XOpenSQLState.FEATURE_NOT_SUPPORTED, 0, "Can not support database '%s' in SQL translation.", databaseType.getType());
     }

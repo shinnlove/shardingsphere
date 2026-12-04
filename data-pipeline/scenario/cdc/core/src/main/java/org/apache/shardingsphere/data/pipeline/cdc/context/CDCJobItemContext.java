@@ -42,6 +42,7 @@ import java.util.LinkedList;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.cdc.CDCJob#execute} 创建，用于在该次处理过程中传递上下文。
  * CDC job item context.
  */
 @Getter
@@ -106,16 +107,29 @@ public final class CDCJobItemContext implements TransmissionJobItemContext {
         this.sink = sink;
     }
     
+    /**
+     * 取 {@code jobConfig.getJobId} 的返回值作为本次调用结果.
+     *
+     * @see org.apache.shardingsphere.data.pipeline.core.context.PipelineJobItemContext#getJobId
+     */
     @Override
     public String getJobId() {
         return jobConfig.getJobId();
     }
     
+    /**
+     * 取得数据源名.
+     *
+     * @see org.apache.shardingsphere.data.pipeline.core.context.PipelineJobItemContext#getDataSourceName
+     */
     @Override
     public String getDataSourceName() {
         return taskConfig.getDumperContext().getCommonContext().getDataSourceName();
     }
     
+    /**
+     * 此方法实现 {@link org.apache.shardingsphere.data.pipeline.core.job.progress.listener.PipelineJobProgressListener#onProgressUpdated} 定义的契约.
+     */
     @Override
     public void onProgressUpdated(final PipelineJobUpdateProgress updateProgress) {
         processedRecordsCount.addAndGet(updateProgress.getProcessedRecordsCount());
@@ -123,6 +137,7 @@ public final class CDCJobItemContext implements TransmissionJobItemContext {
     }
     
     /**
+     * 取 {@code sourceDataSourceLazyInitializer.get} 的返回值作为本次调用结果。
      * Get source data source.
      *
      * @return source data source
@@ -132,22 +147,42 @@ public final class CDCJobItemContext implements TransmissionJobItemContext {
         return sourceDataSourceLazyInitializer.get();
     }
     
+    /**
+     * 取 {@code sourceMetaDataLoaderLazyInitializer.get} 的返回值作为本次调用结果.
+     *
+     * @see TransmissionJobItemContext#getSourceMetaDataLoader
+     */
     @Override
     @SneakyThrows(ConcurrentException.class)
     public PipelineTableMetaDataLoader getSourceMetaDataLoader() {
         return sourceMetaDataLoaderLazyInitializer.get();
     }
     
+    /**
+     * 取 {@code processedRecordsCount.get} 的返回值作为本次调用结果.
+     *
+     * @see TransmissionJobItemContext#getProcessedRecordsCount
+     */
     @Override
     public long getProcessedRecordsCount() {
         return processedRecordsCount.get();
     }
     
+    /**
+     * 将调用交给 {@code inventoryRecordsCount.addAndGet}.
+     *
+     * @see TransmissionJobItemContext#updateInventoryRecordsCount
+     */
     @Override
     public void updateInventoryRecordsCount(final long recordsCount) {
         inventoryRecordsCount.addAndGet(recordsCount);
     }
     
+    /**
+     * 取 {@code inventoryRecordsCount.get} 的返回值作为本次调用结果.
+     *
+     * @see TransmissionJobItemContext#getInventoryRecordsCount
+     */
     @Override
     public long getInventoryRecordsCount() {
         return inventoryRecordsCount.get();

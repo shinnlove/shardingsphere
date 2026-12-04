@@ -26,12 +26,14 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link JobDataNodeLineConvertUtils#getJobDataNodeEntries} 构造。
  * Job data node entry.
  */
 @RequiredArgsConstructor
 @Getter
 public final class JobDataNodeEntry {
     
+    /** SQL 中使用的逻辑表名.  */
     private final String logicTableName;
     
     private final List<DataNode> dataNodes;

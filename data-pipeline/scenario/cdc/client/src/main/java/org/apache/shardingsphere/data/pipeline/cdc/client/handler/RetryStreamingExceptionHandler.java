@@ -29,6 +29,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
+ * 数据管道中的{@code RetryStreamingExceptionHandler}，保存{@code cdcClient}、{@code maxRetryTimes}、{@code retryIntervalMillis}。
  * Retry streaming exception handler.
  */
 @RequiredArgsConstructor
@@ -43,6 +44,9 @@ public final class RetryStreamingExceptionHandler implements ExceptionHandler {
     
     private final AtomicInteger retryTimes = new AtomicInteger(0);
     
+    /**
+     * 此方法实现 {@link ExceptionHandler#handleException} 定义的契约.
+     */
     @Override
     public void handleException(final ChannelHandlerContext ctx, final Throwable throwable) {
         log.error("Catch exception: ", throwable);

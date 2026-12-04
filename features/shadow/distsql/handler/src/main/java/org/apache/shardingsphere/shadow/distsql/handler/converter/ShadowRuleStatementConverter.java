@@ -37,15 +37,17 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #convert} 可进入影子库的处理逻辑。
  * Shadow rule statement converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ShadowRuleStatementConverter {
     
     /**
+     * 在处理过程中构造 {@link ShadowRuleConfiguration}。
      * Convert shadow rule segments to shadow rule configuration.
      *
-     * @param segments shadow rule segments
+     * @param segments 片段集合 (shadow rule segments)
      * @return shadow rule configuration
      */
     public static ShadowRuleConfiguration convert(final Collection<ShadowRuleSegment> segments) {
@@ -56,6 +58,12 @@ public final class ShadowRuleStatementConverter {
         return result;
     }
     
+    /**
+     * 取得表集合.
+     *
+     * @param segments 片段集合
+     * @return 表集合
+     */
     private static Map<String, ShadowTableConfiguration> getTables(final Collection<ShadowRuleSegment> segments) {
         Map<String, ShadowTableConfiguration> result = new HashMap<>();
         segments.forEach(each -> {
@@ -70,6 +78,12 @@ public final class ShadowRuleStatementConverter {
         return new ShadowTableConfiguration(new ArrayList<>(Collections.singleton(ruleName)), algorithmSegments.stream().map(ShadowAlgorithmSegment::getAlgorithmName).collect(Collectors.toList()));
     }
     
+    /**
+     * 取得数据源.
+     *
+     * @param segments 片段集合
+     * @return 数据源
+     */
     private static Collection<ShadowDataSourceConfiguration> getDataSource(final Collection<ShadowRuleSegment> segments) {
         Collection<ShadowDataSourceConfiguration> result = new LinkedList<>();
         segments.forEach(each -> result.add(new ShadowDataSourceConfiguration(each.getRuleName(), each.getSource(), each.getShadow())));
@@ -81,6 +95,12 @@ public final class ShadowRuleStatementConverter {
                 .collect(Collectors.toMap(ShadowAlgorithmSegment::getAlgorithmName, ShadowRuleStatementConverter::buildAlgorithmConfiguration));
     }
     
+    /**
+     * 创建 {@link AlgorithmConfiguration} 作为返回值.
+     *
+     * @param segment 语句片段
+     * @return {@code AlgorithmConfiguration} 类型的结果
+     */
     private static AlgorithmConfiguration buildAlgorithmConfiguration(final ShadowAlgorithmSegment segment) {
         return new AlgorithmConfiguration(segment.getAlgorithmSegment().getName(), segment.getAlgorithmSegment().getProps());
     }

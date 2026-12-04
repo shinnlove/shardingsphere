@@ -33,6 +33,7 @@ import org.apache.shardingsphere.sqlfederation.compiler.rel.rewriter.LogicalScan
 import org.apache.shardingsphere.sqlfederation.compiler.sql.ast.converter.SQLNodeConverterEngine;
 
 /**
+ * 联邦查询中的{@code SQLStatementCompiler}，保存{@code converter}、{@code convention}。
  * SQL statement compiler.
  */
 @RequiredArgsConstructor
@@ -77,6 +78,13 @@ public final class SQLStatementCompiler {
         return planner.findBestExp();
     }
     
+    /**
+     * 取 {@code LogicalScanRelRewriter.rewrite} 的返回值作为本次调用结果.
+     *
+     * @param logicalPlan logical plan
+     * @param databaseType 数据库方言类型
+     * @return {@code RelNode} 类型的结果
+     */
     private RelNode rewriteTableScan(final RelNode logicalPlan, final String databaseType) {
         return LogicalScanRelRewriter.rewrite(logicalPlan, databaseType);
     }

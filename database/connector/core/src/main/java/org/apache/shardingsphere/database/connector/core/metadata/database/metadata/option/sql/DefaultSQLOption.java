@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.database.connector.core.metadata.database.metadata.option.sql;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.connector.core.metadata.database.metadata.DialectDatabaseMetaData#getSQLOption} 构造。调用方可通过 {@link DialectSQLOption} 的契约使用该实现。
  * Default SQL option.
  */
 public final class DefaultSQLOption implements DialectSQLOption {

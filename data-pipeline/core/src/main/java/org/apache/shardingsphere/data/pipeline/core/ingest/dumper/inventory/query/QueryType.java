@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.data.pipeline.core.ingest.dumper.inventory.query;
 
 /**
+ * 枚举 数据管道中的{@code QueryType} 取值。
  * Query type.
  */
 public enum QueryType {

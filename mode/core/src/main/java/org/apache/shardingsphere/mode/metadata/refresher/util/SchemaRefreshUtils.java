@@ -30,16 +30,18 @@ import java.util.LinkedList;
 import java.util.Optional;
 
 /**
+ * 从 {@link #getActualSchemaNames} 可进入运行模式与元数据治理的处理逻辑。
  * Schema refresh utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class SchemaRefreshUtils {
     
     /**
+     * 取得实际Schema 名称。
      * Get actual schema name.
      *
-     * @param database database
-     * @param sqlStatementContext SQL statement context
+     * @param database 数据库 (database)
+     * @param sqlStatementContext 已绑定的语句上下文 (SQL statement context)
      * @return actual schema name
      */
     public static String getActualSchemaName(final ShardingSphereDatabase database, final SQLStatementContext sqlStatementContext) {
@@ -47,10 +49,11 @@ public final class SchemaRefreshUtils {
     }
     
     /**
+     * 取得实际Schema 名称。
      * Get actual schema name.
      *
-     * @param database database
-     * @param schemaIdentifier schema identifier
+     * @param database 数据库 (database)
+     * @param schemaIdentifier Schema标识符 (schema identifier)
      * @return actual schema name
      */
     public static String getActualSchemaName(final ShardingSphereDatabase database, final IdentifierValue schemaIdentifier) {
@@ -60,9 +63,10 @@ public final class SchemaRefreshUtils {
     }
     
     /**
+     * 取得实际Schema名称集合。
      * Get actual schema names.
      *
-     * @param database database
+     * @param database 数据库 (database)
      * @param schemaIdentifiers schema identifiers
      * @return actual schema names
      */

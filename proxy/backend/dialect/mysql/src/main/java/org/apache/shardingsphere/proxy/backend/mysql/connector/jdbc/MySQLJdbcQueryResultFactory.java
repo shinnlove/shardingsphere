@@ -30,10 +30,16 @@ import java.util.BitSet;
 import java.util.Optional;
 
 /**
+ * 通过 {@link DialectJdbcQueryResultFactory} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "MySQL"}。
  * JDBC query result factory for native MySQL YEAR values.
  */
 public final class MySQLJdbcQueryResultFactory implements DialectJdbcQueryResultFactory {
     
+    /**
+     * 满足 {@code !"MySQL".equals(storageType.getType())}时返回 {@code Optional.empty()}.
+     *
+     * @see DialectJdbcQueryResultFactory#create
+     */
     @Override
     @HighFrequencyInvocation
     public Optional<QueryResult> create(final ResultSet resultSet, final ConnectionMode connectionMode, final DatabaseType storageType) throws SQLException {
@@ -56,6 +62,14 @@ public final class MySQLJdbcQueryResultFactory implements DialectJdbcQueryResult
         return Optional.of(new MySQLYearQueryResult(resultSet, connectionMode, storageType, yearColumnIndexes));
     }
     
+    /**
+     * 为 {@link #create} 计算所需结果，返回路径使用 {@code 0}.
+     *
+     * @param metaData 元数据
+     * @param columnCount 列数量
+     * @return {@code int} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private int findFirstYearColumnIndex(final ResultSetMetaData metaData, final int columnCount) throws SQLException {
         for (int columnIndex = 1; columnIndex <= columnCount; columnIndex++) {
             if ("YEAR".equalsIgnoreCase(metaData.getColumnTypeName(columnIndex))) {
@@ -65,6 +79,11 @@ public final class MySQLJdbcQueryResultFactory implements DialectJdbcQueryResult
         return 0;
     }
     
+    /**
+     * 适用的数据库方言为 {@code "MySQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "MySQL";

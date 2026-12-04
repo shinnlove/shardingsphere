@@ -25,6 +25,7 @@ import java.util.Collections;
 import java.util.Optional;
 
 /**
+ * 数据库方言适配中的{@code SystemTable}，保存数据库方言类型。
  * System table.
  */
 @RequiredArgsConstructor

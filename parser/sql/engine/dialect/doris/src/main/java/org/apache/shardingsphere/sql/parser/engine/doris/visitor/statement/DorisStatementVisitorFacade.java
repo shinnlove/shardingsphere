@@ -32,40 +32,76 @@ import org.apache.shardingsphere.sql.parser.engine.doris.visitor.statement.type.
 import org.apache.shardingsphere.sql.parser.spi.SQLStatementVisitorFacade;
 
 /**
+ * 通过 {@link SQLStatementVisitorFacade} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "Doris"}。
  * Statement visitor facade for Doris.
  */
 public final class DorisStatementVisitorFacade implements SQLStatementVisitorFacade {
     
+    /**
+     * 返回固定值 {@code DorisDMLStatementVisitor.class}.
+     *
+     * @see SQLStatementVisitorFacade#getDMLVisitorClass
+     */
     @Override
     public Class<? extends DMLStatementVisitor> getDMLVisitorClass() {
         return DorisDMLStatementVisitor.class;
     }
     
+    /**
+     * 返回固定值 {@code DorisDDLStatementVisitor.class}.
+     *
+     * @see SQLStatementVisitorFacade#getDDLVisitorClass
+     */
     @Override
     public Class<? extends DDLStatementVisitor> getDDLVisitorClass() {
         return DorisDDLStatementVisitor.class;
     }
     
+    /**
+     * 返回固定值 {@code DorisTCLStatementVisitor.class}.
+     *
+     * @see SQLStatementVisitorFacade#getTCLVisitorClass
+     */
     @Override
     public Class<? extends TCLStatementVisitor> getTCLVisitorClass() {
         return DorisTCLStatementVisitor.class;
     }
     
+    /**
+     * 返回固定值 {@code DorisLCLStatementVisitor.class}.
+     *
+     * @see SQLStatementVisitorFacade#getLCLVisitorClass
+     */
     @Override
     public Class<? extends LCLStatementVisitor> getLCLVisitorClass() {
         return DorisLCLStatementVisitor.class;
     }
     
+    /**
+     * 返回固定值 {@code DorisDCLStatementVisitor.class}.
+     *
+     * @see SQLStatementVisitorFacade#getDCLVisitorClass
+     */
     @Override
     public Class<? extends DCLStatementVisitor> getDCLVisitorClass() {
         return DorisDCLStatementVisitor.class;
     }
     
+    /**
+     * 返回固定值 {@code DorisDALStatementVisitor.class}.
+     *
+     * @see SQLStatementVisitorFacade#getDALVisitorClass
+     */
     @Override
     public Class<? extends DALStatementVisitor> getDALVisitorClass() {
         return DorisDALStatementVisitor.class;
     }
     
+    /**
+     * 适用的数据库方言为 {@code "Doris"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "Doris";

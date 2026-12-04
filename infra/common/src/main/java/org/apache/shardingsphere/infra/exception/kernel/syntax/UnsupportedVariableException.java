@@ -21,12 +21,18 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.SyntaxSQLException;
 
 /**
+ * 报告 {@code UnsupportedVariable} 错误。
  * Unsupported variable exception.
  */
 public final class UnsupportedVariableException extends SyntaxSQLException {
     
     private static final long serialVersionUID = 1955281568807066737L;
     
+    /**
+     * 以 {@code XOpenSQLState.CHECK_OPTION_VIOLATION} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param variable variable
+     */
     public UnsupportedVariableException(final String variable) {
         super(XOpenSQLState.CHECK_OPTION_VIOLATION, 10, "Can not support variable '%s'.", variable);
     }

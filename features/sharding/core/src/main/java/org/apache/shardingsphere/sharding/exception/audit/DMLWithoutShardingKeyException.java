@@ -21,12 +21,16 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.sharding.exception.ShardingSQLException;
 
 /**
+ * 在 数据分片 路径上报告 {@code DMLWithoutShardingKey} 错误。
  * DML without sharding key exception.
  */
 public final class DMLWithoutShardingKeyException extends ShardingSQLException {
     
     private static final long serialVersionUID = -2856743119521264343L;
     
+    /**
+     * 以 {@code XOpenSQLState.SYNTAX_ERROR} 标记该异常所属的 SQL 错误类别.
+     */
     public DMLWithoutShardingKeyException() {
         super(XOpenSQLState.SYNTAX_ERROR, 90, "Not allow DML operation without sharding conditions.");
     }

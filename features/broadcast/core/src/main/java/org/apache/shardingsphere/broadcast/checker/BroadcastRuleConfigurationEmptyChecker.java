@@ -21,15 +21,26 @@ import org.apache.shardingsphere.broadcast.config.BroadcastRuleConfiguration;
 import org.apache.shardingsphere.infra.config.rule.checker.DatabaseRuleConfigurationEmptyChecker;
 
 /**
+ * 通过 {@link DatabaseRuleConfigurationEmptyChecker} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code BroadcastRuleConfiguration.class}。
  * Broadcast rule configuration empty checker.
  */
 public final class BroadcastRuleConfigurationEmptyChecker implements DatabaseRuleConfigurationEmptyChecker<BroadcastRuleConfiguration> {
     
+    /**
+     * 最终按 {@code ruleConfig.getTables().isEmpty()} 判断.
+     *
+     * @see DatabaseRuleConfigurationEmptyChecker#isEmpty
+     */
     @Override
     public boolean isEmpty(final BroadcastRuleConfiguration ruleConfig) {
         return ruleConfig.getTables().isEmpty();
     }
     
+    /**
+     * 此实现的类型标识为 {@code BroadcastRuleConfiguration.class}.
+     *
+     * @see DatabaseRuleConfigurationEmptyChecker#getType
+     */
     @Override
     public Class<BroadcastRuleConfiguration> getType() {
         return BroadcastRuleConfiguration.class;

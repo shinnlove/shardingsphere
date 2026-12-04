@@ -22,6 +22,7 @@ import org.apache.shardingsphere.infra.exception.external.server.ShardingSphereS
 import java.sql.SQLException;
 
 /**
+ * 报告 {@code DatabaseServerLoading} 错误。
  * Database server loading exception.
  */
 public final class DatabaseServerLoadingException extends ShardingSphereServerException {

@@ -20,6 +20,7 @@ package org.apache.shardingsphere.sql.parser.statement.core.value.literal;
 import org.apache.shardingsphere.sql.parser.statement.core.value.ValueASTNode;
 
 /**
+ * 定义 SQL 解析中的扩展契约。可从实现 {@link org.apache.shardingsphere.sql.parser.statement.core.value.literal.impl.NullLiteralValue} 进入具体处理。
  * Literal value.
  *
  * @param <T> type of value

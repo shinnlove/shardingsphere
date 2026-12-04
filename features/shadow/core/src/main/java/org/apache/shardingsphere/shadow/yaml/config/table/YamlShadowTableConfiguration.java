@@ -25,6 +25,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 保存 {@code ShadowTable} 的 YAML 配置形态。可在 {@link org.apache.shardingsphere.shadow.yaml.swapper.table.YamlShadowTableConfigurationSwapper#swapToYamlConfiguration} 查看构造位置。
  * Shadow table configuration for YAML.
  */
 @Getter

@@ -25,6 +25,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.simp
 import java.util.List;
 
 /**
+ * SQL 解析中的{@code ExpressionRowNumberValueSegment}，保存{@code expressionSegment}。
  * Row number value segment for expression.
  */
 public final class ExpressionRowNumberValueSegment extends RowNumberValueSegment {
@@ -37,15 +38,24 @@ public final class ExpressionRowNumberValueSegment extends RowNumberValueSegment
     }
     
     /**
+     * 取 {@code getValueFromExpression} 的返回值作为本次调用结果。
      * Get value.
      *
-     * @param params parameters
+     * @param params 当前调用的参数列表 (parameters)
      * @return value
      */
     public Long getValue(final List<Object> params) {
         return getValueFromExpression(expressionSegment, params);
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnsupportedOperationException} 说明失败原因.
+     *
+     * @param expressionSegment 表达式片段
+     * @param params 当前调用的参数列表
+     * @return 值来源于表达式
+     * @throws UnsupportedOperationException 请求了当前实现不支持的操作
+     */
     private Long getValueFromExpression(final ExpressionSegment expressionSegment, final List<Object> params) {
         if (expressionSegment instanceof ParameterMarkerExpressionSegment) {
             return null == params || params.isEmpty() ? 0L : Long.parseLong(params.get(((ParameterMarkerExpressionSegment) expressionSegment).getParameterMarkerIndex()).toString());
@@ -59,6 +69,14 @@ public final class ExpressionRowNumberValueSegment extends RowNumberValueSegment
         throw new UnsupportedOperationException(String.format("Unsupported expression: %s in page expression", expressionSegment.getClass().getName()));
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnsupportedOperationException} 说明失败原因.
+     *
+     * @param binaryOperationExpression binary operation expression
+     * @param params 当前调用的参数列表
+     * @return {@code Long} 类型的结果
+     * @throws UnsupportedOperationException 请求了当前实现不支持的操作
+     */
     private Long getValueFromBinaryOperationExpression(final BinaryOperationExpression binaryOperationExpression, final List<Object> params) {
         String operator = binaryOperationExpression.getOperator();
         Long leftValue = getValueFromExpression(binaryOperationExpression.getLeft(), params);

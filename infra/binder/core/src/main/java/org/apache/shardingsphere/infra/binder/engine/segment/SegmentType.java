@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.infra.binder.engine.segment;
 
 /**
+ * 枚举 SQL 绑定中的{@code SegmentType} 取值。
  * Segment type.
  */
 public enum SegmentType {

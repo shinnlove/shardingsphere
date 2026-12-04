@@ -35,6 +35,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #normalizeIdentifier} 可进入MCP 服务的处理逻辑。
  * Workflow SQL utilities.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -53,9 +54,10 @@ public final class WorkflowSQLUtils {
     private static final char DOUBLE_QUOTE = '"';
     
     /**
+     * 由 {@link #isSupportedIdentifier} 和 {@link #checkSupportedIdentifier} 复用该处理步骤。
      * Normalize a SQL identifier from user input.
      *
-     * @param identifier identifier to normalize
+     * @param identifier 标识符 (identifier to normalize)
      * @return normalized identifier
      */
     public static String normalizeIdentifier(final String identifier) {
@@ -83,10 +85,11 @@ public final class WorkflowSQLUtils {
     }
     
     /**
+     * 校验失败的分支使用 {@code MCPInvalidRequestException} 说明失败原因。
      * Validate a workflow SQL identifier.
      *
-     * @param fieldName field name for error reporting
-     * @param identifier identifier to check
+     * @param fieldName 字段名称 (field name for error reporting)
+     * @param identifier 标识符 (identifier to check)
      * @throws MCPInvalidRequestException when the identifier contains unsupported characters
      */
     public static void checkSupportedIdentifier(final String fieldName, final String identifier) {
@@ -124,11 +127,12 @@ public final class WorkflowSQLUtils {
     }
     
     /**
+     * 处理 {@code isSameIdentifier} 时使用 {@link IdentifierValue}。
      * Judge whether a workflow identifier token references an existing identifier under the target database policy.
      *
-     * @param identifierContext identifier context
+     * @param identifierContext 标识符上下文 (identifier context)
      * @param identifierScope identifier scope
-     * @param identifier identifier token
+     * @param identifier 标识符 (identifier token)
      * @param existingIdentifier existing identifier
      * @return whether the identifier references the existing identifier
      */
@@ -155,10 +159,11 @@ public final class WorkflowSQLUtils {
     }
     
     /**
+     * 创建算法片段。
      * Create an algorithm fragment for DistSQL.
      *
-     * @param algorithmType algorithm type
-     * @param properties algorithm properties
+     * @param algorithmType 算法类型 (algorithm type)
+     * @param properties 属性集合 (algorithm properties)
      * @return DistSQL algorithm fragment
      */
     public static String createAlgorithmFragment(final String algorithmType, final Map<String, String> properties) {
@@ -177,6 +182,13 @@ public final class WorkflowSQLUtils {
         return createAlgorithmFragmentWithType(trimToEmpty(algorithmType), properties);
     }
     
+    /**
+     * 创建算法片段包含类型.
+     *
+     * @param algorithmType 算法类型
+     * @param properties 属性集合
+     * @return {@code String} 类型的结果
+     */
     private static String createAlgorithmFragmentWithType(final String algorithmType, final Map<String, String> properties) {
         if (algorithmType.isEmpty()) {
             return "";
@@ -187,20 +199,46 @@ public final class WorkflowSQLUtils {
                 : String.format("TYPE(NAME='%s', PROPERTIES(%s))", escapeLiteral(algorithmType), createPropertiesFragment(actualProperties));
     }
     
+    /**
+     * 创建属性集合片段.
+     *
+     * @param props 配置属性
+     * @return {@code String} 类型的结果
+     */
     private static String createPropertiesFragment(final Properties props) {
         return new TreeMap<>(props).entrySet().stream()
                 .map(entry -> String.format("'%s'='%s'", escapeLiteral(String.valueOf(entry.getKey())), escapeLiteral(String.valueOf(entry.getValue()))))
                 .collect(Collectors.joining(", "));
     }
     
+    /**
+     * 可从本类的 {@link #formatDistSQLIdentifier} 和 {@link #requiresExactIdentifierMatch} 跟入此方法.
+     *
+     * @param identifier 标识符
+     * @return 条件满足时返回 true
+     */
     private static boolean isDelimitedIdentifier(final String identifier) {
         return isDelimitedIdentifier(identifier, BACK_QUOTE, BACK_QUOTE) || isDelimitedIdentifier(identifier, DOUBLE_QUOTE, DOUBLE_QUOTE) || isDelimitedIdentifier(identifier, '[', ']');
     }
     
+    /**
+     * 可从本类的 {@link #normalizeIdentifier} 跟入此方法.
+     *
+     * @param identifier 标识符
+     * @param startDelimiter start delimiter
+     * @param endDelimiter end delimiter
+     * @return 条件满足时返回 true
+     */
     private static boolean isDelimitedIdentifier(final String identifier, final char startDelimiter, final char endDelimiter) {
         return identifier.length() >= 2 && startDelimiter == identifier.charAt(0) && endDelimiter == identifier.charAt(identifier.length() - 1);
     }
     
+    /**
+     * 检查是否包含不支持标识符字符.
+     *
+     * @param identifier 标识符
+     * @return 条件满足时返回 true
+     */
     private static boolean containsUnsupportedIdentifierCharacter(final String identifier) {
         return identifier.chars().anyMatch(each -> BACK_QUOTE == each || 0 == each || '\r' == each || '\n' == each);
     }
@@ -213,6 +251,12 @@ public final class WorkflowSQLUtils {
         return !UNQUOTED_IDENTIFIER_PATTERN.matcher(identifier).matches();
     }
     
+    /**
+     * 上层入口见 {@link #isSameIdentifier}.
+     *
+     * @param identifier 标识符
+     * @return {@code QuoteCharacter} 类型的结果
+     */
     private static QuoteCharacter getQuoteCharacter(final String identifier) {
         String actualIdentifier = trimToEmpty(identifier);
         return isDelimitedIdentifier(actualIdentifier) ? QuoteCharacter.getQuoteCharacter(actualIdentifier) : QuoteCharacter.NONE;

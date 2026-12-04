@@ -41,20 +41,36 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
+ * 通过 {@link GlobalDataChangedEventHandler} 服务描述文件注册的提供者。
  * Qualified data source changed handler.
  */
 public final class QualifiedDataSourceChangedHandler implements GlobalDataChangedEventHandler {
     
+    /**
+     * 创建 {@link QualifiedDataSourceNodePath} 作为返回值.
+     *
+     * @see GlobalDataChangedEventHandler#getSubscribedNodePath
+     */
     @Override
     public NodePath getSubscribedNodePath() {
         return new QualifiedDataSourceNodePath((String) null);
     }
     
+    /**
+     * 取 {@code Arrays.asList} 的返回值作为本次调用结果.
+     *
+     * @see GlobalDataChangedEventHandler#getSubscribedTypes
+     */
     @Override
     public Collection<Type> getSubscribedTypes() {
         return Arrays.asList(Type.ADDED, Type.UPDATED);
     }
     
+    /**
+     * 满足 {@code Strings.isNullOrEmpty(event.getValue())}时提前结束本次处理.
+     *
+     * @see GlobalDataChangedEventHandler#handle
+     */
     @Override
     public void handle(final ContextManager contextManager, final DataChangedEvent event) {
         if (Strings.isNullOrEmpty(event.getValue())) {
@@ -68,6 +84,13 @@ public final class QualifiedDataSourceChangedHandler implements GlobalDataChange
         handleQualifiedDataSourceStateChanged(contextManager.getMetaDataContexts().getMetaData(), qualifiedDataSource.get(), state);
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnknownDatabaseException} 说明失败原因.
+     *
+     * @param metaData 元数据
+     * @param qualifiedDataSource qualified data source
+     * @param state 状态
+     */
     private void handleQualifiedDataSourceStateChanged(final ShardingSphereMetaData metaData, final QualifiedDataSource qualifiedDataSource, final QualifiedDataSourceState state) {
         ShardingSphereDatabase database = metaData.getDatabase(qualifiedDataSource.getDatabaseName());
         ShardingSpherePreconditions.checkNotNull(database, () -> new UnknownDatabaseException(qualifiedDataSource.getDatabaseName()));

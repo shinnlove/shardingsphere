@@ -21,6 +21,7 @@ import org.apache.shardingsphere.database.protocol.firebird.packet.FirebirdPacke
 import org.apache.shardingsphere.database.protocol.packet.command.CommandPacket;
 
 /**
+ * 表示 {@code FirebirdCommand} 协议包。
  * Command packet for Firebird.
  */
 public abstract class FirebirdCommandPacket extends FirebirdPacket implements CommandPacket {

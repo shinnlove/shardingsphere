@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 解析后的 DistSQL 语句节点 {@code SetComputeNodeStateStatement}。解析结果中的{@code state}、{@code instanceId} 由这个节点保存。
  * Set compute node state statement.
  */
 @RequiredArgsConstructor

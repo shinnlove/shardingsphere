@@ -30,6 +30,7 @@ import org.apache.shardingsphere.infra.exception.ShardingSpherePreconditions;
 import java.util.List;
 
 /**
+ * 从 {@link #getInstance} 可进入Proxy 前端协议的处理逻辑。
  * Batch statement manager for Firebird.
  */
 @NoArgsConstructor(access = AccessLevel.NONE)
@@ -38,6 +39,7 @@ public final class FirebirdBatchStatementManager {
     private static final FirebirdBatchStatementManager INSTANCE = new FirebirdBatchStatementManager();
     
     /**
+     * 返回当前保存的 {@code INSTANCE}。
      * Get batch statement manager instance.
      *
      * @return batch statement manager instance
@@ -47,9 +49,10 @@ public final class FirebirdBatchStatementManager {
     }
     
     /**
+     * 注册连接。
      * Register connection.
      *
-     * @param connectionId connection ID
+     * @param connectionId 连接标识 (connection ID)
      */
     public void registerConnection(final int connectionId) {
         FirebirdBatchRegistry.getInstance().registerConnection(connectionId);
@@ -65,10 +68,11 @@ public final class FirebirdBatchStatementManager {
     }
     
     /**
+     * 取得批量语句。
      * Get batch statement.
      *
-     * @param connectionId connection ID
-     * @param statementId statement ID
+     * @param connectionId 连接标识 (connection ID)
+     * @param statementId 语句标识 (statement ID)
      * @return batch statement, or {@code null} if absent
      */
     public FirebirdBatchStatement getBatchStatement(final int connectionId, final int statementId) {
@@ -76,12 +80,13 @@ public final class FirebirdBatchStatementManager {
     }
     
     /**
+     * 注册批量语句。
      * Register batch statement.
      *
-     * @param connectionId connection ID
-     * @param statementId statement ID
+     * @param connectionId 连接标识 (connection ID)
+     * @param statementId 语句标识 (statement ID)
      * @param columnDescriptors column descriptors
-     * @param bufferSize buffer size
+     * @param bufferSize 缓冲区大小 (buffer size)
      * @param recordCounts whether record counts are requested
      * @param multiError whether multiple errors are requested
      */
@@ -111,9 +116,10 @@ public final class FirebirdBatchStatementManager {
     }
     
     /**
+     * 将调用交给 {@code batchStatement.reset}。
      * Reset batch statement.
      *
-     * @param batchStatement batch statement
+     * @param batchStatement 批量语句 (batch statement)
      */
     public void resetBatchStatement(final FirebirdBatchStatement batchStatement) {
         batchStatement.reset();

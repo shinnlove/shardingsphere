@@ -31,6 +31,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 
 /**
+ * SQL 改写中的{@code StandardParameterBuilder}，保存{@code originalParameters}、{@code addedIndexAndParameters}、{@code replacedIndexAndParameters}。
  * Standard parameter builder.
  */
 @RequiredArgsConstructor
@@ -61,15 +62,21 @@ public final class StandardParameterBuilder implements ParameterBuilder {
     }
     
     /**
+     * 将调用交给 {@code replacedIndexAndParameters.put}。
      * Add replaced parameter.
      *
-     * @param index parameter index to be replaced
+     * @param index 下标 (parameter index to be replaced)
      * @param param parameter to be replaced
      */
     public void addReplacedParameters(final int index, final Object param) {
         replacedIndexAndParameters.put(index, param);
     }
     
+    /**
+     * 取得参数列表.
+     *
+     * @see ParameterBuilder#getParameters
+     */
     @Override
     public List<Object> getParameters() {
         if (addedIndexAndParameters.isEmpty() && replacedIndexAndParameters.isEmpty()) {
@@ -89,6 +96,11 @@ public final class StandardParameterBuilder implements ParameterBuilder {
         return result;
     }
     
+    /**
+     * {@code replacedIndexAndParameters}为空时返回 {@code originalParameters}.
+     *
+     * @return 结果
+     */
     private List<Object> getReplacedParameters() {
         if (replacedIndexAndParameters.isEmpty()) {
             return originalParameters;
@@ -100,6 +112,11 @@ public final class StandardParameterBuilder implements ParameterBuilder {
         return result;
     }
     
+    /**
+     * 取得最大参数位置.
+     *
+     * @return 最大参数位置
+     */
     private int getMaxParameterIndex() {
         return addedIndexAndParameters.isEmpty() ? originalParameters.size() - 1 : Math.max(originalParameters.size() - 1, maxAddedParameterIndex);
     }

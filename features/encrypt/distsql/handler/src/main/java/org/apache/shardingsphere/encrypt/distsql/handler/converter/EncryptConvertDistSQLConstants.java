@@ -21,6 +21,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
+ * 集中定义列加密使用的常量，例如 {@code CREATE_ENCRYPT_RULE}。
  * Encrypt convert DistSQL constants.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

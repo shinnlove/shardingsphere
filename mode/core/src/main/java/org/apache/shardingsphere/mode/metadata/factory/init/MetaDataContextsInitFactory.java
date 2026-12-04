@@ -52,6 +52,16 @@ public abstract class MetaDataContextsInitFactory {
      */
     public abstract MetaDataContexts create(ContextManagerBuilderParameter param) throws SQLException;
     
+    /**
+     * 本方法包含 {@link ShardingSphereMetaData}、{@link ResourceMetaData}、{@link RuleMetaData} 的构造逻辑.
+     *
+     * @param globalRuleConfigs 全局规则配置集合
+     * @param globalDataSources 全局数据源集合
+     * @param databases 数据库集合
+     * @param props 配置属性
+     * @param persistFacade persist facade
+     * @return {@code MetaDataContexts} 类型的结果
+     */
     protected final MetaDataContexts create(final Collection<RuleConfiguration> globalRuleConfigs, final Map<String, DataSource> globalDataSources,
                                             final Collection<ShardingSphereDatabase> databases, final ConfigurationProperties props, final MetaDataPersistFacade persistFacade) {
         Collection<ShardingSphereRule> globalRules = GlobalRulesBuilder.buildRules(globalRuleConfigs, databases, props);

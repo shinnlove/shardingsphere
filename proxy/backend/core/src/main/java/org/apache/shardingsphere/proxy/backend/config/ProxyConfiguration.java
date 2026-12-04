@@ -24,6 +24,7 @@ import org.apache.shardingsphere.infra.config.database.DatabaseConfiguration;
 import java.util.Map;
 
 /**
+ * Proxy 后端执行中的{@code ProxyConfiguration}，保存{@code databaseConfigurations}、{@code globalConfiguration}。
  * Proxy configuration.
  */
 @RequiredArgsConstructor

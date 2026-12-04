@@ -21,12 +21,20 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.MetaDataSQLException;
 
 /**
+ * 在 数据库方言适配 路径上报告 {@code UnexpectedVariableValue} 错误。
  * Unexpected variable value exception.
  */
 public final class UnexpectedVariableValueException extends MetaDataSQLException {
     
     private static final long serialVersionUID = -8481467708967951766L;
     
+    /**
+     * 以 {@code XOpenSQLState.GENERAL_ERROR} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param variableName variable name
+     * @param expectedValue expected value
+     * @param actualValue 实际值
+     */
     public UnexpectedVariableValueException(final String variableName, final String expectedValue, final String actualValue) {
         super(XOpenSQLState.GENERAL_ERROR, 8, "Unexpected variable value of '%s', required '%s', now is '%s'.", variableName, expectedValue, actualValue);
     }

@@ -24,6 +24,7 @@ import org.apache.shardingsphere.data.pipeline.core.channel.PipelineChannelCreat
 import java.util.Properties;
 
 /**
+ * 通过 {@link PipelineChannelCreator} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "MEMORY"}。
  * Pipeline channel creator of memory.
  */
 public final class MemoryPipelineChannelCreator implements PipelineChannelCreator {
@@ -34,17 +35,32 @@ public final class MemoryPipelineChannelCreator implements PipelineChannelCreato
     
     private int queueSize;
     
+    /**
+     * 从配置属性初始化本实现需要的运行参数.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#init
+     */
     @Override
     public void init(final Properties props) {
         queueSize = Integer.parseInt(props.getProperty(BLOCK_QUEUE_SIZE_KEY, BLOCK_QUEUE_SIZE_DEFAULT_VALUE));
     }
     
+    /**
+     * 在处理过程中构造 {@link MemoryPipelineChannel}.
+     *
+     * @see PipelineChannelCreator#newInstance
+     */
     @Override
     public PipelineChannel newInstance(final int importerBatchSize, final PipelineChannelAckCallback ackCallback) {
         int queueSize = this.queueSize / importerBatchSize;
         return new MemoryPipelineChannel(queueSize, ackCallback);
     }
     
+    /**
+     * 此实现的类型标识为 {@code "MEMORY"}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#getType
+     */
     @Override
     public String getType() {
         return "MEMORY";

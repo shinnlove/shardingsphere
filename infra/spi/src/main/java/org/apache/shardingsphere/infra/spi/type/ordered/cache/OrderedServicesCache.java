@@ -29,6 +29,7 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * {@code OrderedServicesCache}，保存{@code cache}。
  * Ordered services cache.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -37,10 +38,11 @@ public final class OrderedServicesCache {
     private static volatile SoftReference<Map<Key, Map<?, ?>>> cache = new SoftReference<>(new ConcurrentHashMap<>(128, 1F));
     
     /**
+     * 使用 Optional 表示查找结果。底层值为空时返回 Optional.empty()。
      * Find cached services.
      *
      * @param spiClass SPI class
-     * @param types types
+     * @param types 类型集合 (types)
      * @return cached services
      */
     public static Optional<Map<?, ?>> findCachedServices(final Class<?> spiClass, final Collection<?> types) {
@@ -48,10 +50,11 @@ public final class OrderedServicesCache {
     }
     
     /**
+     * 对 {@code cache} 执行写入键值映射操作。
      * Cache services.
      *
      * @param spiClass SPI class
-     * @param types types
+     * @param types 类型集合 (types)
      * @param services services to be cached
      */
     public static void cacheServices(final Class<?> spiClass, final Collection<?> types, final Map<?, ?> services) {
@@ -69,6 +72,7 @@ public final class OrderedServicesCache {
     }
     
     /**
+     * 清除缓存。
      * Clear cache.
      */
     public static void clearCache() {
@@ -78,6 +82,9 @@ public final class OrderedServicesCache {
         }
     }
     
+    /**
+     * {@code Key}，保存{@code clazz}、{@code types}.
+     */
     @RequiredArgsConstructor
     @EqualsAndHashCode
     private static final class Key {

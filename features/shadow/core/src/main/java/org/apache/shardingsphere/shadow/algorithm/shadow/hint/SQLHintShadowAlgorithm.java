@@ -24,15 +24,24 @@ import org.apache.shardingsphere.shadow.spi.hint.PreciseHintShadowValue;
 import java.util.Collection;
 
 /**
+ * 通过 {@link org.apache.shardingsphere.shadow.spi.ShadowAlgorithm} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "SQL_HINT"}。
  * SQL hint shadow algorithm.
  */
 public final class SQLHintShadowAlgorithm implements HintShadowAlgorithm<Boolean> {
     
+    /**
+     * 此方法实现 {@link HintShadowAlgorithm#isShadow} 定义的契约.
+     */
     @Override
     public boolean isShadow(final Collection<String> shadowTableNames, final PreciseHintShadowValue<Boolean> hintShadowValue) {
         return (ShadowOperationType.HINT_MATCH == hintShadowValue.getShadowOperationType() || shadowTableNames.contains(hintShadowValue.getLogicTableName())) && hintShadowValue.getValue();
     }
     
+    /**
+     * 此实现的类型标识为 {@code "SQL_HINT"}.
+     *
+     * @see org.apache.shardingsphere.infra.algorithm.core.ShardingSphereAlgorithm#getType
+     */
     @Override
     public String getType() {
         return "SQL_HINT";

@@ -34,6 +34,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.merge.ShardingResultMergerEngine#newInstance} 构造。调用方可通过 {@link ResultMerger} 的契约使用该实现。
  * DAL result merger for Sharding.
  */
 @RequiredArgsConstructor
@@ -43,6 +44,11 @@ public final class ShardingDALResultMerger implements ResultMerger {
     
     private final ShardingRule rule;
     
+    /**
+     * 在处理过程中构造 {@link TransparentMergedResult}.
+     *
+     * @see ResultMerger#merge
+     */
     @Override
     public MergedResult merge(final List<QueryResult> queryResults, final SQLStatementContext sqlStatementContext,
                               final ShardingSphereDatabase database, final ConnectionContext connectionContext) throws SQLException {
@@ -58,6 +64,13 @@ public final class ShardingDALResultMerger implements ResultMerger {
         return new TransparentMergedResult(queryResults.get(0));
     }
     
+    /**
+     * 取得Schema.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param database 数据库
+     * @return Schema
+     */
     private ShardingSphereSchema getSchema(final SQLStatementContext sqlStatementContext, final ShardingSphereDatabase database) {
         return sqlStatementContext.getTablesContext().getSchemaName().map(database::getSchema).orElseGet(() -> database.findDefaultSchema().orElse(null));
     }

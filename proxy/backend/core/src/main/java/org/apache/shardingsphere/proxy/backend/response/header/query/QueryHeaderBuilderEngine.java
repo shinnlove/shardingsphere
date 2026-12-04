@@ -36,6 +36,7 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.backend.connector.StandardDatabaseProxyConnector#createQueryHeaders} 构造。
  * Query header builder engine.
  */
 public final class QueryHeaderBuilderEngine {
@@ -100,6 +101,13 @@ public final class QueryHeaderBuilderEngine {
         return result;
     }
     
+    /**
+     * {@code mapping}为空时返回 {@code null}.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param columnIndex 列下标
+     * @return {@code Projection} 类型的结果
+     */
     private Projection findProjection(final SQLStatementContext sqlStatementContext, final int columnIndex) {
         if (!(sqlStatementContext instanceof SelectStatementContext) || !((SelectStatementContext) sqlStatementContext).containsDerivedProjections()) {
             return null;
@@ -113,10 +121,11 @@ public final class QueryHeaderBuilderEngine {
     }
     
     /**
+     * 将调用交给 {@code queryHeaderBuilder.appendProtocolAttributes}。
      * Append protocol attributes to query headers.
      *
      * @param queryHeaders query headers
-     * @param resultSet JDBC result set
+     * @param resultSet JDBC 结果集 (JDBC result set)
      * @throws SQLException SQL exception
      */
     public void appendProtocolAttributes(final Collection<QueryHeader> queryHeaders, final ResultSet resultSet) throws SQLException {
@@ -124,10 +133,11 @@ public final class QueryHeaderBuilderEngine {
     }
     
     /**
+     * 将调用交给 {@code queryHeaderBuilder.appendQueryResultProtocolAttributes}。
      * Append protocol attributes using the query result selected for this execution.
      *
      * @param queryHeaders query headers
-     * @param queryResult actual query result
+     * @param queryResult 单个查询结果 (actual query result)
      * @throws SQLException SQL exception
      */
     @HighFrequencyInvocation

@@ -35,10 +35,16 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
+ * 为 {@code CREATE INDEX} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.engine.type.DDLStatementBindEngine#bind} 查看构造位置。
  * Create index statement binder.
  */
 public final class CreateIndexStatementBinder implements SQLStatementBinder<CreateIndexStatement> {
     
+    /**
+     * 结合绑定上下文处理 {@code CREATE INDEX}，为下游补齐能够从元数据取得的语义信息.
+     *
+     * @see SQLStatementBinder#bind
+     */
     @Override
     public CreateIndexStatement bind(final CreateIndexStatement sqlStatement, final SQLStatementBinderContext binderContext) {
         Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts = LinkedHashMultimap.create();

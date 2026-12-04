@@ -28,14 +28,17 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.SQLSegment;
 import java.util.Optional;
 
 /**
+ * 在语法树中表示 {@code ORDER BY ITEM} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Order by item segment.
  */
 @RequiredArgsConstructor
 @Getter
 public abstract class OrderByItemSegment implements SQLSegment {
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     private final OrderDirection orderDirection;
@@ -43,6 +46,7 @@ public abstract class OrderByItemSegment implements SQLSegment {
     private final NullsOrderType nullsOrderType;
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get nulls order type.
      *
      * @return nulls order type
@@ -52,9 +56,10 @@ public abstract class OrderByItemSegment implements SQLSegment {
     }
     
     /**
+     * {@code nullsOrderType}有值时返回 {@code nullsOrderType}。
      * Get nulls order type.
      *
-     * @param databaseType database type
+     * @param databaseType 数据库方言类型 (database type)
      * @return nulls order type
      */
     public NullsOrderType getNullsOrderType(final DatabaseType databaseType) {

@@ -25,6 +25,7 @@ import org.apache.shardingsphere.infra.spi.type.typed.TypedSPI;
 import java.util.Collection;
 
 /**
+ * 继承 {@link TypedSPI}，声明更具体的接口契约。
  * In used storage unit retriever.
  * 
  * @param <T> type of rule
@@ -41,6 +42,11 @@ public interface InUsedStorageUnitRetriever<T extends ShardingSphereRule> extend
      */
     Collection<String> getInUsedResources(ShowRulesUsedStorageUnitStatement sqlStatement, T rule);
     
+    /**
+     * 取得类型.
+     *
+     * @see TypedSPI#getType
+     */
     @Override
     Class<T> getType();
 }

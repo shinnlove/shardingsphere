@@ -22,6 +22,7 @@ import org.apache.shardingsphere.infra.spi.annotation.SingletonSPI;
 import org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI;
 
 /**
+ * 定义 扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.infra.rule.builder.global.DefaultGlobalRuleConfigurationBuilder}。
  * Default rule configuration builder.
  * 
  * @param <T> type of rule configuration

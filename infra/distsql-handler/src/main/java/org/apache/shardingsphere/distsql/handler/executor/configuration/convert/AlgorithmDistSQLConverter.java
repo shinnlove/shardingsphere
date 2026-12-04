@@ -23,6 +23,7 @@ import org.apache.shardingsphere.infra.algorithm.core.config.AlgorithmConfigurat
 import org.apache.shardingsphere.infra.util.props.PropertiesUtils;
 
 /**
+ * 从 {@link #getAlgorithmType} 可进入DistSQL 执行的处理逻辑。
  * Algorithm DistSQL converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -33,9 +34,10 @@ public final class AlgorithmDistSQLConverter {
     private static final String ALGORITHM_TYPE_WITH_PROPS = "TYPE(NAME='%s', PROPERTIES(%s))";
     
     /**
+     * 取得算法类型。
      * Get algorithm type.
      *
-     * @param algorithmConfig algorithm configuration
+     * @param algorithmConfig 算法配置 (algorithm configuration)
      * @return algorithm type
      */
     public static String getAlgorithmType(final AlgorithmConfiguration algorithmConfig) {

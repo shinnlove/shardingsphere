@@ -50,6 +50,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
+ * 从 {@link #load} 可进入MCP 服务的处理逻辑。
  * MCP JDBC metadata loader.
  */
 public final class MCPJdbcMetadataLoader {
@@ -72,12 +73,13 @@ public final class MCPJdbcMetadataLoader {
     }
     
     /**
+     * 加载各列。
      * Load columns for one relation.
      *
-     * @param databaseName database name
+     * @param databaseName 逻辑数据库名称 (database name)
      * @param runtimeDatabaseConfig runtime database configuration
      * @param databaseProfile runtime database profile
-     * @param schemaName schema name
+     * @param schemaName Schema 名称 (schema name)
      * @param relationName table or view name
      * @return column metadata
      * @throws RuntimeDatabaseConnectionException when metadata loading fails
@@ -93,12 +95,13 @@ public final class MCPJdbcMetadataLoader {
     }
     
     /**
+     * 加载Schema各列。
      * Load all columns in one schema.
      *
-     * @param databaseName database name
+     * @param databaseName 逻辑数据库名称 (database name)
      * @param runtimeDatabaseConfig runtime database configuration
      * @param databaseProfile runtime database profile
-     * @param schemaName schema name
+     * @param schemaName Schema 名称 (schema name)
      * @return column metadata
      * @throws RuntimeDatabaseConnectionException when metadata loading fails
      */
@@ -112,13 +115,14 @@ public final class MCPJdbcMetadataLoader {
     }
     
     /**
+     * 加载索引集合。
      * Load indexes for one table.
      *
-     * @param databaseName database name
+     * @param databaseName 逻辑数据库名称 (database name)
      * @param runtimeDatabaseConfig runtime database configuration
      * @param databaseProfile runtime database profile
-     * @param schemaName schema name
-     * @param tableName table name
+     * @param schemaName Schema 名称 (schema name)
+     * @param tableName 表名 (table name)
      * @return index metadata
      * @throws RuntimeDatabaseConnectionException when metadata loading fails
      */
@@ -131,6 +135,16 @@ public final class MCPJdbcMetadataLoader {
         }
     }
     
+    /**
+     * 加载元数据.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param databaseProfile database profile
+     * @param connection 数据库连接
+     * @param databaseMetaData 数据库元数据
+     * @return {@code MCPMetadataSnapshot} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private MCPMetadataSnapshot loadMetadata(final String databaseName, final RuntimeDatabaseProfile databaseProfile,
                                              final Connection connection, final DatabaseMetaData databaseMetaData) throws SQLException {
         DatabaseType protocolType = TypedSPILoader.getService(DatabaseType.class, databaseProfile.getDatabaseType());
@@ -143,6 +157,16 @@ public final class MCPJdbcMetadataLoader {
         return accumulator.build();
     }
     
+    /**
+     * 加载表集合.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param defaultSchemaSemantics default schema semantics
+     * @param databaseDialect database dialect
+     * @param accumulator accumulator
+     * @param databaseMetaData 数据库元数据
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void loadTables(final String databaseName, final DialectSchemaSemantics defaultSchemaSemantics, final MCPDatabaseDialect databaseDialect,
                             final DatabaseMetadataAccumulator accumulator, final DatabaseMetaData databaseMetaData) throws SQLException {
         try (ResultSet tables = databaseMetaData.getTables(null, null, "%", new String[]{"TABLE"})) {
@@ -179,6 +203,16 @@ public final class MCPJdbcMetadataLoader {
         }
     }
     
+    /**
+     * {@code sequenceQuery}为空时提前结束本次处理.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param defaultSchemaSemantics default schema semantics
+     * @param databaseDialect database dialect
+     * @param accumulator accumulator
+     * @param connection 数据库连接
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void loadSequences(final String databaseName, final DialectSchemaSemantics defaultSchemaSemantics, final MCPDatabaseDialect databaseDialect,
                                final DatabaseMetadataAccumulator accumulator, final Connection connection) throws SQLException {
         Optional<String> sequenceQuery = databaseDialect.getSequenceQuery();
@@ -199,6 +233,17 @@ public final class MCPJdbcMetadataLoader {
         }
     }
     
+    /**
+     * 加载列元数据.
+     *
+     * @param connection 数据库连接
+     * @param databaseMetaData 数据库元数据
+     * @param databaseProfile database profile
+     * @param schemaName Schema 名称
+     * @param relationNamePattern relation name pattern
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private List<MCPColumnMetadata> loadColumnMetadata(final Connection connection, final DatabaseMetaData databaseMetaData, final RuntimeDatabaseProfile databaseProfile,
                                                        final String schemaName, final String relationNamePattern) throws SQLException {
         DialectSchemaSemantics schemaSemantics = MCPDatabaseDialect.of(databaseProfile.getDatabaseType()).getDefaultSchemaSemantics();
@@ -213,6 +258,16 @@ public final class MCPJdbcMetadataLoader {
         return result;
     }
     
+    /**
+     * 处理 {@code queryColumnMetadata} 时使用 {@link MCPColumnMetadata}.
+     *
+     * @param databaseMetaData 数据库元数据
+     * @param catalogName catalog name
+     * @param schemaNamePattern Schema 名称匹配模式
+     * @param relationNamePattern relation name pattern
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private List<MCPColumnMetadata> queryColumnMetadata(final DatabaseMetaData databaseMetaData, final String catalogName,
                                                         final String schemaNamePattern, final String relationNamePattern) throws SQLException {
         List<MCPColumnMetadata> result = new LinkedList<>();
@@ -230,6 +285,17 @@ public final class MCPJdbcMetadataLoader {
         return result;
     }
     
+    /**
+     * 加载索引元数据.
+     *
+     * @param connection 数据库连接
+     * @param databaseMetaData 数据库元数据
+     * @param databaseProfile database profile
+     * @param schemaName Schema 名称
+     * @param tableName 表名
+     * @return 结果集合，元素类型为 {@code ShardingSphereIndex}
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private List<ShardingSphereIndex> loadIndexMetadata(final Connection connection, final DatabaseMetaData databaseMetaData, final RuntimeDatabaseProfile databaseProfile,
                                                         final String schemaName, final String tableName) throws SQLException {
         Map<String, IndexMetadataAccumulator> result = new LinkedHashMap<>(16, 1F);
@@ -252,11 +318,27 @@ public final class MCPJdbcMetadataLoader {
         return result.entrySet().stream().map(each -> each.getValue().build(each.getKey())).toList();
     }
     
+    /**
+     * 由 {@link #loadColumnMetadata} 和 {@link #loadIndexMetadata} 复用该处理步骤.
+     *
+     * @param connection 数据库连接
+     * @param schemaName Schema 名称
+     * @return {@code String} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private String resolveCatalogName(final Connection connection, final String schemaName) throws SQLException {
         String result = trimToNull(connection.getCatalog());
         return null == result ? trimToNull(schemaName) : result;
     }
     
+    /**
+     * 结果为空时返回 {@code null}.
+     *
+     * @param databaseMetaData 数据库元数据
+     * @param value 值
+     * @return {@code String} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private String escapePattern(final DatabaseMetaData databaseMetaData, final String value) throws SQLException {
         String result = Objects.toString(value, "").trim();
         if (result.isEmpty()) {
@@ -274,6 +356,14 @@ public final class MCPJdbcMetadataLoader {
         return result.isEmpty() ? null : result;
     }
     
+    /**
+     * 结果非空时返回 {@code result}.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param defaultSchemaSemantics default schema semantics
+     * @param schemaName Schema 名称
+     * @return {@code String} 类型的结果
+     */
     private String normalizeSchemaName(final String databaseName, final DialectSchemaSemantics defaultSchemaSemantics, final String schemaName) {
         String result = Objects.toString(schemaName, "").trim();
         if (!result.isEmpty()) {
@@ -282,6 +372,9 @@ public final class MCPJdbcMetadataLoader {
         return DialectSchemaSemantics.DATABASE_AS_SCHEMA == defaultSchemaSemantics ? databaseName : result;
     }
     
+    /**
+     * MCP 服务中的{@code DatabaseMetadataAccumulator}，保存数据库、对外使用的数据库协议类型、{@code schemaAccumulators}.
+     */
     @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
     private static final class DatabaseMetadataAccumulator {
         
@@ -300,6 +393,11 @@ public final class MCPJdbcMetadataLoader {
             return result;
         }
         
+        /**
+         * 在处理过程中构造 {@link MCPMetadataSnapshot}.
+         *
+         * @return {@code MCPMetadataSnapshot} 类型的结果
+         */
         private MCPMetadataSnapshot build() {
             List<ShardingSphereSchema> schemas = new LinkedList<>();
             Map<String, Collection<MCPSequenceMetadata>> sequences = new LinkedHashMap<>(schemaAccumulators.size(), 1F);
@@ -311,6 +409,9 @@ public final class MCPJdbcMetadataLoader {
         }
     }
     
+    /**
+     * MCP 服务中的{@code SchemaMetadataAccumulator}，保存数据库、Schema、对外使用的数据库协议类型.
+     */
     @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
     private static final class SchemaMetadataAccumulator {
         
@@ -324,19 +425,38 @@ public final class MCPJdbcMetadataLoader {
         
         private final Map<String, MCPSequenceMetadata> sequences = new LinkedHashMap<>(16, 1F);
         
+        /**
+         * 将调用交给 {@code relations.putIfAbsent}.
+         *
+         * @param name 名称
+         * @param type 类型
+         */
         private void addRelation(final String name, final TableType type) {
             relations.putIfAbsent(name, new ShardingSphereTable(name, Collections.emptyList(), Collections.emptyList(), Collections.emptyList(), type));
         }
         
+        /**
+         * 将调用交给 {@code sequences.putIfAbsent}.
+         *
+         * @param sequence 序列
+         */
         private void addSequence(final String sequence) {
             sequences.putIfAbsent(sequence, new MCPSequenceMetadata(database, schema, sequence));
         }
         
+        /**
+         * 创建 {@link ShardingSphereSchema} 作为返回值.
+         *
+         * @return {@code ShardingSphereSchema} 类型的结果
+         */
         private ShardingSphereSchema buildSchema() {
             return new ShardingSphereSchema(schema, protocolType, relations.values(), Collections.emptyList());
         }
     }
     
+    /**
+     * MCP 服务中的{@code IndexMetadataAccumulator}，保存{@code unique}、列集合.
+     */
     @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
     private static final class IndexMetadataAccumulator {
         
@@ -344,12 +464,24 @@ public final class MCPJdbcMetadataLoader {
         
         private final Map<Integer, String> columns = new LinkedHashMap<>(4, 1F);
         
+        /**
+         * 添加列.
+         *
+         * @param ordinalPosition ordinal position
+         * @param columnName 列名
+         */
         private void addColumn(final int ordinalPosition, final String columnName) {
             if (!columnName.isEmpty()) {
                 columns.putIfAbsent(ordinalPosition, columnName);
             }
         }
         
+        /**
+         * 创建 {@link ShardingSphereIndex} 作为返回值.
+         *
+         * @param name 名称
+         * @return {@code ShardingSphereIndex} 类型的结果
+         */
         private ShardingSphereIndex build(final String name) {
             return new ShardingSphereIndex(name, columns.entrySet().stream().sorted(Entry.comparingByKey()).map(Entry::getValue).toList(), unique);
         }

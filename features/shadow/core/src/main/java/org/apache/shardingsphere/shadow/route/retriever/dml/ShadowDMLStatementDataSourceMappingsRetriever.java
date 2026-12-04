@@ -37,6 +37,7 @@ import java.util.Collection;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.shadow.route.retriever.ShadowDataSourceMappingsRetrieverFactory#newInstance} 构造。调用方可通过 {@link ShadowDataSourceMappingsRetriever} 的契约使用该实现。
  * Shadow DML statement data source mappings retriever.
  */
 @HighFrequencyInvocation
@@ -48,12 +49,24 @@ public final class ShadowDMLStatementDataSourceMappingsRetriever implements Shad
     
     private final ShadowColumnDataSourceMappingsRetriever shadowColumnDataSourceMappingsRetriever;
     
+    /**
+     * 由 {@code createShadowDataSourceMappingsRetriever(queryContext)} 初始化 {@code shadowColumnDataSourceMappingsRetriever}.
+     *
+     * @param queryContext 本次查询的语句、实参及连接上下文
+     * @param operationType operation type
+     */
     public ShadowDMLStatementDataSourceMappingsRetriever(final QueryContext queryContext, final ShadowOperationType operationType) {
         tableNames = queryContext.getSqlStatementContext().getTablesContext().getTableNames();
         tableHintDataSourceMappingsRetriever = new ShadowTableHintDataSourceMappingsRetriever(operationType, queryContext.getHintValueContext().isShadow());
         shadowColumnDataSourceMappingsRetriever = createShadowDataSourceMappingsRetriever(queryContext);
     }
     
+    /**
+     * 处理 {@code createShadowDataSourceMappingsRetriever} 时使用 {@link ShadowInsertStatementDataSourceMappingsRetriever}、{@link ShadowDeleteStatementDataSourceMappingsRetriever}.
+     *
+     * @param queryContext 本次查询的语句、实参及连接上下文
+     * @return {@code ShadowColumnDataSourceMappingsRetriever} 类型的结果
+     */
     private ShadowColumnDataSourceMappingsRetriever createShadowDataSourceMappingsRetriever(final QueryContext queryContext) {
         if (queryContext.getSqlStatementContext() instanceof InsertStatementContext) {
             return new ShadowInsertStatementDataSourceMappingsRetriever((InsertStatementContext) queryContext.getSqlStatementContext());
@@ -70,6 +83,9 @@ public final class ShadowDMLStatementDataSourceMappingsRetriever implements Shad
         return null;
     }
     
+    /**
+     * 此方法实现 {@link ShadowDataSourceMappingsRetriever#retrieve} 定义的契约.
+     */
     @Override
     public Map<String, String> retrieve(final ShadowRule rule) {
         Collection<String> shadowTables = rule.filterShadowTables(tableNames);

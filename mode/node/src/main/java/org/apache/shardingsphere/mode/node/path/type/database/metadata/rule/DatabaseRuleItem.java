@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 由 {@link DatabaseRuleNodePath#createRuleItemNameSearchCriteria} 构造。
  * Database rule item.
  */
 @RequiredArgsConstructor

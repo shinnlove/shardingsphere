@@ -81,6 +81,7 @@ import java.util.Collection;
 import java.util.HashSet;
 
 /**
+ * 从 {@link #isAllowedStatement} 可进入Proxy 前端协议的处理逻辑。
  * COM_STMT_PREPARE command statement checker for MySQL.
  *
  * @see <a href="https://dev.mysql.com/doc/refman/5.7/en/sql-prepared-statements.html">SQL Syntax Allowed in Prepared Statements</a>
@@ -106,9 +107,10 @@ public final class MySQLComStmtPrepareChecker {
     }
     
     /**
+     * 最终按 {@code ALLOWED_SQL_STATEMENTS.contains(sqlStatement.getClass())} 判断。
      * Judge if SQL statement is allowed.
      *
-     * @param sqlStatement SQL statement
+     * @param sqlStatement 语法解析得到的语句对象 (SQL statement)
      * @return SQL statement is allowed or not
      */
     public static boolean isAllowedStatement(final SQLStatement sqlStatement) {

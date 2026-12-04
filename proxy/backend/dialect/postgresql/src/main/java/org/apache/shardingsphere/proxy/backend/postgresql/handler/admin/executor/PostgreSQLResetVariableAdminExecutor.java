@@ -28,6 +28,7 @@ import org.apache.shardingsphere.proxy.backend.session.ConnectionSession;
 import org.apache.shardingsphere.sql.parser.statement.postgresql.dal.PostgreSQLResetParameterStatement;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.backend.postgresql.handler.admin.PostgreSQLAdminExecutorCreator#create} 构造。调用方可通过 {@link DatabaseAdminUpdateExecutor} 的契约使用该实现。
  * Reset variable admin executor for PostgreSQL.
  */
 @RequiredArgsConstructor
@@ -41,6 +42,11 @@ public final class PostgreSQLResetVariableAdminExecutor implements DatabaseAdmin
     
     private final PostgreSQLResetParameterStatement resetParameterStatement;
     
+    /**
+     * 本方法包含 {@link CharsetSetExecutor}、{@link SessionVariableRecordExecutor} 的构造逻辑.
+     *
+     * @see org.apache.shardingsphere.proxy.backend.handler.admin.executor.DatabaseAdminExecutor#execute
+     */
     @Override
     public void execute(final ConnectionSession connectionSession, final ShardingSphereMetaData metaData) {
         String variableName = resetParameterStatement.getConfigurationParameter();

@@ -23,6 +23,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
+ * 定义 {@code RuleNodeTupleKeyListNameGenerator} 注解。其目标与保留期由声明上的元注解决定。
  * Rule node tuple key list name generator.
  */
 @Target(ElementType.FIELD)
@@ -36,6 +37,9 @@ public @interface RuleNodeTupleKeyListNameGenerator {
      */
     Class<? extends Generator> value();
     
+    /**
+     * 定义 运行模式与元数据治理中的{@code Generator} 契约.
+     */
     interface Generator {
         
         /**

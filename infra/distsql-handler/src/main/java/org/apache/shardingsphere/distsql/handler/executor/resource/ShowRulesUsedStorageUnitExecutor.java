@@ -36,6 +36,7 @@ import java.util.LinkedList;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link ShowRulesUsedStorageUnitStatement} 对应的 DistSQL 管理操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Show rules used storage unit executor.
  */
 @Setter
@@ -43,16 +44,32 @@ public final class ShowRulesUsedStorageUnitExecutor implements DistSQLQueryExecu
     
     private ShardingSphereDatabase database;
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ShowRulesUsedStorageUnitStatement sqlStatement) {
         return Arrays.asList("type", "name");
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ShowRulesUsedStorageUnitStatement sqlStatement, final ContextManager contextManager) {
         return database.getResourceMetaData().getStorageUnits().containsKey(sqlStatement.getStorageUnitName()) ? getRows(sqlStatement) : Collections.emptyList();
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 数据行
+     */
     @SuppressWarnings("unchecked")
     private Collection<LocalDataQueryResultRow> getRows(final ShowRulesUsedStorageUnitStatement sqlStatement) {
         Collection<LocalDataQueryResultRow> result = new LinkedList<>();
@@ -62,12 +79,25 @@ public final class ShowRulesUsedStorageUnitExecutor implements DistSQLQueryExecu
         return result;
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param rule 当前规则
+     * @param retriever retriever
+     * @return 数据行
+     */
     private Collection<LocalDataQueryResultRow> getRows(final ShowRulesUsedStorageUnitStatement sqlStatement,
                                                         final ShardingSphereRule rule, final InUsedStorageUnitRetriever<ShardingSphereRule> retriever) {
         String type = CaseFormat.LOWER_CAMEL.to(CaseFormat.LOWER_UNDERSCORE, retriever.getType().getSimpleName().substring(0, retriever.getType().getSimpleName().indexOf("Rule")));
         return retriever.getInUsedResources(sqlStatement, rule).stream().map(each -> new LocalDataQueryResultRow(type, each)).collect(Collectors.toList());
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShowRulesUsedStorageUnitStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ShowRulesUsedStorageUnitStatement> getType() {
         return ShowRulesUsedStorageUnitStatement.class;

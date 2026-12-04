@@ -24,6 +24,7 @@ import org.apache.shardingsphere.infra.config.mode.PersistRepositoryConfiguratio
 import java.util.Properties;
 
 /**
+ * 运行模式与元数据治理中的{@code StandalonePersistRepositoryConfiguration}，保存类型、配置属性。
  * Standalone persist repository configuration.
  */
 @RequiredArgsConstructor
@@ -32,5 +33,6 @@ public final class StandalonePersistRepositoryConfiguration implements PersistRe
     
     private final String type;
     
+    /** 配置属性.  */
     private final Properties props;
 }

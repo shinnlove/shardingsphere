@@ -21,6 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.database.protocol.mysql.payload.MySQLPacketPayload;
 
 /**
+ * 由 {@link MySQLDatetime2BinlogProtocolValue#readDatetime} 构造。
  * Fractional seconds of MySQL time2 type.
  *
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/field__types_8h.html">field type</a>
@@ -32,6 +33,12 @@ public final class MySQLFractionalSeconds {
     
     private final int fractionalSecondsPrecision;
     
+    /**
+     * 由 {@code convertFractionalSecondsToNanos(payload)} 初始化 {@code nanos}.
+     *
+     * @param columnMeta column meta
+     * @param payload 协议负载
+     */
     public MySQLFractionalSeconds(final int columnMeta, final MySQLPacketPayload payload) {
         fractionalSecondsPrecision = columnMeta;
         nanos = convertFractionalSecondsToNanos(payload);

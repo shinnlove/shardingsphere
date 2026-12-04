@@ -25,22 +25,36 @@ import org.apache.shardingsphere.mcp.support.database.exception.DatabaseCapabili
 import org.apache.shardingsphere.mcp.support.database.payload.MCPDatabaseCapabilityPayload;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.core.handler.core.CoreResourceHandlers#addTopLevelHandlers} 构造。调用方可通过 {@link MCPResourceHandler} 的契约使用该实现。
  * Handler for database capabilities resource URI.
  */
 public final class DatabaseCapabilitiesHandler implements MCPResourceHandler<MCPFeatureRequestContext> {
     
     private static final String URI_PATTERN = "shardingsphere://databases/{database}/capabilities";
     
+    /**
+     * 匹配的上下文类型为 {@code MCPFeatureRequestContext.class}.
+     *
+     * @see MCPResourceHandler#getContextType
+     */
     @Override
     public Class<MCPFeatureRequestContext> getContextType() {
         return MCPFeatureRequestContext.class;
     }
     
+    /**
+     * 资源的 URI 模板为 {@code URI_PATTERN}.
+     *
+     * @see MCPResourceHandler#getResourceUriTemplate
+     */
     @Override
     public String getResourceUriTemplate() {
         return URI_PATTERN;
     }
     
+    /**
+     * 此方法实现 {@link MCPResourceHandler#handle} 定义的契约.
+     */
     @Override
     public MCPSuccessPayload handle(final MCPFeatureRequestContext requestContext, final MCPResourceURIVariables uriVariables) {
         var databaseCapabilityProvider = requestContext.getCapabilityFacade();

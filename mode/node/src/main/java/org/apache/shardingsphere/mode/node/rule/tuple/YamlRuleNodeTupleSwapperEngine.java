@@ -46,11 +46,13 @@ import java.util.Map.Entry;
 import java.util.Optional;
 
 /**
+ * 从 {@link #swapToTuple} 可进入运行模式与元数据治理的处理逻辑。
  * YAML rule node tuple swapper engine.
  */
 public final class YamlRuleNodeTupleSwapperEngine {
     
     /**
+     * 处理 {@code swapToTuple} 时使用 {@link RuleNodeTuple}、{@link GlobalRuleNodePath}。
      * Swap to rule node tuple.
      *
      * @param yamlGlobalRuleConfig global YAML rule configuration to be swapped
@@ -85,6 +87,15 @@ public final class YamlRuleNodeTupleSwapperEngine {
         return result;
     }
     
+    /**
+     * {@code fieldValue}为空时返回 {@code Collections.emptyList()}.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param ruleType 规则类型
+     * @param yamlRuleConfig yaml rule config
+     * @param field 字段
+     * @return 结果集合，元素类型为 {@code RuleNodeTuple}
+     */
     @SneakyThrows(ReflectiveOperationException.class)
     private Collection<RuleNodeTuple> swapToTuples(final String databaseName, final String ruleType, final YamlRuleConfiguration yamlRuleConfig, final Field field) {
         Object fieldValue = field.get(yamlRuleConfig);
@@ -97,6 +108,16 @@ public final class YamlRuleNodeTupleSwapperEngine {
                 : swapToUniqueTuple(databaseName, ruleType, ruleItemName, fieldValue).map(Collections::singletonList).orElse(Collections.emptyList());
     }
     
+    /**
+     * 处理 {@code swapToNamedTuples} 时使用 {@link RuleNodeTuple}、{@link DatabaseRuleNodePath}.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param ruleType 规则类型
+     * @param ruleItemType 规则条目类型
+     * @param field 字段
+     * @param fieldValue 字段值
+     * @return 结果
+     */
     @SneakyThrows(ReflectiveOperationException.class)
     @SuppressWarnings("rawtypes")
     private Collection<RuleNodeTuple> swapToNamedTuples(final String databaseName, final String ruleType, final String ruleItemType, final Field field, final Object fieldValue) {
@@ -115,6 +136,15 @@ public final class YamlRuleNodeTupleSwapperEngine {
         return result;
     }
     
+    /**
+     * 处理 {@code swapToUniqueTuple} 时使用 {@link DatabaseRuleNodePath}、{@link DatabaseRuleItem}.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param ruleType 规则类型
+     * @param ruleItemType 规则条目类型
+     * @param fieldValue 字段值
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     @SuppressWarnings("rawtypes")
     private Optional<RuleNodeTuple> swapToUniqueTuple(final String databaseName, final String ruleType, final String ruleItemType, final Object fieldValue) {
         DatabaseRuleNodePath databaseRuleNodePath = new DatabaseRuleNodePath(databaseName, ruleType, new DatabaseRuleItem(ruleItemType));
@@ -166,6 +196,15 @@ public final class YamlRuleNodeTupleSwapperEngine {
         return result;
     }
     
+    /**
+     * 设置字段值.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param yamlRuleConfig yaml rule config
+     * @param fields 字段集合
+     * @param ruleType 规则类型
+     * @param tuple tuple
+     */
     private void setFieldValue(final String databaseName, final YamlRuleConfiguration yamlRuleConfig, final Collection<Field> fields, final String ruleType, final RuleNodeTuple tuple) {
         for (Field each : fields) {
             boolean isAccessible = each.isAccessible();
@@ -175,6 +214,15 @@ public final class YamlRuleNodeTupleSwapperEngine {
         }
     }
     
+    /**
+     * 设置字段值.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param yamlRuleConfig yaml rule config
+     * @param field 字段
+     * @param ruleType 规则类型
+     * @param tuple tuple
+     */
     private void setFieldValue(final String databaseName, final YamlRuleConfiguration yamlRuleConfig, final Field field, final String ruleType, final RuleNodeTuple tuple) {
         String itemType = YamlRuleConfigurationReflectionEngine.getRuleNodeItemName(field);
         if (isNamedItem(field)) {
@@ -188,6 +236,16 @@ public final class YamlRuleNodeTupleSwapperEngine {
         return field.getType().equals(Map.class) || null != field.getAnnotation(RuleNodeTupleKeyListNameGenerator.class) && field.getType().equals(Collection.class);
     }
     
+    /**
+     * 满足 {@code !itemValue.isPresent()}时提前结束本次处理.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param yamlRuleConfig yaml rule config
+     * @param ruleType 规则类型
+     * @param tuple tuple
+     * @param itemType 条目类型
+     * @param field 字段
+     */
     @SneakyThrows(ReflectiveOperationException.class)
     @SuppressWarnings({"unchecked", "rawtypes"})
     private void setNamedItemFieldValue(final String databaseName, final YamlRuleConfiguration yamlRuleConfig,
@@ -214,6 +272,16 @@ public final class YamlRuleNodeTupleSwapperEngine {
         }
     }
     
+    /**
+     * 设置唯一条目字段值.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param yamlRuleConfig yaml rule config
+     * @param ruleType 规则类型
+     * @param tuple tuple
+     * @param itemType 条目类型
+     * @param field 字段
+     */
     @SneakyThrows(ReflectiveOperationException.class)
     private void setUniqueItemFieldValue(final String databaseName, final YamlRuleConfiguration yamlRuleConfig,
                                          final String ruleType, final RuleNodeTuple tuple, final String itemType, final Field field) {

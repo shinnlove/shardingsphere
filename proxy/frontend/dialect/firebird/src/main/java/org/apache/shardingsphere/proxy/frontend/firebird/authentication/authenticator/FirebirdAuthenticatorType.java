@@ -24,6 +24,7 @@ import org.apache.shardingsphere.proxy.frontend.firebird.authentication.authenti
 import org.apache.shardingsphere.proxy.frontend.firebird.authentication.authenticator.impl.FirebirdSRPAuthenticator;
 
 /**
+ * 枚举 Proxy 前端协议中的{@code FirebirdAuthenticatorType} 取值。
  * Authenticator type for Firebird.
  */
 @RequiredArgsConstructor

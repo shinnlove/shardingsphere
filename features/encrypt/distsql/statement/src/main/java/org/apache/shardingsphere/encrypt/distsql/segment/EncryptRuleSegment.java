@@ -24,6 +24,7 @@ import org.apache.shardingsphere.distsql.segment.DistSQLSegment;
 import java.util.Collection;
 
 /**
+ * 列加密中的{@code EncryptRuleSegment}，保存表名、列集合。
  * Encrypt rule segment.
  */
 @RequiredArgsConstructor

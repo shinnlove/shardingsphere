@@ -30,10 +30,17 @@ import org.apache.shardingsphere.sharding.rule.ShardingRule;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.table.AlterTableStatement;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.route.engine.checker.ShardingRouteContextCheckerFactory#getDDLRouteContextChecker} 构造。调用方可通过 {@link ShardingRouteContextChecker}
+ * 的契约使用该实现。
  * Sharding alter table route context checker.
  */
 public final class ShardingAlterTableRouteContextChecker implements ShardingRouteContextChecker {
     
+    /**
+     * 校验失败的分支使用 {@code ShardingDDLRouteException} 说明失败原因.
+     *
+     * @see ShardingRouteContextChecker#check
+     */
     @Override
     public void check(final ShardingRule shardingRule, final QueryContext queryContext, final ShardingSphereDatabase database, final ConfigurationProperties props, final RouteContext routeContext) {
         CommonSQLStatementContext alterTableStatementContext = (CommonSQLStatementContext) queryContext.getSqlStatementContext();

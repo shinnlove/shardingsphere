@@ -46,6 +46,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.mysql.ingest.incremental.client.MySQLBinlogClient#dumpBinlog} 构造。
  * MySQL binlog event packet decoder.
  */
 @Slf4j
@@ -59,11 +60,21 @@ public final class MySQLBinlogEventPacketDecoder extends ByteToMessageDecoder {
     
     private List<MySQLBaseBinlogEvent> records = new LinkedList<>();
     
+    /**
+     * 初始化 {@code binlogContext}，由 {@code MySQLBinlogContext} 承担该对象内的相应职责.
+     *
+     * @param checksumLength checksum length
+     * @param tableMap 表映射
+     * @param decodeWithTX decode with TX
+     */
     public MySQLBinlogEventPacketDecoder(final int checksumLength, final Map<Long, MySQLBinlogTableMapEventPacket> tableMap, final boolean decodeWithTX) {
         this.decodeWithTX = decodeWithTX;
         binlogContext = new MySQLBinlogContext(checksumLength, tableMap);
     }
     
+    /**
+     * 实现中调用 {@code readableBytes}.
+     */
     @Override
     protected void decode(final ChannelHandlerContext ctx, final ByteBuf in, final List<Object> out) {
         while (in.readableBytes() >= 1 + MySQLBinlogEventHeader.MYSQL_BINLOG_EVENT_HEADER_LENGTH) {
@@ -93,6 +104,12 @@ public final class MySQLBinlogEventPacketDecoder extends ByteToMessageDecoder {
         }
     }
     
+    /**
+     * 检查协议负载.
+     *
+     * @param payload 协议负载
+     * @throws PipelineInternalException 命中方法体中的异常分支
+     */
     private void checkPayload(final MySQLPacketPayload payload) {
         int statusCode = payload.readInt1();
         if (255 == statusCode) {
@@ -110,6 +127,13 @@ public final class MySQLBinlogEventPacketDecoder extends ByteToMessageDecoder {
         return ByteBufUtil.hexDump(payload.readStringFixByBytes(payload.getByteBuf().readableBytes()));
     }
     
+    /**
+     * 上层入口见 {@link #decode}.
+     *
+     * @param in in
+     * @param binlogEventHeader binlog event header
+     * @return 条件满足时返回 true
+     */
     private boolean checkEventIntegrity(final ByteBuf in, final MySQLBinlogEventHeader binlogEventHeader) {
         if (in.readableBytes() < binlogEventHeader.getEventSize() - MySQLBinlogEventHeader.MYSQL_BINLOG_EVENT_HEADER_LENGTH) {
             log.debug("the event body is not complete, event size={}, readable bytes={}", binlogEventHeader.getEventSize(), in.readableBytes());
@@ -134,6 +158,12 @@ public final class MySQLBinlogEventPacketDecoder extends ByteToMessageDecoder {
         }
     }
     
+    /**
+     * 上层入口见 {@link #decode}.
+     *
+     * @param binlogEvent binlog event
+     * @param out out
+     */
     private void processEventIgnoreTX(final MySQLBaseBinlogEvent binlogEvent, final List<Object> out) {
         if (binlogEvent instanceof MySQLQueryBinlogEvent queryEvent && TX_BEGIN_SQL.equals(queryEvent.getSql())) {
             return;
@@ -167,11 +197,23 @@ public final class MySQLBinlogEventPacketDecoder extends ByteToMessageDecoder {
         }
     }
     
+    /**
+     * 处理 {@code decodeRotateEvent} 时使用 {@link MySQLBinlogRotateEventPacket}.
+     *
+     * @param binlogEventHeader binlog event header
+     * @param payload 协议负载
+     */
     private void decodeRotateEvent(final MySQLBinlogEventHeader binlogEventHeader, final MySQLPacketPayload payload) {
         MySQLBinlogRotateEventPacket packet = new MySQLBinlogRotateEventPacket(binlogEventHeader, payload);
         binlogContext.setFileName(packet.getNextBinlogName());
     }
     
+    /**
+     * 处理 {@code decodeFormatDescriptionEvent} 时使用 {@link MySQLBinlogFormatDescriptionEventPacket}.
+     *
+     * @param binlogEventHeader binlog event header
+     * @param payload 协议负载
+     */
     private void decodeFormatDescriptionEvent(final MySQLBinlogEventHeader binlogEventHeader, final MySQLPacketPayload payload) {
         MySQLBinlogFormatDescriptionEventPacket packet = new MySQLBinlogFormatDescriptionEventPacket(binlogEventHeader, payload);
         // MySQL MGR checksum length is 0, but the event ends up with 4 extra bytes, need to skip them.
@@ -184,10 +226,23 @@ public final class MySQLBinlogEventPacketDecoder extends ByteToMessageDecoder {
         }
     }
     
+    /**
+     * 将调用交给 {@code binlogContext.putTableMapEvent}.
+     *
+     * @param binlogEventHeader binlog event header
+     * @param payload 协议负载
+     */
     private void decodeTableMapEvent(final MySQLBinlogEventHeader binlogEventHeader, final MySQLPacketPayload payload) {
         binlogContext.putTableMapEvent(new MySQLBinlogTableMapEventPacket(binlogEventHeader, payload));
     }
     
+    /**
+     * 处理 {@code decodeWriteRowsEventV2} 时使用 {@link MySQLBinlogRowsEventPacket}、{@link MySQLWriteRowsBinlogEvent}.
+     *
+     * @param binlogEventHeader binlog event header
+     * @param payload 协议负载
+     * @return {@code MySQLWriteRowsBinlogEvent} 类型的结果
+     */
     private MySQLWriteRowsBinlogEvent decodeWriteRowsEventV2(final MySQLBinlogEventHeader binlogEventHeader, final MySQLPacketPayload payload) {
         MySQLBinlogRowsEventPacket packet = new MySQLBinlogRowsEventPacket(binlogEventHeader, payload);
         MySQLBinlogTableMapEventPacket tableMapEventPacket = binlogContext.getTableMapEvent(packet.getTableId());
@@ -196,6 +251,13 @@ public final class MySQLBinlogEventPacketDecoder extends ByteToMessageDecoder {
                 binlogEventHeader.getLogPos(), binlogEventHeader.getTimestamp(), tableMapEventPacket.getSchemaName(), tableMapEventPacket.getTableName(), packet.getRows());
     }
     
+    /**
+     * 处理 {@code decodeUpdateRowsEventV2} 时使用 {@link MySQLBinlogRowsEventPacket}、{@link MySQLUpdateRowsBinlogEvent}.
+     *
+     * @param binlogEventHeader binlog event header
+     * @param payload 协议负载
+     * @return {@code MySQLUpdateRowsBinlogEvent} 类型的结果
+     */
     private MySQLUpdateRowsBinlogEvent decodeUpdateRowsEventV2(final MySQLBinlogEventHeader binlogEventHeader, final MySQLPacketPayload payload) {
         MySQLBinlogRowsEventPacket packet = new MySQLBinlogRowsEventPacket(binlogEventHeader, payload);
         MySQLBinlogTableMapEventPacket tableMapEventPacket = binlogContext.getTableMapEvent(packet.getTableId());
@@ -204,6 +266,13 @@ public final class MySQLBinlogEventPacketDecoder extends ByteToMessageDecoder {
                 binlogEventHeader.getLogPos(), binlogEventHeader.getTimestamp(), tableMapEventPacket.getSchemaName(), tableMapEventPacket.getTableName(), packet.getRows(), packet.getRows2());
     }
     
+    /**
+     * 处理 {@code decodeDeleteRowsEventV2} 时使用 {@link MySQLBinlogRowsEventPacket}、{@link MySQLDeleteRowsBinlogEvent}.
+     *
+     * @param binlogEventHeader binlog event header
+     * @param payload 协议负载
+     * @return {@code MySQLDeleteRowsBinlogEvent} 类型的结果
+     */
     private MySQLDeleteRowsBinlogEvent decodeDeleteRowsEventV2(final MySQLBinlogEventHeader binlogEventHeader, final MySQLPacketPayload payload) {
         MySQLBinlogRowsEventPacket packet = new MySQLBinlogRowsEventPacket(binlogEventHeader, payload);
         MySQLBinlogTableMapEventPacket tableMapEventPacket = binlogContext.getTableMapEvent(packet.getTableId());
@@ -212,6 +281,13 @@ public final class MySQLBinlogEventPacketDecoder extends ByteToMessageDecoder {
                 binlogEventHeader.getLogPos(), binlogEventHeader.getTimestamp(), tableMapEventPacket.getSchemaName(), tableMapEventPacket.getTableName(), packet.getRows());
     }
     
+    /**
+     * 处理 {@code decodePlaceholderEvent} 时使用 {@link PlaceholderBinlogEvent}.
+     *
+     * @param binlogEventHeader binlog event header
+     * @param payload 协议负载
+     * @return 结果
+     */
     private PlaceholderBinlogEvent decodePlaceholderEvent(final MySQLBinlogEventHeader binlogEventHeader, final MySQLPacketPayload payload) {
         PlaceholderBinlogEvent result = new PlaceholderBinlogEvent(binlogContext.getFileName(), binlogEventHeader.getLogPos(), binlogEventHeader.getTimestamp());
         int remainDataLength = binlogEventHeader.getEventSize() + 1 - binlogEventHeader.getChecksumLength() - payload.getByteBuf().readerIndex();
@@ -221,6 +297,13 @@ public final class MySQLBinlogEventPacketDecoder extends ByteToMessageDecoder {
         return result;
     }
     
+    /**
+     * 处理 {@code decodeQueryEvent} 时使用 {@link MySQLQueryBinlogEvent}.
+     *
+     * @param binlogEventHeader binlog event header
+     * @param payload 协议负载
+     * @return {@code MySQLQueryBinlogEvent} 类型的结果
+     */
     private MySQLQueryBinlogEvent decodeQueryEvent(final MySQLBinlogEventHeader binlogEventHeader, final MySQLPacketPayload payload) {
         int threadId = payload.readInt4();
         int executionTime = payload.readInt4();
@@ -232,6 +315,13 @@ public final class MySQLBinlogEventPacketDecoder extends ByteToMessageDecoder {
         return new MySQLQueryBinlogEvent(binlogContext.getFileName(), binlogEventHeader.getLogPos(), binlogEventHeader.getTimestamp(), threadId, executionTime, errorCode, databaseName, sql);
     }
     
+    /**
+     * 创建 {@link MySQLXidBinlogEvent} 作为返回值.
+     *
+     * @param binlogEventHeader binlog event header
+     * @param payload 协议负载
+     * @return {@code MySQLXidBinlogEvent} 类型的结果
+     */
     private MySQLXidBinlogEvent decodeXidEvent(final MySQLBinlogEventHeader binlogEventHeader, final MySQLPacketPayload payload) {
         return new MySQLXidBinlogEvent(binlogContext.getFileName(), binlogEventHeader.getLogPos(), binlogEventHeader.getTimestamp(), payload.readInt8());
     }

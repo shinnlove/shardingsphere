@@ -30,15 +30,26 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 执行与 {@link ExportMetaDataStatement} 对应的 DistSQL 管理操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Export metadata executor.
  */
 public final class ExportMetaDataExecutor implements DistSQLQueryExecutor<ExportMetaDataStatement> {
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ExportMetaDataStatement sqlStatement) {
         return Arrays.asList("id", "create_time", "cluster_info");
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ExportMetaDataStatement sqlStatement, final ContextManager contextManager) {
         String exportedData = new ClusterExportMetaDataGenerator(contextManager).generateJsonFormat();
@@ -51,6 +62,11 @@ public final class ExportMetaDataExecutor implements DistSQLQueryExecutor<Export
         return Collections.singleton(new LocalDataQueryResultRow(instanceId, LocalDateTime.now(), Base64.encodeBase64String(exportedData.getBytes())));
     }
     
+    /**
+     * 此实现的类型标识为 {@code ExportMetaDataStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ExportMetaDataStatement> getType() {
         return ExportMetaDataStatement.class;

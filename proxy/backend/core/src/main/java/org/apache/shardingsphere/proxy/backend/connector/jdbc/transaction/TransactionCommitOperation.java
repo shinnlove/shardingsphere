@@ -20,10 +20,16 @@ package org.apache.shardingsphere.proxy.backend.connector.jdbc.transaction;
 import org.apache.shardingsphere.mode.exclusive.ExclusiveOperation;
 
 /**
+ * 扩展 {@link ExclusiveOperation}，提供 {@code TransactionCommitOperation} 的专用实现。
  * Transaction commit operation.
  */
 public final class TransactionCommitOperation implements ExclusiveOperation {
     
+    /**
+     * 返回固定值 {@code "transaction_commit"}.
+     *
+     * @see ExclusiveOperation#getName
+     */
     @Override
     public String getName() {
         return "transaction_commit";

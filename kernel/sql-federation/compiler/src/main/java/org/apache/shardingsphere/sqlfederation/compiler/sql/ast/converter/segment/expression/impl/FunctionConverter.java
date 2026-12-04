@@ -44,15 +44,17 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * 从 {@link #convert} 可进入联邦查询的处理逻辑。
  * Function converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class FunctionConverter {
     
     /**
+     * 满足 {@code "CURRENT_USER".equalsIgnoreCase(functionName.getSimple())}时返回 {@code functionName}。
      * Convert function segment to SQL node.
      *
-     * @param segment function segment
+     * @param segment 语句片段 (function segment)
      * @return SQL node
      */
     @HighFrequencyInvocation
@@ -87,18 +89,36 @@ public final class FunctionConverter {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #convert}.
+     *
+     * @param segment 语句片段
+     * @return 条件满足时返回 true
+     */
     private static boolean isSystemDateTimeFunctionWithoutParentheses(final FunctionSegment segment) {
         String functionName = segment.getFunctionName();
         return null == segment.getOwner() && segment.getParameters().isEmpty() && segment.getText().equalsIgnoreCase(functionName)
                 && ("SYSDATE".equalsIgnoreCase(functionName) || "SYSTIMESTAMP".equalsIgnoreCase(functionName));
     }
     
+    /**
+     * 上层入口见 {@link #convert}.
+     *
+     * @param segment 语句片段
+     * @return 结果
+     */
     private static List<String> getQualifiedFunctionNames(final FunctionSegment segment) {
         List<String> result = null == segment.getOwner() ? new LinkedList<>() : OwnerConverter.convert(segment.getOwner());
         result.add(segment.getFunctionName());
         return result;
     }
     
+    /**
+     * 取得函数参数列表.
+     *
+     * @param sqlSegments SQL片段集合
+     * @return 函数参数列表
+     */
     private static List<SqlNode> getFunctionParameters(final Collection<ExpressionSegment> sqlSegments) {
         List<SqlNode> result = new LinkedList<>();
         for (ExpressionSegment each : sqlSegments) {

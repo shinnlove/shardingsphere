@@ -23,6 +23,7 @@ import org.apache.shardingsphere.mcp.api.exception.MCPInvalidRequestException;
 import java.util.List;
 
 /**
+ * 在 MCP 服务 路径上报告 {@code MCPInvalidMetadataObjectTypes} 错误。可从 {@link org.apache.shardingsphere.mcp.core.tool.request.MCPToolArguments#resolveObjectType} 的构造位置查看触发条件。
  * Exception for unsupported metadata object types.
  */
 @Getter

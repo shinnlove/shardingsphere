@@ -54,17 +54,28 @@ import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link ConvertYamlConfigurationStatement} 对应的 DistSQL 管理操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Convert YAML configuration executor.
  */
 public final class ConvertYamlConfigurationExecutor implements DistSQLQueryExecutor<ConvertYamlConfigurationStatement> {
     
     private final YamlDataSourceConfigurationSwapper dataSourceConfigSwapper = new YamlDataSourceConfigurationSwapper();
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ConvertYamlConfigurationStatement statement) {
         return Collections.singleton("dist_sql");
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ConvertYamlConfigurationStatement sqlStatement, final ContextManager contextManager) {
         File file = new File(sqlStatement.getFilePath());
@@ -80,6 +91,12 @@ public final class ConvertYamlConfigurationExecutor implements DistSQLQueryExecu
         return Collections.singleton(new LocalDataQueryResultRow(convertYamlConfigurationToDistSQL(yamlConfig)));
     }
     
+    /**
+     * 为 {@link #getRows} 计算所需结果，返回路径使用 {@code result.toString()}.
+     *
+     * @param yamlConfig YAML 配置对象
+     * @return {@code String} 类型的结果
+     */
     @SuppressWarnings("unchecked")
     private String convertYamlConfigurationToDistSQL(final YamlDatabaseConfiguration yamlConfig) {
         StringBuilder result = new StringBuilder();
@@ -100,10 +117,22 @@ public final class ConvertYamlConfigurationExecutor implements DistSQLQueryExecu
         return result.toString();
     }
     
+    /**
+     * 转换数据库.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @return {@code String} 类型的结果
+     */
     private String convertDatabase(final String databaseName) {
         return String.format(DistSQLScriptConstants.CREATE_DATABASE, databaseName) + System.lineSeparator() + String.format(DistSQLScriptConstants.USE_DATABASE, databaseName);
     }
     
+    /**
+     * 转换数据源集合.
+     *
+     * @param dataSources 数据源集合
+     * @return {@code String} 类型的结果
+     */
     private String convertDataSources(final Map<String, YamlDataSourceConfiguration> dataSources) {
         StringBuilder result = new StringBuilder(DistSQLScriptConstants.REGISTER_STORAGE_UNIT);
         Iterator<Entry<String, YamlDataSourceConfiguration>> iterator = dataSources.entrySet().iterator();
@@ -120,6 +149,13 @@ public final class ConvertYamlConfigurationExecutor implements DistSQLQueryExecu
         return result.toString();
     }
     
+    /**
+     * 转换数据源.
+     *
+     * @param resourceName 资源名称
+     * @param dataSourcePoolProps data source pool props
+     * @return {@code String} 类型的结果
+     */
     private String convertDataSource(final String resourceName, final DataSourcePoolProperties dataSourcePoolProps) {
         Map<String, Object> connectionProps = dataSourcePoolProps.getConnectionPropertySynonyms().getStandardProperties();
         String url = (String) connectionProps.get(DistSQLScriptConstants.KEY_URL);
@@ -132,6 +168,13 @@ public final class ConvertYamlConfigurationExecutor implements DistSQLQueryExecu
         return String.format(DistSQLScriptConstants.STORAGE_UNIT_DEFINITION, resourceName, url, username, password, props);
     }
     
+    /**
+     * 上层入口见 {@link #convertDataSource}.
+     *
+     * @param poolPropertySynonyms pool property synonyms
+     * @param customDataSourcePoolProps custom data source pool props
+     * @return {@code String} 类型的结果
+     */
     private String getDataSourcePoolProps(final PoolPropertySynonyms poolPropertySynonyms, final CustomDataSourcePoolProperties customDataSourcePoolProps) {
         Map<String, Object> props = new LinkedHashMap<>(poolPropertySynonyms.getStandardProperties());
         props.putAll(customDataSourcePoolProps.getProperties());
@@ -150,6 +193,11 @@ public final class ConvertYamlConfigurationExecutor implements DistSQLQueryExecu
         return result;
     }
     
+    /**
+     * 此实现的类型标识为 {@code ConvertYamlConfigurationStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ConvertYamlConfigurationStatement> getType() {
         return ConvertYamlConfigurationStatement.class;

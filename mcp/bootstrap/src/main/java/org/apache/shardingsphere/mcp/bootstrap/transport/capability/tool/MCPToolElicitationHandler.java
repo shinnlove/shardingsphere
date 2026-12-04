@@ -38,6 +38,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
+ * MCP 服务中的{@code MCPToolElicitationHandler}，保存{@code toolController}、{@code activeTransport}、{@code clock}。
  * MCP tool elicitation handler.
  */
 @RequiredArgsConstructor
@@ -55,10 +56,26 @@ final class MCPToolElicitationHandler {
     
     private final MCPToolElicitationFallbackResponseFactory fallbackResponseFactory = new MCPToolElicitationFallbackResponseFactory();
     
+    /**
+     * 取 {@code clarificationPolicy.requiresPlanningClarification} 的返回值作为本次调用结果.
+     *
+     * @param descriptor 描述符
+     * @param payload 协议负载
+     * @return 条件满足时返回 true
+     */
     boolean shouldHandle(final MCPToolDescriptor descriptor, final Map<String, Object> payload) {
         return clarificationPolicy.requiresPlanningClarification(descriptor, payload);
     }
     
+    /**
+     * 处理 {@code handle}，将结果作为 {@code Optional<MCPSuccessPayload>} 交还调用方.
+     *
+     * @param exchange exchange
+     * @param definition 定义
+     * @param arguments 参数列表
+     * @param payload 协议负载
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     Optional<MCPSuccessPayload> handle(final McpSyncServerExchange exchange, final MCPToolDefinition definition, final Map<String, Object> arguments, final Map<String, Object> payload) {
         MCPClientElicitationCapabilities clientCapabilities = MCPClientElicitationCapabilities.from(exchange);
         Optional<MCPToolClarificationPolicy.ClarificationForm> clarificationForm = clarificationPolicy.createClarificationForm(payload, definition.getDescriptor());
@@ -83,6 +100,13 @@ final class MCPToolElicitationHandler {
         return continueOrFallback(exchange, definition, arguments, payload, clarificationForm.get(), continuationContext, elicitedResult, clientCapabilities);
     }
     
+    /**
+     * 上层入口见 {@link #handle}.
+     *
+     * @param payload 协议负载
+     * @param clientCapabilities client capabilities
+     * @return {@code MCPToolElicitationFallbackReason} 类型的结果
+     */
     private MCPToolElicitationFallbackReason getUnavailableFormFallbackReason(final Map<String, Object> payload, final MCPClientElicitationCapabilities clientCapabilities) {
         if (Objects.toString(payload.get(WorkflowFieldNames.PLAN_ID), "").trim().isEmpty()) {
             return MCPToolElicitationFallbackReason.MISSING_PLAN_ID;
@@ -107,6 +131,19 @@ final class MCPToolElicitationHandler {
                 MCPShardingSphereMetadataKeys.FORM_REQUEST_ID, formRequestId);
     }
     
+    /**
+     * 满足 {@code McpSchema.ElicitResult.Action.ACCEPT != elicitedResult.action()}时返回 {@code Optional.empty()}.
+     *
+     * @param exchange exchange
+     * @param toolDefinition 工具定义
+     * @param arguments 参数列表
+     * @param payload 协议负载
+     * @param clarificationForm clarification form
+     * @param continuationContext continuation context
+     * @param elicitedResult elicited result
+     * @param clientCapabilities client capabilities
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<MCPSuccessPayload> continueOrFallback(final McpSyncServerExchange exchange, final MCPToolDefinition toolDefinition, final Map<String, Object> arguments,
                                                            final Map<String, Object> payload, final MCPToolClarificationPolicy.ClarificationForm clarificationForm,
                                                            final FormContinuationContext continuationContext, final McpSchema.ElicitResult elicitedResult,
@@ -129,6 +166,15 @@ final class MCPToolElicitationHandler {
         return Optional.of(toolController.handle(exchange.sessionId(), toolDefinition, clarificationPolicy.mergeArguments(arguments, clarificationForm, elicitedResult.content())));
     }
     
+    /**
+     * 从 {@link #isActive} 可进入MCP 服务的处理逻辑.
+     * @param argumentsHashCode 记录组件 argumentsHashCode
+     * @param expiresAt 记录组件 expiresAt
+     * @param formRequestId 记录组件 formRequestId
+     * @param planId 记录组件 planId
+     * @param sessionId 记录组件 sessionId
+     * @param toolName 记录组件 toolName
+     */
     private record FormContinuationContext(String toolName, String sessionId, String planId, int argumentsHashCode, Instant expiresAt, String formRequestId) {
 
         private boolean isActive(final MCPTransportType activeTransport, final Clock clock, final McpSyncServerExchange exchange, final MCPToolDescriptor toolDescriptor,

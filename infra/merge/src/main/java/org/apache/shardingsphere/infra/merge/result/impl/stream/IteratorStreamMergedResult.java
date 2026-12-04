@@ -24,17 +24,28 @@ import java.util.Iterator;
 import java.util.List;
 
 /**
+ * 结果归并中的{@code IteratorStreamMergedResult}，保存各目标返回的查询结果。
  * Stream merged result for iterator.
  */
 public final class IteratorStreamMergedResult extends StreamMergedResult {
     
     private final Iterator<QueryResult> queryResults;
     
+    /**
+     * 由 {@code queryResults.iterator()} 初始化 {@code queryResults}.
+     *
+     * @param queryResults 各目标返回的查询结果
+     */
     public IteratorStreamMergedResult(final List<QueryResult> queryResults) {
         this.queryResults = queryResults.iterator();
         setCurrentQueryResult(this.queryResults.next());
     }
     
+    /**
+     * 满足 {@code getCurrentQueryResult().next()}时返回 {@code true}.
+     *
+     * @see org.apache.shardingsphere.infra.merge.result.MergedResult#next
+     */
     @Override
     public boolean next() throws SQLException {
         if (getCurrentQueryResult().next()) {

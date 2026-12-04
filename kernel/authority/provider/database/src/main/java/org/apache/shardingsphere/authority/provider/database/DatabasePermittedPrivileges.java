@@ -25,6 +25,7 @@ import org.apache.shardingsphere.infra.annotation.HighFrequencyInvocation;
 import java.util.Collection;
 
 /**
+ * 由 {@link DatabasePermittedPrivilegeProvider#build} 构造。调用方可通过 {@link ShardingSpherePrivileges} 的契约使用该实现。
  * Database permitted privileges.
  */
 @HighFrequencyInvocation
@@ -33,6 +34,9 @@ public final class DatabasePermittedPrivileges implements ShardingSpherePrivileg
     
     private final Collection<String> databases;
     
+    /**
+     * 此方法实现 {@link ShardingSpherePrivileges#hasPrivileges} 定义的契约.
+     */
     @Override
     public boolean hasPrivileges(final String database) {
         return databases.contains(AuthorityConstants.PRIVILEGE_WILDCARD) || databases.contains(database);

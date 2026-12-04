@@ -23,24 +23,35 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.Expr
 
 import java.util.Optional;
 
+/**
+ * 在语法树中表示 {@code DATA TYPE} 片段.原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来.
+ */
 @Getter
 @Setter
 public final class DataTypeSegment implements ExpressionSegment {
     
+    /** 片段起始位置.  */
     private int startIndex;
     
+    /** 片段结束位置.  */
     private int stopIndex;
     
     private String dataTypeName;
     
     private DataTypeLengthSegment dataLength;
     
+    /**
+     * 返回数据类型名称.
+     *
+     * @see ExpressionSegment#getText
+     */
     @Override
     public String getText() {
         return dataTypeName;
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get data type length.
      *
      * @return data type length segment

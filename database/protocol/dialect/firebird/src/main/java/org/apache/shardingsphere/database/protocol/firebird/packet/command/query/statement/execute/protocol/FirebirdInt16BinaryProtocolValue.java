@@ -23,15 +23,26 @@ import java.math.BigDecimal;
 import java.math.BigInteger;
 
 /**
+ * 由 {@link FirebirdBinaryProtocolValueFactory#setInt16BinaryProtocolValue} 构造。调用方可通过 {@link FirebirdBinaryProtocolValue} 的契约使用该实现。
  * Binary protocol value for int16 for Firebird.
  */
 public final class FirebirdInt16BinaryProtocolValue implements FirebirdBinaryProtocolValue {
     
+    /**
+     * 从协议负载解码当前值.
+     *
+     * @see FirebirdBinaryProtocolValue#read
+     */
     @Override
     public Object read(final FirebirdPacketPayload payload) {
         return payload.getByteBuf().readSlice(16);
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see FirebirdBinaryProtocolValue#write
+     */
     @Override
     public void write(final FirebirdPacketPayload payload, final Object value) {
         if (value instanceof BigDecimal) {
@@ -51,6 +62,11 @@ public final class FirebirdInt16BinaryProtocolValue implements FirebirdBinaryPro
         }
     }
     
+    /**
+     * 返回固定值 {@code 16}.
+     *
+     * @see FirebirdBinaryProtocolValue#getLength
+     */
     @Override
     public int getLength(final FirebirdPacketPayload payload) {
         return 16;

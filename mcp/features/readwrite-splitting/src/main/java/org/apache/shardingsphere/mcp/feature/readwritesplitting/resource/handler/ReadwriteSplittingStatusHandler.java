@@ -28,22 +28,38 @@ import org.apache.shardingsphere.mcp.support.descriptor.MCPResourceNavigationPay
 import org.apache.shardingsphere.mcp.support.protocol.payload.MCPItemsPayload;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.feature.readwritesplitting.ReadwriteSplittingMCPHandlerProvider#getResourceHandlers} 构造。调用方可通过 {@link MCPResourceHandler} 的契约使用该实现。
  * Readwrite-splitting status handler.
  */
 public final class ReadwriteSplittingStatusHandler implements MCPResourceHandler<MCPFeatureRequestContext> {
     
     private final ReadwriteSplittingInspectionService inspectionService = new ReadwriteSplittingInspectionService();
     
+    /**
+     * 匹配的上下文类型为 {@code MCPFeatureRequestContext.class}.
+     *
+     * @see MCPResourceHandler#getContextType
+     */
     @Override
     public Class<MCPFeatureRequestContext> getContextType() {
         return MCPFeatureRequestContext.class;
     }
     
+    /**
+     * 资源的 URI 模板为 {@code ReadwriteSplittingFeatureDefinition.STATUS_RESOURCE_URI}.
+     *
+     * @see MCPResourceHandler#getResourceUriTemplate
+     */
     @Override
     public String getResourceUriTemplate() {
         return ReadwriteSplittingFeatureDefinition.STATUS_RESOURCE_URI;
     }
     
+    /**
+     * 在处理过程中构造 {@link MCPItemsPayload}.
+     *
+     * @see MCPResourceHandler#handle
+     */
     @Override
     public MCPSuccessPayload handle(final MCPFeatureRequestContext requestContext, final MCPResourceURIVariables uriVariables) {
         return new MCPItemsPayload(inspectionService.queryStatuses(requestContext.getQueryFacade(), uriVariables.getValue("database")),

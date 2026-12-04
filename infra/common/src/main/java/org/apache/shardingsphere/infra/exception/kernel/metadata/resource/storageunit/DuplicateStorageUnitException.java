@@ -23,12 +23,19 @@ import org.apache.shardingsphere.infra.exception.kernel.metadata.resource.Resour
 import java.util.Collection;
 
 /**
+ * 报告 {@code DuplicateStorageUnit} 错误。
  * Duplicate storage unit exception.
  */
 public final class DuplicateStorageUnitException extends ResourceDefinitionException {
     
     private static final long serialVersionUID = 2103793827572264148L;
     
+    /**
+     * 以 {@code XOpenSQLState.DUPLICATE} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param storageUnitNames 存储单元名称集合
+     */
     public DuplicateStorageUnitException(final String databaseName, final Collection<String> storageUnitNames) {
         super(XOpenSQLState.DUPLICATE, 4, "Duplicate storage unit names '%s' on database '%s'.", storageUnitNames, databaseName);
     }

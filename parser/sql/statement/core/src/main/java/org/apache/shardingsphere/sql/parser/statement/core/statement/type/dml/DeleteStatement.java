@@ -34,6 +34,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.t
 import java.util.Optional;
 
 /**
+ * 表示 {@code DELETE} 的语句模型。解析结果中的{@code table}、{@code where}、{@code orderBy} 由这个节点保存。
  * Delete statement.
  */
 @Getter
@@ -57,6 +58,19 @@ public final class DeleteStatement extends DMLStatement {
     
     private final SQLStatementAttributes attributes;
     
+    /**
+     * 初始化 {@code attributes}，由 {@code SQLStatementAttributes} 承担该对象内的相应职责.
+     *
+     * @param databaseType 数据库方言类型
+     * @param table 表
+     * @param where where
+     * @param orderBy 顺序依据
+     * @param limit 数量上限
+     * @param with 包含
+     * @param returning returning
+     * @param errorLogging error logging
+     * @param output 输出对象
+     */
     @Builder
     private DeleteStatement(final DatabaseType databaseType, final TableSegment table, final WhereSegment where,
                             final OrderBySegment orderBy, final LimitSegment limit, final WithSegment with, final ReturningSegment returning,
@@ -74,6 +88,7 @@ public final class DeleteStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get where.
      *
      * @return where
@@ -83,6 +98,7 @@ public final class DeleteStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get order by.
      *
      * @return order by
@@ -92,6 +108,7 @@ public final class DeleteStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get limit.
      *
      * @return limit
@@ -101,6 +118,7 @@ public final class DeleteStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get with.
      *
      * @return with
@@ -110,6 +128,7 @@ public final class DeleteStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get returning.
      *
      * @return returning
@@ -119,6 +138,7 @@ public final class DeleteStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get error logging segment.
      *
      * @return error logging segment
@@ -128,6 +148,7 @@ public final class DeleteStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get output.
      *
      * @return output

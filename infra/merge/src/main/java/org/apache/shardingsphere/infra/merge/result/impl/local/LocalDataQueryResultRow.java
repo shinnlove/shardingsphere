@@ -31,16 +31,28 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
+ * 结果归并中的{@code LocalDataQueryResultRow}，保存待转换的数据。
  * Local data query result row.
  */
 public final class LocalDataQueryResultRow {
     
     private final List<Object> data;
     
+    /**
+     * 由 {@code Stream.of(data).map(this::convert).collect(Collectors.toList())} 初始化 {@code data}.
+     *
+     * @param data 待转换的数据
+     */
     public LocalDataQueryResultRow(final Object... data) {
         this.data = Stream.of(data).map(this::convert).collect(Collectors.toList());
     }
     
+    /**
+     * 待转换的数据 属于 {@code String}时返回 {@code data}.
+     *
+     * @param data 待转换的数据
+     * @return {@code Object} 类型的结果
+     */
     private Object convert(final Object data) {
         if (null == data || "null".equals(data)) {
             return "";

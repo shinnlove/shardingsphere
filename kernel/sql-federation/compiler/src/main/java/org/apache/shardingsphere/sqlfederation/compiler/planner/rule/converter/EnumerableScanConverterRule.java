@@ -25,6 +25,7 @@ import org.apache.shardingsphere.sqlfederation.compiler.rel.operator.logical.Log
 import org.apache.shardingsphere.sqlfederation.compiler.rel.operator.physical.EnumerableScan;
 
 /**
+ * 从 {@link #convert} 可进入联邦查询的处理逻辑。
  * Enumerable scan converter rule.
  */
 public final class EnumerableScanConverterRule extends ConverterRule {
@@ -36,6 +37,9 @@ public final class EnumerableScanConverterRule extends ConverterRule {
         super(config);
     }
     
+    /**
+     * 在处理过程中构造 {@link EnumerableScan}.
+     */
     @Override
     public RelNode convert(final RelNode rel) {
         LogicalScan logicalScan = (LogicalScan) rel;

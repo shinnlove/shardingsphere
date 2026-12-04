@@ -42,6 +42,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.feature.encrypt.EncryptMCPHandlerProvider#getWorkflowDefinitions} 构造。调用方可通过 {@link MCPWorkflowRuntimeHandler} 的契约使用该实现。
  * Encrypt workflow validation service.
  */
 public final class EncryptWorkflowValidationService implements MCPWorkflowRuntimeHandler {
@@ -50,6 +51,11 @@ public final class EncryptWorkflowValidationService implements MCPWorkflowRuntim
     
     private final EncryptRuleInspectionService ruleInspectionService = new EncryptRuleInspectionService();
     
+    /**
+     * 处理 {@code validate} 时使用 {@link ValidationReport}.
+     *
+     * @see MCPWorkflowRuntimeHandler#validate
+     */
     @Override
     public ValidationReport validate(final WorkflowContextSnapshot snapshot, final MCPFeatureQueryFacade queryFacade) {
         ValidationReport result = new ValidationReport();
@@ -61,6 +67,16 @@ public final class EncryptWorkflowValidationService implements MCPWorkflowRuntim
         return result;
     }
     
+    /**
+     * 校验规则集合.
+     *
+     * @param snapshot 快照
+     * @param request 请求
+     * @param encryptRules 加密规则集合
+     * @param validationReport validation report
+     * @param queryFacade query facade
+     * @return {@code ValidationSection} 类型的结果
+     */
     private ValidationSection validateRules(final WorkflowContextSnapshot snapshot,
                                             final EncryptWorkflowRequest request, final List<Map<String, Object>> encryptRules, final ValidationReport validationReport,
                                             final MCPFeatureQueryFacade queryFacade) {
@@ -114,6 +130,16 @@ public final class EncryptWorkflowValidationService implements MCPWorkflowRuntim
         return Optional.ofNullable(snapshot.getFeatureData()).map(RuleWorkflowFeatureData::getExpectedRules);
     }
     
+    /**
+     * 处理 {@code validateExpectedRules} 时使用 {@link ValidationSection}.
+     *
+     * @param snapshot 快照
+     * @param expectedRules expected rules
+     * @param actualRules 实际规则集合
+     * @param validationReport validation report
+     * @param queryFacade query facade
+     * @return {@code ValidationSection} 类型的结果
+     */
     private ValidationSection validateExpectedRules(final WorkflowContextSnapshot snapshot, final List<Map<String, Object>> expectedRules, final List<Map<String, Object>> actualRules,
                                                     final ValidationReport validationReport, final MCPFeatureQueryFacade queryFacade) {
         List<Map<String, Object>> mismatches = createExpectedRuleMismatches(snapshot, expectedRules, actualRules, queryFacade);
@@ -136,6 +162,15 @@ public final class EncryptWorkflowValidationService implements MCPWorkflowRuntim
                 : "Encrypt table rule state matches the planned state.";
     }
     
+    /**
+     * 上层入口见 {@link #validateExpectedRules}.
+     *
+     * @param snapshot 快照
+     * @param expectedRules expected rules
+     * @param actualRules 实际规则集合
+     * @param queryFacade query facade
+     * @return 结果
+     */
     private List<Map<String, Object>> createExpectedRuleMismatches(final WorkflowContextSnapshot snapshot, final List<Map<String, Object>> expectedRules,
                                                                    final List<Map<String, Object>> actualRules, final MCPFeatureQueryFacade queryFacade) {
         List<Map<String, Object>> result = new LinkedList<>();
@@ -166,6 +201,15 @@ public final class EncryptWorkflowValidationService implements MCPWorkflowRuntim
                 .filter(each -> queryFacade.isSameIdentifier(databaseName, IdentifierScope.COLUMN, column, WorkflowRuleValueUtils.getRuleValue(each, "logic_column"))).findFirst();
     }
     
+    /**
+     * 上层入口见 {@link #createExpectedRuleMismatches}.
+     *
+     * @param mismatches mismatches
+     * @param snapshot 快照
+     * @param expectedRule expected rule
+     * @param actualRule 实际规则
+     * @param queryFacade query facade
+     */
     private void addExpectedRuleValueMismatches(final List<Map<String, Object>> mismatches, final WorkflowContextSnapshot snapshot, final Map<String, Object> expectedRule,
                                                 final Map<String, Object> actualRule, final MCPFeatureQueryFacade queryFacade) {
         String databaseName = snapshot.getRequest().getDatabase();
@@ -188,6 +232,17 @@ public final class EncryptWorkflowValidationService implements MCPWorkflowRuntim
                 "LIKE-query algorithm properties do not match.");
     }
     
+    /**
+     * 由 {@link #validateRules} 和 {@link #addExpectedRuleValueMismatches} 复用该处理步骤.
+     *
+     * @param mismatches mismatches
+     * @param queryFacade query facade
+     * @param databaseName 逻辑数据库名称
+     * @param fieldName 字段名称
+     * @param expected expected
+     * @param actual 实际
+     * @param impact impact
+     */
     private void addIdentifierMismatch(final List<Map<String, Object>> mismatches, final MCPFeatureQueryFacade queryFacade, final String databaseName,
                                        final String fieldName, final String expected, final String actual, final String impact) {
         if (queryFacade.isSameIdentifier(databaseName, IdentifierScope.COLUMN, expected, actual)) {
@@ -197,6 +252,16 @@ public final class EncryptWorkflowValidationService implements MCPWorkflowRuntim
                 "Re-apply the intended encrypt rule."));
     }
     
+    /**
+     * 上层入口见 {@link #addExpectedRuleValueMismatches}.
+     *
+     * @param mismatches mismatches
+     * @param snapshot 快照
+     * @param fieldName 字段名称
+     * @param expected expected
+     * @param actual 实际
+     * @param impact impact
+     */
     private void addPropertyMismatch(final List<Map<String, Object>> mismatches, final WorkflowContextSnapshot snapshot, final String fieldName,
                                      final Object expected, final Object actual, final String impact) {
         Map<String, String> expectedProperties = WorkflowAlgorithmUtils.createPropertyMap(expected);
@@ -214,6 +279,13 @@ public final class EncryptWorkflowValidationService implements MCPWorkflowRuntim
                 "Re-apply the intended encrypt rule."));
     }
     
+    /**
+     * 由 {@link #validateRules} 和 {@link #validateExpectedRules} 复用该处理步骤.
+     *
+     * @param snapshot 快照
+     * @param rules 已启用的规则
+     * @return 结果
+     */
     private List<Map<String, Object>> createMaskedRules(final WorkflowContextSnapshot snapshot, final List<Map<String, Object>> rules) {
         List<Map<String, Object>> result = new LinkedList<>();
         for (Map<String, Object> each : rules) {
@@ -230,6 +302,14 @@ public final class EncryptWorkflowValidationService implements MCPWorkflowRuntim
         return result;
     }
     
+    /**
+     * 查找加密规则.
+     *
+     * @param snapshot 快照
+     * @param encryptRules 加密规则集合
+     * @param queryFacade query facade
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<Map<String, Object>> findEncryptRule(final WorkflowContextSnapshot snapshot, final List<Map<String, Object>> encryptRules,
                                                           final MCPFeatureQueryFacade queryFacade) {
         return encryptRules.stream()
@@ -238,6 +318,15 @@ public final class EncryptWorkflowValidationService implements MCPWorkflowRuntim
                 .findFirst();
     }
     
+    /**
+     * 满足 {@code matchesValue(expected, actual)}时提前结束本次处理.
+     *
+     * @param mismatches mismatches
+     * @param fieldName 字段名称
+     * @param expected expected
+     * @param actual 实际
+     * @param impact impact
+     */
     private void addAlgorithmTypeMismatch(final List<Map<String, Object>> mismatches, final String fieldName, final String expected, final String actual, final String impact) {
         if (matchesValue(expected, actual)) {
             return;
@@ -246,10 +335,23 @@ public final class EncryptWorkflowValidationService implements MCPWorkflowRuntim
                 "Re-apply the intended encrypt rule."));
     }
     
+    /**
+     * 取 {@code expected.equalsIgnoreCase} 的返回值作为本次调用结果.
+     *
+     * @param expected expected
+     * @param actual 实际
+     * @return 条件满足时返回 true
+     */
     private boolean matchesValue(final String expected, final String actual) {
         return expected.equalsIgnoreCase(actual);
     }
     
+    /**
+     * 满足 {@code "assisted_query_props".equals(fieldName)}时返回 {@code EncryptFeatureDefinition.ALGORITHM_ROLE_ASSISTED_QUERY}.
+     *
+     * @param fieldName 字段名称
+     * @return {@code String} 类型的结果
+     */
     private String getAlgorithmRole(final String fieldName) {
         if ("assisted_query_props".equals(fieldName)) {
             return EncryptFeatureDefinition.ALGORITHM_ROLE_ASSISTED_QUERY;
@@ -260,6 +362,13 @@ public final class EncryptWorkflowValidationService implements MCPWorkflowRuntim
         return EncryptFeatureDefinition.ALGORITHM_ROLE_PRIMARY;
     }
     
+    /**
+     * 取 {@code String.format} 的返回值作为本次调用结果.
+     *
+     * @param fieldName 字段名称
+     * @param value 值
+     * @return {@code String} 类型的结果
+     */
     private String formatFieldValue(final String fieldName, final Object value) {
         return String.format("%s=%s", fieldName, value);
     }

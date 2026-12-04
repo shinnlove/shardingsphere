@@ -36,6 +36,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * 从 {@link #getPositions} 可进入数据管道的处理逻辑。
  * Inventory position exact calculator.
  */
 @NoArgsConstructor(access = AccessLevel.NONE)
@@ -63,6 +64,18 @@ public final class InventoryPositionExactCalculator {
         return result;
     }
     
+    /**
+     * 校验失败的分支使用 {@code SplitPipelineJobByUniqueKeyException} 说明失败原因.
+     *
+     * @param qualifiedTable qualified table
+     * @param uniqueKey 唯一键
+     * @param shardingSize 分片大小
+     * @param dataSource 数据源
+     * @param positionHandler 位置处理器
+     * @param <T> 此调用使用的类型参数
+     * @return {@code UniqueKeyIngestPosition<T>} 类型的结果
+     * @throws SplitPipelineJobByUniqueKeyException 命中方法体中的异常分支
+     */
     private static <T> UniqueKeyIngestPosition<T> getFirstPosition(final QualifiedTable qualifiedTable, final String uniqueKey, final int shardingSize,
                                                                    final PipelineDataSource dataSource, final DataTypePositionHandler<T> positionHandler) {
         String firstQuerySQL = new PipelinePrepareSQLBuilder(dataSource.getDatabaseType())
@@ -90,6 +103,19 @@ public final class InventoryPositionExactCalculator {
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code SplitPipelineJobByUniqueKeyException} 说明失败原因.
+     *
+     * @param qualifiedTable qualified table
+     * @param uniqueKey 唯一键
+     * @param shardingSize 分片大小
+     * @param firstPosition first position
+     * @param dataSource 数据源
+     * @param positionHandler 位置处理器
+     * @param <T> 此调用使用的类型参数
+     * @return 结果
+     * @throws SplitPipelineJobByUniqueKeyException 命中方法体中的异常分支
+     */
     private static <T> List<IngestPosition> getLeftPositions(final QualifiedTable qualifiedTable, final String uniqueKey,
                                                              final int shardingSize, final UniqueKeyIngestPosition<T> firstPosition,
                                                              final PipelineDataSource dataSource, final DataTypePositionHandler<T> positionHandler) {

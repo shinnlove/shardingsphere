@@ -25,6 +25,7 @@ import org.apache.shardingsphere.data.pipeline.scenario.migration.distsql.segmen
 import java.util.Collection;
 
 /**
+ * 数据管道中的{@code MigrateTableStatement}，保存{@code targetDatabaseName}、{@code sourceTargetEntries}。
  * Migrate table statement.
  */
 @RequiredArgsConstructor

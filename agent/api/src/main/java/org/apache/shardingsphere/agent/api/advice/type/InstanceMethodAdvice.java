@@ -22,6 +22,7 @@ import org.apache.shardingsphere.agent.api.advice.TargetAdviceMethod;
 import org.apache.shardingsphere.agent.api.advice.TargetAdviceObject;
 
 /**
+ * 继承 {@link AgentAdvice}，声明更具体的接口契约。
  * Instance method advice.
  */
 public interface InstanceMethodAdvice extends AgentAdvice {

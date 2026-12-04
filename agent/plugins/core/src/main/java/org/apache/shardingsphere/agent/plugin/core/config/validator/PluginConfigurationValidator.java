@@ -23,6 +23,7 @@ import org.apache.shardingsphere.agent.api.PluginConfiguration;
 import org.apache.shardingsphere.agent.plugin.core.preconditions.PluginPreconditions;
 
 /**
+ * 从 {@link #validateHostAndPort} 可进入Agent 插件的处理逻辑。
  * Remote plugin configuration validator.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -40,9 +41,10 @@ public final class PluginConfigurationValidator {
     }
     
     /**
+     * 将调用交给 {@code PluginPreconditions.checkArgument}。
      * Validate host.
      *
-     * @param type plugin type
+     * @param type 类型 (plugin type)
      * @param pluginConfig to be validated plugin configuration
      */
     public static void validateHost(final String type, final PluginConfiguration pluginConfig) {
@@ -50,9 +52,10 @@ public final class PluginConfigurationValidator {
     }
     
     /**
+     * 将调用交给 {@code PluginPreconditions.checkArgument}。
      * Validate port.
      *
-     * @param type plugin type
+     * @param type 类型 (plugin type)
      * @param pluginConfig to be validated plugin configuration
      */
     public static void validatePort(final String type, final PluginConfiguration pluginConfig) {

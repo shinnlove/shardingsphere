@@ -34,6 +34,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.feature.broadcast.BroadcastMCPHandlerProvider#getWorkflowDefinitions} 构造。调用方可通过 {@link MCPWorkflowRuntimeHandler} 的契约使用该实现。
  * Broadcast workflow validation service.
  */
 public final class BroadcastWorkflowValidationService implements MCPWorkflowRuntimeHandler {
@@ -42,6 +43,11 @@ public final class BroadcastWorkflowValidationService implements MCPWorkflowRunt
     
     private final BroadcastRuleInspectionService ruleInspectionService = new BroadcastRuleInspectionService();
     
+    /**
+     * 处理 {@code validate} 时使用 {@link ValidationReport}.
+     *
+     * @see MCPWorkflowRuntimeHandler#validate
+     */
     @Override
     public ValidationReport validate(final WorkflowContextSnapshot snapshot, final MCPFeatureQueryFacade queryFacade) {
         ValidationReport result = new ValidationReport();
@@ -52,6 +58,15 @@ public final class BroadcastWorkflowValidationService implements MCPWorkflowRunt
         return result;
     }
     
+    /**
+     * 校验规则集合.
+     *
+     * @param snapshot 快照
+     * @param broadcastRules broadcast rules
+     * @param validationReport validation report
+     * @param queryFacade query facade
+     * @return {@code ValidationSection} 类型的结果
+     */
     private ValidationSection validateRules(final WorkflowContextSnapshot snapshot, final List<Map<String, Object>> broadcastRules,
                                             final ValidationReport validationReport, final MCPFeatureQueryFacade queryFacade) {
         BroadcastWorkflowRequest request = (BroadcastWorkflowRequest) snapshot.getRequest();

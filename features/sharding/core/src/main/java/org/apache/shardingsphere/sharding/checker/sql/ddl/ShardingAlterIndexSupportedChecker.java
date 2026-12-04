@@ -32,15 +32,24 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.in
 import java.util.Optional;
 
 /**
+ * 扩展 {@link SupportedSQLChecker}，提供 {@code ShardingAlterIndexSupportedChecker} 的专用实现。
  * Alter index supported checker for sharding.
  */
 public final class ShardingAlterIndexSupportedChecker implements SupportedSQLChecker<CommonSQLStatementContext, ShardingRule> {
     
+    /**
+     * 最终按 {@code sqlStatementContext.getSqlStatement() instanceof AlterIndexStatement} 判断.
+     *
+     * @see SupportedSQLChecker#isCheck
+     */
     @Override
     public boolean isCheck(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext.getSqlStatement() instanceof AlterIndexStatement;
     }
     
+    /**
+     * 此方法实现 {@link SupportedSQLChecker#check} 定义的契约.
+     */
     @Override
     public void check(final ShardingRule rule, final ShardingSphereDatabase database, final ShardingSphereSchema currentSchema, final CommonSQLStatementContext sqlStatementContext) {
         AlterIndexStatement alterIndexStatement = (AlterIndexStatement) sqlStatementContext.getSqlStatement();

@@ -20,6 +20,7 @@ package org.apache.shardingsphere.proxy.backend.handler.data;
 import org.apache.shardingsphere.proxy.backend.handler.ProxyBackendHandler;
 
 /**
+ * 定义 Proxy 后端执行中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.proxy.backend.connector.DatabaseProxyConnector}。
  * Database proxy backend handler.
  */
 public interface DatabaseProxyBackendHandler extends ProxyBackendHandler {

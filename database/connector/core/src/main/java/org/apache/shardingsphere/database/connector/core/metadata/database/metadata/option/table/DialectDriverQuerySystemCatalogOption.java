@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.database.connector.core.metadata.database.metadata.option.table;
 
 /**
+ * 定义 数据库方言适配中的{@code DialectDriverQuerySystemCatalogOption} 契约。
  * Dialect driver query system catalog option.
  */
 public interface DialectDriverQuerySystemCatalogOption {

@@ -21,12 +21,14 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
+ * 从 {@link #getTextValue} 可进入数据库线协议的处理逻辑。
  * Text bit utility class of PostgreSQL.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class PostgreSQLTextBitUtils {
     
     /**
+     * {@code jdbcBitValue}为空时返回 {@code null}。
      * Get bit Text value in PostgreSQL text format.
      *
      * @param jdbcBitValue bit value for jdbc

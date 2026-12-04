@@ -26,6 +26,7 @@ import org.apache.shardingsphere.sql.parser.engine.api.CacheOption;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.SQLStatement;
 
 /**
+ * 按 SQL 文本获得语句模型。是否经过语句缓存由调用参数决定。具体解析走相应的语法与访问器实现。
  * SQL statement parser engine.
  */
 public final class SQLStatementParserEngine {
@@ -40,6 +41,13 @@ public final class SQLStatementParserEngine {
     @Getter
     private final CacheOption parseTreeCacheOption;
     
+    /**
+     * 初始化 {@code sqlStatementParserExecutor}，由 {@code SQLStatementParserExecutor} 承担该对象内的相应职责.
+     *
+     * @param databaseType 数据库方言类型
+     * @param sqlStatementCacheOption 语法解析得到的语句对象缓存选项
+     * @param parseTreeCacheOption parse tree cache option
+     */
     public SQLStatementParserEngine(final DatabaseType databaseType, final CacheOption sqlStatementCacheOption, final CacheOption parseTreeCacheOption) {
         sqlStatementParserExecutor = new SQLStatementParserExecutor(databaseType, parseTreeCacheOption);
         sqlStatementCacheManager = SQLStatementCacheBuilder.build(databaseType, sqlStatementCacheOption, parseTreeCacheOption);
@@ -48,9 +56,10 @@ public final class SQLStatementParserEngine {
     }
     
     /**
+     * 更新缓存选项。
      * Update cache option.
      *
-     * @param sqlStatementCacheOption SQL statement cache option
+     * @param sqlStatementCacheOption 语法解析得到的语句对象缓存选项 (SQL statement cache option)
      * @param parseTreeCacheOption parse tree cache option
      */
     public void updateCacheOption(final CacheOption sqlStatementCacheOption, final CacheOption parseTreeCacheOption) {

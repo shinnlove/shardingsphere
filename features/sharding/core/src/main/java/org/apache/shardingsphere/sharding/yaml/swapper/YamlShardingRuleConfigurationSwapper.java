@@ -36,6 +36,7 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 
 /**
+ * 将 !SHARDING 下的表、绑定表、默认策略、算法等定义与 Java 分片配置互转。此阶段保留算法名称与属性，构建 ShardingRule 时才解析实际 SPI。
  * YAML sharding rule configuration swapper.
  */
 public final class YamlShardingRuleConfigurationSwapper implements YamlRuleConfigurationSwapper<YamlShardingRuleConfiguration, ShardingRuleConfiguration> {
@@ -54,6 +55,12 @@ public final class YamlShardingRuleConfigurationSwapper implements YamlRuleConfi
     
     private final YamlShardingAutoTableRuleConfigurationSwapper autoTableSwapper = new YamlShardingAutoTableRuleConfigurationSwapper();
     
+    /**
+     * 将 Java 配置写成对应的 YAML 配置节点.
+     *
+     * @param data 待转换的数据
+     * @see org.apache.shardingsphere.infra.util.yaml.swapper.YamlConfigurationSwapper#swapToYamlConfiguration
+     */
     @Override
     public YamlShardingRuleConfiguration swapToYamlConfiguration(final ShardingRuleConfiguration data) {
         YamlShardingRuleConfiguration result = new YamlShardingRuleConfiguration();
@@ -67,6 +74,12 @@ public final class YamlShardingRuleConfigurationSwapper implements YamlRuleConfi
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #swapToYamlConfiguration}.
+     *
+     * @param data 待转换的数据
+     * @param yamlConfig YAML 配置对象
+     */
     private void setYamlStrategies(final ShardingRuleConfiguration data, final YamlShardingRuleConfiguration yamlConfig) {
         if (null != data.getDefaultDatabaseShardingStrategy()) {
             yamlConfig.setDefaultDatabaseStrategy(shardingStrategySwapper.swapToYamlConfiguration(data.getDefaultDatabaseShardingStrategy()));
@@ -88,6 +101,12 @@ public final class YamlShardingRuleConfigurationSwapper implements YamlRuleConfi
         }
     }
     
+    /**
+     * 上层入口见 {@link #swapToYamlConfiguration}.
+     *
+     * @param data 待转换的数据
+     * @param yamlConfig YAML 配置对象
+     */
     private void setYamlAlgorithms(final ShardingRuleConfiguration data, final YamlShardingRuleConfiguration yamlConfig) {
         if (null != data.getShardingAlgorithms()) {
             data.getShardingAlgorithms().forEach((key, value) -> yamlConfig.getShardingAlgorithms().put(key, algorithmSwapper.swapToYamlConfiguration(value)));
@@ -100,6 +119,13 @@ public final class YamlShardingRuleConfigurationSwapper implements YamlRuleConfi
         }
     }
     
+    /**
+     * 从 YAML 的表名、策略及算法定义组装 Java 分片配置，供后续的规则构建器消费.
+     *
+     * @param yamlConfig YAML 配置对象
+     * @return Java 分片规则配置
+     * @see org.apache.shardingsphere.infra.util.yaml.swapper.YamlConfigurationSwapper#swapToObject
+     */
     @Override
     public ShardingRuleConfiguration swapToObject(final YamlShardingRuleConfiguration yamlConfig) {
         ShardingRuleConfiguration result = new ShardingRuleConfiguration();
@@ -121,6 +147,12 @@ public final class YamlShardingRuleConfigurationSwapper implements YamlRuleConfi
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #swapToObject}.
+     *
+     * @param yamlConfig YAML 配置对象
+     * @param ruleConfig 规则配置
+     */
     private void setStrategies(final YamlShardingRuleConfiguration yamlConfig, final ShardingRuleConfiguration ruleConfig) {
         if (null != yamlConfig.getDefaultDatabaseStrategy()) {
             ruleConfig.setDefaultDatabaseShardingStrategy(shardingStrategySwapper.swapToObject(yamlConfig.getDefaultDatabaseStrategy()));
@@ -142,6 +174,12 @@ public final class YamlShardingRuleConfigurationSwapper implements YamlRuleConfi
         }
     }
     
+    /**
+     * 设置算法集合.
+     *
+     * @param yamlConfig YAML 配置对象
+     * @param ruleConfig 规则配置
+     */
     private void setAlgorithms(final YamlShardingRuleConfiguration yamlConfig, final ShardingRuleConfiguration ruleConfig) {
         if (null != yamlConfig.getShardingAlgorithms()) {
             yamlConfig.getShardingAlgorithms().forEach((key, value) -> ruleConfig.getShardingAlgorithms().put(key, algorithmSwapper.swapToObject(value)));
@@ -154,16 +192,32 @@ public final class YamlShardingRuleConfigurationSwapper implements YamlRuleConfi
         }
     }
     
+    /**
+     * 匹配的目标类型为 {@code ShardingRuleConfiguration.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<ShardingRuleConfiguration> getTypeClass() {
         return ShardingRuleConfiguration.class;
     }
     
+    /**
+     * 返回分片规则 YAML 标签的名称，用于区分同一 rules 列表中的不同规则.
+     *
+     * @return 文本
+     * @see YamlRuleConfigurationSwapper#getRuleTagName
+     */
     @Override
     public String getRuleTagName() {
         return "SHARDING";
     }
     
+    /**
+     * 排序值为 {@code ShardingOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return ShardingOrder.ORDER;

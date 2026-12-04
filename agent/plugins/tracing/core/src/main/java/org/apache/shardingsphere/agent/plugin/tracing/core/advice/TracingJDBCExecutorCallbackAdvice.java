@@ -28,6 +28,7 @@ import org.apache.shardingsphere.infra.executor.sql.execute.engine.driver.jdbc.J
 import org.apache.shardingsphere.infra.metadata.database.resource.ResourceMetaData;
 
 /**
+ * 扩展 {@link AbstractInstanceMethodAdvice}，提供 {@code TracingJDBCExecutorCallbackAdvice} 的专用实现。
  * Tracing JDBC executor callback advice executor.
  * 
  * @param <T> type of root span
@@ -36,6 +37,9 @@ public abstract class TracingJDBCExecutorCallbackAdvice<T> extends AbstractInsta
     
     protected static final String OPERATION_NAME = "/ShardingSphere/executeSQL/";
     
+    /**
+     * 此方法实现 {@link org.apache.shardingsphere.agent.api.advice.type.InstanceMethodAdvice#beforeMethod} 定义的契约.
+     */
     @Override
     public final void beforeMethod(final TargetAdviceObject target, final TargetAdviceMethod method, final Object[] args, final String pluginType) {
         JDBCExecutionUnit executionUnit = (JDBCExecutionUnit) args[0];

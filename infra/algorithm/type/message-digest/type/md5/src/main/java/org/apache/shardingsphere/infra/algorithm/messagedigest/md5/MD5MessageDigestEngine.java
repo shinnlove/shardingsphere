@@ -24,6 +24,7 @@ import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 
 /**
+ * 从 {@link #digest} 可进入该类型的处理逻辑。
  * MD5 message digest engine.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

@@ -25,6 +25,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
+ * 由 {@link WorkflowContextSnapshot#copyWorkflowIssue} 构造。
  * Workflow issue.
  */
 @RequiredArgsConstructor

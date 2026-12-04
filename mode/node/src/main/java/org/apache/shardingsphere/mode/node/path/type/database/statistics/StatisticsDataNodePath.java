@@ -25,6 +25,7 @@ import org.apache.shardingsphere.mode.node.path.engine.searcher.NodePathPattern;
 import org.apache.shardingsphere.mode.node.path.engine.searcher.NodePathSearchCriteria;
 
 /**
+ * 运行模式与元数据治理中的{@code StatisticsDataNodePath}，保存表、{@code uniqueKey}。
  * Statistics data node path.
  */
 @NodePathEntity("${table}/${uniqueKey}")
@@ -36,6 +37,14 @@ public final class StatisticsDataNodePath implements NodePath {
     
     private final String uniqueKey;
     
+    /**
+     * 初始化 {@code table}，由 {@code StatisticsTableNodePath} 承担该对象内的相应职责.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param schemaName Schema 名称
+     * @param tableName 表名
+     * @param uniqueKey 唯一键
+     */
     public StatisticsDataNodePath(final String databaseName, final String schemaName, final String tableName, final String uniqueKey) {
         table = new StatisticsTableNodePath(databaseName, schemaName, tableName);
         this.uniqueKey = uniqueKey;

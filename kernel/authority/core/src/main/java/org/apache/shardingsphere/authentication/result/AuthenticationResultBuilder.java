@@ -24,18 +24,20 @@ import java.util.Collections;
 import java.util.Map;
 
 /**
+ * 从 {@link #finished} 可进入权限规则的处理逻辑。
  * Authentication result builder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class AuthenticationResultBuilder {
     
     /**
+     * 创建 {@link AuthenticationResult} 作为返回值。
      * Create finished authentication result.
      *
-     * @param username username
+     * @param username 用户名 (username)
      * @param hostname hostname
-     * @param database database
-     * @param attributes attributes
+     * @param database 数据库 (database)
+     * @param attributes 属性集合 (attributes)
      * @return finished authentication result
      */
     public static AuthenticationResult finished(final String username, final String hostname, final String database, final Map<String, String> attributes) {
@@ -43,6 +45,7 @@ public final class AuthenticationResultBuilder {
     }
     
     /**
+     * 创建 {@link AuthenticationResult} 作为返回值。
      * Create continued authentication result.
      *
      * @return continued authentication result
@@ -52,12 +55,13 @@ public final class AuthenticationResultBuilder {
     }
     
     /**
+     * 创建 {@link AuthenticationResult} 作为返回值。
      * Create continued authentication result.
      *
-     * @param username username
+     * @param username 用户名 (username)
      * @param hostname hostname
-     * @param database database
-     * @param attributes attributes
+     * @param database 数据库 (database)
+     * @param attributes 属性集合 (attributes)
      * @return continued authentication result
      */
     public static AuthenticationResult continued(final String username, final String hostname, final String database, final Map<String, String> attributes) {

@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.data.pipeline.core.job.engine.cleaner;
 
 /**
+ * 定义 数据管道中的{@code PipelineJobRunnerCleaner} 契约。
  * Pipeline job runner cleaner.
  */
 public interface PipelineJobRunnerCleaner {

@@ -25,15 +25,24 @@ import org.apache.shardingsphere.infra.datasource.pool.props.domain.DataSourcePo
 import javax.sql.DataSource;
 
 /**
+ * 通过 {@link PipelineDataSourceCreator} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code StandardPipelineDataSourceConfiguration.TYPE}。
  * Standard pipeline data source creator.
  */
 public final class StandardPipelineDataSourceCreator implements PipelineDataSourceCreator {
     
+    /**
+     * 此方法实现 {@link PipelineDataSourceCreator#create} 定义的契约.
+     */
     @Override
     public DataSource create(final Object dataSourceConfig) {
         return DataSourcePoolCreator.create((DataSourcePoolProperties) dataSourceConfig);
     }
     
+    /**
+     * 此实现的类型标识为 {@code StandardPipelineDataSourceConfiguration.TYPE}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#getType
+     */
     @Override
     public String getType() {
         return StandardPipelineDataSourceConfiguration.TYPE;

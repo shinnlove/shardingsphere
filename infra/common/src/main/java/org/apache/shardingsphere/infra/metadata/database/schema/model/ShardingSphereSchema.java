@@ -36,6 +36,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.metadata.database.schema.builder.SystemSchemaBuilder#createSchema} 构造。
  * ShardingSphere schema.
  */
 public final class ShardingSphereSchema {
@@ -55,12 +56,13 @@ public final class ShardingSphereSchema {
     private IdentifierIndex<ShardingSphereView> viewIndex;
     
     /**
+     * 初始化 {@code tableIndex}，由 {@code IdentifierIndex<>} 承担该对象内的相应职责。
      * Construct schema with the temporary default identifier context.
      *
      * <p>TODO(haoran): Replace this fallback with explicit identifier context injection after all schema creation paths migrate.</p>
      *
-     * @param name schema name
-     * @param protocolType protocol type
+     * @param name 名称 (schema name)
+     * @param protocolType 对外使用的数据库协议类型 (protocol type)
      */
     public ShardingSphereSchema(final String name, final DatabaseType protocolType) {
         this.name = name;
@@ -93,6 +95,7 @@ public final class ShardingSphereSchema {
     }
     
     /**
+     * 取 {@code tableIndex.getAll} 的返回值作为本次调用结果。
      * Get all tables.
      *
      * @return all tables
@@ -102,9 +105,10 @@ public final class ShardingSphereSchema {
     }
     
     /**
+     * 满足 {@code physicalMatchedTable.isPresent()}时返回 {@code physicalMatchedTable}。
      * Find table.
      *
-     * @param tableName table name
+     * @param tableName 表名 (table name)
      * @return table
      */
     private Optional<ShardingSphereTable> findTable(final IdentifierValue tableName) {
@@ -119,9 +123,10 @@ public final class ShardingSphereSchema {
     }
     
     /**
+     * 检查是否包含表。
      * Judge whether contains table.
      *
-     * @param tableName table name
+     * @param tableName 表名 (table name)
      * @return contains table or not
      */
     public boolean containsTable(final String tableName) {
@@ -129,9 +134,10 @@ public final class ShardingSphereSchema {
     }
     
     /**
+     * 最终按 {@code findTable(tableName).isPresent()} 判断。
      * Judge whether contains table.
      *
-     * @param tableName table name
+     * @param tableName 表名 (table name)
      * @return contains table or not
      */
     public boolean containsTable(final IdentifierValue tableName) {
@@ -139,9 +145,10 @@ public final class ShardingSphereSchema {
     }
     
     /**
+     * 取得表。
      * Get table.
      *
-     * @param tableName table name
+     * @param tableName 表名 (table name)
      * @return table
      */
     public ShardingSphereTable getTable(final String tableName) {
@@ -149,9 +156,10 @@ public final class ShardingSphereSchema {
     }
     
     /**
+     * 取得表。
      * Get table.
      *
-     * @param tableName table name
+     * @param tableName 表名 (table name)
      * @return table
      */
     public ShardingSphereTable getTable(final IdentifierValue tableName) {
@@ -159,9 +167,10 @@ public final class ShardingSphereSchema {
     }
     
     /**
+     * 对 {@code tableIndex} 执行写入键值映射操作。
      * Add table.
      *
-     * @param table table
+     * @param table 表 (table)
      */
     public void putTable(final ShardingSphereTable table) {
         refreshTableIdentifierContext(table);
@@ -172,9 +181,10 @@ public final class ShardingSphereSchema {
     }
     
     /**
+     * 移除表。
      * Remove table.
      *
-     * @param tableName table name
+     * @param tableName 表名 (table name)
      */
     public void removeTable(final String tableName) {
         if (null != tableIndex.remove(tableName)) {
@@ -193,6 +203,7 @@ public final class ShardingSphereSchema {
     }
     
     /**
+     * 取 {@code viewIndex.getAll} 的返回值作为本次调用结果。
      * Get all views.
      *
      * @return all views
@@ -202,6 +213,7 @@ public final class ShardingSphereSchema {
     }
     
     /**
+     * 取 {@code viewIndex.find} 的返回值作为本次调用结果。
      * Find view.
      *
      * @param viewName view name
@@ -222,6 +234,7 @@ public final class ShardingSphereSchema {
     }
     
     /**
+     * 最终按 {@code findView(viewName).isPresent()} 判断。
      * Judge whether contains view.
      *
      * @param viewName view name
@@ -252,6 +265,7 @@ public final class ShardingSphereSchema {
     }
     
     /**
+     * 将调用交给 {@code viewIndex.put}。
      * Add view.
      *
      * @param view view
@@ -261,6 +275,7 @@ public final class ShardingSphereSchema {
     }
     
     /**
+     * 满足 {@code null != viewIndex.remove(viewName)}时提前结束本次处理。
      * Remove view.
      *
      * @param viewName view name
@@ -277,9 +292,10 @@ public final class ShardingSphereSchema {
     }
     
     /**
+     * 刷新标识符上下文。
      * Refresh shared database identifier context.
      *
-     * @param identifierContext database identifier context
+     * @param identifierContext 标识符上下文 (database identifier context)
      */
     public void refreshIdentifierContext(final DatabaseIdentifierContext identifierContext) {
         this.identifierContext = identifierContext;
@@ -298,10 +314,11 @@ public final class ShardingSphereSchema {
     }
     
     /**
+     * 最终按 {@code containsTable(tableName) && getTable(tableName).containsIndex(indexName)} 判断。
      * Judge whether contains index.
      *
-     * @param tableName table name
-     * @param indexName index name
+     * @param tableName 表名 (table name)
+     * @param indexName 索引名称 (index name)
      * @return contains index or not
      */
     public boolean containsIndex(final String tableName, final String indexName) {
@@ -349,6 +366,7 @@ public final class ShardingSphereSchema {
     }
     
     /**
+     * 最终按 {@code tableIndex.isEmpty() && viewIndex.isEmpty()} 判断。
      * Whether empty schema.
      *
      * @return empty schema or not
@@ -357,10 +375,21 @@ public final class ShardingSphereSchema {
         return tableIndex.isEmpty() && viewIndex.isEmpty();
     }
     
+    /**
+     * 将调用交给 {@code table.refreshIdentifierContext}.
+     *
+     * @param table 表
+     */
     private void refreshTableIdentifierContext(final ShardingSphereTable table) {
         table.refreshIdentifierContext(identifierContext);
     }
     
+    /**
+     * 创建表映射.
+     *
+     * @param tables 表集合
+     * @return 按键组织的结果映射
+     */
     private Map<String, ShardingSphereTable> createTableMap(final Collection<ShardingSphereTable> tables) {
         return tables.stream().collect(Collectors.toMap(ShardingSphereTable::getName, each -> each, (oldValue, currentValue) -> currentValue,
                 () -> new LinkedHashMap<>(tables.size(), 1F)));
@@ -371,6 +400,12 @@ public final class ShardingSphereSchema {
                 () -> new LinkedHashMap<>(views.size(), 1F)));
     }
     
+    /**
+     * 满足 {@code !context.isHeterogeneousTableLookupEnabled()}时返回 {@code null}.
+     *
+     * @param context 上下文
+     * @return {@code IdentifierIndex<ShardingSphereTable>} 类型的结果
+     */
     private IdentifierIndex<ShardingSphereTable> createLogicalTableIndex(final DatabaseIdentifierContext context) {
         if (!context.isHeterogeneousTableLookupEnabled()) {
             return null;

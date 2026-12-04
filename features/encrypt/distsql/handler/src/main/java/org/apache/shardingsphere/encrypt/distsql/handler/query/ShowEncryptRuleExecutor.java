@@ -37,6 +37,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link ShowEncryptRulesStatement} 对应的 DistSQL 查询操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Show encrypt rule executor.
  */
 @Setter
@@ -44,18 +45,35 @@ public final class ShowEncryptRuleExecutor implements DistSQLQueryExecutor<ShowE
     
     private EncryptRule rule;
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ShowEncryptRulesStatement sqlStatement) {
         return Arrays.asList("table", "logic_column", "cipher_column",
                 "assisted_query_column", "like_query_column", "encryptor_type", "encryptor_props", "assisted_query_type", "assisted_query_props", "like_query_type", "like_query_props");
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ShowEncryptRulesStatement sqlStatement, final ContextManager contextManager) {
         return rule.getConfiguration().getTables().stream().filter(each -> null == sqlStatement.getTableName() || each.getName().equalsIgnoreCase(sqlStatement.getTableName()))
                 .map(each -> buildColumnData(each, rule.getConfiguration().getEncryptors())).flatMap(Collection::stream).collect(Collectors.toList());
     }
     
+    /**
+     * 构建列数据.构造过程使用 {@link LocalDataQueryResultRow}.
+     *
+     * @param tableRuleConfig 表规则配置
+     * @param encryptors encryptors
+     * @return 结果
+     */
     private Collection<LocalDataQueryResultRow> buildColumnData(final EncryptTableRuleConfiguration tableRuleConfig, final Map<String, AlgorithmConfiguration> encryptors) {
         Collection<LocalDataQueryResultRow> result = new LinkedList<>();
         for (EncryptColumnRuleConfiguration each : tableRuleConfig.getColumns()) {
@@ -78,11 +96,21 @@ public final class ShowEncryptRuleExecutor implements DistSQLQueryExecutor<ShowE
         return result;
     }
     
+    /**
+     * 适用的规则类型为 {@code EncryptRule.class}.
+     *
+     * @see DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<EncryptRule> getRuleClass() {
         return EncryptRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShowEncryptRulesStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ShowEncryptRulesStatement> getType() {
         return ShowEncryptRulesStatement.class;

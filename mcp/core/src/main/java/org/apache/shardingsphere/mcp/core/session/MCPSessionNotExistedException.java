@@ -20,6 +20,7 @@ package org.apache.shardingsphere.mcp.core.session;
 import org.apache.shardingsphere.mcp.api.exception.MCPNotFoundException;
 
 /**
+ * 在 MCP 服务 路径上报告 {@code MCPSessionNotExisted} 错误。可从 {@link MCPSessionManager#getRequiredExecutionLock} 的构造位置查看触发条件。
  * MCP session not existed exception.
  */
 public final class MCPSessionNotExistedException extends MCPNotFoundException {

@@ -48,16 +48,31 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
+ * 通过 {@link RuleConfigurationDecorator} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code SingleRuleConfiguration.class}。
  * Single rule configuration decorator.
  */
 public final class SingleRuleConfigurationDecorator implements RuleConfigurationDecorator<SingleRuleConfiguration> {
     
+    /**
+     * 在处理过程中构造 {@link SingleRuleConfiguration}.
+     *
+     * @see RuleConfigurationDecorator#decorate
+     */
     @Override
     public SingleRuleConfiguration decorate(final String databaseName, final Map<String, DataSource> dataSources,
                                             final Collection<ShardingSphereRule> builtRules, final SingleRuleConfiguration ruleConfig) {
         return new SingleRuleConfiguration(decorateTables(databaseName, dataSources, new LinkedList<>(builtRules), ruleConfig.getTables()), ruleConfig.getDefaultDataSource().orElse(null));
     }
     
+    /**
+     * 满足 {@code tables.isEmpty() && builtRules.isEmpty()}时返回 {@code Collections.emptyList()}.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param dataSources 数据源集合
+     * @param builtRules built rules
+     * @param tables 表集合
+     * @return 结果集合，元素类型为 {@code String}
+     */
     private Collection<String> decorateTables(final String databaseName, final Map<String, DataSource> dataSources, final Collection<ShardingSphereRule> builtRules, final Collection<String> tables) {
         builtRules.removeIf(SingleRule.class::isInstance);
         if (tables.isEmpty() && builtRules.isEmpty()) {
@@ -87,6 +102,13 @@ public final class SingleRuleConfigurationDecorator implements RuleConfiguration
         return splitTables.stream().anyMatch(each -> each.contains(SingleTableConstants.ASTERISK));
     }
     
+    /**
+     * 上层入口见 {@link #decorateTables}.
+     *
+     * @param isSchemaAvailable is schema available
+     * @param actualDataNodes 实际实际数据节点集合
+     * @return 结果
+     */
     private Collection<String> loadAllTables(final boolean isSchemaAvailable, final Map<String, Collection<DataNode>> actualDataNodes) {
         Collection<String> result = new LinkedList<>();
         for (Entry<String, Collection<DataNode>> entry : actualDataNodes.entrySet()) {
@@ -95,20 +117,51 @@ public final class SingleRuleConfigurationDecorator implements RuleConfiguration
         return result;
     }
     
+    /**
+     * 取得表节点字符串.
+     *
+     * @param isSchemaAvailable is schema available
+     * @param dataNode 实际数据节点
+     * @return 表节点字符串
+     */
     private String getTableNodeString(final boolean isSchemaAvailable, final DataNode dataNode) {
         return isSchemaAvailable
                 ? formatTableName(dataNode.getDataSourceName(), dataNode.getSchemaName(), dataNode.getTableName())
                 : formatTableName(dataNode.getDataSourceName(), dataNode.getTableName());
     }
     
+    /**
+     * 取 {@code String.format} 的返回值作为本次调用结果.
+     *
+     * @param dataSourceName 数据源名称
+     * @param schemaName Schema 名称
+     * @param tableName 表名
+     * @return {@code String} 类型的结果
+     */
     private String formatTableName(final String dataSourceName, final String schemaName, final String tableName) {
         return String.format("%s.%s.%s", dataSourceName, schemaName, tableName);
     }
     
+    /**
+     * 取 {@code String.format} 的返回值作为本次调用结果.
+     *
+     * @param dataSourceName 数据源名称
+     * @param tableName 表名
+     * @return {@code String} 类型的结果
+     */
     private String formatTableName(final String dataSourceName, final String tableName) {
         return String.format("%s.%s", dataSourceName, tableName);
     }
     
+    /**
+     * 上层入口见 {@link #decorateTables}.
+     *
+     * @param isSchemaAvailable is schema available
+     * @param actualDataNodes 实际实际数据节点集合
+     * @param builtRules built rules
+     * @param configuredDataNodes configured data nodes
+     * @return 结果集合，元素类型为 {@code String}
+     */
     private Collection<String> loadSpecifiedTables(final boolean isSchemaAvailable, final Map<String, Collection<DataNode>> actualDataNodes,
                                                    final Collection<ShardingSphereRule> builtRules, final Collection<DataNode> configuredDataNodes) {
         DataNodeClassification dataNodeClassification = classifyDataNodes(configuredDataNodes);
@@ -142,6 +195,17 @@ public final class SingleRuleConfigurationDecorator implements RuleConfiguration
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code InvalidSingleRuleConfigurationException} 说明失败原因.
+     *
+     * @param isSchemaAvailable is schema available
+     * @param actualDataNodes 实际实际数据节点集合
+     * @param featureRequiredSingleTables feature required single tables
+     * @param expandDataSources expand data sources
+     * @param expandDataSourceSchemas expand data source schemas
+     * @param expectedDataNodes expected data nodes
+     * @return 结果
+     */
     private Collection<String> loadSpecifiedTablesWithExpand(final boolean isSchemaAvailable, final Map<String, Collection<DataNode>> actualDataNodes,
                                                              final Collection<String> featureRequiredSingleTables, final Collection<String> expandDataSources,
                                                              final Map<String, Set<String>> expandDataSourceSchemas, final Map<String, DataNode> expectedDataNodes) {
@@ -172,6 +236,14 @@ public final class SingleRuleConfigurationDecorator implements RuleConfiguration
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #loadSpecifiedTables}.
+     *
+     * @param isSchemaAvailable is schema available
+     * @param actualDataNodes 实际实际数据节点集合
+     * @param configuredDataNodes configured data nodes
+     * @return 结果
+     */
     private Collection<String> loadSpecifiedTablesWithoutExpand(final boolean isSchemaAvailable, final Map<String, Collection<DataNode>> actualDataNodes,
                                                                 final Collection<DataNode> configuredDataNodes) {
         Collection<String> result = new LinkedHashSet<>(configuredDataNodes.size(), 1F);
@@ -186,6 +258,14 @@ public final class SingleRuleConfigurationDecorator implements RuleConfiguration
         return result;
     }
     
+    /**
+     * 由 {@link #loadSpecifiedTablesWithExpand} 和 {@link #loadSpecifiedTablesWithoutExpand} 复用该处理步骤.
+     *
+     * @param isSchemaAvailable is schema available
+     * @param actualDataNode 实际实际数据节点
+     * @param configuredDataNode 实际数据节点
+     * @return 条件满足时返回 true
+     */
     private boolean isMatchedDataNode(final boolean isSchemaAvailable, final DataNode actualDataNode, final DataNode configuredDataNode) {
         if (isSchemaAvailable || !SingleTableConstants.ASTERISK.equals(configuredDataNode.getSchemaName())) {
             return actualDataNode.equals(configuredDataNode);
@@ -193,11 +273,19 @@ public final class SingleRuleConfigurationDecorator implements RuleConfiguration
         return actualDataNode.getDataSourceName().equals(configuredDataNode.getDataSourceName()) && actualDataNode.getTableName().equals(configuredDataNode.getTableName());
     }
     
+    /**
+     * 此实现的类型标识为 {@code SingleRuleConfiguration.class}.
+     *
+     * @see RuleConfigurationDecorator#getType
+     */
     @Override
     public Class<SingleRuleConfiguration> getType() {
         return SingleRuleConfiguration.class;
     }
     
+    /**
+     * 单表规则中的{@code DataNodeClassification}，保存{@code expandDataSources}、{@code expandDataSourceSchemas}、{@code expectedDataNodes}.
+     */
     @RequiredArgsConstructor
     @Getter
     private static class DataNodeClassification {

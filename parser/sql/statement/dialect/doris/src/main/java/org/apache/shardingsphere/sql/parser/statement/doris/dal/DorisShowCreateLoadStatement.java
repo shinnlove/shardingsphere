@@ -24,6 +24,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dal.LoadNameS
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DALStatement;
 
 /**
+ * 表示 {@code SHOW CREATE LOAD} 的语句模型。解析结果中的{@code loadName} 由这个节点保存。
  * Show create load statement for Doris.
  */
 @Getter
@@ -32,6 +33,11 @@ public final class DorisShowCreateLoadStatement extends DALStatement {
     
     private LoadNameSegment loadName;
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public DorisShowCreateLoadStatement(final DatabaseType databaseType) {
         super(databaseType);
     }

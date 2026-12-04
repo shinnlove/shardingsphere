@@ -26,6 +26,7 @@ import org.apache.shardingsphere.proxy.backend.session.ConnectionSession;
 import java.util.Optional;
 
 /**
+ * Proxy 后端执行中的{@code CharsetSetExecutor}，保存数据库方言类型、客户端连接会话。
  * Set charset executor.
  */
 @RequiredArgsConstructor
@@ -33,6 +34,7 @@ public final class CharsetSetExecutor {
     
     private final DatabaseType databaseType;
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
     /**

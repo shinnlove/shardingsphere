@@ -26,6 +26,7 @@ import org.apache.shardingsphere.infra.metadata.database.ShardingSphereDatabase;
 import org.apache.shardingsphere.infra.session.query.QueryContext;
 
 /**
+ * 由 {@link org.apache.shardingsphere.driver.executor.engine.DriverExecuteExecutor#execute} 构造。
  * Execute query callback factory.
  */
 @RequiredArgsConstructor
@@ -34,9 +35,10 @@ public final class ExecuteQueryCallbackFactory {
     private final JDBCDriverType type;
     
     /**
+     * 本方法包含 {@link StatementExecuteQueryCallback}、{@link PreparedStatementExecuteQueryCallback} 的构造逻辑。
      * Create new instance of execute query callback.
-     * @param database database
-     * @param queryContext query context
+     * @param database 数据库 (database)
+     * @param queryContext 本次查询的语句、实参及连接上下文 (query context)
      * @return created instance
      */
     public ExecuteQueryCallback newInstance(final ShardingSphereDatabase database, final QueryContext queryContext) {

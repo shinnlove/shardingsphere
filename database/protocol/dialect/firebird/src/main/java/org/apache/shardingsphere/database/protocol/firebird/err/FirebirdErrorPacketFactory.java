@@ -26,6 +26,7 @@ import org.apache.shardingsphere.database.protocol.firebird.packet.generic.Fireb
 import org.apache.shardingsphere.infra.spi.type.typed.TypedSPILoader;
 
 /**
+ * 从 {@link #newInstance} 可进入数据库线协议的处理逻辑。
  * Error packet factory for Firebird.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

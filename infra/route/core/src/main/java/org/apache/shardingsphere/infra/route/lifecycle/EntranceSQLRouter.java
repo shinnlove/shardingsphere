@@ -28,6 +28,7 @@ import org.apache.shardingsphere.infra.session.query.QueryContext;
 import java.util.Collection;
 
 /**
+ * 继承 {@link SQLRouter}，声明更具体的接口契约。
  * Entrance SQL router.
  * 
  * @param <T> type of rule
@@ -35,14 +36,15 @@ import java.util.Collection;
 public interface EntranceSQLRouter<T extends ShardingSphereRule> extends SQLRouter<T> {
     
     /**
+     * 创建本次请求的路由映射。
      * Create route context.
      *
-     * @param queryContext query context
-     * @param globalRuleMetaData global rule meta data
-     * @param database database
-     * @param rule rule
-     * @param tableNames table names
-     * @param props configuration properties
+     * @param queryContext 本次查询的语句、实参及连接上下文 (query context)
+     * @param globalRuleMetaData 全局规则元数据 (global rule meta data)
+     * @param database 数据库 (database)
+     * @param rule 当前规则 (rule)
+     * @param tableNames 参与语句的表名集合 (table names)
+     * @param props 配置属性 (configuration properties)
      * @return route context
      */
     RouteContext createRouteContext(QueryContext queryContext, RuleMetaData globalRuleMetaData, ShardingSphereDatabase database, T rule, Collection<String> tableNames, ConfigurationProperties props);

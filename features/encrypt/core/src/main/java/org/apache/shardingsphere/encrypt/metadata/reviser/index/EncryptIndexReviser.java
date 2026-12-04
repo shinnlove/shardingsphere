@@ -29,6 +29,7 @@ import java.util.LinkedHashSet;
 import java.util.Optional;
 
 /**
+ * 列加密中的{@code EncryptIndexReviser}，保存{@code encryptTable}。
  * Encrypt index reviser.
  */
 @RequiredArgsConstructor
@@ -36,6 +37,11 @@ public final class EncryptIndexReviser implements IndexReviser<EncryptRule> {
     
     private final EncryptTable encryptTable;
     
+    /**
+     * 满足 {@code originalMetaData.getColumns().isEmpty()}时返回 {@code Optional.empty()}.
+     *
+     * @see IndexReviser#revise
+     */
     @Override
     public Optional<IndexMetaData> revise(final String tableName, final IndexMetaData originalMetaData, final Collection<TableMetaData> originalTableMetaDataList,
                                           final Collection<TableMetaData> indexNameRecoveryCandidateTables, final EncryptRule rule) {

@@ -40,6 +40,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link PaginationContextEngine#createPaginationContext} 构造。
  * Pagination context engine for row number.
  */
 @RequiredArgsConstructor
@@ -48,11 +49,12 @@ public final class RowNumberPaginationContextEngine {
     private final DialectPaginationOption option;
     
     /**
+     * 创建分页上下文。
      * Create pagination context.
      *
-     * @param expressions expressions
+     * @param expressions 表达式集合 (expressions)
      * @param projectionsContext projections context
-     * @param params SQL parameters
+     * @param params 当前调用的参数列表 (SQL parameters)
      * @return pagination context
      */
     public PaginationContext createPaginationContext(final Collection<ExpressionSegment> expressions, final ProjectionsContext projectionsContext, final List<Object> params) {
@@ -65,6 +67,13 @@ public final class RowNumberPaginationContextEngine {
         return rowNumberExpressions.isEmpty() ? new PaginationContext(null, null, params) : createPaginationWithRowNumber(rowNumberExpressions, params);
     }
     
+    /**
+     * 取得当前游标行号表达式集合.
+     *
+     * @param allExpressions all expressions
+     * @param rowNumberAlias 当前游标行号别名
+     * @return 当前游标行号表达式集合
+     */
     private Collection<BinaryOperationExpression> getRowNumberExpressions(final Collection<ExpressionSegment> allExpressions, final String rowNumberAlias) {
         List<BinaryOperationExpression> result = new LinkedList<>();
         for (ExpressionSegment each : allExpressions) {
@@ -75,6 +84,12 @@ public final class RowNumberPaginationContextEngine {
         return result;
     }
     
+    /**
+     * 满足 {@code Strings.isNullOrEmpty(rowNumberColumnName)}时返回 {@code Optional.empty()}.
+     *
+     * @param projectionsContext projections context
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<String> findRowNumberAlias(final ProjectionsContext projectionsContext) {
         String rowNumberColumnName = option.getRowNumberColumnName();
         if (Strings.isNullOrEmpty(rowNumberColumnName)) {
@@ -84,6 +99,13 @@ public final class RowNumberPaginationContextEngine {
         return result.isPresent() ? result : Optional.of(rowNumberColumnName);
     }
     
+    /**
+     * 上层入口见 {@link #getRowNumberExpressions}.
+     *
+     * @param predicate predicate
+     * @param rowNumberAlias 当前游标行号别名
+     * @return 条件满足时返回 true
+     */
     private boolean isRowNumberColumn(final ExpressionSegment predicate, final String rowNumberAlias) {
         if (predicate instanceof BinaryOperationExpression) {
             ExpressionSegment left = ((BinaryOperationExpression) predicate).getLeft();
@@ -96,6 +118,12 @@ public final class RowNumberPaginationContextEngine {
         return false;
     }
     
+    /**
+     * 上层入口见 {@link #getRowNumberExpressions}.
+     *
+     * @param predicate predicate
+     * @return 条件满足时返回 true
+     */
     private boolean isCompareCondition(final ExpressionSegment predicate) {
         if (predicate instanceof BinaryOperationExpression) {
             String operator = ((BinaryOperationExpression) predicate).getOperator();
@@ -104,6 +132,13 @@ public final class RowNumberPaginationContextEngine {
         return false;
     }
     
+    /**
+     * 创建分页包含当前游标行号.构造过程使用 {@link PaginationContext}.
+     *
+     * @param rowNumberPredicates row number predicates
+     * @param params 当前调用的参数列表
+     * @return {@code PaginationContext} 类型的结果
+     */
     private PaginationContext createPaginationWithRowNumber(final Collection<BinaryOperationExpression> rowNumberPredicates, final List<Object> params) {
         RowNumberValueSegment offset = null;
         RowNumberValueSegment rowCount = null;
@@ -132,6 +167,13 @@ public final class RowNumberPaginationContextEngine {
         return new PaginationContext(offset, rowCount, params);
     }
     
+    /**
+     * 创建当前游标行号值片段.构造过程使用 {@link NumberLiteralRowNumberValueSegment}.
+     *
+     * @param expression 表达式
+     * @param boundOpened bound opened
+     * @return {@code RowNumberValueSegment} 类型的结果
+     */
     private RowNumberValueSegment createRowNumberValueSegment(final ExpressionSegment expression, final boolean boundOpened) {
         int startIndex = expression.getStartIndex();
         int stopIndex = expression.getStopIndex();

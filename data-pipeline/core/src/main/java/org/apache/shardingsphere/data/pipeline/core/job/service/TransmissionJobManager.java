@@ -38,6 +38,7 @@ import java.util.Optional;
 import java.util.stream.IntStream;
 
 /**
+ * 数据管道中的{@code TransmissionJobManager}，保存{@code jobType}。
  * Transmission job manager.
  */
 @RequiredArgsConstructor
@@ -47,9 +48,10 @@ public final class TransmissionJobManager {
     private final PipelineJobType jobType;
     
     /**
+     * 处理 {@code getJobItemInfos} 时使用 {@link PipelineJobConfigurationManager}、{@link TransmissionJobItemInfo}。
      * Get job infos.
      *
-     * @param jobId job ID
+     * @param jobId 作业标识 (job ID)
      * @return job item infos
      */
     @SuppressWarnings("unchecked")
@@ -74,9 +76,10 @@ public final class TransmissionJobManager {
     }
     
     /**
+     * 为 {@link #getJobItemInfos} 计算所需结果，返回路径使用 {@code 0}。
      * Get inventory finished percentage.
      *
-     * @param jobItemProgress job item progress
+     * @param jobItemProgress 作业分片进度 (job item progress)
      * @return inventory finished percentage
      */
     public static int getInventoryFinishedPercentage(final TransmissionJobItemProgress jobItemProgress) {
@@ -90,9 +93,10 @@ public final class TransmissionJobManager {
     }
     
     /**
+     * 取得作业进度。
      * Get job progress.
      *
-     * @param jobConfig pipeline job configuration
+     * @param jobConfig 作业配置 (pipeline job configuration)
      * @return each sharding item progress
      */
     public Map<Integer, TransmissionJobItemProgress> getJobProgress(final PipelineJobConfiguration jobConfig) {

@@ -23,6 +23,7 @@ import org.apache.shardingsphere.database.protocol.mysql.packet.command.MySQLCom
 import org.apache.shardingsphere.database.protocol.mysql.payload.MySQLPacketPayload;
 
 /**
+ * 表示 {@code MySQLComBinlogDumpCommand} 协议包。
  * COM_BINLOG_DUMP command packet for MySQL.
  *
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/page_protocol_com_binlog_dump.html">COM_BINLOG_DUMP</a>
@@ -51,6 +52,11 @@ public final class MySQLComBinlogDumpCommandPacket extends MySQLCommandPacket {
         this.binlogFilename = binlogFilename;
     }
     
+    /**
+     * 由 {@code payload.readInt4()} 初始化 {@code binlogPos}.
+     *
+     * @param payload 协议负载
+     */
     public MySQLComBinlogDumpCommandPacket(final MySQLPacketPayload payload) {
         super(MySQLCommandPacketType.COM_BINLOG_DUMP);
         binlogPos = payload.readInt4();
@@ -59,6 +65,9 @@ public final class MySQLComBinlogDumpCommandPacket extends MySQLCommandPacket {
         binlogFilename = payload.readStringEOF();
     }
     
+    /**
+     * 此方法实现 {@link MySQLCommandPacket#doWrite} 定义的契约.
+     */
     @Override
     protected void doWrite(final MySQLPacketPayload payload) {
         payload.writeInt4(binlogPos);

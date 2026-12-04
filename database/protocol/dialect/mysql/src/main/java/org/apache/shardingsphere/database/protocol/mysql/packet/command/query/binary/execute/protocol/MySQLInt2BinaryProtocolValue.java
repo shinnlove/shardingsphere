@@ -20,10 +20,16 @@ package org.apache.shardingsphere.database.protocol.mysql.packet.command.query.b
 import org.apache.shardingsphere.database.protocol.mysql.payload.MySQLPacketPayload;
 
 /**
+ * 由 {@link MySQLBinaryProtocolValueFactory#setInt2BinaryProtocolValue} 构造。调用方可通过 {@link MySQLBinaryProtocolValue} 的契约使用该实现。
  * Binary protocol value for int2 for MySQL.
  */
 public final class MySQLInt2BinaryProtocolValue implements MySQLBinaryProtocolValue {
     
+    /**
+     * 从协议负载解码当前值.
+     *
+     * @see MySQLBinaryProtocolValue#read
+     */
     @Override
     public Object read(final MySQLPacketPayload payload, final boolean unsigned) {
         if (unsigned) {
@@ -32,6 +38,11 @@ public final class MySQLInt2BinaryProtocolValue implements MySQLBinaryProtocolVa
         return payload.getByteBuf().readShortLE();
     }
     
+    /**
+     * 将调用交给 {@code payload.writeInt2}.
+     *
+     * @see MySQLBinaryProtocolValue#write
+     */
     @Override
     public void write(final MySQLPacketPayload payload, final Object value) {
         payload.writeInt2((Integer) value);

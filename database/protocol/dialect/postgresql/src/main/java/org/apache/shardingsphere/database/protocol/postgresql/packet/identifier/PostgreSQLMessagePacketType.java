@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.database.exception.core.exception.protocol.DatabaseProtocolException;
 
 /**
+ * 枚举 数据库线协议中的{@code PostgreSQLMessagePacketType} 取值。
  * Message packet for PostgreSQL.
  * 
  * @see <a href="https://www.postgresql.org/docs/13/protocol-message-formats.html">Message Formats</a>
@@ -93,9 +94,10 @@ public enum PostgreSQLMessagePacketType implements PostgreSQLIdentifierTag {
     private final char value;
     
     /**
+     * 校验失败的分支使用 {@code DatabaseProtocolException} 说明失败原因。
      * Value of integer.
      *
-     * @param value integer value
+     * @param value 值 (integer value)
      * @return command packet type enum
      * @throws DatabaseProtocolException database protocol exception
      */

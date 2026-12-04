@@ -20,6 +20,7 @@ package org.apache.shardingsphere.infra.spi.type.ordered;
 import org.apache.shardingsphere.infra.spi.ShardingSphereSPI;
 
 /**
+ * 继承 {@link ShardingSphereSPI}，声明更具体的接口契约。
  * Ordered SPI.
  * 
  * @param <T> type
@@ -27,6 +28,7 @@ import org.apache.shardingsphere.infra.spi.ShardingSphereSPI;
 public interface OrderedSPI<T> extends ShardingSphereSPI {
     
     /**
+     * 提供该扩展参与有序服务匹配时的顺序。
      * Get order of load.
      *
      * @return load order
@@ -34,6 +36,7 @@ public interface OrderedSPI<T> extends ShardingSphereSPI {
     int getOrder();
     
     /**
+     * 返回该扩展处理的目标类型，供按类型选择实现。
      * Get type class.
      *
      * @return type class

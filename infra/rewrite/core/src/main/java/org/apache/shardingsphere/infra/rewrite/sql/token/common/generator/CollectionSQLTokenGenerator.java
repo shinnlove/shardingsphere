@@ -23,6 +23,7 @@ import org.apache.shardingsphere.infra.rewrite.sql.token.common.pojo.SQLToken;
 import java.util.Collection;
 
 /**
+ * 识别 {@code CollectionSQL} 对应的改写位置，向 SQL 改写上下文提供替换或插入所需的标记。
  * SQL token generator for collection.
  * 
  * @param <T> type of SQL statement context

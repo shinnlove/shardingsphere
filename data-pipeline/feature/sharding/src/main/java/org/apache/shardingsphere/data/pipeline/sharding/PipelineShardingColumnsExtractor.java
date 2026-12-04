@@ -36,10 +36,16 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 通过 {@link PipelineRequiredColumnsExtractor} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code ShardingRuleConfiguration.class}。
  * Pipeline sharding columns extractor.
  */
 public final class PipelineShardingColumnsExtractor implements PipelineRequiredColumnsExtractor<ShardingRuleConfiguration> {
     
+    /**
+     * 取得表和必需各列映射.
+     *
+     * @see PipelineRequiredColumnsExtractor#getTableAndRequiredColumnsMap
+     */
     @Override
     public Map<ShardingSphereIdentifier, Collection<String>> getTableAndRequiredColumnsMap(final ShardingRuleConfiguration ruleConfig,
                                                                                            final Collection<ShardingSphereIdentifier> logicTableNames) {
@@ -66,6 +72,12 @@ public final class PipelineShardingColumnsExtractor implements PipelineRequiredC
         return result;
     }
     
+    /**
+     * 提取分片各列.
+     *
+     * @param shardingStrategy 分片策略
+     * @return 结果集合，元素类型为 {@code String}
+     */
     private Set<String> extractShardingColumns(final ShardingStrategyConfiguration shardingStrategy) {
         if (shardingStrategy instanceof StandardShardingStrategyConfiguration) {
             return Collections.singleton(((StandardShardingStrategyConfiguration) shardingStrategy).getShardingColumn());
@@ -76,11 +88,21 @@ public final class PipelineShardingColumnsExtractor implements PipelineRequiredC
         return Collections.emptySet();
     }
     
+    /**
+     * 排序值为 {@code ShardingOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return ShardingOrder.ORDER;
     }
     
+    /**
+     * 匹配的目标类型为 {@code ShardingRuleConfiguration.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<ShardingRuleConfiguration> getTypeClass() {
         return ShardingRuleConfiguration.class;

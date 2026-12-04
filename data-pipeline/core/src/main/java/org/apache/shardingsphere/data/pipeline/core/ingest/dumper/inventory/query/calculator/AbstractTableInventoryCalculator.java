@@ -27,6 +27,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
+ * 数据管道中的{@code AbstractTableInventoryCalculator}，保存{@code canceling}、{@code currentStatement}。
  * Abstract table inventory calculator.
  *
  * @param <S> the type of result
@@ -38,10 +39,20 @@ public abstract class AbstractTableInventoryCalculator<S> implements TableInvent
     
     private final AtomicReference<Statement> currentStatement = new AtomicReference<>();
     
+    /**
+     * 将调用交给 {@code currentStatement.set}.
+     *
+     * @param statement 语句
+     */
     protected final void setCurrentStatement(final Statement statement) {
         currentStatement.set(statement);
     }
     
+    /**
+     * 对 {@code canceling} 执行更新取值操作.
+     *
+     * @see org.apache.shardingsphere.data.pipeline.core.consistencycheck.PipelineCancellable#cancel
+     */
     @SneakyThrows(SQLException.class)
     @Override
     public void cancel() {
@@ -63,6 +74,7 @@ public abstract class AbstractTableInventoryCalculator<S> implements TableInvent
     }
     
     /**
+     * 取 {@code canceling.get} 的返回值作为本次调用结果。
      * Is canceling.
      *
      * @return is canceling or not

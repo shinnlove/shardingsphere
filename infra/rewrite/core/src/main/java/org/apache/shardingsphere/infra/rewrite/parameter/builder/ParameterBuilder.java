@@ -20,11 +20,13 @@ package org.apache.shardingsphere.infra.rewrite.parameter.builder;
 import java.util.List;
 
 /**
+ * 定义 SQL 改写中的扩展契约。可从实现 {@link org.apache.shardingsphere.infra.rewrite.parameter.builder.impl.GroupedParameterBuilder} 进入具体处理。
  * Parameter builder.
  */
 public interface ParameterBuilder {
     
     /**
+     * 取得参数列表。
      * Get parameters.
      *
      * @return parameters

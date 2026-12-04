@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 从 {@link #queryEncryptAlgorithms} 可进入MCP 服务的处理逻辑。
  * Encrypt rule inspection service.
  */
 public final class EncryptRuleInspectionService {

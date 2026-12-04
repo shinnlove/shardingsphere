@@ -49,6 +49,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
+ * MCP 服务中的{@code MCPJdbcStatementExecutor}，保存{@code runtimeDatabases}、{@code transactionResourceManager}。
  * MCP JDBC statement executor.
  */
 @RequiredArgsConstructor
@@ -85,6 +86,15 @@ public final class MCPJdbcStatementExecutor {
         }
     }
     
+    /**
+     * 根据 JDBC 失败的分类返回相应的 MCP 异常，保留原始 SQLException 供调用方诊断.
+     *
+     * @param executionRequest 执行请求
+     * @param classificationResult classification result
+     * @param databaseCapability database capability
+     * @param cause cause
+     * @return {@code RuntimeException} 类型的结果
+     */
     private RuntimeException createExecutionException(final SQLExecutionRequest executionRequest, final ClassificationResult classificationResult,
                                                       final MCPDatabaseCapability databaseCapability, final SQLException cause) {
         MCPJDBCErrorCategory category = MCPJDBCExceptionClassifier.classify(databaseCapability.getDatabaseType(), cause);
@@ -102,6 +112,13 @@ public final class MCPJdbcStatementExecutor {
         }
     }
     
+    /**
+     * 查找事务连接.
+     *
+     * @param executionRequest 执行请求
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @throws MCPTransactionStateException 命中方法体中的异常分支
+     */
     private Optional<Connection> findTransactionConnection(final SQLExecutionRequest executionRequest) {
         try {
             return transactionResourceManager.findTransactionConnection(executionRequest.getSessionId(), executionRequest.getDatabase());
@@ -110,6 +127,14 @@ public final class MCPJdbcStatementExecutor {
         }
     }
     
+    /**
+     * 异常分支抛出 {@code MCPTransactionStateException}.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @return 数据库连接
+     * @throws SQLException 处理过程中抛出此异常
+     * @throws MCPTransactionStateException 命中方法体中的异常分支
+     */
     private Connection openOwnedConnection(final String databaseName) throws SQLException {
         try {
             return openConnection(databaseName);
@@ -118,6 +143,16 @@ public final class MCPJdbcStatementExecutor {
         }
     }
     
+    /**
+     * 上层入口见 {@link #execute}.
+     *
+     * @param connection 数据库连接
+     * @param executionRequest 执行请求
+     * @param classificationResult classification result
+     * @param databaseCapability database capability
+     * @return {@code SQLExecutionResult} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private SQLExecutionResult executeWithBorrowedConnection(final Connection connection, final SQLExecutionRequest executionRequest,
                                                              final ClassificationResult classificationResult, final MCPDatabaseCapability databaseCapability) throws SQLException {
         applySchema(connection, executionRequest.getSchema(), databaseCapability.getSchemaExecutionSemantics());
@@ -136,6 +171,15 @@ public final class MCPJdbcStatementExecutor {
         }
     }
     
+    /**
+     * 由 {@link #executeWithBorrowedConnection} 和 {@link #executeWithOwnedConnection} 复用该处理步骤.
+     *
+     * @param connection 数据库连接
+     * @param executionRequest 执行请求
+     * @param classificationResult classification result
+     * @return {@code SQLExecutionResult} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private SQLExecutionResult executeWithStatement(final Connection connection, final SQLExecutionRequest executionRequest,
                                                     final ClassificationResult classificationResult) throws SQLException {
         try (Statement statement = connection.createStatement()) {
@@ -151,6 +195,15 @@ public final class MCPJdbcStatementExecutor {
         }
     }
     
+    /**
+     * 上层入口见 {@link #executeWithOwnedConnection}.
+     *
+     * @param connection 数据库连接
+     * @param executionRequest 执行请求
+     * @param classificationResult classification result
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private SQLExecutionResult executeWithReadOnlyConnection(final Connection connection, final SQLExecutionRequest executionRequest,
                                                              final ClassificationResult classificationResult) throws SQLException {
         boolean originalReadOnly = connection.isReadOnly();
@@ -215,6 +268,13 @@ public final class MCPJdbcStatementExecutor {
         }
     }
     
+    /**
+     * {@code previousFailure}为空时返回 {@code failure}.
+     *
+     * @param previousFailure previous failure
+     * @param failure failure
+     * @return {@code Throwable} 类型的结果
+     */
     private Throwable appendFailure(final Throwable previousFailure, final SQLException failure) {
         if (null == previousFailure) {
             return failure;
@@ -232,6 +292,17 @@ public final class MCPJdbcStatementExecutor {
         }
     }
     
+    /**
+     * 由 {@link #executeWithStatement} 和 {@link #executeWithReadOnlyConnection} 复用该处理步骤.
+     *
+     * @param statement 语句
+     * @param executionRequest 执行请求
+     * @param classificationResult classification result
+     * @return {@code SQLExecutionResult} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
+     * @throws QueryDidNotReturnResultSetException 命中方法体中的异常分支
+     * @throws StatementClassNotSupportedException 命中方法体中的异常分支
+     */
     private SQLExecutionResult executeStatement(final Statement statement, final SQLExecutionRequest executionRequest,
                                                 final ClassificationResult classificationResult) throws SQLException {
         boolean hasResultSet = statement.execute(classificationResult.getNormalizedSql());
@@ -254,6 +325,15 @@ public final class MCPJdbcStatementExecutor {
         }
     }
     
+    /**
+     * 创建JDBC 结果集结果.构造过程使用 {@link SQLExecutionColumnDefinition}.
+     *
+     * @param resultSet JDBC 结果集
+     * @param executionRequest 执行请求
+     * @param classificationResult classification result
+     * @return {@code SQLExecutionResult} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private SQLExecutionResult createResultSetResult(final ResultSet resultSet, final SQLExecutionRequest executionRequest, final ClassificationResult classificationResult) throws SQLException {
         ResultSetMetaData resultSetMetaData = resultSet.getMetaData();
         LinkedList<SQLExecutionColumnDefinition> columns = new LinkedList<>();

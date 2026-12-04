@@ -48,6 +48,7 @@ import java.time.ZonedDateTime;
 import java.util.Date;
 
 /**
+ * 从 {@link #convertToProtobufMessage} 可进入数据管道的处理逻辑。
  * Column value convert utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

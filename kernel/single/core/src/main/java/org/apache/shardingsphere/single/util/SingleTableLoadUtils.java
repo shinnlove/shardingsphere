@@ -36,6 +36,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #getExcludedTables} 可进入单表规则的处理逻辑。
  * Single table load utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -100,11 +101,12 @@ public final class SingleTableLoadUtils {
     }
     
     /**
+     * 转换到实际数据节点集合。
      * Convert tables to data nodes.
      *
-     * @param databaseName database name
-     * @param databaseType database type
-     * @param dataNodes data nodes
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param databaseType 数据库方言类型 (database type)
+     * @param dataNodes 实际数据节点集合 (data nodes)
      * @return data nodes
      */
     public static Collection<DataNode> convertToDataNodes(final String databaseName, final DatabaseType databaseType, final Collection<String> dataNodes) {
@@ -112,11 +114,12 @@ public final class SingleTableLoadUtils {
     }
     
     /**
+     * 转换到实际数据节点集合包含默认Schema 名称。
      * Convert tables to data nodes with resolved default schema name.
      *
-     * @param defaultSchemaName resolved default schema name
-     * @param databaseType database type
-     * @param dataNodes data nodes
+     * @param defaultSchemaName 默认Schema 名称 (resolved default schema name)
+     * @param databaseType 数据库方言类型 (database type)
+     * @param dataNodes 实际数据节点集合 (data nodes)
      * @return data nodes
      */
     public static Collection<DataNode> convertToDataNodesWithDefaultSchemaName(final String defaultSchemaName, final DatabaseType databaseType, final Collection<String> dataNodes) {
@@ -124,9 +127,10 @@ public final class SingleTableLoadUtils {
     }
     
     /**
+     * 处理 {@code getAllTablesNodeStr} 时使用 {@link DatabaseTypeRegistry}。
      * Get all tables node string.
      *
-     * @param databaseType database type
+     * @param databaseType 数据库方言类型 (database type)
      * @return node string for all tables
      */
     public static String getAllTablesNodeStr(final DatabaseType databaseType) {
@@ -135,11 +139,12 @@ public final class SingleTableLoadUtils {
     }
     
     /**
+     * 处理 {@code getAllTablesNodeStrFromDataSource} 时使用 {@link DatabaseTypeRegistry}。
      * Get all tables node string for data source.
      *
-     * @param databaseType database type
-     * @param dataSourceName data source name
-     * @param schemaName schema name
+     * @param databaseType 数据库方言类型 (database type)
+     * @param dataSourceName 数据源名称 (data source name)
+     * @param schemaName Schema 名称 (schema name)
      * @return node string for all tables
      */
     public static String getAllTablesNodeStrFromDataSource(final DatabaseType databaseType, final String dataSourceName, final String schemaName) {
@@ -150,12 +155,13 @@ public final class SingleTableLoadUtils {
     }
     
     /**
+     * 取得实际数据节点字符串。
      * Get data node String.
      *
-     * @param databaseType database type
-     * @param dataSourceName data source name
-     * @param schemaName schema name
-     * @param tableName table name
+     * @param databaseType 数据库方言类型 (database type)
+     * @param dataSourceName 数据源名称 (data source name)
+     * @param schemaName Schema 名称 (schema name)
+     * @param tableName 表名 (table name)
      * @return data node string
      */
     public static String getDataNodeString(final DatabaseType databaseType, final String dataSourceName, final String schemaName, final String tableName) {
@@ -163,10 +169,25 @@ public final class SingleTableLoadUtils {
         return dialectDatabaseMetaData.getSchemaOption().isSchemaAvailable() ? formatDataNode(dataSourceName, schemaName, tableName) : formatDataNode(dataSourceName, tableName);
     }
     
+    /**
+     * 取 {@code String.format} 的返回值作为本次调用结果.
+     *
+     * @param dataSourceName 数据源名称
+     * @param tableName 表名
+     * @return {@code String} 类型的结果
+     */
     private static String formatDataNode(final String dataSourceName, final String tableName) {
         return String.format("%s.%s", dataSourceName, tableName);
     }
     
+    /**
+     * 取 {@code String.format} 的返回值作为本次调用结果.
+     *
+     * @param dataSourceName 数据源名称
+     * @param schemaName Schema 名称
+     * @param tableName 表名
+     * @return {@code String} 类型的结果
+     */
     private static String formatDataNode(final String dataSourceName, final String schemaName, final String tableName) {
         return String.format("%s.%s.%s", dataSourceName, schemaName, tableName);
     }

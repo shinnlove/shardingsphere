@@ -25,12 +25,14 @@ import org.apache.shardingsphere.agent.core.yaml.AgentYamlEngine;
 import java.io.InputStream;
 
 /**
+ * 保存 {@code AdvisorsLoader} 的 YAML 配置形态。
  * YAML advisors configuration loader.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class YamlAdvisorsConfigurationLoader {
     
     /**
+     * 在处理过程中构造 {@link YamlAdvisorsConfiguration}。
      * Load advisors configuration.
      *
      * @param inputStream input stream

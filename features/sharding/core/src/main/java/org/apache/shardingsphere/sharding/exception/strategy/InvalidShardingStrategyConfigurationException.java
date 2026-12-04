@@ -21,12 +21,19 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.sharding.exception.ShardingSQLException;
 
 /**
+ * 在 数据分片 路径上报告 {@code InvalidShardingStrategyConfiguration} 错误。
  * Invalid sharding strategy configuration exception.
  */
 public final class InvalidShardingStrategyConfigurationException extends ShardingSQLException {
     
     private static final long serialVersionUID = -5874317771225005670L;
     
+    /**
+     * 以 {@code XOpenSQLState.GENERAL_ERROR} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param strategyLevel strategy level
+     * @param strategyType 策略类型
+     */
     public InvalidShardingStrategyConfigurationException(final String strategyLevel, final String strategyType) {
         super(XOpenSQLState.GENERAL_ERROR, 60, "Invalid %s strategy '%s', strategy does not match data nodes.", strategyLevel, strategyType);
     }

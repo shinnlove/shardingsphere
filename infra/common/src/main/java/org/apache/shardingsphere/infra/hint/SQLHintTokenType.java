@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 枚举 {@code SQLHintTokenType} 取值。
  * SQL hint token type.
  */
 @RequiredArgsConstructor

@@ -26,6 +26,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
+ * 从 {@link #findRequirements} 可进入MCP 服务的处理逻辑。
  * Shadow algorithm property template service.
  */
 public final class ShadowAlgorithmPropertyTemplateService {
@@ -42,6 +43,11 @@ public final class ShadowAlgorithmPropertyTemplateService {
         return TEMPLATES.getOrDefault(Objects.toString(algorithmType, "").trim().toUpperCase(Locale.ENGLISH), List.of());
     }
     
+    /**
+     * 处理 {@code createTemplates} 时使用 {@link AlgorithmPropertyRequirement}.
+     *
+     * @return 结果
+     */
     private static Map<String, List<AlgorithmPropertyRequirement>> createTemplates() {
         Map<String, List<AlgorithmPropertyRequirement>> result = new LinkedHashMap<>(3, 1F);
         result.put("SQL_HINT", List.of());

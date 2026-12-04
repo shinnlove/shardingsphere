@@ -24,6 +24,7 @@ import org.apache.shardingsphere.infra.config.keygen.KeyGenerateStrategiesConfig
 import javax.validation.constraints.NotBlank;
 
 /**
+ * {@code SequenceKeyGenerateStrategiesRuleConfiguration}，保存{@code keyGeneratorName}、{@code keyGenerateSequence}。
  * Sequence key generate strategies rule configuration.
  */
 @RequiredArgsConstructor
@@ -36,6 +37,11 @@ public final class SequenceKeyGenerateStrategiesRuleConfiguration implements Key
     @NotBlank
     private final String keyGenerateSequence;
     
+    /**
+     * 返回固定值 {@code "sequence"}.
+     *
+     * @see KeyGenerateStrategiesConfiguration#getKeyGenerateType
+     */
     @Override
     public String getKeyGenerateType() {
         return "sequence";

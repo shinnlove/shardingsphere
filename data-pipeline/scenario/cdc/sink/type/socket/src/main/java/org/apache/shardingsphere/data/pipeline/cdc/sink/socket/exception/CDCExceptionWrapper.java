@@ -20,6 +20,7 @@ package org.apache.shardingsphere.data.pipeline.cdc.sink.socket.exception;
 import lombok.Getter;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.cdc.sink.socket.handler.CDCBackendHandler#streamData} 构造。
  * CDC exception wrapper.
  */
 @Getter

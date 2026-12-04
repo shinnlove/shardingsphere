@@ -26,6 +26,7 @@ import java.sql.Timestamp;
 import java.util.Calendar;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.postgresql.ingest.incremental.dumper.PostgreSQLIncrementalDumper#dump} 构造。调用方可通过 {@link BaseTimestampUtils} 的契约使用该实现。
  * Timestamp utility class of PostgreSQL.
  */
 @RequiredArgsConstructor
@@ -33,11 +34,21 @@ public final class PostgreSQLTimestampUtils implements BaseTimestampUtils {
     
     private final TimestampUtils timestampUtils;
     
+    /**
+     * 取 {@code timestampUtils.toTime} 的返回值作为本次调用结果.
+     *
+     * @see BaseTimestampUtils#toTime
+     */
     @Override
     public Time toTime(final Calendar cal, final String input) throws SQLException {
         return timestampUtils.toTime(cal, input);
     }
     
+    /**
+     * 取 {@code timestampUtils.toTimestamp} 的返回值作为本次调用结果.
+     *
+     * @see BaseTimestampUtils#toTimestamp
+     */
     @Override
     public Timestamp toTimestamp(final Calendar cal, final String input) throws SQLException {
         return timestampUtils.toTimestamp(cal, input);

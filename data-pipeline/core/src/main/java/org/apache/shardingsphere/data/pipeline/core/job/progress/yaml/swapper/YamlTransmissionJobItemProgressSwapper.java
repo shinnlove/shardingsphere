@@ -24,6 +24,8 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.infra.spi.type.typed.TypedSPILoader;
 
 /**
+ * 将 YAML 节点转换为 {@code TransmissionJobItemProgress}，供规则或配置的 Java API 使用。可在
+ * {@link org.apache.shardingsphere.data.pipeline.core.job.type.PipelineJobOption#getYamlJobItemProgressSwapper} 查看构造位置。
  * YAML transmission job item progress swapper.
  */
 public final class YamlTransmissionJobItemProgressSwapper implements YamlPipelineJobItemProgressSwapper<YamlTransmissionJobItemProgress, TransmissionJobItemProgress> {
@@ -32,6 +34,11 @@ public final class YamlTransmissionJobItemProgressSwapper implements YamlPipelin
     
     private final YamlJobItemIncrementalTasksProgressSwapper incrementalTasksProgressSwapper = new YamlJobItemIncrementalTasksProgressSwapper();
     
+    /**
+     * 将 Java 配置写成对应的 YAML 配置节点.
+     *
+     * @see org.apache.shardingsphere.infra.util.yaml.swapper.YamlConfigurationSwapper#swapToYamlConfiguration
+     */
     @Override
     public YamlTransmissionJobItemProgress swapToYamlConfiguration(final TransmissionJobItemProgress progress) {
         YamlTransmissionJobItemProgress result = new YamlTransmissionJobItemProgress();
@@ -45,6 +52,11 @@ public final class YamlTransmissionJobItemProgressSwapper implements YamlPipelin
         return result;
     }
     
+    /**
+     * 从 YAML 节点还原对应的 Java 配置对象.
+     *
+     * @see org.apache.shardingsphere.infra.util.yaml.swapper.YamlConfigurationSwapper#swapToObject
+     */
     @Override
     public TransmissionJobItemProgress swapToObject(final YamlTransmissionJobItemProgress yamlProgress) {
         TransmissionJobItemProgress result = new TransmissionJobItemProgress();
@@ -58,6 +70,11 @@ public final class YamlTransmissionJobItemProgressSwapper implements YamlPipelin
         return result;
     }
     
+    /**
+     * 返回固定值 {@code YamlTransmissionJobItemProgress.class}.
+     *
+     * @see YamlPipelineJobItemProgressSwapper#getYamlProgressClass
+     */
     @Override
     public Class<YamlTransmissionJobItemProgress> getYamlProgressClass() {
         return YamlTransmissionJobItemProgress.class;

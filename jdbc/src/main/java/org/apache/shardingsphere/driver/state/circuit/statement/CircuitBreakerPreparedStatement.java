@@ -44,6 +44,7 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * JDBC 驱动中的{@code CircuitBreakerPreparedStatement}，保存{@code statementManager}。
  * Circuit breaker preparedStatement.
  */
 public final class CircuitBreakerPreparedStatement extends AbstractUnsupportedOperationPreparedStatement {
@@ -59,6 +60,9 @@ public final class CircuitBreakerPreparedStatement extends AbstractUnsupportedOp
     public void setNull(final int parameterIndex, final int sqlType, final String typeName) {
     }
     
+    /**
+     * 此实现保留空方法体，调用后直接返回.
+     */
     @Override
     public void setBoolean(final int parameterIndex, final boolean x) {
     }
@@ -75,6 +79,9 @@ public final class CircuitBreakerPreparedStatement extends AbstractUnsupportedOp
     public void setInt(final int parameterIndex, final int x) {
     }
     
+    /**
+     * 此实现保留空方法体，调用后直接返回.
+     */
     @Override
     public void setLong(final int parameterIndex, final long x) {
     }
@@ -91,6 +98,9 @@ public final class CircuitBreakerPreparedStatement extends AbstractUnsupportedOp
     public void setBigDecimal(final int parameterIndex, final BigDecimal x) {
     }
     
+    /**
+     * 此实现保留空方法体，调用后直接返回.
+     */
     @Override
     public void setString(final int parameterIndex, final String x) {
     }
@@ -107,18 +117,30 @@ public final class CircuitBreakerPreparedStatement extends AbstractUnsupportedOp
     public void setDate(final int parameterIndex, final Date x, final Calendar cal) {
     }
     
+    /**
+     * 此实现保留空方法体，调用后直接返回.
+     */
     @Override
     public void setTime(final int parameterIndex, final Time x) {
     }
     
+    /**
+     * 此实现保留空方法体，调用后直接返回.
+     */
     @Override
     public void setTime(final int parameterIndex, final Time x, final Calendar cal) {
     }
     
+    /**
+     * 此实现保留空方法体，调用后直接返回.
+     */
     @Override
     public void setTimestamp(final int parameterIndex, final Timestamp x) {
     }
     
+    /**
+     * 此实现保留空方法体，调用后直接返回.
+     */
     @Override
     public void setTimestamp(final int parameterIndex, final Timestamp x, final Calendar cal) {
     }
@@ -139,30 +161,51 @@ public final class CircuitBreakerPreparedStatement extends AbstractUnsupportedOp
     public void setUnicodeStream(final int parameterIndex, final InputStream x, final int length) {
     }
     
+    /**
+     * 此实现保留空方法体，调用后直接返回.
+     */
     @Override
     public void setBinaryStream(final int parameterIndex, final InputStream x, final int length) {
     }
     
+    /**
+     * 此实现保留空方法体，调用后直接返回.
+     */
     @Override
     public void setBinaryStream(final int parameterIndex, final InputStream x, final long length) {
     }
     
+    /**
+     * 此实现保留空方法体，调用后直接返回.
+     */
     @Override
     public void setBinaryStream(final int parameterIndex, final InputStream x) {
     }
     
+    /**
+     * 此实现保留空方法体，调用后直接返回.
+     */
     @Override
     public void clearParameters() {
     }
     
+    /**
+     * 此实现保留空方法体，调用后直接返回.
+     */
     @Override
     public void setObject(final int parameterIndex, final Object x) {
     }
     
+    /**
+     * 此实现保留空方法体，调用后直接返回.
+     */
     @Override
     public void setObject(final int parameterIndex, final Object x, final int targetSqlType) {
     }
     
+    /**
+     * 此实现保留空方法体，调用后直接返回.
+     */
     @Override
     public void setObject(final int parameterIndex, final Object x, final int targetSqlType, final int scaleOrLength) {
     }
@@ -172,22 +215,37 @@ public final class CircuitBreakerPreparedStatement extends AbstractUnsupportedOp
         return false;
     }
     
+    /**
+     * 此实现保留空方法体，调用后直接返回.
+     */
     @Override
     public void clearBatch() {
     }
     
+    /**
+     * 此实现保留空方法体，调用后直接返回.
+     */
     @Override
     public void addBatch() {
     }
     
+    /**
+     * 此实现保留空方法体，调用后直接返回.
+     */
     @Override
     public void setCharacterStream(final int parameterIndex, final Reader reader, final int length) {
     }
     
+    /**
+     * 此实现保留空方法体，调用后直接返回.
+     */
     @Override
     public void setCharacterStream(final int parameterIndex, final Reader reader, final long length) {
     }
     
+    /**
+     * 此实现保留空方法体，调用后直接返回.
+     */
     @Override
     public void setCharacterStream(final int parameterIndex, final Reader reader) {
     }
@@ -220,10 +278,16 @@ public final class CircuitBreakerPreparedStatement extends AbstractUnsupportedOp
     public void setArray(final int parameterIndex, final Array x) {
     }
     
+    /**
+     * 此实现保留空方法体，调用后直接返回.
+     */
     @Override
     public void setURL(final int parameterIndex, final URL x) {
     }
     
+    /**
+     * 此实现直接返回 null.
+     */
     @Override
     public ParameterMetaData getParameterMetaData() {
         return null;
@@ -238,56 +302,93 @@ public final class CircuitBreakerPreparedStatement extends AbstractUnsupportedOp
         return new int[]{-1};
     }
     
+    /**
+     * 创建 {@link CircuitBreakerConnection} 作为返回值.
+     */
     @Override
     public Connection getConnection() {
         return new CircuitBreakerConnection();
     }
     
+    /**
+     * 创建 {@link CircuitBreakerResultSet} 作为返回值.
+     */
     @Override
     public ResultSet getGeneratedKeys() {
         return new CircuitBreakerResultSet();
     }
     
+    /**
+     * 此实现返回固定数值 {@code 0}.
+     */
     @Override
     public int getResultSetHoldability() {
         return 0;
     }
     
+    /**
+     * 创建 {@link CircuitBreakerResultSet} 作为返回值.
+     */
     @Override
     public ResultSet getResultSet() {
         return new CircuitBreakerResultSet();
     }
     
+    /**
+     * 取得JDBC 结果集并发模式.
+     */
     @Override
     public int getResultSetConcurrency() {
         return ResultSet.CONCUR_READ_ONLY;
     }
     
+    /**
+     * 取得结果集类型.
+     */
     @Override
     public int getResultSetType() {
         return ResultSet.TYPE_FORWARD_ONLY;
     }
     
+    /**
+     * 此实现对 {@code isAccumulate} 的判断固定为 {@code false}.
+     *
+     * @see org.apache.shardingsphere.driver.jdbc.adapter.AbstractStatementAdapter#isAccumulate
+     */
     @Override
     protected boolean isAccumulate() {
         return false;
     }
     
+    /**
+     * 取 {@code Collections.emptyList} 的返回值作为本次调用结果.
+     *
+     * @see org.apache.shardingsphere.driver.jdbc.adapter.AbstractStatementAdapter#getRoutedStatements
+     */
     @Override
     protected Collection<? extends Statement> getRoutedStatements() {
         return Collections.emptyList();
     }
     
+    /**
+     * 创建 {@link CircuitBreakerResultSet} 作为返回值.
+     */
     @Override
     public ResultSet executeQuery() {
         return new CircuitBreakerResultSet();
     }
     
+    /**
+     * 此实现返回固定数值 {@code -1}.
+     */
     @Override
     public int executeUpdate() {
         return -1;
     }
     
+    /**
+     * 此实现保留空方法体，调用后直接返回.
+     */
     @Override
     protected void closeExecutor() {
     }

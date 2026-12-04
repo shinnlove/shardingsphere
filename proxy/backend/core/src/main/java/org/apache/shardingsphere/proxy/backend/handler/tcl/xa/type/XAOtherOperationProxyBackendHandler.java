@@ -25,6 +25,7 @@ import org.apache.shardingsphere.proxy.backend.response.header.ResponseHeader;
 import java.sql.SQLException;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.backend.handler.tcl.xa.XATCLProxyBackendHandlerFactory#newInstance} 构造。调用方可通过 {@link ProxyBackendHandler} 的契约使用该实现。
  * XA other operation proxy backend handler.
  */
 @RequiredArgsConstructor
@@ -32,6 +33,11 @@ public final class XAOtherOperationProxyBackendHandler implements ProxyBackendHa
     
     private final DatabaseProxyConnector databaseProxyConnector;
     
+    /**
+     * 取 {@code databaseProxyConnector.execute} 的返回值作为本次调用结果.
+     *
+     * @see ProxyBackendHandler#execute
+     */
     @Override
     public ResponseHeader execute() throws SQLException {
         return databaseProxyConnector.execute();

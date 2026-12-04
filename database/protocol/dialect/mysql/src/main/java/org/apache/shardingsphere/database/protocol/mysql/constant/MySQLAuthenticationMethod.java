@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.database.protocol.constant.AuthenticationMethod;
 
 /**
+ * 枚举 数据库线协议中的{@code MySQLAuthenticationMethod} 取值。
  * Authentication method for MySQL.
  *
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/page_protocol_connection_phase_authentication_methods.html">Authentication Method</a>

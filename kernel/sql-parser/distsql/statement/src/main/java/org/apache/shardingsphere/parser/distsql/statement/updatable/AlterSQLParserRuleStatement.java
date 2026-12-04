@@ -23,6 +23,7 @@ import org.apache.shardingsphere.distsql.statement.type.rdl.rule.global.GlobalRu
 import org.apache.shardingsphere.parser.distsql.segment.CacheOptionSegment;
 
 /**
+ * {@code AlterSQLParserRuleStatement}，保存{@code parseTreeCache}、{@code sqlStatementCache}。
  * Alter SQL parser rule statement.
  */
 @RequiredArgsConstructor

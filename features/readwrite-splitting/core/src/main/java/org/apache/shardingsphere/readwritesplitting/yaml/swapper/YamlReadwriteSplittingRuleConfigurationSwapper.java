@@ -36,12 +36,18 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 
 /**
+ * 将 YAML 节点转换为 {@code ReadwriteSplittingRuleConfiguration}，供规则或配置的 Java API 使用。通过 {@link YamlRuleConfigurationSwapper} 的 SPI 描述文件注册。
  * YAML readwrite-splitting rule configuration swapper.
  */
 public final class YamlReadwriteSplittingRuleConfigurationSwapper implements YamlRuleConfigurationSwapper<YamlReadwriteSplittingRuleConfiguration, ReadwriteSplittingRuleConfiguration> {
     
     private final YamlAlgorithmConfigurationSwapper algorithmSwapper = new YamlAlgorithmConfigurationSwapper();
     
+    /**
+     * 将 Java 配置写成对应的 YAML 配置节点.
+     *
+     * @see org.apache.shardingsphere.infra.util.yaml.swapper.YamlConfigurationSwapper#swapToYamlConfiguration
+     */
     @Override
     public YamlReadwriteSplittingRuleConfiguration swapToYamlConfiguration(final ReadwriteSplittingRuleConfiguration data) {
         YamlReadwriteSplittingRuleConfiguration result = new YamlReadwriteSplittingRuleConfiguration();
@@ -53,6 +59,12 @@ public final class YamlReadwriteSplittingRuleConfigurationSwapper implements Yam
         return result;
     }
     
+    /**
+     * 将 Java 配置写成对应的 YAML 配置节点.
+     *
+     * @param dataSourceGroupRuleConfig 数据源分组规则配置
+     * @return 结果
+     */
     private YamlReadwriteSplittingDataSourceGroupRuleConfiguration swapToYamlConfiguration(final ReadwriteSplittingDataSourceGroupRuleConfiguration dataSourceGroupRuleConfig) {
         YamlReadwriteSplittingDataSourceGroupRuleConfiguration result = new YamlReadwriteSplittingDataSourceGroupRuleConfiguration();
         result.setWriteDataSourceName(dataSourceGroupRuleConfig.getWriteDataSourceName());
@@ -64,6 +76,11 @@ public final class YamlReadwriteSplittingRuleConfigurationSwapper implements Yam
         return result;
     }
     
+    /**
+     * 从 YAML 节点还原对应的 Java 配置对象.
+     *
+     * @see org.apache.shardingsphere.infra.util.yaml.swapper.YamlConfigurationSwapper#swapToObject
+     */
     @Override
     public ReadwriteSplittingRuleConfiguration swapToObject(final YamlReadwriteSplittingRuleConfiguration yamlConfig) {
         Collection<ReadwriteSplittingDataSourceGroupRuleConfiguration> dataSources = yamlConfig.getDataSourceGroups().entrySet().stream()
@@ -75,9 +92,10 @@ public final class YamlReadwriteSplittingRuleConfigurationSwapper implements Yam
     }
     
     /**
+     * 从 YAML 节点还原对应的 Java 配置对象。
      * Swap a named YAML data source group to object.
      *
-     * @param name data source group name
+     * @param name 名称 (data source group name)
      * @param yamlDataSourceGroupRuleConfig YAML data source group configuration
      * @return data source group rule configuration
      */
@@ -92,16 +110,31 @@ public final class YamlReadwriteSplittingRuleConfigurationSwapper implements Yam
                 : TransactionalReadQueryStrategy.valueOf(yamlDataSourceGroupRuleConfig.getTransactionalReadQueryStrategy());
     }
     
+    /**
+     * 匹配的目标类型为 {@code ReadwriteSplittingRuleConfiguration.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<ReadwriteSplittingRuleConfiguration> getTypeClass() {
         return ReadwriteSplittingRuleConfiguration.class;
     }
     
+    /**
+     * 规则在 YAML 中的标签为 {@code "READWRITE_SPLITTING"}.
+     *
+     * @see YamlRuleConfigurationSwapper#getRuleTagName
+     */
     @Override
     public String getRuleTagName() {
         return "READWRITE_SPLITTING";
     }
     
+    /**
+     * 排序值为 {@code ReadwriteSplittingOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return ReadwriteSplittingOrder.ORDER;

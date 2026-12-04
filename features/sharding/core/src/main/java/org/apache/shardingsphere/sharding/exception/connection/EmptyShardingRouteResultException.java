@@ -21,12 +21,16 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.sharding.exception.ShardingSQLException;
 
 /**
+ * 在 数据分片 路径上报告 {@code EmptyShardingRouteResult} 错误。可从 {@link org.apache.shardingsphere.sharding.route.engine.checker.ddl.ShardingPrepareRouteContextChecker#check} 的构造位置查看触发条件。
  * Empty sharding route result exception.
  */
 public final class EmptyShardingRouteResultException extends ShardingSQLException {
     
     private static final long serialVersionUID = -6548076668933945656L;
     
+    /**
+     * 以 {@code XOpenSQLState.NOT_FOUND} 标记该异常所属的 SQL 错误类别.
+     */
     public EmptyShardingRouteResultException() {
         super(XOpenSQLState.NOT_FOUND, 41, "Can not get route result, please check your sharding rule configuration.");
     }

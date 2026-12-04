@@ -26,6 +26,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * Agent 插件中的{@code AdviceFactory}，保存{@code classLoaderContext}。
  * Advice factory.
  */
 @RequiredArgsConstructor

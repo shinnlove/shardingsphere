@@ -21,6 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.mode.repository.cluster.ClusterPersistRepository;
 
 /**
+ * 数据管道中的{@code PipelineJobFacade}，保存{@code job}、{@code configuration}、偏移量。
  * Pipeline job facade.
  */
 @Getter
@@ -34,6 +35,11 @@ public final class PipelineJobFacade {
     
     private final PipelineJobCheckGovernanceRepository check;
     
+    /**
+     * 初始化 {@code job}，由 {@code PipelineJobGovernanceRepository} 承担该对象内的相应职责.
+     *
+     * @param repository 持久化仓库
+     */
     public PipelineJobFacade(final ClusterPersistRepository repository) {
         job = new PipelineJobGovernanceRepository(repository);
         configuration = new PipelineJobConfigurationGovernanceRepository(repository);

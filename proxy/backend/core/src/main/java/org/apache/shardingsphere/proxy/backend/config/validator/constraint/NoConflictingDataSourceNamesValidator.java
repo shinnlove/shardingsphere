@@ -28,6 +28,7 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #isValid} 可进入Proxy 后端执行的处理逻辑。
  * No conflicting data source names validator.
  */
 public final class NoConflictingDataSourceNamesValidator implements ConstraintValidator<NoConflictingDataSourceNames, ProxyConfigurationLoadResult> {

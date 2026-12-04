@@ -21,12 +21,16 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.ConnectionSQLException;
 
 /**
+ * 报告 {@code CircuitBreak} 错误。
  * Circuit break exception.
  */
 public final class CircuitBreakException extends ConnectionSQLException {
     
     private static final long serialVersionUID = 6339672680026286798L;
     
+    /**
+     * 以 {@code XOpenSQLState.GENERAL_WARNING} 标记该异常所属的 SQL 错误类别.
+     */
     public CircuitBreakException() {
         super(XOpenSQLState.GENERAL_WARNING, 10, "Circuit break open, the request has been ignored.");
     }

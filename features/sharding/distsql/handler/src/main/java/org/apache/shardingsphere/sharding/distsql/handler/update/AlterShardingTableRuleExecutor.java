@@ -33,6 +33,7 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link AlterShardingTableRuleStatement} 对应的 DistSQL 更新操作。通过 {@link org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor} 的 SPI 描述文件注册。
  * Alter sharding table rule executor.
  */
 @DistSQLExecutorCurrentRuleRequired(ShardingRule.class)
@@ -43,21 +44,41 @@ public final class AlterShardingTableRuleExecutor implements DatabaseRuleAlterEx
     
     private ShardingRule rule;
     
+    /**
+     * 执行更新前的规则约束检查.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#checkBeforeUpdate
+     */
     @Override
     public void checkBeforeUpdate(final AlterShardingTableRuleStatement sqlStatement) {
         ShardingTableRuleStatementChecker.checkAlteration(database, sqlStatement.getRules(), rule.getConfiguration());
         checkUniqueActualDataNodes(sqlStatement);
     }
     
+    /**
+     * 检查唯一实际实际数据节点集合.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private void checkUniqueActualDataNodes(final AlterShardingTableRuleStatement sqlStatement) {
         rule.getShardingRuleChecker().checkToBeAddedDataNodes(ShardingTableRuleStatementConverter.convertDataNodes(sqlStatement.getRules()), true);
     }
     
+    /**
+     * 收集这条管理语句要求变更的规则配置.
+     *
+     * @see DatabaseRuleAlterExecutor#buildToBeAlteredRuleConfiguration
+     */
     @Override
     public ShardingRuleConfiguration buildToBeAlteredRuleConfiguration(final AlterShardingTableRuleStatement sqlStatement) {
         return ShardingTableRuleStatementConverter.convert(sqlStatement.getRules());
     }
     
+    /**
+     * 计算该管理语句要求移除的规则配置.
+     *
+     * @see DatabaseRuleAlterExecutor#buildToBeDroppedRuleConfiguration
+     */
     @Override
     public ShardingRuleConfiguration buildToBeDroppedRuleConfiguration(final ShardingRuleConfiguration toBeAlteredRuleConfig) {
         ShardingRuleConfiguration result = new ShardingRuleConfiguration();
@@ -79,11 +100,21 @@ public final class AlterShardingTableRuleExecutor implements DatabaseRuleAlterEx
         return result;
     }
     
+    /**
+     * 适用的规则类型为 {@code ShardingRule.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.aware.DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<ShardingRule> getRuleClass() {
         return ShardingRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code AlterShardingTableRuleStatement.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#getType
+     */
     @Override
     public Class<AlterShardingTableRuleStatement> getType() {
         return AlterShardingTableRuleStatement.class;

@@ -23,25 +23,44 @@ import org.apache.shardingsphere.sql.parser.statement.postgresql.dal.PostgreSQLL
 import org.apache.shardingsphere.sql.parser.statement.postgresql.dal.PostgreSQLResetParameterStatement;
 
 /**
+ * 通过 {@link DialectDALStatementBroadcastRouteDecider} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "PostgreSQL"}。
  * Dialect DAL statement broadcast route decider for PostgreSQL.
  */
 public final class PostgreSQLDALStatementBroadcastRouteDecider implements DialectDALStatementBroadcastRouteDecider {
     
+    /**
+     * 此方法实现 {@link DialectDALStatementBroadcastRouteDecider#isDataSourceBroadcastRoute} 定义的契约.
+     */
     @Override
     public boolean isDataSourceBroadcastRoute(final DALStatement sqlStatement) {
         return sqlStatement instanceof PostgreSQLResetParameterStatement || sqlStatement instanceof PostgreSQLLoadStatement;
     }
     
+    /**
+     * 此实现对 {@code isInstanceBroadcastRoute} 的判断固定为 {@code false}.
+     *
+     * @see DialectDALStatementBroadcastRouteDecider#isInstanceBroadcastRoute
+     */
     @Override
     public boolean isInstanceBroadcastRoute(final DALStatement sqlStatement) {
         return false;
     }
     
+    /**
+     * 此实现对 {@code isDataSourceUnicastRoute} 的判断固定为 {@code false}.
+     *
+     * @see DialectDALStatementBroadcastRouteDecider#isDataSourceUnicastRoute
+     */
     @Override
     public boolean isDataSourceUnicastRoute(final DALStatement sqlStatement) {
         return false;
     }
     
+    /**
+     * 适用的数据库方言为 {@code "PostgreSQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "PostgreSQL";

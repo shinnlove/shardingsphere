@@ -24,11 +24,13 @@ import java.util.Collection;
 import java.util.Map;
 
 /**
+ * 定义 扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.infra.metadata.statistics.collector.postgresql.PostgreSQLTableStatisticsCollector}。
  * Table statistics collector.
  */
 public interface DialectTableStatisticsCollector extends TypedSPI {
     
     /**
+     * 取得Schema名。
      * Get schema name.
      *
      * @return schema name
@@ -36,6 +38,7 @@ public interface DialectTableStatisticsCollector extends TypedSPI {
     String getSchemaName();
     
     /**
+     * 取得表名。
      * Get table name.
      *
      * @return table name

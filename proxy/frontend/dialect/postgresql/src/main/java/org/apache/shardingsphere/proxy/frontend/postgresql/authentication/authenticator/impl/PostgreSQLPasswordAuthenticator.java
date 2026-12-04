@@ -23,16 +23,25 @@ import org.apache.shardingsphere.infra.metadata.user.ShardingSphereUser;
 import org.apache.shardingsphere.proxy.frontend.postgresql.authentication.authenticator.PostgreSQLAuthenticator;
 
 /**
+ * 扩展 {@link PostgreSQLAuthenticator}，提供 {@code PostgreSQLPasswordAuthenticator} 的专用实现。
  * Password authenticator for PostgreSQL.
  */
 public final class PostgreSQLPasswordAuthenticator implements PostgreSQLAuthenticator {
     
+    /**
+     * 此方法实现 {@link org.apache.shardingsphere.authentication.Authenticator#authenticate} 定义的契约.
+     */
     @Override
     public boolean authenticate(final ShardingSphereUser user, final Object[] authInfo) {
         String password = (String) authInfo[0];
         return Strings.isNullOrEmpty(user.getPassword()) || user.getPassword().equals(password);
     }
     
+    /**
+     * 取 {@code PostgreSQLAuthenticationMethod.PASSWORD.getMethodName} 的返回值作为本次调用结果.
+     *
+     * @see org.apache.shardingsphere.authentication.Authenticator#getAuthenticationMethodName
+     */
     @Override
     public String getAuthenticationMethodName() {
         return PostgreSQLAuthenticationMethod.PASSWORD.getMethodName();

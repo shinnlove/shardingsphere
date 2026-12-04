@@ -21,6 +21,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
+ * 集中定义数据分片使用的常量，例如 {@code STANDARD}。
  * Sharding convert DistSQL constants.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

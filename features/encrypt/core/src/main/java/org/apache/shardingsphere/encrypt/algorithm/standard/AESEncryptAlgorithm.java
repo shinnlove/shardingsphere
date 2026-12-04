@@ -37,6 +37,7 @@ import java.util.Optional;
 import java.util.Properties;
 
 /**
+ * 通过 {@link EncryptAlgorithm} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "AES"}。
  * AES encrypt algorithm.
  */
 public final class AESEncryptAlgorithm implements EncryptAlgorithm {
@@ -56,12 +57,18 @@ public final class AESEncryptAlgorithm implements EncryptAlgorithm {
     @Getter
     private final EncryptAlgorithmMetaData metaData = new EncryptAlgorithmMetaData(true, true, false, byte[].class);
     
+    /** 配置属性.  */
     private Properties props;
     
     private CryptographicAlgorithm cryptographicAlgorithm;
     
     private String aesEncoder;
     
+    /**
+     * 从配置属性初始化本实现需要的运行参数.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#init
+     */
     @Override
     public void init(final Properties props) {
         this.props = props;
@@ -69,27 +76,51 @@ public final class AESEncryptAlgorithm implements EncryptAlgorithm {
         aesEncoder = getConfiguredEncoder(props);
     }
     
+    /**
+     * 校验失败的分支使用 {@code AlgorithmInitializationException} 说明失败原因.
+     *
+     * @param props 配置属性
+     * @return 结果
+     */
     private String getConfiguredEncoder(final Properties props) {
         String result = props.getProperty(AES_ENCODER, DEFAULT_AES_ENCODER).trim().toUpperCase(Locale.ENGLISH);
         ShardingSpherePreconditions.checkContains(SUPPORTED_ENCODERS, result, () -> new AlgorithmInitializationException(this, String.format("Encoder must be `%s`", SUPPORTED_ENCODERS), AES_ENCODER));
         return result;
     }
     
+    /**
+     * 取 {@code cryptographicAlgorithm.encrypt} 的返回值作为本次调用结果.
+     *
+     * @see EncryptAlgorithm#encrypt
+     */
     @Override
     public byte[] encrypt(final Object plainValue, final AlgorithmSQLContext algorithmSQLContext) {
         return cryptographicAlgorithm.encrypt(plainValue, CryptographicContext.DEFAULT);
     }
     
+    /**
+     * 此方法实现 {@link EncryptAlgorithm#decrypt} 定义的契约.
+     */
     @Override
     public Object decrypt(final Object cipherValue, final AlgorithmSQLContext algorithmSQLContext) {
         return null == cipherValue ? null : cryptographicAlgorithm.decrypt((byte[]) cipherValue, CryptographicContext.DEFAULT);
     }
     
+    /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果.
+     *
+     * @see EncryptAlgorithm#getEncoder
+     */
     @Override
     public Optional<String> getEncoder() {
         return Optional.ofNullable(aesEncoder);
     }
     
+    /**
+     * 处理 {@code toConfiguration} 时使用 {@link Property}、{@link AlgorithmConfiguration}.
+     *
+     * @see EncryptAlgorithm#toConfiguration
+     */
     @Override
     public AlgorithmConfiguration toConfiguration() {
         String digestAlgorithmName = props.getProperty(DIGEST_ALGORITHM_NAME).toUpperCase();
@@ -101,6 +132,11 @@ public final class AESEncryptAlgorithm implements EncryptAlgorithm {
         return new AlgorithmConfiguration(getType(), result);
     }
     
+    /**
+     * 此实现的类型标识为 {@code "AES"}.
+     *
+     * @see org.apache.shardingsphere.infra.algorithm.core.ShardingSphereAlgorithm#getType
+     */
     @Override
     public String getType() {
         return "AES";

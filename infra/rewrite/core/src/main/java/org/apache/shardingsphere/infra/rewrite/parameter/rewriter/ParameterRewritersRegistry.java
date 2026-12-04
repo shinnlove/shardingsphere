@@ -20,6 +20,7 @@ package org.apache.shardingsphere.infra.rewrite.parameter.rewriter;
 import java.util.Collection;
 
 /**
+ * 定义 SQL 改写中的{@code ParameterRewritersRegistry} 契约。
  * Parameter rewriters registry.
  */
 public interface ParameterRewritersRegistry {

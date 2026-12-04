@@ -35,15 +35,17 @@ import java.util.LinkedList;
 import java.util.Optional;
 
 /**
+ * 从 {@link #convert} 可进入联邦查询的处理逻辑。
  * Subquery projection converter. 
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class SubqueryProjectionConverter {
     
     /**
+     * 语句片段为空时返回 {@code Optional.empty()}。
      * Convert subquery projection segment to SQL node.
      *
-     * @param segment subquery projection segment
+     * @param segment 语句片段 (subquery projection segment)
      * @return SQL node
      */
     public static Optional<SqlNode> convert(final SubqueryProjectionSegment segment) {
@@ -59,6 +61,13 @@ public final class SubqueryProjectionConverter {
                 : Optional.of(sqlNode);
     }
     
+    /**
+     * 转换包含别名.
+     *
+     * @param sqlNode SQL节点
+     * @param alias 别名
+     * @return {@code SqlNode} 类型的结果
+     */
     private static SqlNode convertWithAlias(final SqlNode sqlNode, final String alias) {
         Collection<SqlNode> sqlNodes = new LinkedList<>();
         sqlNodes.add(sqlNode);

@@ -36,6 +36,7 @@ import java.util.LinkedList;
 import java.util.Optional;
 
 /**
+ * 表示 {@code CREATE ROUTINE LOAD} 的语句模型。解析结果中的{@code database}、{@code jobName}、{@code table} 由这个节点保存。
  * Create routine load statement for Doris.
  */
 @Getter
@@ -72,11 +73,17 @@ public final class DorisCreateRoutineLoadStatement extends DMLStatement {
     
     private String comment;
     
+    /**
+     * 将数据库方言传给 {@code DMLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public DorisCreateRoutineLoadStatement(final DatabaseType databaseType) {
         super(databaseType);
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get database.
      *
      * @return database segment
@@ -86,6 +93,7 @@ public final class DorisCreateRoutineLoadStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get job name.
      *
      * @return job name segment
@@ -95,6 +103,7 @@ public final class DorisCreateRoutineLoadStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get table.
      *
      * @return table segment
@@ -104,6 +113,7 @@ public final class DorisCreateRoutineLoadStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get merge type.
      *
      * @return merge type
@@ -113,6 +123,7 @@ public final class DorisCreateRoutineLoadStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get column separator.
      *
      * @return column separator
@@ -122,6 +133,7 @@ public final class DorisCreateRoutineLoadStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get where segment.
      *
      * @return where segment
@@ -131,6 +143,7 @@ public final class DorisCreateRoutineLoadStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get preceding filter expression.
      *
      * @return preceding filter expression
@@ -140,6 +153,7 @@ public final class DorisCreateRoutineLoadStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get delete on expression.
      *
      * @return delete on expression
@@ -149,6 +163,7 @@ public final class DorisCreateRoutineLoadStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get order by segment.
      *
      * @return order by segment
@@ -158,6 +173,7 @@ public final class DorisCreateRoutineLoadStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get job properties.
      *
      * @return job properties segment
@@ -167,6 +183,7 @@ public final class DorisCreateRoutineLoadStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get data source.
      *
      * @return data source
@@ -176,6 +193,7 @@ public final class DorisCreateRoutineLoadStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get data source properties.
      *
      * @return data source properties segment
@@ -185,6 +203,7 @@ public final class DorisCreateRoutineLoadStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get comment.
      *
      * @return comment

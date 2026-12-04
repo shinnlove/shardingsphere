@@ -24,16 +24,31 @@ import java.sql.SQLException;
 import java.util.Collection;
 
 /**
+ * 在 运行模式与元数据治理 路径上报告 {@code LoadTableMetaDataFailed} 错误。可从 {@link org.apache.shardingsphere.mode.metadata.persist.metadata.DatabaseMetaDataPersistFacade#persistAlteredTables}
+ * 的构造位置查看触发条件。
  * Load table meta data failed exception.
  */
 public final class LoadTableMetaDataFailedException extends MetaDataSQLException {
     
     private static final long serialVersionUID = -1815882437319677159L;
     
+    /**
+     * 以 {@code XOpenSQLState.GENERAL_ERROR} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param cause cause
+     */
     public LoadTableMetaDataFailedException(final String databaseName, final SQLException cause) {
         super(XOpenSQLState.GENERAL_ERROR, 12, cause, "Load table meta data failed for database '%s'.", databaseName);
     }
     
+    /**
+     * 以 {@code XOpenSQLState.GENERAL_ERROR} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param needReloadTables need reload tables
+     * @param cause cause
+     */
     public LoadTableMetaDataFailedException(final String databaseName, final Collection<String> needReloadTables, final SQLException cause) {
         super(XOpenSQLState.GENERAL_ERROR, 12, cause, "Load table meta data failed for database '%s' and tables '%s'.", databaseName, String.join(", ", needReloadTables));
     }

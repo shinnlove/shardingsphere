@@ -28,11 +28,15 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.frontend.postgresql.command.PostgreSQLCommandExecutorFactory#getCommandExecutor} 构造。调用方可通过 {@link CommandExecutor} 的契约使用该实现。
  * Unsupported command executor for PostgreSQL.
  */
 @RequiredArgsConstructor
 public final class PostgreSQLUnsupportedCommandExecutor implements CommandExecutor {
     
+    /**
+     * 此方法实现 {@link CommandExecutor#execute} 定义的契约.
+     */
     @Override
     public Collection<DatabasePacket> execute() {
         // TODO consider what severity and error code to use

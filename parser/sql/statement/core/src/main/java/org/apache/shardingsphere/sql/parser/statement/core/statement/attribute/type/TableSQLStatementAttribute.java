@@ -26,6 +26,7 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.PrepareStatement#createAttributes} 构造。调用方可通过 {@link SQLStatementAttribute} 的契约使用该实现。
  * Table SQL statement attribute.
  */
 @RequiredArgsConstructor

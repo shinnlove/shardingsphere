@@ -30,6 +30,7 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 补充 {@code CURSOR HELD} 在绑定阶段需要的上下文，供规则处理已解析的语句。可在 {@link org.apache.shardingsphere.infra.binder.context.SQLStatementContextFactory#getDDLStatementContext} 查看构造位置。
  * Cursor held SQL statement context.
  */
 @Getter
@@ -41,6 +42,11 @@ public final class CursorHeldSQLStatementContext implements SQLStatementContext,
     
     private CursorStatementContext cursorStatementContext;
     
+    /**
+     * 初始化 {@code tablesContext}，由 {@code TablesContext} 承担该对象内的相应职责.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     public CursorHeldSQLStatementContext(final SQLStatement sqlStatement) {
         this.sqlStatement = sqlStatement;
         tablesContext = new TablesContext(Collections.emptyList());
@@ -56,16 +62,27 @@ public final class CursorHeldSQLStatementContext implements SQLStatementContext,
         tablesContext = cursorStatementContext.getTablesContext();
     }
     
+    /**
+     * 此方法实现 {@link WhereContextAvailable#getWhereSegments} 定义的契约.
+     */
     @Override
     public Collection<WhereSegment> getWhereSegments() {
         return null == cursorStatementContext ? Collections.emptyList() : cursorStatementContext.getWhereSegments();
     }
     
+    /**
+     * 取得列片段集合.
+     *
+     * @see WhereContextAvailable#getColumnSegments
+     */
     @Override
     public Collection<ColumnSegment> getColumnSegments() {
         return null == cursorStatementContext ? Collections.emptyList() : cursorStatementContext.getColumnSegments();
     }
     
+    /**
+     * 此方法实现 {@link WhereContextAvailable#getJoinConditions} 定义的契约.
+     */
     @Override
     public Collection<BinaryOperationExpression> getJoinConditions() {
         return null == cursorStatementContext ? Collections.emptyList() : cursorStatementContext.getJoinConditions();

@@ -35,6 +35,7 @@ import org.apache.shardingsphere.mode.manager.ContextManager;
 import java.util.Properties;
 
 /**
+ * 执行与 {@link CheckMigrationStatement} 对应的 DistSQL 更新操作。通过 {@link DistSQLUpdateExecutor} 的 SPI 描述文件注册。
  * Check migration job executor.
  */
 public final class CheckMigrationJobExecutor implements DistSQLUpdateExecutor<CheckMigrationStatement> {
@@ -43,6 +44,11 @@ public final class CheckMigrationJobExecutor implements DistSQLUpdateExecutor<Ch
     
     private final MigrationJobType jobType = new MigrationJobType();
     
+    /**
+     * 本方法包含 {@link PipelineJobConfigurationManager}、{@link CreateConsistencyCheckJobParameter} 的构造逻辑.
+     *
+     * @see DistSQLUpdateExecutor#executeUpdate
+     */
     @Override
     public void executeUpdate(final CheckMigrationStatement sqlStatement, final ContextManager contextManager) {
         AlgorithmSegment typeStrategy = sqlStatement.getTypeStrategy();
@@ -54,12 +60,22 @@ public final class CheckMigrationJobExecutor implements DistSQLUpdateExecutor<Ch
         checkJobAPI.start(new CreateConsistencyCheckJobParameter(jobId, algorithmTypeName, algorithmProps, jobConfig.getSourceDatabaseType(), jobConfig.getTargetDatabaseType()));
     }
     
+    /**
+     * 校验失败的分支使用 {@code PipelineInvalidParameterException} 说明失败原因.
+     *
+     * @param jobConfig 作业配置
+     */
     private void verifyInventoryFinished(final MigrationJobConfiguration jobConfig) {
         TransmissionJobManager transmissionJobManager = new TransmissionJobManager(jobType);
         ShardingSpherePreconditions.checkState(PipelineJobProgressDetector.isInventoryFinished(jobConfig.getJobShardingCount(), transmissionJobManager.getJobProgress(jobConfig).values()),
                 () -> new PipelineInvalidParameterException("Inventory is not finished."));
     }
     
+    /**
+     * 此实现的类型标识为 {@code CheckMigrationStatement.class}.
+     *
+     * @see DistSQLUpdateExecutor#getType
+     */
     @Override
     public Class<CheckMigrationStatement> getType() {
         return CheckMigrationStatement.class;

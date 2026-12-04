@@ -26,10 +26,14 @@ import org.apache.shardingsphere.proxy.frontend.postgresql.authentication.authen
 import java.security.MessageDigest;
 
 /**
+ * 扩展 {@link PostgreSQLAuthenticator}，提供 {@code PostgreSQLMD5PasswordAuthenticator} 的专用实现。
  * MD5 password authenticator for PostgreSQL.
  */
 public final class PostgreSQLMD5PasswordAuthenticator implements PostgreSQLAuthenticator {
     
+    /**
+     * 此方法实现 {@link org.apache.shardingsphere.authentication.Authenticator#authenticate} 定义的契约.
+     */
     @Override
     public boolean authenticate(final ShardingSphereUser user, final Object[] authInfo) {
         String md5Digest = (String) authInfo[0];
@@ -46,6 +50,11 @@ public final class PostgreSQLMD5PasswordAuthenticator implements PostgreSQLAuthe
         return "md5" + new String(Hex.encodeHex(messageDigest.digest(), true));
     }
     
+    /**
+     * 取 {@code PostgreSQLAuthenticationMethod.MD5.getMethodName} 的返回值作为本次调用结果.
+     *
+     * @see org.apache.shardingsphere.authentication.Authenticator#getAuthenticationMethodName
+     */
     @Override
     public String getAuthenticationMethodName() {
         return PostgreSQLAuthenticationMethod.MD5.getMethodName();

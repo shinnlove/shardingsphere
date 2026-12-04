@@ -31,18 +31,30 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 识别 {@code GeneratedKeyAssignment} 对应的改写位置，向 SQL 改写上下文提供替换或插入所需的标记。
  * Generated key assignment token generator.
  */
 @Setter
 public final class GeneratedKeyAssignmentTokenGenerator extends BaseGeneratedKeyTokenGenerator implements ParametersAware {
     
+    /** 参数列表.  */
     private List<Object> parameters;
     
+    /**
+     * 判定当前语句片段是否需要生成本类负责的改写标记.
+     *
+     * @see org.apache.shardingsphere.infra.rewrite.sql.token.common.generator.SQLTokenGenerator#isGenerateSQLToken
+     */
     @Override
     protected boolean isGenerateSQLToken(final InsertStatementContext insertStatementContext) {
         return insertStatementContext.getSqlStatement().getSetAssignment().isPresent();
     }
     
+    /**
+     * 生成改写标记.
+     *
+     * @see org.apache.shardingsphere.infra.rewrite.sql.token.common.generator.OptionalSQLTokenGenerator#generateSQLToken
+     */
     @Override
     public GeneratedKeyAssignmentToken generateSQLToken(final InsertStatementContext insertStatementContext) {
         Optional<GeneratedKeyContext> generatedKey = insertStatementContext.getGeneratedKeyContext();

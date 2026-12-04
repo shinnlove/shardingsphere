@@ -27,16 +27,18 @@ import org.apache.shardingsphere.mode.repository.cluster.lock.DistributedLock;
 import java.util.Properties;
 
 /**
+ * 从 {@link #getDistributedLock} 可进入运行模式与元数据治理的处理逻辑。
  * Distributed lock holder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class DistributedLockHolder {
     
     /**
+     * 取得分布式锁。
      * Get distributed lock.
      *
-     * @param lockKey lock key
-     * @param repository repository
+     * @param lockKey 锁键 (lock key)
+     * @param repository 持久化仓库 (repository)
      * @return got distributed lock
      */
     public static DistributedLock getDistributedLock(final String lockKey, final ClusterPersistRepository repository) {

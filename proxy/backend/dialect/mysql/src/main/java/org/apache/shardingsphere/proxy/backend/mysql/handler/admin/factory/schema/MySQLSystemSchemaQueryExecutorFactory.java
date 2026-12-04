@@ -33,6 +33,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 从 {@link #newInstance} 可进入Proxy 后端执行的处理逻辑。
  * MySQL system schema query executor factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -45,12 +46,13 @@ public final class MySQLSystemSchemaQueryExecutorFactory {
     }
     
     /**
+     * 满足 {@code specialTableExecutor.isPresent()}时返回 {@code specialTableExecutor}。
      * Create executor.
      *
-     * @param selectStatementContext select statement context
-     * @param sql SQL being executed
-     * @param parameters parameters
-     * @param schemaName schema name
+     * @param selectStatementContext 选择语句上下文 (select statement context)
+     * @param sql SQL (SQL being executed)
+     * @param parameters 参数列表 (parameters)
+     * @param schemaName Schema 名称 (schema name)
      * @return executor
      */
     public static Optional<DatabaseAdminExecutor> newInstance(final SelectStatementContext selectStatementContext, final String sql, final List<Object> parameters, final String schemaName) {
@@ -69,6 +71,16 @@ public final class MySQLSystemSchemaQueryExecutorFactory {
         return Optional.empty();
     }
     
+    /**
+     * 为 {@link #newInstance} 计算所需结果，返回路径使用 {@code Optional.empty()}.
+     *
+     * @param selectStatementContext 选择语句上下文
+     * @param sql SQL
+     * @param parameters 参数列表
+     * @param schemaName Schema 名称
+     * @param tableName 表名
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<DatabaseAdminExecutor> findSpecialTableExecutor(final SelectStatementContext selectStatementContext,
                                                                             final String sql, final List<Object> parameters, final String schemaName, final String tableName) {
         for (MySQLSpecialTableQueryExecutorFactory each : SPECIAL_TABLE_EXECUTOR_FACTORIES) {

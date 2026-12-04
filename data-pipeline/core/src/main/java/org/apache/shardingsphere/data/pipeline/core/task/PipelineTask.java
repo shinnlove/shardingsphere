@@ -23,6 +23,7 @@ import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
 
 /**
+ * 定义 数据管道中的扩展契约。可从实现 {@link InventoryTask} 进入具体处理。
  * Pipeline task interface.
  */
 public interface PipelineTask {
@@ -40,6 +41,7 @@ public interface PipelineTask {
     void stop();
     
     /**
+     * 取得任务标识。
      * Get task id.
      *
      * @return task id
@@ -47,6 +49,7 @@ public interface PipelineTask {
     String getTaskId();
     
     /**
+     * 取得任务进度。
      * Get task progress.
      *
      * @return task progress

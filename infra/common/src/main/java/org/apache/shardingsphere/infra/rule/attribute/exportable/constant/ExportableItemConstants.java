@@ -21,6 +21,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
+ * 集中定义ExportableItemConstants使用的常量，例如 {@code PRIMARY_DATA_SOURCE_NAME}。
  * Exportable item constants.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

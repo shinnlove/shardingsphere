@@ -25,6 +25,7 @@ import org.apache.shardingsphere.database.connector.core.metadata.data.model.Ind
 import java.util.Collection;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.yaml.schema.swapper.YamlIndexSwapper#swapToObject} 构造。
  * ShardingSphere index.
  */
 @RequiredArgsConstructor

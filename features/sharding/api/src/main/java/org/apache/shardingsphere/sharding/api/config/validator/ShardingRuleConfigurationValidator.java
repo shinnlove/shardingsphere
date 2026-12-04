@@ -30,10 +30,14 @@ import javax.validation.ConstraintValidator;
 import javax.validation.ConstraintValidatorContext;
 
 /**
+ * 从 {@link #isValid} 可进入数据分片的处理逻辑。
  * Sharding rule configuration validator.
  */
 public final class ShardingRuleConfigurationValidator implements ConstraintValidator<ValidShardingRuleConfiguration, ShardingRuleConfiguration> {
     
+    /**
+     * 实现中调用 {@code areTablesValid}.
+     */
     @Override
     public boolean isValid(final ShardingRuleConfiguration value, final ConstraintValidatorContext context) {
         return areTablesValid(value, context)
@@ -60,6 +64,15 @@ public final class ShardingRuleConfigurationValidator implements ConstraintValid
         return !(strategyConfig instanceof NoneShardingStrategyConfiguration) || addViolation("autoTables", "requires a sharding strategy other than `none`", context);
     }
     
+    /**
+     * 上层入口见 {@link #isValid}.
+     *
+     * @param strategyConfig 策略配置
+     * @param propertyName 属性名称
+     * @param ruleConfig 规则配置
+     * @param context 上下文
+     * @return 条件满足时返回 true
+     */
     private boolean isKeyGenerateStrategyValid(final KeyGenerateStrategyConfiguration strategyConfig, final String propertyName,
                                                final ShardingRuleConfiguration ruleConfig, final ConstraintValidatorContext context) {
         if (null == strategyConfig || ruleConfig.getKeyGenerators().containsKey(strategyConfig.getKeyGeneratorName())) {
@@ -72,6 +85,14 @@ public final class ShardingRuleConfigurationValidator implements ConstraintValid
         return ruleConfig.getKeyGenerateStrategies().values().stream().allMatch(each -> isKeyGenerateStrategiesValid(each, ruleConfig, context));
     }
     
+    /**
+     * 上层入口见 {@link #areKeyGenerateStrategiesValid}.
+     *
+     * @param strategyConfig 策略配置
+     * @param ruleConfig 规则配置
+     * @param context 上下文
+     * @return 条件满足时返回 true
+     */
     private boolean isKeyGenerateStrategiesValid(final KeyGenerateStrategiesConfiguration strategyConfig, final ShardingRuleConfiguration ruleConfig, final ConstraintValidatorContext context) {
         if (!(strategyConfig instanceof ColumnKeyGenerateStrategiesRuleConfiguration) && !(strategyConfig instanceof SequenceKeyGenerateStrategiesRuleConfiguration)) {
             return addViolation("keyGenerateStrategies", "must use column or sequence key generation", context);
@@ -82,6 +103,15 @@ public final class ShardingRuleConfigurationValidator implements ConstraintValid
         return true;
     }
     
+    /**
+     * {@code strategyConfig}为空时返回 {@code true}.
+     *
+     * @param strategyConfig 策略配置
+     * @param propertyName 属性名称
+     * @param ruleConfig 规则配置
+     * @param context 上下文
+     * @return 条件满足时返回 true
+     */
     private boolean isAuditStrategyValid(final ShardingAuditStrategyConfiguration strategyConfig, final String propertyName,
                                          final ShardingRuleConfiguration ruleConfig, final ConstraintValidatorContext context) {
         if (null == strategyConfig) {
@@ -91,6 +121,15 @@ public final class ShardingRuleConfigurationValidator implements ConstraintValid
                 .map(optional -> addViolation(propertyName, "references an unconfigured auditor", context)).orElse(true);
     }
     
+    /**
+     * 由 {@link #isValid} 和 {@link #areTablesValid} 复用该处理步骤.
+     *
+     * @param strategyConfig 策略配置
+     * @param propertyName 属性名称
+     * @param ruleConfig 规则配置
+     * @param context 上下文
+     * @return 条件满足时返回 true
+     */
     private boolean isShardingStrategyValid(final ShardingStrategyConfiguration strategyConfig, final String propertyName,
                                             final ShardingRuleConfiguration ruleConfig, final ConstraintValidatorContext context) {
         if (null == strategyConfig || strategyConfig instanceof NoneShardingStrategyConfiguration || ruleConfig.getShardingAlgorithms().containsKey(strategyConfig.getShardingAlgorithmName())) {
@@ -99,6 +138,14 @@ public final class ShardingRuleConfigurationValidator implements ConstraintValid
         return addViolation(propertyName, "references an unconfigured sharding algorithm", context);
     }
     
+    /**
+     * 由 {@link #isAutoTableShardingStrategyValid} 和 {@link #isKeyGenerateStrategyValid} 复用该处理步骤.
+     *
+     * @param propertyName 属性名称
+     * @param message 消息
+     * @param context 上下文
+     * @return 条件满足时返回 true
+     */
     private boolean addViolation(final String propertyName, final String message, final ConstraintValidatorContext context) {
         context.disableDefaultConstraintViolation();
         context.buildConstraintViolationWithTemplate(message).addPropertyNode(propertyName).addConstraintViolation();

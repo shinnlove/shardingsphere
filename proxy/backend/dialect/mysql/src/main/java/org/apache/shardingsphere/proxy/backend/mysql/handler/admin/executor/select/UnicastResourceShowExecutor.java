@@ -57,6 +57,8 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.backend.mysql.handler.admin.factory.withoutfrom.MySQLSelectWithoutFromAdminExecutorFactory#mockExecutor} 构造。调用方可通过
+ * {@link DatabaseAdminQueryExecutor} 的契约使用该实现。
  * Unicast resource show executor.
  */
 @RequiredArgsConstructor
@@ -70,9 +72,15 @@ public final class UnicastResourceShowExecutor implements DatabaseAdminQueryExec
     
     private ResponseHeader responseHeader;
     
+    /** 归并后的结果游标.  */
     @Getter
     private MergedResult mergedResult;
     
+    /**
+     * 处理 {@code execute} 时使用 {@link SQLBindEngine}、{@link QueryContext}.
+     *
+     * @see org.apache.shardingsphere.proxy.backend.handler.admin.executor.DatabaseAdminExecutor#execute
+     */
     @Override
     public void execute(final ConnectionSession connectionSession, final ShardingSphereMetaData metaData) throws SQLException {
         String originDatabase = connectionSession.getUsedDatabaseName();
@@ -94,6 +102,13 @@ public final class UnicastResourceShowExecutor implements DatabaseAdminQueryExec
         }
     }
     
+    /**
+     * {@code databases}为空时抛出 {@code NoDatabaseSelectedException}.
+     *
+     * @param metaData 元数据
+     * @return {@code String} 类型的结果
+     * @throws NoDatabaseSelectedException 命中方法体中的异常分支
+     */
     private String getFirstDatabaseName(final ShardingSphereMetaData metaData) {
         Collection<ShardingSphereDatabase> databases = metaData.getAllDatabases();
         if (databases.isEmpty()) {
@@ -104,6 +119,11 @@ public final class UnicastResourceShowExecutor implements DatabaseAdminQueryExec
         return result.get().getName();
     }
     
+    /**
+     * 取得单个查询结果元数据.
+     *
+     * @see DatabaseAdminQueryExecutor#getQueryResultMetaData
+     */
     @Override
     public QueryResultMetaData getQueryResultMetaData() {
         List<RawQueryResultColumnMetaData> columns = ((QueryResponseHeader) responseHeader).getQueryHeaders().stream().map(QueryHeader::getColumnLabel)
@@ -112,6 +132,12 @@ public final class UnicastResourceShowExecutor implements DatabaseAdminQueryExec
         return new RawQueryResultMetaData(columns);
     }
     
+    /**
+     * 创建单个查询结果.构造过程使用 {@link MemoryQueryResultDataRow}.
+     *
+     * @return 物理查询结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private QueryResult createQueryResult() throws SQLException {
         List<MemoryQueryResultDataRow> rows = new LinkedList<>();
         while (databaseProxyConnector.next()) {

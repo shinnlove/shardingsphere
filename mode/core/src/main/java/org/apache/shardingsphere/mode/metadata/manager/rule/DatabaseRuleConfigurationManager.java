@@ -39,6 +39,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 运行模式与元数据治理中的{@code DatabaseRuleConfigurationManager}，保存{@code metaDataContexts}、计算节点实例上下文、{@code metaDataPersistFacade}。
  * Database rule configuration manager.
  */
 @RequiredArgsConstructor
@@ -78,6 +79,12 @@ public final class DatabaseRuleConfigurationManager {
         }
     }
     
+    /**
+     * 满足 {@code !(ruleConfig instanceof DatabaseRuleConfiguration)}时返回 {@code false}.
+     *
+     * @param ruleConfig 规则配置
+     * @return 条件满足时返回 true
+     */
     @SuppressWarnings("unchecked")
     private boolean isRuleConfigurationEmpty(final RuleConfiguration ruleConfig) {
         if (!(ruleConfig instanceof DatabaseRuleConfiguration)) {
@@ -86,6 +93,14 @@ public final class DatabaseRuleConfigurationManager {
         return TypedSPILoader.getService(DatabaseRuleConfigurationEmptyChecker.class, ruleConfig.getClass()).isEmpty((DatabaseRuleConfiguration) ruleConfig);
     }
     
+    /**
+     * 刷新元数据.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param ruleConfig 规则配置
+     * @param addRuleConfig 加入规则配置
+     * @param rules 已启用的规则
+     */
     private void refreshMetadata(final String databaseName, final RuleConfiguration ruleConfig, final boolean addRuleConfig, final Collection<ShardingSphereRule> rules) {
         Collection<ShardingSphereRule> toBeRemovedRules = rules.stream().filter(each -> each.getConfiguration().getClass().isAssignableFrom(ruleConfig.getClass())).collect(Collectors.toList());
         rules.removeAll(toBeRemovedRules);
@@ -96,6 +111,13 @@ public final class DatabaseRuleConfigurationManager {
         refreshMetadata(databaseName, ruleConfigs, toBeRemovedRules);
     }
     
+    /**
+     * 刷新元数据.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param ruleConfigs 规则配置集合
+     * @param toBeRemovedRules to be removed rules
+     */
     private void refreshMetadata(final String databaseName, final Collection<RuleConfiguration> ruleConfigs, final Collection<ShardingSphereRule> toBeRemovedRules) {
         metaDataContexts.update(new MetaDataContextsFactory(metaDataPersistFacade, computeNodeInstanceContext).createByAlterRule(databaseName, ruleConfigs, metaDataContexts));
         closeOriginalRules(toBeRemovedRules);

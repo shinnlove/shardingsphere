@@ -22,15 +22,17 @@ import org.apache.shardingsphere.infra.algorithm.core.ShardingSphereAlgorithm;
 import java.util.Optional;
 
 /**
+ * 定义 数据分片中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.sharding.api.sharding.ShardingAutoTableAlgorithm}。
  * Sharding algorithm.
  */
 public interface ShardingAlgorithm extends ShardingSphereAlgorithm {
     
     /**
+     * 取 {@code Optional.empty} 的返回值作为本次调用结果。
      * Get algorithm structure.
      *
-     * @param dataNodePrefix data node prefix
-     * @param shardingColumn sharding column
+     * @param dataNodePrefix 实际数据节点前缀 (data node prefix)
+     * @param shardingColumn 分片列 (sharding column)
      * @return algorithm structure
      */
     default Optional<String> getAlgorithmStructure(final String dataNodePrefix, final String shardingColumn) {

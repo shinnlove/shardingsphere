@@ -25,15 +25,30 @@ import org.apache.shardingsphere.infra.exception.generic.UnsupportedSQLOperation
 import java.io.Serializable;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.protocol.mysql.packet.binlog.row.column.value.MySQLBinlogProtocolValueFactory#registerBlobTypeValue} 构造。调用方可通过
+ * {@link MySQLBinlogProtocolValue} 的契约使用该实现。
  * BLOB type value of MySQL binlog protocol.
  */
 public final class MySQLBlobBinlogProtocolValue implements MySQLBinlogProtocolValue {
     
+    /**
+     * 从协议负载解码当前值.
+     *
+     * @see MySQLBinlogProtocolValue#read
+     */
     @Override
     public Serializable read(final MySQLBinlogColumnDef columnDef, final MySQLPacketPayload payload) {
         return payload.readStringFixByBytes(readLengthFromMeta(columnDef.getColumnMeta(), payload));
     }
     
+    /**
+     * 异常分支抛出 {@code UnsupportedSQLOperationException}.
+     *
+     * @param columnMeta column meta
+     * @param payload 协议负载
+     * @return {@code int} 类型的结果
+     * @throws UnsupportedSQLOperationException 语句属于当前路径不支持的操作
+     */
     private int readLengthFromMeta(final int columnMeta, final MySQLPacketPayload payload) {
         switch (columnMeta) {
             case 1:

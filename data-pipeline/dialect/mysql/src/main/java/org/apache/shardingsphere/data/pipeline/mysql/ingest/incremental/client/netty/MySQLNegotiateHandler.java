@@ -39,6 +39,7 @@ import org.apache.shardingsphere.database.protocol.mysql.packet.handshake.MySQLH
 import java.security.NoSuchAlgorithmException;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.mysql.ingest.incremental.client.MySQLBinlogClient#connect} 构造。
  * MySQL negotiate handler.
  */
 @RequiredArgsConstructor
@@ -64,6 +65,9 @@ public final class MySQLNegotiateHandler extends ChannelInboundHandlerAdapter {
     
     private boolean publicKeyRequested;
     
+    /**
+     * 校验失败的分支使用 {@code PipelineInternalException} 说明失败原因.
+     */
     @SneakyThrows(NoSuchAlgorithmException.class)
     @Override
     public void channelRead(final ChannelHandlerContext ctx, final Object msg) {

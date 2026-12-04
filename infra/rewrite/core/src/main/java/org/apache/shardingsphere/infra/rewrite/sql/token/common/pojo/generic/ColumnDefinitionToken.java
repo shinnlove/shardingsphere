@@ -22,6 +22,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.infra.rewrite.sql.token.common.pojo.SQLToken;
 
 /**
+ * SQL 改写中的{@code ColumnDefinitionToken}，保存列名、{@code dataType}。
  * Column definition token.
  */
 @Getter
@@ -37,11 +38,19 @@ public final class ColumnDefinitionToken extends SQLToken {
         this.dataType = dataType;
     }
     
+    /**
+     * 取得片段结束位置.
+     *
+     * @see SQLToken#getStopIndex
+     */
     @Override
     public int getStopIndex() {
         return getStartIndex();
     }
     
+    /**
+     * 满足 {@code Strings.isNullOrEmpty(dataType)}时返回 {@code columnName}.
+     */
     @Override
     public String toString() {
         if (Strings.isNullOrEmpty(dataType)) {

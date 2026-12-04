@@ -35,6 +35,7 @@ import java.util.Collections;
 import java.util.function.Consumer;
 
 /**
+ * 运行模式与元数据治理中的{@code DatabaseMetaDataManager}，保存{@code metaDataContexts}、{@code metaDataPersistFacade}。
  * Database meta data manager.
  */
 @RequiredArgsConstructor
@@ -45,9 +46,10 @@ public final class DatabaseMetaDataManager {
     private final MetaDataPersistFacade metaDataPersistFacade;
     
     /**
+     * 满足 {@code metaDataContexts.getMetaData().containsDatabase(databaseName)}时提前结束本次处理。
      * Add database.
      *
-     * @param databaseName to be added database name
+     * @param databaseName 逻辑数据库名称 (to be added database name)
      */
     public synchronized void addDatabase(final String databaseName) {
         if (metaDataContexts.getMetaData().containsDatabase(databaseName)) {
@@ -59,9 +61,10 @@ public final class DatabaseMetaDataManager {
     }
     
     /**
+     * 满足 {@code !metaDataContexts.getMetaData().containsDatabase(databaseName)}时提前结束本次处理。
      * Drop database.
      *
-     * @param databaseName to be dropped database name
+     * @param databaseName 逻辑数据库名称 (to be dropped database name)
      */
     public synchronized void dropDatabase(final String databaseName) {
         if (!metaDataContexts.getMetaData().containsDatabase(databaseName)) {
@@ -71,10 +74,11 @@ public final class DatabaseMetaDataManager {
     }
     
     /**
+     * 满足 {@code database.containsSchema(schemaName)}时提前结束本次处理。
      * Add schema.
      *
-     * @param databaseName to be added database name
-     * @param schemaName to be added schema name
+     * @param databaseName 逻辑数据库名称 (to be added database name)
+     * @param schemaName Schema 名称 (to be added schema name)
      */
     public synchronized void addSchema(final String databaseName, final String schemaName) {
         ShardingSphereMetaData metaData = metaDataContexts.getMetaData();
@@ -87,10 +91,11 @@ public final class DatabaseMetaDataManager {
     }
     
     /**
+     * 满足 {@code null == database || !database.containsSchema(schemaName)}时提前结束本次处理。
      * Drop schema.
      *
-     * @param databaseName to be dropped database name
-     * @param schemaName to be dropped schema name
+     * @param databaseName 逻辑数据库名称 (to be dropped database name)
+     * @param schemaName Schema 名称 (to be dropped schema name)
      */
     public synchronized void dropSchema(final String databaseName, final String schemaName) {
         ShardingSphereMetaData metaData = metaDataContexts.getMetaData();
@@ -107,10 +112,11 @@ public final class DatabaseMetaDataManager {
     }
     
     /**
+     * 处理 {@code renameSchema} 时使用 {@link ShardingSphereSchema}。
      * Rename schema.
      *
-     * @param databaseName database name
-     * @param schemaName schema name
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param schemaName Schema 名称 (schema name)
      * @param renamedSchemaName renamed schema name
      */
     public synchronized void renameSchema(final String databaseName, final String schemaName, final String renamedSchemaName) {
@@ -147,6 +153,14 @@ public final class DatabaseMetaDataManager {
         alterTableOrView(databaseName, schemaName, toBeAlteredView.getName(), schema -> schema.putView(toBeAlteredView));
     }
     
+    /**
+     * 满足 {@code !metaData.getDatabase(databaseName).containsSchema(schemaName)}时提前结束本次处理.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param schemaName Schema 名称
+     * @param tableOrViewName table or view name
+     * @param alterAction alter action
+     */
     private void alterTableOrView(final String databaseName, final String schemaName, final String tableOrViewName, final Consumer<ShardingSphereSchema> alterAction) {
         ShardingSphereMetaData metaData = metaDataContexts.getMetaData();
         if (!metaData.getDatabase(databaseName).containsSchema(schemaName)) {
@@ -182,6 +196,14 @@ public final class DatabaseMetaDataManager {
         dropTableOrView(databaseName, schemaName, toBeDroppedViewName, false);
     }
     
+    /**
+     * 满足 {@code null == database || !database.containsSchema(schemaName)}时提前结束本次处理.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param schemaName Schema 名称
+     * @param toBeDroppedTableOrViewName to be dropped table or view name
+     * @param isTable is table
+     */
     private void dropTableOrView(final String databaseName, final String schemaName, final String toBeDroppedTableOrViewName, final boolean isTable) {
         ShardingSphereDatabase database = metaDataContexts.getMetaData().getDatabase(databaseName);
         if (null == database || !database.containsSchema(schemaName)) {

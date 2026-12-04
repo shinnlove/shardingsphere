@@ -24,6 +24,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.backend.handler.ProxyBackendHandlerFactory#isSupportedSQLStatement} 构造。
  * Proxy SQL supported judge engine.
  */
 @RequiredArgsConstructor
@@ -57,6 +58,13 @@ public final class ProxySQLSupportedJudgeEngine {
         return true;
     }
     
+    /**
+     * {@code dialectSQLStatementTypes}为空时返回 {@code standardSQLStatementTypes}.
+     *
+     * @param standardSQLStatementTypes standard SQL statement types
+     * @param dialectSQLStatementTypes dialect SQL statement types
+     * @return 结果
+     */
     private Collection<Class<? extends SQLStatement>> combineSQLStatementTypes(final Collection<Class<? extends SQLStatement>> standardSQLStatementTypes,
                                                                                final Collection<Class<? extends SQLStatement>> dialectSQLStatementTypes) {
         if (dialectSQLStatementTypes.isEmpty()) {

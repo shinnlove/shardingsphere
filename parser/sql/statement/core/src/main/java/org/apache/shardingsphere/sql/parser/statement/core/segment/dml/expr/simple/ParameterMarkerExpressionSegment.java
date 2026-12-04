@@ -31,14 +31,17 @@ import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.Iden
 import java.util.Optional;
 
 /**
+ * 在语法树中表示 {@code PARAMETER MARKER EXPRESSION} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Parameter marker expression segment.
  */
 @RequiredArgsConstructor
 @Getter
 public class ParameterMarkerExpressionSegment implements SimpleExpressionSegment, ProjectionSegment, AliasAvailable, ParameterMarkerSegment {
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     private final int parameterMarkerIndex;
@@ -51,6 +54,13 @@ public class ParameterMarkerExpressionSegment implements SimpleExpressionSegment
     @Setter
     private ColumnSegmentBoundInfo boundInfo;
     
+    /**
+     * 构造时同时保存片段起始位置与片段结束位置.
+     *
+     * @param startIndex 片段起始位置
+     * @param stopIndex 片段结束位置
+     * @param parameterMarkerIndex parameter marker index
+     */
     public ParameterMarkerExpressionSegment(final int startIndex, final int stopIndex, final int parameterMarkerIndex) {
         this.startIndex = startIndex;
         this.stopIndex = stopIndex;
@@ -58,37 +68,68 @@ public class ParameterMarkerExpressionSegment implements SimpleExpressionSegment
         parameterMarkerType = ParameterMarkerType.QUESTION;
     }
     
+    /**
+     * 取得结果列标签.
+     *
+     * @see ProjectionSegment#getColumnLabel
+     */
     @Override
     public String getColumnLabel() {
         return getAliasName().orElse(String.valueOf(parameterMarkerIndex));
     }
     
+    /**
+     * 取得别名名称.
+     *
+     * @see AliasAvailable#getAliasName
+     */
     @Override
     public Optional<String> getAliasName() {
         return null == alias ? Optional.empty() : Optional.ofNullable(alias.getIdentifier().getValue());
     }
     
+    /**
+     * 使用 Optional 表示查找结果.底层值为空时返回 Optional.empty().
+     *
+     * @see AliasAvailable#getAlias
+     */
     @Override
     public Optional<IdentifierValue> getAlias() {
         return Optional.ofNullable(alias).map(AliasSegment::getIdentifier);
     }
     
+    /**
+     * 返回当前保存的 {@code parameterMarkerIndex}.
+     *
+     * @see ParameterMarkerSegment#getParameterIndex
+     */
     @Override
     public int getParameterIndex() {
         return parameterMarkerIndex;
     }
     
+    /**
+     * 返回片段末尾在原始文本中的位置.
+     *
+     * @see org.apache.shardingsphere.sql.parser.statement.core.segment.SQLSegment#getStopIndex
+     */
     @Override
     public int getStopIndex() {
         return null == alias ? stopIndex : alias.getStopIndex();
     }
     
+    /**
+     * 取 {@code parameterMarkerType.getMarker} 的返回值作为本次调用结果.
+     *
+     * @see org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.ExpressionSegment#getText
+     */
     @Override
     public String getText() {
         return parameterMarkerType.getMarker();
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get alias segment.
      *
      * @return alias segment

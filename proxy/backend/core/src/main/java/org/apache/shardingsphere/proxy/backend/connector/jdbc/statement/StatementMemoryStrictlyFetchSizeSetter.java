@@ -24,6 +24,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 
 /**
+ * 继承 {@link DatabaseTypedSPI}，声明更具体的接口契约。
  * Statement memory strictly fetch size setter.
  */
 @SingletonSPI

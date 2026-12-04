@@ -37,6 +37,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.metadata.database.schema.reviser.MetaDataReviseEngine#revise} 构造。
  * Schema meta data revise engine.
  */
 @RequiredArgsConstructor
@@ -44,6 +45,7 @@ public final class SchemaMetaDataReviseEngine {
     
     private final Collection<ShardingSphereRule> rules;
     
+    /** 配置属性.  */
     private final ConfigurationProperties props;
     
     private final Collection<ShardingSphereSchema> revisionCandidateSchemas;
@@ -63,6 +65,15 @@ public final class SchemaMetaDataReviseEngine {
         return result;
     }
     
+    /**
+     * 处理 {@code revise} 时使用 {@link TableMetaDataReviseEngine}、{@link SchemaMetaData}.
+     *
+     * @param originalMetaData 原始元数据
+     * @param rule 当前规则
+     * @param reviseEntry revise entry
+     * @param <T> 此调用使用的类型参数
+     * @return {@code SchemaMetaData} 类型的结果
+     */
     private <T extends ShardingSphereRule> SchemaMetaData revise(final SchemaMetaData originalMetaData, final T rule, final MetaDataReviseEntry<T> reviseEntry) {
         TableMetaDataReviseEngine<T> tableMetaDataReviseEngine = new TableMetaDataReviseEngine<>(rule, reviseEntry);
         Collection<TableMetaData> revisionCandidateTableMetaDataList = createRevisionCandidateTableMetaDataList(originalMetaData);
@@ -82,10 +93,22 @@ public final class SchemaMetaDataReviseEngine {
                 .flatMap(each -> each.getAllTables().stream()).map(SchemaMetaDataReviseEngine::convertToTableMetaData).collect(Collectors.toList());
     }
     
+    /**
+     * 创建 {@link TableMetaData} 作为返回值.
+     *
+     * @param table 表
+     * @return {@code TableMetaData} 类型的结果
+     */
     private static TableMetaData convertToTableMetaData(final ShardingSphereTable table) {
         return new TableMetaData(table.getName(), Collections.emptyList(), convertToIndexMetaData(table.getAllIndexes()), Collections.emptyList(), table.getType());
     }
     
+    /**
+     * 转换到索引元数据.
+     *
+     * @param indexes 索引集合
+     * @return 结果集合，元素类型为 {@code IndexMetaData}
+     */
     private static Collection<IndexMetaData> convertToIndexMetaData(final Collection<ShardingSphereIndex> indexes) {
         return indexes.stream().map(each -> {
             IndexMetaData result = new IndexMetaData(each.getName(), each.getColumns());

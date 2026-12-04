@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.sql.parser.statement.core.statement.type;
 
 /**
+ * 枚举 SQL 解析中的{@code SQLStatementType} 取值。
  * SQL statement type.
  */
 public enum SQLStatementType {

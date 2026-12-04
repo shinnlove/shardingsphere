@@ -25,6 +25,7 @@ import org.apache.shardingsphere.mode.spi.repository.PersistRepository;
 import java.util.Optional;
 
 /**
+ * 继承 {@link PersistRepository}，声明更具体的接口契约。
  * Cluster persist repository.
  */
 public interface ClusterPersistRepository extends PersistRepository {
@@ -55,9 +56,10 @@ public interface ClusterPersistRepository extends PersistRepository {
     boolean persistExclusiveEphemeral(String key, String value);
     
     /**
+     * 取得分布式锁。
      * Get distributed lock.
      *
-     * @param lockKey lock key
+     * @param lockKey 锁键 (lock key)
      * @return distributed lock
      */
     Optional<DistributedLock> getDistributedLock(String lockKey);
@@ -71,9 +73,10 @@ public interface ClusterPersistRepository extends PersistRepository {
     void watch(String key, DataChangedEventListener listener);
     
     /**
+     * 移除数据监听器。
      * Remove listener by key.
      *
-     * @param key key to be removed
+     * @param key 键 (key to be removed)
      */
     void removeDataListener(String key);
 }

@@ -20,15 +20,26 @@ package org.apache.shardingsphere.timeservice.type.database.provider.dialect;
 import org.apache.shardingsphere.timeservice.type.database.provider.TimestampLoadingSQLProvider;
 
 /**
+ * 通过 {@link TimestampLoadingSQLProvider} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "SQLServer"}。
  * Timestamp loading SQL provider for SQLServer.
  */
 public final class SQLServerTimestampLoadingSQLProvider implements TimestampLoadingSQLProvider {
     
+    /**
+     * 返回固定值 {@code "SELECT GETDATE()"}.
+     *
+     * @see TimestampLoadingSQLProvider#getTimestampLoadingSQL
+     */
     @Override
     public String getTimestampLoadingSQL() {
         return "SELECT GETDATE()";
     }
     
+    /**
+     * 适用的数据库方言为 {@code "SQLServer"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "SQLServer";

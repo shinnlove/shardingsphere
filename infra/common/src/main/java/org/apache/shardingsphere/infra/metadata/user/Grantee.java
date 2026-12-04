@@ -23,6 +23,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.infra.annotation.HighFrequencyInvocation;
 
 /**
+ * {@code Grantee}，保存用户名、{@code hostname}、{@code isUnlimitedHost}。
  * Grantee.
  */
 public final class Grantee {
@@ -47,6 +48,12 @@ public final class Grantee {
         this(value.contains("@") ? value.substring(0, value.indexOf('@')) : value, value.contains("@") ? value.substring(value.indexOf('@') + 1) : "");
     }
     
+    /**
+     * 由 {@code Strings.isNullOrEmpty(hostname) ? HOST_WILDCARD : hostname} 初始化 {@code hostname}.
+     *
+     * @param username 用户名
+     * @param hostname hostname
+     */
     public Grantee(final String username, final String hostname) {
         this.username = username;
         this.hostname = Strings.isNullOrEmpty(hostname) ? HOST_WILDCARD : hostname;
@@ -56,9 +63,10 @@ public final class Grantee {
     }
     
     /**
+     * 最终按 {@code grantee.username.equalsIgnoreCase(username) && isPermittedHost(grantee)} 判断。
      * Check if the grantee is acceptable.
      *
-     * @param grantee grantee
+     * @param grantee 访问主体 (grantee)
      * @return if the grantee is acceptable
      */
     @HighFrequencyInvocation
@@ -66,6 +74,12 @@ public final class Grantee {
         return grantee.username.equalsIgnoreCase(username) && isPermittedHost(grantee);
     }
     
+    /**
+     * 最终按 {@code isUnlimitedHost || grantee.hostname.equalsIgnoreCase(hostname)} 判断.
+     *
+     * @param grantee 访问主体
+     * @return 条件满足时返回 true
+     */
     private boolean isPermittedHost(final Grantee grantee) {
         return isUnlimitedHost || grantee.hostname.equalsIgnoreCase(hostname);
     }
@@ -79,11 +93,17 @@ public final class Grantee {
         return false;
     }
     
+    /**
+     * 返回当前保存的 {@code hashCode}.
+     */
     @Override
     public int hashCode() {
         return hashCode;
     }
     
+    /**
+     * 返回当前保存的 {@code toString}.
+     */
     @Override
     public String toString() {
         return toString;

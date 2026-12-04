@@ -22,6 +22,7 @@ import org.apache.shardingsphere.encrypt.rule.table.EncryptTable;
 import org.apache.shardingsphere.infra.metadata.database.schema.reviser.column.ColumnExistedReviser;
 
 /**
+ * 列加密中的{@code EncryptColumnExistedReviser}，保存{@code encryptTable}。
  * Encrypt column existed reviser.
  */
 @RequiredArgsConstructor
@@ -29,6 +30,9 @@ public final class EncryptColumnExistedReviser implements ColumnExistedReviser {
     
     private final EncryptTable encryptTable;
     
+    /**
+     * 此方法实现 {@link ColumnExistedReviser#isExisted} 定义的契约.
+     */
     @Override
     public boolean isExisted(final String originalName) {
         return encryptTable.isCipherColumn(originalName) || !encryptTable.isAssistedQueryColumn(originalName) && !encryptTable.isLikeQueryColumn(originalName);

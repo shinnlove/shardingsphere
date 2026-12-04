@@ -29,20 +29,36 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.core.handler.core.CoreHandlerProvider#getToolHandlers} 构造。调用方可通过 {@link MCPToolHandler} 的契约使用该实现。
  * Execute read-only SQL query tool handler.
  */
 public final class ExecuteQueryToolHandler implements MCPToolHandler<MCPFeatureRequestContext> {
     
+    /**
+     * 匹配的上下文类型为 {@code MCPFeatureRequestContext.class}.
+     *
+     * @see MCPToolHandler#getContextType
+     */
     @Override
     public Class<MCPFeatureRequestContext> getContextType() {
         return MCPFeatureRequestContext.class;
     }
     
+    /**
+     * 工具注册名为 {@code CoreToolNames.EXECUTE_QUERY}.
+     *
+     * @see MCPToolHandler#getToolName
+     */
     @Override
     public String getToolName() {
         return CoreToolNames.EXECUTE_QUERY;
     }
     
+    /**
+     * 在处理过程中构造 {@link MCPToolArguments}.
+     *
+     * @see MCPToolHandler#handle
+     */
     @Override
     public MCPSuccessPayload handle(final MCPFeatureRequestContext requestContext, final Map<String, Object> arguments) {
         MCPToolArguments toolArguments = new MCPToolArguments(arguments);
@@ -54,6 +70,14 @@ public final class ExecuteQueryToolHandler implements MCPToolHandler<MCPFeatureR
                 SQLExecutionToolHandlerSupport.resolveSchema(requestContext, toolArguments), sql, CoreToolNames.EXECUTE_QUERY)));
     }
     
+    /**
+     * 校验失败的分支使用 {@code SQLToolMismatchException} 说明失败原因.
+     *
+     * @param requestContext 请求上下文
+     * @param toolArguments 工具参数列表
+     * @param sql SQL
+     * @throws SQLToolMismatchException 命中方法体中的异常分支
+     */
     private void checkReadOnlyQuery(final MCPFeatureRequestContext requestContext, final MCPToolArguments toolArguments, final String sql) {
         ClassificationResult classificationResult = SQLExecutionToolHandlerSupport.analyze(requestContext, toolArguments, sql);
         if (!SQLExecutionToolHandlerSupport.isQueryStatement(classificationResult)) {
@@ -65,6 +89,13 @@ public final class ExecuteQueryToolHandler implements MCPToolHandler<MCPFeatureR
         }
     }
     
+    /**
+     * 上层入口见 {@link #checkReadOnlyQuery}.
+     *
+     * @param toolArguments 工具参数列表
+     * @param classificationResult classification result
+     * @return 结果
+     */
     private Map<String, Object> createSuggestedArguments(final MCPToolArguments toolArguments, final ClassificationResult classificationResult) {
         Map<String, Object> result = new LinkedHashMap<>(4, 1F);
         SQLExecutionToolHandlerSupport.putIfNotEmpty(result, "database", toolArguments.getStringArgument("database"));

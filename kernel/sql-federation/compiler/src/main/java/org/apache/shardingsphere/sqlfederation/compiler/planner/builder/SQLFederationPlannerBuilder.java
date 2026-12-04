@@ -42,6 +42,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 从 {@link #buildVolcanoPlanner} 可进入联邦查询的处理逻辑。
  * SQL federation planner builder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -63,6 +64,12 @@ public final class SQLFederationPlannerBuilder {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #buildVolcanoPlanner}.
+     *
+     * @param planner planner
+     * @param convention convention
+     */
     private static void setUpRules(final RelOptPlanner planner, final Convention convention) {
         planner.addRelTraitDef(ConventionTraitDef.INSTANCE);
         planner.addRelTraitDef(RelCollationTraitDef.INSTANCE);
@@ -71,6 +78,11 @@ public final class SQLFederationPlannerBuilder {
         }
     }
     
+    /**
+     * 上层入口见 {@link #setUpRules}.
+     *
+     * @param planner planner
+     */
     private static void setUpEnumerableConventionRules(final RelOptPlanner planner) {
         planner.addRule(EnumerableRules.ENUMERABLE_JOIN_RULE);
         planner.addRule(EnumerableRules.ENUMERABLE_MERGE_JOIN_RULE);
@@ -116,6 +128,11 @@ public final class SQLFederationPlannerBuilder {
         return new HepPlanner(builder.build());
     }
     
+    /**
+     * 上层入口见 {@link #buildHepPlanner}.
+     *
+     * @return 结果
+     */
     private static Collection<RelOptRule> getSubQueryRules() {
         Collection<RelOptRule> result = new LinkedList<>();
         result.add(CoreRules.FILTER_SUB_QUERY_TO_CORRELATE);
@@ -124,12 +141,22 @@ public final class SQLFederationPlannerBuilder {
         return result;
     }
     
+    /**
+     * 取得排序规则集合.
+     *
+     * @return 排序规则集合
+     */
     private static Collection<RelOptRule> getSortRules() {
         Collection<RelOptRule> result = new LinkedList<>();
         result.add(CoreRules.SORT_JOIN_TRANSPOSE);
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #buildHepPlanner}.
+     *
+     * @return 结果
+     */
     private static Collection<RelOptRule> getPushIntoScanRules() {
         Collection<RelOptRule> result = new LinkedList<>();
         result.add(PushFilterIntoScanRule.Config.DEFAULT.toRule());
@@ -137,6 +164,11 @@ public final class SQLFederationPlannerBuilder {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #buildHepPlanner}.
+     *
+     * @return 结果
+     */
     private static Collection<RelOptRule> getCalcRules() {
         Collection<RelOptRule> result = new LinkedList<>();
         result.add(AggregateExpandDistinctAggregatesRule.Config.DEFAULT.toRule());
@@ -150,6 +182,11 @@ public final class SQLFederationPlannerBuilder {
         return result;
     }
     
+    /**
+     * 取得投影规则集合.
+     *
+     * @return 投影规则集合
+     */
     private static Collection<RelOptRule> getProjectRules() {
         Collection<RelOptRule> result = new LinkedList<>();
         result.add(CoreRules.PROJECT_MERGE);
@@ -160,6 +197,11 @@ public final class SQLFederationPlannerBuilder {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #buildHepPlanner}.
+     *
+     * @return 结果
+     */
     private static Collection<RelOptRule> getJoinRules() {
         Collection<RelOptRule> result = new LinkedList<>();
         result.add(CoreRules.PROJECT_JOIN_TRANSPOSE);
@@ -169,6 +211,11 @@ public final class SQLFederationPlannerBuilder {
         return result;
     }
     
+    /**
+     * 取得过滤条件规则集合.
+     *
+     * @return 过滤条件规则集合
+     */
     private static Collection<RelOptRule> getFilterRules() {
         Collection<RelOptRule> result = new LinkedList<>();
         result.add(CoreRules.FILTER_INTO_JOIN);
@@ -181,6 +228,11 @@ public final class SQLFederationPlannerBuilder {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #buildHepPlanner}.
+     *
+     * @return 结果
+     */
     private static Collection<RelOptRule> getAggregationRules() {
         Collection<RelOptRule> result = new LinkedList<>();
         result.add(CoreRules.AGGREGATE_MERGE);

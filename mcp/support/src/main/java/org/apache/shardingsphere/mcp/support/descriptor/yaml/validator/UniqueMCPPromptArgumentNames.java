@@ -26,6 +26,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
+ * 定义 {@code UniqueMCPPromptArgumentNames} 注解。其目标与保留期由声明上的元注解决定。
  * Unique MCP prompt argument names constraint.
  */
 @Documented

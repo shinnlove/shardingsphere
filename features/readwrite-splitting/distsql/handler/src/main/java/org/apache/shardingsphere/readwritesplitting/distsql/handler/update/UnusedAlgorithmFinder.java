@@ -26,6 +26,7 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #findUnusedLoadBalancers} 可进入读写分离的处理逻辑。
  * Unused algorithm finder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

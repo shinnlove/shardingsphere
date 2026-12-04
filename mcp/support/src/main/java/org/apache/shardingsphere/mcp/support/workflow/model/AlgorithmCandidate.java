@@ -26,6 +26,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code AlgorithmCandidate}，保存{@code algorithmRole}、{@code algorithmType}、{@code supportsDecrypt}。
  * Algorithm candidate.
  */
 @AllArgsConstructor(access = AccessLevel.PRIVATE)

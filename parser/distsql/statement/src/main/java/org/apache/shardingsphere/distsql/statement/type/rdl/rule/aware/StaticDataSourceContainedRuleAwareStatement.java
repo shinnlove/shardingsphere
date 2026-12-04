@@ -20,11 +20,13 @@ package org.apache.shardingsphere.distsql.statement.type.rdl.rule.aware;
 import java.util.Collection;
 
 /**
+ * 定义 DistSQL中的{@code StaticDataSourceContainedRuleAwareStatement} 契约。
  * Static data source contained rule aware statement.
  */
 public interface StaticDataSourceContainedRuleAwareStatement {
     
     /**
+     * 取得名称集合。
      * Get names.
      *
      * @return names

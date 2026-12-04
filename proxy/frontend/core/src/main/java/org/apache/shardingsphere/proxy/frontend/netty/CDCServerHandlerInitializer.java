@@ -26,10 +26,14 @@ import io.netty.handler.codec.protobuf.ProtobufVarint32LengthFieldPrepender;
 import org.apache.shardingsphere.data.pipeline.cdc.protocol.request.CDCRequest;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.frontend.CDCServer#startInternal} 构造。
  * CDC server handler initializer.
  */
 public final class CDCServerHandlerInitializer extends ChannelInitializer<SocketChannel> {
     
+    /**
+     * 初始化通信通道.
+     */
     @Override
     protected void initChannel(final SocketChannel channel) {
         channel.pipeline().addLast(new ProtobufVarint32FrameDecoder());

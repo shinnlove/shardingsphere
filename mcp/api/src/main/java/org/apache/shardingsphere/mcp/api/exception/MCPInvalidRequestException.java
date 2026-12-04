@@ -18,16 +18,28 @@
 package org.apache.shardingsphere.mcp.api.exception;
 
 /**
+ * 在 MCP 服务 路径上报告 {@code MCPInvalidRequest} 错误。
  * Exception for invalid MCP requests.
  */
 public class MCPInvalidRequestException extends ShardingSphereMCPException {
     
     private static final long serialVersionUID = -8436073259040535745L;
     
+    /**
+     * 把错误信息传给 {@code ShardingSphereMCPException}，使捕获方可读取这次失败的信息.
+     *
+     * @param message 消息
+     */
     public MCPInvalidRequestException(final String message) {
         super(message);
     }
     
+    /**
+     * 把错误信息传给 {@code ShardingSphereMCPException}，使捕获方可读取这次失败的信息.
+     *
+     * @param message 消息
+     * @param cause cause
+     */
     public MCPInvalidRequestException(final String message, final Exception cause) {
         super(message, cause);
     }

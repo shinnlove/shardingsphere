@@ -21,11 +21,13 @@ import org.apache.shardingsphere.infra.binder.context.segment.table.TablesContex
 import org.apache.shardingsphere.sql.parser.statement.core.statement.SQLStatement;
 
 /**
+ * 定义绑定上下文的公共接口。后续规则通过 {@link #getSqlStatement} 取得语法解析产生的语句对象。
  * SQL statement context.
  */
 public interface SQLStatementContext {
     
     /**
+     * 取得语法解析得到的语句对象。
      * Get SQL statement.
      *
      * @return SQL statement
@@ -33,6 +35,7 @@ public interface SQLStatementContext {
     SQLStatement getSqlStatement();
     
     /**
+     * 取得表集合上下文。
      * Get tables context.
      *
      * @return tables context

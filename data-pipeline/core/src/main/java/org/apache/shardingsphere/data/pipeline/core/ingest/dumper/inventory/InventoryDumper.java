@@ -64,6 +64,7 @@ import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.preparer.inventory.splitter.InventoryTaskSplitter#split} 构造。调用方可通过 {@link AbstractPipelineLifecycleRunnable} 的契约使用该实现。
  * Inventory dumper.
  */
 @Slf4j
@@ -83,6 +84,14 @@ public final class InventoryDumper extends AbstractPipelineLifecycleRunnable imp
     
     private final AtomicReference<Statement> runningStatement = new AtomicReference<>();
     
+    /**
+     * 初始化 {@code sqlBuilder}，由 {@code PipelineInventoryDumpSQLBuilder} 承担该对象内的相应职责.
+     *
+     * @param dumperContext dumper context
+     * @param channel 通信通道
+     * @param dataSource 数据源
+     * @param positionCreator position creator
+     */
     public InventoryDumper(final InventoryDumperContext dumperContext, final PipelineChannel channel, final PipelineDataSource dataSource, final InventoryDataRecordPositionCreator positionCreator) {
         this.dumperContext = dumperContext;
         this.channel = channel;
@@ -93,6 +102,11 @@ public final class InventoryDumper extends AbstractPipelineLifecycleRunnable imp
         columnValueReaderEngine = new InventoryColumnValueReaderEngine(databaseType);
     }
     
+    /**
+     * 校验失败的分支使用 {@code IngestException} 说明失败原因.
+     *
+     * @see AbstractPipelineLifecycleRunnable#runBlocking
+     */
     @Override
     protected void runBlocking() {
         IngestPosition position = dumperContext.getCommonContext().getPosition();
@@ -114,6 +128,9 @@ public final class InventoryDumper extends AbstractPipelineLifecycleRunnable imp
         }
     }
     
+    /**
+     * 处理 {@code dumpByCalculator} 时使用 {@link QualifiedTable}、{@link TableInventoryCalculateParameter}.
+     */
     private void dumpByCalculator() {
         String schemaName = dumperContext.getCommonContext().getTableAndSchemaNameMapper().getSchemaName(dumperContext.getLogicTableName());
         QualifiedTable table = new QualifiedTable(schemaName, dumperContext.getActualTableName());
@@ -173,12 +190,24 @@ public final class InventoryDumper extends AbstractPipelineLifecycleRunnable imp
         log.info("End to fetch all no unique key query, dataSource={}, actualTable={}", dumperContext.getCommonContext().getDataSourceName(), dumperContext.getActualTableName());
     }
     
+    /**
+     * 上层入口见 {@link #fetchAllNoUniqueKeyQuery}.
+     *
+     * @return {@code String} 类型的结果
+     */
     private String buildFetchAllNoUniqueKeySQL() {
         String schemaName = dumperContext.getCommonContext().getTableAndSchemaNameMapper().getSchemaName(dumperContext.getLogicTableName());
         List<String> columnNames = dumperContext.getQueryColumnNames();
         return sqlBuilder.buildFetchAllSQL(schemaName, dumperContext.getActualTableName(), columnNames);
     }
     
+    /**
+     * 处理 {@code consumeResultSetToChannel} 时使用 {@link FinishedRecord}、{@link IngestFinishedPosition}.
+     *
+     * @param resultSet JDBC 结果集
+     * @param batchSize 批量大小
+     * @throws SQLException 处理过程中抛出此异常
+     */
     @HighFrequencyInvocation
     private void consumeResultSetToChannel(final ResultSet resultSet, final int batchSize) throws SQLException {
         long rowCount = 0;
@@ -206,6 +235,14 @@ public final class InventoryDumper extends AbstractPipelineLifecycleRunnable imp
                 rowCount, dumperContext.getCommonContext().getDataSourceName(), dumperContext.getActualTableName());
     }
     
+    /**
+     * 加载数据记录.
+     *
+     * @param resultSet JDBC 结果集
+     * @param resultSetMetaData JDBC 结果集元数据
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private DataRecord loadDataRecord(final ResultSet resultSet, final ResultSetMetaData resultSetMetaData) throws SQLException {
         int columnCount = resultSetMetaData.getColumnCount();
         String tableName = dumperContext.getLogicTableName();
@@ -222,31 +259,65 @@ public final class InventoryDumper extends AbstractPipelineLifecycleRunnable imp
         return result;
     }
     
+    /**
+     * 创建 {@link NormalColumn} 作为返回值.
+     *
+     * @param resultSet JDBC 结果集
+     * @param resultSetMetaData JDBC 结果集元数据
+     * @param columnName 列名
+     * @param columnIndex 列下标
+     * @param isUniqueKey is unique key
+     * @return 列
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Column getColumn(final ResultSet resultSet, final ResultSetMetaData resultSetMetaData, final String columnName, final int columnIndex, final boolean isUniqueKey) throws SQLException {
         return new NormalColumn(columnName, columnValueReaderEngine.read(resultSet, resultSetMetaData, columnIndex), true, isUniqueKey);
     }
     
+    /**
+     * 在此实现中调用 {@code ifPresent}.
+     *
+     * @see AbstractPipelineLifecycleRunnable#doStop
+     */
     @Override
     protected void doStop() {
         Optional.ofNullable(runningStatement.get()).ifPresent(PipelineJdbcUtils::cancelStatement);
     }
     
+    /**
+     * 扩展 {@link AbstractRecordTableInventoryCalculator}，提供 {@code RecordTableInventoryDumpCalculator} 的专用实现.
+     */
     private class RecordTableInventoryDumpCalculator extends AbstractRecordTableInventoryCalculator<List<DataRecord>, DataRecord> {
         
         RecordTableInventoryDumpCalculator(final int chunkSize) {
             super(chunkSize, StreamingRangeType.SMALL);
         }
         
+        /**
+         * 取 {@code loadDataRecord} 的返回值作为本次调用结果.
+         *
+         * @see AbstractRecordTableInventoryCalculator#readRecord
+         */
         @Override
         protected DataRecord readRecord(final ResultSet resultSet, final ResultSetMetaData resultSetMetaData, final InventoryColumnValueReaderEngine columnValueReaderEngine) throws SQLException {
             return loadDataRecord(resultSet, resultSetMetaData);
         }
         
+        /**
+         * 从 {@code dataRecord.getColumn(firstUniqueKey).getValue()} 取得结果.
+         *
+         * @see AbstractRecordTableInventoryCalculator#getFirstUniqueKeyValue
+         */
         @Override
         protected Object getFirstUniqueKeyValue(final DataRecord dataRecord, final String firstUniqueKey) {
             return dataRecord.getColumn(firstUniqueKey).getValue();
         }
         
+        /**
+         * 转换记录集合到结果.
+         *
+         * @see AbstractRecordTableInventoryCalculator#convertRecordsToResult
+         */
         @Override
         protected List<DataRecord> convertRecordsToResult(final List<DataRecord> records, final Object maxUniqueKeyValue) {
             return records;

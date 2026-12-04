@@ -41,6 +41,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 表示 {@code CREATE TRIGGER} 的语句模型。解析结果中的{@code triggerName}、{@code sqlStatements}、{@code procedureCallNames} 由这个节点保存。
  * Create trigger statement.
  */
 @Getter
@@ -72,11 +73,17 @@ public final class CreateTriggerStatement extends DDLStatement {
     private final SQLStatementAttributes attributes = new SQLStatementAttributes(new TableSQLStatementAttribute(tables), new ProcedureCallNamesSQLStatementAttribute(procedureCallNames),
             new PackageTypeNamesSQLStatementAttribute());
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public CreateTriggerStatement(final DatabaseType databaseType) {
         super(databaseType);
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get trigger name segment.
      *
      * @return trigger name segment
@@ -86,9 +93,10 @@ public final class CreateTriggerStatement extends DDLStatement {
     }
     
     /**
+     * 对 {@code tables} 执行清空已有条目操作。
      * Set trigger table.
      *
-     * @param table trigger table
+     * @param table 表 (trigger table)
      */
     public void setTable(final SimpleTableSegment table) {
         tables.clear();

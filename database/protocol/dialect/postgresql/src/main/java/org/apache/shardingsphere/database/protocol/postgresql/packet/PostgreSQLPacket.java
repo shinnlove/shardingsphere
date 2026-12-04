@@ -22,14 +22,25 @@ import org.apache.shardingsphere.database.protocol.payload.PacketPayload;
 import org.apache.shardingsphere.database.protocol.postgresql.payload.PostgreSQLPacketPayload;
 
 /**
+ * 表示 {@code PostgreSQL} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * Database packet for PostgreSQL.
  */
 public abstract class PostgreSQLPacket implements DatabasePacket {
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see DatabasePacket#write
+     */
     @Override
     public void write(final PacketPayload payload) {
         write((PostgreSQLPacketPayload) payload);
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @param payload 协议负载
+     */
     protected abstract void write(PostgreSQLPacketPayload payload);
 }

@@ -47,6 +47,8 @@ import java.util.LinkedList;
 import java.util.Optional;
 
 /**
+ * 识别 {@code EncryptInsertCipherName} 对应的改写位置，向 SQL 改写上下文提供替换或插入所需的标记。可在 {@link org.apache.shardingsphere.encrypt.rewrite.token.EncryptTokenGenerateBuilder#getSQLTokenGenerators}
+ * 查看构造位置。
  * Insert cipher column name token generator for encrypt.
  */
 @HighFrequencyInvocation
@@ -56,6 +58,11 @@ public final class EncryptInsertCipherNameTokenGenerator implements CollectionSQ
     
     private final EncryptRule rule;
     
+    /**
+     * 判定当前语句片段是否需要生成本类负责的改写标记.
+     *
+     * @see org.apache.shardingsphere.infra.rewrite.sql.token.common.generator.SQLTokenGenerator#isGenerateSQLToken
+     */
     @Override
     public boolean isGenerateSQLToken(final SQLStatementContext sqlStatementContext) {
         if (!(sqlStatementContext instanceof InsertStatementContext)) {
@@ -65,6 +72,11 @@ public final class EncryptInsertCipherNameTokenGenerator implements CollectionSQ
         return insertColumnsSegment.isPresent() && !insertColumnsSegment.get().getColumns().isEmpty();
     }
     
+    /**
+     * 满足 {@code !encryptTable.isPresent()}时返回 {@code Collections.emptyList()}.
+     *
+     * @see CollectionSQLTokenGenerator#generateSQLTokens
+     */
     @Override
     public Collection<SQLToken> generateSQLTokens(final InsertStatementContext insertStatementContext) {
         Optional<InsertColumnsSegment> insertColumnsSegment = insertStatementContext.getSqlStatement().getInsertColumns();
@@ -92,6 +104,12 @@ public final class EncryptInsertCipherNameTokenGenerator implements CollectionSQ
         return result;
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnsupportedSQLOperationException} 说明失败原因.
+     *
+     * @param selectStatementContext 选择语句上下文
+     * @param insertColumns 插入各列
+     */
     private void checkInsertSelectEncryptor(final SelectStatementContext selectStatementContext, final Collection<ColumnSegment> insertColumns) {
         Collection<Projection> projections = selectStatementContext.getProjectionsContext().getExpandProjections();
         ShardingSpherePreconditions.checkState(insertColumns.size() == projections.size(), () -> new UnsupportedSQLOperationException("Column count doesn't match value count."));

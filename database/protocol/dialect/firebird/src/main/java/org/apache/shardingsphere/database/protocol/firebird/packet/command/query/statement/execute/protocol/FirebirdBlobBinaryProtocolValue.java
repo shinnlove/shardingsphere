@@ -30,6 +30,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
+ * 由 {@link FirebirdBinaryProtocolValueFactory#setBlobBinaryProtocolValue} 构造。调用方可通过 {@link FirebirdBinaryProtocolValue} 的契约使用该实现。
  * Binary protocol value for BLOB for Firebird.
  */
 public final class FirebirdBlobBinaryProtocolValue implements FirebirdBinaryProtocolValue {
@@ -51,19 +52,30 @@ public final class FirebirdBlobBinaryProtocolValue implements FirebirdBinaryProt
     }
     
     /**
+     * 将调用交给 {@code CONTENTS_BY_CONNECTION.remove}。
      * Unregister connection and drop all BLOB contents stored for it.
      *
-     * @param connectionId connection id
+     * @param connectionId 连接标识 (connection id)
      */
     public static void unregisterConnection(final int connectionId) {
         CONTENTS_BY_CONNECTION.remove(connectionId);
     }
     
+    /**
+     * 取 {@code payload.readInt8} 的返回值作为本次调用结果.
+     *
+     * @see FirebirdBinaryProtocolValue#read
+     */
     @Override
     public Object read(final FirebirdPacketPayload payload) {
         return payload.readInt8();
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see FirebirdBinaryProtocolValue#write
+     */
     @Override
     public void write(final FirebirdPacketPayload payload, final Object value) {
         long blobId;
@@ -101,6 +113,12 @@ public final class FirebirdBlobBinaryProtocolValue implements FirebirdBinaryProt
         return id;
     }
     
+    /**
+     * 上层入口见 {@link #register}.
+     *
+     * @param connectionId 连接标识
+     * @return 按键组织的结果映射
+     */
     private static Map<Long, byte[]> getContentMap(final int connectionId) {
         Map<Long, byte[]> result = CONTENTS_BY_CONNECTION.get(connectionId);
         return null == result ? CONTENTS_BY_CONNECTION.computeIfAbsent(connectionId, key -> new ConcurrentHashMap<>(4)) : result;
@@ -117,6 +135,11 @@ public final class FirebirdBlobBinaryProtocolValue implements FirebirdBinaryProt
         }
     }
     
+    /**
+     * 返回固定值 {@code 8}.
+     *
+     * @see FirebirdBinaryProtocolValue#getLength
+     */
     @Override
     public int getLength(final FirebirdPacketPayload payload) {
         return 8;

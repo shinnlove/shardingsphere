@@ -23,15 +23,26 @@ import org.apache.shardingsphere.infra.instance.metadata.InstanceMetaDataBuilder
 import java.util.UUID;
 
 /**
+ * 通过 {@link InstanceMetaDataBuilder} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "JDBC"}。
  * JDBC instance meta data builder.
  */
 public final class JDBCInstanceMetaDataBuilder implements InstanceMetaDataBuilder {
     
+    /**
+     * 创建 {@link JDBCInstanceMetaData} 作为返回值.
+     *
+     * @see InstanceMetaDataBuilder#build
+     */
     @Override
     public InstanceMetaData build(final int port, final String databaseName) {
         return new JDBCInstanceMetaData(UUID.randomUUID().toString(), databaseName);
     }
     
+    /**
+     * 此实现的类型标识为 {@code "JDBC"}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#getType
+     */
     @Override
     public String getType() {
         return "JDBC";

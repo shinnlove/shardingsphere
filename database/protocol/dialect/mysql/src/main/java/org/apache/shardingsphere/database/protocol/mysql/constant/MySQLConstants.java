@@ -26,6 +26,7 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
+ * 集中定义数据库线协议使用的常量，例如 {@code SEQUENCE_ID_ATTRIBUTE_KEY}。
  * MySQL constants.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

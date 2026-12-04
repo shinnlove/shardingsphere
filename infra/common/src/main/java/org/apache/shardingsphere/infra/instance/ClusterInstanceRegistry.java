@@ -24,6 +24,7 @@ import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
+ * {@code ClusterInstanceRegistry}，保存{@code allClusterInstances}。
  * Cluster instance registry.
  */
 @Getter
@@ -42,6 +43,7 @@ public final class ClusterInstanceRegistry {
     }
     
     /**
+     * 对 {@code allClusterInstances} 执行追加条目操作。
      * Add compute node instance.
      *
      * @param instance compute node instance
@@ -52,6 +54,7 @@ public final class ClusterInstanceRegistry {
     }
     
     /**
+     * 将调用交给 {@code allClusterInstances.removeIf}。
      * Delete compute node instance.
      *
      * @param instance compute node instance

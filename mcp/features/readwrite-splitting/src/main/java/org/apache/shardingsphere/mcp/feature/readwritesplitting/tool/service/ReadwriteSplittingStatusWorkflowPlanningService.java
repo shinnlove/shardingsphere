@@ -35,6 +35,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code ReadwriteSplittingStatusWorkflowPlanningService}，保存{@code planningSupport}、{@code inspectionService}、{@code distSQLPlanningService}。
  * Readwrite-splitting status workflow planning service.
  */
 public final class ReadwriteSplittingStatusWorkflowPlanningService {
@@ -85,6 +86,13 @@ public final class ReadwriteSplittingStatusWorkflowPlanningService {
         return workflowSessionContext.persist(result, WorkflowLifecycle.STEP_REVIEW, WorkflowLifecycle.STATUS_PLANNED);
     }
     
+    /**
+     * 处理 {@code prepareSnapshot} 时使用 {@link ClarifiedIntent}.
+     *
+     * @param snapshot 快照
+     * @param request 请求
+     * @return 结果
+     */
     private ReadwriteSplittingStatusWorkflowRequest prepareSnapshot(final WorkflowContextSnapshot snapshot, final ReadwriteSplittingStatusWorkflowRequest request) {
         ReadwriteSplittingStatusWorkflowRequest result = ReadwriteSplittingStatusWorkflowRequest.merge(snapshot.getRequest(), request);
         planningSupport.prepareSnapshot(snapshot, ReadwriteSplittingFeatureDefinition.STATUS_WORKFLOW_KIND, result, null,
@@ -93,6 +101,14 @@ public final class ReadwriteSplittingStatusWorkflowPlanningService {
         return result;
     }
     
+    /**
+     * 处理 {@code ensurePlanningContext} 时使用 {@link WorkflowIssue}.
+     *
+     * @param request 请求
+     * @param clarifiedIntent clarified intent
+     * @param snapshot 快照
+     * @return 条件满足时返回 true
+     */
     private boolean ensurePlanningContext(final ReadwriteSplittingStatusWorkflowRequest request, final ClarifiedIntent clarifiedIntent, final WorkflowContextSnapshot snapshot) {
         if (request.getDatabase().isEmpty()) {
             clarifiedIntent.getClarificationMessages().add("Please provide logical database first.");
@@ -124,6 +140,13 @@ public final class ReadwriteSplittingStatusWorkflowPlanningService {
         return true;
     }
     
+    /**
+     * 满足 {@code CLUSTER_MODE.equalsIgnoreCase(proxyMode)}时返回 {@code true}.
+     *
+     * @param proxyMode proxy mode
+     * @param snapshot 快照
+     * @return 条件满足时返回 true
+     */
     private boolean ensureClusterMode(final String proxyMode, final WorkflowContextSnapshot snapshot) {
         if (CLUSTER_MODE.equalsIgnoreCase(proxyMode)) {
             return true;
@@ -141,6 +164,15 @@ public final class ReadwriteSplittingStatusWorkflowPlanningService {
         }
     }
     
+    /**
+     * 处理 {@code ensureTargetStatusRow} 时使用 {@link WorkflowIssue}.
+     *
+     * @param request 请求
+     * @param statuses statuses
+     * @param snapshot 快照
+     * @param queryFacade query facade
+     * @return 条件满足时返回 true
+     */
     private boolean ensureTargetStatusRow(final ReadwriteSplittingStatusWorkflowRequest request, final List<Map<String, Object>> statuses,
                                           final WorkflowContextSnapshot snapshot, final MCPFeatureQueryFacade queryFacade) {
         if (statuses.stream().anyMatch(each -> matchesStatusTarget(request, each, queryFacade))) {

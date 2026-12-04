@@ -45,6 +45,7 @@ import java.util.Optional;
 import java.util.function.Function;
 
 /**
+ * Proxy 后端执行中的{@code ProxyJDBCExecutorCallback}，保存{@code databaseProxyConnector}、{@code isReturnGeneratedKeys}、{@code fetchMetaData}。
  * JDBC executor callback for proxy.
  */
 public abstract class ProxyJDBCExecutorCallback extends JDBCExecutorCallback<ExecuteResult> {
@@ -59,6 +60,18 @@ public abstract class ProxyJDBCExecutorCallback extends JDBCExecutorCallback<Exe
     
     private boolean hasMetaData;
     
+    /**
+     * 由 {@code queryResultFactorySelector.apply(protocolType)} 初始化 {@code queryResultFactory}.
+     *
+     * @param protocolType 对外使用的数据库协议类型
+     * @param resourceMetaData 存储资源元数据
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param databaseProxyConnector database proxy connector
+     * @param isReturnGeneratedKeys is return generated keys
+     * @param isExceptionThrown is exception thrown
+     * @param fetchMetaData fetch meta data
+     * @param queryResultFactorySelector query result factory selector
+     */
     @HighFrequencyInvocation
     protected ProxyJDBCExecutorCallback(final DatabaseType protocolType, final ResourceMetaData resourceMetaData, final SQLStatement sqlStatement, final DatabaseProxyConnector databaseProxyConnector,
                                         final boolean isReturnGeneratedKeys, final boolean isExceptionThrown, final boolean fetchMetaData,
@@ -70,6 +83,11 @@ public abstract class ProxyJDBCExecutorCallback extends JDBCExecutorCallback<Exe
         queryResultFactory = queryResultFactorySelector.apply(protocolType);
     }
     
+    /**
+     * 对 {@code databaseProxyConnector} 执行追加条目操作.
+     *
+     * @see JDBCExecutorCallback#executeSQL
+     */
     @Override
     public ExecuteResult executeSQL(final String sql, final Statement statement, final ConnectionMode connectionMode, final DatabaseType storageType) throws SQLException {
         hasMetaData = fetchMetaData && !hasMetaData;
@@ -84,6 +102,15 @@ public abstract class ProxyJDBCExecutorCallback extends JDBCExecutorCallback<Exe
     
     protected abstract boolean execute(String sql, Statement statement, boolean isReturnGeneratedKeys) throws SQLException;
     
+    /**
+     * 创建单个查询结果.构造过程使用 {@link JDBCStreamQueryResult}.
+     *
+     * @param resultSet JDBC 结果集
+     * @param connectionMode 连接模式
+     * @param storageType 存储类型
+     * @return 物理查询结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     @HighFrequencyInvocation
     private QueryResult createQueryResult(final ResultSet resultSet, final ConnectionMode connectionMode, final DatabaseType storageType) throws SQLException {
         if (queryResultFactory.isPresent()) {
@@ -95,6 +122,13 @@ public abstract class ProxyJDBCExecutorCallback extends JDBCExecutorCallback<Exe
         return ConnectionMode.MEMORY_STRICTLY == connectionMode ? new JDBCStreamQueryResult(resultSet, storageType, true) : new JDBCMemoryQueryResult(resultSet, storageType, true);
     }
     
+    /**
+     * 取得生成的键.
+     *
+     * @param statement 语句
+     * @return 生成的键
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private long getGeneratedKey(final Statement statement) throws SQLException {
         try {
             ResultSet resultSet = statement.getGeneratedKeys();
@@ -115,11 +149,19 @@ public abstract class ProxyJDBCExecutorCallback extends JDBCExecutorCallback<Exe
         }
     }
     
+    /**
+     * 此方法实现 {@link JDBCExecutorCallback#getSaneResult} 定义的契约.
+     */
     @Override
     protected final Optional<ExecuteResult> getSaneResult(final SQLStatement sqlStatement, final SQLException ex) {
         return DatabaseTypedSPILoader.findService(DialectSaneQueryResultEngine.class, getProtocolTypeType()).flatMap(optional -> optional.getSaneQueryResult(sqlStatement, ex));
     }
     
+    /**
+     * {@code configuredDatabaseType}有值时返回 {@code configuredDatabaseType}.
+     *
+     * @return 数据库类型
+     */
     private DatabaseType getProtocolTypeType() {
         DatabaseType configuredDatabaseType = ProxyContext.getInstance()
                 .getContextManager().getMetaDataContexts().getMetaData().getProps().getValue(ConfigurationPropertyKey.PROXY_FRONTEND_DATABASE_PROTOCOL_TYPE);

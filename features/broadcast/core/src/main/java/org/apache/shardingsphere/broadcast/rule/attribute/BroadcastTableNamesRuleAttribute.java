@@ -24,26 +24,47 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 广播表中的{@code BroadcastTableNamesRuleAttribute}，保存{@code logicalTableNames}。
  * Broadcast table mapper rule attribute.
  */
 public final class BroadcastTableNamesRuleAttribute implements TableMapperRuleAttribute {
     
     private final Collection<String> logicalTableNames;
     
+    /**
+     * 初始化 {@code logicalTableNames}，由 {@code CaseInsensitiveSet<>} 承担该对象内的相应职责.
+     *
+     * @param tables 表集合
+     */
     public BroadcastTableNamesRuleAttribute(final Collection<String> tables) {
         logicalTableNames = new CaseInsensitiveSet<>(tables);
     }
     
+    /**
+     * 返回逻辑参与语句的表名集合.
+     *
+     * @see TableMapperRuleAttribute#getLogicTableNames
+     */
     @Override
     public Collection<String> getLogicTableNames() {
         return logicalTableNames;
     }
     
+    /**
+     * 返回逻辑参与语句的表名集合.
+     *
+     * @see TableMapperRuleAttribute#getDistributedTableNames
+     */
     @Override
     public Collection<String> getDistributedTableNames() {
         return logicalTableNames;
     }
     
+    /**
+     * 取 {@code Collections.emptySet} 的返回值作为本次调用结果.
+     *
+     * @see TableMapperRuleAttribute#getEnhancedTableNames
+     */
     @Override
     public Collection<String> getEnhancedTableNames() {
         return Collections.emptySet();

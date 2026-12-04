@@ -48,6 +48,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.encrypt.rewrite.context.EncryptSQLRewriteContextDecorator#createEncryptConditions} 构造。
  * Encrypt condition engine.
  */
 @HighFrequencyInvocation
@@ -57,6 +58,7 @@ public final class EncryptConditionEngine {
     private final EncryptRule rule;
     
     /**
+     * 创建加密条件集合。
      * Create encrypt conditions.
      *
      * @param whereSegments where segments
@@ -71,6 +73,12 @@ public final class EncryptConditionEngine {
         return result;
     }
     
+    /**
+     * 添加加密条件集合.
+     *
+     * @param encryptConditions 加密条件集合
+     * @param predicates predicates
+     */
     private void addEncryptConditions(final Collection<EncryptCondition> encryptConditions, final Collection<ExpressionSegment> predicates) {
         Collection<Integer> stopIndexes = new HashSet<>(predicates.size(), 1F);
         for (ExpressionSegment each : predicates) {
@@ -80,6 +88,12 @@ public final class EncryptConditionEngine {
         }
     }
     
+    /**
+     * 满足 {@code !findNotContainsNullLiteralsExpression(expression).isPresent()}时提前结束本次处理.
+     *
+     * @param encryptConditions 加密条件集合
+     * @param expression 表达式
+     */
     private void addEncryptConditions(final Collection<EncryptCondition> encryptConditions, final ExpressionSegment expression) {
         if (!findNotContainsNullLiteralsExpression(expression).isPresent()) {
             return;
@@ -93,6 +107,12 @@ public final class EncryptConditionEngine {
         }
     }
     
+    /**
+     * 满足 {@code isContainsNullLiterals(expression)}时返回 {@code Optional.empty()}.
+     *
+     * @param expression 表达式
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<ExpressionSegment> findNotContainsNullLiteralsExpression(final ExpressionSegment expression) {
         if (isContainsNullLiterals(expression)) {
             return Optional.empty();
@@ -103,6 +123,12 @@ public final class EncryptConditionEngine {
         return Optional.ofNullable(expression);
     }
     
+    /**
+     * 满足 {@code !(expression instanceof LiteralExpressionSegment)}时返回 {@code false}.
+     *
+     * @param expression 表达式
+     * @return 条件满足时返回 true
+     */
     private boolean isContainsNullLiterals(final ExpressionSegment expression) {
         if (!(expression instanceof LiteralExpressionSegment)) {
             return false;
@@ -111,6 +137,14 @@ public final class EncryptConditionEngine {
         return "NULL".equalsIgnoreCase(literals) || "NOT NULL".equalsIgnoreCase(literals);
     }
     
+    /**
+     * 表达式 属于 {@code BetweenExpression}时抛出 {@code UnsupportedEncryptSQLException}.
+     *
+     * @param expression 表达式
+     * @param tableName 表名
+     * @return 结果集合，元素类型为 {@code EncryptCondition}
+     * @throws UnsupportedEncryptSQLException 命中方法体中的异常分支
+     */
     private Collection<EncryptCondition> createEncryptCondition(final ExpressionSegment expression, final String tableName) {
         if (expression instanceof BinaryOperationExpression) {
             return createBinaryEncryptCondition((BinaryOperationExpression) expression, tableName);
@@ -124,6 +158,13 @@ public final class EncryptConditionEngine {
         return Collections.emptyList();
     }
     
+    /**
+     * 满足 {@code LogicalOperator.valueFrom(operator).isPresent()}时返回 {@code Collections.emptyList()}.
+     *
+     * @param expression 表达式
+     * @param tableName 表名
+     * @return 结果集合，元素类型为 {@code EncryptCondition}
+     */
     private Collection<EncryptCondition> createBinaryEncryptCondition(final BinaryOperationExpression expression, final String tableName) {
         String operator = expression.getOperator();
         if (LogicalOperator.valueFrom(operator).isPresent()) {
@@ -133,6 +174,13 @@ public final class EncryptConditionEngine {
         return createCompareEncryptCondition(tableName, expression);
     }
     
+    /**
+     * 满足 {@code isLeftRightContainsSubquerySegment(expression)}时返回 {@code Collections.emptyList()}.
+     *
+     * @param tableName 表名
+     * @param expression 表达式
+     * @return 结果集合，元素类型为 {@code EncryptCondition}
+     */
     private Collection<EncryptCondition> createCompareEncryptCondition(final String tableName, final BinaryOperationExpression expression) {
         if (isLeftRightContainsSubquerySegment(expression)) {
             return Collections.emptyList();
@@ -145,11 +193,28 @@ public final class EncryptConditionEngine {
         return getEncryptConditions(tableName, expression, columnSegment.get());
     }
     
+    /**
+     * 取得加密条件集合.
+     *
+     * @param tableName 表名
+     * @param expression 表达式
+     * @param columnSegment 列片段
+     * @return 加密条件集合
+     */
     private Collection<EncryptCondition> getEncryptConditions(final String tableName, final BinaryOperationExpression expression, final ColumnSegment columnSegment) {
         ExpressionSegment compareValueSegment = isCompareValueSegment(expression.getLeft()) ? expression.getLeft() : expression.getRight();
         return getEncryptCondition(tableName, expression, compareValueSegment, columnSegment).map(Collections::singleton).orElseGet(Collections::emptySet);
     }
     
+    /**
+     * 取得加密条件.
+     *
+     * @param tableName 表名
+     * @param expression 表达式
+     * @param expressionSegment 表达式片段
+     * @param columnSegment 列片段
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<EncryptCondition> getEncryptCondition(final String tableName, final BinaryOperationExpression expression, final ExpressionSegment expressionSegment,
                                                            final ColumnSegment columnSegment) {
         if (expressionSegment instanceof SimpleExpressionSegment) {
@@ -162,6 +227,12 @@ public final class EncryptConditionEngine {
         return Optional.empty();
     }
     
+    /**
+     * 由 {@link #createCompareEncryptCondition} 和 {@link #getEncryptConditions} 复用该处理步骤.
+     *
+     * @param expressionSegment 表达式片段
+     * @return 条件满足时返回 true
+     */
     private boolean isCompareValueSegment(final ExpressionSegment expressionSegment) {
         return expressionSegment instanceof SimpleExpressionSegment || expressionSegment instanceof ListExpression;
     }
@@ -170,11 +241,28 @@ public final class EncryptConditionEngine {
         return expression.getLeft() instanceof SubqueryExpressionSegment || expression.getRight() instanceof SubqueryExpressionSegment;
     }
     
+    /**
+     * 创建 {@link EncryptBinaryCondition} 作为返回值.
+     *
+     * @param tableName 表名
+     * @param expression 表达式
+     * @param columnSegment 列片段
+     * @param compareValueSegment 比较值片段
+     * @return {@code EncryptBinaryCondition} 类型的结果
+     */
     private EncryptBinaryCondition createEncryptBinaryOperationCondition(final String tableName, final BinaryOperationExpression expression, final ColumnSegment columnSegment,
                                                                          final ExpressionSegment compareValueSegment) {
         return new EncryptBinaryCondition(columnSegment, tableName, expression.getOperator(), compareValueSegment.getStartIndex(), compareValueSegment.getStopIndex(), compareValueSegment);
     }
     
+    /**
+     * {@code expressionSegments}为空时返回 {@code Collections.emptyList()}.
+     *
+     * @param tableName 表名
+     * @param inExpression 中表达式
+     * @param inRightValue in right value
+     * @return 结果集合，元素类型为 {@code EncryptCondition}
+     */
     private static Collection<EncryptCondition> createInEncryptCondition(final String tableName, final InExpression inExpression, final ExpressionSegment inRightValue) {
         ColumnSegment columnSegment;
         if (inExpression.getLeft() instanceof ColumnSegment) {

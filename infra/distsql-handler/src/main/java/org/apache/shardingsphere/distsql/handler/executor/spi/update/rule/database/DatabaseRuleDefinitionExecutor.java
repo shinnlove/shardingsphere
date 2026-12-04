@@ -24,6 +24,7 @@ import org.apache.shardingsphere.infra.spi.type.typed.TypedSPI;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.SQLStatement;
 
 /**
+ * 在 DistSQL 更新阶段由 {@code DatabaseRuleDefinitionExecutor} 执行请求。
  * Database rule definition executor.
  * 
  * @param <T> type of SQL statement
@@ -32,12 +33,18 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.SQLStatemen
 public interface DatabaseRuleDefinitionExecutor<T extends SQLStatement, R extends ShardingSphereRule> extends TypedSPI, DistSQLExecutorDatabaseAware, DistSQLExecutorRuleAware<R> {
     
     /**
+     * 执行更新前的规则约束检查。
      * Check before update.
      *
-     * @param sqlStatement SQL statement
+     * @param sqlStatement 语法解析得到的语句对象 (SQL statement)
      */
     void checkBeforeUpdate(T sqlStatement);
     
+    /**
+     * 取得类型.
+     *
+     * @see TypedSPI#getType
+     */
     @Override
     Class<T> getType();
 }

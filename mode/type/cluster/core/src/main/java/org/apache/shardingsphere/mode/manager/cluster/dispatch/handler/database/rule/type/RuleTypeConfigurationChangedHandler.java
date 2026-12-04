@@ -24,6 +24,7 @@ import org.apache.shardingsphere.mode.node.path.engine.searcher.NodePathPattern;
 import org.apache.shardingsphere.mode.node.path.type.database.metadata.rule.DatabaseRuleNodePath;
 
 /**
+ * 扩展 {@link RuleItemConfigurationChangedHandler}，提供 {@code RuleTypeConfigurationChangedHandler} 的专用实现。
  * Rule type configuration changed handler.
  */
 public final class RuleTypeConfigurationChangedHandler extends RuleItemConfigurationChangedHandler {
@@ -32,6 +33,11 @@ public final class RuleTypeConfigurationChangedHandler extends RuleItemConfigura
         super(contextManager);
     }
     
+    /**
+     * 创建 {@link DatabaseRuleNodePath} 作为返回值.
+     *
+     * @see org.apache.shardingsphere.mode.manager.cluster.dispatch.handler.database.DatabaseChangedHandler#getSubscribedNodePath
+     */
     @Override
     public NodePath getSubscribedNodePath(final String databaseName) {
         return new DatabaseRuleNodePath(databaseName, NodePathPattern.IDENTIFIER, null);

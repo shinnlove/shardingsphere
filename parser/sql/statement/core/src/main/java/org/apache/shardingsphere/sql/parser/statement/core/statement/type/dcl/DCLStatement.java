@@ -21,10 +21,16 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.SQLStatement;
 
 /**
+ * 表示 {@code DCL} 的语句模型。
  * Data control statement.
  */
 public abstract class DCLStatement extends SQLStatement {
     
+    /**
+     * 将数据库方言传给 {@code SQLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     */
     protected DCLStatement(final DatabaseType databaseType) {
         super(databaseType);
     }

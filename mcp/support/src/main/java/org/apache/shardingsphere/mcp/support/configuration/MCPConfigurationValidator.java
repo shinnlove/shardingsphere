@@ -32,6 +32,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #validate} 可进入MCP 服务的处理逻辑。
  * MCP configuration validator.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -40,10 +41,11 @@ public final class MCPConfigurationValidator {
     private static final Validator VALIDATOR = Validation.byProvider(ApacheValidationProvider.class).configure().buildValidatorFactory().getValidator();
     
     /**
+     * 校验失败的分支使用 {@code IllegalArgumentException} 说明失败原因。
      * Validate MCP configuration.
      *
-     * @param config configuration
-     * @param configName configuration name
+     * @param config 配置对象 (configuration)
+     * @param configName 配置名称 (configuration name)
      */
     public static void validate(final Object config, final String configName) {
         ShardingSpherePreconditions.checkNotNull(config, () -> new IllegalArgumentException(String.format("%s cannot be null.", configName)));
@@ -52,6 +54,13 @@ public final class MCPConfigurationValidator {
                 .map(each -> formatViolation(configName, each)).distinct().sorted().collect(Collectors.joining("; "))));
     }
     
+    /**
+     * 上层入口见 {@link #validate}.
+     *
+     * @param configName 配置名称
+     * @param violation violation
+     * @return {@code String} 类型的结果
+     */
     private static String formatViolation(final String configName, final ConstraintViolation<Object> violation) {
         if (violation.getPropertyPath().toString().isEmpty()) {
             return violation.getMessage();
@@ -60,6 +69,12 @@ public final class MCPConfigurationValidator {
         return String.format("%s property `%s` %s%s", configName, formatPropertyPath(violation.getPropertyPath()), message, message.endsWith(".") ? "" : ".");
     }
     
+    /**
+     * 上层入口见 {@link #formatViolation}.
+     *
+     * @param propertyPath 属性路径
+     * @return 结果
+     */
     private static String formatPropertyPath(final Path propertyPath) {
         String result = propertyPath.toString();
         for (Path.Node each : propertyPath) {

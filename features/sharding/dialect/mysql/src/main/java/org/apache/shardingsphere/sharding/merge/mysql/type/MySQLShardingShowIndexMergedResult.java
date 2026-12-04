@@ -36,6 +36,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.merge.mysql.MySQLShardingDALResultMerger#merge} 构造。调用方可通过 {@link MemoryMergedResult} 的契约使用该实现。
  * Sharding merged result for show index for MySQL.
  */
 public final class MySQLShardingShowIndexMergedResult extends MemoryMergedResult<ShardingRule> {
@@ -45,6 +46,11 @@ public final class MySQLShardingShowIndexMergedResult extends MemoryMergedResult
         super(shardingRule, schema, sqlStatementContext, queryResults);
     }
     
+    /**
+     * 处理 {@code init} 时使用 {@link MemoryQueryResultRow}.
+     *
+     * @see MemoryMergedResult#init
+     */
     @Override
     protected List<MemoryQueryResultRow> init(final ShardingRule shardingRule, final ShardingSphereSchema schema,
                                               final SQLStatementContext sqlStatementContext, final List<QueryResult> queryResults) throws SQLException {
@@ -65,6 +71,14 @@ public final class MySQLShardingShowIndexMergedResult extends MemoryMergedResult
         return result;
     }
     
+    /**
+     * 查找逻辑索引名称.
+     *
+     * @param actualIndexName 实际索引名称
+     * @param actualTableName 实际表名
+     * @param logicTable 逻辑表
+     * @return {@code String} 类型的结果
+     */
     private String findLogicIndexName(final String actualIndexName, final String actualTableName, final ShardingSphereTable logicTable) {
         Collection<String> candidateLogicIndexNames = logicTable.getAllIndexes().stream().map(ShardingSphereIndex::getName).collect(Collectors.toList());
         return IndexMetaDataUtils.findGeneratedLogicIndexName(actualIndexName, actualTableName, candidateLogicIndexNames).orElse(actualIndexName);

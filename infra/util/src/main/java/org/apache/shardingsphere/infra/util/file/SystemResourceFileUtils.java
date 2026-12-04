@@ -28,15 +28,17 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 
 /**
+ * 从 {@link #getPath} 可进入该类型的处理逻辑。
  * System resource file utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class SystemResourceFileUtils {
     
     /**
+     * 取得路径。
      * Get path from system resource.
      *
-     * @param fileName file name
+     * @param fileName 文件名称 (file name)
      * @return path
      */
     @SneakyThrows(URISyntaxException.class)
@@ -45,9 +47,10 @@ public final class SystemResourceFileUtils {
     }
     
     /**
+     * 读取文件。
      * Read file from system resource.
      *
-     * @param fileName file name
+     * @param fileName 文件名称 (file name)
      * @return file content
      */
     @SneakyThrows(IOException.class)

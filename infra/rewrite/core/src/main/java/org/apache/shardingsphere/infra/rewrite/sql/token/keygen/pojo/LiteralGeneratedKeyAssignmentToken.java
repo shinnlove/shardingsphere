@@ -18,6 +18,8 @@
 package org.apache.shardingsphere.infra.rewrite.sql.token.keygen.pojo;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.rewrite.sql.token.keygen.generator.GeneratedKeyAssignmentTokenGenerator#generateSQLToken} 构造。调用方可通过 {@link GeneratedKeyAssignmentToken}
+ * 的契约使用该实现。
  * Generated key assignment token for literal.
  */
 public final class LiteralGeneratedKeyAssignmentToken extends GeneratedKeyAssignmentToken {
@@ -29,6 +31,9 @@ public final class LiteralGeneratedKeyAssignmentToken extends GeneratedKeyAssign
         this.value = value;
     }
     
+    /**
+     * 此方法实现 {@link GeneratedKeyAssignmentToken#getRightValue} 定义的契约.
+     */
     @Override
     protected String getRightValue() {
         return value instanceof String ? "'" + value + "'" : value.toString();

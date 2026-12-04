@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.data.pipeline.cdc.protocol.request.CDCRequest.Type;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.cdc.client.handler.CDCRequestHandler#channelRead} 构造。
  * Server error result.
  */
 @RequiredArgsConstructor

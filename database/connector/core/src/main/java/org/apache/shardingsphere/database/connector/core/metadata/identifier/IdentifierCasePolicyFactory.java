@@ -24,6 +24,7 @@ import java.util.Locale;
 import java.util.function.UnaryOperator;
 
 /**
+ * 从 {@link #newLowerCasePolicySet} 可进入数据库方言适配的处理逻辑。
  * Factory methods for identifier case policy set.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -99,10 +100,22 @@ public final class IdentifierCasePolicyFactory {
                 IdentifierCasePolicyFactory::toLowerCase, IdentifierCasePolicyFactory::toLowerCase, each -> true));
     }
     
+    /**
+     * 取 {@code value.toLowerCase} 的返回值作为本次调用结果.
+     *
+     * @param value 值
+     * @return {@code String} 类型的结果
+     */
     private static String toLowerCase(final String value) {
         return value.toLowerCase(Locale.ENGLISH);
     }
     
+    /**
+     * 取 {@code value.toUpperCase} 的返回值作为本次调用结果.
+     *
+     * @param value 值
+     * @return {@code String} 类型的结果
+     */
     private static String toUpperCase(final String value) {
         return value.toUpperCase(Locale.ENGLISH);
     }

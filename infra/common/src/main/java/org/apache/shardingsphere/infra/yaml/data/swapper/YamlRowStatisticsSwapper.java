@@ -31,6 +31,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * 将 YAML 节点转换为 {@code RowStatistics}，供规则或配置的 Java API 使用。
  * YAML row statistics swapper.
  */
 @RequiredArgsConstructor
@@ -38,6 +39,11 @@ public final class YamlRowStatisticsSwapper implements YamlConfigurationSwapper<
     
     private final List<ShardingSphereColumn> columns;
     
+    /**
+     * 将 Java 配置写成对应的 YAML 配置节点.
+     *
+     * @see YamlConfigurationSwapper#swapToYamlConfiguration
+     */
     @Override
     public YamlRowStatistics swapToYamlConfiguration(final RowStatistics data) {
         YamlRowStatistics result = new YamlRowStatistics();
@@ -52,6 +58,13 @@ public final class YamlRowStatisticsSwapper implements YamlConfigurationSwapper<
         return result;
     }
     
+    /**
+     * 转换数据类型.
+     *
+     * @param data 待转换的数据
+     * @param dataType 数据类型
+     * @return 待转换的数据
+     */
     private Object convertDataType(final Object data, final int dataType) {
         if (Types.DECIMAL == dataType || Types.NUMERIC == dataType) {
             return null == data ? null : data.toString();
@@ -59,6 +72,11 @@ public final class YamlRowStatisticsSwapper implements YamlConfigurationSwapper<
         return data;
     }
     
+    /**
+     * 从 YAML 节点还原对应的 Java 配置对象.
+     *
+     * @see YamlConfigurationSwapper#swapToObject
+     */
     @Override
     public RowStatistics swapToObject(final YamlRowStatistics yamlConfig) {
         Collection<Object> yamlRow = null == yamlConfig.getRows() ? Collections.emptyList() : yamlConfig.getRows();
@@ -71,6 +89,13 @@ public final class YamlRowStatisticsSwapper implements YamlConfigurationSwapper<
         return new RowStatistics(yamlConfig.getUniqueKey(), rowData);
     }
     
+    /**
+     * 待转换的数据为空时返回 {@code null}.
+     *
+     * @param data 待转换的数据
+     * @param dataType 数据类型
+     * @return 待转换的数据
+     */
     private Object convertByDataType(final Object data, final int dataType) {
         if (null == data) {
             return null;

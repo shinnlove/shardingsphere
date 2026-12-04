@@ -23,6 +23,7 @@ import java.security.SecureRandom;
 import java.util.Random;
 
 /**
+ * 数据库线协议中的{@code OpenGaussAuthenticationHexData}，保存{@code salt}、{@code nonce}。
  * Authentication hex data for openGauss.
  */
 @Getter
@@ -32,6 +33,9 @@ public final class OpenGaussAuthenticationHexData {
     
     private final String nonce;
     
+    /**
+     * 由 {@code generate(64, random)} 初始化 {@code salt}.
+     */
     public OpenGaussAuthenticationHexData() {
         Random random = new SecureRandom();
         salt = generate(64, random);

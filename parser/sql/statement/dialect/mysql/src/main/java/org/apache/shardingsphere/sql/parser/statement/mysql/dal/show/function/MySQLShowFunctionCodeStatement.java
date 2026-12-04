@@ -22,6 +22,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DALStatement;
 
 /**
+ * 表示 {@code SHOW FUNCTION CODE} 的语句模型。解析结果中的{@code functionName} 由这个节点保存。
  * Show function code statement for MySQL.
  */
 @Getter
@@ -29,6 +30,12 @@ public final class MySQLShowFunctionCodeStatement extends DALStatement {
     
     private final String functionName;
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param functionName 函数名称
+     */
     public MySQLShowFunctionCodeStatement(final DatabaseType databaseType, final String functionName) {
         super(databaseType);
         this.functionName = functionName;

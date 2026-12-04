@@ -21,6 +21,7 @@ import io.netty.channel.ChannelHandlerContext;
 import org.apache.shardingsphere.data.pipeline.cdc.client.util.ServerErrorResult;
 
 /**
+ * 定义 数据管道中的{@code ServerErrorResultHandler} 契约。
  * Server error result handler.
  */
 public interface ServerErrorResultHandler {

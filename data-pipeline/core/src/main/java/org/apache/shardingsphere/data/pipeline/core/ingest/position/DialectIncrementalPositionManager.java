@@ -24,6 +24,7 @@ import javax.sql.DataSource;
 import java.sql.SQLException;
 
 /**
+ * 继承 {@link DatabaseTypedSPI}，声明更具体的接口契约。
  * Dialect incremental position manager.
  */
 @SingletonSPI

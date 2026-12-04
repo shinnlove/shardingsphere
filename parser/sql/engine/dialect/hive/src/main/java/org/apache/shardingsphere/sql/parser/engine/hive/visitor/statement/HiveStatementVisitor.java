@@ -96,6 +96,7 @@ import java.util.Collections;
 import java.util.LinkedList;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitParameterMarker} 处理 {@code ParameterMarker} 语法分支。
  * Statement visitor for hive.
  */
 @RequiredArgsConstructor
@@ -106,11 +107,17 @@ public abstract class HiveStatementVisitor extends HiveStatementBaseVisitor<ASTN
     
     private final Collection<ParameterMarkerSegment> parameterMarkerSegments = new LinkedList<>();
     
+    /**
+     * 访问 {@code ParameterMarker} 语法节点，构造 {@code ParameterMarkerValue}.
+     */
     @Override
     public final ASTNode visitParameterMarker(final ParameterMarkerContext ctx) {
         return new ParameterMarkerValue(parameterMarkerSegments.size(), ParameterMarkerType.QUESTION);
     }
     
+    /**
+     * 访问 {@code Literals} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public final ASTNode visitLiterals(final LiteralsContext ctx) {
         if (null != ctx.stringLiterals()) {
@@ -137,59 +144,92 @@ public abstract class HiveStatementVisitor extends HiveStatementBaseVisitor<ASTN
         throw new IllegalStateException("Literals must have string, number, dateTime, hex, bit, boolean or null.");
     }
     
+    /**
+     * 访问 {@code StringLiterals} 语法节点，构造 {@code StringLiteralValue}.
+     */
     @Override
     public final ASTNode visitStringLiterals(final StringLiteralsContext ctx) {
         return new StringLiteralValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code String_} 语法节点，构造 {@code StringLiteralValue}.
+     */
     @Override
     public ASTNode visitString_(final String_Context ctx) {
         return new StringLiteralValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code NumberLiterals} 语法节点，构造 {@code NumberLiteralValue}.
+     */
     @Override
     public final ASTNode visitNumberLiterals(final NumberLiteralsContext ctx) {
         return new NumberLiteralValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code TemporalLiterals} 语法节点，构造 {@code OtherLiteralValue}.
+     */
     @Override
     public ASTNode visitTemporalLiterals(final TemporalLiteralsContext ctx) {
         // TODO deal with TemporalLiterals
         return new OtherLiteralValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code HexadecimalLiterals} 语法节点，构造 {@code OtherLiteralValue}.
+     */
     @Override
     public final ASTNode visitHexadecimalLiterals(final HexadecimalLiteralsContext ctx) {
         // TODO deal with hexadecimalLiterals
         return new OtherLiteralValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code BitValueLiterals} 语法节点，构造 {@code OtherLiteralValue}.
+     */
     @Override
     public final ASTNode visitBitValueLiterals(final BitValueLiteralsContext ctx) {
         // TODO deal with bitValueLiterals
         return new OtherLiteralValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code BooleanLiterals} 语法节点，构造 {@code BooleanLiteralValue}.
+     */
     @Override
     public final ASTNode visitBooleanLiterals(final BooleanLiteralsContext ctx) {
         return new BooleanLiteralValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code NullValueLiterals} 语法节点，构造 {@code NullLiteralValue}.
+     */
     @Override
     public final ASTNode visitNullValueLiterals(final NullValueLiteralsContext ctx) {
         return new NullLiteralValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code Identifier} 语法节点，构造 {@code IdentifierValue}.
+     */
     @Override
     public final ASTNode visitIdentifier(final IdentifierContext ctx) {
         return new IdentifierValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code DatabaseName} 语法节点，构造 {@code DatabaseSegment}.
+     */
     @Override
     public final ASTNode visitDatabaseName(final DatabaseNameContext ctx) {
         return new DatabaseSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (IdentifierValue) visit(ctx.identifier()));
     }
     
+    /**
+     * 访问 {@code TableName} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     */
     @Override
     public final ASTNode visitTableName(final TableNameContext ctx) {
         SimpleTableSegment result = new SimpleTableSegment(new TableNameSegment(ctx.name().getStart().getStartIndex(),
@@ -201,6 +241,9 @@ public abstract class HiveStatementVisitor extends HiveStatementBaseVisitor<ASTN
         return result;
     }
     
+    /**
+     * 访问 {@code ViewName} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     */
     @Override
     public final ASTNode visitViewName(final ViewNameContext ctx) {
         SimpleTableSegment result = new SimpleTableSegment(new TableNameSegment(ctx.identifier().getStart().getStartIndex(),
@@ -212,11 +255,17 @@ public abstract class HiveStatementVisitor extends HiveStatementBaseVisitor<ASTN
         return result;
     }
     
+    /**
+     * 访问 {@code Owner} 语法节点，构造 {@code OwnerSegment}.
+     */
     @Override
     public final ASTNode visitOwner(final OwnerContext ctx) {
         return new OwnerSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (IdentifierValue) visit(ctx.identifier()));
     }
     
+    /**
+     * 访问 {@code FunctionName} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitFunctionName(final FunctionNameContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), ctx.identifier().IDENTIFIER_().getText(), ctx.getText());
@@ -226,17 +275,26 @@ public abstract class HiveStatementVisitor extends HiveStatementBaseVisitor<ASTN
         return result;
     }
     
+    /**
+     * 访问 {@code ColumnName} 语法节点，构造 {@code ColumnSegment}.
+     */
     @Override
     public final ASTNode visitColumnName(final ColumnNameContext ctx) {
         return new ColumnSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (IdentifierValue) visit(ctx.identifier()));
     }
     
+    /**
+     * 访问 {@code IndexName} 语法节点，构造 {@code IndexNameSegment}、{@code IndexSegment}.
+     */
     @Override
     public final ASTNode visitIndexName(final IndexNameContext ctx) {
         IndexNameSegment indexName = new IndexNameSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), (IdentifierValue) visit(ctx.identifier()));
         return new IndexSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), indexName);
     }
     
+    /**
+     * 访问 {@code TableList} 语法节点，构造 {@code CollectionValue}.
+     */
     @Override
     public ASTNode visitTableList(final TableListContext ctx) {
         CollectionValue<SimpleTableSegment> result = new CollectionValue<>();
@@ -246,6 +304,9 @@ public abstract class HiveStatementVisitor extends HiveStatementBaseVisitor<ASTN
         return result;
     }
     
+    /**
+     * 访问 {@code ViewNames} 语法节点，构造 {@code CollectionValue}.
+     */
     @Override
     public final ASTNode visitViewNames(final ViewNamesContext ctx) {
         CollectionValue<SimpleTableSegment> result = new CollectionValue<>();
@@ -255,6 +316,9 @@ public abstract class HiveStatementVisitor extends HiveStatementBaseVisitor<ASTN
         return result;
     }
     
+    /**
+     * 访问 {@code ColumnNames} 语法节点，构造 {@code CollectionValue}.
+     */
     @Override
     public final ASTNode visitColumnNames(final ColumnNamesContext ctx) {
         CollectionValue<ColumnSegment> result = new CollectionValue<>();
@@ -264,6 +328,9 @@ public abstract class HiveStatementVisitor extends HiveStatementBaseVisitor<ASTN
         return result;
     }
     
+    /**
+     * 访问 {@code Expr} 语法节点，构造 {@code NotExpression}.
+     */
     @Override
     public final ASTNode visitExpr(final ExprContext ctx) {
         if (null != ctx.booleanPrimary()) {
@@ -281,6 +348,13 @@ public abstract class HiveStatementVisitor extends HiveStatementBaseVisitor<ASTN
         return new NotExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), (ExpressionSegment) visit(ctx.expr(0)), false);
     }
     
+    /**
+     * 处理 {@code createBinaryOperationExpression} 时使用 {@link BinaryOperationExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param operator 运算符
+     * @return {@code BinaryOperationExpression} 类型的结果
+     */
     private BinaryOperationExpression createBinaryOperationExpression(final ExprContext ctx, final String operator) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.expr(0));
         ExpressionSegment right = (ExpressionSegment) visit(ctx.expr(1));
@@ -288,6 +362,9 @@ public abstract class HiveStatementVisitor extends HiveStatementBaseVisitor<ASTN
         return new BinaryOperationExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, operator, text);
     }
     
+    /**
+     * 访问 {@code BooleanPrimary} 语法节点，构造 {@code LiteralExpressionSegment}、{@code BinaryOperationExpression}.
+     */
     @Override
     public final ASTNode visitBooleanPrimary(final BooleanPrimaryContext ctx) {
         if (null != ctx.IS()) {
@@ -333,6 +410,12 @@ public abstract class HiveStatementVisitor extends HiveStatementBaseVisitor<ASTN
         return visit(ctx.predicate());
     }
     
+    /**
+     * 处理 {@code createAssignmentSegment} 时使用 {@link BinaryOperationExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code ASTNode} 类型的结果
+     */
     private ASTNode createAssignmentSegment(final BooleanPrimaryContext ctx) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.booleanPrimary());
         ExpressionSegment right = (ExpressionSegment) visit(ctx.predicate());
@@ -341,6 +424,12 @@ public abstract class HiveStatementVisitor extends HiveStatementBaseVisitor<ASTN
         return new BinaryOperationExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, operator, text);
     }
     
+    /**
+     * 处理 {@code createCompareSegment} 时使用 {@link SubqueryExpressionSegment}、{@link SubquerySegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code ASTNode} 类型的结果
+     */
     private ASTNode createCompareSegment(final BooleanPrimaryContext ctx) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.booleanPrimary());
         ExpressionSegment right;
@@ -364,6 +453,9 @@ public abstract class HiveStatementVisitor extends HiveStatementBaseVisitor<ASTN
         return "==".equals(operator) ? "=" : operator;
     }
     
+    /**
+     * 访问 {@code Predicate} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public final ASTNode visitPredicate(final PredicateContext ctx) {
         if (null != ctx.IN()) {
@@ -384,6 +476,12 @@ public abstract class HiveStatementVisitor extends HiveStatementBaseVisitor<ASTN
         return visit(ctx.bitExpr(0));
     }
     
+    /**
+     * 创建中片段.构造过程使用 {@link SubqueryExpressionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code InExpression} 类型的结果
+     */
     private InExpression createInSegment(final PredicateContext ctx) {
         boolean not = null != ctx.NOT();
         ExpressionSegment left = (ExpressionSegment) visit(ctx.bitExpr(0));
@@ -400,6 +498,12 @@ public abstract class HiveStatementVisitor extends HiveStatementBaseVisitor<ASTN
         return new InExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, not);
     }
     
+    /**
+     * 处理 {@code createBinaryOperationExpressionFromLike} 时使用 {@link ListExpression}、{@link BinaryOperationExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code BinaryOperationExpression} 类型的结果
+     */
     private BinaryOperationExpression createBinaryOperationExpressionFromLike(final PredicateContext ctx) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.bitExpr(0));
         String operator;
@@ -419,6 +523,12 @@ public abstract class HiveStatementVisitor extends HiveStatementBaseVisitor<ASTN
         return new BinaryOperationExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, operator, text);
     }
     
+    /**
+     * 处理 {@code createBinaryOperationExpressionFromRegexp} 时使用 {@link BinaryOperationExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code BinaryOperationExpression} 类型的结果
+     */
     private BinaryOperationExpression createBinaryOperationExpressionFromRegexp(final PredicateContext ctx) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.bitExpr(0));
         ExpressionSegment right = (ExpressionSegment) visit(ctx.bitExpr(1));
@@ -427,6 +537,12 @@ public abstract class HiveStatementVisitor extends HiveStatementBaseVisitor<ASTN
         return new BinaryOperationExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, operator, text);
     }
     
+    /**
+     * 处理 {@code createBinaryOperationExpressionFromRlike} 时使用 {@link BinaryOperationExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code BinaryOperationExpression} 类型的结果
+     */
     private BinaryOperationExpression createBinaryOperationExpressionFromRlike(final PredicateContext ctx) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.bitExpr(0));
         ExpressionSegment right = (ExpressionSegment) visit(ctx.bitExpr(1));
@@ -435,6 +551,12 @@ public abstract class HiveStatementVisitor extends HiveStatementBaseVisitor<ASTN
         return new BinaryOperationExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, operator, text);
     }
     
+    /**
+     * 处理 {@code createBetweenSegment} 时使用 {@link BetweenExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code BetweenExpression} 类型的结果
+     */
     private BetweenExpression createBetweenSegment(final PredicateContext ctx) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.bitExpr(0));
         ExpressionSegment between = (ExpressionSegment) visit(ctx.bitExpr(1));
@@ -443,6 +565,9 @@ public abstract class HiveStatementVisitor extends HiveStatementBaseVisitor<ASTN
         return new BetweenExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, between, and, not);
     }
     
+    /**
+     * 访问 {@code BitExpr} 语法节点，构造 {@code BinaryOperationExpression}.
+     */
     @Override
     public final ASTNode visitBitExpr(final BitExprContext ctx) {
         if (null != ctx.simpleExpr()) {
@@ -455,6 +580,9 @@ public abstract class HiveStatementVisitor extends HiveStatementBaseVisitor<ASTN
         return new BinaryOperationExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, operator, text);
     }
     
+    /**
+     * 访问 {@code SimpleExpr} 语法节点，构造 {@code SubquerySegment}、{@code SubqueryExpressionSegment}.
+     */
     @Override
     public final ASTNode visitSimpleExpr(final SimpleExprContext ctx) {
         int startIndex = ctx.start.getStartIndex();
@@ -522,6 +650,12 @@ public abstract class HiveStatementVisitor extends HiveStatementBaseVisitor<ASTN
         return visitRemainSimpleExpr(ctx);
     }
     
+    /**
+     * 上层入口见 {@link #visitSimpleExpr}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code String} 类型的结果
+     */
     private String getUnaryOperator(final SimpleExprContext ctx) {
         if (null != ctx.PLUS_()) {
             return ctx.PLUS_().getText();
@@ -529,6 +663,12 @@ public abstract class HiveStatementVisitor extends HiveStatementBaseVisitor<ASTN
         return null == ctx.MINUS_() ? ctx.TILDE_().getText() : ctx.MINUS_().getText();
     }
     
+    /**
+     * 处理 {@code createSubscriptExpression} 时使用 {@link FunctionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private FunctionSegment createSubscriptExpression(final SimpleExprContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), "[]", getOriginalText(ctx));
         result.getParameters().add((ExpressionSegment) visit(ctx.simpleExpr(0)));
@@ -536,6 +676,12 @@ public abstract class HiveStatementVisitor extends HiveStatementBaseVisitor<ASTN
         return result;
     }
     
+    /**
+     * 访问 {@code RemainSimpleExpr} 语法节点，构造 {@code CommonExpressionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code ASTNode} 类型的结果
+     */
     private ASTNode visitRemainSimpleExpr(final SimpleExprContext ctx) {
         if (null != ctx.caseExpression()) {
             return visit(ctx.caseExpression());
@@ -556,6 +702,9 @@ public abstract class HiveStatementVisitor extends HiveStatementBaseVisitor<ASTN
         return new CommonExpressionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), text, Collections.emptyList());
     }
     
+    /**
+     * 访问 {@code ColumnRef} 语法节点，构造 {@code ColumnSegment}、{@code OwnerSegment}.
+     */
     @Override
     public ASTNode visitColumnRef(final ColumnRefContext ctx) {
         int identifierCount = ctx.identifier().size();
@@ -575,9 +724,10 @@ public abstract class HiveStatementVisitor extends HiveStatementBaseVisitor<ASTN
     }
     
     /**
+     * 取得原始文本。
      * Get original text.
      *
-     * @param ctx context
+     * @param ctx 当前语法规则的解析上下文 (context)
      * @return original text
      */
     protected String getOriginalText(final ParserRuleContext ctx) {

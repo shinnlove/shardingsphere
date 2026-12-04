@@ -34,17 +34,19 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * 从 {@link #convertDataRecordToRecord} 可进入数据管道的处理逻辑。
  * Data record result convert utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class DataRecordResultConvertUtils {
     
     /**
+     * 转换数据记录到记录。
      * Convert data record to record.
      *
-     * @param database database
-     * @param schema schema
-     * @param dataRecord data record
+     * @param database 数据库 (database)
+     * @param schema Schema (schema)
+     * @param dataRecord 数据记录 (data record)
      * @return record
      */
     public static Record convertDataRecordToRecord(final String database, final String schema, final DataRecord dataRecord) {

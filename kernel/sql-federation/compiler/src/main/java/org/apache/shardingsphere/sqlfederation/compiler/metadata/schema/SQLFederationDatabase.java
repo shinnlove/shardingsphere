@@ -28,6 +28,7 @@ import org.apache.shardingsphere.infra.metadata.database.schema.model.ShardingSp
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sqlfederation.compiler.context.schema.CalciteSchemaBuilder#buildDatabase} 构造。
  * SQL federation database.
  */
 @Getter
@@ -37,11 +38,24 @@ public final class SQLFederationDatabase extends AbstractSchema {
     
     private final Map<String, Schema> subSchemaMap;
     
+    /**
+     * 由 {@code database.getName()} 初始化 {@code name}.
+     *
+     * @param database 数据库
+     * @param protocolType 对外使用的数据库协议类型
+     */
     public SQLFederationDatabase(final ShardingSphereDatabase database, final DatabaseType protocolType) {
         name = database.getName();
         subSchemaMap = createSubSchemaMap(database, protocolType);
     }
     
+    /**
+     * 处理 {@code createSubSchemaMap} 时使用 {@link SQLFederationSchema}.
+     *
+     * @param database 数据库
+     * @param protocolType 对外使用的数据库协议类型
+     * @return 结果
+     */
     private Map<String, Schema> createSubSchemaMap(final ShardingSphereDatabase database, final DatabaseType protocolType) {
         Map<String, Schema> result = new CaseInsensitiveMap<>(database.getAllSchemas().size(), 1F);
         for (ShardingSphereSchema each : database.getAllSchemas()) {

@@ -43,6 +43,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code ShadowWorkflowPlanningService}，保存{@code planningSupport}、{@code inspectionService}、{@code algorithmRecommendationService}。
  * Shadow workflow planning service.
  */
 public final class ShadowWorkflowPlanningService {
@@ -187,6 +188,17 @@ public final class ShadowWorkflowPlanningService {
         return workflowSessionContext.persist(result, WorkflowLifecycle.STEP_REVIEW, WorkflowLifecycle.STATUS_PLANNED);
     }
     
+    /**
+     * 返回值取自 {@code prepareSnapshot} 的调用结果，类型为 {@code ShadowRuleWorkflowRequest}.
+     *
+     * @param snapshot 快照
+     * @param request 请求
+     * @param workflowKind workflow kind
+     * @param defaultOperationType default operation type
+     * @param summary summary
+     * @param interactionSteps interaction steps
+     * @return {@code ShadowRuleWorkflowRequest} 类型的结果
+     */
     private ShadowRuleWorkflowRequest prepareSnapshot(final WorkflowContextSnapshot snapshot, final ShadowRuleWorkflowRequest request, final WorkflowKind workflowKind,
                                                       final String defaultOperationType, final String summary, final List<String> interactionSteps) {
         ShadowRuleWorkflowRequest result = ShadowRuleWorkflowRequest.merge(snapshot.getRequest(), request);
@@ -194,6 +206,17 @@ public final class ShadowWorkflowPlanningService {
                 planningSupport.createOperationIntent(result, defaultOperationType), summary, interactionSteps, VALIDATION_LAYERS);
     }
     
+    /**
+     * 返回值取自 {@code prepareSnapshot} 的调用结果，类型为 {@code ShadowDefaultAlgorithmWorkflowRequest}.
+     *
+     * @param snapshot 快照
+     * @param request 请求
+     * @param workflowKind workflow kind
+     * @param defaultOperationType default operation type
+     * @param summary summary
+     * @param interactionSteps interaction steps
+     * @return {@code ShadowDefaultAlgorithmWorkflowRequest} 类型的结果
+     */
     private ShadowDefaultAlgorithmWorkflowRequest prepareSnapshot(final WorkflowContextSnapshot snapshot, final ShadowDefaultAlgorithmWorkflowRequest request,
                                                                   final WorkflowKind workflowKind, final String defaultOperationType, final String summary,
                                                                   final List<String> interactionSteps) {
@@ -202,6 +225,17 @@ public final class ShadowWorkflowPlanningService {
                 planningSupport.createOperationIntent(result, defaultOperationType), summary, interactionSteps, VALIDATION_LAYERS);
     }
     
+    /**
+     * 返回值取自 {@code prepareSnapshot} 的调用结果，类型为 {@code ShadowAlgorithmCleanupWorkflowRequest}.
+     *
+     * @param snapshot 快照
+     * @param request 请求
+     * @param workflowKind workflow kind
+     * @param defaultOperationType default operation type
+     * @param summary summary
+     * @param interactionSteps interaction steps
+     * @return {@code ShadowAlgorithmCleanupWorkflowRequest} 类型的结果
+     */
     private ShadowAlgorithmCleanupWorkflowRequest prepareSnapshot(final WorkflowContextSnapshot snapshot, final ShadowAlgorithmCleanupWorkflowRequest request,
                                                                   final WorkflowKind workflowKind, final String defaultOperationType, final String summary,
                                                                   final List<String> interactionSteps) {
@@ -210,6 +244,14 @@ public final class ShadowWorkflowPlanningService {
                 planningSupport.createFixedOperationIntent(result, defaultOperationType), summary, interactionSteps, VALIDATION_LAYERS);
     }
     
+    /**
+     * 上层入口见 {@link #planRule}.
+     *
+     * @param request 请求
+     * @param clarifiedIntent clarified intent
+     * @param snapshot 快照
+     * @return 条件满足时返回 true
+     */
     private boolean ensureRulePlanningContext(final ShadowRuleWorkflowRequest request, final ClarifiedIntent clarifiedIntent, final WorkflowContextSnapshot snapshot) {
         if (!ensureDatabase(request, clarifiedIntent, snapshot) || !ensureSupportedIdentifiers(snapshot, request.getDatabase(), request.getRuleName(), request.getSourceStorageUnit(),
                 request.getShadowStorageUnit(), request.getTableName())) {
@@ -226,6 +268,14 @@ public final class ShadowWorkflowPlanningService {
         return ensureNoMissingInputs(missingInputs, clarifiedIntent, snapshot, "Shadow rule DistSQL requires explicit rule, storage unit, table and algorithm inputs.");
     }
     
+    /**
+     * 满足 {@code !ensureDatabase(request, clarifiedIntent, snapshot)}时返回 {@code false}.
+     *
+     * @param request 请求
+     * @param clarifiedIntent clarified intent
+     * @param snapshot 快照
+     * @return 条件满足时返回 true
+     */
     private boolean ensureDefaultAlgorithmPlanningContext(final ShadowDefaultAlgorithmWorkflowRequest request, final ClarifiedIntent clarifiedIntent, final WorkflowContextSnapshot snapshot) {
         if (!ensureDatabase(request, clarifiedIntent, snapshot)) {
             return false;
@@ -237,6 +287,13 @@ public final class ShadowWorkflowPlanningService {
         return ensureNoMissingInputs(missingInputs, clarifiedIntent, snapshot, "Default shadow algorithm DistSQL requires an explicit algorithm type and properties.");
     }
     
+    /**
+     * 处理 {@code ensureDefaultAlgorithmType} 时使用 {@link WorkflowIssue}.
+     *
+     * @param request 请求
+     * @param snapshot 快照
+     * @return 条件满足时返回 true
+     */
     private boolean ensureDefaultAlgorithmType(final ShadowDefaultAlgorithmWorkflowRequest request, final WorkflowContextSnapshot snapshot) {
         if (WorkflowLifecycle.OPERATION_DROP.equalsIgnoreCase(request.getOperationType())
                 || ShadowFeatureDefinition.DEFAULT_ALGORITHM_TYPE.equalsIgnoreCase(request.getAlgorithmType())) {
@@ -255,6 +312,14 @@ public final class ShadowWorkflowPlanningService {
                         "Shadow algorithm cleanup requires the configured algorithm name.");
     }
     
+    /**
+     * 处理 {@code ensureDatabase} 时使用 {@link WorkflowIssue}.
+     *
+     * @param request 请求
+     * @param clarifiedIntent clarified intent
+     * @param snapshot 快照
+     * @return 条件满足时返回 true
+     */
     private boolean ensureDatabase(final WorkflowRequest request, final ClarifiedIntent clarifiedIntent, final WorkflowContextSnapshot snapshot) {
         if (request.getDatabase().isEmpty()) {
             clarifiedIntent.getClarificationMessages().add("Please provide logical database first.");
@@ -270,6 +335,13 @@ public final class ShadowWorkflowPlanningService {
         return true;
     }
     
+    /**
+     * 可从本类的 {@link #ensureDatabase} 跟入此方法.
+     *
+     * @param snapshot 快照
+     * @param identifiers identifiers
+     * @return 条件满足时返回 true
+     */
     private boolean ensureSupportedIdentifiers(final WorkflowContextSnapshot snapshot, final String... identifiers) {
         if (planningSupport.ensureOptionalSupportedIdentifiers("", List.of(identifiers), snapshot, WorkflowLifecycle.STEP_INTAKING)) {
             return true;
@@ -289,16 +361,38 @@ public final class ShadowWorkflowPlanningService {
                 || planningSupport.isReadyForArtifactPlanning(request, snapshot.getClarifiedIntent(), snapshot, findPropertyRequirements(request), ALGORITHM_ARTIFACT_READY_MESSAGE);
     }
     
+    /**
+     * 由 {@link #planAlgorithmsIfRequired} 和 {@link #isReadyForAlgorithmArtifactPlanning} 复用该处理步骤.
+     *
+     * @param clarifiedIntent clarified intent
+     * @return 条件满足时返回 true
+     */
     private boolean isDropWorkflow(final ClarifiedIntent clarifiedIntent) {
         return WorkflowLifecycle.OPERATION_DROP.equalsIgnoreCase(clarifiedIntent.getOperationType());
     }
     
+    /**
+     * 由 {@link #ensureRulePlanningContext} 和 {@link #ensureDefaultAlgorithmPlanningContext} 复用该处理步骤.
+     *
+     * @param missingInputs missing inputs
+     * @param value 值
+     * @param fieldName 字段名称
+     */
     private void addMissingInput(final Collection<String> missingInputs, final String value, final String fieldName) {
         if (value.trim().isEmpty()) {
             missingInputs.add(fieldName);
         }
     }
     
+    /**
+     * {@code missingInputs}为空时返回 {@code true}.
+     *
+     * @param missingInputs missing inputs
+     * @param clarifiedIntent clarified intent
+     * @param snapshot 快照
+     * @param message 消息
+     * @return 条件满足时返回 true
+     */
     private boolean ensureNoMissingInputs(final Collection<String> missingInputs, final ClarifiedIntent clarifiedIntent,
                                           final WorkflowContextSnapshot snapshot, final String message) {
         if (missingInputs.isEmpty()) {
@@ -319,6 +413,17 @@ public final class ShadowWorkflowPlanningService {
                 snapshot);
     }
     
+    /**
+     * 处理 {@code ensureAlgorithmCleanupState} 时使用 {@link WorkflowIssue}.
+     *
+     * @param request 请求
+     * @param algorithms 算法集合
+     * @param tableRules 表规则集合
+     * @param defaultAlgorithm 默认算法
+     * @param snapshot 快照
+     * @param queryFacade query facade
+     * @return 条件满足时返回 true
+     */
     private boolean ensureAlgorithmCleanupState(final ShadowAlgorithmCleanupWorkflowRequest request, final List<Map<String, Object>> algorithms,
                                                 final List<Map<String, Object>> tableRules, final List<Map<String, Object>> defaultAlgorithm,
                                                 final WorkflowContextSnapshot snapshot, final MCPFeatureQueryFacade queryFacade) {
@@ -347,6 +452,15 @@ public final class ShadowWorkflowPlanningService {
                 .anyMatch(each -> queryFacade.isSameIdentifier(databaseName, IdentifierScope.TABLE, algorithmName, each));
     }
     
+    /**
+     * 判断默认算法条件是否成立.
+     *
+     * @param queryFacade query facade
+     * @param databaseName 逻辑数据库名称
+     * @param algorithmName 配置中引用的算法名
+     * @param defaultAlgorithm 默认算法
+     * @return 条件满足时返回 true
+     */
     private boolean isDefaultAlgorithm(final MCPFeatureQueryFacade queryFacade, final String databaseName,
                                        final String algorithmName, final List<Map<String, Object>> defaultAlgorithm) {
         return defaultAlgorithm.stream().anyMatch(each -> queryFacade.isSameIdentifier(databaseName, IdentifierScope.TABLE, algorithmName,

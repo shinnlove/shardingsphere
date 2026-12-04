@@ -39,6 +39,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.feature.sharding.ShardingMCPHandlerProvider#getWorkflowDefinitions} 构造。调用方可通过 {@link MCPWorkflowRuntimeHandler} 的契约使用该实现。
  * Sharding workflow validation service.
  */
 public final class ShardingWorkflowValidationService implements MCPWorkflowRuntimeHandler {
@@ -47,6 +48,11 @@ public final class ShardingWorkflowValidationService implements MCPWorkflowRunti
     
     private final ShardingInspectionService inspectionService = new ShardingInspectionService();
     
+    /**
+     * 处理 {@code validate} 时使用 {@link ValidationReport}.
+     *
+     * @see MCPWorkflowRuntimeHandler#validate
+     */
     @Override
     public ValidationReport validate(final WorkflowContextSnapshot snapshot, final MCPFeatureQueryFacade queryFacade) {
         ValidationReport result = new ValidationReport();
@@ -55,10 +61,24 @@ public final class ShardingWorkflowValidationService implements MCPWorkflowRunti
         return result;
     }
     
+    /**
+     * 由 {@link #matchesTableStrategy} 和 {@link #matchesDefaultStrategy} 复用该处理步骤.
+     *
+     * @param request 请求
+     * @return {@code String} 类型的结果
+     */
     private String normalizeStrategyType(final ShardingWorkflowRequest request) {
         return request.getStrategyType().isEmpty() ? "standard" : request.getStrategyType().toLowerCase(Locale.ENGLISH);
     }
     
+    /**
+     * 为 {@link #validate} 计算所需结果，返回路径使用 {@code validateCleanup(validationReport, queryFacade, request)}.
+     *
+     * @param snapshot 快照
+     * @param queryFacade query facade
+     * @param validationReport validation report
+     * @return {@code ValidationSection} 类型的结果
+     */
     private ValidationSection validateByWorkflowKind(final WorkflowContextSnapshot snapshot, final MCPFeatureQueryFacade queryFacade, final ValidationReport validationReport) {
         ShardingWorkflowRequest request = (ShardingWorkflowRequest) snapshot.getRequest();
         queryFacade.checkDatabaseCapability(request.getDatabase());
@@ -84,6 +104,18 @@ public final class ShardingWorkflowValidationService implements MCPWorkflowRunti
         return validateCleanup(validationReport, queryFacade, request);
     }
     
+    /**
+     * 处理 {@code validateNamedState} 时使用 {@link ValidationSection}.
+     *
+     * @param snapshot 快照
+     * @param validationReport validation report
+     * @param rows 数据行
+     * @param queryFacade query facade
+     * @param fieldName 字段名称
+     * @param expected expected
+     * @param shapeMatches shape matches
+     * @return {@code ValidationSection} 类型的结果
+     */
     private ValidationSection validateNamedState(final WorkflowContextSnapshot snapshot, final ValidationReport validationReport, final List<Map<String, Object>> rows,
                                                  final MCPFeatureQueryFacade queryFacade, final String fieldName, final String expected, final boolean shapeMatches) {
         boolean ruleExists = containsNamedRow(rows, queryFacade, snapshot.getRequest().getDatabase(), fieldName, expected);
@@ -113,6 +145,14 @@ public final class ShardingWorkflowValidationService implements MCPWorkflowRunti
                 && matchesTableAuditors(row, request);
     }
     
+    /**
+     * 满足 {@code "none".equals(strategyType)}时返回 {@code true}.
+     *
+     * @param row 数据行
+     * @param queryFacade query facade
+     * @param request 请求
+     * @return 条件满足时返回 true
+     */
     private boolean matchesTableStrategy(final Map<String, Object> row, final MCPFeatureQueryFacade queryFacade, final ShardingWorkflowRequest request) {
         String strategyType = request.getStorageUnits().isEmpty() ? normalizeStrategyType(request) : "standard";
         if ("none".equals(strategyType)) {
@@ -132,6 +172,14 @@ public final class ShardingWorkflowValidationService implements MCPWorkflowRunti
                 : queryFacade.isSameIdentifier(request.getDatabase(), IdentifierScope.COLUMN, request.getColumn(), actualColumns);
     }
     
+    /**
+     * 满足 {@code request.getKeyGenerateColumn().isEmpty()}时返回 {@code true}.
+     *
+     * @param row 数据行
+     * @param queryFacade query facade
+     * @param request 请求
+     * @return 条件满足时返回 true
+     */
     private boolean matchesTableKeyGenerator(final Map<String, Object> row, final MCPFeatureQueryFacade queryFacade, final ShardingWorkflowRequest request) {
         if (request.getKeyGenerateColumn().isEmpty()) {
             return true;
@@ -148,6 +196,13 @@ public final class ShardingWorkflowValidationService implements MCPWorkflowRunti
                 && WorkflowAlgorithmUtils.createPropertyMap(row.get("key_generator_props")).equals(request.getKeyGeneratorProperties());
     }
     
+    /**
+     * 满足 {@code request.getAuditorNames().isEmpty()}时返回 {@code true}.
+     *
+     * @param row 数据行
+     * @param request 请求
+     * @return 条件满足时返回 true
+     */
     private boolean matchesTableAuditors(final Map<String, Object> row, final ShardingWorkflowRequest request) {
         if (request.getAuditorNames().isEmpty()) {
             return true;
@@ -169,6 +224,14 @@ public final class ShardingWorkflowValidationService implements MCPWorkflowRunti
                 && WorkflowAlgorithmUtils.createPropertyMap(rows.getFirst().get("props")).equals(request.getKeyGeneratorProperties());
     }
     
+    /**
+     * 满足 {@code !targetMatches}时返回 {@code false}.
+     *
+     * @param rows 数据行
+     * @param queryFacade query facade
+     * @param request 请求
+     * @return 条件满足时返回 true
+     */
     private boolean matchesKeyGenerateStrategy(final List<Map<String, Object>> rows, final MCPFeatureQueryFacade queryFacade, final ShardingWorkflowRequest request) {
         if (1 != rows.size() || !containsNamedRow(rows, queryFacade, request.getDatabase(), "name", request.getKeyGenerateStrategyName())) {
             return false;
@@ -192,6 +255,16 @@ public final class ShardingWorkflowValidationService implements MCPWorkflowRunti
                         WorkflowRuleValueUtils.getRuleValue(row, "generator_name"));
     }
     
+    /**
+     * 校验默认策略.
+     *
+     * @param snapshot 快照
+     * @param validationReport validation report
+     * @param rows 数据行
+     * @param queryFacade query facade
+     * @param request 请求
+     * @return {@code ValidationSection} 类型的结果
+     */
     private ValidationSection validateDefaultStrategy(final WorkflowContextSnapshot snapshot, final ValidationReport validationReport,
                                                       final List<Map<String, Object>> rows, final MCPFeatureQueryFacade queryFacade, final ShardingWorkflowRequest request) {
         boolean strategyExists = rows.stream().anyMatch(each -> queryFacade.isSameIdentifier(request.getDatabase(), IdentifierScope.TABLE, request.getDefaultStrategyType(),
@@ -209,6 +282,14 @@ public final class ShardingWorkflowValidationService implements MCPWorkflowRunti
         return new ValidationSection(WorkflowLifecycle.STATUS_PASSED, rows, "Default sharding strategy state matches the planned DistSQL artifact.");
     }
     
+    /**
+     * 满足 {@code 1 != matchingRows.size()}时返回 {@code false}.
+     *
+     * @param rows 数据行
+     * @param queryFacade query facade
+     * @param request 请求
+     * @return 条件满足时返回 true
+     */
     private boolean matchesDefaultStrategy(final List<Map<String, Object>> rows, final MCPFeatureQueryFacade queryFacade, final ShardingWorkflowRequest request) {
         List<Map<String, Object>> matchingRows = rows.stream().filter(each -> queryFacade.isSameIdentifier(request.getDatabase(), IdentifierScope.TABLE,
                 request.getDefaultStrategyType(), WorkflowRuleValueUtils.getRuleValue(each, "name"))).toList();
@@ -236,6 +317,14 @@ public final class ShardingWorkflowValidationService implements MCPWorkflowRunti
                 && WorkflowAlgorithmUtils.createPropertyMap(row.get("sharding_algorithm_props")).equals(request.getPrimaryAlgorithmProperties());
     }
     
+    /**
+     * 处理 {@code validateCleanup} 时使用 {@link ValidationSection}.
+     *
+     * @param validationReport validation report
+     * @param queryFacade query facade
+     * @param request 请求
+     * @return {@code ValidationSection} 类型的结果
+     */
     private ValidationSection validateCleanup(final ValidationReport validationReport, final MCPFeatureQueryFacade queryFacade, final ShardingWorkflowRequest request) {
         List<Map<String, Object>> rows = queryCleanupRows(queryFacade, request);
         if (containsNamedRow(rows, queryFacade, request.getDatabase(), "name", request.getComponentName())) {
@@ -258,6 +347,16 @@ public final class ShardingWorkflowValidationService implements MCPWorkflowRunti
         }
     }
     
+    /**
+     * 由 {@link #validateNamedState} 和 {@link #matchesTableRule} 复用该处理步骤.
+     *
+     * @param rows 数据行
+     * @param queryFacade query facade
+     * @param databaseName 逻辑数据库名称
+     * @param fieldName 字段名称
+     * @param expected expected
+     * @return 条件满足时返回 true
+     */
     private boolean containsNamedRow(final List<Map<String, Object>> rows, final MCPFeatureQueryFacade queryFacade, final String databaseName,
                                      final String fieldName, final String expected) {
         return rows.stream().anyMatch(each -> queryFacade.isSameIdentifier(databaseName, IdentifierScope.TABLE, expected, WorkflowRuleValueUtils.getRuleValue(each, fieldName)));
@@ -279,6 +378,13 @@ public final class ShardingWorkflowValidationService implements MCPWorkflowRunti
         return Arrays.stream(values.split(",")).map(String::trim).filter(each -> !each.isEmpty()).toList();
     }
     
+    /**
+     * 由 {@link #validateNamedState} 和 {@link #validateDefaultStrategy} 复用该处理步骤.
+     *
+     * @param validationReport validation report
+     * @param field 字段
+     * @param expected expected
+     */
     private void addMismatch(final ValidationReport validationReport, final String field, final String expected) {
         validationReport.getMismatches().add(validationSupport.createMismatch(WorkflowIssueCode.RULE_STATE_MISMATCH, field, expected, "",
                 "Sharding DistSQL-visible state differs from the planned artifact.", "Inspect current sharding state and re-apply or re-plan the workflow."));

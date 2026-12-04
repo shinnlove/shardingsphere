@@ -25,6 +25,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.enums.TransactionIsol
 import java.util.Optional;
 
 /**
+ * 表示 {@code SET TRANSACTION} 的语句模型。解析结果中的{@code scope}、{@code isolationLevel}、{@code accessMode} 由这个节点保存。
  * Set transaction statement.
  */
 public final class SetTransactionStatement extends TCLStatement {
@@ -39,6 +40,14 @@ public final class SetTransactionStatement extends TCLStatement {
         this(databaseType, null, null, null);
     }
     
+    /**
+     * 将数据库方言传给 {@code TCLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param scope scope
+     * @param isolationLevel isolation level
+     * @param accessMode 访问模式
+     */
     public SetTransactionStatement(final DatabaseType databaseType, final OperationScope scope, final TransactionIsolationLevel isolationLevel, final TransactionAccessType accessMode) {
         super(databaseType);
         this.scope = scope;
@@ -47,6 +56,7 @@ public final class SetTransactionStatement extends TCLStatement {
     }
     
     /**
+     * 最终按 {@code null != scope} 判断。
      *  Whether to contain transaction scope.
      *
      * @return contains transaction scope or not
@@ -56,6 +66,7 @@ public final class SetTransactionStatement extends TCLStatement {
     }
     
     /**
+     * 最终按 {@code this.scope == scope} 判断。
      * Whether is desired transaction scope.
      *
      * @param scope desired transaction scope
@@ -66,6 +77,7 @@ public final class SetTransactionStatement extends TCLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get transaction isolation level.
      *
      * @return transaction isolation level
@@ -75,9 +87,10 @@ public final class SetTransactionStatement extends TCLStatement {
     }
     
     /**
+     * 最终按 {@code this.accessMode == accessMode} 判断。
      * Whether is desired transaction access mode.
      *
-     * @param accessMode desired transaction access mode
+     * @param accessMode 访问模式 (desired transaction access mode)
      * @return is desired transaction access mode or not
      */
     public boolean isDesiredAccessMode(final TransactionAccessType accessMode) {

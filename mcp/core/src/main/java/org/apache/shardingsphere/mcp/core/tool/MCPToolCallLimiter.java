@@ -26,6 +26,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
+ * MCP 服务中的{@code MCPToolCallLimiter}，保存{@code maxToolCallsPerSession}、{@code sessionToolCallCounts}。
  * MCP tool call limiter.
  */
 public final class MCPToolCallLimiter {
@@ -35,10 +36,11 @@ public final class MCPToolCallLimiter {
     private final Map<String, AtomicInteger> sessionToolCallCounts = new ConcurrentHashMap<>();
     
     /**
+     * 满足 {@code callCount > maxToolCallsPerSession}时抛出 {@code MCPToolCallLimitExceededException}。
      * Acquire one tool call budget slot.
      *
-     * @param sessionId session identifier
-     * @param toolName tool name
+     * @param sessionId 会话标识 (session identifier)
+     * @param toolName 工具名称 (tool name)
      * @throws MCPToolCallLimitExceededException when session tool call quota is exhausted
      */
     public void acquire(final String sessionId, final String toolName) {
@@ -50,14 +52,21 @@ public final class MCPToolCallLimiter {
     }
     
     /**
+     * 将调用交给 {@code sessionToolCallCounts.remove}。
      * Release all tracked budget state for one session.
      *
-     * @param sessionId session identifier
+     * @param sessionId 会话标识 (session identifier)
      */
     public void releaseSession(final String sessionId) {
         sessionToolCallCounts.remove(normalizeSessionId(sessionId));
     }
     
+    /**
+     * 由 {@link #acquire} 和 {@link #releaseSession} 复用该处理步骤.
+     *
+     * @param sessionId 会话标识
+     * @return {@code String} 类型的结果
+     */
     private String normalizeSessionId(final String sessionId) {
         String result = Objects.toString(sessionId, "").trim();
         return result.isEmpty() ? "anonymous" : result;

@@ -23,6 +23,7 @@ import org.apache.shardingsphere.infra.rule.ShardingSphereRule;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.SQLStatement;
 
 /**
+ * 在 DistSQL 更新阶段由 {@code DatabaseRuleAlterExecutor} 执行请求。
  * Database rule alter executor.
  *
  * @param <T> type of SQL statement
@@ -32,14 +33,16 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.SQLStatemen
 public interface DatabaseRuleAlterExecutor<T extends SQLStatement, R extends ShardingSphereRule, C extends RuleConfiguration> extends DatabaseRuleDefinitionExecutor<T, R> {
     
     /**
+     * 收集这条管理语句要求变更的规则配置。
      * Build to be altered rule configuration.
      *
-     * @param sqlStatement SQL statement
+     * @param sqlStatement 语法解析得到的语句对象 (SQL statement)
      * @return to be altered rule configuration
      */
     C buildToBeAlteredRuleConfiguration(T sqlStatement);
     
     /**
+     * 计算该管理语句要求移除的规则配置。
      * Build to be dropped rule configuration.
      *
      * @param toBeAlteredRuleConfig new rule configuration to be renewed

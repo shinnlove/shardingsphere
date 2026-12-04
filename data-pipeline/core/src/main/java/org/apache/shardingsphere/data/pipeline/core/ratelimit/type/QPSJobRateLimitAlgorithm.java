@@ -27,6 +27,7 @@ import org.apache.shardingsphere.infra.exception.ShardingSpherePreconditions;
 import java.util.Properties;
 
 /**
+ * 通过 {@link JobRateLimitAlgorithm} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "QPS"}。
  * QPS job rate limit algorithm.
  */
 @SuppressWarnings("UnstableApiUsage")
@@ -38,6 +39,11 @@ public final class QPSJobRateLimitAlgorithm implements JobRateLimitAlgorithm {
     
     private RateLimiter rateLimiter;
     
+    /**
+     * 从配置属性初始化本实现需要的运行参数.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#init
+     */
     @Override
     public void init(final Properties props) {
         String qpsValue = props.getProperty(QPS_KEY);
@@ -48,6 +54,11 @@ public final class QPSJobRateLimitAlgorithm implements JobRateLimitAlgorithm {
         rateLimiter = RateLimiter.create(qps);
     }
     
+    /**
+     * 在此实现中调用 {@code acquire}.
+     *
+     * @see JobRateLimitAlgorithm#intercept
+     */
     @Override
     public void intercept(final PipelineSQLOperationType type, final Number data) {
         if (type == PipelineSQLOperationType.SELECT) {
@@ -55,6 +66,11 @@ public final class QPSJobRateLimitAlgorithm implements JobRateLimitAlgorithm {
         }
     }
     
+    /**
+     * 此实现的类型标识为 {@code "QPS"}.
+     *
+     * @see org.apache.shardingsphere.infra.algorithm.core.ShardingSphereAlgorithm#getType
+     */
     @Override
     public String getType() {
         return "QPS";

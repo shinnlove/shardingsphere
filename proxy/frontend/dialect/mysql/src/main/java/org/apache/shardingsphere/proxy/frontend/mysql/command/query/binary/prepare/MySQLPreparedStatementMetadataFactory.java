@@ -50,6 +50,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
+ * 从 {@link #createMetadataExecutionUnits} 可进入Proxy 前端协议的处理逻辑。
  * Metadata factory for MySQL prepared statements.
  */
 @HighFrequencyInvocation
@@ -57,10 +58,11 @@ import java.util.List;
 public final class MySQLPreparedStatementMetadataFactory {
     
     /**
+     * 取 {@code load} 的返回值作为本次调用结果。
      * Load actual prepared statement for metadata access.
      *
-     * @param connectionSession connection session
-     * @param preparedStatement prepared statement
+     * @param connectionSession 客户端连接会话 (connection session)
+     * @param preparedStatement 预编译语句 (prepared statement)
      * @return actual prepared statement
      * @throws SQLException SQL exception
      */
@@ -69,10 +71,11 @@ public final class MySQLPreparedStatementMetadataFactory {
     }
     
     /**
+     * 本方法包含 {@link QueryContext}、{@link KernelProcessor}、{@link PreparedStatementMetadataResolutionException} 的构造逻辑。
      * Load actual prepared statement with storage filtering.
      *
-     * @param connectionSession connection session
-     * @param preparedStatement prepared statement
+     * @param connectionSession 客户端连接会话 (connection session)
+     * @param preparedStatement 预编译语句 (prepared statement)
      * @param mysqlOnly whether to restrict metadata access to MySQL storage
      * @return prepared statement, or null when MySQL storage is required but not selected
      * @throws SQLException SQL exception
@@ -99,6 +102,13 @@ public final class MySQLPreparedStatementMetadataFactory {
         return mysqlOnly ? createNativePreparedStatement(connection, executionUnit.getSqlUnit().getSql()) : connection.prepareStatement(executionUnit.getSqlUnit().getSql());
     }
     
+    /**
+     * 创建元数据待执行的物理 SQL 单元.构造过程使用 {@link SQLRouteEngine}.
+     *
+     * @param queryContext 本次查询的语句、实参及连接上下文
+     * @param metaData 元数据
+     * @return 结果集合，元素类型为 {@code ExecutionUnit}
+     */
     private static Collection<ExecutionUnit> createMetadataExecutionUnits(final QueryContext queryContext, final ShardingSphereMetaData metaData) {
         ShardingSphereDatabase database = queryContext.getUsedDatabase();
         RouteContext routeContext = new SQLRouteEngine(database.getRuleMetaData().getRules(), metaData.getProps()).route(queryContext, metaData.getGlobalRuleMetaData(), database);
@@ -109,6 +119,14 @@ public final class MySQLPreparedStatementMetadataFactory {
         return ExecutionContextBuilder.build(database, rewriteResult, queryContext.getSqlStatementContext());
     }
     
+    /**
+     * 创建原生预编译语句.
+     *
+     * @param connection 数据库连接
+     * @param sql SQL
+     * @return 预编译语句
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private static PreparedStatement createNativePreparedStatement(final Connection connection, final String sql) throws SQLException {
         try {
             Method nativePrepareMethod = connection.getMetaData().getDriverMajorVersion() >= 8

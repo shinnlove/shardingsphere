@@ -26,16 +26,26 @@ import org.apache.shardingsphere.mode.repository.cluster.zookeeper.exception.Zoo
 import java.util.concurrent.TimeUnit;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mode.repository.cluster.zookeeper.ZookeeperRepository#getDistributedLock} 构造。调用方可通过 {@link DistributedLock} 的契约使用该实现。
  * ZooKeeper distributed lock.
  */
 public final class ZookeeperDistributedLock implements DistributedLock {
     
     private final InterProcessLock lock;
     
+    /**
+     * 初始化 {@code lock}，由 {@code InterProcessMutex} 承担该对象内的相应职责.
+     *
+     * @param lockKey 锁键
+     * @param client 客户端
+     */
     public ZookeeperDistributedLock(final String lockKey, final CuratorFramework client) {
         lock = new InterProcessMutex(client, lockKey);
     }
     
+    /**
+     * 此方法实现 {@link DistributedLock#tryLock} 定义的契约.
+     */
     @Override
     public boolean tryLock(final long timeoutMillis) {
         try {
@@ -48,6 +58,11 @@ public final class ZookeeperDistributedLock implements DistributedLock {
         return false;
     }
     
+    /**
+     * 在此实现中调用 {@code release}.
+     *
+     * @see DistributedLock#unlock
+     */
     @Override
     public void unlock() {
         try {

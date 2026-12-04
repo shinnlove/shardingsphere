@@ -21,15 +21,26 @@ import org.apache.shardingsphere.database.protocol.postgresql.packet.command.que
 import org.apache.shardingsphere.database.protocol.postgresql.payload.PostgreSQLPacketPayload;
 
 /**
+ * 由 {@link PostgreSQLBinaryProtocolValueFactory#setUnspecifiedBinaryProtocolValue} 构造。调用方可通过 {@link PostgreSQLBinaryProtocolValue} 的契约使用该实现。
  * Binary protocol value for unspecified for PostgreSQL.
  */
 public final class PostgreSQLUnspecifiedBinaryProtocolValue implements PostgreSQLBinaryProtocolValue {
     
+    /**
+     * 取得列长度.
+     *
+     * @see PostgreSQLBinaryProtocolValue#getColumnLength
+     */
     @Override
     public int getColumnLength(final PostgreSQLPacketPayload payload, final Object value) {
         return value.toString().getBytes(payload.getCharset()).length;
     }
     
+    /**
+     * 从协议负载解码当前值.
+     *
+     * @see PostgreSQLBinaryProtocolValue#read
+     */
     @Override
     public Object read(final PostgreSQLPacketPayload payload, final int parameterValueLength) {
         byte[] bytes = new byte[parameterValueLength];
@@ -38,6 +49,11 @@ public final class PostgreSQLUnspecifiedBinaryProtocolValue implements PostgreSQ
         return new PostgreSQLTypeUnspecifiedSQLParameter(result);
     }
     
+    /**
+     * 将调用交给 {@code payload.writeStringEOF}.
+     *
+     * @see PostgreSQLBinaryProtocolValue#write
+     */
     @Override
     public void write(final PostgreSQLPacketPayload payload, final Object value) {
         payload.writeStringEOF(value.toString());

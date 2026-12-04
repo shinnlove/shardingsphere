@@ -28,6 +28,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.tcl.Se
 import org.apache.shardingsphere.transaction.exception.SwitchTypeInTransactionException;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.backend.handler.tcl.local.LocalTCLProxyBackendHandlerFactory#newInstance} 构造。调用方可通过 {@link ProxyBackendHandler} 的契约使用该实现。
  * Set transaction proxy backend handler.
  */
 @RequiredArgsConstructor
@@ -35,8 +36,14 @@ public final class SetTransactionProxyBackendHandler implements ProxyBackendHand
     
     private final SetTransactionStatement sqlStatement;
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
+    /**
+     * 在处理过程中构造 {@link UpdateResponseHeader}.
+     *
+     * @see ProxyBackendHandler#execute
+     */
     @Override
     public ResponseHeader execute() {
         ShardingSpherePreconditions.checkState(sqlStatement.containsScope() || !connectionSession.getTransactionStatus().isInTransaction(), SwitchTypeInTransactionException::new);
@@ -53,6 +60,9 @@ public final class SetTransactionProxyBackendHandler implements ProxyBackendHand
         }
     }
     
+    /**
+     * 满足 {@code !sqlStatement.getIsolationLevel().isPresent()}时提前结束本次处理.
+     */
     private void setTransactionIsolationLevel() {
         if (!sqlStatement.getIsolationLevel().isPresent()) {
             return;

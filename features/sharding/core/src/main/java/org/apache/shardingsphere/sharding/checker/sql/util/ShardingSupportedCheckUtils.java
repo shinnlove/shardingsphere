@@ -29,6 +29,7 @@ import java.util.Arrays;
 import java.util.Collection;
 
 /**
+ * 从 {@link #isSchemaContainsIndex} 可进入数据分片的处理逻辑。
  * Sharding supported check utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

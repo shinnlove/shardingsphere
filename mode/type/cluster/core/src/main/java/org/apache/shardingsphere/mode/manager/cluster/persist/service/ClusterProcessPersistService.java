@@ -40,6 +40,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
+ * 运行模式与元数据治理中的{@code ClusterProcessPersistService}，保存持久化仓库。
  * Cluster process persist service.
  */
 @RequiredArgsConstructor
@@ -47,6 +48,11 @@ public final class ClusterProcessPersistService implements ProcessPersistService
     
     private final PersistRepository repository;
     
+    /**
+     * 处理 {@code getProcessList} 时使用 {@link ProcessNodePath}.
+     *
+     * @see ProcessPersistService#getProcessList
+     */
     @Override
     public Collection<Process> getProcessList() {
         String taskId = new UUID(ThreadLocalRandom.current().nextLong(), ThreadLocalRandom.current().nextLong()).toString().replace("-", "");
@@ -71,6 +77,12 @@ public final class ClusterProcessPersistService implements ProcessPersistService
                 .collect(Collectors.toList());
     }
     
+    /**
+     * 处理 {@code getShowProcessListData} 时使用 {@link YamlProcessList}、{@link ProcessNodePath}.
+     *
+     * @param taskId 任务标识
+     * @return 结果集合，元素类型为 {@code Process}
+     */
     private Collection<Process> getShowProcessListData(final String taskId) {
         YamlProcessList yamlProcessList = new YamlProcessList();
         for (String each : repository.getChildrenKeys(NodePathGenerator.toPath(new ProcessNodePath(taskId, null))).stream()
@@ -80,6 +92,9 @@ public final class ClusterProcessPersistService implements ProcessPersistService
         return new YamlProcessListSwapper().swapToObject(yamlProcessList);
     }
     
+    /**
+     * 此方法实现 {@link ProcessPersistService#killProcess} 定义的契约.
+     */
     @Override
     public void killProcess(final String processId) {
         Collection<String> triggerPaths = getKillProcessTriggerPaths(processId);
@@ -101,6 +116,12 @@ public final class ClusterProcessPersistService implements ProcessPersistService
                 .collect(Collectors.toList());
     }
     
+    /**
+     * 最终按 {@code paths.stream().noneMatch(each -> null != repository.query(each))} 判断.
+     *
+     * @param paths paths
+     * @return 条件满足时返回 true
+     */
     private boolean isReady(final Collection<String> paths) {
         return paths.stream().noneMatch(each -> null != repository.query(each));
     }

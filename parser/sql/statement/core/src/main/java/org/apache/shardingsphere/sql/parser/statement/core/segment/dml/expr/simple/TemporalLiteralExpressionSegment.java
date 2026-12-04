@@ -20,6 +20,7 @@ package org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.sim
 import lombok.Getter;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sql.parser.statement.core.util.SQLUtils#createLiteralExpression} 构造。调用方可通过 {@link LiteralExpressionSegment} 的契约使用该实现。
  * Temporal literal expression segment.
  */
 public final class TemporalLiteralExpressionSegment extends LiteralExpressionSegment {
@@ -39,6 +40,11 @@ public final class TemporalLiteralExpressionSegment extends LiteralExpressionSeg
         this.dataType = dataType;
     }
     
+    /**
+     * 返回文本.
+     *
+     * @see LiteralExpressionSegment#getText
+     */
     @Override
     public String getText() {
         return text;

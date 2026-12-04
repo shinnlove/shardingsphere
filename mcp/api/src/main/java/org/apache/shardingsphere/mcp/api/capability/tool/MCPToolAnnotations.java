@@ -23,6 +23,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * MCP 服务中的{@code MCPToolAnnotations}，保存{@code title}、{@code readOnlyHint}、{@code destructiveHint}。
  * SDK-independent MCP tool annotations.
  */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)

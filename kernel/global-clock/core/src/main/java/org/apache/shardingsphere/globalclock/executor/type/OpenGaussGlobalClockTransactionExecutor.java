@@ -25,10 +25,14 @@ import java.sql.Statement;
 import java.util.Collection;
 
 /**
+ * 通过 {@link GlobalClockTransactionExecutor} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "openGauss"}。
  * Global clock transaction executor for openGauss.
  */
 public final class OpenGaussGlobalClockTransactionExecutor implements GlobalClockTransactionExecutor {
     
+    /**
+     * 此方法实现 {@link GlobalClockTransactionExecutor#sendSnapshotTimestamp} 定义的契约.
+     */
     @Override
     public void sendSnapshotTimestamp(final Collection<Connection> connections, final long globalTimestamp) throws SQLException {
         String sql = String.format("SELECT %d AS SETSNAPSHOTCSN", globalTimestamp);
@@ -39,6 +43,9 @@ public final class OpenGaussGlobalClockTransactionExecutor implements GlobalCloc
         }
     }
     
+    /**
+     * 此方法实现 {@link GlobalClockTransactionExecutor#sendCommitTimestamp} 定义的契约.
+     */
     @Override
     public void sendCommitTimestamp(final Collection<Connection> connections, final long globalTimestamp) throws SQLException {
         String sql = String.format("SELECT %d AS SETCOMMITCSN", globalTimestamp);
@@ -49,6 +56,11 @@ public final class OpenGaussGlobalClockTransactionExecutor implements GlobalCloc
         }
     }
     
+    /**
+     * 适用的数据库方言为 {@code "openGauss"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "openGauss";

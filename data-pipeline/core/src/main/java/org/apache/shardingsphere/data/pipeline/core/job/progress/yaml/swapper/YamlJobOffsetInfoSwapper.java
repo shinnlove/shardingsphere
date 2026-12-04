@@ -22,10 +22,17 @@ import org.apache.shardingsphere.data.pipeline.core.job.progress.yaml.config.Yam
 import org.apache.shardingsphere.infra.util.yaml.swapper.YamlConfigurationSwapper;
 
 /**
+ * 将 YAML 节点转换为 {@code JobOffsetInfo}，供规则或配置的 Java API 使用。可在
+ * {@link org.apache.shardingsphere.data.pipeline.core.registrycenter.repository.job.PipelineJobOffsetGovernanceRepository#load} 查看构造位置。
  * Yaml job offset info swapper.
  */
 public final class YamlJobOffsetInfoSwapper implements YamlConfigurationSwapper<YamlJobOffsetInfo, JobOffsetInfo> {
     
+    /**
+     * 将 Java 配置写成对应的 YAML 配置节点.
+     *
+     * @see YamlConfigurationSwapper#swapToYamlConfiguration
+     */
     @Override
     public YamlJobOffsetInfo swapToYamlConfiguration(final JobOffsetInfo data) {
         YamlJobOffsetInfo result = new YamlJobOffsetInfo();
@@ -33,6 +40,11 @@ public final class YamlJobOffsetInfoSwapper implements YamlConfigurationSwapper<
         return result;
     }
     
+    /**
+     * 创建 {@link JobOffsetInfo} 作为返回值.
+     *
+     * @see YamlConfigurationSwapper#swapToObject
+     */
     @Override
     public JobOffsetInfo swapToObject(final YamlJobOffsetInfo yamlConfig) {
         return new JobOffsetInfo(yamlConfig.isTargetSchemaTableCreated());

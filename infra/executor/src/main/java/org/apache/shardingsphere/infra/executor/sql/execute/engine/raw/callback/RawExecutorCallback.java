@@ -23,6 +23,7 @@ import org.apache.shardingsphere.infra.spi.annotation.SingletonSPI;
 import java.util.Collection;
 
 /**
+ * 继承 {@link ShardingSphereSPI}，声明更具体的接口契约。
  * Raw executor callback.
  *
  * @param <I> type of input value

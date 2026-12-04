@@ -20,6 +20,7 @@ package org.apache.shardingsphere.sharding.yaml.config.strategy.sharding;
 import org.apache.shardingsphere.infra.util.yaml.YamlConfiguration;
 
 /**
+ * 保存 {@code BaseShardingStrategy} 的 YAML 配置形态。
  * Sharding base strategy configuration for YAML.
  */
 public interface YamlBaseShardingStrategyConfiguration extends YamlConfiguration {

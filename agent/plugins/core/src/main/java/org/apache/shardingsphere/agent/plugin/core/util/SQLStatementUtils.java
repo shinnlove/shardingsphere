@@ -37,15 +37,17 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.Up
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.tcl.TCLStatement;
 
 /**
+ * 从 {@link #getType} 可进入Agent 插件的处理逻辑。
  * SQL statement utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class SQLStatementUtils {
     
     /**
+     * 语法解析得到的语句对象为空时返回 {@code SQLStatementType.OTHER}。
      * Get SQL type.
      *
-     * @param sqlStatement SQL statement
+     * @param sqlStatement 语法解析得到的语句对象 (SQL statement)
      * @return SQL statement type
      */
     public static SQLStatementType getType(final SQLStatement sqlStatement) {
@@ -73,6 +75,12 @@ public final class SQLStatementUtils {
         return SQLStatementType.OTHER;
     }
     
+    /**
+     * 语法解析得到的语句对象 属于 {@code SelectStatement}时返回 {@code SQLStatementType.SELECT}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return DML类型
+     */
     private static SQLStatementType getDMLType(final SQLStatement sqlStatement) {
         if (sqlStatement instanceof SelectStatement) {
             return SQLStatementType.SELECT;
@@ -89,6 +97,12 @@ public final class SQLStatementUtils {
         return SQLStatementType.DML;
     }
     
+    /**
+     * 语法解析得到的语句对象 属于 {@code RQLStatement}时返回 {@code SQLStatementType.RQL}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return DistSQL类型
+     */
     private static SQLStatementType getDistSQLType(final SQLStatement sqlStatement) {
         if (sqlStatement instanceof RQLStatement) {
             return SQLStatementType.RQL;

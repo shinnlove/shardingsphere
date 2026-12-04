@@ -21,6 +21,7 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.SQLState;
 import org.apache.shardingsphere.infra.exception.external.sql.type.feature.FeatureSQLException;
 
 /**
+ * 在 数据分片 路径上报告 {@code ShardingSQL} 错误。
  * Sharding SQL exception.
  */
 public abstract class ShardingSQLException extends FeatureSQLException {
@@ -29,6 +30,14 @@ public abstract class ShardingSQLException extends FeatureSQLException {
     
     private static final int FEATURE_CODE = 0;
     
+    /**
+     * 把SQL 状态码传给 {@code FeatureSQLException}，使捕获方可读取这次失败的信息.
+     *
+     * @param sqlState SQL状态
+     * @param errorCode 错误编码
+     * @param reason reason
+     * @param messageArgs message args
+     */
     protected ShardingSQLException(final SQLState sqlState, final int errorCode, final String reason, final Object... messageArgs) {
         super(sqlState, FEATURE_CODE, errorCode, reason, messageArgs);
     }

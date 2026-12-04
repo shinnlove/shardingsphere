@@ -20,15 +20,26 @@ package org.apache.shardingsphere.infra.datasource.pool.metadata.impl;
 import org.apache.shardingsphere.infra.datasource.pool.metadata.DataSourcePoolFieldMetaData;
 
 /**
+ * 扩展 {@link DataSourcePoolFieldMetaData}，提供 {@code DefaultDataSourcePoolFieldMetaData} 的专用实现。
  * Default data source pool field meta data.
  */
 public final class DefaultDataSourcePoolFieldMetaData implements DataSourcePoolFieldMetaData {
     
+    /**
+     * 返回固定值 {@code "url"}.
+     *
+     * @see DataSourcePoolFieldMetaData#getJdbcUrlFieldName
+     */
     @Override
     public String getJdbcUrlFieldName() {
         return "url";
     }
     
+    /**
+     * 此实现直接返回 null.
+     *
+     * @see DataSourcePoolFieldMetaData#getJdbcUrlPropertiesFieldName
+     */
     @Override
     public String getJdbcUrlPropertiesFieldName() {
         return null;

@@ -20,11 +20,13 @@ package org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr;
 import org.apache.shardingsphere.sql.parser.statement.core.segment.SQLSegment;
 
 /**
+ * 语法树中的 {@code EXPRESSION} 节点。
  * Expression segment.
  */
 public interface ExpressionSegment extends SQLSegment {
     
     /**
+     * 取得文本。
      * Get text.
      *
      * @return text

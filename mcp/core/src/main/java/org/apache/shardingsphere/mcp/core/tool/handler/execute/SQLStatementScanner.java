@@ -39,6 +39,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
+/**
+ * 由 {@link MCPStatementAnalyzer#analyze} 构造.
+ */
 final class SQLStatementScanner {
     
     private static final String BEGIN_DOLLAR_STRING_CONSTANT = "BEGIN_DOLLAR_STRING_CONSTANT";
@@ -63,6 +66,13 @@ final class SQLStatementScanner {
         this(parserFacade.getLexerClass(), parserFacade.getParserClass(), sql);
     }
     
+    /**
+     * 由 {@code trimmedSQL.substring(0, statementEndIndex).trim()} 初始化 {@code sql}.
+     *
+     * @param lexerClass lexer class
+     * @param parserClass 解析器类型
+     * @param sql SQL
+     */
     private SQLStatementScanner(final Class<? extends SQLLexer> lexerClass, final Class<? extends SQLParser> parserClass, final String sql) {
         this.lexerClass = lexerClass;
         this.parserClass = parserClass;
@@ -84,10 +94,21 @@ final class SQLStatementScanner {
                 () -> new MCPUnsupportedException(String.format("SQL parser is not available for database type `%s`.", databaseTypeName)));
     }
     
+    /**
+     * 返回SQL.
+     *
+     * @return SQL
+     */
     String sql() {
         return sql;
     }
     
+    /**
+     * 创建 {@link SQLStatementScanner} 作为返回值.
+     *
+     * @param sql SQL
+     * @return {@code SQLStatementScanner} 类型的结果
+     */
     SQLStatementScanner scan(final String sql) {
         return new SQLStatementScanner(lexerClass, parserClass, sql);
     }
@@ -96,6 +117,12 @@ final class SQLStatementScanner {
         return sql.substring(visibleTokens.isEmpty() ? sql.length() : visibleTokens.get(0).getStartIndex()).trim();
     }
     
+    /**
+     * 满足 {@code startIndex == stopIndex}时抛出 {@code MCPUnsupportedSQLStatementException}.
+     *
+     * @return {@code String} 类型的结果
+     * @throws MCPUnsupportedSQLStatementException 命中方法体中的异常分支
+     */
     String extractLeadingKeyword() {
         int startIndex = visibleTokens.isEmpty() ? sql.length() : visibleTokens.get(0).getStartIndex();
         int stopIndex = startIndex;
@@ -108,6 +135,11 @@ final class SQLStatementScanner {
         return sql.substring(startIndex, stopIndex).toUpperCase(Locale.ENGLISH);
     }
     
+    /**
+     * 返回当前保存的 {@code executableComment}.
+     *
+     * @return 条件满足时返回 true
+     */
     boolean containsExecutableComment() {
         return executableComment;
     }
@@ -146,14 +178,34 @@ final class SQLStatementScanner {
         return nextIndex < sql.length() && containsExecutableCommentMarker(sql.substring(nextIndex));
     }
     
+    /**
+     * 最终按 {@code !visibleTokens.isEmpty() && isKeyword(visibleTokens.get(0), keyword)} 判断.
+     *
+     * @param keyword keyword
+     * @return 条件满足时返回 true
+     */
     boolean startsWithKeyword(final String keyword) {
         return !visibleTokens.isEmpty() && isKeyword(visibleTokens.get(0), keyword);
     }
     
+    /**
+     * 判断是否满足 {@code isKeyword} 的条件，具体匹配项见本方法的分支.
+     *
+     * @param token 改写标记
+     * @param keyword keyword
+     * @return 条件满足时返回 true
+     */
     private boolean isKeyword(final Token token, final String keyword) {
         return !isQuotedIdentifier(token.getText()) && token.getText().equalsIgnoreCase(keyword);
     }
     
+    /**
+     * 判断是否满足 {@code isKeyword} 的条件，具体匹配项见本方法的分支.
+     *
+     * @param token 改写标记
+     * @param keywords keywords
+     * @return 条件满足时返回 true
+     */
     private boolean isKeyword(final Token token, final String... keywords) {
         for (String each : keywords) {
             if (isKeyword(token, each)) {
@@ -199,6 +251,12 @@ final class SQLStatementScanner {
         return false;
     }
     
+    /**
+     * 满足 {@code 2 > text.length()}时返回 {@code false}.
+     *
+     * @param text 文本
+     * @return 条件满足时返回 true
+     */
     private boolean isQuotedIdentifier(final String text) {
         if (2 > text.length()) {
             return false;
@@ -233,6 +291,14 @@ final class SQLStatementScanner {
         return false;
     }
     
+    /**
+     * 查找语句结束索引.
+     *
+     * @param tokens tokens
+     * @param sqlLength SQL长度
+     * @return {@code int} 类型的结果
+     * @throws MCPMultipleSQLStatementsException 命中方法体中的异常分支
+     */
     private int findStatementEndIndex(final List<Token> tokens, final int sqlLength) {
         for (int index = 0; index < tokens.size(); index++) {
             Token each = tokens.get(index);
@@ -257,6 +323,15 @@ final class SQLStatementScanner {
         return result;
     }
     
+    /**
+     * 满足 {@code executableComment || dollarQuotedString}时抛出 {@code MCPUnsupportedSQLStatementException}.
+     *
+     * @param sql SQL
+     * @param tokens tokens
+     * @param lineCommentsHandledByLexer line comments handled by lexer
+     * @return 结果
+     * @throws MCPUnsupportedSQLStatementException 命中方法体中的异常分支
+     */
     private List<Token> getVisibleTokens(final String sql, final List<Token> tokens, final boolean lineCommentsHandledByLexer) {
         List<Token> result = new ArrayList<>();
         boolean executableComment = false;
@@ -306,6 +381,15 @@ final class SQLStatementScanner {
         return result;
     }
     
+    /**
+     * 满足 {@code -1 == result}时抛出 {@code MCPUnsupportedSQLStatementException}.
+     *
+     * @param sql SQL
+     * @param tokens tokens
+     * @param startIndex 片段起始位置
+     * @return {@code int} 类型的结果
+     * @throws MCPUnsupportedSQLStatementException 命中方法体中的异常分支
+     */
     private int findBlockCommentEnd(final String sql, final List<Token> tokens, final int startIndex) {
         Token start = tokens.get(startIndex);
         if (!"/".equals(start.getText()) || startIndex + 1 >= tokens.size() || !"*".equals(tokens.get(startIndex + 1).getText())
@@ -319,6 +403,15 @@ final class SQLStatementScanner {
         return result + 1;
     }
     
+    /**
+     * 上层入口见 {@link #getVisibleTokens}.
+     *
+     * @param sql SQL
+     * @param tokens tokens
+     * @param startIndex 片段起始位置
+     * @param lineCommentsHandledByLexer line comments handled by lexer
+     * @return {@code int} 类型的结果
+     */
     private int findLineCommentEnd(final String sql, final List<Token> tokens, final int startIndex, final boolean lineCommentsHandledByLexer) {
         if (lineCommentsHandledByLexer) {
             return -1;
@@ -345,6 +438,12 @@ final class SQLStatementScanner {
         return false;
     }
     
+    /**
+     * 满足 {@code 0 < bracketDepth}时抛出 {@code MCPUnsupportedSQLStatementException}.
+     *
+     * @param tokens tokens
+     * @throws MCPUnsupportedSQLStatementException 命中方法体中的异常分支
+     */
     private void validateDelimiters(final List<Token> tokens) {
         int bracketDepth = 0;
         for (int index = 0; index < tokens.size(); index++) {
@@ -367,6 +466,12 @@ final class SQLStatementScanner {
         }
     }
     
+    /**
+     * 取得改写标记名称.
+     *
+     * @param token 改写标记
+     * @return 改写标记名称
+     */
     private String getTokenName(final Token token) {
         return ((Lexer) token.getTokenSource()).getVocabulary().getSymbolicName(token.getType());
     }

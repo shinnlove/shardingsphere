@@ -34,6 +34,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 运行模式与元数据治理中的{@code QualifiedDataSourceStatePersistService}，保存持久化仓库。
  * Qualified data source state persist service.
  */
 @RequiredArgsConstructor
@@ -42,6 +43,7 @@ public final class QualifiedDataSourceStatePersistService {
     private final PersistRepository repository;
     
     /**
+     * 本方法包含 {@link QualifiedDataSourceNodePath}、{@link QualifiedDataSource}、{@link YamlQualifiedDataSourceStateSwapper} 的构造逻辑。
      * Load qualified data source states.
      *
      * @return loaded qualified data source states
@@ -59,12 +61,13 @@ public final class QualifiedDataSourceStatePersistService {
     }
     
     /**
+     * 处理 {@code update} 时使用 {@link QualifiedDataSourceState}、{@link QualifiedDataSourceNodePath}。
      * Update qualified data source state.
      *
-     * @param databaseName to be updated database name
-     * @param groupName to be updated group name
-     * @param storageUnitName to be updated storage unit name
-     * @param dataSourceState to be updated data source state
+     * @param databaseName 逻辑数据库名称 (to be updated database name)
+     * @param groupName 分组名称 (to be updated group name)
+     * @param storageUnitName 存储单元名称 (to be updated storage unit name)
+     * @param dataSourceState 数据源状态 (to be updated data source state)
      */
     public void update(final String databaseName, final String groupName, final String storageUnitName, final DataSourceState dataSourceState) {
         QualifiedDataSourceState status = new QualifiedDataSourceState(dataSourceState);

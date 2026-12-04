@@ -31,6 +31,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
+ * 由 {@link GroupByMemoryMergedResult#getMemoryResultSetRows} 构造。
  * Group by row comparator.
  */
 @RequiredArgsConstructor
@@ -62,6 +63,12 @@ public final class GroupByRowComparator implements Comparator<MemoryQueryResultR
         return 0;
     }
     
+    /**
+     * 值为空时返回 {@code null}.
+     *
+     * @param value 值
+     * @return {@code Comparable<?>} 类型的结果
+     */
     private Comparable<?> toComparable(final Object value) {
         if (null == value) {
             return null;

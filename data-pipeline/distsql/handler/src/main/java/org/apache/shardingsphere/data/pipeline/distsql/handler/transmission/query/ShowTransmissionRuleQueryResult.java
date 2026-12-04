@@ -31,6 +31,7 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 数据管道中的{@code ShowTransmissionRuleQueryResult}，保存{@code jobType}、{@code persistService}。
  * Show transmission rule query result.
  */
 @RequiredArgsConstructor
@@ -41,6 +42,7 @@ public final class ShowTransmissionRuleQueryResult {
     private final PipelineProcessConfigurationPersistService persistService = new PipelineProcessConfigurationPersistService();
     
     /**
+     * 组装查询输出的数据行，供调用方按结果列读取。
      * Get rows.
      *
      * @return query result row
@@ -50,11 +52,18 @@ public final class ShowTransmissionRuleQueryResult {
         return Collections.singleton(new LocalDataQueryResultRow(getString(processConfig.getRead()), getString(processConfig.getWrite()), getString(processConfig.getStreamChannel())));
     }
     
+    /**
+     * 取得字符串.
+     *
+     * @param obj obj
+     * @return 字符串
+     */
     private String getString(final Object obj) {
         return null == obj ? "" : JsonEngine.marshal(obj);
     }
     
     /**
+     * 取得当前对象提供的列名集合。
      * Get column names.
      *
      * @return column names

@@ -55,18 +55,20 @@ import java.util.Collections;
 import java.util.Optional;
 
 /**
+ * 按语句类型选择绑定上下文，例如 SELECT 要额外保存投影、排序、分组和分页信息。规则从这些结构取信息，减少反复检查原始文本的工作。
  * SQL statement context factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class SQLStatementContextFactory {
     
     /**
+     * 在处理过程中构造 {@link CommonSQLStatementContext}。
      * Create SQL statement context.
      *
-     * @param metaData metadata
-     * @param sqlStatement SQL statement
-     * @param currentDatabaseName current database name
-     * @return SQL statement context
+     * @param metaData 元数据 (metadata)
+     * @param sqlStatement 语法解析得到的语句对象 (SQL statement)
+     * @param currentDatabaseName 会话当前选用的数据库名 (current database name)
+     * @return 已绑定的语句上下文 (SQL statement context)
      */
     public static SQLStatementContext newInstance(final ShardingSphereMetaData metaData, final SQLStatement sqlStatement, final String currentDatabaseName) {
         if (sqlStatement.getAttributes().findAttribute(TableSQLStatementAttribute.class).isPresent()
@@ -89,6 +91,14 @@ public final class SQLStatementContextFactory {
         return new CommonSQLStatementContext(sqlStatement);
     }
     
+    /**
+     * 取得DML语句上下文.
+     *
+     * @param metaData 元数据
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param currentDatabaseName 会话当前选用的数据库名
+     * @return 已绑定的语句上下文
+     */
     private static SQLStatementContext getDMLStatementContext(final ShardingSphereMetaData metaData, final DMLStatement sqlStatement, final String currentDatabaseName) {
         if (sqlStatement instanceof SelectStatement) {
             return new SelectStatementContext((SelectStatement) sqlStatement, metaData, currentDatabaseName, Collections.emptyList());
@@ -105,6 +115,14 @@ public final class SQLStatementContextFactory {
         return new CommonSQLStatementContext(sqlStatement);
     }
     
+    /**
+     * 取得DDL语句上下文.
+     *
+     * @param metaData 元数据
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param currentDatabaseName 会话当前选用的数据库名
+     * @return 已绑定的语句上下文
+     */
     private static SQLStatementContext getDDLStatementContext(final ShardingSphereMetaData metaData, final DDLStatement sqlStatement, final String currentDatabaseName) {
         if (sqlStatement instanceof CreateProcedureStatement) {
             return new CreateDatabaseObjectStatementContext((CreateProcedureStatement) sqlStatement, currentDatabaseName, metaData);
@@ -128,10 +146,24 @@ public final class SQLStatementContextFactory {
         return new CommonSQLStatementContext(sqlStatement);
     }
     
+    /**
+     * 创建 {@link CommonSQLStatementContext} 作为返回值.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 已绑定的语句上下文
+     */
     private static SQLStatementContext getDCLStatementContext(final DCLStatement sqlStatement) {
         return new CommonSQLStatementContext(sqlStatement);
     }
     
+    /**
+     * 取得DAL语句上下文.
+     *
+     * @param metaData 元数据
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param currentDatabaseName 会话当前选用的数据库名
+     * @return 已绑定的语句上下文
+     */
     private static SQLStatementContext getDALStatementContext(final ShardingSphereMetaData metaData, final DALStatement sqlStatement, final String currentDatabaseName) {
         if (sqlStatement instanceof ExplainStatement) {
             return new ExplainStatementContext(metaData, (ExplainStatement) sqlStatement, currentDatabaseName);

@@ -22,14 +22,16 @@ import org.apache.shardingsphere.infra.exception.ShardingSpherePreconditions;
 import org.apache.shardingsphere.mcp.bootstrap.transport.MCPTransportConstants;
 
 /**
+ * 从 {@link #validate} 可进入MCP 服务的处理逻辑。
  * Protocol version header constraint.
  */
 public final class ProtocolVersionHeaderConstraint {
     
     /**
+     * 校验失败的分支使用 {@code ServerTransportSecurityException} 说明失败原因。
      * Validate the MCP protocol version header value.
      *
-     * @param value protocol version header value
+     * @param value 值 (protocol version header value)
      * @throws ServerTransportSecurityException when the protocol version is missing or unsupported
      */
     public void validate(final String value) throws ServerTransportSecurityException {
@@ -37,6 +39,12 @@ public final class ProtocolVersionHeaderConstraint {
         ShardingSpherePreconditions.checkState(MCPTransportConstants.SUPPORTED_PROTOCOL_VERSIONS.contains(value), () -> createUnsupportedProtocolVersionException(value));
     }
     
+    /**
+     * 创建 {@code ServerTransportSecurityException} 作为返回值.
+     *
+     * @param protocolVersion 协议版本
+     * @return {@code ServerTransportSecurityException} 类型的结果
+     */
     private ServerTransportSecurityException createUnsupportedProtocolVersionException(final String protocolVersion) {
         return new ServerTransportSecurityException(400, String.format("Unsupported MCP protocol version `%s`. Supported versions are %s.", protocolVersion,
                 MCPTransportConstants.SUPPORTED_PROTOCOL_VERSIONS));

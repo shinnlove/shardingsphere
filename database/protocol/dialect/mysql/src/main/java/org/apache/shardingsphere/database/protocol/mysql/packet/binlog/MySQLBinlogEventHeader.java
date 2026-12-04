@@ -24,6 +24,7 @@ import org.apache.shardingsphere.database.protocol.mysql.packet.MySQLPacket;
 import org.apache.shardingsphere.database.protocol.mysql.payload.MySQLPacketPayload;
 
 /**
+ * 数据库线协议中的{@code MySQLBinlogEventHeader}，保存时间戳、{@code eventType}、{@code serverId}。
  * MySQL binlog event header.
  *
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/page_protocol_replication_binlog_event.html#sect_protocol_replication_binlog_event_header">Binlog Event header</a>
@@ -55,6 +56,12 @@ public final class MySQLBinlogEventHeader extends MySQLPacket {
     
     private final int checksumLength;
     
+    /**
+     * 由 {@code payload.readInt4()} 初始化 {@code timestamp}.
+     *
+     * @param payload 协议负载
+     * @param checksumLength checksum length
+     */
     public MySQLBinlogEventHeader(final MySQLPacketPayload payload, final int checksumLength) {
         timestamp = payload.readInt4();
         eventType = payload.readInt1();
@@ -65,6 +72,11 @@ public final class MySQLBinlogEventHeader extends MySQLPacket {
         this.checksumLength = checksumLength;
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final MySQLPacketPayload payload) {
         payload.writeInt4(timestamp);

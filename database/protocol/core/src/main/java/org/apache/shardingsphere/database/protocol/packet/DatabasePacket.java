@@ -20,14 +20,16 @@ package org.apache.shardingsphere.database.protocol.packet;
 import org.apache.shardingsphere.database.protocol.payload.PacketPayload;
 
 /**
+ * 表示 {@code Database} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * Database packet.
  */
 public interface DatabasePacket {
     
     /**
+     * 按协议字段顺序将当前包编码到输出负载。
      * Write packet to byte buffer.
      *
-     * @param payload packet payload to be written
+     * @param payload 协议负载 (packet payload to be written)
      */
     void write(PacketPayload payload);
 }

@@ -30,6 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 表示 {@code FirebirdExecuteStatement} 协议包。本类型的 {@link #write} 为空实现。
  * Firebird execute statement packet.
  */
 @Getter
@@ -57,6 +58,12 @@ public final class FirebirdExecuteStatementPacket extends FirebirdCommandPacket 
     
     private long maxBlobSize;
     
+    /**
+     * 由 {@code FirebirdCommandPacketType.valueOf(payload.readInt4())} 初始化 {@code type}.
+     *
+     * @param payload 协议负载
+     * @param protocolVersion 协议版本
+     */
     public FirebirdExecuteStatementPacket(final FirebirdPacketPayload payload, final FirebirdProtocolVersion protocolVersion) {
         type = FirebirdCommandPacketType.valueOf(payload.readInt4());
         statementId = payload.readInt4();
@@ -95,6 +102,7 @@ public final class FirebirdExecuteStatementPacket extends FirebirdCommandPacket 
     }
     
     /**
+     * 最终按 {@code type == FirebirdCommandPacketType.EXECUTE2} 判断。
      * Returns true if, and only if, operation is a stored procedure.
      *
      * @return Whether the operation is a stored procedure
@@ -103,15 +111,21 @@ public final class FirebirdExecuteStatementPacket extends FirebirdCommandPacket 
         return type == FirebirdCommandPacketType.EXECUTE2;
     }
     
+    /**
+     * 此包的写方法为空，调用时不向协议负载追加字段.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final FirebirdPacketPayload payload) {
     }
     
     /**
+     * 取得长度。
      * Get length of packet.
      *
-     * @param payload Firebird packet payload
-     * @param protocolVersion Firebird protocol version
+     * @param payload 协议负载 (Firebird packet payload)
+     * @param protocolVersion 协议版本 (Firebird protocol version)
      * @return length of packet
      */
     public static int getLength(final FirebirdPacketPayload payload, final FirebirdProtocolVersion protocolVersion) {

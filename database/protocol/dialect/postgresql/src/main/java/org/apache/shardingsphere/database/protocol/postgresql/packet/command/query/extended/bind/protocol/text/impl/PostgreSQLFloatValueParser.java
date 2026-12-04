@@ -20,10 +20,16 @@ package org.apache.shardingsphere.database.protocol.postgresql.packet.command.qu
 import org.apache.shardingsphere.database.protocol.postgresql.packet.command.query.extended.bind.protocol.text.PostgreSQLTextValueParser;
 
 /**
+ * 扩展 {@link PostgreSQLTextValueParser}，提供 {@code PostgreSQLFloatValueParser} 的专用实现。
  * Float value parser of PostgreSQL.
  */
 public final class PostgreSQLFloatValueParser implements PostgreSQLTextValueParser<Float> {
     
+    /**
+     * 取 {@code Float.parseFloat} 的返回值作为本次调用结果.
+     *
+     * @see PostgreSQLTextValueParser#parse
+     */
     @Override
     public Float parse(final String value) {
         return Float.parseFloat(value);

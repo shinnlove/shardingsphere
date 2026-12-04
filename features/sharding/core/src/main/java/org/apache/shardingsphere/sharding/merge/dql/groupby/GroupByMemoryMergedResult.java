@@ -48,6 +48,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
+ * 把各分片的结果按分组键保存在内存中，再合并同一组的聚合值。分组键缺乏可用顺序时，这条路径仍可保证跨片分组正确。
  * Memory merged result for group by.
  */
 public final class GroupByMemoryMergedResult extends MemoryMergedResult<ShardingRule> {
@@ -56,6 +57,16 @@ public final class GroupByMemoryMergedResult extends MemoryMergedResult<Sharding
         super(null, schema, selectStatementContext, queryResults);
     }
     
+    /**
+     * 在内存中按分组键累计各片结果，再整理出供上层游标遍历的行.
+     *
+     * @param shardingRule 运行时分片规则
+     * @param schema Schema
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param queryResults 各目标返回的查询结果
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     * @see MemoryMergedResult#init
+     */
     @Override
     protected List<MemoryQueryResultRow> init(final ShardingRule shardingRule, final ShardingSphereSchema schema,
                                               final SQLStatementContext sqlStatementContext, final List<QueryResult> queryResults) throws SQLException {
@@ -74,6 +85,16 @@ public final class GroupByMemoryMergedResult extends MemoryMergedResult<Sharding
         return getMemoryResultSetRows(selectStatementContext, dataMap, valueCaseSensitive);
     }
     
+    /**
+     * 处理 {@code initForFirstGroupByValue} 时使用 {@link MemoryQueryResultRow}.
+     *
+     * @param selectStatementContext 选择语句上下文
+     * @param queryResult 单个查询结果
+     * @param groupByValue 分组依据值
+     * @param dataMap 数据映射
+     * @param aggregationMap aggregation map
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     private void initForFirstGroupByValue(final SelectStatementContext selectStatementContext, final QueryResult queryResult,
                                           final GroupByValue groupByValue, final Map<GroupByValue, MemoryQueryResultRow> dataMap,
                                           final Map<GroupByValue, Map<AggregationProjection, AggregationUnit>> aggregationMap) throws SQLException {
@@ -109,6 +130,15 @@ public final class GroupByMemoryMergedResult extends MemoryMergedResult<Sharding
         }
     }
     
+    /**
+     * 上层入口见 {@link #init}.
+     *
+     * @param queryResult 单个查询结果
+     * @param selectStatementContext 选择语句上下文
+     * @param schema Schema
+     * @return 结果
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     private List<Boolean> getValueCaseSensitive(final QueryResult queryResult, final SelectStatementContext selectStatementContext, final ShardingSphereSchema schema) throws SQLException {
         int columnCount = queryResult.getMetaData().getColumnCount();
         List<Boolean> result = new ArrayList<>(columnCount + 1);
@@ -119,6 +149,16 @@ public final class GroupByMemoryMergedResult extends MemoryMergedResult<Sharding
         return result;
     }
     
+    /**
+     * 校验失败的分支使用 {@code NoSuchTableException} 说明失败原因.
+     *
+     * @param queryResult 单个查询结果
+     * @param selectStatementContext 选择语句上下文
+     * @param schema Schema
+     * @param columnIndex 列下标
+     * @return 条件满足时返回 true
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     private boolean getValueCaseSensitiveFromTables(final QueryResult queryResult,
                                                     final SelectStatementContext selectStatementContext, final ShardingSphereSchema schema, final int columnIndex) throws SQLException {
         for (SimpleTableSegment each : selectStatementContext.getTablesContext().getSimpleTables()) {
@@ -133,6 +173,14 @@ public final class GroupByMemoryMergedResult extends MemoryMergedResult<Sharding
         return false;
     }
     
+    /**
+     * 处理 {@code getMemoryResultSetRows} 时使用 {@link MemoryQueryResultRow}、{@link GroupByRowComparator}.
+     *
+     * @param selectStatementContext 选择语句上下文
+     * @param dataMap 数据映射
+     * @param valueCaseSensitive value case sensitive
+     * @return 结果
+     */
     private List<MemoryQueryResultRow> getMemoryResultSetRows(final SelectStatementContext selectStatementContext,
                                                               final Map<GroupByValue, MemoryQueryResultRow> dataMap, final List<Boolean> valueCaseSensitive) {
         if (dataMap.isEmpty()) {
@@ -149,6 +197,12 @@ public final class GroupByMemoryMergedResult extends MemoryMergedResult<Sharding
         return result;
     }
     
+    /**
+     * 生成返回数据.
+     *
+     * @param selectStatementContext 选择语句上下文
+     * @return 结果
+     */
     private Object[] generateReturnData(final SelectStatementContext selectStatementContext) {
         List<Projection> projections = new LinkedList<>(selectStatementContext.getProjectionsContext().getExpandProjections());
         Object[] result = new Object[projections.size()];

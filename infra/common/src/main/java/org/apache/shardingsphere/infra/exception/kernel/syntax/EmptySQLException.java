@@ -21,12 +21,16 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.SyntaxSQLException;
 
 /**
+ * 报告 {@code EmptySQL} 错误。
  * Empty SQL exception.
  */
 public final class EmptySQLException extends SyntaxSQLException {
     
     private static final long serialVersionUID = -5723825491720138339L;
     
+    /**
+     * 以 {@code XOpenSQLState.SYNTAX_ERROR} 标记该异常所属的 SQL 错误类别.
+     */
     public EmptySQLException() {
         super(XOpenSQLState.SYNTAX_ERROR, 0, "SQL String can not be NULL or empty.");
     }

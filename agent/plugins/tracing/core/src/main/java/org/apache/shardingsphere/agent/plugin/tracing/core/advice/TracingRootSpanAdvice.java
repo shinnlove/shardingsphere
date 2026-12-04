@@ -23,6 +23,7 @@ import org.apache.shardingsphere.agent.plugin.core.advice.AbstractInstanceMethod
 import org.apache.shardingsphere.agent.plugin.tracing.core.RootSpanContext;
 
 /**
+ * 扩展 {@link AbstractInstanceMethodAdvice}，提供 {@code TracingRootSpanAdvice} 的专用实现。
  * Tracing root span advice.
  * 
  * @param <T> type of span
@@ -31,6 +32,11 @@ public abstract class TracingRootSpanAdvice<T> extends AbstractInstanceMethodAdv
     
     protected static final String OPERATION_NAME = "/ShardingSphere/rootInvoke/";
     
+    /**
+     * 将调用交给 {@code RootSpanContext.set}.
+     *
+     * @see org.apache.shardingsphere.agent.api.advice.type.InstanceMethodAdvice#beforeMethod
+     */
     @Override
     public final void beforeMethod(final TargetAdviceObject target, final TargetAdviceMethod method, final Object[] args, final String pluginType) {
         RootSpanContext.set(createRootSpan(target, method, args));
@@ -38,6 +44,11 @@ public abstract class TracingRootSpanAdvice<T> extends AbstractInstanceMethodAdv
     
     protected abstract T createRootSpan(TargetAdviceObject target, TargetAdviceMethod method, Object[] args);
     
+    /**
+     * 在此实现中调用 {@code finishRootSpan}.
+     *
+     * @see org.apache.shardingsphere.agent.api.advice.type.InstanceMethodAdvice#afterMethod
+     */
     @Override
     public final void afterMethod(final TargetAdviceObject target, final TargetAdviceMethod method, final Object[] args, final Object result, final String pluginType) {
         finishRootSpan(RootSpanContext.get(), target);
@@ -45,6 +56,11 @@ public abstract class TracingRootSpanAdvice<T> extends AbstractInstanceMethodAdv
     
     protected abstract void finishRootSpan(T rootSpan, TargetAdviceObject target);
     
+    /**
+     * 在此实现中调用 {@code recordException}.
+     *
+     * @see org.apache.shardingsphere.agent.api.advice.type.InstanceMethodAdvice#onThrowing
+     */
     @Override
     public final void onThrowing(final TargetAdviceObject target, final TargetAdviceMethod method, final Object[] args, final Throwable throwable, final String pluginType) {
         recordException(RootSpanContext.get(), target, throwable);

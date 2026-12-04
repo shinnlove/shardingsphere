@@ -24,6 +24,7 @@ import java.math.RoundingMode;
 import java.util.List;
 
 /**
+ * 由 {@link AggregationUnitFactory#create} 构造。调用方可通过 {@link AggregationUnit} 的契约使用该实现。
  * Average aggregation unit.
  */
 @RequiredArgsConstructor
@@ -33,6 +34,11 @@ public final class AverageAggregationUnit implements AggregationUnit {
     
     private BigDecimal sum;
     
+    /**
+     * 满足 {@code null == values || null == values.get(0) || null == values.get(1)}时提前结束本次处理.
+     *
+     * @see AggregationUnit#merge
+     */
     @Override
     public void merge(final List<Comparable<?>> values) {
         if (null == values || null == values.get(0) || null == values.get(1)) {
@@ -48,6 +54,11 @@ public final class AverageAggregationUnit implements AggregationUnit {
         sum = sum.add(new BigDecimal(values.get(1).toString()));
     }
     
+    /**
+     * 满足 {@code null == count || BigDecimal.ZERO.compareTo(count) == 0}时返回 {@code count}.
+     *
+     * @see AggregationUnit#getResult
+     */
     @Override
     public Comparable<?> getResult() {
         if (null == count || BigDecimal.ZERO.compareTo(count) == 0) {

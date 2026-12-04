@@ -24,10 +24,17 @@ import org.apache.shardingsphere.database.protocol.mysql.payload.MySQLPacketPayl
 import java.io.Serializable;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.protocol.mysql.packet.binlog.row.column.value.MySQLBinlogProtocolValueFactory#registerIntegerTypeValue} 构造。调用方可通过
+ * {@link MySQLBinlogProtocolValue} 的契约使用该实现。
  * LONG type value of MySQL binlog protocol.
  */
 public final class MySQLLongBinlogProtocolValue implements MySQLBinlogProtocolValue {
     
+    /**
+     * 取 {@code payload.readInt4} 的返回值作为本次调用结果.
+     *
+     * @see MySQLBinlogProtocolValue#read
+     */
     @Override
     public Serializable read(final MySQLBinlogColumnDef columnDef, final MySQLPacketPayload payload) {
         return payload.readInt4();

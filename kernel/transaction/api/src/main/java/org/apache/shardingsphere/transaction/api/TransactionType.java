@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.transaction.api;
 
 /**
+ * 枚举 事务管理中的{@code TransactionType} 取值。
  * Transaction type.
  */
 public enum TransactionType {
@@ -25,9 +26,10 @@ public enum TransactionType {
     LOCAL, XA, BASE;
     
     /**
+     * 最终按 {@code XA == transactionType || BASE == transactionType} 判断。
      * Judge whether distributed transaction.
      *
-     * @param transactionType transaction type
+     * @param transactionType 事务类型 (transaction type)
      * @return is distributed transaction or not
      */
     public static boolean isDistributedTransaction(final TransactionType transactionType) {

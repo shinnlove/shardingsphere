@@ -58,16 +58,18 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
+ * 为 {@code COMMON TABLE EXPRESSION} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Common table expression segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class CommonTableExpressionSegmentBinder {
     
     /**
+     * 结合绑定上下文处理 {@code COMMON TABLE EXPRESSION}，为下游补齐能够从元数据取得的语义信息。
      * Bind common table expression segment.
      *
-     * @param segment common table expression segment
-     * @param binderContext SQL statement binder context
+     * @param segment 语句片段 (common table expression segment)
+     * @param binderContext 名称绑定上下文 (SQL statement binder context)
      * @param tableBinderContexts table binder contexts
      * @param recursive recursive
      * @return bound common table expression segment
@@ -120,9 +122,10 @@ public final class CommonTableExpressionSegmentBinder {
     }
     
     /**
+     * 由 {@link DatabaseTypeRegistry} 发起调用，最终取 {@code isSupportCTENameShadowing} 的结果，返回类型为 {@code boolean}.
      * Judge whether the SQL dialect allows a nested CTE to shadow an enclosing CTE name.
      *
-     * @param binderContext SQL statement binder context
+     * @param binderContext 名称绑定上下文 (SQL statement binder context)
      * @return whether CTE name shadowing is supported
      */
     @HighFrequencyInvocation
@@ -130,6 +133,14 @@ public final class CommonTableExpressionSegmentBinder {
         return new DatabaseTypeRegistry(binderContext.getSqlStatement().getDatabaseType()).getDialectDatabaseMetaData().getSQLOption().isSupportCTENameShadowing();
     }
     
+    /**
+     * 处理 {@code createCurrentTableBinderContexts} 时使用 {@link IdentifierValue}、{@link SimpleTableSegmentBinderContext}.
+     *
+     * @param columns 列集合
+     * @param binderContext 名称绑定上下文
+     * @param subquerySegment 子查询片段
+     * @return 结果
+     */
     private static Multimap<CaseInsensitiveString, TableSegmentBinderContext> createCurrentTableBinderContexts(final Collection<ColumnSegment> columns,
                                                                                                                final SQLStatementBinderContext binderContext, final SubquerySegment subquerySegment) {
         Collection<ProjectionSegment> subqueryProjections = SubqueryTableBindUtils.createSubqueryProjections(
@@ -149,20 +160,47 @@ public final class CommonTableExpressionSegmentBinder {
         return subquerySegment.getSelect().getCombine().map(optional -> optional.getLeft().getSelect().getProjections()).orElse(subquerySegment.getSelect().getProjections());
     }
     
+    /**
+     * 取得定义各列.
+     *
+     * @param columns 列集合
+     * @param subquerySegment 子查询片段
+     * @return 定义各列
+     */
     private static Collection<ColumnSegment> getDefinitionColumns(final Collection<ColumnSegment> columns, final SubquerySegment subquerySegment) {
         return columns.stream().filter(each -> each.getStartIndex() <= subquerySegment.getStopIndex()).collect(Collectors.toList());
     }
     
+    /**
+     * 取得生成的各列.
+     *
+     * @param columns 列集合
+     * @param subquerySegment 子查询片段
+     * @return 生成的各列
+     */
     private static Collection<ColumnSegment> getGeneratedColumns(final Collection<ColumnSegment> columns, final SubquerySegment subquerySegment) {
         return columns.stream().filter(each -> each.getStartIndex() > subquerySegment.getStopIndex()).collect(Collectors.toList());
     }
     
+    /**
+     * 创建生成的列投影.构造过程使用 {@link ColumnProjectionSegment}.
+     *
+     * @param columnSegment 列片段
+     * @return {@code ProjectionSegment} 类型的结果
+     */
     private static ProjectionSegment createGeneratedColumnProjection(final ColumnSegment columnSegment) {
         ColumnSegment result = copy(columnSegment);
         result.setColumnBoundInfo(ColumnSegmentBinder.createColumnSegmentBoundInfo(columnSegment, null, TableSourceType.TEMPORARY_TABLE));
         return new ColumnProjectionSegment(result);
     }
     
+    /**
+     * 处理 {@code createRecursiveWithProjections} 时使用 {@link IdentifierValue}.
+     *
+     * @param segment 语句片段
+     * @param binderContext 名称绑定上下文
+     * @return 结果集合，元素类型为 {@code ProjectionSegment}
+     */
     private static Collection<ProjectionSegment> createRecursiveWithProjections(final CommonTableExpressionSegment segment, final SQLStatementBinderContext binderContext) {
         SelectStatement boundAnchorSelect = bindAnchorSelect(segment, binderContext);
         Collection<ProjectionSegment> subqueryProjections = SubqueryTableBindUtils.createSubqueryProjections(
@@ -171,6 +209,13 @@ public final class CommonTableExpressionSegmentBinder {
         return definitionColumns.isEmpty() ? subqueryProjections : createBoundDefinitionColumns(definitionColumns, subqueryProjections);
     }
     
+    /**
+     * 处理 {@code bindAnchorSelect} 时使用 {@link SQLStatementBinderContext}、{@link SelectStatementBinder}.
+     *
+     * @param segment 语句片段
+     * @param binderContext 名称绑定上下文
+     * @return {@code SelectStatement} 类型的结果
+     */
     private static SelectStatement bindAnchorSelect(final CommonTableExpressionSegment segment, final SQLStatementBinderContext binderContext) {
         SelectStatement select = segment.getSubquery().getSelect();
         SelectStatement anchor = select.getCombine().map(optional -> optional.getLeft().getSelect()).orElse(select);
@@ -186,6 +231,13 @@ public final class CommonTableExpressionSegmentBinder {
         return new SelectStatementBinder().bind(anchor, anchorBinderContext);
     }
     
+    /**
+     * 创建绑定后的定义各列.构造过程使用 {@link ColumnProjectionSegment}.
+     *
+     * @param definitionColumns 定义各列
+     * @param projectionSegments 投影片段集合
+     * @return 结果
+     */
     private static Collection<ProjectionSegment> createBoundDefinitionColumns(final Collection<ColumnSegment> definitionColumns, final Collection<ProjectionSegment> projectionSegments) {
         Collection<ProjectionSegment> result = new LinkedList<>();
         Collection<ColumnSegment> boundDefinitionColumns = bindDefinitionColumns(definitionColumns, new ArrayList<>(projectionSegments));
@@ -193,6 +245,13 @@ public final class CommonTableExpressionSegmentBinder {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #createBoundDefinitionColumns}.
+     *
+     * @param definitionColumns 定义各列
+     * @param projectionSegments 投影片段集合
+     * @return 结果
+     */
     private static Collection<ColumnSegment> bindDefinitionColumns(final Collection<ColumnSegment> definitionColumns, final List<ProjectionSegment> projectionSegments) {
         ShardingSpherePreconditions.checkState(definitionColumns.isEmpty() || definitionColumns.size() == projectionSegments.size(),
                 DifferenceInColumnCountOfSelectListAndColumnNameListException::new);
@@ -211,6 +270,12 @@ public final class CommonTableExpressionSegmentBinder {
         return result;
     }
     
+    /**
+     * 在处理过程中构造 {@link ColumnSegment}.
+     *
+     * @param segment 语句片段
+     * @return 结果
+     */
     private static ColumnSegment copy(final ColumnSegment segment) {
         ColumnSegment result = new ColumnSegment(segment.getStartIndex(), segment.getStopIndex(), segment.getIdentifier());
         result.setNestedObjectAttributes(segment.getNestedObjectAttributes());
@@ -221,6 +286,13 @@ public final class CommonTableExpressionSegmentBinder {
         return result;
     }
     
+    /**
+     * 满足 {@code !segment.getAliasName().isPresent()}时提前结束本次处理.
+     *
+     * @param segment 语句片段
+     * @param tableBinderContexts table binder contexts
+     * @param recursive recursive
+     */
     private static void putTableBinderContext(final CommonTableExpressionSegment segment, final Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts,
                                               final boolean recursive) {
         if (!segment.getAliasName().isPresent()) {
@@ -231,6 +303,14 @@ public final class CommonTableExpressionSegmentBinder {
         }
     }
     
+    /**
+     * 满足 {@code !segment.getAliasName().isPresent()}时提前结束本次处理.
+     *
+     * @param segment 语句片段
+     * @param binderContext 名称绑定上下文
+     * @param replaceExisting replace existing
+     * @param currentTableBinderContexts current table binder contexts
+     */
     private static void putExternalTableBinderContext(final CommonTableExpressionSegment segment, final SQLStatementBinderContext binderContext, final boolean replaceExisting,
                                                       final Multimap<CaseInsensitiveString, TableSegmentBinderContext> currentTableBinderContexts) {
         if (!segment.getAliasName().isPresent()) {

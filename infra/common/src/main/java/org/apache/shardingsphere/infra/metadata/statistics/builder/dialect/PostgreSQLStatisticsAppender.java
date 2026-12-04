@@ -32,6 +32,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 
 /**
+ * 通过 {@link DialectStatisticsAppender} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "PostgreSQL"}。
  * Statistics appender for PostgreSQL.
  */
 public final class PostgreSQLStatisticsAppender implements DialectStatisticsAppender {
@@ -42,6 +43,11 @@ public final class PostgreSQLStatisticsAppender implements DialectStatisticsAppe
         INIT_DATA_SCHEMA_TABLES.put("pg_catalog", Arrays.asList("pg_class", "pg_namespace"));
     }
     
+    /**
+     * 在此实现中调用 {@code entrySet}.
+     *
+     * @see DialectStatisticsAppender#append
+     */
     @Override
     public void append(final DatabaseStatistics databaseStatistics, final ShardingSphereDatabase database) {
         for (Entry<String, Collection<String>> entry : INIT_DATA_SCHEMA_TABLES.entrySet()) {
@@ -53,6 +59,13 @@ public final class PostgreSQLStatisticsAppender implements DialectStatisticsAppe
         }
     }
     
+    /**
+     * 初始化表集合.
+     *
+     * @param schema Schema
+     * @param tableNames 参与语句的表名集合
+     * @param schemaStatistics schema statistics
+     */
     private void initTables(final ShardingSphereSchema schema, final Collection<String> tableNames, final SchemaStatistics schemaStatistics) {
         for (ShardingSphereTable each : schema.getAllTables()) {
             if (tableNames.contains(each.getName().toLowerCase())) {
@@ -61,6 +74,11 @@ public final class PostgreSQLStatisticsAppender implements DialectStatisticsAppe
         }
     }
     
+    /**
+     * 适用的数据库方言为 {@code "PostgreSQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "PostgreSQL";

@@ -21,6 +21,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 
 /**
+ * 定义 {@code TransactionOptionReplayCallback} 契约。
  * Transaction option replay callback.
  */
 @FunctionalInterface

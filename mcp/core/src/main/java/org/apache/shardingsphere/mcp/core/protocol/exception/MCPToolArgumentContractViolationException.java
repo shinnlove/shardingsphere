@@ -24,6 +24,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 在 MCP 服务 路径上报告 {@code MCPToolArgumentContractViolation} 错误。可从 {@link org.apache.shardingsphere.mcp.core.tool.handler.MCPToolArgumentContract#createContractViolationException}
+ * 的构造位置查看触发条件。
  * Exception for MCP tool arguments that violate the declared input schema contract.
  */
 @Getter
@@ -54,6 +56,16 @@ public final class MCPToolArgumentContractViolationException extends MCPInvalidR
         this.suggestedArguments = suggestedArguments;
     }
     
+    /**
+     * 创建消息.
+     *
+     * @param toolName 工具名称
+     * @param argumentPath 参数路径
+     * @param category category
+     * @param expectedType expected type
+     * @param allowedValues allowed values
+     * @return {@code String} 类型的结果
+     */
     private static String createMessage(final String toolName, final String argumentPath, final String category, final String expectedType, final List<String> allowedValues) {
         if ("unknown_argument".equals(category)) {
             return String.format("%s is not a supported argument for %s.", argumentPath, toolName);

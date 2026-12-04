@@ -21,16 +21,18 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
+ * 从 {@link #checkArgument} 可进入Agent 插件的处理逻辑。
  * Plugin preconditions.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class PluginPreconditions {
     
     /**
+     * 满足 {@code !condition}时抛出 {@code IllegalArgumentException}。
      * Check argument.
      *
-     * @param condition condition
-     * @param errorMessage error message
+     * @param condition 条件 (condition)
+     * @param errorMessage 错误消息 (error message)
      * @throws IllegalArgumentException illegal argument exception
      */
     public static void checkArgument(final boolean condition, final String errorMessage) {

@@ -24,6 +24,7 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.vendor.VendorError;
 
 /**
+ * 枚举 {@code MySQLVendorError} 取值。
  * MySQL vendor error.
  * 
  * @see <a href="https://dev.mysql.com/doc/mysql-errors/8.0/en/server-error-reference.html">Server Error Message Reference</a>

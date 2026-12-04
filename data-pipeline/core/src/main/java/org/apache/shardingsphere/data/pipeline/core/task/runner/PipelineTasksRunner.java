@@ -20,11 +20,13 @@ package org.apache.shardingsphere.data.pipeline.core.task.runner;
 import org.apache.shardingsphere.data.pipeline.core.context.PipelineJobItemContext;
 
 /**
+ * 定义 数据管道中的扩展契约。可从实现 {@link TransmissionTasksRunner} 进入具体处理。
  * Pipeline tasks runner.
  */
 public interface PipelineTasksRunner {
     
     /**
+     * 取得作业分片上下文。
      * Get job item context.
      *
      * @return job item context.

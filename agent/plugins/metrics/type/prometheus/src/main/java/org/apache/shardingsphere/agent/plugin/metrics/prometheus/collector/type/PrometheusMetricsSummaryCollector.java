@@ -22,6 +22,7 @@ import org.apache.shardingsphere.agent.plugin.metrics.core.collector.type.Summar
 import org.apache.shardingsphere.agent.plugin.metrics.core.config.MetricConfiguration;
 
 /**
+ * 由 {@link org.apache.shardingsphere.agent.plugin.metrics.prometheus.collector.PrometheusMetricsCollectorFactory#create} 构造。调用方可通过 {@link SummaryMetricsCollector} 的契约使用该实现。
  * Metrics summary collector of Prometheus.
  */
 public final class PrometheusMetricsSummaryCollector implements SummaryMetricsCollector {
@@ -32,6 +33,11 @@ public final class PrometheusMetricsSummaryCollector implements SummaryMetricsCo
         summary = Summary.build().name(config.getId()).help(config.getHelp()).labelNames(config.getLabels().toArray(new String[0])).register();
     }
     
+    /**
+     * 将调用交给 {@code summary.observe}.
+     *
+     * @see SummaryMetricsCollector#observe
+     */
     @Override
     public void observe(final double value) {
         summary.observe(value);

@@ -21,6 +21,7 @@ import org.apache.shardingsphere.distsql.statement.type.rql.rule.database.ShowDa
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dal.FromDatabaseSegment;
 
 /**
+ * 扩展 {@link ShowDatabaseRulesStatement}，提供 {@code ShowDefaultShardingStrategyStatement} 的专用实现。
  * Show default sharding strategy statement.
  */
 public final class ShowDefaultShardingStrategyStatement extends ShowDatabaseRulesStatement {

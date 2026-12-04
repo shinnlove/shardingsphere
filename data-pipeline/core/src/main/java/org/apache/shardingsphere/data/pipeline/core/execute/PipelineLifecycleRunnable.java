@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.data.pipeline.core.execute;
 
 /**
+ * 定义 数据管道中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.data.pipeline.core.importer.Importer}。
  * Pipeline lifecycle runnable.
  */
 public interface PipelineLifecycleRunnable extends Runnable {

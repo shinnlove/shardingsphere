@@ -42,6 +42,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.yaml.schema.swapper.YamlTableSwapper#swapToObject} 构造。
  * ShardingSphere table.
  */
 @Getter
@@ -85,15 +86,16 @@ public final class ShardingSphereTable {
     }
     
     /**
+     * 初始化 {@code columnIndex}，由 {@code IdentifierIndex<>} 承担该对象内的相应职责。
      * Construct table with the temporary default identifier context.
      *
      * <p>TODO(haoran): Replace this fallback with explicit identifier context injection after all table creation paths migrate.</p>
      *
-     * @param name table name
-     * @param columns columns
-     * @param indexes indexes
+     * @param name 名称 (table name)
+     * @param columns 列集合 (columns)
+     * @param indexes 索引集合 (indexes)
      * @param constraints constraints
-     * @param type table type
+     * @param type 类型 (table type)
      */
     public ShardingSphereTable(final String name, final Collection<ShardingSphereColumn> columns,
                                final Collection<ShardingSphereIndex> indexes, final Collection<ShardingSphereConstraint> constraints, final TableType type) {
@@ -108,6 +110,12 @@ public final class ShardingSphereTable {
         constraintIdentifierIndex.rebuild(createConstraints(constraints));
     }
     
+    /**
+     * 创建各列.构造过程使用 {@link ShardingSphereIdentifier}.
+     *
+     * @param columns 列集合
+     * @return 结果
+     */
     private Map<String, ShardingSphereColumn> createColumns(final Collection<ShardingSphereColumn> columns) {
         Map<String, ShardingSphereColumn> result = new LinkedHashMap<>(columns.size(), 1F);
         int index = 0;
@@ -128,6 +136,12 @@ public final class ShardingSphereTable {
         return result;
     }
     
+    /**
+     * 创建索引集合.
+     *
+     * @param indexes 索引集合
+     * @return 按键组织的结果映射
+     */
     private Map<String, ShardingSphereIndex> createIndexes(final Collection<ShardingSphereIndex> indexes) {
         return indexes.stream()
                 .collect(Collectors.toMap(ShardingSphereIndex::getName, each -> each, (oldValue, currentValue) -> currentValue,
@@ -141,9 +155,10 @@ public final class ShardingSphereTable {
     }
     
     /**
+     * 满足 {@code null == columnName || null == columnName.getValue()}时返回 {@code Optional.empty()}。
      * Find column.
      *
-     * @param columnName column name
+     * @param columnName 列名 (column name)
      * @return column
      */
     public Optional<ShardingSphereColumn> findColumn(final IdentifierValue columnName) {
@@ -154,9 +169,10 @@ public final class ShardingSphereTable {
     }
     
     /**
+     * 检查是否包含列。
      * Judge whether contains column.
      *
-     * @param columnName column name
+     * @param columnName 列名 (column name)
      * @return contains column or not
      */
     public boolean containsColumn(final String columnName) {
@@ -164,9 +180,10 @@ public final class ShardingSphereTable {
     }
     
     /**
+     * 最终按 {@code findColumn(columnName).isPresent()} 判断。
      * Judge whether contains column.
      *
-     * @param columnName column name
+     * @param columnName 列名 (column name)
      * @return contains column or not
      */
     public boolean containsColumn(final IdentifierValue columnName) {
@@ -174,9 +191,10 @@ public final class ShardingSphereTable {
     }
     
     /**
+     * 取得列。
      * Get column.
      *
-     * @param columnName column name
+     * @param columnName 列名 (column name)
      * @return column
      */
     public ShardingSphereColumn getColumn(final String columnName) {
@@ -184,9 +202,10 @@ public final class ShardingSphereTable {
     }
     
     /**
+     * 取得列。
      * Get column.
      *
-     * @param columnName column name
+     * @param columnName 列名 (column name)
      * @return column
      */
     public ShardingSphereColumn getColumn(final IdentifierValue columnName) {
@@ -194,6 +213,7 @@ public final class ShardingSphereTable {
     }
     
     /**
+     * 取 {@code columnIndex.getAll} 的返回值作为本次调用结果。
      * Get all columns.
      *
      * @return columns
@@ -203,9 +223,10 @@ public final class ShardingSphereTable {
     }
     
     /**
+     * 满足 {@code columnNames.size() == columnIndex.size()}时返回 {@code Collections.emptyList()}。
      * Find column names If not existed from passing by column names.
      *
-     * @param columnNames column names
+     * @param columnNames 列名集合 (column names)
      * @return found column names
      */
     public Collection<String> findColumnNamesIfNotExistedFrom(final Collection<String> columnNames) {
@@ -223,9 +244,10 @@ public final class ShardingSphereTable {
     }
     
     /**
+     * 满足 {@code null == indexName || null == indexName.getValue()}时返回 {@code Optional.empty()}。
      * Find index.
      *
-     * @param indexName index name
+     * @param indexName 索引名称 (index name)
      * @return index
      */
     private Optional<ShardingSphereIndex> findIndex(final IdentifierValue indexName) {
@@ -236,9 +258,10 @@ public final class ShardingSphereTable {
     }
     
     /**
+     * 取得索引。
      * Get index.
      *
-     * @param indexName index name
+     * @param indexName 索引名称 (index name)
      * @return index
      */
     public ShardingSphereIndex getIndex(final String indexName) {
@@ -246,9 +269,10 @@ public final class ShardingSphereTable {
     }
     
     /**
+     * 取得索引。
      * Get index.
      *
-     * @param indexName index name
+     * @param indexName 索引名称 (index name)
      * @return index
      */
     private ShardingSphereIndex getIndex(final IdentifierValue indexName) {
@@ -256,9 +280,10 @@ public final class ShardingSphereTable {
     }
     
     /**
+     * 最终按 {@code findIndex(indexName).isPresent()} 判断。
      * Judge whether contains index.
      *
-     * @param indexName index name
+     * @param indexName 索引名称 (index name)
      * @return contains index or not
      */
     public boolean containsIndex(final IdentifierValue indexName) {
@@ -266,9 +291,10 @@ public final class ShardingSphereTable {
     }
     
     /**
+     * 检查是否包含索引。
      * Judge whether contains index.
      *
-     * @param indexName index name
+     * @param indexName 索引名称 (index name)
      * @return contains index or not
      */
     public boolean containsIndex(final String indexName) {
@@ -276,9 +302,10 @@ public final class ShardingSphereTable {
     }
     
     /**
+     * 满足 {@code null == constraintName || null == constraintName.getValue()}时返回 {@code Optional.empty()}。
      * Find constraint.
      *
-     * @param constraintName constraint name
+     * @param constraintName 约束名称 (constraint name)
      * @return constraint
      */
     private Optional<ShardingSphereConstraint> findConstraint(final IdentifierValue constraintName) {
@@ -289,9 +316,10 @@ public final class ShardingSphereTable {
     }
     
     /**
+     * 取得约束。
      * Get constraint.
      *
-     * @param constraintName constraint name
+     * @param constraintName 约束名称 (constraint name)
      * @return constraint
      */
     public ShardingSphereConstraint getConstraint(final String constraintName) {
@@ -299,9 +327,10 @@ public final class ShardingSphereTable {
     }
     
     /**
+     * 取得约束。
      * Get constraint.
      *
-     * @param constraintName constraint name
+     * @param constraintName 约束名称 (constraint name)
      * @return constraint
      */
     private ShardingSphereConstraint getConstraint(final IdentifierValue constraintName) {
@@ -309,9 +338,10 @@ public final class ShardingSphereTable {
     }
     
     /**
+     * 检查是否包含约束。
      * Judge whether contains constraint.
      *
-     * @param constraintName constraint name
+     * @param constraintName 约束名称 (constraint name)
      * @return contains constraint or not
      */
     public boolean containsConstraint(final String constraintName) {
@@ -319,9 +349,10 @@ public final class ShardingSphereTable {
     }
     
     /**
+     * 最终按 {@code findConstraint(constraintName).isPresent()} 判断。
      * Judge whether contains constraint.
      *
-     * @param constraintName constraint name
+     * @param constraintName 约束名称 (constraint name)
      * @return contains constraint or not
      */
     private boolean containsConstraint(final IdentifierValue constraintName) {
@@ -329,6 +360,7 @@ public final class ShardingSphereTable {
     }
     
     /**
+     * 取 {@code indexIdentifierIndex.getAll} 的返回值作为本次调用结果。
      * Get all indexes.
      *
      * @return indexes
@@ -338,18 +370,20 @@ public final class ShardingSphereTable {
     }
     
     /**
+     * 将调用交给 {@code indexIdentifierIndex.put}。
      * Put index.
      *
-     * @param index index
+     * @param index 下标 (index)
      */
     public void putIndex(final ShardingSphereIndex index) {
         indexIdentifierIndex.put(index.getName(), index);
     }
     
     /**
+     * {@code indexName}为空时提前结束本次处理。
      * Remove index.
      *
-     * @param indexName index name
+     * @param indexName 索引名称 (index name)
      */
     public void removeIndex(final String indexName) {
         if (null == indexName) {
@@ -363,6 +397,7 @@ public final class ShardingSphereTable {
     }
     
     /**
+     * 取 {@code constraintIdentifierIndex.getAll} 的返回值作为本次调用结果。
      * Get all constraint.
      *
      * @return constraint
@@ -372,9 +407,10 @@ public final class ShardingSphereTable {
     }
     
     /**
+     * 刷新标识符上下文。
      * Refresh shared database identifier context.
      *
-     * @param identifierContext database identifier context
+     * @param identifierContext 标识符上下文 (database identifier context)
      */
     public void refreshIdentifierContext(final DatabaseIdentifierContext identifierContext) {
         Collection<ShardingSphereColumn> columns = new LinkedList<>(columnIndex.getAll());
@@ -388,6 +424,12 @@ public final class ShardingSphereTable {
         constraintIdentifierIndex.rebuild(createConstraints(constraints));
     }
     
+    /**
+     * 创建列映射.
+     *
+     * @param columns 列集合
+     * @return 按键组织的结果映射
+     */
     private Map<String, ShardingSphereColumn> createColumnMap(final Collection<ShardingSphereColumn> columns) {
         return columns.stream()
                 .collect(Collectors.toMap(ShardingSphereColumn::getName, each -> each, (oldValue, currentValue) -> oldValue, () -> new LinkedHashMap<>(columns.size(), 1F)));

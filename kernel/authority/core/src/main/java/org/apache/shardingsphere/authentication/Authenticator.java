@@ -20,6 +20,7 @@ package org.apache.shardingsphere.authentication;
 import org.apache.shardingsphere.infra.metadata.user.ShardingSphereUser;
 
 /**
+ * 定义 权限规则中的{@code Authenticator} 契约。
  * Authenticator.
  */
 public interface Authenticator {

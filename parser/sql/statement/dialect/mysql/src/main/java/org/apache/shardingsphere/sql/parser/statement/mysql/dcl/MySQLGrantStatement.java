@@ -30,6 +30,7 @@ import java.util.Collections;
 import java.util.LinkedList;
 
 /**
+ * 表示 {@code GRANT} 的语句模型。解析结果中的{@code roleOrPrivileges}、{@code allPrivileges}、{@code users} 由这个节点保存。
  * Grant statement for MySQL.
  */
 @Getter
@@ -46,6 +47,11 @@ public final class MySQLGrantStatement extends GrantStatement {
     
     private GrantLevelSegment level;
     
+    /**
+     * 将数据库方言传给 {@code GrantStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public MySQLGrantStatement(final DatabaseType databaseType) {
         super(databaseType, Collections.emptyList());
     }

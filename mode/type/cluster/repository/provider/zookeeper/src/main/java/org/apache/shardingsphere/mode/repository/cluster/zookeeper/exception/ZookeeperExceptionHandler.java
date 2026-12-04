@@ -25,6 +25,7 @@ import org.apache.zookeeper.KeeperException.NoNodeException;
 import org.apache.zookeeper.KeeperException.NodeExistsException;
 
 /**
+ * 从 {@link #handleException} 可进入运行模式与元数据治理的处理逻辑。
  * ZooKeeper exception handler.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -32,6 +33,7 @@ import org.apache.zookeeper.KeeperException.NodeExistsException;
 public final class ZookeeperExceptionHandler {
     
     /**
+     * 校验失败的分支使用 {@code ClusterRepositoryPersistException} 说明失败原因。
      * Handle exception.
      *
      * <p>Ignore interrupt and node status exception.</p>
@@ -55,6 +57,12 @@ public final class ZookeeperExceptionHandler {
         }
     }
     
+    /**
+     * 最终按 {@code cause instanceof NoNodeException || cause instanceof NodeExistsException} 判断.
+     *
+     * @param cause cause
+     * @return 条件满足时返回 true
+     */
     private static boolean isIgnoredException(final Throwable cause) {
         return cause instanceof NoNodeException || cause instanceof NodeExistsException;
     }

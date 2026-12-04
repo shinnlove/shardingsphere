@@ -68,6 +68,7 @@ import java.util.Locale;
 import java.util.Optional;
 
 /**
+ * Proxy 前端协议中的{@code PostgreSQLAuthenticationEngine}，保存{@code startupMessageReceived}、{@code clientEncoding}、{@code md5Salt}。
  * Authentication engine for PostgreSQL.
  */
 public final class PostgreSQLAuthenticationEngine implements AuthenticationEngine {
@@ -84,11 +85,19 @@ public final class PostgreSQLAuthenticationEngine implements AuthenticationEngin
     
     private AuthenticationResult currentAuthResult;
     
+    /**
+     * 此方法实现 {@link AuthenticationEngine#handshake} 定义的契约.
+     */
     @Override
     public int handshake(final ChannelHandlerContext context) {
         return ConnectionIdGenerator.getInstance().nextId();
     }
     
+    /**
+     * 处理 {@code authenticate} 时使用 {@link PostgreSQLSSLWillingPacket}、{@link PostgreSQLSSLUnwillingPacket}.
+     *
+     * @see AuthenticationEngine#authenticate
+     */
     @Override
     public AuthenticationResult authenticate(final ChannelHandlerContext context, final PacketPayload payload) {
         if (SSL_REQUEST_PAYLOAD_LENGTH == payload.getByteBuf().markReaderIndex().readInt() && SSL_REQUEST_CODE == payload.getByteBuf().readInt()) {
@@ -106,6 +115,14 @@ public final class PostgreSQLAuthenticationEngine implements AuthenticationEngin
         return startupMessageReceived ? processPasswordMessage(context, (PostgreSQLPacketPayload) payload, rule) : processStartupMessage(context, (PostgreSQLPacketPayload) payload, rule);
     }
     
+    /**
+     * 校验失败的分支使用 {@code ProtocolViolationException} 说明失败原因.
+     *
+     * @param context 上下文
+     * @param payload 协议负载
+     * @param rule 当前规则
+     * @return {@code AuthenticationResult} 类型的结果
+     */
     private AuthenticationResult processPasswordMessage(final ChannelHandlerContext context, final PostgreSQLPacketPayload payload, final AuthorityRule rule) {
         char messageType = (char) payload.readInt1();
         ShardingSpherePreconditions.checkState(PostgreSQLMessagePacketType.PASSWORD_MESSAGE.getValue() == messageType,
@@ -124,6 +141,15 @@ public final class PostgreSQLAuthenticationEngine implements AuthenticationEngin
         return AuthenticationResultBuilder.finished(currentAuthResult.getUsername(), "", currentAuthResult.getDatabase(), currentAuthResult.getConnectionAttributes());
     }
     
+    /**
+     * 处理 {@code login} 时使用 {@link Grantee}、{@link AuthenticatorFactory}.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param username 用户名
+     * @param md5Salt 字节数组
+     * @param digest digest
+     * @param rule 当前规则
+     */
     private void login(final String databaseName, final String username, final byte[] md5Salt, final String digest, final AuthorityRule rule) {
         ShardingSpherePreconditions.checkState(
                 Strings.isNullOrEmpty(databaseName) || ProxyContext.getInstance().getContextManager().getMetaDataContexts().getMetaData().containsDatabase(databaseName),
@@ -135,6 +161,14 @@ public final class PostgreSQLAuthenticationEngine implements AuthenticationEngin
         ShardingSpherePreconditions.checkState(null == databaseName || new AuthorityChecker(rule, grantee).isAuthorized(databaseName), () -> new PrivilegeNotGrantedException(username, databaseName));
     }
     
+    /**
+     * 处理 {@code processStartupMessage} 时使用 {@link PostgreSQLComStartupPacket}.
+     *
+     * @param context 上下文
+     * @param payload 协议负载
+     * @param rule 当前规则
+     * @return {@code AuthenticationResult} 类型的结果
+     */
     private AuthenticationResult processStartupMessage(final ChannelHandlerContext context, final PostgreSQLPacketPayload payload, final AuthorityRule rule) {
         PostgreSQLComStartupPacket startupPacket = new PostgreSQLComStartupPacket(payload);
         clientEncoding = getNormalizedClientEncoding(startupPacket.getClientEncoding());
@@ -147,6 +181,13 @@ public final class PostgreSQLAuthenticationEngine implements AuthenticationEngin
         return currentAuthResult;
     }
     
+    /**
+     * 满足 {@code !isDefault && !isUtf8}时抛出 {@code InvalidParameterValueException}.
+     *
+     * @param clientEncoding client encoding
+     * @return {@code String} 类型的结果
+     * @throws InvalidParameterValueException 命中方法体中的异常分支
+     */
     private String getNormalizedClientEncoding(final String clientEncoding) {
         String formattedClientEncoding = formatClientEncoding(clientEncoding);
         String lowerCaseClientEncoding = formattedClientEncoding.toLowerCase(Locale.ROOT);
@@ -163,6 +204,13 @@ public final class PostgreSQLAuthenticationEngine implements AuthenticationEngin
         return QuoteCharacter.SINGLE_QUOTE.isWrapped(value) || QuoteCharacter.QUOTE.isWrapped(value) ? value.substring(1, value.length() - 1).trim() : value.trim();
     }
     
+    /**
+     * 取得标识符协议包.
+     *
+     * @param username 用户名
+     * @param rule 当前规则
+     * @return 标识符协议包
+     */
     private PostgreSQLIdentifierPacket getIdentifierPacket(final String username, final AuthorityRule rule) {
         Optional<Authenticator> authenticator = rule.findUser(new Grantee(username)).map(optional -> new AuthenticatorFactory<>(PostgreSQLAuthenticatorType.class, rule).newInstance(optional));
         if (authenticator.isPresent() && PostgreSQLAuthenticationMethod.PASSWORD.getMethodName().equals(authenticator.get().getAuthenticationMethodName())) {

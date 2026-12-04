@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.ToString;
 
 /**
+ * 一份待下推的 SQL 任务，以数据源名定位存储，并随 SQLUnit 携带具体 SQL 和参数。执行器随后才为任务准备连接和 Statement。
  * Execution unit.
  */
 @RequiredArgsConstructor
@@ -31,7 +32,9 @@ import lombok.ToString;
 @ToString
 public final class ExecutionUnit {
     
+    /** 数据源名称.  */
     private final String dataSourceName;
     
+    /** SQL 与其参数.  */
     private final SQLUnit sqlUnit;
 }

@@ -34,6 +34,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 表示 {@code CREATE FUNCTION} 的语句模型。解析结果中的{@code global}、{@code functionType}、{@code parameterDataTypes} 由这个节点保存。
  * Create function statement for Doris.
  */
 @Getter
@@ -58,11 +59,19 @@ public final class DorisCreateFunctionStatement extends CreateFunctionStatement 
     
     private final Map<String, String> properties = new LinkedHashMap<>();
     
+    /**
+     * 将数据库方言传给 {@code CreateFunctionStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param functionName 函数名称
+     * @param routineBody routine body
+     */
     public DorisCreateFunctionStatement(final DatabaseType databaseType, final FunctionNameSegment functionName, final RoutineBodySegment routineBody) {
         super(databaseType, functionName, routineBody, Collections.emptyList());
     }
     
     /**
+     * 枚举 SQL 解析中的{@code FunctionType} 取值。
      * Function type enumeration for Doris.
      */
     public enum FunctionType {

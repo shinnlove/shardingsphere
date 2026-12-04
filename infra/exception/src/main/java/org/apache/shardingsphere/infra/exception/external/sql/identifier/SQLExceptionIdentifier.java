@@ -20,6 +20,7 @@ package org.apache.shardingsphere.infra.exception.external.sql.identifier;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * {@code SQLExceptionIdentifier}，保存数据库、表、列。
  * SQL Exception identifier.
  */
 @RequiredArgsConstructor

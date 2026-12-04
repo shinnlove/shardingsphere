@@ -27,6 +27,7 @@ import org.apache.shardingsphere.infra.version.ShardingSphereVersion;
 import java.util.Collections;
 
 /**
+ * 从 {@link #build} 可进入该类型的处理逻辑。
  * ShardingSphere default statistics builder.
  */
 public final class ShardingSphereDefaultStatisticsBuilder {
@@ -36,9 +37,10 @@ public final class ShardingSphereDefaultStatisticsBuilder {
     private static final String CLUSTER_INFORMATION = "cluster_information";
     
     /**
+     * 本方法包含 {@link DatabaseStatistics}、{@link SchemaStatistics} 的构造逻辑。
      * Build default database statistics.
      *
-     * @param database database
+     * @param database 数据库 (database)
      * @return built database statistics
      */
     public DatabaseStatistics build(final ShardingSphereDatabase database) {
@@ -51,6 +53,11 @@ public final class ShardingSphereDefaultStatisticsBuilder {
         return result;
     }
     
+    /**
+     * 处理 {@code buildClusterInformationTable} 时使用 {@link TableStatistics}、{@link RowStatistics}.
+     *
+     * @param schemaStatistics schema statistics
+     */
     private void buildClusterInformationTable(final SchemaStatistics schemaStatistics) {
         TableStatistics tableStatistics = new TableStatistics(CLUSTER_INFORMATION);
         tableStatistics.getRows().add(new RowStatistics(Collections.singletonList(ShardingSphereVersion.VERSION)));

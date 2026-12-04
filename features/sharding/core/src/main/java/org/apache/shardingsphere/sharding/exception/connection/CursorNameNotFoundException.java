@@ -21,12 +21,16 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.sharding.exception.ShardingSQLException;
 
 /**
+ * 在 数据分片 路径上报告 {@code CursorNameNotFound} 错误。
  * Cursor name not found exception.
  */
 public final class CursorNameNotFoundException extends ShardingSQLException {
     
     private static final long serialVersionUID = 3124329832945598311L;
     
+    /**
+     * 以 {@code XOpenSQLState.INVALID_CURSOR_NAME} 标记该异常所属的 SQL 错误类别.
+     */
     public CursorNameNotFoundException() {
         super(XOpenSQLState.INVALID_CURSOR_NAME, 42, "Can not get cursor name from fetch statement.");
     }

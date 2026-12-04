@@ -24,6 +24,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.S
 import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.type.FromDatabaseSQLStatementAttribute;
 
 /**
+ * 解析后的 DistSQL 语句节点 {@code ShowDatabaseRulesStatement}。解析结果中的{@code fromDatabase}、{@code attributes} 由这个节点保存。
  * Show database rules statement.
  */
 @Getter

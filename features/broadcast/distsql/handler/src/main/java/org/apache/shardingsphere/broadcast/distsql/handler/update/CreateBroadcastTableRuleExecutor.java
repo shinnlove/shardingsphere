@@ -33,6 +33,7 @@ import java.util.Collections;
 import java.util.HashSet;
 
 /**
+ * 执行与 {@link CreateBroadcastTableRuleStatement} 对应的 DistSQL 更新操作。通过 {@link org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor} 的 SPI 描述文件注册。
  * Create broadcast table rule executor.
  */
 @Setter
@@ -42,6 +43,11 @@ public final class CreateBroadcastTableRuleExecutor implements DatabaseRuleCreat
     
     private BroadcastRule rule;
     
+    /**
+     * 执行更新前的规则约束检查.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#checkBeforeUpdate
+     */
     @Override
     public void checkBeforeUpdate(final CreateBroadcastTableRuleStatement sqlStatement) {
         ShardingSpherePreconditions.checkNotEmpty(database.getResourceMetaData().getStorageUnits(), () -> new EmptyStorageUnitException(database.getName()));
@@ -50,16 +56,32 @@ public final class CreateBroadcastTableRuleExecutor implements DatabaseRuleCreat
         }
     }
     
+    /**
+     * 将调用交给 {@code ShardingSpherePreconditions.checkMustEmpty}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private void checkDuplicate(final CreateBroadcastTableRuleStatement sqlStatement) {
         ShardingSpherePreconditions.checkMustEmpty(getDuplicatedRuleNames(sqlStatement), () -> new DuplicateRuleException("Broadcast", sqlStatement.getTables()));
     }
     
+    /**
+     * 由 {@link #checkDuplicate} 和 {@link #getToBeCreatedRuleNames} 复用该处理步骤.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 结果
+     */
     private Collection<String> getDuplicatedRuleNames(final CreateBroadcastTableRuleStatement sqlStatement) {
         Collection<String> result = new CaseInsensitiveSet<>(null == rule ? Collections.emptySet() : rule.getTables());
         result.retainAll(sqlStatement.getTables());
         return result;
     }
     
+    /**
+     * 处理 {@code buildToBeCreatedRuleConfiguration} 时使用 {@link BroadcastRuleConfiguration}.
+     *
+     * @see DatabaseRuleCreateExecutor#buildToBeCreatedRuleConfiguration
+     */
     @Override
     public BroadcastRuleConfiguration buildToBeCreatedRuleConfiguration(final CreateBroadcastTableRuleStatement sqlStatement) {
         BroadcastRuleConfiguration result = new BroadcastRuleConfiguration(new HashSet<>(null == rule ? Collections.emptySet() : rule.getTables()));
@@ -67,6 +89,12 @@ public final class CreateBroadcastTableRuleExecutor implements DatabaseRuleCreat
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #buildToBeCreatedRuleConfiguration}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 结果
+     */
     private Collection<String> getToBeCreatedRuleNames(final CreateBroadcastTableRuleStatement sqlStatement) {
         Collection<String> result = sqlStatement.getTables();
         if (sqlStatement.isIfNotExists()) {
@@ -75,11 +103,21 @@ public final class CreateBroadcastTableRuleExecutor implements DatabaseRuleCreat
         return result;
     }
     
+    /**
+     * 适用的规则类型为 {@code BroadcastRule.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.aware.DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<BroadcastRule> getRuleClass() {
         return BroadcastRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code CreateBroadcastTableRuleStatement.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#getType
+     */
     @Override
     public Class<CreateBroadcastTableRuleStatement> getType() {
         return CreateBroadcastTableRuleStatement.class;

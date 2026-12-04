@@ -22,20 +22,27 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.PrepareStatement#createAttributes} 构造。
  * SQL statement attribute.
  */
 public final class SQLStatementAttributes {
     
     private final Collection<SQLStatementAttribute> attributes;
     
+    /**
+     * 由 {@code Arrays.asList(attributes)} 初始化 {@code attributes}.
+     *
+     * @param attributes 属性集合
+     */
     public SQLStatementAttributes(final SQLStatementAttribute... attributes) {
         this.attributes = Arrays.asList(attributes);
     }
     
     /**
+     * 查找属性。
      * Find SQL statement attribute.
      *
-     * @param attributeClass SQL statement attribute class
+     * @param attributeClass 属性类型 (SQL statement attribute class)
      * @param <T> type of SQL statement attribute
      * @return found SQL statement attribute
      */
@@ -50,9 +57,10 @@ public final class SQLStatementAttributes {
     }
     
     /**
+     * 取得属性。
      * Get SQL statement attribute.
      *
-     * @param attributeClass SQL statement attribute class
+     * @param attributeClass 属性类型 (SQL statement attribute class)
      * @param <T> type of SQL statement attribute
      * @return got SQL statement attribute
      */

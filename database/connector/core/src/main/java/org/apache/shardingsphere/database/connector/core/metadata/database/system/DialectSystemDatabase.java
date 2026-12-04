@@ -23,12 +23,14 @@ import org.apache.shardingsphere.infra.spi.annotation.SingletonSPI;
 import java.util.Collection;
 
 /**
+ * 继承 {@link DatabaseTypedSPI}，声明更具体的接口契约。
  * Dialect system database.
  */
 @SingletonSPI
 public interface DialectSystemDatabase extends DatabaseTypedSPI {
     
     /**
+     * 取得系统数据库集合。
      * Get system databases.
      *
      * @return system databases
@@ -36,14 +38,16 @@ public interface DialectSystemDatabase extends DatabaseTypedSPI {
     Collection<String> getSystemDatabases();
     
     /**
+     * 取得系统Schema集合。
      * Get system database schema map.
      *
-     * @param databaseName database name
+     * @param databaseName 逻辑数据库名称 (database name)
      * @return system database schema map
      */
     Collection<String> getSystemSchemas(String databaseName);
     
     /**
+     * 取得系统Schema集合。
      * Get system schemas.
      *
      * @return system schemas

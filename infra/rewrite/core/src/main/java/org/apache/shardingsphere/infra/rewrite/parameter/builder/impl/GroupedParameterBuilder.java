@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.rewrite.context.SQLRewriteContext#buildGroupedParameterBuilder} 构造。调用方可通过 {@link ParameterBuilder} 的契约使用该实现。
  * Grouped parameter builder.
  */
 public final class GroupedParameterBuilder implements ParameterBuilder {
@@ -49,6 +50,13 @@ public final class GroupedParameterBuilder implements ParameterBuilder {
     @Getter
     private int afterGenericParameterOffset;
     
+    /**
+     * 初始化 {@code beforeGenericParameterBuilder}，由 {@code StandardParameterBuilder} 承担该对象内的相应职责.
+     *
+     * @param groupedParams grouped params
+     * @param beforeGenericParams before generic params
+     * @param afterGenericParams after generic params
+     */
     public GroupedParameterBuilder(final List<List<Object>> groupedParams, final List<Object> beforeGenericParams, final List<Object> afterGenericParams) {
         parameterBuilders = new ArrayList<>(groupedParams.size());
         afterGenericParameterOffset += beforeGenericParams.size();
@@ -61,6 +69,11 @@ public final class GroupedParameterBuilder implements ParameterBuilder {
         afterGenericParameterBuilder = new StandardParameterBuilder(afterGenericParams);
     }
     
+    /**
+     * 取得参数列表.
+     *
+     * @see ParameterBuilder#getParameters
+     */
     @Override
     public List<Object> getParameters() {
         List<Object> result = new LinkedList<>(beforeGenericParameterBuilder.getParameters());
@@ -72,9 +85,10 @@ public final class GroupedParameterBuilder implements ParameterBuilder {
     }
     
     /**
+     * 取得参数列表。
      * Get parameters.
      *
-     * @param count parameters group count
+     * @param count 数量 (parameters group count)
      * @return parameters
      */
     public List<Object> getParameters(final int count) {
@@ -82,6 +96,7 @@ public final class GroupedParameterBuilder implements ParameterBuilder {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get derived column name.
      *
      * @return derived column name

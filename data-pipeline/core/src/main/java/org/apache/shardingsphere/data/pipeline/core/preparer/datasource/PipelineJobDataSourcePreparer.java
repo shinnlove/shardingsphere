@@ -49,6 +49,7 @@ import java.util.Optional;
 import java.util.regex.Pattern;
 
 /**
+ * 数据管道中的{@code PipelineJobDataSourcePreparer}，保存数据库方言类型。
  * Pipeline job data source preparer.
  */
 @RequiredArgsConstructor
@@ -62,6 +63,7 @@ public final class PipelineJobDataSourcePreparer {
     private final DatabaseType databaseType;
     
     /**
+     * 满足 {@code !dialectDatabaseMetaData.getSchemaOption().isSchemaAvailable()}时提前结束本次处理。
      * Prepare target schemas.
      *
      * @param param prepare target schemas parameter
@@ -90,6 +92,14 @@ public final class PipelineJobDataSourcePreparer {
         }
     }
     
+    /**
+     * 上层入口见 {@link #prepareTargetSchemas}.
+     *
+     * @param dataSourceManager data source manager
+     * @param targetDataSourceConfig 目标数据源配置
+     * @param sql SQL
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void executeCreateSchema(final PipelineDataSourceManager dataSourceManager,
                                      final PipelineDataSourceConfiguration targetDataSourceConfig, final String sql) throws SQLException {
         log.info("Prepare target schemas SQL: {}", sql);
@@ -132,6 +142,14 @@ public final class PipelineJobDataSourcePreparer {
         log.info("prepareTargetTables cost {} ms", System.currentTimeMillis() - startTimeMillis);
     }
     
+    /**
+     * 取得创建目标表SQL.
+     *
+     * @param createTableConfig 创建表配置
+     * @param dataSourceManager data source manager
+     * @return 创建目标表SQL
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private List<String> getCreateTargetTableSQL(final CreateTableConfiguration createTableConfig, final PipelineDataSourceManager dataSourceManager) throws SQLException {
         DatabaseType databaseType = createTableConfig.getSourceDataSourceConfig().getDatabaseType();
         DataSource sourceDataSource = dataSourceManager.getDataSource(createTableConfig.getSourceDataSourceConfig());
@@ -141,6 +159,16 @@ public final class PipelineJobDataSourcePreparer {
         return PipelineDDLGenerator.generateLogicDDL(databaseType, sourceDataSource, schemaName, sourceTableName, targetTableName);
     }
     
+    /**
+     * 处理 {@code decorateTargetTableSQL} 时使用 {@link PipelineDDLDecorator}.
+     *
+     * @param createTableConfig 创建表配置
+     * @param sqlParserEngine SQL 解析入口
+     * @param metaData 元数据
+     * @param targetDatabaseName 目标逻辑数据库名称
+     * @param sql SQL
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<String> decorateTargetTableSQL(final CreateTableConfiguration createTableConfig, final SQLParserEngine sqlParserEngine,
                                                     final ShardingSphereMetaData metaData, final String targetDatabaseName, final String sql) {
         String schemaName = createTableConfig.getTargetName().getSchemaName();
@@ -149,6 +177,13 @@ public final class PipelineJobDataSourcePreparer {
         return decoratedSQL.map(String::trim).filter(trimmedSql -> !Strings.isNullOrEmpty(trimmedSql));
     }
     
+    /**
+     * 上层入口见 {@link #prepareTargetTables}.
+     *
+     * @param statement 语句
+     * @param sql SQL
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void executeTargetTableSQL(final Statement statement, final String sql) throws SQLException {
         log.info("Execute target table SQL: {}", sql);
         try {

@@ -23,12 +23,16 @@ import lombok.RequiredArgsConstructor;
 import java.util.Comparator;
 
 /**
+ * 从 {@link #compare} 可进入数据管道的处理逻辑。
  * CSN records comparator.
  */
 @RequiredArgsConstructor
 @Getter
 public final class CSNRecordsComparator implements Comparator<CSNRecords> {
     
+    /**
+     * 实现中调用 {@code compare}.
+     */
     @Override
     public int compare(final CSNRecords o1, final CSNRecords o2) {
         return Long.compare(o1.getCsn(), o2.getCsn());

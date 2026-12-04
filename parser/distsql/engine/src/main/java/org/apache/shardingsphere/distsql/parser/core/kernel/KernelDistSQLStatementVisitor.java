@@ -107,28 +107,50 @@ import java.util.Properties;
 import java.util.stream.Collectors;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitRegisterStorageUnit} 处理 {@code RegisterStorageUnit} 语法分支。
  * SQL statement visitor for kernel DistSQL.
  */
 public final class KernelDistSQLStatementVisitor extends KernelDistSQLStatementBaseVisitor<ASTNode> implements SQLVisitor<ASTNode> {
     
+    /**
+     * 访问 {@code RegisterStorageUnit} 语法节点，构造 {@code RegisterStorageUnitStatement}.
+     */
     @Override
     public ASTNode visitRegisterStorageUnit(final RegisterStorageUnitContext ctx) {
         return new RegisterStorageUnitStatement(null != ctx.ifNotExists(), getStorageUnits(ctx.storageUnitsDefinition()), getExpectedPrivileges(ctx.checkPrivileges()));
     }
     
+    /**
+     * 访问 {@code AlterStorageUnit} 语法节点，构造 {@code AlterStorageUnitStatement}.
+     */
     @Override
     public ASTNode visitAlterStorageUnit(final AlterStorageUnitContext ctx) {
         return new AlterStorageUnitStatement(getStorageUnits(ctx.storageUnitsDefinition()), getExpectedPrivileges(ctx.checkPrivileges()));
     }
     
+    /**
+     * 取得存储单元集合.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 存储单元集合
+     */
     private Collection<DataSourceSegment> getStorageUnits(final StorageUnitsDefinitionContext ctx) {
         return ctx.storageUnitDefinition().stream().map(each -> (DataSourceSegment) visit(each)).collect(Collectors.toList());
     }
     
+    /**
+     * 由 {@link #visitRegisterStorageUnit} 和 {@link #visitAlterStorageUnit} 复用该处理步骤.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果集合，元素类型为 {@code String}
+     */
     private Collection<String> getExpectedPrivileges(final CheckPrivilegesContext ctx) {
         return null == ctx ? Collections.emptySet() : ctx.privilegeType().stream().map(IdentifierValueUtils::getValue).collect(Collectors.toSet());
     }
     
+    /**
+     * 访问 {@code ShowTableMetadata} 语法节点，构造 {@code IdentifierValue}、{@code ShowTableMetaDataStatement}.
+     */
     @Override
     public ASTNode visitShowTableMetadata(final ShowTableMetadataContext ctx) {
         Collection<IdentifierValue> tableNames = ctx.tableName().stream().map(each -> new IdentifierValue(each.getText())).collect(Collectors.toSet());
@@ -137,6 +159,9 @@ public final class KernelDistSQLStatementVisitor extends KernelDistSQLStatementB
                 : new FromDatabaseSegment(ctx.FROM().getSymbol().getStartIndex(), (DatabaseSegment) visit(ctx.databaseName())));
     }
     
+    /**
+     * 访问 {@code StorageUnitDefinition} 语法节点，构造 {@code StringLiteralValue}、{@code HostnameAndPortBasedDataSourceSegment}.
+     */
     @Override
     public ASTNode visitStorageUnitDefinition(final StorageUnitDefinitionContext ctx) {
         String user = IdentifierValueUtils.getValue(ctx.user());
@@ -149,40 +174,71 @@ public final class KernelDistSQLStatementVisitor extends KernelDistSQLStatementB
                 : new URLBasedDataSourceSegment(IdentifierValueUtils.getValue(ctx.storageUnitName()), IdentifierValueUtils.getValue(ctx.urlSource().url()), user, password, props);
     }
     
+    /**
+     * 访问 {@code ShowComputeNodes} 语法节点，构造 {@code ShowComputeNodesStatement}.
+     */
     @Override
     public ASTNode visitShowComputeNodes(final ShowComputeNodesContext ctx) {
         return new ShowComputeNodesStatement();
     }
     
+    /**
+     * 访问 {@code ShowComputeNodeInfo} 语法节点，构造 {@code ShowComputeNodeInfoStatement}.
+     */
     @Override
     public ASTNode visitShowComputeNodeInfo(final ShowComputeNodeInfoContext ctx) {
         return new ShowComputeNodeInfoStatement();
     }
     
+    /**
+     * 访问 {@code ShowComputeNodeMode} 语法节点，构造 {@code ShowComputeNodeModeStatement}.
+     */
     @Override
     public ASTNode visitShowComputeNodeMode(final ShowComputeNodeModeContext ctx) {
         return new ShowComputeNodeModeStatement();
     }
     
+    /**
+     * 访问 {@code EnableComputeNode} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitEnableComputeNode(final EnableComputeNodeContext ctx) {
         return buildSetComputeNodeStateStatement(ctx.ENABLE().getText().toUpperCase(), ctx.instanceId());
     }
     
+    /**
+     * 访问 {@code DisableComputeNode} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitDisableComputeNode(final DisableComputeNodeContext ctx) {
         return buildSetComputeNodeStateStatement(ctx.DISABLE().getText().toUpperCase(), ctx.instanceId());
     }
     
+    /**
+     * 创建 {@link SetComputeNodeStateStatement} 作为返回值.
+     *
+     * @param status 状态
+     * @param instanceIdContext instance id context
+     * @return {@code SetComputeNodeStateStatement} 类型的结果
+     */
     private SetComputeNodeStateStatement buildSetComputeNodeStateStatement(final String status, final InstanceIdContext instanceIdContext) {
         return new SetComputeNodeStateStatement(status, IdentifierValueUtils.getValue(instanceIdContext));
     }
     
+    /**
+     * 访问 {@code AlterComputeNode} 语法节点，构造 {@code AlterComputeNodeStatement}.
+     */
     @Override
     public ASTNode visitAlterComputeNode(final AlterComputeNodeContext ctx) {
         return new AlterComputeNodeStatement(IdentifierValueUtils.getValue(ctx.instanceId()), IdentifierValueUtils.getValue(ctx.variableName()), IdentifierValueUtils.getValue(ctx.variableValues()));
     }
     
+    /**
+     * 满足 {@code null == ctx || null == ctx.properties()}时返回 {@code result}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 配置属性
+     */
     private Properties getProperties(final PropertiesDefinitionContext ctx) {
         Properties result = new Properties();
         if (null == ctx || null == ctx.properties()) {
@@ -194,6 +250,9 @@ public final class KernelDistSQLStatementVisitor extends KernelDistSQLStatementB
         return result;
     }
     
+    /**
+     * 访问 {@code UnregisterStorageUnit} 语法节点，构造 {@code UnregisterStorageUnitStatement}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitUnregisterStorageUnit(final UnregisterStorageUnitContext ctx) {
         boolean ignoreSingleTables = ctx.ignoreTables() instanceof IgnoreSingleAndBroadcastTablesContext || ctx.ignoreTables() instanceof IgnoreSingleTablesContext;
@@ -203,6 +262,9 @@ public final class KernelDistSQLStatementVisitor extends KernelDistSQLStatementB
                 ignoreSingleTables, ignoreBroadcastTables);
     }
     
+    /**
+     * 访问 {@code ShowStorageUnits} 语法节点，构造 {@code FromDatabaseSegment}、{@code ShowStorageUnitsStatement}.
+     */
     @Override
     public ASTNode visitShowStorageUnits(final ShowStorageUnitsContext ctx) {
         FromDatabaseSegment fromDatabase = null == ctx.databaseName() ? null : new FromDatabaseSegment(ctx.FROM().getSymbol().getStartIndex(), (DatabaseSegment) visit(ctx.databaseName()));
@@ -210,37 +272,58 @@ public final class KernelDistSQLStatementVisitor extends KernelDistSQLStatementB
         return new ShowStorageUnitsStatement(fromDatabase, likePattern);
     }
     
+    /**
+     * 访问 {@code DatabaseName} 语法节点，构造 {@code DatabaseSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitDatabaseName(final DatabaseNameContext ctx) {
         return new DatabaseSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), new IdentifierValue(ctx.getText()));
     }
     
+    /**
+     * 访问 {@code SetDistVariable} 语法节点，构造 {@code SetDistVariableStatement}.
+     */
     @Override
     public ASTNode visitSetDistVariable(final SetDistVariableContext ctx) {
         return new SetDistVariableStatement(IdentifierValueUtils.getValue(ctx.variableName()), IdentifierValueUtils.getValue(ctx.variableValue()));
     }
     
+    /**
+     * 访问 {@code ShowLogicalTables} 语法节点，构造 {@code FromDatabaseSegment}、{@code ShowLogicalTablesStatement}.
+     */
     @Override
     public ASTNode visitShowLogicalTables(final ShowLogicalTablesContext ctx) {
         FromDatabaseSegment fromDatabase = null == ctx.databaseName() ? null : new FromDatabaseSegment(ctx.FROM().getSymbol().getStartIndex(), (DatabaseSegment) visit(ctx.databaseName()));
         return new ShowLogicalTablesStatement(null != ctx.FULL(), fromDatabase, null == ctx.showLike() ? null : IdentifierValueUtils.getValue(ctx.showLike().likePattern()));
     }
     
+    /**
+     * 访问 {@code ShowDistVariable} 语法节点，构造 {@code ShowDistVariableStatement}.
+     */
     @Override
     public ASTNode visitShowDistVariable(final ShowDistVariableContext ctx) {
         return new ShowDistVariableStatement(Objects.requireNonNull(IdentifierValueUtils.getValue(ctx.variableName())).toUpperCase());
     }
     
+    /**
+     * 访问 {@code ShowDistVariables} 语法节点，构造 {@code ShowDistVariablesStatement}.
+     */
     @Override
     public ASTNode visitShowDistVariables(final ShowDistVariablesContext ctx) {
         return new ShowDistVariablesStatement(null != ctx.TEMP(), null == ctx.showLike() ? null : IdentifierValueUtils.getValue(ctx.showLike().likePattern()));
     }
     
+    /**
+     * 访问 {@code RefreshDatabaseMetadata} 语法节点，构造 {@code RefreshDatabaseMetaDataStatement}.
+     */
     @Override
     public ASTNode visitRefreshDatabaseMetadata(final RefreshDatabaseMetadataContext ctx) {
         return new RefreshDatabaseMetaDataStatement(null == ctx.databaseName() ? null : IdentifierValueUtils.getValue(ctx.databaseName()), null != ctx.FORCE());
     }
     
+    /**
+     * 访问 {@code RefreshTableMetadata} 语法节点，构造 {@code RefreshTableMetaDataStatement}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitRefreshTableMetadata(final RefreshTableMetadataContext ctx) {
         if (null == ctx.refreshScope()) {
@@ -257,49 +340,79 @@ public final class KernelDistSQLStatementVisitor extends KernelDistSQLStatementB
         return new RefreshTableMetaDataStatement(tableName, storageUnitName, schemaName);
     }
     
+    /**
+     * 访问 {@code ExportDatabaseConfiguration} 语法节点，构造 {@code ExportDatabaseConfigurationStatement}、{@code FromDatabaseSegment}.
+     */
     @Override
     public ASTNode visitExportDatabaseConfiguration(final ExportDatabaseConfigurationContext ctx) {
         return new ExportDatabaseConfigurationStatement(IdentifierValueUtils.getValue(ctx.filePath()),
                 null == ctx.databaseName() ? null : new FromDatabaseSegment(ctx.FROM().getSymbol().getStartIndex(), (DatabaseSegment) visit(ctx.databaseName())));
     }
     
+    /**
+     * 访问 {@code ExportMetaData} 语法节点，构造 {@code ExportMetaDataStatement}.
+     */
     @Override
     public ASTNode visitExportMetaData(final ExportMetaDataContext ctx) {
         return new ExportMetaDataStatement(null == ctx.filePath() ? null : IdentifierValueUtils.getValue(ctx.filePath()));
     }
     
+    /**
+     * 访问 {@code ExportStorageNodes} 语法节点，构造 {@code ExportStorageNodesStatement}.
+     */
     @Override
     public ASTNode visitExportStorageNodes(final ExportStorageNodesContext ctx) {
         return new ExportStorageNodesStatement(
                 null == ctx.databaseName() ? null : IdentifierValueUtils.getValue(ctx.databaseName()), null == ctx.filePath() ? null : IdentifierValueUtils.getValue(ctx.filePath()));
     }
     
+    /**
+     * 访问 {@code ConvertYamlConfiguration} 语法节点，构造 {@code ConvertYamlConfigurationStatement}.
+     */
     @Override
     public ASTNode visitConvertYamlConfiguration(final ConvertYamlConfigurationContext ctx) {
         return new ConvertYamlConfigurationStatement(IdentifierValueUtils.getValue(ctx.filePath()));
     }
     
+    /**
+     * 访问 {@code ShowRulesUsedStorageUnit} 语法节点，构造 {@code ShowRulesUsedStorageUnitStatement}、{@code FromDatabaseSegment}.
+     */
     @Override
     public ASTNode visitShowRulesUsedStorageUnit(final ShowRulesUsedStorageUnitContext ctx) {
         return new ShowRulesUsedStorageUnitStatement(IdentifierValueUtils.getValue(ctx.storageUnitName()),
                 null == ctx.databaseName() ? null : new FromDatabaseSegment(ctx.FROM().getSymbol().getStartIndex(), (DatabaseSegment) visit(ctx.databaseName())));
     }
     
+    /**
+     * 访问 {@code ImportDatabaseConfiguration} 语法节点，构造 {@code ImportDatabaseConfigurationStatement}.
+     */
     @Override
     public ASTNode visitImportDatabaseConfiguration(final ImportDatabaseConfigurationContext ctx) {
         return new ImportDatabaseConfigurationStatement(IdentifierValueUtils.getValue(ctx.filePath()));
     }
     
+    /**
+     * 访问 {@code ImportMetaData} 语法节点，构造 {@code ImportMetaDataStatement}.
+     */
     @Override
     public ASTNode visitImportMetaData(final ImportMetaDataContext ctx) {
         return new ImportMetaDataStatement(null == ctx.metaDataValue() ? null : QuoteCharacter.unwrapText(ctx.metaDataValue().getText()), IdentifierValueUtils.getValue(ctx.filePath()));
     }
     
+    /**
+     * 访问 {@code AlgorithmDefinition} 语法节点，构造 {@code AlgorithmSegment}.
+     */
     @Override
     public ASTNode visitAlgorithmDefinition(final AlgorithmDefinitionContext ctx) {
         return new AlgorithmSegment(IdentifierValueUtils.getValue(ctx.algorithmTypeName()), buildProperties(ctx.propertiesDefinition()));
     }
     
+    /**
+     * 当前语法规则的解析上下文为空时返回 {@code result}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 配置属性
+     */
     private Properties buildProperties(final PropertiesDefinitionContext ctx) {
         Properties result = new Properties();
         if (null == ctx) {
@@ -311,6 +424,9 @@ public final class KernelDistSQLStatementVisitor extends KernelDistSQLStatementB
         return result;
     }
     
+    /**
+     * 访问 {@code LockCluster} 语法节点，构造 {@code LockClusterStatement}.
+     */
     @Override
     public ASTNode visitLockCluster(final LockClusterContext ctx) {
         String timeoutMillis = IdentifierValueUtils.getValue(ctx.INT_());
@@ -318,22 +434,34 @@ public final class KernelDistSQLStatementVisitor extends KernelDistSQLStatementB
         return null == timeoutMillis ? new LockClusterStatement(algorithmSegment) : new LockClusterStatement(algorithmSegment, Long.parseLong(timeoutMillis));
     }
     
+    /**
+     * 访问 {@code UnlockCluster} 语法节点，构造 {@code UnlockClusterStatement}.
+     */
     @Override
     public ASTNode visitUnlockCluster(final UnlockClusterContext ctx) {
         String timeoutMillis = IdentifierValueUtils.getValue(ctx.INT_());
         return null == timeoutMillis ? new UnlockClusterStatement() : new UnlockClusterStatement(Long.parseLong(timeoutMillis));
     }
     
+    /**
+     * 访问 {@code ShowPluginImplementations} 语法节点，构造 {@code ShowPluginsStatement}.
+     */
     @Override
     public ASTNode visitShowPluginImplementations(final ShowPluginImplementationsContext ctx) {
         return new ShowPluginsStatement("COMMON", IdentifierValueUtils.getValue(ctx.pluginClass()));
     }
     
+    /**
+     * 访问 {@code ShowKeyGenerateAlgorithmPlugins} 语法节点，构造 {@code ShowPluginsStatement}.
+     */
     @Override
     public ASTNode visitShowKeyGenerateAlgorithmPlugins(final ShowKeyGenerateAlgorithmPluginsContext ctx) {
         return new ShowPluginsStatement("KEY_GENERATE_ALGORITHM");
     }
     
+    /**
+     * 访问 {@code ShowLoadBalanceAlgorithmPlugins} 语法节点，构造 {@code ShowPluginsStatement}.
+     */
     @Override
     public ASTNode visitShowLoadBalanceAlgorithmPlugins(final ShowLoadBalanceAlgorithmPluginsContext ctx) {
         return new ShowPluginsStatement("LOAD_BALANCE_ALGORITHM");

@@ -29,6 +29,7 @@ import java.util.Collection;
 import java.util.List;
 
 /**
+ * 继承 {@link OrderedSPI}，声明更具体的接口契约。
  * SQL federation decider.
  * 
  * @param <T> type of rule

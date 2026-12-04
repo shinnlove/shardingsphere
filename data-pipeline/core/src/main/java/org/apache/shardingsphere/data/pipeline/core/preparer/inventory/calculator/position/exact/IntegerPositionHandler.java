@@ -27,21 +27,38 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.preparer.inventory.calculator.position.InventoryPositionCalculator#getIntegerPositions} 构造。调用方可通过
+ * {@link DataTypePositionHandler} 的契约使用该实现。
  * Integer position handler.
  */
 public final class IntegerPositionHandler implements DataTypePositionHandler<BigInteger> {
     
+    /**
+     * 读取列值.
+     *
+     * @see DataTypePositionHandler#readColumnValue
+     */
     @Override
     public BigInteger readColumnValue(final ResultSet resultSet, final int columnIndex) throws SQLException {
         String value = resultSet.getString(columnIndex);
         return null == value ? null : new BigDecimal(value).toBigInteger();
     }
     
+    /**
+     * 将调用交给 {@code preparedStatement.setBigDecimal}.
+     *
+     * @see DataTypePositionHandler#setPreparedStatementValue
+     */
     @Override
     public void setPreparedStatementValue(final PreparedStatement preparedStatement, final int parameterIndex, final BigInteger value) throws SQLException {
         preparedStatement.setBigDecimal(parameterIndex, new BigDecimal(value));
     }
     
+    /**
+     * 取 {@code UniqueKeyIngestPosition.ofInteger} 的返回值作为本次调用结果.
+     *
+     * @see DataTypePositionHandler#createIngestPosition
+     */
     @Override
     public UniqueKeyIngestPosition<BigInteger> createIngestPosition(final Range<BigInteger> range) {
         return UniqueKeyIngestPosition.ofInteger(range);

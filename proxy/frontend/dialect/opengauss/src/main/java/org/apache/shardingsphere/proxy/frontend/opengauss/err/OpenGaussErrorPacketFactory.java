@@ -34,6 +34,7 @@ import java.sql.SQLException;
 import java.util.Optional;
 
 /**
+ * 从 {@link #newInstance} 可进入Proxy 前端协议的处理逻辑。
  * Error packet factory for openGauss.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -52,10 +53,22 @@ public final class OpenGaussErrorPacketFactory {
         return serverErrorMessage.map(OpenGaussErrorResponsePacket::new).orElseGet(() -> createErrorResponsePacket(SQLExceptionTransformEngine.toSQLException(cause, DATABASE_TYPE)));
     }
     
+    /**
+     * 查找服务端错误消息.
+     *
+     * @param cause cause
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<ServerErrorMessage> findServerErrorMessage(final Exception cause) {
         return cause instanceof PSQLException ? Optional.ofNullable(((PSQLException) cause).getServerErrorMessage()) : Optional.empty();
     }
     
+    /**
+     * 创建错误响应协议包.构造过程使用 {@link OpenGaussErrorResponsePacket}.
+     *
+     * @param cause cause
+     * @return {@code OpenGaussErrorResponsePacket} 类型的结果
+     */
     private static OpenGaussErrorResponsePacket createErrorResponsePacket(final SQLException cause) {
         String sqlState = Strings.isNullOrEmpty(cause.getSQLState()) || XOpenSQLState.GENERAL_ERROR.getValue().equals(cause.getSQLState())
                 ? PostgreSQLVendorError.SYSTEM_ERROR.getSqlState().getValue()

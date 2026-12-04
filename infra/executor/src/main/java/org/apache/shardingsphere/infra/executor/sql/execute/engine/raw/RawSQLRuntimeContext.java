@@ -24,6 +24,7 @@ import org.apache.shardingsphere.infra.metadata.database.ShardingSphereDatabase;
 import org.apache.shardingsphere.infra.route.context.RawGroup;
 
 /**
+ * 物理 SQL 执行中的{@code RawSQLRuntimeContext}，保存Schema 名称、数据库、{@code rawGroup}。
  * Raw route context.
  */
 @RequiredArgsConstructor

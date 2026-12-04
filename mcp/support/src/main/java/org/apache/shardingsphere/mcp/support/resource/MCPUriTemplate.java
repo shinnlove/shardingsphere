@@ -29,6 +29,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.support.descriptor.MCPDescriptorCatalogIndex#createResourceMetadataTemplates} 构造。
  * MCP URI template.
  */
 public final class MCPUriTemplate {
@@ -45,6 +46,11 @@ public final class MCPUriTemplate {
     
     private final Pattern compiledRegex;
     
+    /**
+     * 由 {@code extractVariableNames(uriTemplate, pathSegments)} 初始化 {@code variableNames}.
+     *
+     * @param uriTemplate uri template
+     */
     public MCPUriTemplate(final String uriTemplate) {
         this.uriTemplate = uriTemplate;
         int schemeSeparatorIndex = findSchemeSeparatorIndex(uriTemplate);
@@ -54,17 +60,36 @@ public final class MCPUriTemplate {
         compiledRegex = compileRegex(pathSegments);
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalArgumentException} 说明失败原因.
+     *
+     * @param uri uri
+     * @return 结果
+     */
     private int findSchemeSeparatorIndex(final String uri) {
         int result = uri.indexOf(SCHEME_SEPARATOR);
         ShardingSpherePreconditions.checkState(0 < result, () -> new IllegalArgumentException(String.format("Invalid URI `%s`.", uri)));
         return result;
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalArgumentException} 说明失败原因.
+     *
+     * @param uri uri
+     * @param schemeSeparatorIndex scheme separator index
+     */
     private void validateScheme(final String uri, final int schemeSeparatorIndex) {
         String scheme = uri.substring(0, schemeSeparatorIndex);
         ShardingSpherePreconditions.checkState(SCHEME.equals(scheme), () -> new IllegalArgumentException(String.format("Invalid URI `%s`.", uri)));
     }
     
+    /**
+     * 提取路径片段集合.
+     *
+     * @param uri uri
+     * @param pathStartIndex 路径片段起始位置
+     * @return 结果
+     */
     private List<String> extractPathSegments(final String uri, final int pathStartIndex) {
         String path = uri.substring(pathStartIndex);
         ShardingSpherePreconditions.checkNotEmpty(path, () -> new IllegalArgumentException(String.format("URI path is required for `%s`.", uri)));
@@ -79,6 +104,13 @@ public final class MCPUriTemplate {
         return result;
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalArgumentException} 说明失败原因.
+     *
+     * @param template 模板
+     * @param segments 片段集合
+     * @return 结果
+     */
     private List<String> extractVariableNames(final String template, final List<String> segments) {
         List<String> result = new ArrayList<>(segments.size());
         for (String each : segments) {
@@ -108,10 +140,22 @@ public final class MCPUriTemplate {
         return Pattern.compile(regex.append('$').toString());
     }
     
+    /**
+     * 由 {@link #extractPathSegments} 和 {@link #extractVariableNames} 复用该处理步骤.
+     *
+     * @param pathSegment 路径片段
+     * @return 条件满足时返回 true
+     */
     private boolean isVariableSegment(final String pathSegment) {
         return 2 < pathSegment.length() && pathSegment.startsWith("{") && pathSegment.endsWith("}");
     }
     
+    /**
+     * 由 {@link #extractPathSegments} 和 {@link #extractVariableNames} 复用该处理步骤.
+     *
+     * @param value 值
+     * @return 条件满足时返回 true
+     */
     private boolean containsTemplateMarker(final String value) {
         return value.contains("{") || value.contains("}");
     }
@@ -148,6 +192,7 @@ public final class MCPUriTemplate {
     }
     
     /**
+     * 满足 {@code !matcher.matches()}时返回 {@code Optional.empty()}。
      * Parse URI variables using this template.
      *
      * @param uri URI
@@ -174,6 +219,7 @@ public final class MCPUriTemplate {
     }
     
     /**
+     * 满足 {@code pathSegments.size() != other.pathSegments.size()}时返回 {@code false}。
      * Determine whether this template overlaps another template.
      *
      * @param other other template

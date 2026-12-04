@@ -35,6 +35,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * MCP 服务中的{@code RequestScopedMetadataContext}，保存{@code runtimeDatabases}、{@code databaseCapabilityProvider}、{@code metadataLoader}。
  * Request-scoped metadata context.
  */
 @RequiredArgsConstructor
@@ -55,9 +56,10 @@ public final class RequestScopedMetadataContext {
     private final Map<RelationKey, List<ShardingSphereIndex>> loadedIndexes = new LinkedHashMap<>(16, 1F);
     
     /**
+     * 加载Schema集合。
      * Load schema metadata lazily within the current request.
      *
-     * @param databaseName database name
+     * @param databaseName 逻辑数据库名称 (database name)
      * @return schema metadata
      */
     public Optional<Collection<ShardingSphereSchema>> loadSchemas(final String databaseName) {
@@ -75,6 +77,12 @@ public final class RequestScopedMetadataContext {
         return loadMetadata(databaseName).map(each -> each.getSequences(schemaName));
     }
     
+    /**
+     * 满足 {@code null == runtimeDatabaseConfig || databaseProfile.isEmpty()}时返回 {@code Optional.empty()}.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<MCPMetadataSnapshot> loadMetadata(final String databaseName) {
         MCPMetadataSnapshot loadedSnapshot = loadedMetadata.get(databaseName);
         if (null != loadedSnapshot) {
@@ -91,10 +99,11 @@ public final class RequestScopedMetadataContext {
     }
     
     /**
+     * {@code binding}为空时返回 {@code Optional.empty()}。
      * Load columns for one relation lazily within the current request.
      *
-     * @param databaseName database name
-     * @param schemaName schema name
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param schemaName Schema 名称 (schema name)
      * @param relationName table or view name
      * @return column metadata
      */
@@ -115,10 +124,11 @@ public final class RequestScopedMetadataContext {
     }
     
     /**
+     * {@code binding}为空时返回 {@code Optional.empty()}。
      * Load all columns in one schema lazily within the current request.
      *
-     * @param databaseName database name
-     * @param schemaName schema name
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param schemaName Schema 名称 (schema name)
      * @return column metadata
      */
     public Optional<List<MCPColumnMetadata>> loadSchemaColumns(final String databaseName, final String schemaName) {
@@ -137,11 +147,12 @@ public final class RequestScopedMetadataContext {
     }
     
     /**
+     * {@code binding}为空时返回 {@code Optional.empty()}。
      * Load indexes for one table lazily within the current request.
      *
-     * @param databaseName database name
-     * @param schemaName schema name
-     * @param tableName table name
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param schemaName Schema 名称 (schema name)
+     * @param tableName 表名 (table name)
      * @return index metadata
      */
     public Optional<List<ShardingSphereIndex>> loadIndexes(final String databaseName, final String schemaName, final String tableName) {
@@ -159,6 +170,12 @@ public final class RequestScopedMetadataContext {
         return Optional.of(result);
     }
     
+    /**
+     * 由 {@link #loadColumns} 和 {@link #loadSchemaColumns} 复用该处理步骤.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<RuntimeDatabaseBinding> findRuntimeDatabaseBinding(final String databaseName) {
         RuntimeDatabaseConfiguration configuration = runtimeDatabases.get(databaseName);
         Optional<RuntimeDatabaseProfile> profile = databaseCapabilityProvider.findDatabaseProfile(databaseName);

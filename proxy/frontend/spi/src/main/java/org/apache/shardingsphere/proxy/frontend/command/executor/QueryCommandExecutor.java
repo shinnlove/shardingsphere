@@ -22,11 +22,13 @@ import org.apache.shardingsphere.database.protocol.packet.DatabasePacket;
 import java.sql.SQLException;
 
 /**
+ * 继承 {@link CommandExecutor}，声明更具体的接口契约。
  * Query command executor.
  */
 public interface QueryCommandExecutor extends CommandExecutor {
     
     /**
+     * 取得响应类型。
      * Get response type.
      *
      * @return response type
@@ -42,6 +44,7 @@ public interface QueryCommandExecutor extends CommandExecutor {
     boolean next() throws SQLException;
     
     /**
+     * 取得查询行协议包。
      * Get query row packet.
      *
      * @return database packet of query row

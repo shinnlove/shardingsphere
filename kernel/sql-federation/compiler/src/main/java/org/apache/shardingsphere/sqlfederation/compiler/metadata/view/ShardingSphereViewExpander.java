@@ -32,6 +32,7 @@ import org.checkerframework.checker.nullness.qual.Nullable;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sqlfederation.compiler.rel.converter.SQLFederationRelConverter#createSqlToRelConverter} 构造。
  * ShardingSphere view expander.
  */
 @RequiredArgsConstructor

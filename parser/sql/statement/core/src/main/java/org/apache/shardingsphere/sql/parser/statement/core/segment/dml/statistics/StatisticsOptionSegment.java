@@ -24,6 +24,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.enums.StatisticsDimen
 import org.apache.shardingsphere.sql.parser.statement.core.segment.SQLSegment;
 
 /**
+ * 在语法树中表示 {@code STATISTICS OPTION} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Update statistics option segment.
  */
 @NoArgsConstructor
@@ -31,8 +32,10 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.SQLSegment;
 @Setter
 public final class StatisticsOptionSegment implements SQLSegment {
     
+    /** 片段起始位置.  */
     private int startIndex;
     
+    /** 片段结束位置.  */
     private int stopIndex;
     
     private StatisticsDimension statisticsDimension;
@@ -45,6 +48,12 @@ public final class StatisticsOptionSegment implements SQLSegment {
     
     private boolean autoDrop;
     
+    /**
+     * 构造时同时保存片段起始位置与片段结束位置.
+     *
+     * @param startIndex 片段起始位置
+     * @param stopIndex 片段结束位置
+     */
     public StatisticsOptionSegment(final int startIndex, final int stopIndex) {
         this.startIndex = startIndex;
         this.stopIndex = stopIndex;

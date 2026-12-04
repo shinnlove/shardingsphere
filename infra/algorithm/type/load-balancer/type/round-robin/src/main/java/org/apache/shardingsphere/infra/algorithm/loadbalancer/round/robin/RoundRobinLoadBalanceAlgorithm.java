@@ -24,23 +24,39 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
+ * 通过 {@link LoadBalanceAlgorithm} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "ROUND_ROBIN"}。
  * Round-robin load balance algorithm.
  */
 public final class RoundRobinLoadBalanceAlgorithm implements LoadBalanceAlgorithm {
     
     private final AtomicInteger count = new AtomicInteger(0);
     
+    /**
+     * 取得目标名称.
+     *
+     * @see LoadBalanceAlgorithm#getTargetName
+     */
     @HighFrequencyInvocation
     @Override
     public String getTargetName(final String groupName, final List<String> availableTargetNames) {
         return availableTargetNames.get(Math.floorMod(count.getAndIncrement(), availableTargetNames.size()));
     }
     
+    /**
+     * 此实现的类型标识为 {@code "ROUND_ROBIN"}.
+     *
+     * @see org.apache.shardingsphere.infra.algorithm.core.ShardingSphereAlgorithm#getType
+     */
     @Override
     public String getType() {
         return "ROUND_ROBIN";
     }
     
+    /**
+     * 此实现对 {@code isDefault} 的判断固定为 {@code true}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#isDefault
+     */
     @Override
     public boolean isDefault() {
         return true;

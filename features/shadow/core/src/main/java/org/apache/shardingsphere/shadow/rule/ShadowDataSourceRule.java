@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 由 {@link ShadowRule#createDataSourceRules} 构造。
  * Shadow data source rule.
  */
 @RequiredArgsConstructor

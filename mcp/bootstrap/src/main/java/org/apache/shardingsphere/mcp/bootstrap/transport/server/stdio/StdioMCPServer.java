@@ -25,6 +25,7 @@ import org.apache.shardingsphere.mcp.bootstrap.transport.server.MCPSyncServerFac
 import org.apache.shardingsphere.mcp.core.context.MCPRuntimeContext;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.bootstrap.MCPRuntimeLauncher#launch} 构造。调用方可通过 {@link MCPRuntimeServer} 的契约使用该实现。
  * SDK-backed STDIO MCP server.
  */
 public final class StdioMCPServer implements MCPRuntimeServer {
@@ -35,12 +36,22 @@ public final class StdioMCPServer implements MCPRuntimeServer {
     
     private McpSyncServer syncServer;
     
+    /**
+     * 初始化 {@code syncServerFactory}，由 {@code MCPSyncServerFactory} 承担该对象内的相应职责.
+     *
+     * @param runtimeContext runtime context
+     */
     public StdioMCPServer(final MCPRuntimeContext runtimeContext) {
         McpJsonMapper jsonMapper = MCPTransportJsonMapperFactory.create();
         syncServerFactory = new MCPSyncServerFactory(runtimeContext, jsonMapper);
         transportProvider = new SessionManagedStdioTransportProvider(runtimeContext.getSessionManager(), jsonMapper);
     }
     
+    /**
+     * 在此实现中调用 {@code create}.
+     *
+     * @see MCPRuntimeServer#start
+     */
     @Override
     public void start() {
         if (null == syncServer) {
@@ -48,6 +59,11 @@ public final class StdioMCPServer implements MCPRuntimeServer {
         }
     }
     
+    /**
+     * 在此实现中调用 {@code closeGracefully}.
+     *
+     * @see MCPRuntimeServer#stop
+     */
     @Override
     public void stop() {
         if (null != syncServer) {

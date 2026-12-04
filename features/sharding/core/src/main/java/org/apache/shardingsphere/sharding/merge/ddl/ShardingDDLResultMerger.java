@@ -37,10 +37,16 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.merge.ShardingResultMergerEngine#newInstance} 构造。调用方可通过 {@link ResultMerger} 的契约使用该实现。
  * DDL result merger for Sharding.
  */
 public final class ShardingDDLResultMerger implements ResultMerger {
     
+    /**
+     * 本方法包含 {@link TransparentMergedResult}、{@link IteratorStreamMergedResult}、{@link FetchStreamMergedResult} 的构造逻辑.
+     *
+     * @see ResultMerger#merge
+     */
     @Override
     public MergedResult merge(final List<QueryResult> queryResults, final SQLStatementContext sqlStatementContext,
                               final ShardingSphereDatabase database, final ConnectionContext connectionContext) throws SQLException {
@@ -55,6 +61,13 @@ public final class ShardingDDLResultMerger implements ResultMerger {
         return new FetchStreamMergedResult(queryResults, cursorHeldSQLStatementContext, getSchema(cursorHeldSQLStatementContext, database), connectionContext);
     }
     
+    /**
+     * 取得结果列标签索引映射.
+     *
+     * @param queryResult 单个查询结果
+     * @return 结果列标签索引映射
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Map<String, Integer> getColumnLabelIndexMap(final QueryResult queryResult) throws SQLException {
         Map<String, Integer> result = new CaseInsensitiveMap<>();
         for (int i = 0; i < queryResult.getMetaData().getColumnCount(); i++) {
@@ -63,6 +76,13 @@ public final class ShardingDDLResultMerger implements ResultMerger {
         return result;
     }
     
+    /**
+     * 取得Schema.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param database 数据库
+     * @return Schema
+     */
     private ShardingSphereSchema getSchema(final SQLStatementContext sqlStatementContext, final ShardingSphereDatabase database) {
         return sqlStatementContext.getTablesContext().getSchemaName().map(database::getSchema).orElseGet(() -> database.findDefaultSchema().orElse(null));
     }

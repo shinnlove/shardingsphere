@@ -21,12 +21,19 @@ import org.apache.shardingsphere.encrypt.exception.EncryptSQLException;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 在 列加密 路径上报告 {@code EncryptColumnNotFound} 错误。可从 {@link org.apache.shardingsphere.encrypt.rule.table.EncryptTable#getEncryptColumn} 的构造位置查看触发条件。
  * Encrypt column not found exception.
  */
 public final class EncryptColumnNotFoundException extends EncryptSQLException {
     
     private static final long serialVersionUID = -8481487069938556675L;
     
+    /**
+     * 以 {@code XOpenSQLState.NOT_FOUND} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param tableName 表名
+     * @param columnName 列名
+     */
     public EncryptColumnNotFoundException(final String tableName, final String columnName) {
         super(XOpenSQLState.NOT_FOUND, 3, "Can not find encrypt column '%s' from table '%s'.", columnName, tableName);
     }

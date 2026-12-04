@@ -28,10 +28,16 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.item.Subq
 import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.IdentifierValue;
 
 /**
+ * 通过 {@link DialectProjectionIdentifierExtractor} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "PostgreSQL"}。
  * Projection identifier extractor for PostgreSQL.
  */
 public final class PostgreSQLProjectionIdentifierExtractor implements DialectProjectionIdentifierExtractor {
     
+    /**
+     * 取得标识符值.
+     *
+     * @see DialectProjectionIdentifierExtractor#getIdentifierValue
+     */
     @Override
     public String getIdentifierValue(final IdentifierValue identifierValue) {
         return PostgreSQLIdentifierUtils.isUnicodeQuoted(identifierValue.getValue())
@@ -39,11 +45,19 @@ public final class PostgreSQLProjectionIdentifierExtractor implements DialectPro
                 : PostgreSQLIdentifierUtils.fold(identifierValue.getValue());
     }
     
+    /**
+     * 取 {@code PostgreSQLIdentifierUtils.fold} 的返回值作为本次调用结果.
+     *
+     * @see DialectProjectionIdentifierExtractor#getColumnNameFromFunction
+     */
     @Override
     public String getColumnNameFromFunction(final String functionName, final String functionExpression) {
         return PostgreSQLIdentifierUtils.fold(functionName);
     }
     
+    /**
+     * 此方法实现 {@link DialectProjectionIdentifierExtractor#getColumnNameFromExpression} 定义的契约.
+     */
     @Override
     public String getColumnNameFromExpression(final ExpressionSegment expressionSegment) {
         if (!(expressionSegment instanceof ExpressionProjectionSegment)) {
@@ -67,6 +81,12 @@ public final class PostgreSQLProjectionIdentifierExtractor implements DialectPro
         return "?column?";
     }
     
+    /**
+     * 处理 {@code getColumnNameFromFunctionSegment} 时使用 {@link IdentifierValue}.
+     *
+     * @param functionSegment 函数片段
+     * @return 列名来源于函数片段
+     */
     private String getColumnNameFromFunctionSegment(final FunctionSegment functionSegment) {
         if (PostgreSQLIdentifierUtils.isUnicodeQuoted(functionSegment.getFunctionName())) {
             return PostgreSQLIdentifierUtils.unquoteUnicode(functionSegment.getFunctionName());
@@ -77,12 +97,22 @@ public final class PostgreSQLProjectionIdentifierExtractor implements DialectPro
                 : functionName.getValue();
     }
     
+    /**
+     * 取 {@code subquerySegment.getText} 的返回值作为本次调用结果.
+     *
+     * @see DialectProjectionIdentifierExtractor#getColumnNameFromSubquery
+     */
     @Override
     public String getColumnNameFromSubquery(final SubqueryProjectionSegment subquerySegment) {
         // TODO support subquery projection
         return subquerySegment.getText();
     }
     
+    /**
+     * 适用的数据库方言为 {@code "PostgreSQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "PostgreSQL";

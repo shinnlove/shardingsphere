@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.infra.executor.sql.execute.result;
 
 /**
+ * 定义 物理 SQL 执行中的扩展契约。可从实现 {@link org.apache.shardingsphere.infra.executor.sql.execute.result.query.QueryResult} 进入具体处理。
  * Execute result.
  */
 public interface ExecuteResult {

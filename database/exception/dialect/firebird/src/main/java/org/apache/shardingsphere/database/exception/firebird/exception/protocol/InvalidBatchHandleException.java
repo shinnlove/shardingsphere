@@ -21,6 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.database.exception.core.exception.SQLDialectException;
 
 /**
+ * 报告 {@code InvalidBatchHandle} 错误。
  * Invalid batch handle exception for Firebird.
  */
 @Getter

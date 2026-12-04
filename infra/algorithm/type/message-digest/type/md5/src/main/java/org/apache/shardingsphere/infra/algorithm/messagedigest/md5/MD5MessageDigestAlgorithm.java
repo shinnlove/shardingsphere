@@ -26,6 +26,7 @@ import java.security.GeneralSecurityException;
 import java.util.Properties;
 
 /**
+ * 通过 {@link MessageDigestAlgorithm} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "MD5"}。
  * MD5 message digest algorithm.
  */
 public final class MD5MessageDigestAlgorithm implements MessageDigestAlgorithm {
@@ -34,11 +35,21 @@ public final class MD5MessageDigestAlgorithm implements MessageDigestAlgorithm {
     
     private String salt;
     
+    /**
+     * 从配置属性初始化本实现需要的运行参数.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#init
+     */
     @Override
     public void init(final Properties props) {
         salt = props.getProperty(SALT_KEY, "");
     }
     
+    /**
+     * {@code plainValue}为空时返回 {@code null}.
+     *
+     * @see MessageDigestAlgorithm#digest
+     */
     @HighFrequencyInvocation
     @SneakyThrows(GeneralSecurityException.class)
     @Override
@@ -50,6 +61,11 @@ public final class MD5MessageDigestAlgorithm implements MessageDigestAlgorithm {
         return MD5MessageDigestEngine.digest(AlgorithmValueUtils.convertToBytes(plainText, null));
     }
     
+    /**
+     * 此实现的类型标识为 {@code "MD5"}.
+     *
+     * @see org.apache.shardingsphere.infra.algorithm.core.ShardingSphereAlgorithm#getType
+     */
     @Override
     public String getType() {
         return "MD5";

@@ -20,6 +20,7 @@ package org.apache.shardingsphere.infra.instance.workerid;
 import java.util.Properties;
 
 /**
+ * 定义 {@code WorkerIdGenerator} 契约。
  * Worker ID generator.
  */
 public interface WorkerIdGenerator {

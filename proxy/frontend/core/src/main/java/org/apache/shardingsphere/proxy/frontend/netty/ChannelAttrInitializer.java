@@ -24,6 +24,7 @@ import org.apache.shardingsphere.database.protocol.constant.CommonConstants;
 import java.nio.charset.Charset;
 
 /**
+ * 由 {@link ServerHandlerInitializer#initChannel} 构造。
  * Channel attributes initializer.
  */
 public final class ChannelAttrInitializer extends ChannelInboundHandlerAdapter {

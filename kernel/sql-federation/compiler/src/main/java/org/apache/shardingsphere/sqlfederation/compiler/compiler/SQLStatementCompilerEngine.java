@@ -26,6 +26,7 @@ import org.apache.shardingsphere.sqlfederation.compiler.planner.cache.ExecutionP
 import org.apache.shardingsphere.sqlfederation.config.SQLFederationCacheOption;
 
 /**
+ * 由 {@link SQLStatementCompilerEngineFactory#getSQLStatementCompilerEngine} 构造。
  * SQL statement compiler engine.
  */
 @Slf4j
@@ -36,6 +37,11 @@ public final class SQLStatementCompilerEngine {
     @Getter
     private final SQLFederationCacheOption cacheOption;
     
+    /**
+     * 由 {@code ExecutionPlanCacheBuilder.build(cacheOption)} 初始化 {@code executionPlanCache}.
+     *
+     * @param cacheOption 缓存选项
+     */
     public SQLStatementCompilerEngine(final SQLFederationCacheOption cacheOption) {
         executionPlanCache = ExecutionPlanCacheBuilder.build(cacheOption);
         this.cacheOption = cacheOption;
@@ -57,9 +63,10 @@ public final class SQLStatementCompilerEngine {
     }
     
     /**
+     * 更新缓存选项。
      * Update cache option.
      *
-     * @param cacheOption cache option
+     * @param cacheOption 缓存选项 (cache option)
      */
     public void updateCacheOption(final SQLFederationCacheOption cacheOption) {
         executionPlanCache.policy().eviction().ifPresent(optional -> optional.setMaximum(cacheOption.getMaximumSize()));

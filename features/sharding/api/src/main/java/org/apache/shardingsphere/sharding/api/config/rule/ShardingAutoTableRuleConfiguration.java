@@ -28,6 +28,7 @@ import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 
 /**
+ * 数据分片中的{@code ShardingAutoTableRuleConfiguration}，保存逻辑表、{@code actualDataSources}、{@code shardingStrategy}。
  * Sharding auto table rule configuration.
  */
 @RequiredArgsConstructor

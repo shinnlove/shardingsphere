@@ -29,6 +29,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 表示 {@code CREATE USER} 的语句模型。解析结果中的{@code defaultRoles}、{@code tlsOptionSegment}、{@code userResource} 由这个节点保存。
  * Create user statement for MySQL.
  */
 @Getter
@@ -43,6 +44,11 @@ public final class MySQLCreateUserStatement extends CreateUserStatement {
     
     private PasswordOrLockOptionSegment passwordOrLockOption;
     
+    /**
+     * 将数据库方言传给 {@code CreateUserStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public MySQLCreateUserStatement(final DatabaseType databaseType) {
         super(databaseType);
     }

@@ -37,6 +37,7 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.metadata.database.ShardingSphereDatabaseFactory#createWithRevisionCandidateSchemas} 构造。
  * Resource meta data.
  */
 @RequiredArgsConstructor
@@ -47,6 +48,11 @@ public final class ResourceMetaData {
     
     private final Map<String, StorageUnit> storageUnits;
     
+    /**
+     * 由 {@code StorageNodeAggregator.aggregateDataSources(dataSources)} 初始化 {@code dataSources}.
+     *
+     * @param dataSources 数据源集合
+     */
     public ResourceMetaData(final Map<String, DataSource> dataSources) {
         this.dataSources = StorageNodeAggregator.aggregateDataSources(dataSources);
         Map<String, StorageNode> storageUnitNodeMap = dataSources.keySet().stream()
@@ -56,6 +62,14 @@ public final class ResourceMetaData {
         storageUnits = createStorageUnits(storageUnitNodeMap, dataSourcePoolPropsMap, dataSources);
     }
     
+    /**
+     * 创建存储单元集合.
+     *
+     * @param storageUnitNodeMap 存储单元节点映射
+     * @param dataSourcePoolPropsMap 按名称索引的连接池属性
+     * @param dataSources 数据源集合
+     * @return 按键组织的结果映射
+     */
     private Map<String, StorageUnit> createStorageUnits(final Map<String, StorageNode> storageUnitNodeMap,
                                                         final Map<String, DataSourcePoolProperties> dataSourcePoolPropsMap, final Map<String, DataSource> dataSources) {
         return storageUnitNodeMap.entrySet().stream().collect(Collectors.toMap(Entry::getKey,
@@ -78,6 +92,13 @@ public final class ResourceMetaData {
         return result;
     }
     
+    /**
+     * 处理 {@code isExisted} 时使用 {@link DatabaseInstanceJudgeEngine}.
+     *
+     * @param dataSourceName 数据源名称
+     * @param existedDataSourceNames existed data source names
+     * @return 条件满足时返回 true
+     */
     private boolean isExisted(final String dataSourceName, final Collection<String> existedDataSourceNames) {
         DatabaseInstanceJudgeEngine judgeEngine = new DatabaseInstanceJudgeEngine(storageUnits.get(dataSourceName).getStorageType());
         ConnectionProperties connectionProps = storageUnits.get(dataSourceName).getConnectionProperties();
@@ -95,6 +116,7 @@ public final class ResourceMetaData {
     }
     
     /**
+     * 取得按名称索引的数据源。
      * Get data source map.
      *
      * @return data source map

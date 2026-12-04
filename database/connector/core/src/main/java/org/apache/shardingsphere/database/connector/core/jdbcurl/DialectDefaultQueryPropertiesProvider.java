@@ -23,12 +23,14 @@ import org.apache.shardingsphere.infra.spi.annotation.SingletonSPI;
 import java.util.Properties;
 
 /**
+ * 继承 {@link DatabaseTypedSPI}，声明更具体的接口契约。
  * Dialect default query properties provider.
  */
 @SingletonSPI
 public interface DialectDefaultQueryPropertiesProvider extends DatabaseTypedSPI {
     
     /**
+     * 取得默认查询属性集合。
      * Get default query properties.
      *
      * @return default query properties

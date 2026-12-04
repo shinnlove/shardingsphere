@@ -31,6 +31,7 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.frontend.postgresql.command.PostgreSQLCommandExecutorFactory#getCommandExecutor} 构造。调用方可通过 {@link CommandExecutor} 的契约使用该实现。
  * Command close executor for PostgreSQL.
  */
 @RequiredArgsConstructor
@@ -40,8 +41,14 @@ public final class PostgreSQLComCloseExecutor implements CommandExecutor {
     
     private final PostgreSQLComClosePacket packet;
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
+    /**
+     * 本方法包含 {@link UnsupportedSQLOperationException}、{@link PostgreSQLCloseCompletePacket} 的构造逻辑.
+     *
+     * @see CommandExecutor#execute
+     */
     @Override
     public Collection<DatabasePacket> execute() throws SQLException {
         switch (packet.getType()) {

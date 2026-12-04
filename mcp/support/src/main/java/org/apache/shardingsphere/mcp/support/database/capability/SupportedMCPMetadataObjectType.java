@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.mcp.support.database.capability;
 
 /**
+ * 枚举 MCP 服务中的{@code SupportedMCPMetadataObjectType} 取值。
  * Supported MCP metadata object type.
  */
 public enum SupportedMCPMetadataObjectType {

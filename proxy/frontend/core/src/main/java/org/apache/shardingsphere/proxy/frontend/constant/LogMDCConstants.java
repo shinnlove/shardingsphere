@@ -21,6 +21,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
+ * 集中定义Proxy 前端协议使用的常量，例如 {@code DATABASE_KEY}。
  * MDC constants of log.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

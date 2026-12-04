@@ -32,15 +32,17 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #findByDialectJdbcUrlFetcher} 可进入数据库方言适配的处理逻辑。
  * Database type factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class DatabaseTypeFactory {
     
     /**
+     * 在处理过程中构造 {@link UnsupportedStorageTypeException}。
      * Get database type.
      *
-     * @param url database URL
+     * @param url 连接地址 (database URL)
      * @return database type
      */
     public static DatabaseType get(final String url) {

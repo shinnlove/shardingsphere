@@ -41,6 +41,7 @@ import java.util.stream.Collectors;
 import java.util.stream.LongStream;
 
 /**
+ * 通过 {@link InlineExpressionParser} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "INTERVAL"}。
  * Interval inline expression parser.
  */
 public class IntervalInlineExpressionParser implements InlineExpressionParser {
@@ -92,6 +93,11 @@ public class IntervalInlineExpressionParser implements InlineExpressionParser {
     
     private ChronoUnit stepUnit;
     
+    /**
+     * 从配置属性初始化本实现需要的运行参数.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#init
+     */
     @Override
     public void init(final Properties props) {
         String inlineExpression = props.getProperty(INLINE_EXPRESSION_KEY);
@@ -104,25 +110,55 @@ public class IntervalInlineExpressionParser implements InlineExpressionParser {
         stepUnit = getStepUnit(propsMap);
     }
     
+    /**
+     * 取得前缀.
+     *
+     * @param props 配置属性
+     * @return 前缀
+     */
     private String getPrefix(final Map<String, String> props) {
         ShardingSpherePreconditions.checkContainsKey(props, PREFIX_KEY, () -> new RuntimeException(String.format("%s can not be null.", PREFIX_KEY)));
         return props.get(PREFIX_KEY);
     }
     
+    /**
+     * 校验失败的分支使用 {@code RuntimeException} 说明失败原因.
+     *
+     * @param props 配置属性
+     * @return {@code TemporalAccessor} 类型的结果
+     */
     private TemporalAccessor getDateTimeLower(final Map<String, String> props) {
         ShardingSpherePreconditions.checkContainsKey(props, DATE_TIME_LOWER_KEY, () -> new RuntimeException(String.format("%s can not be null.", DATE_TIME_LOWER_KEY)));
         return getDateTime(props.get(DATE_TIME_LOWER_KEY));
     }
     
+    /**
+     * 校验失败的分支使用 {@code RuntimeException} 说明失败原因.
+     *
+     * @param props 配置属性
+     * @return {@code TemporalAccessor} 类型的结果
+     */
     private TemporalAccessor getDateTimeUpper(final Map<String, String> props) {
         ShardingSpherePreconditions.checkContainsKey(props, DATE_TIME_UPPER_KEY, () -> new RuntimeException(String.format("%s can not be null.", DATE_TIME_UPPER_KEY)));
         return getDateTime(props.get(DATE_TIME_UPPER_KEY));
     }
     
+    /**
+     * 取 {@code dateTimeFormatterForSuffixPattern.parse} 的返回值作为本次调用结果.
+     *
+     * @param dateTimeValue date time value
+     * @return {@code TemporalAccessor} 类型的结果
+     */
     private TemporalAccessor getDateTime(final String dateTimeValue) {
         return dateTimeFormatterForSuffixPattern.parse(dateTimeValue);
     }
     
+    /**
+     * 取得后缀匹配模式.
+     *
+     * @param props 配置属性
+     * @return 后缀匹配模式
+     */
     private DateTimeFormatter getSuffixPattern(final Map<String, String> props) {
         String suffix = props.get(SUFFIX_PATTERN_KEY);
         ShardingSpherePreconditions.checkNotEmpty(suffix, () -> new RuntimeException(String.format("%s can not be null or empty.", SUFFIX_PATTERN_KEY)));
@@ -130,11 +166,23 @@ public class IntervalInlineExpressionParser implements InlineExpressionParser {
         return DateTimeFormatter.ofPattern(suffix).withChronology(chronology);
     }
     
+    /**
+     * 校验失败的分支使用 {@code RuntimeException} 说明失败原因.
+     *
+     * @param props 配置属性
+     * @return {@code int} 类型的结果
+     */
     private int getStepAmount(final Map<String, String> props) {
         ShardingSpherePreconditions.checkContainsKey(props, INTERVAL_AMOUNT_KEY, () -> new RuntimeException(String.format("%s can not be null.", INTERVAL_AMOUNT_KEY)));
         return Integer.parseInt(props.get(INTERVAL_AMOUNT_KEY));
     }
     
+    /**
+     * 校验失败的分支使用 {@code RuntimeException} 说明失败原因.
+     *
+     * @param props 配置属性
+     * @return {@code ChronoUnit} 类型的结果
+     */
     private ChronoUnit getStepUnit(final Map<String, String> props) {
         ShardingSpherePreconditions.checkContainsKey(props, INTERVAL_UNIT_KEY, () -> new RuntimeException(String.format("%s can not be null.", INTERVAL_UNIT_KEY)));
         String stepUnit = props.get(INTERVAL_UNIT_KEY);
@@ -144,6 +192,12 @@ public class IntervalInlineExpressionParser implements InlineExpressionParser {
                 .orElseThrow(() -> new RuntimeException(String.format("Cannot find step unit for specified %s property: `%s`", INTERVAL_UNIT_KEY, stepUnit)));
     }
     
+    /**
+     * 为 {@link #getSuffixPattern} 计算所需结果，返回路径使用 {@code IsoChronology.INSTANCE}.
+     *
+     * @param props 配置属性
+     * @return {@code Chronology} 类型的结果
+     */
     private Chronology getChronology(final Map<String, String> props) {
         if (props.containsKey(CHRONOLOGY_KEY)) {
             String chronology = props.get(CHRONOLOGY_KEY);
@@ -156,6 +210,9 @@ public class IntervalInlineExpressionParser implements InlineExpressionParser {
         return IsoChronology.INSTANCE;
     }
     
+    /**
+     * 此方法实现 {@link InlineExpressionParser#splitAndEvaluate} 定义的契约.
+     */
     @Override
     public List<String> splitAndEvaluate() {
         TemporalAccessor calculateTime = startTime;
@@ -179,6 +236,11 @@ public class IntervalInlineExpressionParser implements InlineExpressionParser {
         return convertStringFromTemporal(startTime.query(LocalDateTime::from), endTime.query(LocalDateTime::from));
     }
     
+    /**
+     * 上层入口见 {@link #splitAndEvaluate}.
+     *
+     * @return 结果集合，元素类型为 {@code String}
+     */
     private List<String> convertStringFromMonth() {
         Month startTimeAsMonth = startTime.query(Month::from);
         Month endTimeAsMonth = endTime.query(Month::from);
@@ -203,6 +265,11 @@ public class IntervalInlineExpressionParser implements InlineExpressionParser {
                 .collect(Collectors.toList());
     }
     
+    /**
+     * 此实现的类型标识为 {@code "INTERVAL"}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#getType
+     */
     @Override
     public String getType() {
         return "INTERVAL";

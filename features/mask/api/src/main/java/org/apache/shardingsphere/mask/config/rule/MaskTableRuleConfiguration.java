@@ -26,6 +26,7 @@ import javax.validation.constraints.NotNull;
 import java.util.Collection;
 
 /**
+ * 数据脱敏中的{@code MaskTableRuleConfiguration}，保存名称、列集合。
  * Mask table rule configuration.
  */
 @RequiredArgsConstructor

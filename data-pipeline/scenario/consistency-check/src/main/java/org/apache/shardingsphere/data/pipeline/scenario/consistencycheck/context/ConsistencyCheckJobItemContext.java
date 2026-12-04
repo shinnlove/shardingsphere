@@ -29,16 +29,19 @@ import org.apache.shardingsphere.data.pipeline.scenario.consistencycheck.config.
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.scenario.consistencycheck.ConsistencyCheckJobExecutorCallback#buildJobItemContext} 创建，用于在该次处理过程中传递上下文。
  * Consistency check job item context.
  */
 @Getter
 @Setter
 public final class ConsistencyCheckJobItemContext implements PipelineJobItemContext {
     
+    /** 作业标识.  */
     private final String jobId;
     
     private final int shardingItem;
     
+    /** 数据源名称.  */
     private String dataSourceName;
     
     private volatile boolean stopping;
@@ -49,6 +52,14 @@ public final class ConsistencyCheckJobItemContext implements PipelineJobItemCont
     
     private final ConsistencyCheckProcessContext processContext;
     
+    /**
+     * 初始化 {@code processContext}，由 {@code ConsistencyCheckProcessContext} 承担该对象内的相应职责.
+     *
+     * @param jobConfig 作业配置
+     * @param shardingItem 分片条目
+     * @param status 状态
+     * @param jobItemProgress 作业分片进度
+     */
     public ConsistencyCheckJobItemContext(final ConsistencyCheckJobConfiguration jobConfig, final int shardingItem, final JobStatus status, final ConsistencyCheckJobItemProgress jobItemProgress) {
         this.jobConfig = jobConfig;
         jobId = jobConfig.getJobId();
@@ -62,21 +73,41 @@ public final class ConsistencyCheckJobItemContext implements PipelineJobItemCont
         processContext = new ConsistencyCheckProcessContext(jobId);
     }
     
+    /**
+     * 取 {@code progressContext.getStatus} 的返回值作为本次调用结果.
+     *
+     * @see PipelineJobItemContext#getStatus
+     */
     @Override
     public JobStatus getStatus() {
         return progressContext.getStatus();
     }
     
+    /**
+     * 将调用交给 {@code progressContext.setStatus}.
+     *
+     * @see PipelineJobItemContext#setStatus
+     */
     @Override
     public void setStatus(final JobStatus status) {
         progressContext.setStatus(status);
     }
     
+    /**
+     * 返回处理上下文.
+     *
+     * @see PipelineJobItemContext#getJobProcessContext
+     */
     @Override
     public PipelineProcessContext getJobProcessContext() {
         return processContext;
     }
     
+    /**
+     * 创建 {@link ConsistencyCheckJobItemProgress} 作为返回值.
+     *
+     * @see PipelineJobItemContext#toProgress
+     */
     @Override
     public ConsistencyCheckJobItemProgress toProgress() {
         return new ConsistencyCheckJobItemProgress(progressContext);

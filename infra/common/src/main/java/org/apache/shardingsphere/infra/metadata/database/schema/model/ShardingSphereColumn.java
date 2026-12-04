@@ -23,6 +23,7 @@ import lombok.ToString;
 import org.apache.shardingsphere.database.connector.core.metadata.data.model.ColumnMetaData;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.yaml.schema.swapper.YamlColumnSwapper#swapToObject} 构造。
  * ShardingSphere column.
  */
 @RequiredArgsConstructor

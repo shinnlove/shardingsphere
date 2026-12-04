@@ -32,6 +32,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 由
+ * {@link org.apache.shardingsphere.data.pipeline.core.consistencycheck.table.DataMatchTableDataConsistencyChecker.DataMatchTableInventoryChecker#buildSingleTableInventoryCalculator}
+ *  构造。调用方可通过 {@link AbstractRecordTableInventoryCalculator} 的契约使用该实现。
  * Record table inventory check calculator.
  */
 public final class RecordTableInventoryCheckCalculator extends AbstractRecordTableInventoryCalculator<TableInventoryCheckCalculatedResult, Map<String, Object>> {
@@ -44,6 +47,11 @@ public final class RecordTableInventoryCheckCalculator extends AbstractRecordTab
         super(chunkSize, streamingRangeType);
     }
     
+    /**
+     * 读取记录.
+     *
+     * @see AbstractRecordTableInventoryCalculator#readRecord
+     */
     @Override
     protected Map<String, Object> readRecord(final ResultSet resultSet, final ResultSetMetaData resultSetMetaData, final InventoryColumnValueReaderEngine columnValueReaderEngine) throws SQLException {
         Map<String, Object> result = new LinkedHashMap<>();
@@ -53,11 +61,21 @@ public final class RecordTableInventoryCheckCalculator extends AbstractRecordTab
         return result;
     }
     
+    /**
+     * 取 {@code DataConsistencyCheckUtils.getFirstUniqueKeyValue} 的返回值作为本次调用结果.
+     *
+     * @see AbstractRecordTableInventoryCalculator#getFirstUniqueKeyValue
+     */
     @Override
     protected Object getFirstUniqueKeyValue(final Map<String, Object> dataRecord, final String firstUniqueKey) {
         return DataConsistencyCheckUtils.getFirstUniqueKeyValue(dataRecord, firstUniqueKey);
     }
     
+    /**
+     * 创建 {@link RecordTableInventoryCheckCalculatedResult} 作为返回值.
+     *
+     * @see AbstractRecordTableInventoryCalculator#convertRecordsToResult
+     */
     @Override
     protected TableInventoryCheckCalculatedResult convertRecordsToResult(final List<Map<String, Object>> records, final Object maxUniqueKeyValue) {
         return new RecordTableInventoryCheckCalculatedResult(maxUniqueKeyValue, records);

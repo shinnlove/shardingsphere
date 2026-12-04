@@ -29,6 +29,7 @@ import java.util.Map;
 import java.util.function.Function;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.protocol.firebird.constant.buffer.type.FirebirdBlobParameterBufferType#createBuffer} 构造。
  * Firebird parameter buffer.
  */
 @RequiredArgsConstructor
@@ -44,9 +45,10 @@ public final class FirebirdParameterBuffer {
     private final Function<Integer, Boolean> isTraditionalType;
     
     /**
+     * 解析缓冲区。
      * Parse parameter buffer from the given {@link ByteBuf}.
      *
-     * @param buffer byte buffer containing parameter data
+     * @param buffer 缓冲区 (byte buffer containing parameter data)
      */
     public void parseBuffer(final ByteBuf buffer) {
         version = buffer.readUnsignedByte();
@@ -56,6 +58,14 @@ public final class FirebirdParameterBuffer {
         }
     }
     
+    /**
+     * 按参数块声明的格式解码整数、布尔值或字符串，未知格式触发协议异常.
+     *
+     * @param parameterBuffer 参数缓冲区
+     * @param type 类型
+     * @return {@code Object} 类型的结果
+     * @throws DatabaseProtocolException 命中方法体中的异常分支
+     */
     private Object parseValue(final ByteBuf parameterBuffer, final FirebirdParameterBufferType type) {
         boolean traditionalStyle = isTraditionalType.apply(version);
         switch (type.getFormat()) {
@@ -74,6 +84,13 @@ public final class FirebirdParameterBuffer {
         }
     }
     
+    /**
+     * 上层入口见 {@link #parseValue}.
+     *
+     * @param parameterBuffer 参数缓冲区
+     * @param length 长度
+     * @return 结果
+     */
     @HighFrequencyInvocation
     private int readSizedIntValue(final ByteBuf parameterBuffer, final int length) {
         int result = 0;
@@ -84,9 +101,10 @@ public final class FirebirdParameterBuffer {
     }
     
     /**
+     * 取得值。
      * Get property value.
      *
-     * @param key property key
+     * @param key 键 (property key)
      * @param <T> class type of return value
      * @return property value or null
      */

@@ -26,6 +26,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 从 {@link #getSQLStatementParserEngine} 可进入该类型的处理逻辑。
  * SQL statement parser engine factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -34,10 +35,11 @@ public final class SQLStatementParserEngineFactory {
     private static final Map<DatabaseType, SQLStatementParserEngine> ENGINES = new ConcurrentHashMap<>();
     
     /**
+     * 取得SQL语句解析器引擎。
      * Get SQL statement parser engine.
      *
-     * @param databaseType database type
-     * @param sqlStatementCacheOption SQL statement cache option
+     * @param databaseType 数据库方言类型 (database type)
+     * @param sqlStatementCacheOption 语法解析得到的语句对象缓存选项 (SQL statement cache option)
      * @param parseTreeCacheOption parse tree cache option
      * @return SQL statement parser engine
      */

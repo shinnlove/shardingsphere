@@ -31,12 +31,18 @@ import java.sql.SQLException;
 import java.util.Collections;
 
 /**
+ * 通过 {@link PushDownMetaDataRefresher} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code CreateViewStatement.class}。
  * Create view push down meta data refresher.
  */
 public final class CreateViewPushDownMetaDataRefresher implements PushDownMetaDataRefresher<CreateViewStatement> {
     
     private final ViewMetaDataRefresherLoader metaDataLoader = new ViewMetaDataRefresherLoader();
     
+    /**
+     * 处理 {@code refresh} 时使用 {@link ShardingSphereView}.
+     *
+     * @see PushDownMetaDataRefresher#refresh
+     */
     @Override
     public void refresh(final MetaDataManagerPersistService metaDataManagerPersistService, final ShardingSphereDatabase database, final String logicDataSourceName,
                         final String schemaName, final DatabaseType databaseType, final CreateViewStatement sqlStatement, final ConfigurationProperties props) throws SQLException {
@@ -48,6 +54,11 @@ public final class CreateViewPushDownMetaDataRefresher implements PushDownMetaDa
         }
     }
     
+    /**
+     * 此实现的类型标识为 {@code CreateViewStatement.class}.
+     *
+     * @see PushDownMetaDataRefresher#getType
+     */
     @Override
     public Class<CreateViewStatement> getType() {
         return CreateViewStatement.class;

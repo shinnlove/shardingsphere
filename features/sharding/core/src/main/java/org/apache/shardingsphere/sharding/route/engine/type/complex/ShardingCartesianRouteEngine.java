@@ -39,6 +39,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
+ * 将多张表各自的路由上下文按数据源组织，再对可在同一库执行的实际表生成组合。
  * Sharding cartesian route engine.
  */
 @RequiredArgsConstructor
@@ -46,6 +47,13 @@ public final class ShardingCartesianRouteEngine implements ShardingRouteEngine {
     
     private final Collection<RouteContext> routeContexts;
     
+    /**
+     * 处理 {@code route} 时使用 {@link RouteContext}.
+     *
+     * @param shardingRule 运行时分片规则
+     * @return 本次请求的路由映射
+     * @see ShardingRouteEngine#route
+     */
     @Override
     public RouteContext route(final ShardingRule shardingRule) {
         RouteContext result = new RouteContext();
@@ -57,6 +65,11 @@ public final class ShardingCartesianRouteEngine implements ShardingRouteEngine {
         return result;
     }
     
+    /**
+     * 取得数据源逻辑表集合映射.
+     *
+     * @return 数据源逻辑表集合映射
+     */
     private Map<String, Set<String>> getDataSourceLogicTablesMap() {
         Collection<String> intersectionDataSources = getIntersectionDataSources();
         Map<String, Set<String>> result = new HashMap<>(routeContexts.size(), 1F);
@@ -72,6 +85,11 @@ public final class ShardingCartesianRouteEngine implements ShardingRouteEngine {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #getDataSourceLogicTablesMap}.
+     *
+     * @return 结果
+     */
     private Collection<String> getIntersectionDataSources() {
         Collection<String> result = new HashSet<>();
         boolean initialized = false;
@@ -87,6 +105,13 @@ public final class ShardingCartesianRouteEngine implements ShardingRouteEngine {
         return result;
     }
     
+    /**
+     * 取得实际表分组集合.
+     *
+     * @param dataSourceName 数据源名称
+     * @param logicTables 逻辑表集合
+     * @return 实际表分组集合
+     */
     private List<Set<String>> getActualTableGroups(final String dataSourceName, final Set<String> logicTables) {
         List<Set<String>> result = new ArrayList<>(logicTables.size());
         for (RouteContext each : routeContexts) {
@@ -95,6 +120,13 @@ public final class ShardingCartesianRouteEngine implements ShardingRouteEngine {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #route}.
+     *
+     * @param dataSource 数据源
+     * @param actualTableGroups 实际表分组集合
+     * @return 结果
+     */
     private List<Set<RouteMapper>> toRoutingTableGroups(final String dataSource, final List<Set<String>> actualTableGroups) {
         List<Set<RouteMapper>> result = new ArrayList<>(actualTableGroups.size());
         for (Set<String> each : actualTableGroups) {
@@ -107,6 +139,14 @@ public final class ShardingCartesianRouteEngine implements ShardingRouteEngine {
         return result;
     }
     
+    /**
+     * 查找路由表.
+     *
+     * @param dataSource 数据源
+     * @param actualTable 实际表
+     * @return {@code RouteMapper} 类型的结果
+     * @throws NoShardingTableRouteFactorException 命中方法体中的异常分支
+     */
     private RouteMapper findRoutingTable(final String dataSource, final String actualTable) {
         for (RouteContext each : routeContexts) {
             Optional<RouteMapper> result = each.findTableMapper(dataSource, actualTable);
@@ -117,6 +157,13 @@ public final class ShardingCartesianRouteEngine implements ShardingRouteEngine {
         throw new NoShardingTableRouteFactorException(dataSource, actualTable);
     }
     
+    /**
+     * 取得路由单元集合.
+     *
+     * @param dataSource 数据源
+     * @param cartesianRoutingTableGroups cartesian routing table groups
+     * @return 路由单元集合
+     */
     private Collection<RouteUnit> getRouteUnits(final String dataSource, final Set<List<RouteMapper>> cartesianRoutingTableGroups) {
         Collection<RouteUnit> result = new LinkedHashSet<>(cartesianRoutingTableGroups.size(), 1F);
         RouteMapper dataSourceMapper = new RouteMapper(dataSource, dataSource);

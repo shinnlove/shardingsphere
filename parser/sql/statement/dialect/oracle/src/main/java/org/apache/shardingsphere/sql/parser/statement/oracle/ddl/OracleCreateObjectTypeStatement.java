@@ -26,6 +26,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.ty
 import java.util.Collection;
 
 /**
+ * 表示 {@code CREATE OBJECT TYPE} 的语句模型。解析结果中的{@code isReplace}、{@code isEditionable}、{@code isFinal} 由这个节点保存。
  * Create object type statement for Oracle.
  */
 @Getter
@@ -45,6 +46,18 @@ public final class OracleCreateObjectTypeStatement extends CreateTypeStatement {
     
     private final Collection<TypeDefinitionSegment> typeDefinitions;
     
+    /**
+     * 将数据库方言传给 {@code CreateTypeStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param isReplace is replace
+     * @param isEditionable is editionable
+     * @param isFinal is final
+     * @param isInstantiable is instantiable
+     * @param isPersistable is persistable
+     * @param typeSegment 类型片段
+     * @param typeDefinitions 类型定义集合
+     */
     public OracleCreateObjectTypeStatement(final DatabaseType databaseType,
                                            final boolean isReplace, final boolean isEditionable, final boolean isFinal, final boolean isInstantiable,
                                            final boolean isPersistable, final TypeSegment typeSegment, final Collection<TypeDefinitionSegment> typeDefinitions) {

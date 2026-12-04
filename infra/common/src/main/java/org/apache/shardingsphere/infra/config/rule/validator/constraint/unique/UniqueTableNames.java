@@ -26,6 +26,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
+ * 定义 {@code UniqueTableNames} 注解。其目标与保留期由声明上的元注解决定。
  * Unique table names constraint.
  * Collection elements must expose a public {@code String getName()} method.
  * Apply after null collection and element constraints have passed.

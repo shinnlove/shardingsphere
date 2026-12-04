@@ -25,6 +25,7 @@ import java.util.TimeZone;
 import java.util.concurrent.TimeUnit;
 
 /**
+ * 从 {@link #toPostgreSQLTime} 可进入数据库线协议的处理逻辑。
  * Binary timestamp utility class of PostgreSQL.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -52,6 +53,7 @@ public final class PostgreSQLBinaryTimestampUtils {
     }
     
     /**
+     * 满足 {@code result >= JULIAN_GREGORIAN_CALENDAR_CUTOFF_POINT}时返回 {@code result}。
      * Refer to <a href="https://github.com/pgjdbc/pgjdbc/blob/e5e36bd3e8ac87ae554ac5cd1ac664fcd0010073/pgjdbc/src/main/java/org/postgresql/jdbc/TimestampUtils.java#L1453-L1475">
      * org.postgresql.jdbc.TimestampUtils</a>.
      *

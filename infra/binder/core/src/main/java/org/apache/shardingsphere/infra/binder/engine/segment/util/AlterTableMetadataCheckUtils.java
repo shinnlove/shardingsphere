@@ -41,16 +41,18 @@ import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.Iden
 import java.util.Collection;
 
 /**
+ * 从 {@link #checkAlterTable} 可进入SQL 绑定的处理逻辑。
  * Alter table metadata checker.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class AlterTableMetadataCheckUtils {
     
     /**
+     * 检查变更表。
      * Check alter table.
      *
-     * @param alterTableStatement alter table statement
-     * @param table ShardingSphere table
+     * @param alterTableStatement 变更表语句 (alter table statement)
+     * @param table 表 (ShardingSphere table)
      */
     public static void checkAlterTable(final AlterTableStatement alterTableStatement, final ShardingSphereTable table) {
         validateAddColumns(table, alterTableStatement.getAddColumnDefinitions());
@@ -63,6 +65,12 @@ public final class AlterTableMetadataCheckUtils {
         validateRenameIndexes(table, alterTableStatement.getRenameIndexDefinitions());
     }
     
+    /**
+     * 校验失败的分支使用 {@code DuplicateColumnException} 说明失败原因.
+     *
+     * @param table 表
+     * @param addColumns 加入各列
+     */
     private static void validateAddColumns(final ShardingSphereTable table, final Collection<AddColumnDefinitionSegment> addColumns) {
         for (AddColumnDefinitionSegment each : addColumns) {
             for (ColumnDefinitionSegment columnDefinition : each.getColumnDefinitions()) {
@@ -72,6 +80,12 @@ public final class AlterTableMetadataCheckUtils {
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code ColumnNotFoundException} 说明失败原因.
+     *
+     * @param table 表
+     * @param modifyColumns modify columns
+     */
     private static void validateModifyColumns(final ShardingSphereTable table, final Collection<ModifyColumnDefinitionSegment> modifyColumns) {
         for (ModifyColumnDefinitionSegment each : modifyColumns) {
             IdentifierValue columnName = each.getColumnDefinition().getColumnName().getIdentifier();
@@ -97,6 +111,12 @@ public final class AlterTableMetadataCheckUtils {
         }
     }
     
+    /**
+     * 校验删除各列.
+     *
+     * @param table 表
+     * @param dropColumns 删除各列
+     */
     private static void validateDropColumns(final ShardingSphereTable table, final Collection<DropColumnDefinitionSegment> dropColumns) {
         for (DropColumnDefinitionSegment each : dropColumns) {
             for (ColumnSegment column : each.getColumns()) {
@@ -106,6 +126,12 @@ public final class AlterTableMetadataCheckUtils {
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code DuplicateIndexException} 说明失败原因.
+     *
+     * @param table 表
+     * @param addConstraints add constraints
+     */
     private static void validateAddIndexes(final ShardingSphereTable table, final Collection<AddConstraintDefinitionSegment> addConstraints) {
         for (AddConstraintDefinitionSegment each : addConstraints) {
             String indexName = each.getConstraintDefinition().getIndexName().map(optional -> optional.getIndexName().getIdentifier().getValue()).orElse("");
@@ -116,6 +142,12 @@ public final class AlterTableMetadataCheckUtils {
         }
     }
     
+    /**
+     * 校验删除索引集合.
+     *
+     * @param table 表
+     * @param dropIndexes 删除索引集合
+     */
     private static void validateDropIndexes(final ShardingSphereTable table, final Collection<DropIndexDefinitionSegment> dropIndexes) {
         for (DropIndexDefinitionSegment each : dropIndexes) {
             String indexName = each.getIndexSegment().getIndexName().getIdentifier().getValue();
@@ -132,10 +164,24 @@ public final class AlterTableMetadataCheckUtils {
         }
     }
     
+    /**
+     * 取 {@code table.containsColumn} 的返回值作为本次调用结果.
+     *
+     * @param table 表
+     * @param columnName 列名
+     * @return 条件满足时返回 true
+     */
     private static boolean containsColumn(final ShardingSphereTable table, final IdentifierValue columnName) {
         return table.containsColumn(columnName);
     }
     
+    /**
+     * 取 {@code table.containsIndex} 的返回值作为本次调用结果.
+     *
+     * @param table 表
+     * @param indexName 索引名称
+     * @return 条件满足时返回 true
+     */
     private static boolean containsIndex(final ShardingSphereTable table, final String indexName) {
         return table.containsIndex(indexName);
     }

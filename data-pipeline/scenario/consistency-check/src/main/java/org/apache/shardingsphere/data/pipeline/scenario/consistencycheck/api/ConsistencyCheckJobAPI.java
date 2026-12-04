@@ -53,6 +53,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 /**
+ * 数据管道中的{@code ConsistencyCheckJobAPI}，保存{@code progressSwapper}、{@code jobManager}、{@code jobConfigManager}。
  * Consistency check job API.
  */
 public final class ConsistencyCheckJobAPI {
@@ -65,6 +66,11 @@ public final class ConsistencyCheckJobAPI {
     
     private final PipelineJobItemManager<ConsistencyCheckJobItemProgress> jobItemManager;
     
+    /**
+     * 初始化 {@code jobManager}，由 {@code PipelineJobManager} 承担该对象内的相应职责.
+     *
+     * @param jobType 作业类型
+     */
     public ConsistencyCheckJobAPI(final ConsistencyCheckJobType jobType) {
         progressSwapper = (YamlConsistencyCheckJobItemProgressSwapper) jobType.getOption().getYamlJobItemProgressSwapper();
         jobManager = new PipelineJobManager(jobType);
@@ -73,6 +79,7 @@ public final class ConsistencyCheckJobAPI {
     }
     
     /**
+     * 校验失败的分支使用 {@code UncompletedConsistencyCheckJobExistsException} 说明失败原因。
      * Start consistency check job.
      *
      * @param param create consistency check job parameter
@@ -98,6 +105,11 @@ public final class ConsistencyCheckJobAPI {
         return result;
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnsupportedPipelineDatabaseTypeException} 说明失败原因.
+     *
+     * @param param param
+     */
     private void checkPipelineDatabaseTypes(final CreateConsistencyCheckJobParameter param) {
         Collection<DatabaseType> supportedDatabaseTypes;
         try (TableDataConsistencyChecker checker = TableDataConsistencyCheckerFactory.newInstance(param.getAlgorithmTypeName(), param.getAlgorithmProps())) {
@@ -108,27 +120,30 @@ public final class ConsistencyCheckJobAPI {
     }
     
     /**
+     * 将调用交给 {@code jobManager.resume}。
      * Resume disabled consistency check job.
      *
-     * @param parentJobId parent job id
+     * @param parentJobId 父级作业标识 (parent job id)
      */
     public void resume(final String parentJobId) {
         jobManager.resume(PipelineAPIFactory.getPipelineGovernanceFacade(PipelineJobIdUtils.parseContextKey(parentJobId)).getJobFacade().getCheck().getLatestCheckJobId(parentJobId));
     }
     
     /**
+     * 将调用交给 {@code jobManager.stop}。
      * Stop consistency check job.
      *
-     * @param parentJobId parent job id
+     * @param parentJobId 父级作业标识 (parent job id)
      */
     public void stop(final String parentJobId) {
         jobManager.stop(PipelineAPIFactory.getPipelineGovernanceFacade(PipelineJobIdUtils.parseContextKey(parentJobId)).getJobFacade().getCheck().getLatestCheckJobId(parentJobId));
     }
     
     /**
+     * 处理 {@code drop} 时使用 {@link ConsistencyCheckJobId}。
      * Drop consistency check job.
      *
-     * @param parentJobId parent job id
+     * @param parentJobId 父级作业标识 (parent job id)
      */
     public void drop(final String parentJobId) {
         String latestCheckJobId = PipelineAPIFactory.getPipelineGovernanceFacade(PipelineJobIdUtils.parseContextKey(parentJobId)).getJobFacade().getCheck().getLatestCheckJobId(parentJobId);
@@ -149,9 +164,10 @@ public final class ConsistencyCheckJobAPI {
     }
     
     /**
+     * 满足 {@code !progress.isPresent()}时返回 {@code result}。
      * Get consistency check job item info.
      *
-     * @param parentJobId parent job id
+     * @param parentJobId 父级作业标识 (parent job id)
      * @return consistency check job item info
      */
     public ConsistencyCheckJobItemInfo getJobItemInfo(final String parentJobId) {
@@ -183,6 +199,13 @@ public final class ConsistencyCheckJobAPI {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #getJobItemInfo}.
+     *
+     * @param result 结果
+     * @param jobItemProgress 作业分片进度
+     * @param jobConfigPOJO job config POJO
+     */
     private void fillInJobItemInfoWithTimes(final ConsistencyCheckJobItemInfo result, final ConsistencyCheckJobItemProgress jobItemProgress, final JobConfigurationPOJO jobConfigPOJO) {
         long recordsCount = jobItemProgress.getRecordsCount();
         long checkedRecordsCount = Math.min(jobItemProgress.getCheckedRecordsCount(), recordsCount);
@@ -212,6 +235,12 @@ public final class ConsistencyCheckJobAPI {
         }
     }
     
+    /**
+     * 上层入口见 {@link #getJobItemInfo}.
+     *
+     * @param result 结果
+     * @param checkJobId 检查作业标识
+     */
     private void fillInJobItemInfoWithCheckAlgorithm(final ConsistencyCheckJobItemInfo result, final String checkJobId) {
         ConsistencyCheckJobConfiguration jobConfig = jobConfigManager.getJobConfiguration(checkJobId);
         result.setAlgorithmType(jobConfig.getAlgorithmTypeName());

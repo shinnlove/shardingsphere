@@ -29,15 +29,24 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.ta
 import java.util.Collections;
 
 /**
+ * 扩展 {@link SupportedSQLChecker}，提供 {@code ShardingCreateTableSupportedChecker} 的专用实现。
  * Create table supported checker for sharding.
  */
 public final class ShardingCreateTableSupportedChecker implements SupportedSQLChecker<CommonSQLStatementContext, ShardingRule> {
     
+    /**
+     * 最终按 {@code sqlStatementContext.getSqlStatement() instanceof CreateTableStatement} 判断.
+     *
+     * @see SupportedSQLChecker#isCheck
+     */
     @Override
     public boolean isCheck(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext.getSqlStatement() instanceof CreateTableStatement;
     }
     
+    /**
+     * 此方法实现 {@link SupportedSQLChecker#check} 定义的契约.
+     */
     @Override
     public void check(final ShardingRule rule, final ShardingSphereDatabase database, final ShardingSphereSchema currentSchema, final CommonSQLStatementContext sqlStatementContext) {
         CreateTableStatement createTableStatement = (CreateTableStatement) sqlStatementContext.getSqlStatement();

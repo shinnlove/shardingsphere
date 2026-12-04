@@ -22,12 +22,19 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import java.sql.SQLException;
 
 /**
+ * 在 数据管道 路径上报告 {@code PrepareJobWithGetBinlogPosition} 错误。
  * Prepare job with get binlog position.
  */
 public final class PrepareJobWithGetBinlogPositionException extends PipelineJobException {
     
     private static final long serialVersionUID = -3701189611685636704L;
     
+    /**
+     * 以 {@code XOpenSQLState.CONNECTION_EXCEPTION} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param jobId 作业标识
+     * @param cause cause
+     */
     public PrepareJobWithGetBinlogPositionException(final String jobId, final SQLException cause) {
         super(XOpenSQLState.CONNECTION_EXCEPTION, 11, String.format("Get binlog position failed by job '%s'.", jobId), cause);
     }

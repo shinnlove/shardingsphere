@@ -21,6 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.database.exception.core.exception.SQLDialectException;
 
 /**
+ * 报告 {@code ExcessTransactions} 错误。
  * Excess transactions exception for Firebird.
  */
 @Getter

@@ -40,6 +40,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * MCP 服务中的{@code MetadataQueryService}，保存{@code databaseCapabilityProvider}、{@code metadataContext}。
  * Metadata query service.
  */
 @RequiredArgsConstructor
@@ -49,16 +50,27 @@ public final class MetadataQueryService implements MCPMetadataQueryFacade {
     
     private final RequestScopedMetadataContext metadataContext;
     
+    /**
+     * 此方法实现 {@link MCPMetadataQueryFacade#queryDatabases} 定义的契约.
+     */
     @Override
     public List<RuntimeDatabaseProfile> queryDatabases() {
         return databaseCapabilityProvider.getDatabaseProfiles().stream().sorted(Comparator.comparing(RuntimeDatabaseProfile::getDatabase)).toList();
     }
     
+    /**
+     * 取 {@code databaseCapabilityProvider.findDatabaseProfile} 的返回值作为本次调用结果.
+     *
+     * @see MCPMetadataQueryFacade#queryDatabase
+     */
     @Override
     public Optional<RuntimeDatabaseProfile> queryDatabase(final String databaseName) {
         return databaseCapabilityProvider.findDatabaseProfile(databaseName);
     }
     
+    /**
+     * 此方法实现 {@link MCPMetadataQueryFacade#querySchemas} 定义的契约.
+     */
     @Override
     public List<ShardingSphereSchema> querySchemas(final String databaseName) {
         if (!isSupportedMetadataObjectType(databaseName, SupportedMCPMetadataObjectType.SCHEMA)) {
@@ -68,16 +80,31 @@ public final class MetadataQueryService implements MCPMetadataQueryFacade {
                 .map(optional -> optional.stream().sorted(Comparator.comparing(ShardingSphereSchema::getName)).toList()).orElse(Collections.emptyList());
     }
     
+    /**
+     * 此方法实现 {@link MCPMetadataQueryFacade#querySchema} 定义的契约.
+     */
     @Override
     public Optional<ShardingSphereSchema> querySchema(final String databaseName, final String schemaName) {
         return isSupportedMetadataObjectType(databaseName, SupportedMCPMetadataObjectType.SCHEMA) ? findSchema(databaseName, schemaName) : Optional.empty();
     }
     
+    /**
+     * 此方法实现 {@link MCPMetadataQueryFacade#queryTables} 定义的契约.
+     */
     @Override
     public List<ShardingSphereTable> queryTables(final String databaseName, final String schemaName) {
         return queryTables(databaseName, schemaName, TableType.TABLE, SupportedMCPMetadataObjectType.TABLE);
     }
     
+    /**
+     * 满足 {@code !isSupportedMetadataObjectType(databaseName, objectType)}时返回 {@code Collections.emptyList()}.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param schemaName Schema 名称
+     * @param type 类型
+     * @param objectType 对象类型
+     * @return 结果集合，元素类型为 {@code ShardingSphereTable}
+     */
     private List<ShardingSphereTable> queryTables(final String databaseName, final String schemaName, final TableType type, final SupportedMCPMetadataObjectType objectType) {
         if (!isSupportedMetadataObjectType(databaseName, objectType)) {
             return Collections.emptyList();
@@ -87,21 +114,33 @@ public final class MetadataQueryService implements MCPMetadataQueryFacade {
                 .orElse(Collections.emptyList());
     }
     
+    /**
+     * 此方法实现 {@link MCPMetadataQueryFacade#queryTable} 定义的契约.
+     */
     @Override
     public Optional<ShardingSphereTable> queryTable(final String databaseName, final String schemaName, final String tableName) {
         return findTable(queryTables(databaseName, schemaName), tableName);
     }
     
+    /**
+     * 此方法实现 {@link MCPMetadataQueryFacade#queryViews} 定义的契约.
+     */
     @Override
     public List<ShardingSphereTable> queryViews(final String databaseName, final String schemaName) {
         return queryTables(databaseName, schemaName, TableType.VIEW, SupportedMCPMetadataObjectType.VIEW);
     }
     
+    /**
+     * 此方法实现 {@link MCPMetadataQueryFacade#queryView} 定义的契约.
+     */
     @Override
     public Optional<ShardingSphereTable> queryView(final String databaseName, final String schemaName, final String viewName) {
         return findTable(queryViews(databaseName, schemaName), viewName);
     }
     
+    /**
+     * 此方法实现 {@link MCPMetadataQueryFacade#queryTableColumns} 定义的契约.
+     */
     @Override
     public List<MCPColumnMetadata> queryTableColumns(final String databaseName, final String schemaName, final String tableName) {
         if (!isSupportedMetadataObjectType(databaseName, SupportedMCPMetadataObjectType.COLUMN)) {
@@ -112,6 +151,9 @@ public final class MetadataQueryService implements MCPMetadataQueryFacade {
                 : metadataContext.loadColumns(databaseName, schemaName, tableName).map(this::sortColumns).orElse(Collections.emptyList());
     }
     
+    /**
+     * 此方法实现 {@link MCPMetadataQueryFacade#queryTableColumn} 定义的契约.
+     */
     @Override
     public Optional<MCPColumnMetadata> queryTableColumn(final String databaseName, final String schemaName, final String tableName, final String columnName) {
         if (!isSupportedMetadataObjectType(databaseName, SupportedMCPMetadataObjectType.COLUMN)) {
@@ -120,6 +162,9 @@ public final class MetadataQueryService implements MCPMetadataQueryFacade {
         return findColumn(queryTableColumns(databaseName, schemaName, tableName), columnName);
     }
     
+    /**
+     * 此方法实现 {@link MCPMetadataQueryFacade#queryViewColumns} 定义的契约.
+     */
     @Override
     public List<MCPColumnMetadata> queryViewColumns(final String databaseName, final String schemaName, final String viewName) {
         if (!isSupportedMetadataObjectType(databaseName, SupportedMCPMetadataObjectType.COLUMN)) {
@@ -130,6 +175,9 @@ public final class MetadataQueryService implements MCPMetadataQueryFacade {
                 : metadataContext.loadColumns(databaseName, schemaName, viewName).map(this::sortColumns).orElse(Collections.emptyList());
     }
     
+    /**
+     * 此方法实现 {@link MCPMetadataQueryFacade#queryViewColumn} 定义的契约.
+     */
     @Override
     public Optional<MCPColumnMetadata> queryViewColumn(final String databaseName, final String schemaName, final String viewName, final String columnName) {
         if (!isSupportedMetadataObjectType(databaseName, SupportedMCPMetadataObjectType.COLUMN)) {
@@ -138,6 +186,9 @@ public final class MetadataQueryService implements MCPMetadataQueryFacade {
         return findColumn(queryViewColumns(databaseName, schemaName, viewName), columnName);
     }
     
+    /**
+     * 此方法实现 {@link MCPMetadataQueryFacade#querySchemaColumns} 定义的契约.
+     */
     @Override
     public List<MCPColumnMetadata> querySchemaColumns(final String databaseName, final String schemaName) {
         if (!isSupportedMetadataObjectType(databaseName, SupportedMCPMetadataObjectType.COLUMN) || querySchema(databaseName, schemaName).isEmpty()) {
@@ -151,6 +202,11 @@ public final class MetadataQueryService implements MCPMetadataQueryFacade {
                 .thenComparing(MCPColumnMetadata::getName)).toList();
     }
     
+    /**
+     * 校验失败的分支使用 {@code MCPUnsupportedException} 说明失败原因.
+     *
+     * @see MCPMetadataQueryFacade#queryIndexes
+     */
     @Override
     public List<ShardingSphereIndex> queryIndexes(final String databaseName, final String schemaName, final String tableName) {
         ShardingSpherePreconditions.checkState(isSupportedMetadataObjectType(databaseName, SupportedMCPMetadataObjectType.INDEX),
@@ -160,6 +216,11 @@ public final class MetadataQueryService implements MCPMetadataQueryFacade {
                 : metadataContext.loadIndexes(databaseName, schemaName, tableName).map(this::sortIndexes).orElse(Collections.emptyList());
     }
     
+    /**
+     * 校验失败的分支使用 {@code MCPUnsupportedException} 说明失败原因.
+     *
+     * @see MCPMetadataQueryFacade#queryIndex
+     */
     @Override
     public Optional<ShardingSphereIndex> queryIndex(final String databaseName, final String schemaName, final String tableName, final String indexName) {
         ShardingSpherePreconditions.checkState(isSupportedMetadataObjectType(databaseName, SupportedMCPMetadataObjectType.INDEX),
@@ -171,6 +232,11 @@ public final class MetadataQueryService implements MCPMetadataQueryFacade {
         return indexes.stream().sorted(Comparator.comparing(ShardingSphereIndex::getName)).toList();
     }
     
+    /**
+     * 校验失败的分支使用 {@code MCPUnsupportedException} 说明失败原因.
+     *
+     * @see MCPMetadataQueryFacade#querySequences
+     */
     @Override
     public List<MCPSequenceMetadata> querySequences(final String databaseName, final String schemaName) {
         ShardingSpherePreconditions.checkState(isSupportedMetadataObjectType(databaseName, SupportedMCPMetadataObjectType.SEQUENCE),
@@ -178,6 +244,11 @@ public final class MetadataQueryService implements MCPMetadataQueryFacade {
         return metadataContext.loadSequences(databaseName, schemaName).map(this::sortSequences).orElse(Collections.emptyList());
     }
     
+    /**
+     * 校验失败的分支使用 {@code MCPUnsupportedException} 说明失败原因.
+     *
+     * @see MCPMetadataQueryFacade#querySequence
+     */
     @Override
     public Optional<MCPSequenceMetadata> querySequence(final String databaseName, final String schemaName, final String sequenceName) {
         ShardingSpherePreconditions.checkState(isSupportedMetadataObjectType(databaseName, SupportedMCPMetadataObjectType.SEQUENCE),
@@ -189,26 +260,66 @@ public final class MetadataQueryService implements MCPMetadataQueryFacade {
         return sequences.stream().sorted(Comparator.comparing(MCPSequenceMetadata::getSequence)).toList();
     }
     
+    /**
+     * 查找Schema.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param schemaName Schema 名称
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<ShardingSphereSchema> findSchema(final String databaseName, final String schemaName) {
         return metadataContext.loadSchemas(databaseName).flatMap(optional -> optional.stream().filter(each -> schemaName.equals(each.getName())).findFirst());
     }
     
+    /**
+     * 查找表.
+     *
+     * @param tables 表集合
+     * @param tableName 表名
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<ShardingSphereTable> findTable(final Collection<ShardingSphereTable> tables, final String tableName) {
         return tables.stream().filter(each -> tableName.equals(each.getName())).findFirst();
     }
     
+    /**
+     * 查找列.
+     *
+     * @param columns 列集合
+     * @param columnName 列名
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<MCPColumnMetadata> findColumn(final Collection<MCPColumnMetadata> columns, final String columnName) {
         return columns.stream().filter(each -> columnName.equals(each.getName())).findFirst();
     }
     
+    /**
+     * 查找索引.
+     *
+     * @param indexes 索引集合
+     * @param indexName 索引名称
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<ShardingSphereIndex> findIndex(final Collection<ShardingSphereIndex> indexes, final String indexName) {
         return indexes.stream().filter(each -> indexName.equals(each.getName())).findFirst();
     }
     
+    /**
+     * 查找序列.
+     *
+     * @param sequences sequences
+     * @param sequenceName 序列名称
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<MCPSequenceMetadata> findSequence(final Collection<MCPSequenceMetadata> sequences, final String sequenceName) {
         return sequences.stream().filter(each -> sequenceName.equals(each.getSequence())).findFirst();
     }
     
+    /**
+     * 由 {@link #querySchemas} 和 {@link #querySchema} 复用该处理步骤.
+     *
+     * @see MCPMetadataQueryFacade#isSupportedMetadataObjectType
+     */
     @Override
     public boolean isSupportedMetadataObjectType(final String databaseName, final SupportedMCPMetadataObjectType objectType) {
         Optional<MCPDatabaseCapability> databaseCapability = databaseCapabilityProvider.provide(databaseName);

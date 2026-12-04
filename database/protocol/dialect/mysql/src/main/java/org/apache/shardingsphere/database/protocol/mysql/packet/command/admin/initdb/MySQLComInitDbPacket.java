@@ -23,6 +23,7 @@ import org.apache.shardingsphere.database.protocol.mysql.packet.command.MySQLCom
 import org.apache.shardingsphere.database.protocol.mysql.payload.MySQLPacketPayload;
 
 /**
+ * 表示 {@code MySQLComInitDb} 协议包。
  * COM_INIT_DB command packet for MySQL.
  *
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/page_protocol_com_init_db.html">COM_INIT_DB</a>
@@ -32,11 +33,21 @@ public final class MySQLComInitDbPacket extends MySQLCommandPacket {
     
     private final String schema;
     
+    /**
+     * 由 {@code payload.readStringEOF()} 初始化 {@code schema}.
+     *
+     * @param payload 协议负载
+     */
     public MySQLComInitDbPacket(final MySQLPacketPayload payload) {
         super(MySQLCommandPacketType.COM_INIT_DB);
         schema = payload.readStringEOF();
     }
     
+    /**
+     * 将调用交给 {@code payload.writeStringEOF}.
+     *
+     * @see MySQLCommandPacket#doWrite
+     */
     @Override
     public void doWrite(final MySQLPacketPayload payload) {
         payload.writeStringEOF(schema);

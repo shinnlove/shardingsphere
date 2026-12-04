@@ -31,6 +31,7 @@ import javax.sql.DataSource;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.metadata.database.resource.ResourceMetaData#createStorageUnits} 构造。
  * Storage unit.
  */
 @Getter
@@ -46,6 +47,13 @@ public final class StorageUnit {
     
     private final ConnectionProperties connectionProperties;
     
+    /**
+     * 由 {@code createConnectionProperties(parser, catalog, standardProps)} 初始化 {@code connectionProperties}.
+     *
+     * @param storageNode 存储节点
+     * @param dataSourcePoolProps data source pool props
+     * @param dataSource 数据源
+     */
     public StorageUnit(final StorageNode storageNode, final DataSourcePoolProperties dataSourcePoolProps, final DataSource dataSource) {
         this.storageNode = storageNode;
         Map<String, Object> standardProps = dataSourcePoolProps.getConnectionPropertySynonyms().getStandardProperties();
@@ -61,10 +69,24 @@ public final class StorageUnit {
         connectionProperties = createConnectionProperties(parser, catalog, standardProps);
     }
     
+    /**
+     * 取得URL.
+     *
+     * @param standardProps standard props
+     * @return URL
+     */
     private static String getURL(final Map<String, Object> standardProps) {
         return standardProps.get("url").toString();
     }
     
+    /**
+     * 创建连接属性集合.
+     *
+     * @param parser 解析器
+     * @param catalog catalog
+     * @param standardProps standard props
+     * @return {@code ConnectionProperties} 类型的结果
+     */
     private ConnectionProperties createConnectionProperties(final ConnectionPropertiesParser parser, final String catalog, final Map<String, Object> standardProps) {
         return parser.parse(standardProps.get("url").toString(), standardProps.getOrDefault("username", "").toString(), catalog);
     }

@@ -25,6 +25,7 @@ import org.apache.shardingsphere.infra.config.rule.validator.constraint.spi.SPIT
 import java.util.Properties;
 
 /**
+ * {@code SQLTranslatorRuleConfiguration}，保存类型、配置属性、{@code useOriginalSQLWhenTranslatingFailed}。
  * SQL translator rule configuration.
  */
 @RequiredArgsConstructor
@@ -34,6 +35,7 @@ public final class SQLTranslatorRuleConfiguration implements GlobalRuleConfigura
     @SPITypeExists(spiClassName = "org.apache.shardingsphere.sqltranslator.spi.SQLTranslator")
     private final String type;
     
+    /** 配置属性.  */
     private final Properties props;
     
     private final boolean useOriginalSQLWhenTranslatingFailed;

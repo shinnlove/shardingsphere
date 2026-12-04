@@ -20,6 +20,7 @@ package org.apache.shardingsphere.data.pipeline.cdc.sink.spi;
 import org.apache.shardingsphere.data.pipeline.core.importer.sink.PipelineSink;
 
 /**
+ * 继承 {@link PipelineSink}，声明更具体的接口契约。
  * CDC sink with job failure notification.
  */
 public interface CDCSink extends PipelineSink {

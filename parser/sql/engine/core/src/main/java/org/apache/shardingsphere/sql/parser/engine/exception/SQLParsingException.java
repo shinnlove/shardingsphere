@@ -21,6 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 在 SQL 解析 路径上报告 {@code SQLParsing} 错误。可从 {@link org.apache.shardingsphere.sql.parser.engine.core.database.parser.SQLParserExecutor#parse} 的构造位置查看触发条件。
  * SQL parsing exception.
  */
 @Getter
@@ -36,6 +37,13 @@ public final class SQLParsingException extends ParseSQLException {
         this(message, "", 1);
     }
     
+    /**
+     * 以 {@code XOpenSQLState.SYNTAX_ERROR} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param message 消息
+     * @param symbol symbol
+     * @param line line
+     */
     public SQLParsingException(final String message, final Object symbol, final int line) {
         super(XOpenSQLState.SYNTAX_ERROR, 0, "You have an error in your SQL syntax: %s", message);
         this.symbol = symbol;

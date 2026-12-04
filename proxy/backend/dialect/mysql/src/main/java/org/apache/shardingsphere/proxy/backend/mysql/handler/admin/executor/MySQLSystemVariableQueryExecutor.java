@@ -46,6 +46,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * Proxy 后端执行中的{@code MySQLSystemVariableQueryExecutor}，保存{@code projections}、{@code variables}、{@code queryResultMetaData}。
  * MySQL system variable query executor.
  */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
@@ -58,9 +59,15 @@ public final class MySQLSystemVariableQueryExecutor implements DatabaseAdminQuer
     @Getter
     private QueryResultMetaData queryResultMetaData;
     
+    /** 归并后的结果游标.  */
     @Getter
     private MergedResult mergedResult;
     
+    /**
+     * 处理 {@code execute} 时使用 {@link RawQueryResultColumnMetaData}、{@link RawQueryResultMetaData}.
+     *
+     * @see DatabaseAdminExecutor#execute
+     */
     @Override
     public void execute(final ConnectionSession connectionSession, final ShardingSphereMetaData metaData) {
         List<RawQueryResultColumnMetaData> columnMetaData = new ArrayList<>(projections.size());

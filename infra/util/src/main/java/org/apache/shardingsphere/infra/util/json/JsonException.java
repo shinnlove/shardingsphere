@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.infra.util.json;
 
 /**
+ * 报告 {@code Json} 错误。可从 {@link JsonEngine#marshal} 的构造位置查看触发条件。
  * JSON exception.
  */
 public final class JsonException extends RuntimeException {

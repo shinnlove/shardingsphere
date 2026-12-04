@@ -23,6 +23,7 @@ import org.apache.shardingsphere.distsql.statement.type.rdl.rule.database.type.D
 import java.util.Collection;
 
 /**
+ * 影子库中的{@code DropShadowAlgorithmStatement}，保存名称集合。
  * Drop shadow algorithm statement.
  */
 @Getter

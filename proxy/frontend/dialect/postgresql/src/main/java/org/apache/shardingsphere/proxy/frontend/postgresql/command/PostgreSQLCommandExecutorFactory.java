@@ -52,6 +52,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 从 {@link #newInstance} 可进入Proxy 前端协议的处理逻辑。
  * Command executor factory for PostgreSQL.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -61,11 +62,12 @@ public final class PostgreSQLCommandExecutorFactory {
     private static final ColumnTypeOIDResolver COLUMN_TYPE_OID_RESOLVER = new PostgreSQLColumnTypeOIDResolver();
     
     /**
+     * 在处理过程中构造 {@link PostgreSQLAggregatedCommandExecutor}。
      * Create new instance of command executor.
      *
      * @param commandPacketType command packet type for PostgreSQL
      * @param commandPacket command packet for PostgreSQL
-     * @param connectionSession connection session
+     * @param connectionSession 客户端连接会话 (connection session)
      * @param portalContext PostgreSQL portal context
      * @return created instance
      * @throws SQLException SQL exception
@@ -91,6 +93,15 @@ public final class PostgreSQLCommandExecutorFactory {
         return new PostgreSQLAggregatedCommandExecutor(result);
     }
     
+    /**
+     * 处理 {@code getExecutorsOfAggregatedBatchedStatements} 时使用 {@link PostgreSQLAggregatedBatchedStatementsCommandExecutor}.
+     *
+     * @param aggregatedCommandPacket aggregated command packet
+     * @param connectionSession 客户端连接会话
+     * @param portalContext portal context
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private static List<CommandExecutor> getExecutorsOfAggregatedBatchedStatements(final PostgreSQLAggregatedCommandPacket aggregatedCommandPacket,
                                                                                    final ConnectionSession connectionSession, final PortalContext portalContext) throws SQLException {
         List<PostgreSQLCommandPacket> packets = aggregatedCommandPacket.getPackets();
@@ -109,6 +120,16 @@ public final class PostgreSQLCommandExecutorFactory {
         return result;
     }
     
+    /**
+     * 由 {@link #newInstance} 和 {@link #getExecutorsOfAggregatedBatchedStatements} 复用该处理步骤.
+     *
+     * @param commandPacketType command packet type
+     * @param commandPacket command packet
+     * @param connectionSession 客户端连接会话
+     * @param portalContext portal context
+     * @return {@code CommandExecutor} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private static CommandExecutor getCommandExecutor(final PostgreSQLCommandPacketType commandPacketType, final PostgreSQLCommandPacket commandPacket,
                                                       final ConnectionSession connectionSession, final PortalContext portalContext) throws SQLException {
         switch (commandPacketType) {

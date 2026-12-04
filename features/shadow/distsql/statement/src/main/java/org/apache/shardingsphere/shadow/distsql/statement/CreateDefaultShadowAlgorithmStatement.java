@@ -22,6 +22,7 @@ import org.apache.shardingsphere.distsql.statement.type.rdl.rule.database.type.C
 import org.apache.shardingsphere.shadow.distsql.segment.ShadowAlgorithmSegment;
 
 /**
+ * 影子库中的{@code CreateDefaultShadowAlgorithmStatement}，保存{@code shadowAlgorithmSegment}。
  * Create default shadow algorithm statement.
  */
 @Getter

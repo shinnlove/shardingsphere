@@ -28,6 +28,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
+ * 扩展 {@link AbstractTableInventoryCalculator}，提供 {@code AbstractStreamingTableInventoryCalculator} 的专用实现。
  * Abstract streaming table inventory calculator.
  *
  * @param <S> the type of result
@@ -35,6 +36,11 @@ import java.util.concurrent.atomic.AtomicReference;
 @Getter
 public abstract class AbstractStreamingTableInventoryCalculator<S> extends AbstractTableInventoryCalculator<S> {
     
+    /**
+     * 创建 {@code ResultIterable} 作为返回值.
+     *
+     * @see TableInventoryCalculator#calculate
+     */
     @Override
     public final Iterable<S> calculate(final TableInventoryCalculateParameter param) {
         return new ResultIterable(param);
@@ -49,6 +55,7 @@ public abstract class AbstractStreamingTableInventoryCalculator<S> extends Abstr
     protected abstract Optional<S> calculateChunk(TableInventoryCalculateParameter param);
     
     /**
+     * 数据管道中的{@code ResultIterable}，保存{@code param}。
      * It's not thread-safe, it should be executed in only one thread at the same time.
      */
     @RequiredArgsConstructor
@@ -56,12 +63,18 @@ public abstract class AbstractStreamingTableInventoryCalculator<S> extends Abstr
         
         private final TableInventoryCalculateParameter param;
         
+        /**
+         * 创建 {@code ResultIterator} 作为返回值.
+         */
         @Override
         public @NonNull Iterator<S> iterator() {
             return new ResultIterator(param);
         }
     }
     
+    /**
+     * 数据管道中的{@code ResultIterator}，保存{@code currentChunkCalculated}、{@code nextResult}、{@code param}.
+     */
     @RequiredArgsConstructor
     private class ResultIterator implements Iterator<S> {
         
@@ -71,12 +84,18 @@ public abstract class AbstractStreamingTableInventoryCalculator<S> extends Abstr
         
         private final TableInventoryCalculateParameter param;
         
+        /**
+         * 最终按 {@code nextResult.get().isPresent()} 判断.
+         */
         @Override
         public boolean hasNext() {
             calculateIfNecessary();
             return nextResult.get().isPresent();
         }
         
+        /**
+         * 对 {@code nextResult} 执行更新取值操作.
+         */
         @Override
         public S next() {
             calculateIfNecessary();
@@ -86,6 +105,9 @@ public abstract class AbstractStreamingTableInventoryCalculator<S> extends Abstr
             return result.orElseThrow(NoSuchElementException::new);
         }
         
+        /**
+         * 由 {@link #hasNext} 和 {@link #next} 复用该处理步骤.
+         */
         private void calculateIfNecessary() {
             if (!currentChunkCalculated.get()) {
                 nextResult.set(calculateChunk(param));

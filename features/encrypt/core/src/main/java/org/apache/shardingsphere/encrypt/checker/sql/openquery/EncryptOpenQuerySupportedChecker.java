@@ -66,6 +66,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.Up
 import java.util.Collection;
 
 /**
+ * 扩展 {@link SupportedSQLChecker}，提供 {@code EncryptOpenQuerySupportedChecker} 的专用实现。
  * OPENQUERY supported checker for encrypt.
  */
 @HighFrequencyInvocation
@@ -75,6 +76,9 @@ public final class EncryptOpenQuerySupportedChecker implements SupportedSQLCheck
     
     private static final String SQLSERVER_DATABASE_TYPE = "SQLServer";
     
+    /**
+     * 此方法实现 {@link SupportedSQLChecker#isCheck} 定义的契约.
+     */
     @Override
     public boolean isCheck(final SQLStatementContext sqlStatementContext) {
         SQLStatement sqlStatement = sqlStatementContext.getSqlStatement();
@@ -99,11 +103,23 @@ public final class EncryptOpenQuerySupportedChecker implements SupportedSQLCheck
         return false;
     }
     
+    /**
+     * 由 {@link #isCheck} 和 {@link #containsOpenQuery} 复用该处理步骤.
+     *
+     * @param selectStatement 选择语句
+     * @return 条件满足时返回 true
+     */
     private boolean containsOpenQueryInSelect(final SelectStatement selectStatement) {
         return selectStatement.getFrom().map(this::containsOpenQuery).orElse(false) || selectStatement.getWhere().map(optional -> containsOpenQueryInExpression(optional.getExpr())).orElse(false)
                 || selectStatement.getWith().map(this::containsOpenQueryInWith).orElse(false) || containsOpenQueryInSelectClauses(selectStatement);
     }
     
+    /**
+     * 由 {@link #containsOpenQueryInJoin} 和 {@link #containsOpenQueryInUpdate} 复用该处理步骤.
+     *
+     * @param tableSegment 表片段
+     * @return 条件满足时返回 true
+     */
     private boolean containsOpenQuery(final TableSegment tableSegment) {
         if (tableSegment instanceof FunctionTableSegment) {
             return isOpenQuery((FunctionTableSegment) tableSegment) || containsOpenQueryInExpression(((FunctionTableSegment) tableSegment).getTableFunction());
@@ -131,6 +147,12 @@ public final class EncryptOpenQuerySupportedChecker implements SupportedSQLCheck
         return OPENQUERY_FUNCTION_NAME.equalsIgnoreCase(functionSegment.getFunctionName());
     }
     
+    /**
+     * 由 {@link #containsOpenQueryInSelect} 和 {@link #containsOpenQuery} 复用该处理步骤.
+     *
+     * @param expression 表达式
+     * @return 条件满足时返回 true
+     */
     private boolean containsOpenQueryInExpression(final ExpressionSegment expression) {
         if (expression instanceof ExistsSubqueryExpression) {
             return containsOpenQueryInSelect(((ExistsSubqueryExpression) expression).getSubquery().getSelect());
@@ -144,6 +166,12 @@ public final class EncryptOpenQuerySupportedChecker implements SupportedSQLCheck
         return containsOpenQueryInCompoundExpression(expression);
     }
     
+    /**
+     * 为 {@link #containsOpenQueryInExpression} 计算所需结果，返回路径使用 {@code containsOpenQueryInRemainingExpression(expression)}.
+     *
+     * @param expression 表达式
+     * @return 条件满足时返回 true
+     */
     private boolean containsOpenQueryInCompoundExpression(final ExpressionSegment expression) {
         if (expression instanceof BinaryOperationExpression) {
             return containsOpenQueryInExpression(((BinaryOperationExpression) expression).getLeft()) || containsOpenQueryInExpression(((BinaryOperationExpression) expression).getRight());
@@ -161,6 +189,12 @@ public final class EncryptOpenQuerySupportedChecker implements SupportedSQLCheck
         return containsOpenQueryInRemainingExpression(expression);
     }
     
+    /**
+     * 上层入口见 {@link #containsOpenQueryInCompoundExpression}.
+     *
+     * @param expression 表达式
+     * @return 条件满足时返回 true
+     */
     private boolean containsOpenQueryInRemainingExpression(final ExpressionSegment expression) {
         if (expression instanceof ListExpression) {
             return containsOpenQueryInExpressionList(((ListExpression) expression).getItems());
@@ -183,6 +217,12 @@ public final class EncryptOpenQuerySupportedChecker implements SupportedSQLCheck
         return false;
     }
     
+    /**
+     * 由 {@link #containsOpenQueryInRemainingExpression} 和 {@link #containsOpenQueryInCaseWhen} 复用该处理步骤.
+     *
+     * @param expressions 表达式集合
+     * @return 条件满足时返回 true
+     */
     private boolean containsOpenQueryInExpressionList(final Collection<ExpressionSegment> expressions) {
         for (ExpressionSegment each : expressions) {
             if (containsOpenQueryInExpression(each)) {
@@ -192,6 +232,12 @@ public final class EncryptOpenQuerySupportedChecker implements SupportedSQLCheck
         return false;
     }
     
+    /**
+     * 上层入口见 {@link #containsOpenQueryInRemainingExpression}.
+     *
+     * @param caseWhen case when
+     * @return 条件满足时返回 true
+     */
     private boolean containsOpenQueryInCaseWhen(final CaseWhenExpression caseWhen) {
         if (null != caseWhen.getCaseExpr() && containsOpenQueryInExpression(caseWhen.getCaseExpr())) {
             return true;
@@ -202,6 +248,12 @@ public final class EncryptOpenQuerySupportedChecker implements SupportedSQLCheck
         return null != caseWhen.getElseExpr() && containsOpenQueryInExpression(caseWhen.getElseExpr());
     }
     
+    /**
+     * 上层入口见 {@link #containsOpenQueryInRemainingExpression}.
+     *
+     * @param keyValue 键值
+     * @return 条件满足时返回 true
+     */
     private boolean containsOpenQueryInKeyValue(final KeyValueSegment keyValue) {
         if (null != keyValue.getKey() && containsOpenQueryInExpression(keyValue.getKey())) {
             return true;
@@ -209,6 +261,12 @@ public final class EncryptOpenQuerySupportedChecker implements SupportedSQLCheck
         return null != keyValue.getValue() && containsOpenQueryInExpression(keyValue.getValue());
     }
     
+    /**
+     * 上层入口见 {@link #containsOpenQuery}.
+     *
+     * @param joinTableSegment join table segment
+     * @return 条件满足时返回 true
+     */
     private boolean containsOpenQueryInJoin(final JoinTableSegment joinTableSegment) {
         if (containsOpenQuery(joinTableSegment.getLeft()) || containsOpenQuery(joinTableSegment.getRight())) {
             return true;
@@ -231,6 +289,12 @@ public final class EncryptOpenQuerySupportedChecker implements SupportedSQLCheck
                 || selectStatement.getOrderBy().map(this::containsOpenQueryInOrderBy).orElse(false);
     }
     
+    /**
+     * 上层入口见 {@link #containsOpenQueryInSelectClauses}.
+     *
+     * @param projectionsSegment projections segment
+     * @return 条件满足时返回 true
+     */
     private boolean containsOpenQueryInProjections(final ProjectionsSegment projectionsSegment) {
         for (ProjectionSegment each : projectionsSegment.getProjections()) {
             if (each instanceof SubqueryProjectionSegment && containsOpenQueryInSelect(((SubqueryProjectionSegment) each).getSubquery().getSelect())) {
@@ -252,6 +316,12 @@ public final class EncryptOpenQuerySupportedChecker implements SupportedSQLCheck
         return false;
     }
     
+    /**
+     * 由 {@link #isCheck} 和 {@link #containsOpenQueryInWhenAndThens} 复用该处理步骤.
+     *
+     * @param updateStatement 更新语句
+     * @return 条件满足时返回 true
+     */
     private boolean containsOpenQueryInUpdate(final UpdateStatement updateStatement) {
         return containsOpenQuery(updateStatement.getTable()) || updateStatement.getFrom().map(this::containsOpenQuery).orElse(false) || containsOpenQueryInUpdateClauses(updateStatement);
     }
@@ -265,6 +335,12 @@ public final class EncryptOpenQuerySupportedChecker implements SupportedSQLCheck
         return updateStatement.getAssignment().map(optional -> containsOpenQueryInColumnAssignments(optional.getAssignments())).orElse(false);
     }
     
+    /**
+     * 上层入口见 {@link #containsOpenQueryInAssignments}.
+     *
+     * @param assignments assignments
+     * @return 条件满足时返回 true
+     */
     private boolean containsOpenQueryInColumnAssignments(final Collection<ColumnAssignmentSegment> assignments) {
         for (ColumnAssignmentSegment each : assignments) {
             if (containsOpenQueryInExpression(each.getValue())) {
@@ -279,6 +355,12 @@ public final class EncryptOpenQuerySupportedChecker implements SupportedSQLCheck
                 || deleteStatement.getWith().map(this::containsOpenQueryInWith).orElse(false);
     }
     
+    /**
+     * 由 {@link #isCheck} 和 {@link #containsOpenQueryInWhenAndThens} 复用该处理步骤.
+     *
+     * @param insertStatement 插入语句
+     * @return 条件满足时返回 true
+     */
     private boolean containsOpenQueryInInsert(final InsertStatement insertStatement) {
         if (insertStatement.getRowSetFunction().map(this::isOpenQueryFunction).orElse(false)) {
             return true;
@@ -292,6 +374,12 @@ public final class EncryptOpenQuerySupportedChecker implements SupportedSQLCheck
         return containsOpenQueryInInsertValues(insertStatement.getValues());
     }
     
+    /**
+     * 上层入口见 {@link #containsOpenQueryInInsert}.
+     *
+     * @param valuesSegments 值集合片段集合
+     * @return 条件满足时返回 true
+     */
     private boolean containsOpenQueryInInsertValues(final Collection<InsertValuesSegment> valuesSegments) {
         for (InsertValuesSegment each : valuesSegments) {
             if (containsOpenQueryInExpressionList(each.getValues())) {
@@ -305,6 +393,12 @@ public final class EncryptOpenQuerySupportedChecker implements SupportedSQLCheck
         return containsOpenQuery(mergeStatement.getTarget()) || containsOpenQuery(mergeStatement.getSource()) || containsOpenQueryInMergeClauses(mergeStatement);
     }
     
+    /**
+     * 为 {@link #containsOpenQueryInMerge} 计算所需结果，返回路径使用 {@code containsOpenQueryInWhenAndThens(mergeStatement)}.
+     *
+     * @param mergeStatement 合并语句
+     * @return 条件满足时返回 true
+     */
     private boolean containsOpenQueryInMergeClauses(final MergeStatement mergeStatement) {
         if (mergeStatement.getWith().map(this::containsOpenQueryInWith).orElse(false)) {
             return true;
@@ -315,6 +409,12 @@ public final class EncryptOpenQuerySupportedChecker implements SupportedSQLCheck
         return containsOpenQueryInWhenAndThens(mergeStatement);
     }
     
+    /**
+     * 上层入口见 {@link #containsOpenQueryInMergeClauses}.
+     *
+     * @param mergeStatement 合并语句
+     * @return 条件满足时返回 true
+     */
     private boolean containsOpenQueryInWhenAndThens(final MergeStatement mergeStatement) {
         for (MergeWhenAndThenSegment each : mergeStatement.getWhenAndThens()) {
             if (null != each.getAndExpr() && containsOpenQueryInExpression(each.getAndExpr())) {
@@ -330,6 +430,11 @@ public final class EncryptOpenQuerySupportedChecker implements SupportedSQLCheck
         return false;
     }
     
+    /**
+     * 此实现抛出 {@code UnsupportedEncryptSQLException}.
+     *
+     * @see SupportedSQLChecker#check
+     */
     @Override
     public void check(final EncryptRule rule, final ShardingSphereDatabase database, final ShardingSphereSchema currentSchema, final SQLStatementContext sqlStatementContext) {
         throw new UnsupportedEncryptSQLException("OPENQUERY");

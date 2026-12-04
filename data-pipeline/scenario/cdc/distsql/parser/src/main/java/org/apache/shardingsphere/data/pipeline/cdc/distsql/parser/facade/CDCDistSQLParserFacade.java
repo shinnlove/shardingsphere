@@ -27,20 +27,36 @@ import org.apache.shardingsphere.sql.parser.api.parser.SQLParser;
 import org.apache.shardingsphere.sql.parser.api.visitor.SQLVisitor;
 
 /**
+ * 通过 {@link DistSQLParserFacade} 服务描述文件注册的提供者。
  * CDC DistSQL parser facade.
  */
 public final class CDCDistSQLParserFacade implements DistSQLParserFacade {
     
+    /**
+     * 使用的词法分析器为 {@code CDCDistSQLLexer.class}.
+     *
+     * @see DistSQLParserFacade#getLexerClass
+     */
     @Override
     public Class<? extends SQLLexer> getLexerClass() {
         return CDCDistSQLLexer.class;
     }
     
+    /**
+     * 使用的语法分析器为 {@code CDCDistSQLParser.class}.
+     *
+     * @see DistSQLParserFacade#getParserClass
+     */
     @Override
     public Class<? extends SQLParser> getParserClass() {
         return CDCDistSQLParser.class;
     }
     
+    /**
+     * 返回固定值 {@code CDCDistSQLStatementVisitor.class}.
+     *
+     * @see DistSQLParserFacade#getVisitorClass
+     */
     @Override
     public Class<? extends SQLVisitor<ASTNode>> getVisitorClass() {
         return CDCDistSQLStatementVisitor.class;

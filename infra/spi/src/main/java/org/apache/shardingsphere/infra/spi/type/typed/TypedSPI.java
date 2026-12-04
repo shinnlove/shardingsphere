@@ -24,19 +24,22 @@ import java.util.Collections;
 import java.util.Properties;
 
 /**
+ * 定义 扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.infra.spi.type.typed.plugin.PluginTypeAndClassMapper}。
  * Typed SPI.
  */
 public interface TypedSPI extends ShardingSphereSPI {
     
     /**
+     * 此初始化钩子为空，不读取传入配置，也不修改当前对象.
      * Initialize SPI.
      *
-     * @param props properties to be initialized
+     * @param props 配置属性 (properties to be initialized)
      */
     default void init(final Properties props) {
     }
     
     /**
+     * 取得类型。
      * Get type.
      *
      * @return type
@@ -44,6 +47,7 @@ public interface TypedSPI extends ShardingSphereSPI {
     Object getType();
     
     /**
+     * 取 {@code Collections.emptyList} 的返回值作为本次调用结果。
      * Get type aliases.
      *
      * @return type aliases
@@ -53,6 +57,7 @@ public interface TypedSPI extends ShardingSphereSPI {
     }
     
     /**
+     * 此实现对 {@code isDefault} 的判断固定为 {@code false}。
      * Judge whether default service provider.
      *
      * @return is default service provider or not

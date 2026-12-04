@@ -28,6 +28,7 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
+ * 定义 SQL 解析中的{@code CreatePackageStatement} 契约。
  * Create package statement.
  */
 public interface CreatePackageStatement {
@@ -54,6 +55,7 @@ public interface CreatePackageStatement {
     Optional<PackageSegment> getPackageEndName();
     
     /**
+     * 取得SQL语句集合。
      * Get SQL statements in package body.
      *
      * @return SQL statements in package body
@@ -61,6 +63,7 @@ public interface CreatePackageStatement {
     Collection<SQLStatementSegment> getSqlStatements();
     
     /**
+     * 取得各列。
      * Get columns referenced by package declaration types.
      *
      * @return columns referenced by package declaration types

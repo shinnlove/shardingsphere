@@ -23,6 +23,7 @@ import org.apache.shardingsphere.distsql.statement.type.rdl.rule.database.type.D
 import java.util.Collection;
 
 /**
+ * 数据分片中的{@code DropShardingAuditorStatement}，保存名称集合。
  * Drop sharding auditor statement.
  */
 @Getter

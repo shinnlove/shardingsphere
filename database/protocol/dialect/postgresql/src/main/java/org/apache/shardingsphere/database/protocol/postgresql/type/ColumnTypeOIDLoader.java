@@ -28,6 +28,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 从 {@link #load} 可进入数据库线协议的处理逻辑。
  * Loader for column type OIDs.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 列加密中的{@code EncryptAlgorithmMetaData}，保存{@code supportDecrypt}、{@code supportEquivalentFilter}、{@code supportLike}。
  * Encrypt algorithm meta data.
  */
 @RequiredArgsConstructor

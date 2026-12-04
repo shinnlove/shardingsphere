@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.infra.yaml.config.pojo.rule;
 
 /**
+ * 保存 {@code GlobalRule} 的 YAML 配置形态。
  * YAML global rule configuration.
  */
 public interface YamlGlobalRuleConfiguration extends YamlRuleConfiguration {

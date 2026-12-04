@@ -31,6 +31,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * SQL 解析中的{@code ParseASTNode}，保存{@code parseTree}、{@code tokenStream}。
  * Parse AST node.
  */
 @RequiredArgsConstructor
@@ -41,6 +42,7 @@ public final class ParseASTNode implements ASTNode {
     private final CommonTokenStream tokenStream;
     
     /**
+     * 取 {@code parseTree.getChild} 的返回值作为本次调用结果。
      * Get root node.
      *
      * @return root node
@@ -83,6 +85,13 @@ public final class ParseASTNode implements ASTNode {
         return token.getText().startsWith("/*!");
     }
     
+    /**
+     * 为 {@link #getHiddenTokens} 计算所需结果，返回路径使用 {@code -1}.
+     *
+     * @param tokens tokens
+     * @param startIndex 片段起始位置
+     * @return {@code int} 类型的结果
+     */
     private int findExecutableCommentEnd(final List<Token> tokens, final int startIndex) {
         for (int i = startIndex + 1; i < tokens.size(); i++) {
             Token each = tokens.get(i);
@@ -93,6 +102,13 @@ public final class ParseASTNode implements ASTNode {
         return -1;
     }
     
+    /**
+     * 为 {@link #getHiddenTokens} 计算所需结果，返回路径使用 {@code merged}.
+     *
+     * @param startToken 启动改写标记
+     * @param endToken 结束改写标记
+     * @return {@code Token} 类型的结果
+     */
     private Token buildMergedExecutableCommentToken(final Token startToken, final Token endToken) {
         CharStream charStream = tokenStream.getTokenSource().getInputStream();
         String fullText = charStream.getText(Interval.of(startToken.getStartIndex(), endToken.getStopIndex()));

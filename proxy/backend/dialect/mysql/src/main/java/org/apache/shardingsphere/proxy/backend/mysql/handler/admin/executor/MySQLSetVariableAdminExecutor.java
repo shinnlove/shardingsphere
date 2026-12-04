@@ -55,6 +55,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.backend.mysql.handler.admin.MySQLAdminExecutorCreator#create} 构造。调用方可通过 {@link DatabaseAdminUpdateExecutor} 的契约使用该实现。
  * Set variable admin executor for MySQL.
  */
 @RequiredArgsConstructor
@@ -72,6 +73,11 @@ public final class MySQLSetVariableAdminExecutor implements DatabaseAdminUpdateE
     
     private final SetStatement sqlStatement;
     
+    /**
+     * 在处理过程中构造 {@link SessionVariableRecordExecutor}.
+     *
+     * @see org.apache.shardingsphere.proxy.backend.handler.admin.executor.DatabaseAdminExecutor#execute
+     */
     @Override
     public void execute(final ConnectionSession connectionSession, final ShardingSphereMetaData metaData) throws SQLException {
         List<VariableAssignSegment> sessionVariableAssigns = extractSessionVariableAssigns();
@@ -120,6 +126,12 @@ public final class MySQLSetVariableAdminExecutor implements DatabaseAdminUpdateE
         }
     }
     
+    /**
+     * 满足 {@code variableAssigns.size() < 4}时返回 {@code false}.
+     *
+     * @param variableAssigns variable assigns
+     * @return 条件满足时返回 true
+     */
     private boolean isSetNamesWithCollation(final List<VariableAssignSegment> variableAssigns) {
         if (variableAssigns.size() < 4) {
             return false;
@@ -134,6 +146,15 @@ public final class MySQLSetVariableAdminExecutor implements DatabaseAdminUpdateE
         return variableAssigns.subList(1, 4).stream().allMatch(each -> first.getStartIndex() == each.getStartIndex() && first.getStopIndex() == each.getStopIndex());
     }
     
+    /**
+     * 更新字符集上下文.
+     *
+     * @param context 上下文
+     * @param variableAssign variable assign
+     * @param setNamesWithCollationAssignment set names with collation assignment
+     * @return {@code MySQLSessionCharsetContext} 类型的结果
+     * @throws CollationCharsetMismatchException 命中方法体中的异常分支
+     */
     private MySQLSessionCharsetContext updateCharsetContext(final MySQLSessionCharsetContext context, final VariableAssignSegment variableAssign,
                                                             final boolean setNamesWithCollationAssignment) {
         String variableName = variableAssign.getVariable().getVariable().toLowerCase(Locale.ROOT);
@@ -160,18 +181,37 @@ public final class MySQLSetVariableAdminExecutor implements DatabaseAdminUpdateE
         }
     }
     
+    /**
+     * 解析客户端字符集.
+     *
+     * @param value 值
+     * @return {@code MySQLCharacterSets} 类型的结果
+     */
     private MySQLCharacterSets parseClientCharacterSet(final String value) {
         String normalizedValue = formatVariableValue(value).toLowerCase(Locale.ROOT);
         validateClientCharacterSet(normalizedValue);
         return parseCharacterSet(value);
     }
     
+    /**
+     * 满足 {@code IMPERMISSIBLE_CLIENT_CHARACTER_SETS.contains(characterSet)}时抛出 {@code InvalidParameterValueException}.
+     *
+     * @param characterSet 字符集
+     * @throws InvalidParameterValueException 命中方法体中的异常分支
+     */
     private void validateClientCharacterSet(final String characterSet) {
         if (IMPERMISSIBLE_CLIENT_CHARACTER_SETS.contains(characterSet)) {
             throw new InvalidParameterValueException(CHARACTER_SET_CLIENT, characterSet);
         }
     }
     
+    /**
+     * 更新结果字符集.
+     *
+     * @param context 上下文
+     * @param value 值
+     * @return {@code MySQLSessionCharsetContext} 类型的结果
+     */
     private MySQLSessionCharsetContext updateResultCharacterSet(final MySQLSessionCharsetContext context, final String value) {
         if (isKeyword(value, "null")) {
             return context.withoutResultConversion();
@@ -180,11 +220,23 @@ public final class MySQLSetVariableAdminExecutor implements DatabaseAdminUpdateE
         return "binary".equals(normalizedValue) ? context.withBinaryResult() : context.withResultCharacterSet(parseCharacterSet(value));
     }
     
+    /**
+     * 解析字符集.
+     *
+     * @param value 值
+     * @return {@code MySQLCharacterSets} 类型的结果
+     */
     private MySQLCharacterSets parseCharacterSet(final String value) {
         String normalizedValue = formatVariableValue(value);
         return isKeyword(value, "default") ? MySQLConstants.DEFAULT_CHARSET : MySQLCharacterSets.findByCharacterSetName(normalizedValue);
     }
     
+    /**
+     * 解析连接字符集.
+     *
+     * @param value 值
+     * @return {@code MySQLCharacterSets} 类型的结果
+     */
     private MySQLCharacterSets parseConnectionCharacterSet(final String value) {
         if (isKeyword(value, "default")) {
             return parseCollation(value);
@@ -195,6 +247,12 @@ public final class MySQLSetVariableAdminExecutor implements DatabaseAdminUpdateE
                 : result;
     }
     
+    /**
+     * 由 {@link #updateCharsetContext} 和 {@link #parseConnectionCharacterSet} 复用该处理步骤.
+     *
+     * @param value 值
+     * @return {@code MySQLCharacterSets} 类型的结果
+     */
     private MySQLCharacterSets parseCollation(final String value) {
         if (isKeyword(value, "@@collation_database")) {
             return MySQLCharacterSets.findByCollationName(MySQLSystemVariable.COLLATION_DATABASE.getDefaultValue());
@@ -205,10 +263,23 @@ public final class MySQLSetVariableAdminExecutor implements DatabaseAdminUpdateE
                 : MySQLCharacterSets.findByCollationName(normalizedValue);
     }
     
+    /**
+     * 由 {@link #updateResultCharacterSet} 和 {@link #parseCharacterSet} 复用该处理步骤.
+     *
+     * @param value 值
+     * @param keyword keyword
+     * @return 条件满足时返回 true
+     */
     private boolean isKeyword(final String value, final String keyword) {
         return keyword.equalsIgnoreCase(value.trim());
     }
     
+    /**
+     * 由 {@link #parseClientCharacterSet} 和 {@link #updateResultCharacterSet} 复用该处理步骤.
+     *
+     * @param value 值
+     * @return {@code String} 类型的结果
+     */
     private String formatVariableValue(final String value) {
         return QuoteCharacter.SINGLE_QUOTE.isWrapped(value) || QuoteCharacter.QUOTE.isWrapped(value) ? value.substring(1, value.length() - 1) : value.trim();
     }
@@ -218,6 +289,13 @@ public final class MySQLSetVariableAdminExecutor implements DatabaseAdminUpdateE
                 || CHARACTER_SET_CONNECTION.equalsIgnoreCase(variableName) || COLLATION_CONNECTION.equalsIgnoreCase(variableName);
     }
     
+    /**
+     * 满足 {@code null == connectionSession.getUsedDatabaseName()}时提前结束本次处理.
+     *
+     * @param connectionSession 客户端连接会话
+     * @param metaData 元数据
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void executeSetGlobalVariablesIfPresent(final ConnectionSession connectionSession, final ShardingSphereMetaData metaData) throws SQLException {
         if (null == connectionSession.getUsedDatabaseName()) {
             return;

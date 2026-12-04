@@ -21,12 +21,18 @@ import org.apache.shardingsphere.database.protocol.postgresql.packet.PostgreSQLP
 import org.apache.shardingsphere.database.protocol.postgresql.payload.PostgreSQLPacketPayload;
 
 /**
+ * 表示 {@code PostgreSQLSSLWilling} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * SSL willing packet for PostgreSQL.
  */
 public final class PostgreSQLSSLWillingPacket extends PostgreSQLPacket {
     
     private static final char STATUS_CODE = 'S';
     
+    /**
+     * 将调用交给 {@code payload.writeInt1}.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final PostgreSQLPacketPayload payload) {
         payload.writeInt1(STATUS_CODE);

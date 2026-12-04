@@ -27,6 +27,7 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
+ * 枚举 {@code TemporaryConfigurationPropertyKey} 取值。
  * Temporary typed property key of configuration.
  */
 @RequiredArgsConstructor
@@ -67,6 +68,7 @@ public enum TemporaryConfigurationPropertyKey implements TypedPropertyKey {
     private final boolean rebootRequired;
     
     /**
+     * 取得键名称集合。
      * Get internal property key names.
      *
      * @return collection of internal key names

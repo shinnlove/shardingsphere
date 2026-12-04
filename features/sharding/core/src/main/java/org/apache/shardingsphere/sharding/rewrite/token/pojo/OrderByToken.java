@@ -26,6 +26,7 @@ import java.util.Collection;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.rewrite.token.generator.impl.ShardingOrderByTokenGenerator#generateSQLToken} 构造。调用方可通过 {@link SQLToken} 的契约使用该实现。
  * Order by token.
  */
 public final class OrderByToken extends SQLToken implements Attachable, RouteUnitAware {
@@ -40,16 +41,27 @@ public final class OrderByToken extends SQLToken implements Attachable, RouteUni
         this.routeUnitOrderByItems = routeUnitOrderByItems;
     }
     
+    /**
+     * 取得片段结束位置.
+     *
+     * @see SQLToken#getStopIndex
+     */
     @Override
     public int getStopIndex() {
         return getStartIndex();
     }
     
+    /**
+     * 此方法实现 {@link RouteUnitAware#toString} 定义的契约.
+     */
     @Override
     public String toString(final RouteUnit routeUnit) {
         return toString(routeUnitOrderByItems.get(routeUnit));
     }
     
+    /**
+     * 取 {@code toString} 的返回值作为本次调用结果.
+     */
     @Override
     public String toString() {
         return toString(orderByItems);

@@ -29,6 +29,8 @@ import java.util.LinkedList;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.metadata.reviser.ShardingMetaDataReviseEntry#getSchemaTableAggregationReviser} 构造。调用方可通过 {@link SchemaTableAggregationReviser}
+ * 的契约使用该实现。
  * Sharding schema table aggregation reviser.
  */
 @RequiredArgsConstructor
@@ -38,11 +40,21 @@ public final class ShardingSchemaTableAggregationReviser implements SchemaTableA
     
     private final Map<String, Collection<TableMetaData>> tableMetaDataMap = new LinkedHashMap<>();
     
+    /**
+     * 在此实现中调用 {@code add}.
+     *
+     * @see SchemaTableAggregationReviser#add
+     */
     @Override
     public void add(final TableMetaData metaData) {
         tableMetaDataMap.computeIfAbsent(metaData.getName(), key -> new LinkedList<>()).add(metaData);
     }
     
+    /**
+     * 由 {@link SchemaTableMetaDataAggregator} 发起调用，最终取 {@code aggregate} 的结果，返回类型为 {@code Collection<TableMetaData>}.
+     *
+     * @see SchemaTableAggregationReviser#aggregate
+     */
     @Override
     public Collection<TableMetaData> aggregate(final ShardingRule rule) {
         return new SchemaTableMetaDataAggregator(checkTableMetaDataEnabled).aggregate(tableMetaDataMap);

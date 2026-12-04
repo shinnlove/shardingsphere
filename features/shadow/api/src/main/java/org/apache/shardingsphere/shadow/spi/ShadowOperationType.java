@@ -20,6 +20,7 @@ package org.apache.shardingsphere.shadow.spi;
 import java.util.Optional;
 
 /**
+ * 枚举 影子库中的{@code ShadowOperationType} 取值。
  * Operation types supported by shadow.
  */
 public enum ShadowOperationType {

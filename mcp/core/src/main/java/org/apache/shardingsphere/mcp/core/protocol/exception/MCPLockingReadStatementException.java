@@ -20,6 +20,7 @@ package org.apache.shardingsphere.mcp.core.protocol.exception;
 import org.apache.shardingsphere.mcp.api.exception.MCPUnsupportedException;
 
 /**
+ * 在 MCP 服务 路径上报告 {@code MCPLockingReadStatement} 错误。可从 {@link org.apache.shardingsphere.mcp.core.tool.handler.execute.SQLStatementSafetyValidator#checkStatement} 的构造位置查看触发条件。
  * Exception for locking reads rejected by the MCP read-only SQL contract.
  */
 public final class MCPLockingReadStatementException extends MCPUnsupportedException {

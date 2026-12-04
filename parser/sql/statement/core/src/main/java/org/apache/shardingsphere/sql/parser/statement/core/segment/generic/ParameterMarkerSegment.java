@@ -20,11 +20,13 @@ package org.apache.shardingsphere.sql.parser.statement.core.segment.generic;
 import org.apache.shardingsphere.sql.parser.statement.core.segment.SQLSegment;
 
 /**
+ * 语法树中的 {@code PARAMETER MARKER} 节点。
  * Parameter marker segment.
  */
 public interface ParameterMarkerSegment extends SQLSegment {
     
     /**
+     * 取得参数位置。
      * Get parameter index.
      *
      * @return parameter index

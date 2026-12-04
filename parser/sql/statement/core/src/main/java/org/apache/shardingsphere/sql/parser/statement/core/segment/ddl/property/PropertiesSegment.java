@@ -28,14 +28,17 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
+ * 在语法树中表示 {@code PROPERTIES} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Properties segment.
  */
 @RequiredArgsConstructor
 @Getter
 public final class PropertiesSegment implements SQLSegment {
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     private final List<PropertySegment> properties = new LinkedList<>();

@@ -28,6 +28,7 @@ import java.util.Arrays;
 import java.util.Collection;
 
 /**
+ * 枚举 数据分片中的{@code ShardingStrategyType} 取值。
  * Sharding strategy type.
  */
 public enum ShardingStrategyType {
@@ -122,10 +123,11 @@ public enum ShardingStrategyType {
     };
     
     /**
+     * 创建配置。
      * Get the sharding strategy configuration.
      *
-     * @param shardingAlgorithmName sharding algorithm name
-     * @param shardingColumn sharding column
+     * @param shardingAlgorithmName 执行分片计算的算法名称 (sharding algorithm name)
+     * @param shardingColumn 分片列 (sharding column)
      * @return sharding strategy configuration
      */
     public abstract ShardingStrategyConfiguration createConfiguration(String shardingAlgorithmName, String shardingColumn);
@@ -154,9 +156,10 @@ public enum ShardingStrategyType {
     public abstract boolean isValid(String shardingColumn);
     
     /**
+     * 取得值的。
      * Returns the sharding strategy type.
      *
-     * @param name name
+     * @param name 名称 (name)
      * @return sharding strategy type
      * @throws UnsupportedSQLOperationException unsupported SQL operation exception
      */
@@ -169,9 +172,10 @@ public enum ShardingStrategyType {
     }
     
     /**
+     * 取得值的。
      * Returns the sharding strategy type.
      *
-     * @param config sharding strategy configuration
+     * @param config 配置对象 (sharding strategy configuration)
      * @return sharding strategy type
      */
     public static ShardingStrategyType getValueOf(final ShardingStrategyConfiguration config) {

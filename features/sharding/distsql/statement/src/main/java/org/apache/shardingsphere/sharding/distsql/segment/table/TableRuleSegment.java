@@ -26,6 +26,7 @@ import org.apache.shardingsphere.sharding.distsql.segment.strategy.ShardingStrat
 import java.util.Collection;
 
 /**
+ * 数据分片中的{@code TableRuleSegment}，保存{@code tableStrategySegment}、{@code databaseStrategySegment}。
  * Table rule segment.
  */
 @Getter

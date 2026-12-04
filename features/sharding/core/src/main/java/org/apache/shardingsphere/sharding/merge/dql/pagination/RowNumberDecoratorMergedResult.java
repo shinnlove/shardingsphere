@@ -24,6 +24,8 @@ import org.apache.shardingsphere.infra.merge.result.impl.decorator.DecoratorMerg
 import java.sql.SQLException;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.merge.dql.pagination.builder.dialect.OraclePaginationDecoratorMergedResultBuilder#build} 构造。调用方可通过 {@link DecoratorMergedResult}
+ * 的契约使用该实现。
  * Decorator merged result for row number pagination.
  */
 public final class RowNumberDecoratorMergedResult extends DecoratorMergedResult {
@@ -34,6 +36,13 @@ public final class RowNumberDecoratorMergedResult extends DecoratorMergedResult 
     
     private long rowNumber;
     
+    /**
+     * 由 {@code skipOffset()} 初始化 {@code skipAll}.
+     *
+     * @param mergedResult 归并后的结果游标
+     * @param paginationContext 分页上下文
+     * @throws SQLException 处理过程中抛出此异常
+     */
     public RowNumberDecoratorMergedResult(final MergedResult mergedResult, final PaginationContext paginationContext) throws SQLException {
         super(mergedResult);
         this.paginationContext = paginationContext;
@@ -51,6 +60,11 @@ public final class RowNumberDecoratorMergedResult extends DecoratorMergedResult 
         return false;
     }
     
+    /**
+     * 满足 {@code skipAll}时返回 {@code false}.
+     *
+     * @see DecoratorMergedResult#next
+     */
     @Override
     public boolean next() throws SQLException {
         if (skipAll) {

@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.distsql.statement.type.ral.queryable.QueryableRALStatement;
 
 /**
+ * 解析后的 DistSQL 语句节点 {@code ConvertYamlConfigurationStatement}。解析结果中的{@code filePath} 由这个节点保存。
  * Convert YAML configuration statement.
  */
 @RequiredArgsConstructor

@@ -29,6 +29,7 @@ import java.util.Map;
 import java.util.Properties;
 
 /**
+ * Proxy 后端执行中的{@code ProxyConfigurationLoadResult}，保存{@code modeConfiguration}、数据源集合、已启用的规则。
  * Proxy configuration load result.
  */
 @RequiredArgsConstructor

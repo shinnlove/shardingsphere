@@ -25,6 +25,7 @@ import org.apache.shardingsphere.mode.node.path.type.database.metadata.rule.Data
 import org.apache.shardingsphere.mode.node.path.type.database.metadata.rule.DatabaseRuleNodePath;
 
 /**
+ * 扩展 {@link RuleItemConfigurationChangedHandler}，提供 {@code UniqueRuleItemConfigurationChangedHandler} 的专用实现。
  * Unique rule item configuration changed handler.
  */
 public final class UniqueRuleItemConfigurationChangedHandler extends RuleItemConfigurationChangedHandler {
@@ -33,6 +34,11 @@ public final class UniqueRuleItemConfigurationChangedHandler extends RuleItemCon
         super(contextManager);
     }
     
+    /**
+     * 声明此监听器订阅的仓库节点路径.
+     *
+     * @see org.apache.shardingsphere.mode.manager.cluster.dispatch.handler.database.DatabaseChangedHandler#getSubscribedNodePath
+     */
     @Override
     public NodePath getSubscribedNodePath(final String databaseName) {
         return new DatabaseRuleNodePath(databaseName, NodePathPattern.IDENTIFIER, new DatabaseRuleItem(NodePathPattern.IDENTIFIER));

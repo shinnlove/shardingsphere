@@ -24,6 +24,7 @@ import org.apache.shardingsphere.distsql.segment.DistSQLSegment;
 import java.util.Properties;
 
 /**
+ * 事务管理中的{@code TransactionProviderSegment}，保存{@code providerType}、配置属性。
  * Transaction provider segment.
  */
 @RequiredArgsConstructor
@@ -32,5 +33,6 @@ public final class TransactionProviderSegment implements DistSQLSegment {
     
     private final String providerType;
     
+    /** 配置属性.  */
     private final Properties props;
 }

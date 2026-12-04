@@ -47,17 +47,19 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
+ * 为 {@code COMMON TABLE EXPRESSION DATA MODIFICATION} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Bind a data-modifying common table expression and its returned relation.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class CommonTableExpressionDataModificationBinder {
     
     /**
+     * 结合绑定上下文处理 {@code COMMON TABLE EXPRESSION DATA MODIFICATION}，为下游补齐能够从元数据取得的语义信息。
      * Bind an INSERT, UPDATE or DELETE statement and expose its RETURNING values in the parent scope.
      *
-     * @param segment common table expression
-     * @param context parent binder context
-     * @param tableContexts preceding table contexts
+     * @param segment 语句片段 (common table expression)
+     * @param context 上下文 (parent binder context)
+     * @param tableContexts 表上下文集合 (preceding table contexts)
      * @return bound common table expression
      */
     public static CommonTableExpressionSegment bind(final CommonTableExpressionSegment segment, final SQLStatementBinderContext context,
@@ -90,6 +92,12 @@ public final class CommonTableExpressionDataModificationBinder {
         return result;
     }
     
+    /**
+     * 为 {@link #bind} 计算所需结果，返回路径使用 {@code ((DeleteStatement) statement).getReturning()}.
+     *
+     * @param statement 语句
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<ReturningSegment> getReturning(final DMLStatement statement) {
         if (statement instanceof InsertStatement) {
             return ((InsertStatement) statement).getReturning();
@@ -112,6 +120,14 @@ public final class CommonTableExpressionDataModificationBinder {
         }
     }
     
+    /**
+     * 处理 {@code createOutputColumn} 时使用 {@link ColumnSegment}、{@link ColumnProjectionSegment}.
+     *
+     * @param startIndex 片段起始位置
+     * @param stopIndex 片段结束位置
+     * @param name 名称
+     * @return {@code ColumnProjectionSegment} 类型的结果
+     */
     private static ColumnProjectionSegment createOutputColumn(final int startIndex, final int stopIndex, final IdentifierValue name) {
         ColumnSegment result = new ColumnSegment(startIndex, stopIndex, name);
         result.setColumnBoundInfo(ColumnSegmentBinder.createColumnSegmentBoundInfo(result, null, TableSourceType.TEMPORARY_TABLE));

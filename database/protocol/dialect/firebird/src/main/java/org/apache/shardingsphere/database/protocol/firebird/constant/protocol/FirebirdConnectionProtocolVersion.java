@@ -24,6 +24,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 数据库线协议中的{@code FirebirdConnectionProtocolVersion}，保存{@code protocolVersionCache}。
  * Firebird connection protocol version cache.
  */
 @NoArgsConstructor(access = AccessLevel.NONE)
@@ -34,6 +35,7 @@ public final class FirebirdConnectionProtocolVersion {
     private final Map<Integer, FirebirdProtocolVersion> protocolVersionCache = new ConcurrentHashMap<>();
     
     /**
+     * 返回当前保存的 {@code INSTANCE}。
      * Get prepared statement registry instance.
      *
      * @return prepared statement registry instance
@@ -43,19 +45,21 @@ public final class FirebirdConnectionProtocolVersion {
     }
     
     /**
+     * 将调用交给 {@code protocolVersionCache.put}。
      * Set Firebird protocol version for connection.
      *
-     * @param connectionId connection ID
-     * @param protocolVersion Firebird protocol version to set
+     * @param connectionId 连接标识 (connection ID)
+     * @param protocolVersion 协议版本 (Firebird protocol version to set)
      */
     public void setProtocolVersion(final int connectionId, final FirebirdProtocolVersion protocolVersion) {
         protocolVersionCache.put(connectionId, protocolVersion);
     }
     
     /**
+     * 取 {@code protocolVersionCache.get} 的返回值作为本次调用结果。
      * Get the current Firebird protocol version for connection.
      *
-     * @param connectionId connection ID
+     * @param connectionId 连接标识 (connection ID)
      * @return Firebird protocol version
      */
     public FirebirdProtocolVersion getProtocolVersion(final int connectionId) {
@@ -63,9 +67,10 @@ public final class FirebirdConnectionProtocolVersion {
     }
     
     /**
+     * 将调用交给 {@code protocolVersionCache.remove}。
      * Unset protocol version for connection.
      *
-     * @param connectionId connection ID
+     * @param connectionId 连接标识 (connection ID)
      */
     public void unsetProtocolVersion(final int connectionId) {
         protocolVersionCache.remove(connectionId);

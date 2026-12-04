@@ -30,6 +30,7 @@ import java.util.Collections;
 import java.util.LinkedList;
 
 /**
+ * 由 {@link org.apache.shardingsphere.broadcast.route.engine.BroadcastRouteEngineFactory#getDALRouteEngine} 构造。调用方可通过 {@link BroadcastRouteEngine} 的契约使用该实现。
  * Broadcast route engine for table.
  */
 @HighFrequencyInvocation
@@ -38,6 +39,11 @@ public final class BroadcastTableBroadcastRouteEngine implements BroadcastRouteE
     
     private final Collection<String> broadcastTableNames;
     
+    /**
+     * 处理 {@code route} 时使用 {@link RouteContext}.
+     *
+     * @see BroadcastRouteEngine#route
+     */
     @Override
     public RouteContext route(final BroadcastRule rule) {
         RouteContext result = new RouteContext();
@@ -47,6 +53,12 @@ public final class BroadcastTableBroadcastRouteEngine implements BroadcastRouteE
         return result;
     }
     
+    /**
+     * 取得本次请求的路由映射.
+     *
+     * @param rule 当前规则
+     * @return 本次请求的路由映射
+     */
     private RouteContext getRouteContext(final BroadcastRule rule) {
         RouteContext result = new RouteContext();
         for (String each : rule.getDataSourceNames()) {
@@ -55,6 +67,13 @@ public final class BroadcastTableBroadcastRouteEngine implements BroadcastRouteE
         return result;
     }
     
+    /**
+     * 取得本次请求的路由映射.
+     *
+     * @param rule 当前规则
+     * @param logicTableNames 逻辑表名集合
+     * @return 本次请求的路由映射
+     */
     private RouteContext getRouteContext(final BroadcastRule rule, final Collection<String> logicTableNames) {
         RouteContext result = new RouteContext();
         Collection<RouteMapper> tableRouteMappers = getTableRouteMappers(logicTableNames);
@@ -65,6 +84,12 @@ public final class BroadcastTableBroadcastRouteEngine implements BroadcastRouteE
         return result;
     }
     
+    /**
+     * 处理 {@code getTableRouteMappers} 时使用 {@link RouteMapper}.
+     *
+     * @param logicTableNames 逻辑表名集合
+     * @return 结果
+     */
     private Collection<RouteMapper> getTableRouteMappers(final Collection<String> logicTableNames) {
         Collection<RouteMapper> result = new LinkedList<>();
         for (String each : logicTableNames) {

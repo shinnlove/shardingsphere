@@ -20,6 +20,7 @@ package org.apache.shardingsphere.proxy.frontend.firebird.authentication.authent
 import org.apache.shardingsphere.authentication.Authenticator;
 
 /**
+ * 定义 Proxy 前端协议中的扩展契约。可从实现 {@link org.apache.shardingsphere.proxy.frontend.firebird.authentication.authenticator.impl.FirebirdSRPAuthenticator} 进入具体处理。
  * Firebird authenticator.
  */
 public interface FirebirdAuthenticator extends Authenticator {

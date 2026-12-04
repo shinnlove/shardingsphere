@@ -20,10 +20,15 @@ package org.apache.shardingsphere.data.pipeline.core.ingest.position.type.placeh
 import org.apache.shardingsphere.data.pipeline.core.ingest.position.IngestPosition;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.preparer.inventory.splitter.InventoryDumperContextSplitter#createTableSplitDumperContext} 构造。调用方可通过 {@link IngestPosition}
+ * 的契约使用该实现。
  * Ingest placeholder position.
  */
 public final class IngestPlaceholderPosition implements IngestPosition {
     
+    /**
+     * 返回固定值 {@code ""}.
+     */
     @Override
     public String toString() {
         return "";

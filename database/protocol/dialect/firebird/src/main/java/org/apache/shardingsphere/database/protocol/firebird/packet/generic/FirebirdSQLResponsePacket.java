@@ -24,6 +24,7 @@ import org.apache.shardingsphere.database.protocol.firebird.packet.command.Fireb
 import org.apache.shardingsphere.database.protocol.firebird.payload.FirebirdPacketPayload;
 
 /**
+ * 表示 {@code FirebirdSQLResponse} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * SQL response packet for Firebird.
  */
 @Getter
@@ -43,6 +44,11 @@ public final class FirebirdSQLResponsePacket extends FirebirdPacket {
         data = row;
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final FirebirdPacketPayload payload) {
         payload.writeInt4(FirebirdCommandPacketType.SQL_RESPONSE.getValue());

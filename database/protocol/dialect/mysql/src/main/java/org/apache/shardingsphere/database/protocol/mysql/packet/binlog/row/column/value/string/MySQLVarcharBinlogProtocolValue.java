@@ -24,12 +24,19 @@ import org.apache.shardingsphere.database.protocol.mysql.payload.MySQLPacketPayl
 import java.io.Serializable;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.protocol.mysql.packet.binlog.row.column.value.MySQLBinlogProtocolValueFactory#registerStringTypeValue} 构造。调用方可通过
+ * {@link MySQLBinlogProtocolValue} 的契约使用该实现。
  * VARCHAR / VAR_STRING type value of MySQL binlog protocol.
  */
 public final class MySQLVarcharBinlogProtocolValue implements MySQLBinlogProtocolValue {
     
     private static final int VARCHAR_LENGTH_META_POINT = 256;
     
+    /**
+     * 从协议负载解码当前值.
+     *
+     * @see MySQLBinlogProtocolValue#read
+     */
     @Override
     public Serializable read(final MySQLBinlogColumnDef columnDef, final MySQLPacketPayload payload) {
         byte[] bytes = payload.readStringFixByBytes(VARCHAR_LENGTH_META_POINT > columnDef.getColumnMeta() ? payload.getByteBuf().readUnsignedByte() : payload.getByteBuf().readUnsignedShortLE());

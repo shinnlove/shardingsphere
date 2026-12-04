@@ -30,6 +30,7 @@ import java.sql.Types;
 import java.util.List;
 
 /**
+ * 物理 SQL 执行中的{@code RawResultSetMetaData}，保存列集合。
  * Raw result set meta data.
  */
 @RequiredArgsConstructor
@@ -37,11 +38,17 @@ public final class RawResultSetMetaData implements ResultSetMetaData {
     
     private final List<RawQueryResultColumnMetaData> columns;
     
+    /**
+     * 委托给 {@code columns.size} 并返回其结果.
+     */
     @Override
     public int getColumnCount() {
         return columns.size();
     }
     
+    /**
+     * 实现中调用 {@code isAutoIncrement}.
+     */
     @Override
     public boolean isAutoIncrement(final int column) throws SQLException {
         return getColumnMetaData(column).isAutoIncrement();
@@ -65,47 +72,74 @@ public final class RawResultSetMetaData implements ResultSetMetaData {
         return false;
     }
     
+    /**
+     * 实现中调用 {@code isNotNull}.
+     */
     @Override
     public int isNullable(final int column) throws SQLException {
         return getColumnMetaData(column).isNotNull() ? ResultSetMetaData.columnNoNulls : ResultSetMetaData.columnNullable;
     }
     
+    /**
+     * 实现中调用 {@code isSigned}.
+     */
     @Override
     public boolean isSigned(final int column) throws SQLException {
         return getColumnMetaData(column).isSigned();
     }
     
+    /**
+     * 实现中调用 {@code getLength}.
+     */
     @Override
     public int getColumnDisplaySize(final int column) throws SQLException {
         return getColumnMetaData(column).getLength();
     }
     
+    /**
+     * 取得结果列标签.
+     */
     @Override
     public String getColumnLabel(final int column) throws SQLException {
         return getColumnMetaData(column).getLabel();
     }
     
+    /**
+     * 取得列名.
+     */
     @Override
     public String getColumnName(final int column) throws SQLException {
         return getColumnMetaData(column).getName();
     }
     
+    /**
+     * 取得Schema名.
+     */
     @Override
     public String getSchemaName(final int column) throws SQLException {
         getColumnMetaData(column);
         return "";
     }
     
+    /**
+     * 实现中调用 {@code getLength}.
+     */
     @Override
     public int getPrecision(final int column) throws SQLException {
         return getColumnMetaData(column).getLength();
     }
     
+    /**
+     * 实现中调用 {@code getDecimals}.
+     */
     @Override
     public int getScale(final int column) throws SQLException {
         return getColumnMetaData(column).getDecimals();
     }
     
+    /**
+     * 取得表名.
+     */
     @Override
     public String getTableName(final int column) throws SQLException {
         return getColumnMetaData(column).getTableName();
@@ -117,11 +151,17 @@ public final class RawResultSetMetaData implements ResultSetMetaData {
         return "";
     }
     
+    /**
+     * 取得列类型.
+     */
     @Override
     public int getColumnType(final int column) throws SQLException {
         return getColumnMetaData(column).getType();
     }
     
+    /**
+     * 取得列类型名称.
+     */
     @Override
     public String getColumnTypeName(final int column) throws SQLException {
         return getColumnMetaData(column).getTypeName();
@@ -145,6 +185,9 @@ public final class RawResultSetMetaData implements ResultSetMetaData {
         return false;
     }
     
+    /**
+     * 取得列类型名称.
+     */
     @Override
     public String getColumnClassName(final int column) throws SQLException {
         return getColumnClassNameByType(getColumnMetaData(column).getType());
@@ -193,6 +236,13 @@ public final class RawResultSetMetaData implements ResultSetMetaData {
         }
     }
     
+    /**
+     * 满足 {@code column < 1 || column > columns.size()}时抛出 {@code SQLException}.
+     *
+     * @param column 列
+     * @return 列元数据
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private RawQueryResultColumnMetaData getColumnMetaData(final int column) throws SQLException {
         if (column < 1 || column > columns.size()) {
             throw new SQLException(String.format("Column index out of range: %s", column));
@@ -200,6 +250,9 @@ public final class RawResultSetMetaData implements ResultSetMetaData {
         return columns.get(column - 1);
     }
     
+    /**
+     * 校验失败的分支使用 {@code SQLFeatureNotSupportedException} 说明失败原因.
+     */
     @Override
     public <T> T unwrap(final Class<T> iface) throws SQLException {
         if (isWrapperFor(iface)) {
@@ -208,6 +261,9 @@ public final class RawResultSetMetaData implements ResultSetMetaData {
         throw new SQLFeatureNotSupportedException(String.format("`%s` cannot be unwrapped as `%s`", getClass().getName(), iface.getName()));
     }
     
+    /**
+     * 取 {@code iface.isInstance} 的返回值作为本次调用结果.
+     */
     @Override
     public boolean isWrapperFor(final Class<?> iface) {
         return iface.isInstance(this);

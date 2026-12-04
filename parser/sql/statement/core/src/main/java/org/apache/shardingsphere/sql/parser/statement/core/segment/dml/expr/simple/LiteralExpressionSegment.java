@@ -21,19 +21,23 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 在语法树中表示 {@code LITERAL EXPRESSION} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Literal expression segment.
  */
 @RequiredArgsConstructor
 @Getter
 public class LiteralExpressionSegment implements SimpleExpressionSegment {
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     private final Object literals;
     
     /**
+     * 最终按 {@code null == literals} 判断。
      * Judge whether this literal represents SQL NULL.
      *
      * @return true if this literal represents SQL NULL, otherwise false
@@ -42,6 +46,11 @@ public class LiteralExpressionSegment implements SimpleExpressionSegment {
         return null == literals;
     }
     
+    /**
+     * 取得文本.
+     *
+     * @see org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.ExpressionSegment#getText
+     */
     @Override
     public String getText() {
         return null == literals ? null : literals.toString();

@@ -21,6 +21,7 @@ import org.apache.shardingsphere.infra.exception.external.server.ShardingSphereS
 import org.apache.shardingsphere.infra.spi.ShardingSphereSPI;
 
 /**
+ * 报告 {@code ServiceProviderNotFound} 错误。可从 {@link org.apache.shardingsphere.infra.spi.type.typed.TypedSPILoader#checkService} 的构造位置查看触发条件。
  * Service provider not found exception.
  */
 public final class ServiceProviderNotFoundException extends ShardingSphereServerException {

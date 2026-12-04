@@ -30,15 +30,17 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.order.ite
 import java.util.Optional;
 
 /**
+ * 为 {@code INDEX ORDER BY ITEM} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Index order by item segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class IndexOrderByItemSegmentBinder {
     
     /**
+     * 结合绑定上下文处理 {@code INDEX ORDER BY ITEM}，为下游补齐能够从元数据取得的语义信息。
      * Bind index order by item segment.
      *
-     * @param segment index order by item segment
+     * @param segment 语句片段 (index order by item segment)
      * @param tableBinderContexts table binder contexts
      * @return bound index order by item segment
      */
@@ -49,6 +51,13 @@ public final class IndexOrderByItemSegmentBinder {
         return result;
     }
     
+    /**
+     * 查找绑定后的列.
+     *
+     * @param columnIndex 列下标
+     * @param tableBinderContexts table binder contexts
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<ColumnSegment> findBoundColumn(final int columnIndex, final Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts) {
         for (TableSegmentBinderContext each : tableBinderContexts.values()) {
             int index = 1;

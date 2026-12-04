@@ -21,12 +21,14 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
+ * 从 {@link #getTextValue} 可进入数据库线协议的处理逻辑。
  * Text Bool utility class of PostgreSQL.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class PostgreSQLTextBoolUtils {
     
     /**
+     * {@code jdbcBoolValue}为空时返回 {@code null}。
      * Get Boolean Text value in PostgreSQL text format.
      *
      * @param jdbcBoolValue bool value for jdbc

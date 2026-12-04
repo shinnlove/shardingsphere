@@ -32,6 +32,7 @@ import java.security.cert.X509Certificate;
 import java.util.Arrays;
 
 /**
+ * Proxy 前端协议中的{@code ProxySSLContext}，保存{@code sslContext}。
  * Proxy SSL context.
  */
 @Slf4j
@@ -63,6 +64,11 @@ public final class ProxySSLContext {
         log.info("Proxy frontend SSL/TLS is enabled. Supported protocols: {}", versions);
     }
     
+    /**
+     * 上层入口见 {@link #init}.
+     *
+     * @return 结果
+     */
     private static SslContextBuilder prepareSSLContextBuilder() {
         KeyPair keyPair = SSLUtils.generateRSAKeyPair();
         X509Certificate x509Certificate = SSLUtils.generateSelfSignedX509Certificate(keyPair);
@@ -72,6 +78,7 @@ public final class ProxySSLContext {
     }
     
     /**
+     * 返回当前保存的 {@code INSTANCE}。
      * Get instance.
      *
      * @return got instance 
@@ -81,6 +88,7 @@ public final class ProxySSLContext {
     }
     
     /**
+     * 最终按 {@code null != sslContext} 判断。
      * Is SSL enabled.
      *
      * @return is SSL enabled
@@ -90,6 +98,7 @@ public final class ProxySSLContext {
     }
     
     /**
+     * 取 {@code sslContext.newEngine} 的返回值作为本次调用结果。
      * Create a new {@link SSLEngine}.
      *
      * @param allocator allocator

@@ -21,12 +21,18 @@ import org.antlr.v4.runtime.tree.ParseTree;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 在 SQL 解析 路径上报告 {@code SQLASTVisitor} 错误。可从 {@link org.apache.shardingsphere.sql.parser.engine.core.database.visitor.SQLVisitorRule#valueOf} 的构造位置查看触发条件。
  * SQL AST visitor exception.
  */
 public final class SQLASTVisitorException extends ParseSQLException {
     
     private static final long serialVersionUID = 8597155168000874870L;
     
+    /**
+     * 以 {@code XOpenSQLState.SYNTAX_ERROR} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param parseTreeClass parse tree class
+     */
     public SQLASTVisitorException(final Class<? extends ParseTree> parseTreeClass) {
         super(XOpenSQLState.SYNTAX_ERROR, 1, "Can not accept SQL type '%s'.", parseTreeClass.getSimpleName());
     }

@@ -25,6 +25,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
+ * 从 {@link #fold} 可进入SQL 绑定的处理逻辑。
  * PostgreSQL identifier utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -83,6 +84,12 @@ public final class PostgreSQLIdentifierUtils {
         return decodeUnicodeEscapes(identifier.substring(UNICODE_QUOTE_PREFIX.length(), endQuoteIndex), getUnicodeEscapeCharacter(identifier.substring(endQuoteIndex + 1)));
     }
     
+    /**
+     * 上层入口见 {@link #unquoteUnicode}.
+     *
+     * @param uescapeClause uescape clause
+     * @return {@code char} 类型的结果
+     */
     private static char getUnicodeEscapeCharacter(final String uescapeClause) {
         Matcher matcher = UESCAPE_CLAUSE_PATTERN.matcher(uescapeClause);
         return matcher.matches() ? matcher.group(1).charAt(0) : DEFAULT_UNICODE_ESCAPE_CHARACTER;
@@ -110,6 +117,14 @@ public final class PostgreSQLIdentifierUtils {
         return escapeIndex + 1 < content.length() && escapeCharacter == content.charAt(escapeIndex + 1);
     }
     
+    /**
+     * 为 {@link #decodeUnicodeEscapes} 计算所需结果，返回路径使用 {@code digitsEndIndex}.
+     *
+     * @param result 结果
+     * @param content content
+     * @param escapeIndex escape index
+     * @return {@code int} 类型的结果
+     */
     private static int appendCodePoint(final StringBuilder result, final String content, final int escapeIndex) {
         boolean isLongEscape = escapeIndex + 1 < content.length() && '+' == content.charAt(escapeIndex + 1);
         int digitsBeginIndex = isLongEscape ? escapeIndex + 2 : escapeIndex + 1;
@@ -123,6 +138,12 @@ public final class PostgreSQLIdentifierUtils {
         return digitsEndIndex;
     }
     
+    /**
+     * 上层入口见 {@link #appendCodePoint}.
+     *
+     * @param digits digits
+     * @return {@code OptionalInt} 类型的结果
+     */
     private static OptionalInt parseCodePoint(final String digits) {
         for (int i = 0; i < digits.length(); i++) {
             if (-1 == Character.digit(digits.charAt(i), 16)) {

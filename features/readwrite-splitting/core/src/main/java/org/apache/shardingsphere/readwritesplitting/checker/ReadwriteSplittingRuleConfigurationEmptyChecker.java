@@ -21,15 +21,26 @@ import org.apache.shardingsphere.infra.config.rule.checker.DatabaseRuleConfigura
 import org.apache.shardingsphere.readwritesplitting.config.ReadwriteSplittingRuleConfiguration;
 
 /**
+ * 通过 {@link DatabaseRuleConfigurationEmptyChecker} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code ReadwriteSplittingRuleConfiguration.class}。
  * Readwrite-splitting rule configuration empty checker.
  */
 public final class ReadwriteSplittingRuleConfigurationEmptyChecker implements DatabaseRuleConfigurationEmptyChecker<ReadwriteSplittingRuleConfiguration> {
     
+    /**
+     * 以 {@code ruleConfig.getDataSourceGroups().isEmpty() && ruleConfig.getLoadBalancers().isEmpty()} 的结果判断当前条件.
+     *
+     * @see DatabaseRuleConfigurationEmptyChecker#isEmpty
+     */
     @Override
     public boolean isEmpty(final ReadwriteSplittingRuleConfiguration ruleConfig) {
         return ruleConfig.getDataSourceGroups().isEmpty() && ruleConfig.getLoadBalancers().isEmpty();
     }
     
+    /**
+     * 此实现的类型标识为 {@code ReadwriteSplittingRuleConfiguration.class}.
+     *
+     * @see DatabaseRuleConfigurationEmptyChecker#getType
+     */
     @Override
     public Class<ReadwriteSplittingRuleConfiguration> getType() {
         return ReadwriteSplittingRuleConfiguration.class;

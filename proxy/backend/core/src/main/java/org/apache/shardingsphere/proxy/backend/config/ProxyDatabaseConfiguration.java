@@ -26,6 +26,7 @@ import java.util.Collection;
 import java.util.Map;
 
 /**
+ * Proxy 后端执行中的{@code ProxyDatabaseConfiguration}，保存逻辑数据库名称、数据源集合、已启用的规则。
  * Proxy database configuration input.
  */
 @RequiredArgsConstructor

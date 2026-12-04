@@ -26,16 +26,23 @@ import java.util.LinkedList;
 import java.util.ServiceLoader;
 
 /**
+ * 封装一个 SPI 接口的发现结果。加载时取得提供者。接口标注 SingletonSPI 时复用单例，其他接口在取服务时重新实例化。
  * Registered ShardingSphere SPI.
  * 
  * @param <T> type of ShardingSphere SPI
  */
 class RegisteredShardingSphereSPI<T extends ShardingSphereSPI> {
     
+    /** 需要查找的 SPI 接口.  */
     private final Class<T> serviceInterface;
     
     private final Collection<T> services;
     
+    /**
+     * 由 {@code load()} 初始化 {@code services}.
+     *
+     * @param serviceInterface 需要查找的 SPI 接口
+     */
     RegisteredShardingSphereSPI(final Class<T> serviceInterface) {
         this.serviceInterface = serviceInterface;
         validate();
@@ -47,6 +54,11 @@ class RegisteredShardingSphereSPI<T extends ShardingSphereSPI> {
         Preconditions.checkArgument(serviceInterface.isInterface(), "SPI `%s` is not an interface.", serviceInterface);
     }
     
+    /**
+     * 遍历 JDK ServiceLoader 发现的提供者并保存，供此接口后续查询.
+     *
+     * @return 结果
+     */
     private Collection<T> load() {
         Collection<T> result = new LinkedList<>();
         for (T each : ServiceLoader.load(serviceInterface)) {
@@ -55,10 +67,20 @@ class RegisteredShardingSphereSPI<T extends ShardingSphereSPI> {
         return result;
     }
     
+    /**
+     * 按接口上的 SingletonSPI 选择复用已加载提供者或调用无参构造器取得新实例.
+     *
+     * @return 结果集合，元素类型为 {@code T}
+     */
     Collection<T> getServiceInstances() {
         return null == serviceInterface.getAnnotation(SingletonSPI.class) ? createNewServiceInstances() : getSingletonServiceInstances();
     }
     
+    /**
+     * 上层入口见 {@link #getServiceInstances}.
+     *
+     * @return 结果
+     */
     @SneakyThrows(ReflectiveOperationException.class)
     @SuppressWarnings("unchecked")
     private Collection<T> createNewServiceInstances() {
@@ -69,6 +91,11 @@ class RegisteredShardingSphereSPI<T extends ShardingSphereSPI> {
         return result;
     }
     
+    /**
+     * 返回当前保存的 {@code services}.
+     *
+     * @return 结果集合，元素类型为 {@code T}
+     */
     private Collection<T> getSingletonServiceInstances() {
         return services;
     }

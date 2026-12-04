@@ -49,15 +49,17 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.vi
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.view.DropViewStatement;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.binder.engine.SQLBindEngine#bindSQLStatement} 构造。
  * DDL statement bind engine.
  */
 public final class DDLStatementBindEngine {
     
     /**
+     * 处理 {@code bind} 时使用 {@link CursorStatementBinder}、{@link CreateTableStatementBinder}。
      * Bind DDL statement.
      *
-     * @param statement to be bound DDL statement
-     * @param binderContext binder context
+     * @param statement 语句 (to be bound DDL statement)
+     * @param binderContext 名称绑定上下文 (binder context)
      * @return bound DDL statement
      */
     public DDLStatement bind(final DDLStatement statement, final SQLStatementBinderContext binderContext) {

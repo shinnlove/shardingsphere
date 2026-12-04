@@ -21,6 +21,7 @@ import org.apache.shardingsphere.shadow.spi.ShadowAlgorithm;
 import org.apache.shardingsphere.shadow.spi.ShadowOperationType;
 
 /**
+ * 继承 {@link ShadowAlgorithm}，声明更具体的接口契约。
  * Column shadow algorithm.
  * 
  * @param <T> type of column shadow value

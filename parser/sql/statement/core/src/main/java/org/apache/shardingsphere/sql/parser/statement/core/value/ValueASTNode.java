@@ -20,6 +20,7 @@ package org.apache.shardingsphere.sql.parser.statement.core.value;
 import org.apache.shardingsphere.sql.parser.api.ASTNode;
 
 /**
+ * 定义 SQL 解析中的扩展契约。可从实现 {@link org.apache.shardingsphere.sql.parser.statement.core.value.keyword.KeywordValue} 进入具体处理。
  * Value AST node.
  *
  * @param <T> type of value
@@ -27,6 +28,7 @@ import org.apache.shardingsphere.sql.parser.api.ASTNode;
 public interface ValueASTNode<T> extends ASTNode {
     
     /**
+     * 取得值。
      * Get value.
      *
      * @return value

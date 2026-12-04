@@ -39,6 +39,7 @@ import java.util.Iterator;
 import java.util.List;
 
 /**
+ * 结果归并中的{@code MemoryMergedResult}，保存{@code memoryResultSetRows}、{@code currentResultSetRow}、{@code wasNull}。
  * Memory merged result.
  *
  * @param <T> type of rule
@@ -53,6 +54,15 @@ public abstract class MemoryMergedResult<T extends ShardingSphereRule> implement
     
     private boolean wasNull;
     
+    /**
+     * 由 {@code memoryQueryResultRows.iterator()} 初始化 {@code memoryResultSetRows}.
+     *
+     * @param rule 当前规则
+     * @param schema Schema
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param queryResults 各目标返回的查询结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     protected MemoryMergedResult(final T rule, final ShardingSphereSchema schema, final SQLStatementContext sqlStatementContext, final List<QueryResult> queryResults) throws SQLException {
         List<MemoryQueryResultRow> memoryQueryResultRows = init(rule, schema, sqlStatementContext, queryResults);
         memoryResultSetRows = memoryQueryResultRows.iterator();
@@ -63,6 +73,11 @@ public abstract class MemoryMergedResult<T extends ShardingSphereRule> implement
     
     protected abstract List<MemoryQueryResultRow> init(T rule, ShardingSphereSchema schema, SQLStatementContext sqlStatementContext, List<QueryResult> queryResults) throws SQLException;
     
+    /**
+     * 推进结果游标，返回是否存在下一行.
+     *
+     * @see MergedResult#next
+     */
     @Override
     public final boolean next() {
         if (memoryResultSetRows.hasNext()) {
@@ -72,6 +87,11 @@ public abstract class MemoryMergedResult<T extends ShardingSphereRule> implement
         return false;
     }
     
+    /**
+     * 取得值.
+     *
+     * @see MergedResult#getValue
+     */
     @Override
     public final Object getValue(final int columnIndex, final Class<?> type) throws SQLException {
         ShardingSpherePreconditions.checkNotContains(INVALID_MEMORY_TYPES, type, () -> new SQLFeatureNotSupportedException(String.format("Get value from `%s`", type.getName())));
@@ -80,6 +100,9 @@ public abstract class MemoryMergedResult<T extends ShardingSphereRule> implement
         return result;
     }
     
+    /**
+     * 此方法实现 {@link MergedResult#getCalendarValue} 定义的契约.
+     */
     @Override
     public final Object getCalendarValue(final int columnIndex, final Class<?> type, @SuppressWarnings("UseOfObsoleteDateTimeApi") final Calendar calendar) {
         // TODO implement with calendar
@@ -88,16 +111,31 @@ public abstract class MemoryMergedResult<T extends ShardingSphereRule> implement
         return result;
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     *
+     * @see MergedResult#getInputStream
+     */
     @Override
     public final InputStream getInputStream(final int columnIndex, final String type) throws SQLException {
         throw new SQLFeatureNotSupportedException(String.format("Get input stream from `%s`", type));
     }
     
+    /**
+     * 取得字符流.
+     *
+     * @see MergedResult#getCharacterStream
+     */
     @Override
     public Reader getCharacterStream(final int columnIndex) throws SQLException {
         throw new SQLFeatureNotSupportedException("Get Character stream");
     }
     
+    /**
+     * 返回当前保存的 {@code wasNull}.
+     *
+     * @see MergedResult#wasNull
+     */
     @Override
     public final boolean wasNull() {
         return wasNull;

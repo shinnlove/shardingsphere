@@ -31,17 +31,28 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link ShowStreamingListStatement} 对应的 DistSQL 查询操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Show streaming list executor.
  */
 public final class ShowStreamingListExecutor implements DistSQLQueryExecutor<ShowStreamingListStatement> {
     
     private final PipelineJobManager pipelineJobManager = new PipelineJobManager(new CDCJobType());
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ShowStreamingListStatement sqlStatement) {
         return Arrays.asList("id", "database", "tables", "job_item_count", "active", "create_time", "stop_time");
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ShowStreamingListStatement sqlStatement, final ContextManager contextManager) {
         return pipelineJobManager.getJobInfos(new PipelineContextKey(InstanceType.PROXY)).stream().map(each -> new LocalDataQueryResultRow(each.getMetaData().getJobId(),
@@ -49,6 +60,11 @@ public final class ShowStreamingListExecutor implements DistSQLQueryExecutor<Sho
                 each.getMetaData().getCreateTime(), each.getMetaData().getStopTime())).collect(Collectors.toList());
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShowStreamingListStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ShowStreamingListStatement> getType() {
         return ShowStreamingListStatement.class;

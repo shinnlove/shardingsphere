@@ -24,6 +24,7 @@ import lombok.ToString;
 import java.util.Collection;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.connector.core.metadata.data.loader.MetaDataLoader#loadByDefault} 构造。
 * Schema meta data.
 */
 @RequiredArgsConstructor

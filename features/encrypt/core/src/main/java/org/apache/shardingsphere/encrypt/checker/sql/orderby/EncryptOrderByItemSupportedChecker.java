@@ -36,11 +36,15 @@ import java.util.LinkedList;
 import java.util.Optional;
 
 /**
+ * 扩展 {@link SupportedSQLChecker}，提供 {@code EncryptOrderByItemSupportedChecker} 的专用实现。
  * Order by item supported checker for encrypt.
  */
 @HighFrequencyInvocation
 public final class EncryptOrderByItemSupportedChecker implements SupportedSQLChecker<SQLStatementContext, EncryptRule> {
     
+    /**
+     * 此方法实现 {@link SupportedSQLChecker#isCheck} 定义的契约.
+     */
     @Override
     public boolean isCheck(final SQLStatementContext sqlStatementContext) {
         if (sqlStatementContext instanceof SelectStatementContext) {
@@ -49,6 +53,12 @@ public final class EncryptOrderByItemSupportedChecker implements SupportedSQLChe
         return false;
     }
     
+    /**
+     * 由 {@link #isCheck} 和 {@link #containsSubqueryOrderByItem} 复用该处理步骤.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @return 条件满足时返回 true
+     */
     private boolean containsOrderByItem(final SelectStatementContext sqlStatementContext) {
         if (!sqlStatementContext.getOrderByContext().getItems().isEmpty() && !sqlStatementContext.getOrderByContext().isGenerated()) {
             return true;
@@ -56,6 +66,12 @@ public final class EncryptOrderByItemSupportedChecker implements SupportedSQLChe
         return containsSubqueryOrderByItem(sqlStatementContext.getSubqueryContexts().values());
     }
     
+    /**
+     * 上层入口见 {@link #containsOrderByItem}.
+     *
+     * @param subqueryContexts 子查询上下文集合
+     * @return 条件满足时返回 true
+     */
     private boolean containsSubqueryOrderByItem(final Collection<SelectStatementContext> subqueryContexts) {
         for (SelectStatementContext each : subqueryContexts) {
             if (containsOrderByItem(each)) {
@@ -65,6 +81,11 @@ public final class EncryptOrderByItemSupportedChecker implements SupportedSQLChe
         return false;
     }
     
+    /**
+     * 在此实现中调用 {@code getOrderByColumns}.
+     *
+     * @see SupportedSQLChecker#check
+     */
     @Override
     public void check(final EncryptRule rule, final ShardingSphereDatabase database, final ShardingSphereSchema currentSchema, final SQLStatementContext sqlStatementContext) {
         for (ColumnSegment each : getOrderByColumns(sqlStatementContext)) {
@@ -72,6 +93,12 @@ public final class EncryptOrderByItemSupportedChecker implements SupportedSQLChe
         }
     }
     
+    /**
+     * 上层入口见 {@link #check}.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @return 顺序依据各列
+     */
     private Collection<ColumnSegment> getOrderByColumns(final SQLStatementContext sqlStatementContext) {
         Collection<ColumnSegment> result = new LinkedList<>();
         if (sqlStatementContext instanceof SelectStatementContext) {
@@ -80,6 +107,12 @@ public final class EncryptOrderByItemSupportedChecker implements SupportedSQLChe
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #getOrderByColumns}.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @return 查询顺序依据各列
+     */
     private Collection<ColumnSegment> getSelectOrderByColumns(final SelectStatementContext sqlStatementContext) {
         Collection<ColumnSegment> result = new LinkedList<>();
         if (!sqlStatementContext.getOrderByContext().isGenerated()) {
@@ -95,6 +128,12 @@ public final class EncryptOrderByItemSupportedChecker implements SupportedSQLChe
         return result;
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnsupportedEncryptSQLException} 说明失败原因.
+     *
+     * @param rule 当前规则
+     * @param columnSegment 列片段
+     */
     private void checkColumnOrderByItem(final EncryptRule rule, final ColumnSegment columnSegment) {
         Optional<EncryptTable> encryptTable = rule.findEncryptTable(columnSegment.getColumnBoundInfo().getOriginalTable().getValue());
         String columnName = columnSegment.getIdentifier().getValue();

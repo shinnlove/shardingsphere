@@ -21,6 +21,7 @@ import lombok.EqualsAndHashCode;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.merge.dql.groupby.GroupByValue#normalizeForEquality} 构造。
  * Comparable wrapper for byte arrays ordered by unsigned lexicographic comparison, matching MySQL VARBINARY collation.
  *
  * <p>Used by {@code OrderByValue}, {@code GroupByValue}, and {@code GroupByRowComparator} so that {@code byte[]} values

@@ -23,6 +23,7 @@ import org.apache.shardingsphere.sqlfederation.compiler.planner.cache.ExecutionP
 import org.apache.shardingsphere.sqlfederation.config.SQLFederationCacheOption;
 
 /**
+ * 联邦查询中的{@code SQLFederationCompilerEngine}，保存{@code sqlStatementCompilerEngine}。
  * SQL federation compiler engine.
  */
 public final class SQLFederationCompilerEngine {
@@ -34,10 +35,11 @@ public final class SQLFederationCompilerEngine {
     }
     
     /**
+     * 取 {@code sqlStatementCompilerEngine.compile} 的返回值作为本次调用结果。
      * Compile sql statement to execution plan.
      *
-     * @param cacheKey execution plan cache key
-     * @param useCache use cache
+     * @param cacheKey 缓存键 (execution plan cache key)
+     * @param useCache 是否启用缓存 (use cache)
      * @return sql federation execution plan
      */
     public SQLFederationExecutionPlan compile(final ExecutionPlanCacheKey cacheKey, final boolean useCache) {

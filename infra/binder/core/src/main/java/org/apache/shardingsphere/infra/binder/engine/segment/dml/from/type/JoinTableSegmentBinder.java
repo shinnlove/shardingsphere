@@ -52,16 +52,18 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 为 {@code JOIN TABLE} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Join table segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class JoinTableSegmentBinder {
     
     /**
+     * 结合绑定上下文处理 {@code JOIN TABLE}，为下游补齐能够从元数据取得的语义信息。
      * Bind join table segment.
      *
-     * @param segment join table segment
-     * @param binderContext SQL statement binder context
+     * @param segment 语句片段 (join table segment)
+     * @param binderContext 名称绑定上下文 (SQL statement binder context)
      * @param tableBinderContexts table binder contexts
      * @param outerTableBinderContexts outer table binder contexts
      * @return bound join table segment
@@ -97,6 +99,15 @@ public final class JoinTableSegmentBinder {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #bind}.
+     *
+     * @param segments 片段集合
+     * @param binderContext 名称绑定上下文
+     * @param tableBinderContexts table binder contexts
+     * @param outerTableBinderContexts outer table binder contexts
+     * @return 结果
+     */
     private static Collection<ExpressionSegment> bindQueryPartitionListSegments(final Collection<ExpressionSegment> segments, final SQLStatementBinderContext binderContext,
                                                                                 final Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts,
                                                                                 final Multimap<CaseInsensitiveString, TableSegmentBinderContext> outerTableBinderContexts) {
@@ -107,6 +118,12 @@ public final class JoinTableSegmentBinder {
         return result;
     }
     
+    /**
+     * 处理 {@code getDerivedUsingColumns} 时使用 {@link ColumnSegment}.
+     *
+     * @param usingColumnsByNaturalJoin using columns by natural join
+     * @return 结果
+     */
     private static Collection<ColumnSegment> getDerivedUsingColumns(final Map<String, ProjectionSegment> usingColumnsByNaturalJoin) {
         Collection<ColumnSegment> result = new LinkedList<>();
         for (ProjectionSegment each : usingColumnsByNaturalJoin.values()) {
@@ -118,6 +135,13 @@ public final class JoinTableSegmentBinder {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #bind}.
+     *
+     * @param usingColumns using columns
+     * @param tableBinderContexts table binder contexts
+     * @return 结果
+     */
     private static List<ColumnSegment> bindUsingColumns(final Collection<ColumnSegment> usingColumns, final Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts) {
         List<ColumnSegment> result = new LinkedList<>();
         for (ColumnSegment each : usingColumns) {
@@ -126,6 +150,15 @@ public final class JoinTableSegmentBinder {
         return result;
     }
     
+    /**
+     * 满足 {@code segment.getUsing().isEmpty() && !segment.isNatural()}时返回 {@code projectionSegments}.
+     *
+     * @param segment 语句片段
+     * @param databaseType 数据库方言类型
+     * @param usingColumnsByNaturalJoin using columns by natural join
+     * @param tableBinderContexts table binder contexts
+     * @return 结果
+     */
     private static Collection<ProjectionSegment> getDerivedJoinTableProjectionSegments(final JoinTableSegment segment, final DatabaseType databaseType,
                                                                                        final Map<String, ProjectionSegment> usingColumnsByNaturalJoin,
                                                                                        final Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts) {
@@ -144,6 +177,14 @@ public final class JoinTableSegmentBinder {
         return result;
     }
     
+    /**
+     * 取得投影片段集合.
+     *
+     * @param segment 语句片段
+     * @param joinOrderOption join order option
+     * @param tableBinderContexts table binder contexts
+     * @return 投影片段集合
+     */
     private static Collection<ProjectionSegment> getProjectionSegments(final JoinTableSegment segment, final DialectJoinOption joinOrderOption,
                                                                        final Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts) {
         Collection<ProjectionSegment> result = new LinkedList<>();
@@ -157,6 +198,13 @@ public final class JoinTableSegmentBinder {
         return result;
     }
     
+    /**
+     * 取得投影片段集合.
+     *
+     * @param tableSegment 表片段
+     * @param tableBinderContexts table binder contexts
+     * @return 投影片段集合
+     */
     private static Collection<ProjectionSegment> getProjectionSegments(final TableSegment tableSegment, final Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts) {
         Collection<ProjectionSegment> result = new LinkedList<>();
         if (tableSegment instanceof SimpleTableSegment) {
@@ -176,6 +224,13 @@ public final class JoinTableSegmentBinder {
         return result;
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因.
+     *
+     * @param tableBinderContexts table binder contexts
+     * @param tableAliasOrName 表别名或名称
+     * @return 投影片段集合依据表别名或名称
+     */
     private static Collection<ProjectionSegment> getProjectionSegmentsByTableAliasOrName(final Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts,
                                                                                          final String tableAliasOrName) {
         ShardingSpherePreconditions.checkNotNull(tableAliasOrName, () -> new IllegalStateException("Table alias or name for shorthand projection segment owner can not be null."));
@@ -184,6 +239,13 @@ public final class JoinTableSegmentBinder {
         return tableBinderContexts.get(CaseInsensitiveString.of(tableAliasOrName)).iterator().next().getProjectionSegments();
     }
     
+    /**
+     * 上层入口见 {@link #bind}.
+     *
+     * @param segment 语句片段
+     * @param tableBinderContexts table binder contexts
+     * @return 结果
+     */
     private static Map<String, ProjectionSegment> getUsingColumnsByNaturalJoin(final JoinTableSegment segment, final Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts) {
         Map<String, ProjectionSegment> result = new CaseInsensitiveMap<>();
         Collection<ProjectionSegment> leftProjections = getProjectionSegments(segment.getLeft(), tableBinderContexts);
@@ -198,6 +260,14 @@ public final class JoinTableSegmentBinder {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #getDerivedJoinTableProjectionSegments}.
+     *
+     * @param projectionSegments 投影片段集合
+     * @param usingColumns using columns
+     * @param joinType join type
+     * @return 结果
+     */
     private static Map<String, ProjectionSegment> getUsingColumns(final Collection<ProjectionSegment> projectionSegments, final Collection<ColumnSegment> usingColumns, final String joinType) {
         Multimap<CaseInsensitiveString, ProjectionSegment> columnLabelProjectionSegments = LinkedHashMultimap.create();
         for (ProjectionSegment projectionSegment : projectionSegments) {
@@ -217,6 +287,13 @@ public final class JoinTableSegmentBinder {
         return result;
     }
     
+    /**
+     * 为 {@link #getDerivedJoinTableProjectionSegments} 计算所需结果，返回路径使用 {@code result.values()}.
+     *
+     * @param projectionSegments 投影片段集合
+     * @param usingColumns using columns
+     * @return 结果集合，元素类型为 {@code ProjectionSegment}
+     */
     private static Collection<ProjectionSegment> getJoinUsingColumnsByProjectionOrder(final Collection<ProjectionSegment> projectionSegments, final Map<String, ProjectionSegment> usingColumns) {
         Map<String, ProjectionSegment> result = new CaseInsensitiveMap<>(usingColumns.size(), 1F);
         for (ProjectionSegment each : projectionSegments) {
@@ -228,6 +305,13 @@ public final class JoinTableSegmentBinder {
         return result.values();
     }
     
+    /**
+     * 上层入口见 {@link #getDerivedJoinTableProjectionSegments}.
+     *
+     * @param projectionSegments 投影片段集合
+     * @param usingColumns using columns
+     * @return 结果
+     */
     private static Collection<ProjectionSegment> getJoinRemainingColumns(final Collection<ProjectionSegment> projectionSegments, final Map<String, ProjectionSegment> usingColumns) {
         Collection<ProjectionSegment> result = new LinkedList<>();
         for (ProjectionSegment each : projectionSegments) {

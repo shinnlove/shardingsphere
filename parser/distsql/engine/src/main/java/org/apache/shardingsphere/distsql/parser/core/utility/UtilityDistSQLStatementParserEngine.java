@@ -26,14 +26,16 @@ import org.apache.shardingsphere.sql.parser.engine.exception.SQLParsingException
 import org.apache.shardingsphere.sql.parser.statement.core.statement.SQLStatement;
 
 /**
+ * 由 {@link org.apache.shardingsphere.distsql.parser.engine.api.DistSQLStatementParserEngine#parse} 构造。
  * SQL statement parser engine for utility DistSQL.
  */
 public final class UtilityDistSQLStatementParserEngine {
     
     /**
+     * 完成 {@code parse} 后返回 {@code getSQLStatement(sql, (ParseASTNode) astNode)}.
      * Parse SQL.
      *
-     * @param sql SQL to be parsed
+     * @param sql SQL (SQL to be parsed)
      * @return SQL statement
      */
     public SQLStatement parse(final String sql) {
@@ -41,6 +43,13 @@ public final class UtilityDistSQLStatementParserEngine {
         return getSQLStatement(sql, (ParseASTNode) astNode);
     }
     
+    /**
+     * 使用 Utility DistSQL 的词法和语法分析器构造 AST，解析失败时按 SQL 解析异常报告.
+     *
+     * @param sql SQL
+     * @return {@code ASTNode} 类型的结果
+     * @throws SQLParsingException 命中方法体中的异常分支
+     */
     private ASTNode parseToASTNode(final String sql) {
         try {
             return SQLParserFactory.newInstance(sql, UtilityDistSQLLexer.class, UtilityDistSQLParser.class).parse();
@@ -49,6 +58,14 @@ public final class UtilityDistSQLStatementParserEngine {
         }
     }
     
+    /**
+     * 满足 {@code parseASTNode.getRootNode() instanceof ErrorNode}时抛出 {@code SQLParsingException}.
+     *
+     * @param sql SQL
+     * @param parseASTNode 解析AST节点
+     * @return 已解析的 SQL 语句
+     * @throws SQLParsingException 命中方法体中的异常分支
+     */
     private SQLStatement getSQLStatement(final String sql, final ParseASTNode parseASTNode) {
         if (parseASTNode.getRootNode() instanceof ErrorNode) {
             throw new SQLParsingException(sql);

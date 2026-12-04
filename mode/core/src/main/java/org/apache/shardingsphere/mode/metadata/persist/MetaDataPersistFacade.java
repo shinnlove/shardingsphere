@@ -46,6 +46,7 @@ import java.util.Properties;
 import java.util.stream.Collectors;
 
 /**
+ * 运行模式与元数据治理中的{@code MetaDataPersistFacade}，保存持久化仓库、{@code versionService}、{@code dataSourceUnitService}。
  * Meta data persist service.
  */
 @Getter
@@ -67,6 +68,11 @@ public final class MetaDataPersistFacade {
     
     private final StatisticsPersistService statisticsService;
     
+    /**
+     * 初始化 {@code versionService}，由 {@code VersionPersistService} 承担该对象内的相应职责.
+     *
+     * @param repository 持久化仓库
+     */
     public MetaDataPersistFacade(final PersistRepository repository) {
         this.repository = repository;
         versionService = new VersionPersistService(repository);
@@ -79,10 +85,11 @@ public final class MetaDataPersistFacade {
     }
     
     /**
+     * 持久化全局规则配置。
      * Persist global rule configurations.
      *
-     * @param globalRuleConfigs global rule configurations
-     * @param props properties
+     * @param globalRuleConfigs 全局规则配置集合 (global rule configurations)
+     * @param props 配置属性 (properties)
      */
     public void persistGlobalRuleConfiguration(final Collection<RuleConfiguration> globalRuleConfigs, final Properties props) {
         globalRuleService.persist(globalRuleConfigs);
@@ -90,12 +97,13 @@ public final class MetaDataPersistFacade {
     }
     
     /**
+     * 持久化配置集合。
      * Persist configurations.
      *
-     * @param databaseName database name
-     * @param databaseConfig database configuration
-     * @param dataSources data sources
-     * @param rules rules
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param databaseConfig 数据库配置 (database configuration)
+     * @param dataSources 数据源集合 (data sources)
+     * @param rules 已启用的规则 (rules)
      */
     public void persistConfigurations(final String databaseName, final DatabaseConfiguration databaseConfig, final Map<String, DataSource> dataSources, final Collection<ShardingSphereRule> rules) {
         Map<String, DataSourcePoolProperties> propsMap = getDataSourcePoolPropertiesMap(databaseConfig);
@@ -118,15 +126,22 @@ public final class MetaDataPersistFacade {
         return result;
     }
     
+    /**
+     * 取得数据源连接池属性集合映射.
+     *
+     * @param databaseConfig 数据库配置
+     * @return 数据源连接池属性集合映射
+     */
     private Map<String, DataSourcePoolProperties> getDataSourcePoolPropertiesMap(final DatabaseConfiguration databaseConfig) {
         return databaseConfig.getStorageUnits().entrySet().stream()
                 .collect(Collectors.toMap(Entry::getKey, entry -> entry.getValue().getDataSourcePoolProperties(), (oldValue, currentValue) -> oldValue, LinkedHashMap::new));
     }
     
     /**
+     * 加载数据源配置集合。
      * Load data source configurations.
      *
-     * @param databaseName database name
+     * @param databaseName 逻辑数据库名称 (database name)
      * @return data source configurations
      */
     public Map<String, DataSourceConfiguration> loadDataSourceConfigurations(final String databaseName) {

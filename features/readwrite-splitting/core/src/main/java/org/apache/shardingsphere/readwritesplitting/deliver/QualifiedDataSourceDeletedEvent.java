@@ -23,6 +23,8 @@ import org.apache.shardingsphere.infra.metadata.database.schema.QualifiedDataSou
 import org.apache.shardingsphere.infra.util.event.DeliverEvent;
 
 /**
+ * 由 {@link org.apache.shardingsphere.readwritesplitting.rule.attribute.ReadwriteSplittingStaticDataSourceRuleAttribute#deleteStorageNodeDataSources} 构造。调用方可通过 {@link DeliverEvent}
+ * 的契约使用该实现。
  * Qualified data source deleted event.
  */
 @RequiredArgsConstructor

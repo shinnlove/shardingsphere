@@ -32,6 +32,7 @@ import java.util.Arrays;
 import java.util.Locale;
 
 /**
+ * 数据库线协议中的{@code FirebirdSRPAuthenticationData}，保存{@code sha1Md}、{@code clientProofHashAlgorithm}、{@code clientPublicKey}。
  * SRP authentication plugin data for Firebird.
  * Basically a copy of SrpClient implementation from Jaybird JDBC driver but for server side.
  *
@@ -72,6 +73,14 @@ public final class FirebirdSRPAuthenticationData {
     
     private byte[] sessionKey;
     
+    /**
+     * 初始化 {@code clientPublicKey}，由 {@code BigInteger} 承担该对象内的相应职责.
+     *
+     * @param hashAlgorithm hash algorithm
+     * @param username 用户名
+     * @param password 密码
+     * @param userPublicKey user public key
+     */
     @SneakyThrows(NoSuchAlgorithmException.class)
     public FirebirdSRPAuthenticationData(final String hashAlgorithm, final String username, final String password, final String userPublicKey) {
         sha1Md = MessageDigest.getInstance("SHA-1");
@@ -83,14 +92,32 @@ public final class FirebirdSRPAuthenticationData {
         publicKey = computePublicKey();
     }
     
+    /**
+     * 创建 {@code BigInteger} 作为返回值.
+     *
+     * @param bytes 字节数组
+     * @return {@code BigInteger} 类型的结果
+     */
     private static BigInteger fromBigByteArray(final byte[] bytes) {
         return new BigInteger(1, bytes);
     }
     
+    /**
+     * 由 {@link #pad} 和 {@link #computeServerSessionKey} 复用该处理步骤.
+     *
+     * @param n n
+     * @return {@code byte[]} 类型的结果
+     */
     private static byte[] toBigByteArray(final BigInteger n) {
         return stripLeadingZeroes(n.toByteArray());
     }
     
+    /**
+     * 满足 {@code bytes[0] != 0}时返回 {@code bytes}.
+     *
+     * @param bytes 字节数组
+     * @return {@code byte[]} 类型的结果
+     */
     private static byte[] stripLeadingZeroes(final byte[] bytes) {
         if (bytes[0] != 0) {
             return bytes;
@@ -132,6 +159,11 @@ public final class FirebirdSRPAuthenticationData {
         return fromBigByteArray(sha1(pad(x), pad(y)));
     }
     
+    /**
+     * 创建 {@code BigInteger} 作为返回值.
+     *
+     * @return {@code BigInteger} 类型的结果
+     */
     private static BigInteger generateSecret() {
         return new BigInteger(SRP_KEY_SIZE, RANDOM);
     }
@@ -188,6 +220,13 @@ public final class FirebirdSRPAuthenticationData {
         return ByteArrayHelper.toHexString(pad(publicKey));
     }
     
+    /**
+     * 异常分支抛出 {@code DatabaseProtocolException}.
+     *
+     * @param arrays arrays
+     * @return {@code byte[]} 类型的结果
+     * @throws DatabaseProtocolException 命中方法体中的异常分支
+     */
     private byte[] clientProofHash(final byte[]... arrays) {
         try {
             MessageDigest md = MessageDigest.getInstance(clientProofHashAlgorithm);
@@ -201,6 +240,7 @@ public final class FirebirdSRPAuthenticationData {
     }
     
     /**
+     * 满足 {@code Strings.isNullOrEmpty(login)}时返回 {@code login}。
      * Normalizes a login by uppercasing unquoted usernames, or stripping and unescaping (double) quoted user names.
      *
      * @param login login to process
@@ -216,6 +256,12 @@ public final class FirebirdSRPAuthenticationData {
         return login.toUpperCase(Locale.ROOT);
     }
     
+    /**
+     * 为 {@link #normalizeLogin} 计算所需结果，返回路径使用 {@code sb.toString()}.
+     *
+     * @param login login
+     * @return {@code String} 类型的结果
+     */
     private static String normalizeQuotedLogin(final String login) {
         StringBuilder sb = new StringBuilder(login.length() - 2);
         sb.append(login, 1, login.length() - 1);

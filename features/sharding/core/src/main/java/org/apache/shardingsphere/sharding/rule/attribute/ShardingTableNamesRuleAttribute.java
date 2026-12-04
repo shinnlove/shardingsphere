@@ -25,6 +25,7 @@ import org.apache.shardingsphere.sharding.rule.ShardingTable;
 import java.util.Collection;
 
 /**
+ * 数据分片中的{@code ShardingTableNamesRuleAttribute}，保存{@code logicalTableNames}、{@code actualTableNames}。
  * Sharding table mapper rule attribute.
  */
 public final class ShardingTableNamesRuleAttribute implements TableMapperRuleAttribute {
@@ -33,38 +34,75 @@ public final class ShardingTableNamesRuleAttribute implements TableMapperRuleAtt
     
     private final Collection<String> actualTableNames;
     
+    /**
+     * 由 {@code createLogicalTableNames(shardingTables)} 初始化 {@code logicalTableNames}.
+     *
+     * @param shardingTables 分片表集合
+     */
     public ShardingTableNamesRuleAttribute(final Collection<ShardingTable> shardingTables) {
         logicalTableNames = createLogicalTableNames(shardingTables);
         actualTableNames = createActualTableNames(shardingTables);
     }
     
+    /**
+     * 创建逻辑参与语句的表名集合.
+     *
+     * @param shardingTables 分片表集合
+     * @return 结果
+     */
     private Collection<String> createLogicalTableNames(final Collection<ShardingTable> shardingTables) {
         Collection<String> result = new CaseInsensitiveSet<>(shardingTables.size());
         shardingTables.forEach(each -> result.add(each.getLogicTable()));
         return result;
     }
     
+    /**
+     * 创建实际参与语句的表名集合.
+     *
+     * @param shardingTables 分片表集合
+     * @return 结果
+     */
     private Collection<String> createActualTableNames(final Collection<ShardingTable> shardingTables) {
         Collection<String> result = new CaseInsensitiveSet<>();
         shardingTables.stream().flatMap(each -> each.getActualDataNodes().stream()).map(DataNode::getTableName).forEach(result::add);
         return result;
     }
     
+    /**
+     * 返回逻辑参与语句的表名集合.
+     *
+     * @see TableMapperRuleAttribute#getLogicTableNames
+     */
     @Override
     public Collection<String> getLogicTableNames() {
         return logicalTableNames;
     }
     
+    /**
+     * 返回实际参与语句的表名集合.
+     *
+     * @see TableMapperRuleAttribute#getActualTableNames
+     */
     @Override
     public Collection<String> getActualTableNames() {
         return actualTableNames;
     }
     
+    /**
+     * 返回逻辑参与语句的表名集合.
+     *
+     * @see TableMapperRuleAttribute#getDistributedTableNames
+     */
     @Override
     public Collection<String> getDistributedTableNames() {
         return logicalTableNames;
     }
     
+    /**
+     * 返回逻辑参与语句的表名集合.
+     *
+     * @see TableMapperRuleAttribute#getEnhancedTableNames
+     */
     @Override
     public Collection<String> getEnhancedTableNames() {
         return logicalTableNames;

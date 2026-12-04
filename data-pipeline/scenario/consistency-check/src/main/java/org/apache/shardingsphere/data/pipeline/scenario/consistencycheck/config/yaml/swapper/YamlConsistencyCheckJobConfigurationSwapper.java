@@ -25,10 +25,17 @@ import org.apache.shardingsphere.infra.spi.type.typed.TypedSPILoader;
 import org.apache.shardingsphere.infra.util.yaml.YamlEngine;
 
 /**
+ * 将 YAML 节点转换为 {@code ConsistencyCheckJobConfiguration}，供规则或配置的 Java API 使用。可在
+ * {@link org.apache.shardingsphere.data.pipeline.scenario.consistencycheck.ConsistencyCheckJobType#getOption} 查看构造位置。
  * YAML consistency check job configuration swapper.
  */
 public final class YamlConsistencyCheckJobConfigurationSwapper implements YamlPipelineJobConfigurationSwapper<YamlConsistencyCheckJobConfiguration, ConsistencyCheckJobConfiguration> {
     
+    /**
+     * 将 Java 配置写成对应的 YAML 配置节点.
+     *
+     * @see org.apache.shardingsphere.infra.util.yaml.swapper.YamlConfigurationSwapper#swapToYamlConfiguration
+     */
     @Override
     public YamlConsistencyCheckJobConfiguration swapToYamlConfiguration(final ConsistencyCheckJobConfiguration data) {
         YamlConsistencyCheckJobConfiguration result = new YamlConsistencyCheckJobConfiguration();
@@ -40,12 +47,22 @@ public final class YamlConsistencyCheckJobConfigurationSwapper implements YamlPi
         return result;
     }
     
+    /**
+     * 从 YAML 节点还原对应的 Java 配置对象.
+     *
+     * @see YamlPipelineJobConfigurationSwapper#swapToObject
+     */
     @Override
     public ConsistencyCheckJobConfiguration swapToObject(final YamlConsistencyCheckJobConfiguration yamlConfig) {
         DatabaseType databaseType = null == yamlConfig.getSourceDatabaseType() ? null : TypedSPILoader.getService(DatabaseType.class, yamlConfig.getSourceDatabaseType());
         return new ConsistencyCheckJobConfiguration(yamlConfig.getJobId(), yamlConfig.getParentJobId(), yamlConfig.getAlgorithmTypeName(), yamlConfig.getAlgorithmProps(), databaseType);
     }
     
+    /**
+     * 从 YAML 节点还原对应的 Java 配置对象.
+     *
+     * @see YamlPipelineJobConfigurationSwapper#swapToObject
+     */
     @Override
     public ConsistencyCheckJobConfiguration swapToObject(final String jobParam) {
         return null == jobParam ? null : swapToObject(YamlEngine.unmarshal(jobParam, YamlConsistencyCheckJobConfiguration.class, true));

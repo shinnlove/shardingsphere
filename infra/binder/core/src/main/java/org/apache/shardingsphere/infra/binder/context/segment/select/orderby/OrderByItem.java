@@ -23,6 +23,7 @@ import lombok.Setter;
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.order.item.OrderByItemSegment;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.binder.context.segment.select.groupby.engine.GroupByContextEngine#createGroupByContext} 构造。
  * Order by item.
  */
 @RequiredArgsConstructor
@@ -34,6 +35,9 @@ public final class OrderByItem {
     
     private int index;
     
+    /**
+     * 满足 {@code !(obj instanceof OrderByItem)}时返回 {@code false}.
+     */
     @Override
     public boolean equals(final Object obj) {
         if (!(obj instanceof OrderByItem)) {

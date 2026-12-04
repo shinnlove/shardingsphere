@@ -31,6 +31,7 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 执行与 {@link ShowTransactionRuleStatement} 对应的 DistSQL 查询操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Show transaction rule executor.
  */
 @Setter
@@ -38,22 +39,42 @@ public final class ShowTransactionRuleExecutor implements DistSQLQueryExecutor<S
     
     private TransactionRule rule;
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ShowTransactionRuleStatement sqlStatement) {
         return Arrays.asList("default_type", "provider_type", "props");
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ShowTransactionRuleStatement sqlStatement, final ContextManager contextManager) {
         TransactionRuleConfiguration ruleConfig = rule.getConfiguration();
         return Collections.singleton(new LocalDataQueryResultRow(ruleConfig.getDefaultType(), ruleConfig.getProviderType(), ruleConfig.getProps()));
     }
     
+    /**
+     * 适用的规则类型为 {@code TransactionRule.class}.
+     *
+     * @see DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<TransactionRule> getRuleClass() {
         return TransactionRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShowTransactionRuleStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ShowTransactionRuleStatement> getType() {
         return ShowTransactionRuleStatement.class;

@@ -57,6 +57,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 
 /**
+ * 通过 {@link ClusterPersistRepository} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "ZooKeeper"}。
  * Registry repository of ZooKeeper.
  */
 public final class ZookeeperRepository implements ClusterPersistRepository {
@@ -69,6 +70,11 @@ public final class ZookeeperRepository implements ClusterPersistRepository {
     
     private CuratorFramework client;
     
+    /**
+     * 处理 {@code init} 时使用 {@link ZookeeperProperties}、{@link SessionConnectionReconnectListener}.
+     *
+     * @see ClusterPersistRepository#init
+     */
     @Override
     public void init(final ClusterPersistRepositoryConfiguration config, final ComputeNodeInstanceContext computeNodeInstanceContext) {
         ZookeeperProperties zookeeperProps = new ZookeeperProperties(config.getProps());
@@ -77,6 +83,13 @@ public final class ZookeeperRepository implements ClusterPersistRepository {
         initCuratorClient(zookeeperProps);
     }
     
+    /**
+     * 为 {@link #init} 计算所需结果，返回路径使用 {@code builder.build()}.
+     *
+     * @param config 配置对象
+     * @param zookeeperProps zookeeper props
+     * @return {@code CuratorFramework} 类型的结果
+     */
     private CuratorFramework buildCuratorClient(final ClusterPersistRepositoryConfiguration config, final ZookeeperProperties zookeeperProps) {
         int retryIntervalMilliseconds = zookeeperProps.getValue(ZookeeperPropertyKey.RETRY_INTERVAL_MILLISECONDS);
         int maxRetries = zookeeperProps.getValue(ZookeeperPropertyKey.MAX_RETRIES);
@@ -111,6 +124,11 @@ public final class ZookeeperRepository implements ClusterPersistRepository {
         return builder.build();
     }
     
+    /**
+     * 校验失败的分支使用 {@code OperationTimeoutException} 说明失败原因.
+     *
+     * @param zookeeperProps zookeeper props
+     */
     private void initCuratorClient(final ZookeeperProperties zookeeperProps) {
         client.start();
         try {
@@ -127,6 +145,11 @@ public final class ZookeeperRepository implements ClusterPersistRepository {
         }
     }
     
+    /**
+     * 取得子节点键集合.
+     *
+     * @see org.apache.shardingsphere.mode.spi.repository.PersistRepository#getChildrenKeys
+     */
     @Override
     public List<String> getChildrenKeys(final String key) {
         try {
@@ -141,6 +164,11 @@ public final class ZookeeperRepository implements ClusterPersistRepository {
         }
     }
     
+    /**
+     * 在此实现中调用 {@code isExisted}.
+     *
+     * @see org.apache.shardingsphere.mode.spi.repository.PersistRepository#persist
+     */
     @Override
     public void persist(final String key, final String value) {
         try {
@@ -156,6 +184,11 @@ public final class ZookeeperRepository implements ClusterPersistRepository {
         }
     }
     
+    /**
+     * 在此实现中调用 {@code forPath}.
+     *
+     * @see org.apache.shardingsphere.mode.spi.repository.PersistRepository#update
+     */
     @Override
     public void update(final String key, final String value) {
         try {
@@ -167,6 +200,11 @@ public final class ZookeeperRepository implements ClusterPersistRepository {
         }
     }
     
+    /**
+     * 异常分支抛出 {@code ClusterRepositoryPersistException}.
+     *
+     * @see org.apache.shardingsphere.mode.spi.repository.PersistRepository#query
+     */
     @Override
     public String query(final String key) {
         try {
@@ -180,6 +218,11 @@ public final class ZookeeperRepository implements ClusterPersistRepository {
         }
     }
     
+    /**
+     * 由 {@link #persist} 和 {@link #persistEphemeral} 复用该处理步骤.
+     *
+     * @see org.apache.shardingsphere.mode.spi.repository.PersistRepository#isExisted
+     */
     @Override
     public boolean isExisted(final String key) {
         try {
@@ -192,6 +235,11 @@ public final class ZookeeperRepository implements ClusterPersistRepository {
         }
     }
     
+    /**
+     * 在此实现中调用 {@code isExisted}.
+     *
+     * @see ClusterPersistRepository#persistEphemeral
+     */
     @Override
     public void persistEphemeral(final String key, final String value) {
         try {
@@ -206,6 +254,9 @@ public final class ZookeeperRepository implements ClusterPersistRepository {
         }
     }
     
+    /**
+     * 此方法实现 {@link ClusterPersistRepository#persistExclusiveEphemeral} 定义的契约.
+     */
     @Override
     public boolean persistExclusiveEphemeral(final String key, final String value) {
         try {
@@ -220,11 +271,21 @@ public final class ZookeeperRepository implements ClusterPersistRepository {
         return true;
     }
     
+    /**
+     * 取得分布式锁.
+     *
+     * @see ClusterPersistRepository#getDistributedLock
+     */
     @Override
     public Optional<DistributedLock> getDistributedLock(final String lockKey) {
         return Optional.of(new ZookeeperDistributedLock(lockKey, client));
     }
     
+    /**
+     * 在此实现中调用 {@code isExisted}.
+     *
+     * @see org.apache.shardingsphere.mode.spi.repository.PersistRepository#delete
+     */
     @Override
     public void delete(final String key) {
         try {
@@ -238,6 +299,11 @@ public final class ZookeeperRepository implements ClusterPersistRepository {
         }
     }
     
+    /**
+     * 满足 {@code null != dataListeners.get(key)}时提前结束本次处理.
+     *
+     * @see ClusterPersistRepository#watch
+     */
     @Override
     public void watch(final String key, final DataChangedEventListener listener) {
         if (null != dataListeners.get(key)) {
@@ -263,6 +329,11 @@ public final class ZookeeperRepository implements ClusterPersistRepository {
         dataListeners.computeIfAbsent(key, curator -> curatorCacheListener);
     }
     
+    /**
+     * {@code cacheListener}为空时提前结束本次处理.
+     *
+     * @see ClusterPersistRepository#removeDataListener
+     */
     @Override
     public void removeDataListener(final String key) {
         CuratorCacheListener cacheListener = dataListeners.remove(key);
@@ -272,6 +343,9 @@ public final class ZookeeperRepository implements ClusterPersistRepository {
         Optional.ofNullable(caches.remove(key)).ifPresent(optional -> optional.listenable().removeListener(cacheListener));
     }
     
+    /**
+     * 此方法实现 {@link org.apache.shardingsphere.mode.spi.repository.PersistRepository#close} 定义的契约.
+     */
     @Override
     public void close() {
         caches.values().forEach(CuratorCache::close);
@@ -291,6 +365,11 @@ public final class ZookeeperRepository implements ClusterPersistRepository {
         }
     }
     
+    /**
+     * 此实现的类型标识为 {@code "ZooKeeper"}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#getType
+     */
     @Override
     public String getType() {
         return "ZooKeeper";

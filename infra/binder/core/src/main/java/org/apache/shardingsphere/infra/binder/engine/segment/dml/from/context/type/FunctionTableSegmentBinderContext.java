@@ -29,6 +29,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.binder.engine.segment.dml.from.TableSegmentBinder#bind} 创建，用于在该次处理过程中传递上下文。
  * Function table segment binder context.
  */
 public final class FunctionTableSegmentBinderContext implements TableSegmentBinderContext {
@@ -37,16 +38,20 @@ public final class FunctionTableSegmentBinderContext implements TableSegmentBind
     
     private final OwnerSegment originalOwner;
     
+    /**
+     * 由 {@code Collections.emptyMap()} 初始化 {@code columnLabelProjectionSegments}.
+     */
     public FunctionTableSegmentBinderContext() {
         columnLabelProjectionSegments = Collections.emptyMap();
         originalOwner = null;
     }
     
     /**
+     * 初始化 {@code columnLabelProjectionSegments}，由 {@code CaseInsensitiveMap<>} 承担该对象内的相应职责。
      * Create a function source context with its declared alias; a null owner represents an unaliased source.
      *
-     * @param projectionSegments declared function output columns
-     * @param owner declared source alias, or null when absent
+     * @param projectionSegments 投影片段集合 (declared function output columns)
+     * @param owner 限定该名称的对象 (declared source alias, or null when absent)
      */
     public FunctionTableSegmentBinderContext(final Collection<ProjectionSegment> projectionSegments, final OwnerSegment owner) {
         columnLabelProjectionSegments = new CaseInsensitiveMap<>(projectionSegments.size(), 1F);
@@ -54,21 +59,41 @@ public final class FunctionTableSegmentBinderContext implements TableSegmentBind
         originalOwner = owner;
     }
     
+    /**
+     * 使用 Optional 表示查找结果.底层值为空时返回 Optional.empty().
+     *
+     * @see TableSegmentBinderContext#findProjectionSegmentByColumnLabel
+     */
     @Override
     public Optional<ProjectionSegment> findProjectionSegmentByColumnLabel(final String columnLabel) {
         return Optional.ofNullable(columnLabelProjectionSegments.get(columnLabel));
     }
     
+    /**
+     * 取 {@code columnLabelProjectionSegments.values} 的返回值作为本次调用结果.
+     *
+     * @see TableSegmentBinderContext#getProjectionSegments
+     */
     @Override
     public Collection<ProjectionSegment> getProjectionSegments() {
         return columnLabelProjectionSegments.values();
     }
     
+    /**
+     * 取得表来源类型.
+     *
+     * @see TableSegmentBinderContext#getTableSourceType
+     */
     @Override
     public TableSourceType getTableSourceType() {
         return TableSourceType.TEMPORARY_TABLE;
     }
     
+    /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果.
+     *
+     * @see TableSegmentBinderContext#getOriginalOwner
+     */
     @Override
     public Optional<OwnerSegment> getOriginalOwner() {
         return Optional.ofNullable(originalOwner);

@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import java.util.Arrays;
 
 /**
+ * 枚举 数据管道中的{@code PostgreSQLDDLColumnType} 取值。
  * DDL column type for PostgreSQL.
  */
 @RequiredArgsConstructor

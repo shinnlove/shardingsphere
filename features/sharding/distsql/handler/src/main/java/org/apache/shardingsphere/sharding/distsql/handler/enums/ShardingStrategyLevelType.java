@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.sharding.distsql.handler.enums;
 
 /**
+ * 枚举 数据分片中的{@code ShardingStrategyLevelType} 取值。
  * Sharding strategy level enum.
  */
 public enum ShardingStrategyLevelType {

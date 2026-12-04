@@ -23,6 +23,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dal.FromDatab
 import java.util.Optional;
 
 /**
+ * 数据分片中的{@code ShowShardingTableRulesUsedAlgorithmStatement}，保存{@code shardingAlgorithmName}。
  * Show sharding table rules used algorithm statement.
  */
 public final class ShowShardingTableRulesUsedAlgorithmStatement extends ShowDatabaseRulesStatement {
@@ -35,6 +36,7 @@ public final class ShowShardingTableRulesUsedAlgorithmStatement extends ShowData
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get algorithm name.
      *
      * @return algorithm name.

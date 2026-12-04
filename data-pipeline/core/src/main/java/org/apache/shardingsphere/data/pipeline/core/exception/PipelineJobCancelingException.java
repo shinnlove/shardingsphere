@@ -20,6 +20,8 @@ package org.apache.shardingsphere.data.pipeline.core.exception;
 import lombok.NoArgsConstructor;
 
 /**
+ * 在 数据管道 路径上报告 {@code PipelineJobCanceling} 错误。可从
+ * {@link org.apache.shardingsphere.data.pipeline.core.ingest.dumper.inventory.query.calculator.AbstractRecordTableInventoryCalculator#allQuery} 的构造位置查看触发条件。
  * Pipeline job canceling exception.
  */
 @NoArgsConstructor

@@ -26,6 +26,7 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 表示 {@code DROP MATERIALIZED VIEW} 的语句模型。解析结果中的{@code views}、{@code ifExists} 由这个节点保存。
  * Drop materialized view statement.
  */
 @Getter
@@ -39,6 +40,13 @@ public final class DropMaterializedViewStatement extends DDLStatement {
         this(databaseType, Collections.emptyList(), false);
     }
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param views views
+     * @param ifExists if exists
+     */
     public DropMaterializedViewStatement(final DatabaseType databaseType, final Collection<SimpleTableSegment> views, final boolean ifExists) {
         super(databaseType);
         this.views = views;

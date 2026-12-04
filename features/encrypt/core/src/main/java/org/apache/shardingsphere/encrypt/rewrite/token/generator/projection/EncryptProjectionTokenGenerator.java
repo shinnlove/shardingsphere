@@ -69,6 +69,7 @@ import java.util.Map.Entry;
 import java.util.Optional;
 
 /**
+ * 识别 {@code EncryptProjection} 对应的改写位置，向 SQL 改写上下文提供替换或插入所需的标记。可在 {@link EncryptSelectProjectionTokenGenerator#generateSQLTokens} 查看构造位置。
  * Projection token generator for encrypt.
  */
 @HighFrequencyInvocation
@@ -85,6 +86,14 @@ public final class EncryptProjectionTokenGenerator {
     
     private final DatabaseIdentifierContext identifierContext;
     
+    /**
+     * 初始化 {@code dialectDatabaseMetaData}，由 {@code DatabaseTypeRegistry} 承担该对象内的相应职责.
+     *
+     * @param previousSQLTokens previous SQL tokens
+     * @param databaseType 数据库方言类型
+     * @param rule 当前规则
+     * @param identifierContext 标识符上下文
+     */
     public EncryptProjectionTokenGenerator(final List<SQLToken> previousSQLTokens, final DatabaseType databaseType, final EncryptRule rule, final DatabaseIdentifierContext identifierContext) {
         this.previousSQLTokens = previousSQLTokens;
         this.databaseType = databaseType;
@@ -94,9 +103,10 @@ public final class EncryptProjectionTokenGenerator {
     }
     
     /**
+     * 上层入口见 {@link #generateExpressionSQLTokens}。
      * Generate SQL tokens.
      *
-     * @param sqlStatementContext SQL statement context
+     * @param sqlStatementContext 已绑定的语句上下文 (SQL statement context)
      * @return generated SQL tokens
      */
     public Collection<SQLToken> generateSQLTokens(final SQLStatementContext sqlStatementContext) {
@@ -132,6 +142,12 @@ public final class EncryptProjectionTokenGenerator {
         return result;
     }
     
+    /**
+     * 取得子查询上下文集合.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @return 子查询上下文集合
+     */
     private Map<Integer, SelectStatementContext> getSubqueryContexts(final SQLStatementContext sqlStatementContext) {
         if (sqlStatementContext instanceof SelectStatementContext) {
             return ((SelectStatementContext) sqlStatementContext).getSubqueryContexts();
@@ -139,14 +155,32 @@ public final class EncryptProjectionTokenGenerator {
         return Collections.emptyMap();
     }
     
+    /**
+     * 将调用交给 {@code SubqueryNestedInBinaryOperationEncryptorChecker.checkIsSame}.
+     *
+     * @param binaryExpression 二进制表达式
+     */
     private void checkBinaryOperationEncryptor(final BinaryOperationExpression binaryExpression) {
         SubqueryNestedInBinaryOperationEncryptorChecker.checkIsSame(binaryExpression.getLeft(), binaryExpression.getRight(), rule, "binary operation with subquery");
     }
     
+    /**
+     * 将调用交给 {@code SubqueryNestedInBinaryOperationEncryptorChecker.checkIsSame}.
+     *
+     * @param inExpression 中表达式
+     */
     private void checkInExpressionEncryptor(final InExpression inExpression) {
         SubqueryNestedInBinaryOperationEncryptorChecker.checkIsSame(inExpression.getLeft(), inExpression.getRight(), rule, "IN expression with subquery");
     }
     
+    /**
+     * 上层入口见 {@link #generateSQLTokens}.
+     *
+     * @param expressionSegment 表达式片段
+     * @param subqueryContexts 子查询上下文集合
+     * @param processedSubqueryIndexes processed subquery indexes
+     * @param sqlTokens sql tokens
+     */
     private void generateExpressionSQLTokens(final ExpressionSegment expressionSegment, final Map<Integer, SelectStatementContext> subqueryContexts,
                                              final Collection<Integer> processedSubqueryIndexes, final Collection<SQLToken> sqlTokens) {
         Integer subqueryStartIndex = getSubqueryStartIndex(expressionSegment);
@@ -158,6 +192,12 @@ public final class EncryptProjectionTokenGenerator {
         }
     }
     
+    /**
+     * 取得子查询片段起始位置.
+     *
+     * @param expressionSegment 表达式片段
+     * @return 子查询片段起始位置
+     */
     private Integer getSubqueryStartIndex(final ExpressionSegment expressionSegment) {
         if (expressionSegment instanceof SubqueryExpressionSegment) {
             return ((SubqueryExpressionSegment) expressionSegment).getSubquery().getStartIndex();
@@ -174,6 +214,12 @@ public final class EncryptProjectionTokenGenerator {
         return null;
     }
     
+    /**
+     * 上层入口见 {@link #generateSQLTokens}.
+     *
+     * @param selectStatementContext 选择语句上下文
+     * @return 结果
+     */
     private Collection<SQLToken> generateSelectSQLTokens(final SelectStatementContext selectStatementContext) {
         Collection<SQLToken> result = new LinkedList<>();
         for (ProjectionSegment each : selectStatementContext.getSqlStatement().getProjections().getProjections()) {
@@ -190,6 +236,13 @@ public final class EncryptProjectionTokenGenerator {
         return result;
     }
     
+    /**
+     * 生成改写标记.
+     *
+     * @param selectStatementContext 选择语句上下文
+     * @param columnSegment 列片段
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<SubstitutableColumnNameToken> generateSQLToken(final SelectStatementContext selectStatementContext, final ColumnProjectionSegment columnSegment) {
         ColumnProjection columnProjection = buildColumnProjection(columnSegment);
         String columnName = columnProjection.getOriginalColumn().getValue();
@@ -205,6 +258,14 @@ public final class EncryptProjectionTokenGenerator {
         return Optional.empty();
     }
     
+    /**
+     * 生成改写标记.
+     *
+     * @param segment 语句片段
+     * @param actualColumns 实际各列
+     * @param selectStatementContext 选择语句上下文
+     * @return {@code SubstitutableColumnNameToken} 类型的结果
+     */
     private SubstitutableColumnNameToken generateSQLToken(final ShorthandProjectionSegment segment, final Collection<Projection> actualColumns, final SelectStatementContext selectStatementContext) {
         DatabaseType databaseType = selectStatementContext.getSqlStatement().getDatabaseType();
         SubqueryType subqueryType = selectStatementContext.getSubqueryType();
@@ -227,6 +288,12 @@ public final class EncryptProjectionTokenGenerator {
         return new SubstitutableColumnNameToken(startIndex, segment.getStopIndex(), projections, databaseType, selectStatementContext.getSqlStatement().getProjections().isTableShorthand());
     }
     
+    /**
+     * 取得片段起始位置.
+     *
+     * @param columnSegment 列片段
+     * @return 片段起始位置
+     */
     private int getStartIndex(final ColumnProjectionSegment columnSegment) {
         if (columnSegment.getColumn().getLeftParentheses().isPresent()) {
             return columnSegment.getColumn().getLeftParentheses().get().getStartIndex();
@@ -234,6 +301,12 @@ public final class EncryptProjectionTokenGenerator {
         return columnSegment.getColumn().getOwner().isPresent() ? columnSegment.getColumn().getOwner().get().getStartIndex() : columnSegment.getColumn().getStartIndex();
     }
     
+    /**
+     * 取得片段结束位置.
+     *
+     * @param columnSegment 列片段
+     * @return 片段结束位置
+     */
     private int getStopIndex(final ColumnProjectionSegment columnSegment) {
         if (columnSegment.getAliasSegment().isPresent()) {
             return columnSegment.getAliasSegment().get().getStopIndex();
@@ -241,12 +314,27 @@ public final class EncryptProjectionTokenGenerator {
         return columnSegment.getColumn().getRightParentheses().isPresent() ? columnSegment.getColumn().getRightParentheses().get().getStopIndex() : columnSegment.getColumn().getStopIndex();
     }
     
+    /**
+     * 构建列投影.
+     *
+     * @param segment 语句片段
+     * @return {@code ColumnProjection} 类型的结果
+     */
     private ColumnProjection buildColumnProjection(final ColumnProjectionSegment segment) {
         IdentifierValue owner = segment.getColumn().getOwner().map(OwnerSegment::getIdentifier).orElse(null);
         return new ColumnProjection(owner, segment.getColumn().getIdentifier(), segment.getAliasName().isPresent() ? segment.getAlias().orElse(null) : null, databaseType,
                 segment.getColumn().getLeftParentheses().orElse(null), segment.getColumn().getRightParentheses().orElse(null), segment.getColumn().getColumnBoundInfo());
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnsupportedSQLOperationException} 说明失败原因.
+     *
+     * @param encryptColumn 加密列
+     * @param columnProjection 列投影
+     * @param subqueryType 子查询类型
+     * @return 结果集合，元素类型为 {@code Projection}
+     * @throws UnsupportedSQLOperationException 语句属于当前路径不支持的操作
+     */
     private Collection<Projection> generateProjections(final EncryptColumn encryptColumn, final ColumnProjection columnProjection, final SubqueryType subqueryType) {
         if (null == subqueryType || SubqueryType.PROJECTION == subqueryType) {
             return Collections.singleton(generateProjection(encryptColumn, columnProjection));
@@ -267,6 +355,13 @@ public final class EncryptProjectionTokenGenerator {
                 "Projections not in simple select, table subquery, join subquery, predicate subquery and insert select subquery are not supported in encrypt feature.");
     }
     
+    /**
+     * 生成投影.
+     *
+     * @param encryptColumn 加密列
+     * @param columnProjection 列投影
+     * @return {@code Projection} 类型的结果
+     */
     private Projection generateProjection(final EncryptColumn encryptColumn, final ColumnProjection columnProjection) {
         String encryptColumnName = getEncryptColumnName(columnProjection, encryptColumn);
         QuoteCharacter quoteCharacter = getQuoteCharacter(columnProjection);
@@ -276,6 +371,13 @@ public final class EncryptProjectionTokenGenerator {
                 databaseType, columnProjection.getLeftParentheses().orElse(null), columnProjection.getRightParentheses().orElse(null));
     }
     
+    /**
+     * 处理 {@code generateViewDefinitionProjection} 时使用 {@link IdentifierValue}、{@link ColumnProjection}.
+     *
+     * @param encryptColumn 加密列
+     * @param columnProjection 列投影
+     * @return {@code ColumnProjection} 类型的结果
+     */
     private ColumnProjection generateViewDefinitionProjection(final EncryptColumn encryptColumn, final ColumnProjection columnProjection) {
         String encryptColumnName = getEncryptColumnName(columnProjection, encryptColumn);
         QuoteCharacter quoteCharacter = getQuoteCharacter(columnProjection);
@@ -284,12 +386,25 @@ public final class EncryptProjectionTokenGenerator {
                 databaseType, columnProjection.getLeftParentheses().orElse(null), columnProjection.getRightParentheses().orElse(null));
     }
     
+    /**
+     * 由 {@link #generateProjection} 和 {@link #generateViewDefinitionProjection} 复用该处理步骤.
+     *
+     * @param columnProjection 列投影
+     * @return {@code QuoteCharacter} 类型的结果
+     */
     private QuoteCharacter getQuoteCharacter(final ColumnProjection columnProjection) {
         return TableSourceType.PHYSICAL_TABLE == columnProjection.getColumnBoundInfo().getTableSourceType()
                 ? dialectDatabaseMetaData.getQuoteCharacter()
                 : columnProjection.getName().getQuoteCharacter();
     }
     
+    /**
+     * 取得加密列名.
+     *
+     * @param columnProjection 列投影
+     * @param encryptColumn 加密列
+     * @return 加密列名
+     */
     private String getEncryptColumnName(final ColumnProjection columnProjection, final EncryptColumn encryptColumn) {
         IdentifierValue columnName = columnProjection.getName();
         return TableSourceType.TEMPORARY_TABLE == columnProjection.getColumnBoundInfo().getTableSourceType()
@@ -297,10 +412,24 @@ public final class EncryptProjectionTokenGenerator {
                 : encryptColumn.getCipher().getName();
     }
     
+    /**
+     * 取 {@code generateCipherProjectionsInTableSegmentSubquery} 的返回值作为本次调用结果.
+     *
+     * @param encryptColumn 加密列
+     * @param columnProjection 列投影
+     * @return 结果集合，元素类型为 {@code Projection}
+     */
     private Collection<Projection> generateProjectionsInTableSegmentSubquery(final EncryptColumn encryptColumn, final ColumnProjection columnProjection) {
         return generateCipherProjectionsInTableSegmentSubquery(encryptColumn, columnProjection);
     }
     
+    /**
+     * 处理 {@code generateCipherProjectionsInTableSegmentSubquery} 时使用 {@link IdentifierValue}、{@link ColumnProjection}.
+     *
+     * @param encryptColumn 加密列
+     * @param columnProjection 列投影
+     * @return 结果
+     */
     private Collection<Projection> generateCipherProjectionsInTableSegmentSubquery(final EncryptColumn encryptColumn, final ColumnProjection columnProjection) {
         Collection<Projection> result = new LinkedList<>();
         IdentifierValue cipherColumnName = TableSourceType.TEMPORARY_TABLE == columnProjection.getColumnBoundInfo().getTableSourceType()
@@ -319,6 +448,14 @@ public final class EncryptProjectionTokenGenerator {
         return result;
     }
     
+    /**
+     * 取得加密列别名中表片段子查询.
+     *
+     * @param columnProjection 列投影
+     * @param columnAlias 列别名
+     * @param suffix 后缀
+     * @return 加密列别名中表片段子查询
+     */
     private IdentifierValue getEncryptColumnAliasInTableSegmentSubquery(final ColumnProjection columnProjection, final IdentifierValue columnAlias, final EncryptDerivedColumnSuffix suffix) {
         if (TableSourceType.TEMPORARY_TABLE == columnProjection.getColumnBoundInfo().getTableSourceType()) {
             return columnProjection.getAlias()
@@ -327,6 +464,14 @@ public final class EncryptProjectionTokenGenerator {
         return new IdentifierValue(suffix.getDerivedColumnName(columnAlias.getValue(), identifierContext), columnAlias.getQuoteCharacter());
     }
     
+    /**
+     * 处理 {@code addAssistedQueryColumn} 时使用 {@link IdentifierValue}、{@link ColumnProjection}.
+     *
+     * @param columnProjection 列投影
+     * @param assistedQueryColumnItem assisted query column item
+     * @param columnAlias 列别名
+     * @param result 结果
+     */
     private void addAssistedQueryColumn(final ColumnProjection columnProjection, final AssistedQueryColumnItem assistedQueryColumnItem, final IdentifierValue columnAlias,
                                         final Collection<Projection> result) {
         IdentifierValue assistedQueryName = TableSourceType.TEMPORARY_TABLE == columnProjection.getColumnBoundInfo().getTableSourceType()
@@ -338,6 +483,14 @@ public final class EncryptProjectionTokenGenerator {
                 columnProjection.getRightParentheses().orElse(null)));
     }
     
+    /**
+     * 处理 {@code addLikeQueryColumn} 时使用 {@link IdentifierValue}、{@link ColumnProjection}.
+     *
+     * @param columnProjection 列投影
+     * @param likeQueryColumnItem like query column item
+     * @param columnAlias 列别名
+     * @param result 结果
+     */
     private void addLikeQueryColumn(final ColumnProjection columnProjection, final LikeQueryColumnItem likeQueryColumnItem, final IdentifierValue columnAlias, final Collection<Projection> result) {
         IdentifierValue likeQueryName = TableSourceType.TEMPORARY_TABLE == columnProjection.getColumnBoundInfo().getTableSourceType()
                 ? new IdentifierValue(EncryptDerivedColumnSuffix.LIKE_QUERY.getDerivedColumnName(columnProjection.getName().getValue(), identifierContext),
@@ -348,6 +501,13 @@ public final class EncryptProjectionTokenGenerator {
                 columnProjection.getRightParentheses().orElse(null)));
     }
     
+    /**
+     * 处理 {@code generateProjectionInPredicateSubquery} 时使用 {@link ColumnProjection}、{@link IdentifierValue}.
+     *
+     * @param encryptColumn 加密列
+     * @param columnProjection 列投影
+     * @return {@code Projection} 类型的结果
+     */
     private Projection generateProjectionInPredicateSubquery(final EncryptColumn encryptColumn, final ColumnProjection columnProjection) {
         QuoteCharacter quoteCharacter = columnProjection.getName().getQuoteCharacter();
         ParenthesesSegment leftParentheses = columnProjection.getLeftParentheses().orElse(null);
@@ -362,6 +522,13 @@ public final class EncryptProjectionTokenGenerator {
                 columnProjection.getAlias().orElse(columnProjection.getName()), databaseType, leftParentheses, rightParentheses);
     }
     
+    /**
+     * 返回值取自 {@code empty} 的调用结果，类型为 {@code Optional<String>}.
+     *
+     * @param encryptColumn 加密列
+     * @param columnProjection 列投影
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<String> getDerivedColumnName(final EncryptColumn encryptColumn, final ColumnProjection columnProjection) {
         if (TableSourceType.TEMPORARY_TABLE == columnProjection.getColumnBoundInfo().getTableSourceType()) {
             EncryptDerivedColumnSuffix derivedColumnSuffix = encryptColumn.getAssistedQuery().map(optional -> EncryptDerivedColumnSuffix.ASSISTED_QUERY).orElse(EncryptDerivedColumnSuffix.CIPHER);
@@ -370,14 +537,36 @@ public final class EncryptProjectionTokenGenerator {
         return Optional.empty();
     }
     
+    /**
+     * 可从本类的 {@link #generateProjectionsInInsertSelectSubquery} 跟入此方法.
+     *
+     * @param columnProjection 列投影
+     * @param actualColumnName 实际列名
+     * @param suffix 后缀
+     * @return {@code String} 类型的结果
+     */
     private String getDerivedColumnName(final ColumnProjection columnProjection, final String actualColumnName, final EncryptDerivedColumnSuffix suffix) {
         return TableSourceType.TEMPORARY_TABLE == columnProjection.getColumnBoundInfo().getTableSourceType() ? getDerivedColumnName(columnProjection, suffix) : actualColumnName;
     }
     
+    /**
+     * 处理 {@code getDerivedColumnName}，将结果作为 {@code String} 交还调用方.
+     *
+     * @param columnProjection 列投影
+     * @param suffix 后缀
+     * @return {@code String} 类型的结果
+     */
     private String getDerivedColumnName(final ColumnProjection columnProjection, final EncryptDerivedColumnSuffix suffix) {
         return null == suffix ? columnProjection.getName().getValue() : suffix.getDerivedColumnName(columnProjection.getName().getValue(), identifierContext);
     }
     
+    /**
+     * 处理 {@code generateProjectionsInInsertSelectSubquery} 时使用 {@link IdentifierValue}、{@link ColumnProjection}.
+     *
+     * @param encryptColumn 加密列
+     * @param columnProjection 列投影
+     * @return 结果
+     */
     private Collection<Projection> generateProjectionsInInsertSelectSubquery(final EncryptColumn encryptColumn, final ColumnProjection columnProjection) {
         String derivedColumnName = getDerivedColumnName(columnProjection, encryptColumn.getCipher().getName(), EncryptDerivedColumnSuffix.CIPHER);
         QuoteCharacter quoteCharacter = getQuoteCharacter(columnProjection);
@@ -396,6 +585,14 @@ public final class EncryptProjectionTokenGenerator {
         return result;
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因.
+     *
+     * @param segment 语句片段
+     * @param projectionsContext projections context
+     * @return {@code ShorthandProjection} 类型的结果
+     * @throws IllegalStateException 当前状态无法完成该操作
+     */
     private ShorthandProjection getShorthandProjection(final ShorthandProjectionSegment segment, final ProjectionsContext projectionsContext) {
         Optional<String> owner = segment.getOwner().isPresent() ? Optional.of(segment.getOwner().get().getIdentifier().getValue()) : Optional.empty();
         for (Projection each : projectionsContext.getProjections()) {

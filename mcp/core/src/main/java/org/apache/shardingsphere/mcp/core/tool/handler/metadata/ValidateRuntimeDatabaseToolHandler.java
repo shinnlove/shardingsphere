@@ -28,22 +28,36 @@ import org.apache.shardingsphere.mcp.support.descriptor.CoreToolNames;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.core.handler.core.CoreHandlerProvider#getToolHandlers} 构造。调用方可通过 {@link MCPToolHandler} 的契约使用该实现。
  * Handler for runtime database validation tool.
  */
 public final class ValidateRuntimeDatabaseToolHandler implements MCPToolHandler<MCPFeatureRequestContext> {
     
     private final RuntimeDatabaseValidationService validationService = new RuntimeDatabaseValidationService();
     
+    /**
+     * 匹配的上下文类型为 {@code MCPFeatureRequestContext.class}.
+     *
+     * @see MCPToolHandler#getContextType
+     */
     @Override
     public Class<MCPFeatureRequestContext> getContextType() {
         return MCPFeatureRequestContext.class;
     }
     
+    /**
+     * 工具注册名为 {@code CoreToolNames.VALIDATE_RUNTIME_DATABASE}.
+     *
+     * @see MCPToolHandler#getToolName
+     */
     @Override
     public String getToolName() {
         return CoreToolNames.VALIDATE_RUNTIME_DATABASE;
     }
     
+    /**
+     * 此方法实现 {@link MCPToolHandler#handle} 定义的契约.
+     */
     @Override
     public MCPSuccessPayload handle(final MCPFeatureRequestContext requestContext, final Map<String, Object> arguments) {
         return RuntimeDatabaseValidationPayload.from(

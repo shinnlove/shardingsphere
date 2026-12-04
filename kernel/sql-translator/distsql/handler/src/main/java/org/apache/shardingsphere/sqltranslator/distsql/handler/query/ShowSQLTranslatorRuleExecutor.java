@@ -31,6 +31,7 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 执行与 {@link ShowSQLTranslatorRuleStatement} 对应的 DistSQL 查询操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Show SQL translator rule executor.
  */
 @Setter
@@ -38,22 +39,42 @@ public final class ShowSQLTranslatorRuleExecutor implements DistSQLQueryExecutor
     
     private SQLTranslatorRule rule;
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ShowSQLTranslatorRuleStatement sqlStatement) {
         return Arrays.asList("type", "props", "use_original_sql_when_translating_failed");
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ShowSQLTranslatorRuleStatement sqlStatement, final ContextManager contextManager) {
         SQLTranslatorRuleConfiguration ruleConfig = rule.getConfiguration();
         return Collections.singleton(new LocalDataQueryResultRow(ruleConfig.getType(), ruleConfig.getProps(), ruleConfig.isUseOriginalSQLWhenTranslatingFailed()));
     }
     
+    /**
+     * 适用的规则类型为 {@code SQLTranslatorRule.class}.
+     *
+     * @see DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<SQLTranslatorRule> getRuleClass() {
         return SQLTranslatorRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShowSQLTranslatorRuleStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ShowSQLTranslatorRuleStatement> getType() {
         return ShowSQLTranslatorRuleStatement.class;

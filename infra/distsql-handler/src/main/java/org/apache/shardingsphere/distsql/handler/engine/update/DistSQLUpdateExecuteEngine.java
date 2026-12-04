@@ -41,6 +41,7 @@ import java.sql.SQLException;
 import java.util.Optional;
 
 /**
+ * DistSQL 执行中的{@code DistSQLUpdateExecuteEngine}，保存语法解析得到的语句对象、管理当前实例元数据和运行状态的上下文、逻辑数据库名称。
  * DistSQL update execute engine.
  */
 public final class DistSQLUpdateExecuteEngine {
@@ -53,6 +54,14 @@ public final class DistSQLUpdateExecuteEngine {
     
     private final DistSQLConnectionContext distsqlConnectionContext;
     
+    /**
+     * 构造时同时保存语法解析得到的语句对象与管理当前实例元数据和运行状态的上下文.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param currentDatabaseName 会话当前选用的数据库名
+     * @param contextManager 管理当前实例元数据和运行状态的上下文
+     * @param distsqlConnectionContext distsql connection context
+     */
     public DistSQLUpdateExecuteEngine(final DistSQLStatement sqlStatement, final String currentDatabaseName,
                                       final ContextManager contextManager, final DistSQLConnectionContext distsqlConnectionContext) {
         this.sqlStatement = sqlStatement;
@@ -62,6 +71,7 @@ public final class DistSQLUpdateExecuteEngine {
     }
     
     /**
+     * 执行 {@code executeUpdate} 负责的处理步骤.
      * Execute update.
      *
      * @throws SQLException SQL exception
@@ -74,6 +84,9 @@ public final class DistSQLUpdateExecuteEngine {
         }
     }
     
+    /**
+     * 处理 {@code executeRuleDefinitionUpdate} 时使用 {@link GlobalRuleDefinitionExecuteEngine}、{@link DatabaseRuleDefinitionExecuteEngine}.
+     */
     @SuppressWarnings("rawtypes")
     private void executeRuleDefinitionUpdate() {
         if (sqlStatement instanceof GlobalRuleDefinitionStatement) {
@@ -88,6 +101,11 @@ public final class DistSQLUpdateExecuteEngine {
         }
     }
     
+    /**
+     * 处理 {@code executeNormalUpdate} 时使用 {@link DistSQLExecutorAwareSetter}、{@link DistSQLExecutorRequiredChecker}.
+     *
+     * @throws SQLException 处理过程中抛出此异常
+     */
     @SuppressWarnings({"rawtypes", "unchecked"})
     private void executeNormalUpdate() throws SQLException {
         Optional<AdvancedDistSQLUpdateExecutor> advancedExecutor = TypedSPILoader.findService(AdvancedDistSQLUpdateExecutor.class, sqlStatement.getClass());

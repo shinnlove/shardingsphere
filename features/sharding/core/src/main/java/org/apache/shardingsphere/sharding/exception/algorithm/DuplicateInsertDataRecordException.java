@@ -22,12 +22,19 @@ import org.apache.shardingsphere.sharding.exception.ShardingSQLException;
 import org.apache.shardingsphere.sharding.route.engine.condition.ShardingConditions;
 
 /**
+ * 在 数据分片 路径上报告 {@code DuplicateInsertDataRecord} 错误。可从 {@link org.apache.shardingsphere.sharding.route.engine.checker.dml.ShardingInsertRouteContextChecker#check} 的构造位置查看触发条件。
  * Duplicate insert data record exception.
  */
 public final class DuplicateInsertDataRecordException extends ShardingSQLException {
     
     private static final long serialVersionUID = -3448883456909841322L;
     
+    /**
+     * 以 {@code XOpenSQLState.CHECK_OPTION_VIOLATION} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param shardingConditions 从 SQL 和参数提取的分片条件
+     * @param tableName 表名
+     */
     public DuplicateInsertDataRecordException(final ShardingConditions shardingConditions, final String tableName) {
         super(XOpenSQLState.CHECK_OPTION_VIOLATION, 56, "Please check your sharding conditions '%s' to avoid same record in table '%s' routing to multiple data nodes.", shardingConditions, tableName);
     }

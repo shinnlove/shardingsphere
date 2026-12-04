@@ -51,14 +51,17 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
+ * 保存一张逻辑表展开后的 DataNode 序列，并按数据源与实际表名建立索引。先选库再选表时，只向算法提供该候选库实际拥有的表。
  * Sharding table.
  */
 @Getter
 @ToString(exclude = {"dataNodeIndexMap", "actualTables", "actualDataSourceNames", "dataSourceDataNode", "tableDataNode"})
 public final class ShardingTable {
     
+    /** 逻辑表.  */
     private final String logicTable;
     
+    /** 逻辑表的实际节点序列，节点同时携带数据源名和物理表名.  */
     private final List<DataNode> actualDataNodes;
     
     @Getter(AccessLevel.NONE)
@@ -86,6 +89,12 @@ public final class ShardingTable {
     
     private final DataNodeInfo tableDataNode;
     
+    /**
+     * 由 {@code new HashMap<>(dataSourceNames.size(), 1F)} 初始化 {@code dataNodeIndexMap}.
+     *
+     * @param dataSourceNames 数据源名称集合
+     * @param logicTableName SQL 中使用的逻辑表名
+     */
     public ShardingTable(final Collection<String> dataSourceNames, final String logicTableName) {
         logicTable = logicTableName;
         dataNodeIndexMap = new HashMap<>(dataSourceNames.size(), 1F);
@@ -104,6 +113,14 @@ public final class ShardingTable {
         this(tableRuleConfig, dataSourceNames, null, defaultGenerateKeyColumn);
     }
     
+    /**
+     * 由 {@code tableRuleConfig.getLogicTable()} 初始化 {@code logicTable}.
+     *
+     * @param tableRuleConfig 表规则配置
+     * @param dataSourceNames 数据源名称集合
+     * @param keyGeneratorConfig 主键生成器配置
+     * @param defaultGenerateKeyColumn default generate key column
+     */
     public ShardingTable(final ShardingTableRuleConfiguration tableRuleConfig, final Collection<String> dataSourceNames,
                          final KeyGenerateStrategyConfiguration keyGeneratorConfig, final String defaultGenerateKeyColumn) {
         logicTable = tableRuleConfig.getLogicTable();
@@ -126,6 +143,15 @@ public final class ShardingTable {
         this(tableRuleConfig, dataSourceNames, shardingAutoTableAlgorithm, null, defaultGenerateKeyColumn);
     }
     
+    /**
+     * 初始化 {@code databaseShardingStrategyConfig}，由 {@code NoneShardingStrategyConfiguration} 承担该对象内的相应职责.
+     *
+     * @param tableRuleConfig 表规则配置
+     * @param dataSourceNames 数据源名称集合
+     * @param shardingAutoTableAlgorithm 分片自动表算法
+     * @param keyGeneratorConfig 主键生成器配置
+     * @param defaultGenerateKeyColumn default generate key column
+     */
     public ShardingTable(final ShardingAutoTableRuleConfiguration tableRuleConfig, final Collection<String> dataSourceNames,
                          final ShardingAutoTableAlgorithm shardingAutoTableAlgorithm, final KeyGenerateStrategyConfiguration keyGeneratorConfig,
                          final String defaultGenerateKeyColumn) {
@@ -144,12 +170,24 @@ public final class ShardingTable {
         checkRule(dataNodes);
     }
     
+    /**
+     * 创建数据源实际数据节点.构造过程使用 {@link DataNodeInfo}.
+     *
+     * @param actualDataNodes 实际实际数据节点集合
+     * @return {@code DataNodeInfo} 类型的结果
+     */
     private DataNodeInfo createDataSourceDataNode(final Collection<DataNode> actualDataNodes) {
         String prefix = ShardingTableConstants.DATA_NODE_SUFFIX_PATTERN.matcher(actualDataNodes.iterator().next().getDataSourceName()).replaceAll("");
         int suffixMinLength = actualDataNodes.stream().map(each -> each.getDataSourceName().length() - prefix.length()).min(Comparator.comparing(Integer::intValue)).orElse(1);
         return new DataNodeInfo(prefix, suffixMinLength, ShardingTableConstants.DEFAULT_PADDING_CHAR);
     }
     
+    /**
+     * 创建表实际数据节点.构造过程使用 {@link DataNodeInfo}.
+     *
+     * @param actualDataNodes 实际实际数据节点集合
+     * @return {@code DataNodeInfo} 类型的结果
+     */
     private DataNodeInfo createTableDataNode(final Collection<DataNode> actualDataNodes) {
         String tableName = actualDataNodes.iterator().next().getTableName();
         String prefix = tableName.startsWith(logicTable) ? logicTable + ShardingTableConstants.DATA_NODE_SUFFIX_PATTERN.matcher(tableName.substring(logicTable.length())).replaceAll("")
@@ -158,6 +196,14 @@ public final class ShardingTable {
         return new DataNodeInfo(prefix, suffixMinLength, ShardingTableConstants.DEFAULT_PADDING_CHAR);
     }
     
+    /**
+     * 取得数据节点集合.
+     *
+     * @param tableRuleConfig 表规则配置
+     * @param shardingAlgorithm 执行分片计算的算法
+     * @param dataSourceNames 数据源名称集合
+     * @return 数据节点集合
+     */
     private List<String> getDataNodes(final ShardingAutoTableRuleConfiguration tableRuleConfig, final ShardingAutoTableAlgorithm shardingAlgorithm, final Collection<String> dataSourceNames) {
         if (null == tableShardingStrategyConfig) {
             return new ArrayList<>();
@@ -167,18 +213,42 @@ public final class ShardingTable {
         return DataNodeUtils.getFormattedDataNodes(shardingAlgorithm.getAutoTablesAmount(), logicTable, dataSources);
     }
     
+    /**
+     * 取得实际表集合.
+     *
+     * @return 实际表集合
+     */
     private Set<String> getActualTables() {
         return actualDataNodes.stream().map(DataNode::getTableName).collect(Collectors.toCollection(CaseInsensitiveSet::new));
     }
     
+    /**
+     * 添加实际表.
+     *
+     * @param datasourceName datasource name
+     * @param tableName 表名
+     */
     private void addActualTable(final String datasourceName, final String tableName) {
         dataSourceToTablesMap.computeIfAbsent(datasourceName, key -> new LinkedHashSet<>()).add(tableName);
     }
     
+    /**
+     * 最终按 {@code null == dataNodes || dataNodes.isEmpty()} 判断.
+     *
+     * @param dataNodes 实际数据节点集合
+     * @return 条件满足时返回 true
+     */
     private boolean isEmptyDataNodes(final Collection<String> dataNodes) {
         return null == dataNodes || dataNodes.isEmpty();
     }
     
+    /**
+     * 生成数据节点集合.
+     *
+     * @param logicTable 逻辑表
+     * @param dataSourceNames 数据源名称集合
+     * @return 结果
+     */
     private List<DataNode> generateDataNodes(final String logicTable, final Collection<String> dataSourceNames) {
         List<DataNode> result = new ArrayList<>(dataSourceNames.size());
         int index = 0;
@@ -193,6 +263,14 @@ public final class ShardingTable {
         return result;
     }
     
+    /**
+     * 生成数据节点集合.
+     *
+     * @param actualDataNodes 实际实际数据节点集合
+     * @param dataSourceNames 数据源名称集合
+     * @return 结果
+     * @throws DataNodeGenerateException 命中方法体中的异常分支
+     */
     private List<DataNode> generateDataNodes(final Collection<String> actualDataNodes, final Collection<String> dataSourceNames) {
         List<DataNode> result = new ArrayList<>(actualDataNodes.size());
         int index = 0;
@@ -211,9 +289,10 @@ public final class ShardingTable {
     }
     
     /**
+     * 取得实际参与语句的表名集合。
      * Get actual table names via target data source name.
      *
-     * @param targetDataSource target data source name
+     * @param targetDataSource 目标数据源 (target data source name)
      * @return names of actual tables
      */
     public Collection<String> getActualTableNames(final String targetDataSource) {
@@ -221,10 +300,11 @@ public final class ShardingTable {
     }
     
     /**
+     * 查找实际表索引。
      * Find actual table index.
      *
-     * @param dataSourceName data source name
-     * @param actualTableName actual table name
+     * @param dataSourceName 数据源名称 (data source name)
+     * @param actualTableName 实际表名 (actual table name)
      * @return actual table index
      */
     public int findActualTableIndex(final String dataSourceName, final String actualTableName) {
@@ -232,9 +312,10 @@ public final class ShardingTable {
     }
     
     /**
+     * 取 {@code actualTables.contains} 的返回值作为本次调用结果。
      * Is existed.
      *
-     * @param actualTableName actual table name
+     * @param actualTableName 实际表名 (actual table name)
      * @return is existed or not
      */
     public boolean isExisted(final String actualTableName) {
@@ -242,10 +323,11 @@ public final class ShardingTable {
     }
     
     /**
+     * 最终按 {@code null != tables && tables.contains(actualTableName)} 判断。
      * Whether contains data node with specified data source name and actual table name.
      *
-     * @param dataSourceName data source name
-     * @param actualTableName actual table name
+     * @param dataSourceName 数据源名称 (data source name)
+     * @param actualTableName 实际表名 (actual table name)
      * @return contains or not
      */
     public boolean containsDataNode(final String dataSourceName, final String actualTableName) {
@@ -253,12 +335,18 @@ public final class ShardingTable {
         return null != tables && tables.contains(actualTableName);
     }
     
+    /**
+     * 将调用交给 {@code ShardingSpherePreconditions.checkState}.
+     *
+     * @param dataNodes 实际数据节点集合
+     */
     private void checkRule(final Collection<String> dataNodes) {
         ShardingSpherePreconditions.checkState(!isEmptyDataNodes(dataNodes) || null == tableShardingStrategyConfig || tableShardingStrategyConfig instanceof NoneShardingStrategyConfiguration,
                 () -> new MissingRequiredDataNodesException(logicTable));
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get generate key column.
      *
      * @return generate key column

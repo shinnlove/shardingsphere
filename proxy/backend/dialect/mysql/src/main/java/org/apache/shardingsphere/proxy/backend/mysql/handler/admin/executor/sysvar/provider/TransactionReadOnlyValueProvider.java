@@ -23,10 +23,14 @@ import org.apache.shardingsphere.proxy.backend.mysql.handler.admin.executor.sysv
 import org.apache.shardingsphere.proxy.backend.session.ConnectionSession;
 
 /**
+ * 扩展 {@link MySQLSystemVariableValueProvider}，提供 {@code TransactionReadOnlyValueProvider} 的专用实现。
  * Transaction read only.
  */
 public final class TransactionReadOnlyValueProvider implements MySQLSystemVariableValueProvider {
     
+    /**
+     * 此方法实现 {@link MySQLSystemVariableValueProvider#get} 定义的契约.
+     */
     @Override
     public String get(final MySQLSystemVariableScope scope, final ConnectionSession connectionSession, final MySQLSystemVariable variable) {
         if (MySQLSystemVariableScope.GLOBAL == scope) {

@@ -34,6 +34,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 运行模式与元数据治理中的{@code ViewMetaDataPersistService}，保存持久化仓库、{@code versionPersistService}、{@code swapper}。
  * View meta data persist service.
  */
 @RequiredArgsConstructor
@@ -46,10 +47,11 @@ public final class ViewMetaDataPersistService {
     private final YamlViewSwapper swapper = new YamlViewSwapper();
     
     /**
+     * 在处理过程中构造 {@link ViewMetaDataNodePath}。
      * Load views.
      *
-     * @param databaseName database name
-     * @param schemaName schema name
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param schemaName Schema 名称 (schema name)
      * @return loaded views
      */
     public Collection<ShardingSphereView> load(final String databaseName, final String schemaName) {
@@ -59,10 +61,11 @@ public final class ViewMetaDataPersistService {
     }
     
     /**
+     * 取 {@code loadByPath} 的返回值作为本次调用结果。
      * Load view.
      *
-     * @param databaseName database name
-     * @param schemaName schema name
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param schemaName Schema 名称 (schema name)
      * @param viewName view name
      * @return loaded view
      */
@@ -70,6 +73,14 @@ public final class ViewMetaDataPersistService {
         return loadByPath(databaseName, schemaName, viewName);
     }
     
+    /**
+     * 满足 {@code Strings.isNullOrEmpty(activeVersion)}时返回 {@code Optional.empty()}.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param schemaName Schema 名称
+     * @param viewName view name
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<ShardingSphereView> loadByPath(final String databaseName, final String schemaName, final String viewName) {
         VersionNodePath versionNodePath = new VersionNodePath(new ViewMetaDataNodePath(databaseName, schemaName, viewName));
         String activeVersion = repository.query(versionNodePath.getActiveVersionPath());
@@ -98,10 +109,11 @@ public final class ViewMetaDataPersistService {
     }
     
     /**
+     * 将调用交给 {@code repository.delete}。
      * Drop view.
      *
-     * @param databaseName database name
-     * @param schemaName schema name
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param schemaName Schema 名称 (schema name)
      * @param viewName to be dropped view name
      */
     public void drop(final String databaseName, final String schemaName, final String viewName) {

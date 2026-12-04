@@ -24,32 +24,58 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.item.Subq
 import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.IdentifierValue;
 
 /**
+ * 通过 {@link DialectProjectionIdentifierExtractor} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "openGauss"}。
  * Projection identifier extractor for openGauss.
  */
 public final class OpenGaussProjectionIdentifierExtractor implements DialectProjectionIdentifierExtractor {
     
     private final PostgreSQLProjectionIdentifierExtractor delegate = new PostgreSQLProjectionIdentifierExtractor();
     
+    /**
+     * 取 {@code delegate.getIdentifierValue} 的返回值作为本次调用结果.
+     *
+     * @see DialectProjectionIdentifierExtractor#getIdentifierValue
+     */
     @Override
     public String getIdentifierValue(final IdentifierValue identifierValue) {
         return delegate.getIdentifierValue(identifierValue);
     }
     
+    /**
+     * 取 {@code delegate.getColumnNameFromFunction} 的返回值作为本次调用结果.
+     *
+     * @see DialectProjectionIdentifierExtractor#getColumnNameFromFunction
+     */
     @Override
     public String getColumnNameFromFunction(final String functionName, final String functionExpression) {
         return delegate.getColumnNameFromFunction(functionName, functionExpression);
     }
     
+    /**
+     * 取 {@code delegate.getColumnNameFromExpression} 的返回值作为本次调用结果.
+     *
+     * @see DialectProjectionIdentifierExtractor#getColumnNameFromExpression
+     */
     @Override
     public String getColumnNameFromExpression(final ExpressionSegment expressionSegment) {
         return delegate.getColumnNameFromExpression(expressionSegment);
     }
     
+    /**
+     * 取 {@code delegate.getColumnNameFromSubquery} 的返回值作为本次调用结果.
+     *
+     * @see DialectProjectionIdentifierExtractor#getColumnNameFromSubquery
+     */
     @Override
     public String getColumnNameFromSubquery(final SubqueryProjectionSegment subquerySegment) {
         return delegate.getColumnNameFromSubquery(subquerySegment);
     }
     
+    /**
+     * 适用的数据库方言为 {@code "openGauss"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "openGauss";

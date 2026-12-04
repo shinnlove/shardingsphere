@@ -22,6 +22,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DALStatement;
 
 /**
+ * 表示 {@code RESET PARAMETER} 的语句模型。解析结果中的{@code configurationParameter} 由这个节点保存。
  * Reset parameter statement for PostgreSQL.
  */
 @Getter
@@ -29,6 +30,12 @@ public final class PostgreSQLResetParameterStatement extends DALStatement {
     
     private final String configurationParameter;
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param configurationParameter 配置参数
+     */
     public PostgreSQLResetParameterStatement(final DatabaseType databaseType, final String configurationParameter) {
         super(databaseType);
         this.configurationParameter = configurationParameter;

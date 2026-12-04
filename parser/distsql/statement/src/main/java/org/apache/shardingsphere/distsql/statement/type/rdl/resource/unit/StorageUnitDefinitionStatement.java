@@ -20,6 +20,7 @@ package org.apache.shardingsphere.distsql.statement.type.rdl.resource.unit;
 import org.apache.shardingsphere.distsql.statement.type.rdl.resource.ResourceDefinitionStatement;
 
 /**
+ * 解析后的 DistSQL 语句节点 {@code StorageUnitDefinitionStatement}。
  * Storage unit definition statement.
  */
 public abstract class StorageUnitDefinitionStatement extends ResourceDefinitionStatement {

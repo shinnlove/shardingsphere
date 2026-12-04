@@ -21,6 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.mode.repository.cluster.ClusterPersistRepository;
 
 /**
+ * 数据管道中的{@code PipelineMetaDataFacade}，保存数据源、{@code processConfiguration}。
  * Pipeline job item facade.
  */
 @Getter
@@ -30,6 +31,11 @@ public final class PipelineMetaDataFacade {
     
     private final PipelineMetaDataProcessConfigurationGovernanceRepository processConfiguration;
     
+    /**
+     * 初始化 {@code dataSource}，由 {@code PipelineMetaDataDataSourceGovernanceRepository} 承担该对象内的相应职责.
+     *
+     * @param repository 持久化仓库
+     */
     public PipelineMetaDataFacade(final ClusterPersistRepository repository) {
         dataSource = new PipelineMetaDataDataSourceGovernanceRepository(repository);
         processConfiguration = new PipelineMetaDataProcessConfigurationGovernanceRepository(repository);

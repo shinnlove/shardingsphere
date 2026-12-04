@@ -21,6 +21,7 @@ import org.apache.shardingsphere.infra.exception.external.sql.ShardingSphereSQLE
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.SQLState;
 
 /**
+ * 报告 {@code GenericSQL} 错误。
  * Generic SQL exception.
  */
 public abstract class GenericSQLException extends ShardingSphereSQLException {
@@ -29,6 +30,14 @@ public abstract class GenericSQLException extends ShardingSphereSQLException {
     
     private static final int TYPE_OFFSET = 3;
     
+    /**
+     * 把SQL 状态码传给 {@code ShardingSphereSQLException}，使捕获方可读取这次失败的信息.
+     *
+     * @param sqlState SQL状态
+     * @param errorCode 错误编码
+     * @param reason reason
+     * @param messageArgs message args
+     */
     protected GenericSQLException(final SQLState sqlState, final int errorCode, final String reason, final Object... messageArgs) {
         super(sqlState, TYPE_OFFSET, errorCode, reason, messageArgs);
     }

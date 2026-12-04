@@ -21,6 +21,7 @@ import org.apache.shardingsphere.agent.api.advice.AgentAdvice;
 import org.apache.shardingsphere.agent.api.advice.TargetAdviceObject;
 
 /**
+ * 继承 {@link AgentAdvice}，声明更具体的接口契约。
  * Constructor advice.
  */
 public interface ConstructorAdvice extends AgentAdvice {

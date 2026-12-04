@@ -28,6 +28,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 /**
+ * 定义 联邦查询中的{@code SQLFederationExecutor} 契约。
  * SQL federation executor.
  */
 public interface SQLFederationExecutor extends AutoCloseable {

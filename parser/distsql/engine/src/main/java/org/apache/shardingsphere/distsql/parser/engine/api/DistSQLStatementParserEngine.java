@@ -25,14 +25,16 @@ import org.apache.shardingsphere.sql.parser.engine.exception.SQLParsingException
 import org.apache.shardingsphere.sql.parser.statement.core.statement.SQLStatement;
 
 /**
+ * 从 {@link #parse} 可进入DistSQL的处理逻辑。
  * DistSQL statement parser engine.
  */
 public final class DistSQLStatementParserEngine {
     
     /**
+     * 本方法包含 {@link KernelDistSQLStatementParserEngine}、{@link DistSQLParserEngine}、{@link UtilityDistSQLStatementParserEngine} 的构造逻辑。
      * Parse SQL.
      *
-     * @param sql SQL to be parsed
+     * @param sql SQL (SQL to be parsed)
      * @return SQL statement
      */
     public SQLStatement parse(final String sql) {

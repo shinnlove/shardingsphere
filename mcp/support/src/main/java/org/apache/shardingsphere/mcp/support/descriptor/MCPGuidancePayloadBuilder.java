@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 从 {@link #build} 可进入MCP 服务的处理逻辑。
  * MCP guidance payload builder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -47,6 +48,11 @@ final class MCPGuidancePayloadBuilder {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #build}.
+     *
+     * @return 结果
+     */
     static Map<String, Object> createDiscovery() {
         Map<String, Object> result = new LinkedHashMap<>(3, 1F);
         result.put("official_discovery_methods", createOfficialDiscoveryMethods());
@@ -55,6 +61,11 @@ final class MCPGuidancePayloadBuilder {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #build}.
+     *
+     * @return 结果
+     */
     static Map<String, Object> createModelContract() {
         Map<String, Object> result = new LinkedHashMap<>(12, 1F);
         result.put("metadata_first_resource", "shardingsphere://databases");
@@ -112,6 +123,11 @@ final class MCPGuidancePayloadBuilder {
                         "Do not invent replacement calls while structured recovery actions are present."));
     }
     
+    /**
+     * 上层入口见 {@link #build}.
+     *
+     * @return 结果
+     */
     static Map<String, Object> createSecurityHints() {
         Map<String, Object> result = new LinkedHashMap<>(4, 1F);
         result.put("http_transport", "Streamable HTTP is unauthenticated by default; prefer loopback binding or put remote exposure behind a trusted gateway.");
@@ -121,6 +137,11 @@ final class MCPGuidancePayloadBuilder {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #createSecurityHints}.
+     *
+     * @return 结果
+     */
     private static Map<String, Object> createClientSafetyPolicy() {
         Map<String, Object> result = new LinkedHashMap<>(5, 1F);
         result.put("identity_scope", "mcp_session");
@@ -134,6 +155,11 @@ final class MCPGuidancePayloadBuilder {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #createDiscovery}.
+     *
+     * @return 结果
+     */
     private static Map<String, Object> createOfficialDiscoveryMethods() {
         Map<String, Object> result = new LinkedHashMap<>(4, 1F);
         result.put("tools", "tools/list");
@@ -143,6 +169,13 @@ final class MCPGuidancePayloadBuilder {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #createNextActionContract}.
+     *
+     * @param actionType action type
+     * @param description description
+     * @return 结果
+     */
     private static Map<String, Object> createNextActionContractEntry(final String actionType, final String description) {
         Collection<String> requiredFields = MCPModelFacingPayloadContract.getNextActionRequiredFields(actionType);
         List<String> optionalFields = MCPModelFacingPayloadContract.getNextActionAllowedFields(actionType).stream().filter(each -> !requiredFields.contains(each)).toList();
@@ -154,6 +187,14 @@ final class MCPGuidancePayloadBuilder {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #createCommonFlows}.
+     *
+     * @param flowId flow id
+     * @param steps steps
+     * @param stopCondition 停止条件
+     * @return 结果
+     */
     private static Map<String, Object> createCommonFlow(final String flowId, final List<String> steps, final String stopCondition) {
         Map<String, Object> result = new LinkedHashMap<>(3, 1F);
         result.put("flow_id", flowId);

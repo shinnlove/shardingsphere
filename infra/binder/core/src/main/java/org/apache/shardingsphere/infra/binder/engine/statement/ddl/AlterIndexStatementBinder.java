@@ -25,10 +25,16 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.generic.table
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.index.AlterIndexStatement;
 
 /**
+ * 为 {@code ALTER INDEX} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.engine.type.DDLStatementBindEngine#bind} 查看构造位置。
  * Alter index statement binder.
  */
 public final class AlterIndexStatementBinder implements SQLStatementBinder<AlterIndexStatement> {
     
+    /**
+     * 满足 {@code !sqlStatement.getSimpleTable().isPresent()}时返回 {@code sqlStatement}.
+     *
+     * @see SQLStatementBinder#bind
+     */
     @Override
     public AlterIndexStatement bind(final AlterIndexStatement sqlStatement, final SQLStatementBinderContext binderContext) {
         if (!sqlStatement.getSimpleTable().isPresent()) {
@@ -38,6 +44,13 @@ public final class AlterIndexStatementBinder implements SQLStatementBinder<Alter
         return copy(sqlStatement, boundTable);
     }
     
+    /**
+     * 创建 {@link AlterIndexStatement} 作为返回值.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param boundTable 绑定后的表
+     * @return {@code AlterIndexStatement} 类型的结果
+     */
     private AlterIndexStatement copy(final AlterIndexStatement sqlStatement, final SimpleTableSegment boundTable) {
         return new AlterIndexStatement(sqlStatement.getDatabaseType(), sqlStatement.getIndex().orElse(null), sqlStatement.getRenameIndex().orElse(null), boundTable);
     }

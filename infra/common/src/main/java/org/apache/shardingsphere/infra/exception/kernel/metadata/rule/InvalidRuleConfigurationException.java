@@ -22,16 +22,30 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import java.util.Collection;
 
 /**
+ * 报告 {@code InvalidRuleConfiguration} 错误。
  * Invalid rule configuration exception.
  */
 public final class InvalidRuleConfigurationException extends RuleDefinitionException {
     
     private static final long serialVersionUID = 6085010920008859376L;
     
+    /**
+     * 以 {@code XOpenSQLState.CHECK_OPTION_VIOLATION} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param ruleType 规则类型
+     * @param rules 已启用的规则
+     * @param errorMessages 错误消息集合
+     */
     public InvalidRuleConfigurationException(final String ruleType, final Collection<String> rules, final Collection<String> errorMessages) {
         super(XOpenSQLState.CHECK_OPTION_VIOLATION, 0, "Invalid '%s' rules '%s', error messages are: %s", ruleType, rules, errorMessages);
     }
     
+    /**
+     * 以 {@code XOpenSQLState.CHECK_OPTION_VIOLATION} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param ruleType 规则类型
+     * @param errorMessage 错误消息
+     */
     public InvalidRuleConfigurationException(final String ruleType, final String errorMessage) {
         super(XOpenSQLState.CHECK_OPTION_VIOLATION, 0, "Invalid '%s' rule, error message is: %s", ruleType, errorMessage);
     }

@@ -36,6 +36,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
+ * 通过 {@link LoadBalanceAlgorithm} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "WEIGHT"}。
  * Weight load balance algorithm.
  */
 public final class WeightLoadBalanceAlgorithm implements LoadBalanceAlgorithm {
@@ -46,6 +47,11 @@ public final class WeightLoadBalanceAlgorithm implements LoadBalanceAlgorithm {
     
     private final Map<String, Double> weightConfigMap = new HashMap<>();
     
+    /**
+     * 从配置属性初始化本实现需要的运行参数.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#init
+     */
     @Override
     public void init(final Properties props) {
         Collection<String> availableTargetNames = props.stringPropertyNames();
@@ -61,6 +67,11 @@ public final class WeightLoadBalanceAlgorithm implements LoadBalanceAlgorithm {
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code AlgorithmInitializationException} 说明失败原因.
+     *
+     * @see LoadBalanceAlgorithm#check
+     */
     @Override
     public void check(final String databaseName, final Collection<String> configuredTargetNames) {
         weightConfigMap.keySet().forEach(each -> ShardingSpherePreconditions.checkContains(configuredTargetNames, each,
@@ -69,6 +80,11 @@ public final class WeightLoadBalanceAlgorithm implements LoadBalanceAlgorithm {
                 () -> new AlgorithmInitializationException(this, "Weight of target `%s` is required in database `%s`.", each, databaseName)));
     }
     
+    /**
+     * 取得目标名称.
+     *
+     * @see LoadBalanceAlgorithm#getTargetName
+     */
     @HighFrequencyInvocation
     @Override
     public String getTargetName(final String groupName, final List<String> availableTargetNames) {
@@ -80,6 +96,13 @@ public final class WeightLoadBalanceAlgorithm implements LoadBalanceAlgorithm {
         return getAvailableTargetName(availableTargetNames, weightCache.getWeights());
     }
     
+    /**
+     * 取得候选目标名称.
+     *
+     * @param availableTargetNames 算法可选择的目标名
+     * @param weight weight
+     * @return 候选目标名称
+     */
     @HighFrequencyInvocation
     private String getAvailableTargetName(final List<String> availableTargetNames, final double[] weight) {
         double randomWeight = ThreadLocalRandom.current().nextDouble(0D, 1D);
@@ -99,6 +122,12 @@ public final class WeightLoadBalanceAlgorithm implements LoadBalanceAlgorithm {
         return result;
     }
     
+    /**
+     * 可从本类的 {@link #initWeight} 跟入此方法.
+     *
+     * @param availableTargetNames 算法可选择的目标名
+     * @return {@code double[]} 类型的结果
+     */
     @HighFrequencyInvocation
     private double[] getWeights(final List<String> availableTargetNames) {
         double[] exactWeights = new double[availableTargetNames.size()];
@@ -118,6 +147,12 @@ public final class WeightLoadBalanceAlgorithm implements LoadBalanceAlgorithm {
         return calculateWeight(exactWeights);
     }
     
+    /**
+     * 上层入口见 {@link #getWeights}.
+     *
+     * @param exactWeights exact weights
+     * @return 结果
+     */
     @HighFrequencyInvocation
     private double[] calculateWeight(final double[] exactWeights) {
         double[] result = new double[exactWeights.length];
@@ -129,6 +164,12 @@ public final class WeightLoadBalanceAlgorithm implements LoadBalanceAlgorithm {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #getWeights}.
+     *
+     * @param readDataSourceName 读取数据源名称
+     * @return 结果
+     */
     @HighFrequencyInvocation
     private double getWeightValue(final String readDataSourceName) {
         double result = weightConfigMap.get(readDataSourceName);
@@ -141,11 +182,19 @@ public final class WeightLoadBalanceAlgorithm implements LoadBalanceAlgorithm {
         return result;
     }
     
+    /**
+     * 此实现的类型标识为 {@code "WEIGHT"}.
+     *
+     * @see org.apache.shardingsphere.infra.algorithm.core.ShardingSphereAlgorithm#getType
+     */
     @Override
     public String getType() {
         return "WEIGHT";
     }
     
+    /**
+     * {@code WeightCache}，保存{@code targetNames}、{@code weights}.
+     */
     @RequiredArgsConstructor
     @Getter
     private static final class WeightCache {

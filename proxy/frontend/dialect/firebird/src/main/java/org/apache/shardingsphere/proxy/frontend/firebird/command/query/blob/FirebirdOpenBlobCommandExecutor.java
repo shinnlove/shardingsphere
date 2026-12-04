@@ -35,6 +35,7 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.frontend.firebird.command.FirebirdCommandExecutorFactory#newInstance} 构造。调用方可通过 {@link CommandExecutor} 的契约使用该实现。
  * Open blob command executor for Firebird.
  *
  * <p>A zero BLOB id is the NULL BLOB quad, which Firebird opens as an empty BLOB instead of rejecting it,
@@ -52,8 +53,14 @@ public final class FirebirdOpenBlobCommandExecutor implements CommandExecutor {
     
     private final FirebirdOpenBlobCommandPacket packet;
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
+    /**
+     * 在处理过程中构造 {@link FirebirdGenericResponsePacket}.
+     *
+     * @see CommandExecutor#execute
+     */
     @Override
     public Collection<DatabasePacket> execute() {
         long blobId = packet.getBlobId();
@@ -63,6 +70,12 @@ public final class FirebirdOpenBlobCommandExecutor implements CommandExecutor {
         return Collections.singleton(new FirebirdGenericResponsePacket().setHandle(blobHandle).setId(blobId));
     }
     
+    /**
+     * 可从本类的 {@link #execute} 跟入此方法.
+     *
+     * @param blobId blob id
+     * @return {@code byte[]} 类型的结果
+     */
     private byte[] getBlobContent(final long blobId) {
         if (0L == blobId) {
             return new byte[0];
@@ -70,17 +83,35 @@ public final class FirebirdOpenBlobCommandExecutor implements CommandExecutor {
         return blobId < 0L ? getResultBlobContent(blobId) : getCreatedBlobContent(blobId);
     }
     
+    /**
+     * 校验失败的分支使用 {@code InvalidSegstrIdException} 说明失败原因.
+     *
+     * @param blobId blob id
+     * @return 结果
+     */
     private byte[] getResultBlobContent(final long blobId) {
         byte[] result = FirebirdBlobBinaryProtocolValue.getBlobContent(connectionSession.getConnectionId(), blobId);
         ShardingSpherePreconditions.checkNotNull(result, () -> new InvalidSegstrIdException(blobId));
         return result;
     }
     
+    /**
+     * 校验失败的分支使用 {@code InvalidSegstrIdException} 说明失败原因.
+     *
+     * @param blobId blob id
+     * @return {@code byte[]} 类型的结果
+     */
     private byte[] getCreatedBlobContent(final long blobId) {
         ShardingSpherePreconditions.checkState(FirebirdBlobWriteCache.getInstance().isClosed(connectionSession.getConnectionId(), blobId), () -> new InvalidSegstrIdException(blobId));
         return FirebirdBlobWriteCache.getInstance().getBlobData(connectionSession.getConnectionId(), blobId).get();
     }
     
+    /**
+     * 满足 {@code 0L == blobId}时返回 {@code false}.
+     *
+     * @param blobId blob id
+     * @return 条件满足时返回 true
+     */
     @HighFrequencyInvocation
     private boolean isStreamBlob(final long blobId) {
         if (0L == blobId) {

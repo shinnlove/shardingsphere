@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.channel.InventoryChannelCreator#create} 构造。调用方可通过 {@link PipelineChannelAckCallback} 的契约使用该实现。
  * Inventory task acknowledged callback.
  */
 @RequiredArgsConstructor
@@ -33,6 +34,11 @@ public final class InventoryTaskAckCallback implements PipelineChannelAckCallbac
     
     private final AtomicReference<IngestPosition> position;
     
+    /**
+     * 将调用交给 {@code position.set}.
+     *
+     * @see PipelineChannelAckCallback#onAck
+     */
     @Override
     public void onAck(final List<Record> records) {
         position.set(records.get(records.size() - 1).getPosition());

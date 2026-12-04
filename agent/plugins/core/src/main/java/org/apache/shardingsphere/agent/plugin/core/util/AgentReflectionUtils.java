@@ -25,16 +25,18 @@ import java.lang.reflect.Field;
 import java.util.Optional;
 
 /**
+ * 从 {@link #findField} 可进入Agent 插件的处理逻辑。
  * Agent reflection utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class AgentReflectionUtils {
     
     /**
+     * 取得字段值。
      * Get field value.
      *
-     * @param target target
-     * @param fieldName field name
+     * @param target 目标 (target)
+     * @param fieldName 字段名称 (field name)
      * @param <T> type of field value
      * @return field value
      * @throws IllegalStateException illegal state exception
@@ -47,6 +49,14 @@ public final class AgentReflectionUtils {
         throw new IllegalStateException(String.format("Can not find field name `%s` in class %s.", fieldName, target.getClass()));
     }
     
+    /**
+     * 取得字段值.
+     *
+     * @param target 目标
+     * @param field 字段
+     * @param <T> 此调用使用的类型参数
+     * @return 字段值
+     */
     @SuppressWarnings("unchecked")
     @SneakyThrows(IllegalAccessException.class)
     private static <T> T getFieldValue(final Object target, final Field field) {
@@ -61,6 +71,13 @@ public final class AgentReflectionUtils {
         return result;
     }
     
+    /**
+     * 查找字段.
+     *
+     * @param fieldName 字段名称
+     * @param targetClass 目标类型
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<Field> findField(final String fieldName, final Class<?> targetClass) {
         Class<?> currentTargetClass = targetClass;
         while (Object.class != currentTargetClass) {

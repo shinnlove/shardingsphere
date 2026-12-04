@@ -41,6 +41,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.backend.mysql.handler.admin.factory.MySQLShowAdminExecutorFactory#newInstance} 构造。调用方可通过 {@link DatabaseAdminQueryExecutor} 的契约使用该实现。
  * Show databases executor for MySQL.
  */
 @RequiredArgsConstructor
@@ -49,13 +50,26 @@ public final class MySQLShowDatabasesExecutor implements DatabaseAdminQueryExecu
     
     private final MySQLShowDatabasesStatement sqlStatement;
     
+    /** 归并后的结果游标.  */
     private MergedResult mergedResult;
     
+    /**
+     * 在处理过程中构造 {@link LocalDataMergedResult}.
+     *
+     * @see org.apache.shardingsphere.proxy.backend.handler.admin.executor.DatabaseAdminExecutor#execute
+     */
     @Override
     public void execute(final ConnectionSession connectionSession, final ShardingSphereMetaData metaData) {
         mergedResult = new LocalDataMergedResult(getDatabaseNames(connectionSession, metaData));
     }
     
+    /**
+     * 取得数据库名称集合.
+     *
+     * @param connectionSession 客户端连接会话
+     * @param metaData 元数据
+     * @return 数据库名称集合
+     */
     private Collection<LocalDataQueryResultRow> getDatabaseNames(final ConnectionSession connectionSession, final ShardingSphereMetaData metaData) {
         AuthorityRule authorityRule = metaData.getGlobalRuleMetaData().getSingleRule(AuthorityRule.class);
         AuthorityChecker authorityChecker = new AuthorityChecker(authorityRule, connectionSession.getConnectionContext().getGrantee());
@@ -63,6 +77,12 @@ public final class MySQLShowDatabasesExecutor implements DatabaseAdminQueryExecu
                 .filter(each -> checkLikePattern(each) && authorityChecker.isAuthorized(each)).map(LocalDataQueryResultRow::new).collect(Collectors.toList());
     }
     
+    /**
+     * 上层入口见 {@link #getDatabaseNames}.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @return 条件满足时返回 true
+     */
     private boolean checkLikePattern(final String databaseName) {
         if (sqlStatement.getFilter().isPresent()) {
             Optional<String> pattern = sqlStatement.getFilter().get().getLike().map(optional -> RegexUtils.convertLikePatternToRegex(optional.getPattern()));
@@ -71,6 +91,11 @@ public final class MySQLShowDatabasesExecutor implements DatabaseAdminQueryExecu
         return true;
     }
     
+    /**
+     * 取得单个查询结果元数据.
+     *
+     * @see DatabaseAdminQueryExecutor#getQueryResultMetaData
+     */
     @Override
     public QueryResultMetaData getQueryResultMetaData() {
         return new RawQueryResultMetaData(Collections.singletonList(new RawQueryResultColumnMetaData("SCHEMATA", "SCHEMA_NAME", "Database", Types.VARCHAR, "VARCHAR", 255, 0)));

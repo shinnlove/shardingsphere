@@ -25,6 +25,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
+ * Proxy 前端协议中的{@code MySQLStatementIdGenerator}，保存{@code connectionRegistry}。
  * Statement ID generator for MySQL.
  */
 @NoArgsConstructor(access = AccessLevel.NONE)
@@ -35,6 +36,7 @@ public final class MySQLStatementIdGenerator {
     private final Map<Integer, AtomicInteger> connectionRegistry = new ConcurrentHashMap<>();
     
     /**
+     * 返回当前保存的 {@code INSTANCE}。
      * Get prepared statement registry instance.
      *
      * @return prepared statement registry instance
@@ -44,9 +46,10 @@ public final class MySQLStatementIdGenerator {
     }
     
     /**
+     * 将调用交给 {@code connectionRegistry.put}。
      * Register connection.
      *
-     * @param connectionId connection ID
+     * @param connectionId 连接标识 (connection ID)
      */
     public void registerConnection(final int connectionId) {
         connectionRegistry.put(connectionId, new AtomicInteger());
@@ -63,9 +66,10 @@ public final class MySQLStatementIdGenerator {
     }
     
     /**
+     * 将调用交给 {@code connectionRegistry.remove}。
      * Unregister connection.
      *
-     * @param connectionId connection ID
+     * @param connectionId 连接标识 (connection ID)
      */
     public void unregisterConnection(final int connectionId) {
         connectionRegistry.remove(connectionId);

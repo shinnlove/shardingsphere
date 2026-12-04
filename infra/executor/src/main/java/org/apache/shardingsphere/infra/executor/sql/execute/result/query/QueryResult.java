@@ -27,6 +27,7 @@ import java.util.Calendar;
 import java.util.Optional;
 
 /**
+ * 定义 物理 SQL 执行中的扩展契约。可从实现 {@link org.apache.shardingsphere.infra.executor.sql.execute.result.query.type.memory.AbstractMemoryQueryResult} 进入具体处理。
  * Query result.
  */
 public interface QueryResult extends ExecuteResult, AutoCloseable {
@@ -40,10 +41,11 @@ public interface QueryResult extends ExecuteResult, AutoCloseable {
     boolean next() throws SQLException;
     
     /**
+     * 取得值。
      * Get data value.
      *
-     * @param columnIndex column index
-     * @param type class type of data value
+     * @param columnIndex 列下标 (column index)
+     * @param type 类型 (class type of data value)
      * @return data value
      * @throws SQLException SQL exception
      */
@@ -71,9 +73,10 @@ public interface QueryResult extends ExecuteResult, AutoCloseable {
     InputStream getInputStream(int columnIndex, String type) throws SQLException;
     
     /**
+     * 取得字符流。
      * Get CharacterStream.
      *
-     * @param columnIndex column index
+     * @param columnIndex 列下标 (column index)
      * @return reader, or null if the column value is SQL NULL
      * @throws SQLException SQL exception
      */
@@ -88,6 +91,7 @@ public interface QueryResult extends ExecuteResult, AutoCloseable {
     boolean wasNull() throws SQLException;
     
     /**
+     * 取得元数据。
      * Get query result meta data.
      *
      * @return query result meta data
@@ -95,6 +99,7 @@ public interface QueryResult extends ExecuteResult, AutoCloseable {
     QueryResultMetaData getMetaData();
     
     /**
+     * 取 {@code Optional.empty} 的返回值作为本次调用结果。
      * Get JDBC result set.
      *
      * @return JDBC result set

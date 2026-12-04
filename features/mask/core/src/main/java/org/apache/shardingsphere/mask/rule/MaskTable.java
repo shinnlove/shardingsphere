@@ -28,6 +28,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link MaskRule#partialUpdate} 构造。
  * Mask table.
  */
 public final class MaskTable {
@@ -40,9 +41,10 @@ public final class MaskTable {
     }
     
     /**
+     * 查找算法。
      * Find mask algorithm.
      *
-     * @param columnName column name
+     * @param columnName 列名 (column name)
      * @return found mask algorithm
      */
     @HighFrequencyInvocation

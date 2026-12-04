@@ -50,16 +50,18 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.tcl.TC
 import java.util.Optional;
 
 /**
+ * 从 {@link #newInstance} 可进入SQL 路由的处理逻辑。
  * Tableless route engine factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class TablelessRouteEngineFactory {
     
     /**
+     * 本方法包含 {@link TablelessDataSourceBroadcastRouteEngine}、{@link NoTablelessRouteInfoException} 的构造逻辑。
      * Create new instance of route engine.
      *
-     * @param queryContext query context
-     * @param database database
+     * @param queryContext 本次查询的语句、实参及连接上下文 (query context)
+     * @param database 数据库 (database)
      * @return created instance
      * @throws NoTablelessRouteInfoException if the SQL statement is not supported by tableless route engine
      */
@@ -82,6 +84,13 @@ public final class TablelessRouteEngineFactory {
         throw new NoTablelessRouteInfoException();
     }
     
+    /**
+     * 取得DML路由引擎.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @return DML路由引擎
+     * @throws NoTablelessRouteInfoException 命中方法体中的异常分支
+     */
     private static TablelessRouteEngine getDMLRouteEngine(final SQLStatementContext sqlStatementContext) {
         if (sqlStatementContext instanceof SelectStatementContext) {
             return new TablelessDataSourceUnicastRouteEngine();
@@ -89,6 +98,14 @@ public final class TablelessRouteEngineFactory {
         throw new NoTablelessRouteInfoException();
     }
     
+    /**
+     * 取得DDL路由引擎.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param database 数据库
+     * @return DDL路由引擎
+     * @throws NoTablelessRouteInfoException 命中方法体中的异常分支
+     */
     private static TablelessRouteEngine getDDLRouteEngine(final SQLStatementContext sqlStatementContext, final ShardingSphereDatabase database) {
         if (sqlStatementContext.getSqlStatement().getAttributes().findAttribute(CursorSQLStatementAttribute.class).isPresent()) {
             return getCursorRouteEngine(sqlStatementContext.getSqlStatement(), database);
@@ -100,6 +117,14 @@ public final class TablelessRouteEngineFactory {
         throw new NoTablelessRouteInfoException();
     }
     
+    /**
+     * 校验失败的分支使用 {@code NoTablelessRouteInfoException} 说明失败原因.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param database 数据库
+     * @return {@code TablelessRouteEngine} 类型的结果
+     * @throws NoTablelessRouteInfoException 命中方法体中的异常分支
+     */
     private static TablelessRouteEngine getCursorRouteEngine(final SQLStatement sqlStatement, final ShardingSphereDatabase database) {
         if (sqlStatement instanceof CloseStatement && ((CloseStatement) sqlStatement).isCloseAll()) {
             return new TablelessDataSourceBroadcastRouteEngine();
@@ -118,6 +143,14 @@ public final class TablelessRouteEngineFactory {
         return sqlStatement instanceof CreateSchemaStatement || sqlStatement instanceof AlterSchemaStatement || sqlStatement instanceof DropSchemaStatement;
     }
     
+    /**
+     * 取得DAL路由引擎.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param database 数据库
+     * @return DAL路由引擎
+     * @throws NoTablelessRouteInfoException 命中方法体中的异常分支
+     */
     private static TablelessRouteEngine getDALRouteEngine(final DALStatement sqlStatement, final ShardingSphereDatabase database) {
         if (sqlStatement instanceof SetStatement || sqlStatement.getAttributes().findAttribute(TablelessDataSourceBroadcastRouteSQLStatementAttribute.class).isPresent()) {
             return new TablelessDataSourceBroadcastRouteEngine();

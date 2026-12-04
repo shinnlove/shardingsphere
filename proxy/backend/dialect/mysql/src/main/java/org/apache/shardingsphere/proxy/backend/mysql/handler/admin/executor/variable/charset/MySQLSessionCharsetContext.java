@@ -27,6 +27,7 @@ import org.apache.shardingsphere.database.protocol.mysql.constant.MySQLConstants
 import java.util.Optional;
 
 /**
+ * Proxy 后端执行中的{@code MySQLSessionCharsetContext}，保存{@code clientCharacterSet}、{@code resultCharacterSet}、{@code resultCharacterSetName}。
  * MySQL session character set context.
  */
 public final class MySQLSessionCharsetContext {
@@ -51,9 +52,10 @@ public final class MySQLSessionCharsetContext {
     }
     
     /**
+     * 创建 {@link MySQLSessionCharsetContext} 作为此分支的返回值。
      * Create MySQL session character set context.
      *
-     * @param characterSet initial character set and collation
+     * @param characterSet 字符集 (initial character set and collation)
      * @return MySQL session character set context
      */
     public static MySQLSessionCharsetContext create(final MySQLCharacterSets characterSet) {
@@ -72,9 +74,10 @@ public final class MySQLSessionCharsetContext {
     }
     
     /**
+     * 创建 {@link MySQLSessionCharsetContext} 作为返回值。
      * Create a context with the specified client character set.
      *
-     * @param characterSet client character set
+     * @param characterSet 字符集 (client character set)
      * @return updated context
      */
     public MySQLSessionCharsetContext withClientCharacterSet(final MySQLCharacterSets characterSet) {
@@ -82,9 +85,10 @@ public final class MySQLSessionCharsetContext {
     }
     
     /**
+     * 创建 {@link MySQLSessionCharsetContext} 作为返回值。
      * Create a context with the specified result character set.
      *
-     * @param characterSet result character set
+     * @param characterSet 字符集 (result character set)
      * @return updated context
      */
     public MySQLSessionCharsetContext withResultCharacterSet(final MySQLCharacterSets characterSet) {
@@ -92,6 +96,7 @@ public final class MySQLSessionCharsetContext {
     }
     
     /**
+     * 创建 {@link MySQLSessionCharsetContext} 作为返回值。
      * Create a context without result conversion for a NULL result character set.
      *
      * @return updated context
@@ -101,6 +106,7 @@ public final class MySQLSessionCharsetContext {
     }
     
     /**
+     * 创建 {@link MySQLSessionCharsetContext} 作为返回值。
      * Create a context without result conversion for the binary result character set.
      *
      * @return updated context
@@ -110,6 +116,7 @@ public final class MySQLSessionCharsetContext {
     }
     
     /**
+     * 创建 {@link MySQLSessionCharsetContext} 作为返回值。
      * Create a context with the specified connection collation.
      *
      * @param collation connection collation
@@ -120,6 +127,7 @@ public final class MySQLSessionCharsetContext {
     }
     
     /**
+     * 取 {@code clientCharacterSet.getCharacterSetName} 的返回值作为本次调用结果。
      * Get client character set name.
      *
      * @return client character set name
@@ -129,6 +137,7 @@ public final class MySQLSessionCharsetContext {
     }
     
     /**
+     * 取 {@code connectionCollation.getCharacterSetName} 的返回值作为本次调用结果。
      * Get connection character set name.
      *
      * @return connection character set name
@@ -138,6 +147,7 @@ public final class MySQLSessionCharsetContext {
     }
     
     /**
+     * 取 {@code connectionCollation.getCollationName} 的返回值作为本次调用结果。
      * Get connection collation name.
      *
      * @return connection collation name

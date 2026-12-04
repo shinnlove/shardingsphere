@@ -33,15 +33,22 @@ import org.apache.shardingsphere.sql.parser.statement.core.util.IdentifierValueU
 import java.util.Properties;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitShowGlobalClockRule} 处理 {@code ShowGlobalClockRule} 语法分支。
  * SQL statement visitor for global clock DistSQL.
  */
 public final class GlobalClockDistSQLStatementVisitor extends GlobalClockDistSQLStatementBaseVisitor<ASTNode> implements SQLVisitor<ASTNode> {
     
+    /**
+     * 访问 {@code ShowGlobalClockRule} 语法节点，构造 {@code ShowGlobalClockRuleStatement}.
+     */
     @Override
     public ASTNode visitShowGlobalClockRule(final ShowGlobalClockRuleContext ctx) {
         return new ShowGlobalClockRuleStatement();
     }
     
+    /**
+     * 访问 {@code AlterGlobalClockRule} 语法节点，构造 {@code AlterGlobalClockRuleStatement}.
+     */
     @Override
     public ASTNode visitAlterGlobalClockRule(final AlterGlobalClockRuleContext ctx) {
         GlobalClockRuleDefinitionContext ruleDefinitionContext = ctx.globalClockRuleDefinition();
@@ -50,6 +57,12 @@ public final class GlobalClockDistSQLStatementVisitor extends GlobalClockDistSQL
                 Boolean.parseBoolean(IdentifierValueUtils.getValue(ruleDefinitionContext.enabledDefinition().enabled())), getProperties(ruleDefinitionContext.propertiesDefinition()));
     }
     
+    /**
+     * 满足 {@code null == ctx || null == ctx.properties()}时返回 {@code result}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 配置属性
+     */
     private Properties getProperties(final PropertiesDefinitionContext ctx) {
         Properties result = new Properties();
         if (null == ctx || null == ctx.properties()) {

@@ -54,25 +54,38 @@ import java.util.Properties;
 import java.util.stream.Collectors;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitCreateEncryptRule} 处理 {@code CreateEncryptRule} 语法分支。
  * SQL statement visitor for encrypt DistSQL.
  */
 public final class EncryptDistSQLStatementVisitor extends EncryptDistSQLStatementBaseVisitor<ASTNode> implements SQLVisitor<ASTNode> {
     
+    /**
+     * 访问 {@code CreateEncryptRule} 语法节点，构造 {@code CreateEncryptRuleStatement}.
+     */
     @Override
     public ASTNode visitCreateEncryptRule(final CreateEncryptRuleContext ctx) {
         return new CreateEncryptRuleStatement(null != ctx.ifNotExists(), ctx.encryptRuleDefinition().stream().map(each -> (EncryptRuleSegment) visit(each)).collect(Collectors.toList()));
     }
     
+    /**
+     * 访问 {@code AlterEncryptRule} 语法节点，构造 {@code AlterEncryptRuleStatement}.
+     */
     @Override
     public ASTNode visitAlterEncryptRule(final AlterEncryptRuleContext ctx) {
         return new AlterEncryptRuleStatement(ctx.encryptRuleDefinition().stream().map(each -> (EncryptRuleSegment) visit(each)).collect(Collectors.toList()));
     }
     
+    /**
+     * 访问 {@code DropEncryptRule} 语法节点，构造 {@code DropEncryptRuleStatement}.
+     */
     @Override
     public ASTNode visitDropEncryptRule(final DropEncryptRuleContext ctx) {
         return new DropEncryptRuleStatement(null != ctx.ifExists(), ctx.tableName().stream().map(IdentifierValueUtils::getValue).collect(Collectors.toList()));
     }
     
+    /**
+     * 访问 {@code ShowEncryptRules} 语法节点，构造 {@code ShowEncryptRulesStatement}、{@code FromDatabaseSegment}.
+     */
     @Override
     public ASTNode visitShowEncryptRules(final ShowEncryptRulesContext ctx) {
         return new ShowEncryptRulesStatement(null == ctx.tableRule()
@@ -81,12 +94,18 @@ public final class EncryptDistSQLStatementVisitor extends EncryptDistSQLStatemen
                 null == ctx.databaseName() ? null : new FromDatabaseSegment(ctx.FROM().getSymbol().getStartIndex(), (DatabaseSegment) visit(ctx.databaseName())));
     }
     
+    /**
+     * 访问 {@code EncryptRuleDefinition} 语法节点，构造 {@code EncryptRuleSegment}.
+     */
     @Override
     public ASTNode visitEncryptRuleDefinition(final EncryptRuleDefinitionContext ctx) {
         return new EncryptRuleSegment(IdentifierValueUtils.getValue(ctx.tableName()),
                 ctx.encryptTableRuleDefinition().encryptColumnDefinition().stream().map(each -> (EncryptColumnSegment) visit(each)).collect(Collectors.toList()));
     }
     
+    /**
+     * 访问 {@code EncryptColumnDefinition} 语法节点，构造 {@code EncryptColumnItemSegment}、{@code EncryptColumnSegment}.
+     */
     @Override
     public ASTNode visitEncryptColumnDefinition(final EncryptColumnDefinitionContext ctx) {
         EncryptColumnItemSegment cipher = new EncryptColumnItemSegment(
@@ -108,11 +127,20 @@ public final class EncryptDistSQLStatementVisitor extends EncryptDistSQLStatemen
         return null == ctx.likeQueryAlgorithm() ? null : (AlgorithmSegment) visit(ctx.likeQueryAlgorithm().algorithmDefinition());
     }
     
+    /**
+     * 访问 {@code AlgorithmDefinition} 语法节点，构造 {@code AlgorithmSegment}.
+     */
     @Override
     public ASTNode visitAlgorithmDefinition(final AlgorithmDefinitionContext ctx) {
         return new AlgorithmSegment(IdentifierValueUtils.getValue(ctx.algorithmTypeName()), getProperties(ctx.propertiesDefinition()));
     }
     
+    /**
+     * 满足 {@code null == ctx || null == ctx.properties()}时返回 {@code result}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 配置属性
+     */
     private Properties getProperties(final PropertiesDefinitionContext ctx) {
         Properties result = new Properties();
         if (null == ctx || null == ctx.properties()) {
@@ -124,21 +152,33 @@ public final class EncryptDistSQLStatementVisitor extends EncryptDistSQLStatemen
         return result;
     }
     
+    /**
+     * 访问 {@code TableName} 语法节点，构造 {@code TableNameSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitTableName(final TableNameContext ctx) {
         return new TableNameSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), new IdentifierValue(ctx.getText()));
     }
     
+    /**
+     * 访问 {@code DatabaseName} 语法节点，构造 {@code DatabaseSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitDatabaseName(final DatabaseNameContext ctx) {
         return new DatabaseSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), new IdentifierValue(ctx.getText()));
     }
     
+    /**
+     * 访问 {@code CountEncryptRule} 语法节点，构造 {@code CountRuleStatement}、{@code FromDatabaseSegment}.
+     */
     @Override
     public ASTNode visitCountEncryptRule(final CountEncryptRuleContext ctx) {
         return new CountRuleStatement(null == ctx.databaseName() ? null : new FromDatabaseSegment(ctx.FROM().getSymbol().getStartIndex(), (DatabaseSegment) visit(ctx.databaseName())), "ENCRYPT");
     }
     
+    /**
+     * 访问 {@code ShowEncryptAlgorithmPlugins} 语法节点，构造 {@code ShowPluginsStatement}.
+     */
     @Override
     public ASTNode visitShowEncryptAlgorithmPlugins(final ShowEncryptAlgorithmPluginsContext ctx) {
         return new ShowPluginsStatement("ENCRYPT_ALGORITHM");

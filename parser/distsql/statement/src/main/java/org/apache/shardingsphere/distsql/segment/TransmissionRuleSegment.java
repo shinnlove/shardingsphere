@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
+ * DistSQL中的{@code TransmissionRuleSegment}，保存{@code readSegment}、{@code writeSegment}、{@code streamChannel}。
  * Transmission rule segment.
  */
 @Getter

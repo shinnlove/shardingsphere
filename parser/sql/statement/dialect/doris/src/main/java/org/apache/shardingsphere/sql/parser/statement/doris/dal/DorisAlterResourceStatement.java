@@ -24,6 +24,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DA
 import java.util.Properties;
 
 /**
+ * 表示 {@code ALTER RESOURCE} 的语句模型。解析结果中的{@code resourceName}、{@code properties} 由这个节点保存。
  * Alter resource statement for Doris.
  */
 @Getter
@@ -33,6 +34,13 @@ public final class DorisAlterResourceStatement extends DALStatement {
     
     private final Properties properties;
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param resourceName 资源名称
+     * @param properties 属性集合
+     */
     public DorisAlterResourceStatement(final DatabaseType databaseType, final String resourceName, final Properties properties) {
         super(databaseType);
         this.resourceName = resourceName;

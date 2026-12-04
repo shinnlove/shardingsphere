@@ -23,6 +23,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.enums.OrderDirection;
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.ExpressionSegment;
 
 /**
+ * SQL 解析中的{@code ExpressionOrderByItemSegment}，保存表达式、{@code expr}。
  * Order by item segment for expression.
  */
 @Getter
@@ -45,6 +46,11 @@ public final class ExpressionOrderByItemSegment extends TextOrderByItemSegment {
         this.expr = expr;
     }
     
+    /**
+     * 返回表达式.
+     *
+     * @see TextOrderByItemSegment#getText
+     */
     @Override
     public String getText() {
         return expression;

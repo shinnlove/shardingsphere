@@ -24,6 +24,8 @@ import java.util.LinkedList;
 import java.util.StringJoiner;
 
 /**
+ * 由 {@link org.apache.shardingsphere.encrypt.rewrite.token.generator.assignment.EncryptAssignmentTokenGenerator#generateParameterSQLToken} 构造。调用方可通过 {@link EncryptAssignmentToken}
+ * 的契约使用该实现。
  * Parameter assignment token for encrypt.
  */
 public final class EncryptParameterAssignmentToken extends EncryptAssignmentToken {
@@ -35,9 +37,10 @@ public final class EncryptParameterAssignmentToken extends EncryptAssignmentToke
     }
     
     /**
+     * 将调用交给 {@code columnNames.add}。
      * Add column name.
      *
-     * @param columnName column name
+     * @param columnName 列名 (column name)
      */
     public void addColumnName(final String columnName) {
         columnNames.add(columnName);

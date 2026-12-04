@@ -24,6 +24,7 @@ import org.apache.shardingsphere.proxy.backend.response.header.ResponseHeader;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.backend.connector.StandardDatabaseProxyConnector#processExecuteQuery} 构造。调用方可通过 {@link ResponseHeader} 的契约使用该实现。
  * Query response header.
  */
 @RequiredArgsConstructor

@@ -20,6 +20,7 @@ package org.apache.shardingsphere.readwritesplitting.exception;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 由 {@link org.apache.shardingsphere.readwritesplitting.rule.ReadwriteSplittingRule#createStaticDataSourceGroupRules} 构造。
  * Readwrite-splitting rule exception identifier.
  */
 @RequiredArgsConstructor
@@ -29,6 +30,9 @@ public final class ReadwriteSplittingRuleExceptionIdentifier {
     
     private final String dataSourceRule;
     
+    /**
+     * 取 {@code String.format} 的返回值作为本次调用结果.
+     */
     @Override
     public String toString() {
         return String.format("database.data_source_rule: '%s'.'%s'", database, dataSourceRule);

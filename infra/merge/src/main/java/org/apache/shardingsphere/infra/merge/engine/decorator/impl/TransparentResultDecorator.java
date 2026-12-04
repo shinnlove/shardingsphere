@@ -22,10 +22,14 @@ import org.apache.shardingsphere.infra.merge.result.MergedResult;
 import org.apache.shardingsphere.infra.session.query.QueryContext;
 
 /**
+ * 扩展 {@link ResultDecorator}，提供 {@code TransparentResultDecorator} 的专用实现。
  * Transparent result decorator.
  */
 public final class TransparentResultDecorator implements ResultDecorator {
     
+    /**
+     * 此方法实现 {@link ResultDecorator#decorate} 定义的契约.
+     */
     @Override
     public MergedResult decorate(final MergedResult mergedResult, final QueryContext queryContext) {
         return mergedResult;

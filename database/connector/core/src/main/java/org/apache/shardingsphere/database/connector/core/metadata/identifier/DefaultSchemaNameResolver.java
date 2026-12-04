@@ -26,6 +26,7 @@ import javax.sql.DataSource;
 import java.util.function.Supplier;
 
 /**
+ * 从 {@link #resolveProtocol} 可进入数据库方言适配的处理逻辑。
  * Default schema name resolver.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -54,6 +55,14 @@ public final class DefaultSchemaNameResolver {
         return resolve(storageType, databaseName, () -> IdentifierNormalizeEngine.resolvePolicy(storageType, dataSource, IdentifierScope.SCHEMA));
     }
     
+    /**
+     * 在处理过程中构造 {@link DatabaseTypeRegistry}.
+     *
+     * @param databaseType 数据库方言类型
+     * @param databaseName 逻辑数据库名称
+     * @param identifierCasePolicySupplier identifier case policy supplier
+     * @return {@code String} 类型的结果
+     */
     private static String resolve(final DatabaseType databaseType, final String databaseName, final Supplier<IdentifierCasePolicy> identifierCasePolicySupplier) {
         return new DatabaseTypeRegistry(databaseType).getDialectDatabaseMetaData().getSchemaOption().getDefaultSchema()
                 .orElseGet(() -> null == databaseName ? null : IdentifierNormalizeEngine.normalize(identifierCasePolicySupplier.get(), databaseName));

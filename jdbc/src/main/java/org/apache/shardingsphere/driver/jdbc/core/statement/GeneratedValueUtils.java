@@ -24,17 +24,19 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 /**
+ * 从 {@link #getGeneratedValue} 可进入JDBC 驱动的处理逻辑。
  * Generated value utils.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class GeneratedValueUtils {
     
     /**
+     * 取得生成的值。
      * Get generated value.
      *
-     * @param resultSet result set
-     * @param generatedKeysColumnName generated keys column name
-     * @param columnName column name
+     * @param resultSet JDBC 结果集 (result set)
+     * @param generatedKeysColumnName 生成的键集合列名 (generated keys column name)
+     * @param columnName 列名 (column name)
      * @return generated value
      * @throws SQLException SQL exception
      */

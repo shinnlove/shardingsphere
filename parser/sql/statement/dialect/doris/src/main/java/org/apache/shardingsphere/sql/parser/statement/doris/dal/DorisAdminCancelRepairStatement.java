@@ -26,6 +26,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DA
 import java.util.Collection;
 
 /**
+ * 表示 {@code ADMIN CANCEL REPAIR} 的语句模型。解析结果中的{@code table}、{@code partitions} 由这个节点保存。
  * Admin cancel repair statement for Doris.
  */
 @Getter
@@ -35,6 +36,13 @@ public final class DorisAdminCancelRepairStatement extends DALStatement {
     
     private final Collection<PartitionSegment> partitions;
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param table 表
+     * @param partitions 分区集合
+     */
     public DorisAdminCancelRepairStatement(final DatabaseType databaseType, final SimpleTableSegment table, final Collection<PartitionSegment> partitions) {
         super(databaseType);
         this.table = table;

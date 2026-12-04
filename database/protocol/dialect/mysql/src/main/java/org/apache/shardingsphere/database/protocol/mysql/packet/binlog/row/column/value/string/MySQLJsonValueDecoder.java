@@ -27,6 +27,7 @@ import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 
 /**
+ * 从 {@link #decode} 可进入数据库线协议的处理逻辑。
  * JSON type value decoder for MySQL.
  *
  * @see <a href="https://github.com/mysql/mysql-server/blob/5.7/sql/json_binary.h">json_binary</a>
@@ -49,6 +50,15 @@ public final class MySQLJsonValueDecoder {
         return result.toString();
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnsupportedSQLOperationException} 说明失败原因.
+     *
+     * @param type 类型
+     * @param offset 偏移量
+     * @param byteBuf byte buf
+     * @param stringBuilder 字符串构建器
+     * @throws UnsupportedSQLOperationException 语句属于当前路径不支持的操作
+     */
     private static void decodeValue(final int type, final int offset, final ByteBuf byteBuf, final StringBuilder stringBuilder) {
         int oldOffset = byteBuf.readerIndex();
         byteBuf.readerIndex(offset);
@@ -101,6 +111,12 @@ public final class MySQLJsonValueDecoder {
         }
     }
     
+    /**
+     * 上层入口见 {@link #decodeValue}.
+     *
+     * @param byteBuf byte buf
+     * @return {@code BigInteger} 类型的结果
+     */
     private static BigInteger readUnsignedLongLE(final ByteBuf byteBuf) {
         long value = byteBuf.readLongLE();
         return 0L <= value ? BigInteger.valueOf(value) : MAX_BIG_INTEGER_VALUE.add(BigInteger.valueOf(1L + value));
@@ -146,6 +162,14 @@ public final class MySQLJsonValueDecoder {
         return new String(data, StandardCharsets.UTF_8);
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnsupportedSQLOperationException} 说明失败原因.
+     *
+     * @param isSmall is small
+     * @param byteBuf byte buf
+     * @param stringBuilder 字符串构建器
+     * @throws UnsupportedSQLOperationException 语句属于当前路径不支持的操作
+     */
     private static void decodeValueEntry(final boolean isSmall, final ByteBuf byteBuf, final StringBuilder stringBuilder) {
         int type = byteBuf.readUnsignedByte() & 0xff;
         switch (type) {
@@ -190,10 +214,24 @@ public final class MySQLJsonValueDecoder {
         }
     }
     
+    /**
+     * 由 {@link #decodeJsonObject} 和 {@link #decodeJsonArray} 复用该处理步骤.
+     *
+     * @param byteBuf byte buf
+     * @param isSmall is small
+     * @return {@code int} 类型的结果
+     */
     private static int getIntBasedObjectSize(final ByteBuf byteBuf, final boolean isSmall) {
         return isSmall ? byteBuf.readUnsignedShortLE() : (int) byteBuf.readUnsignedIntLE();
     }
     
+    /**
+     * 异常分支抛出 {@code UnsupportedSQLOperationException}.
+     *
+     * @param inlineValue inline value
+     * @param out out
+     * @throws UnsupportedSQLOperationException 语句属于当前路径不支持的操作
+     */
     private static void outputLiteral(final int inlineValue, final StringBuilder out) {
         switch (inlineValue) {
             case JsonValueTypes.LITERAL_NULL:

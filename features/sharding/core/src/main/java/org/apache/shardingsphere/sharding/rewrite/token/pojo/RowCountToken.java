@@ -22,10 +22,12 @@ import org.apache.shardingsphere.infra.rewrite.sql.token.common.pojo.SQLToken;
 import org.apache.shardingsphere.infra.rewrite.sql.token.common.pojo.Substitutable;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.rewrite.token.generator.impl.ShardingRowCountTokenGenerator#generateSQLToken} 构造。调用方可通过 {@link SQLToken} 的契约使用该实现。
  * Row count token.
  */
 public final class RowCountToken extends SQLToken implements Substitutable {
     
+    /** 片段结束位置.  */
     @Getter
     private final int stopIndex;
     
@@ -37,6 +39,9 @@ public final class RowCountToken extends SQLToken implements Substitutable {
         this.revisedRowCount = revisedRowCount;
     }
     
+    /**
+     * 取 {@code String.valueOf} 的返回值作为本次调用结果.
+     */
     @Override
     public String toString() {
         return String.valueOf(revisedRowCount);

@@ -30,10 +30,14 @@ import java.sql.Types;
 import java.util.Collection;
 
 /**
+ * 通过 {@link DialectJDBCResultMetadataChecker} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "PostgreSQL"}。
  * JDBC result metadata checker for PostgreSQL.
  */
 public final class PostgreSQLJDBCResultMetadataChecker implements DialectJDBCResultMetadataChecker {
     
+    /**
+     * 此方法实现 {@link DialectJDBCResultMetadataChecker#check} 定义的契约.
+     */
     @Override
     public void check(final Collection<ExecutionUnit> executionUnits, final Statement statement, final String sql) throws SQLException {
         if (executionUnits.size() <= 1 || isRoutedToSingleStorageUnit(executionUnits)) {
@@ -48,6 +52,12 @@ public final class PostgreSQLJDBCResultMetadataChecker implements DialectJDBCRes
         }
     }
     
+    /**
+     * 上层入口见 {@link #check}.
+     *
+     * @param executionUnits 待执行的物理 SQL 单元
+     * @return 条件满足时返回 true
+     */
     private boolean isRoutedToSingleStorageUnit(final Collection<ExecutionUnit> executionUnits) {
         String storageUnitName = executionUnits.iterator().next().getDataSourceName();
         for (ExecutionUnit each : executionUnits) {
@@ -58,6 +68,12 @@ public final class PostgreSQLJDBCResultMetadataChecker implements DialectJDBCRes
         return true;
     }
     
+    /**
+     * 元数据为空时提前结束本次处理.
+     *
+     * @param metaData 元数据
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void checkCompositeType(final ResultSetMetaData metaData) throws SQLException {
         if (null == metaData) {
             return;
@@ -69,6 +85,11 @@ public final class PostgreSQLJDBCResultMetadataChecker implements DialectJDBCRes
         }
     }
     
+    /**
+     * 适用的数据库方言为 {@code "PostgreSQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "PostgreSQL";

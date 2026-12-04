@@ -28,6 +28,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 表示 {@code FirebirdBatchBlobSegmentsCommand} 协议包。本类型的 {@link #write} 为空实现。
  * Firebird batch segments with blob command packet.
  *
  * <p>Similar to Put segment, but allows to send multiple segments.</p>
@@ -41,6 +42,11 @@ public final class FirebirdBatchBlobSegmentsCommandPacket extends FirebirdComman
     
     private final Collection<byte[]> segments;
     
+    /**
+     * 由 {@code payload.readBlobHandle()} 初始化 {@code blobHandle}.
+     *
+     * @param payload 协议负载
+     */
     public FirebirdBatchBlobSegmentsCommandPacket(final FirebirdPacketPayload payload) {
         payload.skipReserved(4);
         blobHandle = payload.readBlobHandle();
@@ -48,6 +54,12 @@ public final class FirebirdBatchBlobSegmentsCommandPacket extends FirebirdComman
         segments = readSegments(payload.readBuffer());
     }
     
+    /**
+     * 读取片段集合.
+     *
+     * @param buffer 缓冲区
+     * @return 结果
+     */
     private Collection<byte[]> readSegments(final ByteBuf buffer) {
         Collection<byte[]> result = new LinkedList<>();
         while (buffer.isReadable()) {
@@ -62,14 +74,20 @@ public final class FirebirdBatchBlobSegmentsCommandPacket extends FirebirdComman
         return result;
     }
     
+    /**
+     * 此包的写方法为空，调用时不向协议负载追加字段.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final FirebirdPacketPayload payload) {
     }
     
     /**
+     * 取得长度。
      * Get length of packet.
      *
-     * @param payload Firebird packet payload
+     * @param payload 协议负载 (Firebird packet payload)
      * @return length of packet
      */
     public static int getLength(final FirebirdPacketPayload payload) {

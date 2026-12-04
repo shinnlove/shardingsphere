@@ -24,6 +24,7 @@ import org.apache.shardingsphere.infra.merge.engine.ResultProcessEngine;
 import org.apache.shardingsphere.infra.rule.ShardingSphereRule;
 
 /**
+ * 继承 {@link ResultProcessEngine}，声明更具体的接口契约。
  * Result merger engine.
  *
  * @param <T> type of rule

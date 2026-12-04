@@ -30,10 +30,17 @@ import org.apache.shardingsphere.sharding.rule.ShardingRule;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.route.engine.checker.ShardingRouteContextCheckerFactory#getDDLRouteContextChecker} 构造。调用方可通过 {@link ShardingRouteContextChecker}
+ * 的契约使用该实现。
  * Sharding prepare route context checker.
  */
 public final class ShardingPrepareRouteContextChecker implements ShardingRouteContextChecker {
     
+    /**
+     * 满足 {@code routeContext.getRouteUnits().isEmpty()}时抛出 {@code EmptyShardingRouteResultException}.
+     *
+     * @see ShardingRouteContextChecker#check
+     */
     @Override
     public void check(final ShardingRule shardingRule, final QueryContext queryContext, final ShardingSphereDatabase database, final ConfigurationProperties props, final RouteContext routeContext) {
         if (routeContext.getRouteUnits().isEmpty()) {

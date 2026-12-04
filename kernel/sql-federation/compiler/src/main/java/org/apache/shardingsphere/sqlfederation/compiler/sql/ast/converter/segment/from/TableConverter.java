@@ -34,15 +34,17 @@ import org.apache.shardingsphere.sqlfederation.compiler.sql.ast.converter.segmen
 import java.util.Optional;
 
 /**
+ * 从 {@link #convert} 可进入联邦查询的处理逻辑。
  * Table converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class TableConverter {
     
     /**
+     * 语句片段为空时返回 {@code Optional.empty()}。
      * Convert table segment to sql node.
      *
-     * @param segment table segment
+     * @param segment 语句片段 (table segment)
      * @return sql node
      * @throws UnsupportedSQLOperationException unsupported SQL operation exception
      */

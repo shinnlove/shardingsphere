@@ -20,12 +20,21 @@ package org.apache.shardingsphere.infra.algorithm.core.exception;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.SQLState;
 
 /**
+ * 报告 {@code AlgorithmDefinition} 错误。
  * Algorithm definition exception.
  */
 public abstract class AlgorithmDefinitionException extends AlgorithmSQLException {
     
     private static final long serialVersionUID = -8947223495845000542L;
     
+    /**
+     * 把SQL 状态码传给 {@code AlgorithmSQLException}，使捕获方可读取这次失败的信息.
+     *
+     * @param sqlState SQL状态
+     * @param errorCode 错误编码
+     * @param reason reason
+     * @param messageArgs message args
+     */
     protected AlgorithmDefinitionException(final SQLState sqlState, final int errorCode, final String reason, final Object... messageArgs) {
         super(sqlState, errorCode, reason, messageArgs);
     }

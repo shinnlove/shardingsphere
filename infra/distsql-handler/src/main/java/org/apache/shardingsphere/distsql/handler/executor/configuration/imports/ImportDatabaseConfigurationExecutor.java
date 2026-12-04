@@ -33,10 +33,16 @@ import java.util.Collection;
 import java.util.Map;
 
 /**
+ * 执行与 {@link ImportDatabaseConfigurationStatement} 对应的 DistSQL 管理操作。通过 {@link DistSQLUpdateExecutor} 的 SPI 描述文件注册。
  * Import database configuration executor.
  */
 public final class ImportDatabaseConfigurationExecutor implements DistSQLUpdateExecutor<ImportDatabaseConfigurationStatement> {
     
+    /**
+     * 本方法包含 {@link YamlDatabaseConfigurationSwapper}、{@link YamlDatabaseConfigurationImportExecutor} 的构造逻辑.
+     *
+     * @see DistSQLUpdateExecutor#executeUpdate
+     */
     @Override
     public void executeUpdate(final ImportDatabaseConfigurationStatement sqlStatement, final ContextManager contextManager) {
         YamlDatabaseConfiguration yamlConfig = getYamlDatabaseConfiguration(sqlStatement);
@@ -47,6 +53,13 @@ public final class ImportDatabaseConfigurationExecutor implements DistSQLUpdateE
         new YamlDatabaseConfigurationImportExecutor(contextManager).importDatabaseConfiguration(databaseName, dataSourceProps, ruleConfigs);
     }
     
+    /**
+     * 校验失败的分支使用 {@code FileIOException} 说明失败原因.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return {@code YamlDatabaseConfiguration} 类型的结果
+     * @throws FileIOException 命中方法体中的异常分支
+     */
     private YamlDatabaseConfiguration getYamlDatabaseConfiguration(final ImportDatabaseConfigurationStatement sqlStatement) {
         File file = new File(sqlStatement.getFilePath());
         try {
@@ -56,6 +69,11 @@ public final class ImportDatabaseConfigurationExecutor implements DistSQLUpdateE
         }
     }
     
+    /**
+     * 此实现的类型标识为 {@code ImportDatabaseConfigurationStatement.class}.
+     *
+     * @see DistSQLUpdateExecutor#getType
+     */
     @Override
     public Class<ImportDatabaseConfigurationStatement> getType() {
         return ImportDatabaseConfigurationStatement.class;

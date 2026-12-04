@@ -33,6 +33,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.metadata.database.schema.util.SchemaMetaDataUtils#getMetaDataLoaderMaterials} 构造。
  * Data nodes.
  */
 @RequiredArgsConstructor
@@ -41,9 +42,10 @@ public final class DataNodes {
     private final Collection<ShardingSphereRule> rules;
     
     /**
+     * 结果为空时返回 {@code result}。
      * Get data nodes.
      *
-     * @param tableName table name
+     * @param tableName 表名 (table name)
      * @return data nodes
      */
     @HighFrequencyInvocation
@@ -77,6 +79,12 @@ public final class DataNodes {
         return false;
     }
     
+    /**
+     * 可从本类的 {@link #getDataNodes} 跟入此方法.
+     *
+     * @param tableName 表名
+     * @return 实际数据节点集合依据表名
+     */
     private Collection<DataNode> getDataNodesByTableName(final String tableName) {
         for (ShardingSphereRule each : rules) {
             Collection<DataNode> dataNodes = getDataNodesByTableName(each, tableName);
@@ -87,16 +95,35 @@ public final class DataNodes {
         return Collections.emptyList();
     }
     
+    /**
+     * 处理 {@code getDataNodesByTableName}，将结果作为 {@code Collection<DataNode>} 交还调用方.
+     *
+     * @param rule 当前规则
+     * @param tableName 表名
+     * @return 实际数据节点集合依据表名
+     */
     private Collection<DataNode> getDataNodesByTableName(final ShardingSphereRule rule, final String tableName) {
         return rule.getAttributes().findAttribute(DataNodeRuleAttribute.class).map(optional -> optional.getDataNodesByTableName(tableName)).orElse(Collections.emptyList());
     }
     
+    /**
+     * 上层入口见 {@link #getDataNodes}.
+     *
+     * @return 结果
+     */
     private Collection<ShardingSphereRule> getOrderedRules() {
         List<ShardingSphereRule> result = new ArrayList<>(rules);
         result.sort(Comparator.comparingInt(ShardingSphereRule::getOrder));
         return result;
     }
     
+    /**
+     * 构建数据节点集合.
+     *
+     * @param dataNodes 实际数据节点集合
+     * @param dataSourceMapperRuleAttribute data source mapper rule attribute
+     * @return 结果
+     */
     private Collection<DataNode> buildDataNodes(final Collection<DataNode> dataNodes, final DataSourceMapperRuleAttribute dataSourceMapperRuleAttribute) {
         Collection<DataNode> result = new LinkedList<>();
         Map<String, Collection<String>> dataSourceMapper = dataSourceMapperRuleAttribute.getDataSourceMapper();

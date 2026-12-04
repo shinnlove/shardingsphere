@@ -27,10 +27,14 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #isValid} 可进入该类型的处理逻辑。
  * Unique table names validator.
  */
 public final class UniqueTableNamesValidator implements ConstraintValidator<UniqueTableNames, Collection<?>> {
     
+    /**
+     * {@code duplicatedTableNames}为空时返回 {@code true}.
+     */
     @Override
     public boolean isValid(final Collection<?> value, final ConstraintValidatorContext context) {
         Set<String> tableNames = new HashSet<>(value.size(), 1F);
@@ -43,6 +47,13 @@ public final class UniqueTableNamesValidator implements ConstraintValidator<Uniq
         return false;
     }
     
+    /**
+     * 取得表名.
+     *
+     * @param tableConfig 表配置
+     * @return 表名
+     * @throws ValidationException 命中方法体中的异常分支
+     */
     private String getTableName(final Object tableConfig) {
         try {
             return (String) tableConfig.getClass().getMethod("getName").invoke(tableConfig);

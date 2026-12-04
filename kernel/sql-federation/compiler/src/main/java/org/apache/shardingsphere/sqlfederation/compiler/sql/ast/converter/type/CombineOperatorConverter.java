@@ -28,6 +28,7 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
+ * 从 {@link #registerCombine} 可进入联邦查询的处理逻辑。
  * Combine operator converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -39,6 +40,9 @@ public final class CombineOperatorConverter {
         registerCombine();
     }
     
+    /**
+     * 对 {@code REGISTRY} 执行写入键值映射操作.
+     */
     private static void registerCombine() {
         REGISTRY.put(CombineType.UNION, SqlStdOperatorTable.UNION);
         REGISTRY.put(CombineType.UNION_ALL, SqlStdOperatorTable.UNION_ALL);

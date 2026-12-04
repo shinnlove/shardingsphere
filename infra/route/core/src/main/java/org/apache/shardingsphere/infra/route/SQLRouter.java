@@ -22,6 +22,7 @@ import org.apache.shardingsphere.infra.spi.annotation.SingletonSPI;
 import org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI;
 
 /**
+ * 定义 SQL 路由中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.infra.route.lifecycle.DecorateSQLRouter}。
  * SQL router.
  * 
  * @param <T> type of rule
@@ -30,6 +31,7 @@ import org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI;
 public interface SQLRouter<T extends ShardingSphereRule> extends OrderedSPI<T> {
     
     /**
+     * 取得类型。
      * Get SQL router type.
      *
      * @return SQL router type
@@ -37,6 +39,7 @@ public interface SQLRouter<T extends ShardingSphereRule> extends OrderedSPI<T> {
     Type getType();
     
     /**
+     * 枚举 SQL 路由中的{@code Type} 取值。
      * SQL router type.
      */
     enum Type {

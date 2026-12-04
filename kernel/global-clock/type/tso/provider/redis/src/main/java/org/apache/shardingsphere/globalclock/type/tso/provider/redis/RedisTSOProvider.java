@@ -27,6 +27,7 @@ import java.util.Properties;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
+ * 通过 {@link org.apache.shardingsphere.globalclock.provider.GlobalClockProvider} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "TSO.redis"}。
  * Redis TSO provider.
  */
 public final class RedisTSOProvider implements TSOProvider {
@@ -41,6 +42,11 @@ public final class RedisTSOProvider implements TSOProvider {
     
     private JedisPool jedisPool;
     
+    /**
+     * 从配置属性初始化本实现需要的运行参数.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#init
+     */
     @Override
     public void init(final Properties props) {
         if (initialized.compareAndSet(false, true)) {
@@ -50,6 +56,11 @@ public final class RedisTSOProvider implements TSOProvider {
         }
     }
     
+    /**
+     * 上层入口见 {@link #init}.
+     *
+     * @param props 配置属性
+     */
     private void createJedisPool(final Properties props) {
         JedisPoolConfig config = new JedisPoolConfig();
         config.setMaxIdle(Integer.parseInt(getValue(props, RedisTSOPropertyKey.MAX_IDLE)));
@@ -58,6 +69,13 @@ public final class RedisTSOProvider implements TSOProvider {
                 Integer.parseInt(getValue(props, RedisTSOPropertyKey.TIMEOUT_INTERVAL)), getValue(props, RedisTSOPropertyKey.PASSWORD));
     }
     
+    /**
+     * 取得值.
+     *
+     * @param props 配置属性
+     * @param propertyKey 属性键
+     * @return 值
+     */
     private String getValue(final Properties props, final RedisTSOPropertyKey propertyKey) {
         return props.containsKey(propertyKey.getKey()) ? props.getProperty(propertyKey.getKey()) : propertyKey.getDefaultValue();
     }
@@ -77,6 +95,11 @@ public final class RedisTSOProvider implements TSOProvider {
         }
     }
     
+    /**
+     * 取得当前时间戳.
+     *
+     * @see org.apache.shardingsphere.globalclock.provider.GlobalClockProvider#getCurrentTimestamp
+     */
     @Override
     public long getCurrentTimestamp() {
         try (Jedis jedis = jedisPool.getResource()) {
@@ -85,6 +108,9 @@ public final class RedisTSOProvider implements TSOProvider {
         }
     }
     
+    /**
+     * 此方法实现 {@link org.apache.shardingsphere.globalclock.provider.GlobalClockProvider#getNextTimestamp} 定义的契约.
+     */
     @Override
     public long getNextTimestamp() {
         try (Jedis jedis = jedisPool.getResource()) {
@@ -93,6 +119,11 @@ public final class RedisTSOProvider implements TSOProvider {
         }
     }
     
+    /**
+     * 此实现的类型标识为 {@code "TSO.redis"}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#getType
+     */
     @Override
     public String getType() {
         return "TSO.redis";

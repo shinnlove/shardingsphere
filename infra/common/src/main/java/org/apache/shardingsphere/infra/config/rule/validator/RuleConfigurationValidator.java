@@ -36,6 +36,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #validateRuleItem} 可进入该类型的处理逻辑。
  * Rule configuration validator.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -63,11 +64,25 @@ public final class RuleConfigurationValidator {
         validate(ruleConfig, ruleConfig.getClass().getSimpleName());
     }
     
+    /**
+     * 上层入口见 {@link #validateRuleItem}.
+     *
+     * @param config 配置对象
+     * @param ruleType 规则类型
+     */
     private static void validate(final Object config, final String ruleType) {
         validate(config, ruleType, Default.class);
         validate(config, ruleType, RuleConfigurationTypeValidationGroup.class);
     }
     
+    /**
+     * 本方法调用 {@code ShardingSpherePreconditions.checkMustEmpty} 处理当前请求.
+     *
+     * @param config 配置对象
+     * @param ruleType 规则类型
+     * @param group 分组
+     * @throws RuleConfigurationValidationException 命中方法体中的异常分支
+     */
     private static void validate(final Object config, final String ruleType, final Class<?> group) {
         Set<ConstraintViolation<Object>> violations;
         try {
@@ -80,10 +95,11 @@ public final class RuleConfigurationValidator {
     }
     
     /**
+     * 校验规则条目。
      * Validate rule item configuration.
      *
-     * @param ruleConfig owner rule configuration
-     * @param ruleItemConfig rule item configuration
+     * @param ruleConfig 规则配置 (owner rule configuration)
+     * @param ruleItemConfig 规则条目配置 (rule item configuration)
      */
     public static void validateRuleItem(final RuleConfiguration ruleConfig, final Object ruleItemConfig) {
         validate(ruleItemConfig, ruleConfig.getClass().getSimpleName());

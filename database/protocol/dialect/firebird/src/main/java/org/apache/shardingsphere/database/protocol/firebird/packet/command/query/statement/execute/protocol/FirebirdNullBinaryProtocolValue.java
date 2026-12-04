@@ -20,20 +20,36 @@ package org.apache.shardingsphere.database.protocol.firebird.packet.command.quer
 import org.apache.shardingsphere.database.protocol.firebird.payload.FirebirdPacketPayload;
 
 /**
+ * 由 {@link FirebirdBinaryProtocolValueFactory#setNullBinaryProtocolValue} 构造。调用方可通过 {@link FirebirdBinaryProtocolValue} 的契约使用该实现。
  * NULL protocol value for string for Firebird.
  */
 public final class FirebirdNullBinaryProtocolValue implements FirebirdBinaryProtocolValue {
     
+    /**
+     * 此实现直接返回 null.
+     *
+     * @see FirebirdBinaryProtocolValue#read
+     */
     @Override
     public Object read(final FirebirdPacketPayload payload) {
         return null;
     }
     
+    /**
+     * 将调用交给 {@code payload.writeBuffer}.
+     *
+     * @see FirebirdBinaryProtocolValue#write
+     */
     @Override
     public void write(final FirebirdPacketPayload payload, final Object value) {
         payload.writeBuffer(new byte[0]);
     }
     
+    /**
+     * 此实现返回固定数值 {@code 0}.
+     *
+     * @see FirebirdBinaryProtocolValue#getLength
+     */
     @Override
     public int getLength(final FirebirdPacketPayload payload) {
         return 0;

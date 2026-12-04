@@ -21,12 +21,18 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.SyntaxSQLException;
 
 /**
+ * 报告 {@code ColumnIndexOutOfRange} 错误。
  * Column index out of range exception.
  */
 public final class ColumnIndexOutOfRangeException extends SyntaxSQLException {
     
     private static final long serialVersionUID = 3599337605134702447L;
     
+    /**
+     * 以 {@code XOpenSQLState.INVALID_COLUMN_NUMBER} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param columnIndex 列下标
+     */
     public ColumnIndexOutOfRangeException(final int columnIndex) {
         super(XOpenSQLState.INVALID_COLUMN_NUMBER, 20, "Column index '%d' is out of range.", columnIndex);
     }

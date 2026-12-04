@@ -27,6 +27,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
+ * 物理 SQL 执行中的{@code SQLUnit}，保存SQL、参数列表、{@code tableRouteMappers}。
  * SQL unit.
  */
 @RequiredArgsConstructor
@@ -37,6 +38,7 @@ public final class SQLUnit {
     
     private final String sql;
     
+    /** 参数列表.  */
     private final List<Object> parameters;
     
     private final List<RouteMapper> tableRouteMappers;

@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 数据管道中的{@code PipelineJobTarget}，保存逻辑数据库名称、表名。
  * Pipeline job target.
  */
 @RequiredArgsConstructor

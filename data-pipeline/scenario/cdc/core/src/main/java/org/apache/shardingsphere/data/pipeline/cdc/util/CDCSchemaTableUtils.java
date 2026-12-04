@@ -42,16 +42,18 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #parseTableExpressions} 可进入数据管道的处理逻辑。
  * CDC schema table utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class CDCSchemaTableUtils {
     
     /**
+     * 解析表表达式集合。构造过程使用 {@link DatabaseTypeRegistry}。
      * Parse table expressions.
      *
-     * @param database database
-     * @param schemaTables schema tables
+     * @param database 数据库 (database)
+     * @param schemaTables Schema表集合 (schema tables)
      * @return map of resolved schema names to table names; the schema name is empty only for database protocols without schema
      */
     public static Map<String, Set<String>> parseTableExpressions(final ShardingSphereDatabase database, final Collection<SchemaTable> schemaTables) {
@@ -61,6 +63,14 @@ public final class CDCSchemaTableUtils {
                 : parseTableExpressionsWithoutSchema(database, schemaTables);
     }
     
+    /**
+     * 解析表表达式集合包含Schema.构造过程使用 {@link IdentifierValue}.
+     *
+     * @param database 数据库
+     * @param schemaTables Schema表集合
+     * @param dialectDatabaseMetaData 数据库方言元数据
+     * @return 结果
+     */
     private static Map<String, Set<String>> parseTableExpressionsWithSchema(final ShardingSphereDatabase database, final Collection<SchemaTable> schemaTables,
                                                                             final DialectDatabaseMetaData dialectDatabaseMetaData) {
         Collection<String> systemSchemas = DatabaseTypedSPILoader.getService(DialectSystemDatabase.class, database.getProtocolType()).getSystemSchemas();
@@ -87,10 +97,23 @@ public final class CDCSchemaTableUtils {
         return result;
     }
     
+    /**
+     * 将调用交给 {@code source.forEach}.
+     *
+     * @param target 目标
+     * @param source 来源
+     */
     private static void mergeSchemaTables(final Map<String, Set<String>> target, final Map<String, Set<String>> source) {
         source.forEach((schemaName, tableNames) -> target.computeIfAbsent(schemaName, ignored -> new HashSet<>()).addAll(tableNames));
     }
     
+    /**
+     * 上层入口见 {@link #parseTableExpressionsWithSchema}.
+     *
+     * @param database 数据库
+     * @param systemSchemas 系统Schema集合
+     * @return 结果
+     */
     private static Map<String, Set<String>> parseTableExpressionWithAllTables(final ShardingSphereDatabase database, final Collection<String> systemSchemas) {
         Map<String, Set<String>> result = new HashMap<>(database.getAllSchemas().size(), 1F);
         for (ShardingSphereSchema schema : database.getAllSchemas()) {
@@ -101,6 +124,14 @@ public final class CDCSchemaTableUtils {
         return result;
     }
     
+    /**
+     * 处理 {@code parseTableExpressionWithAllSchema} 时使用 {@link IdentifierValue}.
+     *
+     * @param database 数据库
+     * @param systemSchemas 系统Schema集合
+     * @param table 表
+     * @return 结果
+     */
     private static Map<String, Set<String>> parseTableExpressionWithAllSchema(final ShardingSphereDatabase database, final Collection<String> systemSchemas, final SchemaTable table) {
         Map<String, Set<String>> result = new HashMap<>(database.getAllSchemas().size(), 1F);
         IdentifierValue tableName = new IdentifierValue(table.getTable());
@@ -117,6 +148,13 @@ public final class CDCSchemaTableUtils {
         return result;
     }
     
+    /**
+     * 校验失败的分支使用 {@code SchemaNotFoundException} 说明失败原因.
+     *
+     * @param database 数据库
+     * @param schemaTable Schema表
+     * @return 结果
+     */
     private static Map<String, Set<String>> parseTableExpressionWithAllTable(final ShardingSphereDatabase database, final SchemaTable schemaTable) {
         String schemaName = schemaTable.getSchema();
         ShardingSphereSchema schema = database.getSchema(new IdentifierValue(schemaName));
@@ -127,6 +165,13 @@ public final class CDCSchemaTableUtils {
         return result;
     }
     
+    /**
+     * 参与语句的表名集合为空时返回 {@code Collections.emptyMap()}.
+     *
+     * @param database 数据库
+     * @param schemaTables Schema表集合
+     * @return 按键组织的结果映射
+     */
     private static Map<String, Set<String>> parseTableExpressionsWithoutSchema(final ShardingSphereDatabase database, final Collection<SchemaTable> schemaTables) {
         Set<String> tableNames = schemaTables.stream().map(SchemaTable::getTable).collect(Collectors.toSet());
         if (tableNames.isEmpty()) {

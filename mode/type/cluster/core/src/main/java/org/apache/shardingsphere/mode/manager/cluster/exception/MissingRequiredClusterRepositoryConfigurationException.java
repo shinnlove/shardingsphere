@@ -21,12 +21,16 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.ClusterSQLException;
 
 /**
+ * 在 运行模式与元数据治理 路径上报告 {@code MissingRequiredClusterRepositoryConfiguration} 错误。
  * Missing required cluster repository configuration exception.
  */
 public final class MissingRequiredClusterRepositoryConfigurationException extends ClusterSQLException {
     
     private static final long serialVersionUID = -3727443901370537199L;
     
+    /**
+     * 以 {@code XOpenSQLState.NOT_FOUND} 标记该异常所属的 SQL 错误类别.
+     */
     public MissingRequiredClusterRepositoryConfigurationException() {
         super(XOpenSQLState.NOT_FOUND, 100, "Cluster persist repository configuration is required.");
     }

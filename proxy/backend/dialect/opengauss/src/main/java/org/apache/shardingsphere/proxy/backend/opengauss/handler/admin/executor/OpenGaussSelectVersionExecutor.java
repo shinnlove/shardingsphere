@@ -33,6 +33,8 @@ import java.sql.Types;
 import java.util.Collections;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.backend.opengauss.handler.admin.factory.OpenGaussSystemFunctionQueryExecutorFactory#newInstance} 构造。调用方可通过
+ * {@link DatabaseAdminQueryExecutor} 的契约使用该实现。
  * OpenGauss select version executor.
  */
 @Getter
@@ -40,23 +42,35 @@ public final class OpenGaussSelectVersionExecutor implements DatabaseAdminQueryE
     
     private static final String FUNCTION_NAME = "VERSION()";
     
+    /** 归并后的结果游标.  */
     private MergedResult mergedResult;
     
+    /**
+     * 本方法包含 {@link LocalDataMergedResult}、{@link LocalDataQueryResultRow} 的构造逻辑.
+     *
+     * @see org.apache.shardingsphere.proxy.backend.handler.admin.executor.DatabaseAdminExecutor#execute
+     */
     @Override
     public void execute(final ConnectionSession connectionSession, final ShardingSphereMetaData metaData) {
         String version = "ShardingSphere-Proxy " + ShardingSphereVersion.VERSION + ("-" + ShardingSphereVersion.BUILD_COMMIT_ID_ABBREV) + (ShardingSphereVersion.BUILD_DIRTY ? "-dirty" : "");
         mergedResult = new LocalDataMergedResult(Collections.singleton(new LocalDataQueryResultRow(version)));
     }
     
+    /**
+     * 取得单个查询结果元数据.
+     *
+     * @see DatabaseAdminQueryExecutor#getQueryResultMetaData
+     */
     @Override
     public QueryResultMetaData getQueryResultMetaData() {
         return new RawQueryResultMetaData(Collections.singletonList(new RawQueryResultColumnMetaData("", "version", "version", Types.VARCHAR, "VARCHAR", 200, 0)));
     }
     
     /**
+     * 取 {@code FUNCTION_NAME.equalsIgnoreCase} 的返回值作为本次调用结果。
      * Accept.
      *
-     * @param functionName function name.
+     * @param functionName 函数名称 (function name.)
      * @return true or false
      */
     public static boolean accept(final String functionName) {

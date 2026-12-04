@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.database.connector.core.checker;
 
 /**
+ * 枚举 数据库方言适配中的{@code PrivilegeCheckType} 取值。
  * Privilege check type.
  */
 public enum PrivilegeCheckType {

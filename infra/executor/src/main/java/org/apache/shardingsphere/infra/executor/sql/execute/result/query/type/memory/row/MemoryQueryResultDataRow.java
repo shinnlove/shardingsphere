@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.executor.sql.execute.result.query.impl.driver.jdbc.type.memory.QueryResultDataRowLoader#loadRow} 构造。
  * Memory query result data row.
  */
 @RequiredArgsConstructor

@@ -27,6 +27,7 @@ import java.util.EnumSet;
 import java.util.Set;
 
 /**
+ * 枚举 数据库线协议中的{@code PostgreSQLCommandPacketType} 取值。
  * Command packet type for PostgreSQL.
  * 
  * @see <a href="https://www.postgresql.org/docs/13/protocol-message-formats.html">Message Formats</a>
@@ -61,9 +62,10 @@ public enum PostgreSQLCommandPacketType implements CommandPacketType, PostgreSQL
     private final char value;
     
     /**
+     * 校验失败的分支使用 {@code DatabaseProtocolException} 说明失败原因。
      * Value of integer.
      *
-     * @param value integer value
+     * @param value 值 (integer value)
      * @return command packet type enum
      * @throws DatabaseProtocolException database protocol exception
      */
@@ -77,6 +79,7 @@ public enum PostgreSQLCommandPacketType implements CommandPacketType, PostgreSQL
     }
     
     /**
+     * 取 {@code EXTENDED_PROTOCOL_PACKET_TYPES.contains} 的返回值作为本次调用结果。
      * Check if the packet type is extended protocol packet type.
      *
      * @param commandPacketType command packet type

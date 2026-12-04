@@ -21,12 +21,18 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.PipelineSQLException;
 
 /**
+ * 在 数据管道 路径上报告 {@code PipelineInvalidParameter} 错误。可从 {@link org.apache.shardingsphere.data.pipeline.core.ingest.dumper.inventory.InventoryDumper#loadDataRecord} 的构造位置查看触发条件。
  * Pipeline invalid parameter exception.
  */
 public final class PipelineInvalidParameterException extends PipelineSQLException {
     
     private static final long serialVersionUID = -2162309404414015630L;
     
+    /**
+     * 以 {@code XOpenSQLState.INVALID_PARAMETER_VALUE} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param message 消息
+     */
     public PipelineInvalidParameterException(final String message) {
         super(XOpenSQLState.INVALID_PARAMETER_VALUE, 0, String.format("There is invalid parameter value. %s", message));
     }

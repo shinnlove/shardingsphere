@@ -28,11 +28,17 @@ import org.apache.shardingsphere.mode.manager.listener.ContextManagerLifecycleLi
 import java.util.Map;
 
 /**
+ * 通过 {@link ContextManagerLifecycleListener} 服务描述文件注册的提供者。
  * Readwrite splitting context manager lifecycle listener.
  */
 @ContextManagerLifecycleListenerModeRequired("Cluster")
 public class ReadwriteSplittingContextManagerLifecycleListener implements ContextManagerLifecycleListener {
     
+    /**
+     * 处理 {@code onInitialized} 时使用 {@link QualifiedDataSource}.
+     *
+     * @see ContextManagerLifecycleListener#onInitialized
+     */
     @Override
     public void onInitialized(final ContextManager contextManager) {
         Map<String, QualifiedDataSourceState> qualifiedDataSourceStateMap = contextManager.getPersistServiceFacade().getQualifiedDataSourceStateService().load();
@@ -47,6 +53,9 @@ public class ReadwriteSplittingContextManagerLifecycleListener implements Contex
         });
     }
     
+    /**
+     * 此实现保留空方法体，调用后直接返回.
+     */
     @Override
     public void onDestroyed(final ContextManager contextManager) {
     }

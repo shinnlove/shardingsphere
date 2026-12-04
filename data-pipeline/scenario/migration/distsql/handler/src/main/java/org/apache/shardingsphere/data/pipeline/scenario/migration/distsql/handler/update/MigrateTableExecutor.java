@@ -50,6 +50,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 执行与 {@link MigrateTableStatement} 对应的 DistSQL 更新操作。通过 {@link DistSQLUpdateExecutor} 的 SPI 描述文件注册。
  * Migrate table executor.
  */
 @Setter
@@ -58,6 +59,11 @@ public final class MigrateTableExecutor implements DistSQLUpdateExecutor<Migrate
     
     private ShardingSphereDatabase database;
     
+    /**
+     * 本方法包含 {@link MissingRequiredTargetDatabaseException}、{@link PipelineContextKey} 的构造逻辑.
+     *
+     * @see DistSQLUpdateExecutor#executeUpdate
+     */
     @Override
     public void executeUpdate(final MigrateTableStatement sqlStatement, final ContextManager contextManager) {
         String targetDatabaseName = null == sqlStatement.getTargetDatabaseName() ? database.getName() : sqlStatement.getTargetDatabaseName();
@@ -69,6 +75,14 @@ public final class MigrateTableExecutor implements DistSQLUpdateExecutor<Migrate
                 contextManager.getMetaDataContexts().getMetaData().getDatabase(targetDatabaseName)), targetDatabaseName);
     }
     
+    /**
+     * 处理 {@code getMigrationSourceTargetEntries} 时使用 {@link MigrationSourceTargetEntry}.
+     *
+     * @param contextKey 上下文键
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param targetDatabase 目标数据库
+     * @return 结果
+     */
     private Collection<MigrationSourceTargetEntry> getMigrationSourceTargetEntries(final PipelineContextKey contextKey, final MigrateTableStatement sqlStatement,
                                                                                    final ShardingSphereDatabase targetDatabase) {
         Collection<MigrationSourceTargetEntry> result = new LinkedList<>();
@@ -79,6 +93,13 @@ public final class MigrateTableExecutor implements DistSQLUpdateExecutor<Migrate
         return result;
     }
     
+    /**
+     * 取得来源实际数据节点.
+     *
+     * @param contextKey 上下文键
+     * @param segment 语句片段
+     * @return 实际数据节点
+     */
     private DataNode getSourceDataNode(final PipelineContextKey contextKey, final MigrationSourceTargetSegment segment) {
         Map<String, DataSourcePoolProperties> metaDataDataSource = new PipelineDataSourcePersistService().load(contextKey, "MIGRATION");
         DataSourcePoolProperties sourceDataSourcePoolProps = metaDataDataSource.get(segment.getSourceDatabaseName());
@@ -96,6 +117,13 @@ public final class MigrateTableExecutor implements DistSQLUpdateExecutor<Migrate
         return new DataNode(segment.getSourceDatabaseName(), schemaName, tableName);
     }
     
+    /**
+     * 取得Schema名.
+     *
+     * @param sourceDataSourceConfig 来源数据源配置
+     * @param sourceSchemaIdentifier 来源Schema标识符
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<String> getSchemaName(final StandardPipelineDataSourceConfiguration sourceDataSourceConfig, final IdentifierValue sourceSchemaIdentifier) {
         return Optional.ofNullable(null == sourceSchemaIdentifier
                 ? PipelineSchemaUtils.getDefaultSchema(sourceDataSourceConfig)
@@ -103,6 +131,11 @@ public final class MigrateTableExecutor implements DistSQLUpdateExecutor<Migrate
                         sourceSchemaIdentifier.getValueWithQuoteCharacters()));
     }
     
+    /**
+     * 此实现的类型标识为 {@code MigrateTableStatement.class}.
+     *
+     * @see DistSQLUpdateExecutor#getType
+     */
     @Override
     public Class<MigrateTableStatement> getType() {
         return MigrateTableStatement.class;

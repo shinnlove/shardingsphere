@@ -20,6 +20,7 @@ package org.apache.shardingsphere.infra.expr.espresso;
 import lombok.SneakyThrows;
 
 /**
+ * 由 {@link EspressoInlineExpressionParser#splitAndEvaluate} 创建，用于在该次处理过程中传递上下文。
  * Reflect Context.
  * Avoid using JDK21 bytecode during compilation. Refer to `org.graalvm.polyglot.Context`.
  */
@@ -63,6 +64,7 @@ public final class ReflectContext implements AutoCloseable {
     }
     
     /**
+     * 处理 {@code getBindings} 时使用 {@link ReflectValue}。
      * Returns a value that represents the top-most bindings of a language.
      *
      * @param languageId languageId
@@ -76,6 +78,9 @@ public final class ReflectContext implements AutoCloseable {
         return new ReflectValue(valueInstance);
     }
     
+    /**
+     * 实现中调用 {@code invoke}.
+     */
     @Override
     @SneakyThrows(ReflectiveOperationException.class)
     public void close() {

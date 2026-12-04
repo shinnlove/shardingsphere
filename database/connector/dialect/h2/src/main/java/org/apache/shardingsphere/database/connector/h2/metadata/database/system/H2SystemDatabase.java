@@ -23,25 +23,42 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 通过 {@link DialectSystemDatabase} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "H2"}。
  * System database of H2.
  */
 public final class H2SystemDatabase implements DialectSystemDatabase {
     
+    /**
+     * 取 {@code Collections.emptyList} 的返回值作为本次调用结果.
+     *
+     * @see DialectSystemDatabase#getSystemDatabases
+     */
     @Override
     public Collection<String> getSystemDatabases() {
         return Collections.emptyList();
     }
     
+    /**
+     * 取 {@code Collections.emptyList} 的返回值作为本次调用结果.
+     */
     @Override
     public Collection<String> getSystemSchemas(final String databaseName) {
         return Collections.emptyList();
     }
     
+    /**
+     * 取 {@code Collections.emptyList} 的返回值作为本次调用结果.
+     */
     @Override
     public Collection<String> getSystemSchemas() {
         return Collections.emptyList();
     }
     
+    /**
+     * 适用的数据库方言为 {@code "H2"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "H2";

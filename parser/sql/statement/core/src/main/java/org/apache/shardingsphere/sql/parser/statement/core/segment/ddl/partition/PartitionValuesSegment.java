@@ -27,6 +27,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 在语法树中表示 {@code PARTITION VALUES} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Partition values segment.
  */
 @RequiredArgsConstructor
@@ -34,8 +35,10 @@ import java.util.LinkedList;
 @Setter
 public final class PartitionValuesSegment implements SQLSegment {
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     private final PartitionValuesType valuesType;
@@ -45,6 +48,7 @@ public final class PartitionValuesSegment implements SQLSegment {
     private boolean isMaxValue;
     
     /**
+     * 枚举 SQL 解析中的{@code PartitionValuesType} 取值。
      * Partition values type.
      */
     public enum PartitionValuesType {

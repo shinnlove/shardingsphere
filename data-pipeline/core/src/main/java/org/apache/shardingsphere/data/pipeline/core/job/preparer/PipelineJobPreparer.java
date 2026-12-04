@@ -22,6 +22,7 @@ import org.apache.shardingsphere.data.pipeline.core.context.PipelineJobItemConte
 import java.sql.SQLException;
 
 /**
+ * 定义 数据管道中的{@code PipelineJobPreparer} 契约。
  * Pipeline job preparer.
  * 
  * @param <T> type of pipeline job item context

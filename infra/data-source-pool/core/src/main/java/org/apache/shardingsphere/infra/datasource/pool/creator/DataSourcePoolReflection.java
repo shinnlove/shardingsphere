@@ -45,6 +45,7 @@ import java.util.Optional;
 import java.util.Properties;
 
 /**
+ * {@code DataSourcePoolReflection}，保存数据源、{@code dataSourceMethods}。
  * Data source pool reflection.
  */
 public final class DataSourcePoolReflection {
@@ -69,12 +70,18 @@ public final class DataSourcePoolReflection {
         SKIPPED_PROPERTY_KEYS = new HashSet<>(Collections.singletonList("loginTimeout"));
     }
     
+    /**
+     * 由 {@code dataSource.getClass().getMethods()} 初始化 {@code dataSourceMethods}.
+     *
+     * @param dataSource 数据源
+     */
     public DataSourcePoolReflection(final DataSource dataSource) {
         this.dataSource = dataSource;
         dataSourceMethods = dataSource.getClass().getMethods();
     }
     
     /**
+     * 转换到属性集合。
      * Convert to properties.
      *
      * @return properties converted from data source
@@ -88,6 +95,12 @@ public final class DataSourcePoolReflection {
         return result;
     }
     
+    /**
+     * 转换到属性集合.
+     *
+     * @param prefix 前缀
+     * @return 结果
+     */
     @SneakyThrows(ReflectiveOperationException.class)
     private Map<String, Object> convertToProperties(final String prefix) {
         Collection<Method> getterMethods = findAllGetterMethods(prefix);
@@ -119,10 +132,11 @@ public final class DataSourcePoolReflection {
     }
     
     /**
+     * 设置字段。
      * Set data source field.
      *
-     * @param fieldName field name
-     * @param fieldValue field value
+     * @param fieldName 字段名称 (field name)
+     * @param fieldValue 字段值 (field value)
      */
     public void setField(final String fieldName, final Object fieldValue) {
         if (null != fieldValue && !isSkippedProperty(fieldName)) {
@@ -130,6 +144,12 @@ public final class DataSourcePoolReflection {
         }
     }
     
+    /**
+     * 设置字段.
+     *
+     * @param method 方法
+     * @param fieldValue 字段值
+     */
     @SuppressWarnings("rawtypes")
     @SneakyThrows(ReflectiveOperationException.class)
     private void setField(final Method method, final Object fieldValue) {
@@ -156,6 +176,12 @@ public final class DataSourcePoolReflection {
         }
     }
     
+    /**
+     * 取 {@code SKIPPED_PROPERTY_KEYS.contains} 的返回值作为本次调用结果.
+     *
+     * @param key 键
+     * @return 条件满足时返回 true
+     */
     private boolean isSkippedProperty(final String key) {
         return SKIPPED_PROPERTY_KEYS.contains(key);
     }
@@ -166,9 +192,10 @@ public final class DataSourcePoolReflection {
     }
     
     /**
+     * 满足 {@code !jdbcUrl.isPresent() || !jdbcConnectionProps.isPresent()}时提前结束本次处理。
      * Add default data source pool properties.
      *
-     * @param metaData data source pool meta data
+     * @param metaData 元数据 (data source pool meta data)
      */
     public void addDefaultDataSourcePoolProperties(final DataSourcePoolMetaData metaData) {
         DataSourcePoolMetaDataReflection dataSourcePoolMetaDataReflection = new DataSourcePoolMetaDataReflection(dataSource,
@@ -196,6 +223,14 @@ public final class DataSourcePoolReflection {
         setField(metaData.getFieldMetaData().getJdbcUrlPropertiesFieldName(), jdbcProps);
     }
     
+    /**
+     * 检查是否包含默认属性.
+     *
+     * @param defaultPropKey default prop key
+     * @param targetProps 配置属性
+     * @param queryProps 配置属性
+     * @return 条件满足时返回 true
+     */
     private boolean containsDefaultProperty(final String defaultPropKey, final Properties targetProps, final Properties queryProps) {
         return targetProps.containsKey(defaultPropKey) || queryProps.containsKey(defaultPropKey);
     }

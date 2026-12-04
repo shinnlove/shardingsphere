@@ -26,15 +26,26 @@ import java.util.Collections;
 import java.util.Locale;
 
 /**
+ * 通过 {@link CharsetVariableProvider} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "Firebird"}。
  * Charset variable provider of Firebird.
  */
 public final class FirebirdCharsetVariableProvider implements CharsetVariableProvider {
     
+    /**
+     * 取 {@code Collections.singleton} 的返回值作为本次调用结果.
+     *
+     * @see CharsetVariableProvider#getCharsetVariables
+     */
     @Override
     public Collection<String> getCharsetVariables() {
         return Collections.singleton("names");
     }
     
+    /**
+     * 将变量内容解析为字符集。default 取 JVM 默认字符集，无法识别的值按参数错误处理.
+     *
+     * @see CharsetVariableProvider#parseCharset
+     */
     @Override
     public Charset parseCharset(final String variableValue) {
         String formattedValue = variableValue.trim().toLowerCase(Locale.ROOT);
@@ -45,6 +56,11 @@ public final class FirebirdCharsetVariableProvider implements CharsetVariablePro
         }
     }
     
+    /**
+     * 适用的数据库方言为 {@code "Firebird"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "Firebird";

@@ -30,6 +30,7 @@ import org.apache.shardingsphere.mode.manager.ContextManager;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.distsql.handler.engine.update.DistSQLUpdateExecuteEngine#executeRuleDefinitionUpdate} 构造。
  * Database rule definition execute engine.
  */
 @RequiredArgsConstructor
@@ -57,6 +58,9 @@ public final class DatabaseRuleDefinitionExecuteEngine {
         }
     }
     
+    /**
+     * 执行更新前的规则约束检查.
+     */
     @SuppressWarnings("unchecked")
     private void checkBeforeUpdate() {
         new DistSQLExecutorRequiredChecker(executor).check(sqlStatement, contextManager, database);

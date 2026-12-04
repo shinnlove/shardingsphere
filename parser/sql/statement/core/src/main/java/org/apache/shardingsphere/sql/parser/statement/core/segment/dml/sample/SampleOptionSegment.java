@@ -26,6 +26,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.SQLSegment;
 import java.util.List;
 
 /**
+ * 在语法树中表示 {@code SAMPLE OPTION} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Update statistics sample option segment.
  */
 @NoArgsConstructor
@@ -33,8 +34,10 @@ import java.util.List;
 @Setter
 public final class SampleOptionSegment implements SQLSegment {
     
+    /** 片段起始位置.  */
     private int startIndex;
     
+    /** 片段结束位置.  */
     private int stopIndex;
     
     private boolean persistSamplePercent;
@@ -47,6 +50,12 @@ public final class SampleOptionSegment implements SQLSegment {
     
     private List<String> partitions;
     
+    /**
+     * 构造时同时保存片段起始位置与片段结束位置.
+     *
+     * @param startIndex 片段起始位置
+     * @param stopIndex 片段结束位置
+     */
     public SampleOptionSegment(final int startIndex, final int stopIndex) {
         this.startIndex = startIndex;
         this.stopIndex = stopIndex;

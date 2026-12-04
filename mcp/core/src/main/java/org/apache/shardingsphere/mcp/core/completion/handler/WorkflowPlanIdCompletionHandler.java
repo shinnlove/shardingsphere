@@ -33,6 +33,7 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.core.handler.core.CoreHandlerProvider#getCompletionHandlers} 构造。调用方可通过 {@link MCPCompletionHandler} 的契约使用该实现。
  * Workflow plan id completion handler.
  */
 public final class WorkflowPlanIdCompletionHandler implements MCPCompletionHandler<MCPFeatureRequestContext> {
@@ -40,21 +41,41 @@ public final class WorkflowPlanIdCompletionHandler implements MCPCompletionHandl
     private static final Set<String> COMPLETION_ELIGIBLE_WORKFLOW_STATUSES = Set.of(WorkflowLifecycle.STATUS_AWAITING_MANUAL_EXECUTION,
             WorkflowLifecycle.STATUS_EXECUTED, WorkflowLifecycle.STATUS_FAILED, WorkflowLifecycle.STATUS_PLANNED, WorkflowLifecycle.STATUS_PREVIEWED, WorkflowLifecycle.STATUS_VALIDATED);
     
+    /**
+     * 匹配的上下文类型为 {@code MCPFeatureRequestContext.class}.
+     *
+     * @see MCPCompletionHandler#getContextType
+     */
     @Override
     public Class<MCPFeatureRequestContext> getContextType() {
         return MCPFeatureRequestContext.class;
     }
     
+    /**
+     * 此方法实现 {@link MCPCompletionHandler#supports} 定义的契约.
+     */
     @Override
     public boolean supports(final MCPCompletionRequest request) {
         return WorkflowFieldNames.PLAN_ID.equals(request.getArgumentName());
     }
     
+    /**
+     * 创建 {@link MCPCompletionHandlerResult} 作为返回值.
+     *
+     * @see MCPCompletionHandler#complete
+     */
     @Override
     public MCPCompletionHandlerResult complete(final MCPFeatureRequestContext handlerContext, final MCPCompletionRequest request) {
         return new MCPCompletionHandlerResult(completePlanIds(handlerContext, request));
     }
     
+    /**
+     * 处理 {@code completePlanIds} 时使用 {@link MCPCompletionCandidate}.
+     *
+     * @param handlerContext 处理器上下文
+     * @param request 请求
+     * @return 结果集合，元素类型为 {@code MCPCompletionCandidate}
+     */
     private List<MCPCompletionCandidate> completePlanIds(final MCPFeatureRequestContext handlerContext, final MCPCompletionRequest request) {
         Collection<String> workflowKinds = MCPDescriptorCatalogIndex.findWorkflowKindsByCompletionTarget(request.getDescriptor());
         return handlerContext.getWorkflowSessionContext().list().stream()

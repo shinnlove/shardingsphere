@@ -32,15 +32,17 @@ import org.apache.shardingsphere.shadow.spi.ShadowOperationType;
 import java.util.Optional;
 
 /**
+ * 从 {@link #newInstance} 可进入影子库的处理逻辑。
  * Shadow data source mappings retriever factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ShadowDataSourceMappingsRetrieverFactory {
     
     /**
+     * 本方法包含 {@link ShadowDMLStatementDataSourceMappingsRetriever}、{@link ShadowHintDataSourceMappingsRetriever} 的构造逻辑。
      * Create new instance of shadow data source mappings retriever.
      *
-     * @param queryContext query context
+     * @param queryContext 本次查询的语句、实参及连接上下文 (query context)
      * @return created instance
      */
     public static ShadowDataSourceMappingsRetriever newInstance(final QueryContext queryContext) {
@@ -50,6 +52,12 @@ public final class ShadowDataSourceMappingsRetrieverFactory {
                 : new ShadowHintDataSourceMappingsRetriever(queryContext.getHintValueContext());
     }
     
+    /**
+     * 为 {@link #newInstance} 计算所需结果，返回路径使用 {@code Optional.empty()}.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<ShadowOperationType> getShadowOperationType(final SQLStatementContext sqlStatementContext) {
         if (sqlStatementContext instanceof InsertStatementContext) {
             return Optional.of(ShadowOperationType.INSERT);

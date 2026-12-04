@@ -30,12 +30,14 @@ import java.time.temporal.ChronoField;
 import java.time.temporal.TemporalAccessor;
 
 /**
+ * 从 {@link #newInstance} 可进入数据分片的处理逻辑。
  * Temporal handler factory.
  */
 @NoArgsConstructor(access = AccessLevel.NONE)
 public final class TemporalHandlerFactory {
     
     /**
+     * 处理 {@code newInstance} 时使用 {@link LocalDateTemporalHandler}、{@link YearMonthTemporalHandler}。
      * Create new instance of temporal handler.
      *
      * @param temporal temporal

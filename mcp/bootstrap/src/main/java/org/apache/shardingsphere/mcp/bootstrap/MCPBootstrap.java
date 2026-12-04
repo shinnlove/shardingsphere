@@ -28,6 +28,7 @@ import java.io.IOException;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
+ * 从 {@link #main} 可进入MCP 服务的处理逻辑。
  * MCP bootstrap entrance.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -35,13 +36,17 @@ public final class MCPBootstrap {
     
     private static final String DEFAULT_CONFIG_PATH = "conf/mcp-http.yaml";
     
+    // CHECKSTYLE:OFF
     /**
+     * 处理 {@code main} 时使用 {@link MCPRuntimeLauncher}.
+     *
+     * @param args 调用参数
+     * @throws IOException 处理过程中抛出此异常
      * Main entrance.
      *
      * @param args startup arguments
      * @throws IOException when the runtime configuration cannot be loaded
      */
-    // CHECKSTYLE:OFF
     public static void main(final String[] args) throws IOException {
         // CHECKSTYLE:ON
         installJavaUtilLoggingBridge();
@@ -56,6 +61,12 @@ public final class MCPBootstrap {
         SLF4JBridgeHandler.install();
     }
     
+    /**
+     * 满足 {@code 0 == args.length}时返回 {@code DEFAULT_CONFIG_PATH}.
+     *
+     * @param args 调用参数
+     * @return 配置路径
+     */
     private static String getConfigurationPath(final String[] args) {
         if (0 == args.length) {
             return DEFAULT_CONFIG_PATH;

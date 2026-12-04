@@ -32,6 +32,8 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 识别 {@code ShardingConstraint} 对应的改写位置，向 SQL 改写上下文提供替换或插入所需的标记。可在 {@link org.apache.shardingsphere.sharding.rewrite.token.ShardingTokenGenerateBuilder#getSQLTokenGenerators}
+ * 查看构造位置。
  * Sharding constraint token generator.
  */
 @HighFrequencyInvocation
@@ -40,11 +42,21 @@ public final class ShardingConstraintTokenGenerator implements CollectionSQLToke
     
     private final ShardingRule rule;
     
+    /**
+     * 判定当前语句片段是否需要生成本类负责的改写标记.
+     *
+     * @see org.apache.shardingsphere.infra.rewrite.sql.token.common.generator.SQLTokenGenerator#isGenerateSQLToken
+     */
     @Override
     public boolean isGenerateSQLToken(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext.getSqlStatement().getAttributes().findAttribute(ConstraintSQLStatementAttribute.class).map(optional -> !optional.getConstraints().isEmpty()).orElse(false);
     }
     
+    /**
+     * 处理 {@code generateSQLTokens} 时使用 {@link ConstraintToken}.
+     *
+     * @see CollectionSQLTokenGenerator#generateSQLTokens
+     */
     @Override
     public Collection<SQLToken> generateSQLTokens(final SQLStatementContext sqlStatementContext) {
         Collection<SQLToken> result = new LinkedList<>();

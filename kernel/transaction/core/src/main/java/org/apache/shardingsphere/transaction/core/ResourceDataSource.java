@@ -25,6 +25,7 @@ import org.apache.shardingsphere.transaction.exception.ResourceNameLengthExceede
 import javax.sql.DataSource;
 
 /**
+ * 事务管理中的{@code ResourceDataSource}，保存{@code originalName}、{@code uniqueResourceName}、数据源。
  * Unique resource data source.
  */
 @Getter

@@ -26,6 +26,7 @@ import java.nio.charset.Charset;
 import java.util.List;
 
 /**
+ * 定义 数据库线协议中的{@code DatabasePacketCodecEngine} 契约。
  * Database packet codec engine.
  */
 public interface DatabasePacketCodecEngine {
@@ -57,10 +58,11 @@ public interface DatabasePacketCodecEngine {
     void encode(ChannelHandlerContext context, DatabasePacket message, ByteBuf out);
     
     /**
+     * 创建协议包协议负载。
      * Create packet payload.
      *
-     * @param message message
-     * @param charset charset
+     * @param message 消息 (message)
+     * @param charset 字符集 (charset)
      * @return packet payload
      */
     PacketPayload createPacketPayload(ByteBuf message, Charset charset);

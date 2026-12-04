@@ -20,6 +20,7 @@ package org.apache.shardingsphere.mcp.core.protocol.exception;
 import org.apache.shardingsphere.mcp.api.exception.MCPUnsupportedException;
 
 /**
+ * 在 MCP 服务 路径上报告 {@code MCPBannedSQLStatement} 错误。可从 {@link org.apache.shardingsphere.mcp.core.tool.handler.execute.SQLStatementSafetyValidator#checkExpression} 的构造位置查看触发条件。
  * Exception for SQL statements banned by the MCP contract.
  */
 public final class MCPBannedSQLStatementException extends MCPUnsupportedException {

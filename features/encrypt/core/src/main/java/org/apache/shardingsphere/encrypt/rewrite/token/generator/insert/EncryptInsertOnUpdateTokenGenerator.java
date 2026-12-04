@@ -54,6 +54,8 @@ import java.util.LinkedList;
 import java.util.Optional;
 
 /**
+ * 识别 {@code EncryptInsertOnUpdate} 对应的改写位置，向 SQL 改写上下文提供替换或插入所需的标记。可在 {@link org.apache.shardingsphere.encrypt.rewrite.token.EncryptTokenGenerateBuilder#getSQLTokenGenerators}
+ * 查看构造位置。
  * Insert on update values token generator for encrypt.
  */
 @HighFrequencyInvocation
@@ -65,11 +67,21 @@ public final class EncryptInsertOnUpdateTokenGenerator implements CollectionSQLT
     
     private final ShardingSphereDatabase database;
     
+    /**
+     * 判定当前语句片段是否需要生成本类负责的改写标记.
+     *
+     * @see org.apache.shardingsphere.infra.rewrite.sql.token.common.generator.SQLTokenGenerator#isGenerateSQLToken
+     */
     @Override
     public boolean isGenerateSQLToken(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext instanceof InsertStatementContext && ((InsertStatementContext) sqlStatementContext).getSqlStatement().getOnDuplicateKeyColumns().isPresent();
     }
     
+    /**
+     * {@code onDuplicateKeyColumnsSegments}为空时返回 {@code Collections.emptyList()}.
+     *
+     * @see CollectionSQLTokenGenerator#generateSQLTokens
+     */
     @Override
     public Collection<SQLToken> generateSQLTokens(final InsertStatementContext insertStatementContext) {
         InsertStatement insertStatement = insertStatementContext.getSqlStatement();
@@ -119,6 +131,14 @@ public final class EncryptInsertOnUpdateTokenGenerator implements CollectionSQLT
         return Collections.emptyList();
     }
     
+    /**
+     * 生成参数改写标记.
+     *
+     * @param encryptTable 加密表
+     * @param assignmentSegment assignment segment
+     * @param quoteCharacter quote character
+     * @return 结果
+     */
     private EncryptAssignmentToken generateParameterSQLToken(final EncryptTable encryptTable, final ColumnAssignmentSegment assignmentSegment, final QuoteCharacter quoteCharacter) {
         EncryptParameterAssignmentToken result = new EncryptParameterAssignmentToken(assignmentSegment.getColumns().get(0).getStartIndex(), assignmentSegment.getStopIndex(), quoteCharacter);
         String columnName = assignmentSegment.getColumns().get(0).getIdentifier().getValue();
@@ -129,6 +149,16 @@ public final class EncryptInsertOnUpdateTokenGenerator implements CollectionSQLT
         return result;
     }
     
+    /**
+     * 生成字面量改写标记.
+     *
+     * @param schemaName Schema 名称
+     * @param tableName 表名
+     * @param encryptColumn 加密列
+     * @param assignmentSegment assignment segment
+     * @param quoteCharacter quote character
+     * @return 结果
+     */
     private EncryptAssignmentToken generateLiteralSQLToken(final String schemaName, final String tableName, final EncryptColumn encryptColumn,
                                                            final ColumnAssignmentSegment assignmentSegment, final QuoteCharacter quoteCharacter) {
         EncryptLiteralAssignmentToken result =
@@ -140,6 +170,16 @@ public final class EncryptInsertOnUpdateTokenGenerator implements CollectionSQLT
         return result;
     }
     
+    /**
+     * 生成值集合改写标记.
+     *
+     * @param encryptTable 加密表
+     * @param assignmentSegment assignment segment
+     * @param functionSegment 函数片段
+     * @param quoteCharacter quote character
+     * @return 结果
+     * @throws UnsupportedEncryptSQLException 命中方法体中的异常分支
+     */
     private EncryptAssignmentToken generateValuesSQLToken(final EncryptTable encryptTable, final ColumnAssignmentSegment assignmentSegment, final FunctionSegment functionSegment,
                                                           final QuoteCharacter quoteCharacter) {
         ColumnSegment columnSegment = assignmentSegment.getColumns().get(0);
@@ -178,6 +218,16 @@ public final class EncryptInsertOnUpdateTokenGenerator implements CollectionSQLT
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #generateLiteralSQLToken}.
+     *
+     * @param schemaName Schema 名称
+     * @param tableName 表名
+     * @param encryptColumn 加密列
+     * @param assignmentSegment assignment segment
+     * @param token 改写标记
+     * @param literalValue 字面量值
+     */
     private void addCipherAssignment(final String schemaName, final String tableName, final EncryptColumn encryptColumn,
                                      final ColumnAssignmentSegment assignmentSegment, final EncryptLiteralAssignmentToken token,
                                      final Object literalValue) {

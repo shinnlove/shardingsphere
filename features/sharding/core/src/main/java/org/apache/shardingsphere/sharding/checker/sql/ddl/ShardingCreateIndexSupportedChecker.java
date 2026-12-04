@@ -32,15 +32,26 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.in
 import java.util.Collections;
 
 /**
+ * 扩展 {@link SupportedSQLChecker}，提供 {@code ShardingCreateIndexSupportedChecker} 的专用实现。
  * Create index supported checker for sharding.
  */
 public final class ShardingCreateIndexSupportedChecker implements SupportedSQLChecker<CommonSQLStatementContext, ShardingRule> {
     
+    /**
+     * 最终按 {@code sqlStatementContext.getSqlStatement() instanceof CreateIndexStatement} 判断.
+     *
+     * @see SupportedSQLChecker#isCheck
+     */
     @Override
     public boolean isCheck(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext.getSqlStatement() instanceof CreateIndexStatement;
     }
     
+    /**
+     * 满足 {@code createIndexStatement.isIfNotExists()}时提前结束本次处理.
+     *
+     * @see SupportedSQLChecker#check
+     */
     @Override
     public void check(final ShardingRule rule, final ShardingSphereDatabase database, final ShardingSphereSchema currentSchema, final CommonSQLStatementContext sqlStatementContext) {
         CreateIndexStatement createIndexStatement = (CreateIndexStatement) sqlStatementContext.getSqlStatement();

@@ -38,6 +38,7 @@ import java.util.Map.Entry;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.metadata.database.schema.model.ShardingSphereTable#refreshIdentifierContext} 构造。
  * Identifier index for metadata objects.
  *
  * @param <T> metadata object type
@@ -69,6 +70,7 @@ public final class IdentifierIndex<T> {
     }
     
     /**
+     * 从 {@code snapshot.getExactValues().values()} 取得结果。
      * Get all metadata objects.
      *
      * @return all metadata objects
@@ -78,6 +80,7 @@ public final class IdentifierIndex<T> {
     }
     
     /**
+     * 从 {@code snapshot.getExactValues().keySet()} 取得结果。
      * Get all actual names.
      *
      * @return all actual names
@@ -106,9 +109,10 @@ public final class IdentifierIndex<T> {
     }
     
     /**
+     * 满足 {@code !currentSnapshot.getExactValues().containsKey(name)}时返回 {@code null}。
      * Remove metadata object by actual name.
      *
-     * @param name actual name
+     * @param name 名称 (actual name)
      * @return removed metadata object
      */
     public synchronized T remove(final String name) {
@@ -126,6 +130,7 @@ public final class IdentifierIndex<T> {
     }
     
     /**
+     * 最终按 {@code snapshot.getExactValues().isEmpty()} 判断。
      * Judge whether identifier index is empty or not.
      *
      * @return identifier index is empty or not
@@ -144,9 +149,10 @@ public final class IdentifierIndex<T> {
     }
     
     /**
+     * 最终按 {@code null != get(identifier)} 判断。
      * Judge whether contains metadata object by unquoted identifier or not.
      *
-     * @param identifier unquoted identifier
+     * @param identifier 标识符 (unquoted identifier)
      * @return contains metadata object by unquoted identifier or not
      */
     public boolean contains(final String identifier) {
@@ -154,9 +160,10 @@ public final class IdentifierIndex<T> {
     }
     
     /**
+     * 可从本类的 {@link #contains} 跟入此方法.
      * Get metadata object by unquoted identifier.
      *
-     * @param identifier unquoted identifier
+     * @param identifier 标识符 (unquoted identifier)
      * @return matched metadata object
      */
     public T get(final String identifier) {
@@ -185,6 +192,14 @@ public final class IdentifierIndex<T> {
                 : findByQuotedNormalizedIdentifier(currentSnapshot, policy, identifierValue);
     }
     
+    /**
+     * {@code normalizedBucket}为空时返回 {@code null}.
+     *
+     * @param currentSnapshot 当前快照
+     * @param policy policy
+     * @param identifier 标识符
+     * @return {@code T} 类型的结果
+     */
     private T getByNormalizedIdentifier(final Snapshot<T> currentSnapshot, final IdentifierCasePolicy policy, final String identifier) {
         NormalizedBucket<T> normalizedBucket = currentSnapshot.getNormalizedBuckets().get(policy.normalizeForLookup(identifier));
         if (null == normalizedBucket) {
@@ -193,6 +208,15 @@ public final class IdentifierIndex<T> {
         return getByUnquotedNormalizedIdentifier(currentSnapshot, normalizedBucket, identifier);
     }
     
+    /**
+     * 满足 {@code !normalizedBucket.hasUnquotedIdentifier()}时返回 {@code null}.
+     *
+     * @param currentSnapshot 当前快照
+     * @param normalizedBucket normalized bucket
+     * @param identifier 标识符
+     * @return {@code T} 类型的结果
+     * @throws AmbiguousIdentifierException 命中方法体中的异常分支
+     */
     private T getByUnquotedNormalizedIdentifier(final Snapshot<T> currentSnapshot, final NormalizedBucket<T> normalizedBucket, final String identifier) {
         if (!normalizedBucket.hasUnquotedIdentifier()) {
             return null;
@@ -207,6 +231,15 @@ public final class IdentifierIndex<T> {
         throw new AmbiguousIdentifierException(identifier, normalizedBucket.getUnquotedIdentifiers());
     }
     
+    /**
+     * {@code normalizedBucket}为空时返回 {@code Optional.empty()}.
+     *
+     * @param currentSnapshot 当前快照
+     * @param policy policy
+     * @param identifierValue 标识符值
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @throws AmbiguousIdentifierException 命中方法体中的异常分支
+     */
     private Optional<T> findByQuotedNormalizedIdentifier(final Snapshot<T> currentSnapshot, final IdentifierCasePolicy policy, final IdentifierValue identifierValue) {
         NormalizedBucket<T> normalizedBucket = currentSnapshot.getNormalizedBuckets().get(policy.normalizeForLookup(identifierValue.getValue()));
         if (null == normalizedBucket) {
@@ -246,6 +279,14 @@ public final class IdentifierIndex<T> {
         throw new AmbiguousIdentifierException(identifierValue.getValue(), ambiguousIdentifiers);
     }
     
+    /**
+     * 满足 {@code !matchedIdentifiers.contains(identifierValue)}时返回 {@code null}.
+     *
+     * @param exactValues exact values
+     * @param matchedIdentifiers matched identifiers
+     * @param identifierValue 标识符值
+     * @return {@code T} 类型的结果
+     */
     private T findExactMatchedValue(final Map<String, T> exactValues, final Collection<String> matchedIdentifiers, final String identifierValue) {
         if (!matchedIdentifiers.contains(identifierValue)) {
             return null;
@@ -254,11 +295,25 @@ public final class IdentifierIndex<T> {
         return exactValues.get(identifierValue);
     }
     
+    /**
+     * 由 {@link #rebuild} 和 {@link #put} 复用该处理步骤.
+     *
+     * @param values 值集合
+     * @param policy policy
+     * @param name 名称
+     */
     private void addNormalizedIdentifier(final Map<String, Collection<String>> values, final IdentifierCasePolicy policy, final String name) {
         String normalizedName = policy.normalizeForLookup(name);
         values.computeIfAbsent(normalizedName, key -> new LinkedList<>()).add(name);
     }
     
+    /**
+     * {@code candidateIdentifiers}为空时提前结束本次处理.
+     *
+     * @param values 值集合
+     * @param policy policy
+     * @param name 名称
+     */
     private void removeNormalizedIdentifier(final Map<String, Collection<String>> values, final IdentifierCasePolicy policy, final String name) {
         String normalizedName = policy.normalizeForLookup(name);
         Collection<String> candidateIdentifiers = values.get(normalizedName);
@@ -279,6 +334,14 @@ public final class IdentifierIndex<T> {
         return result;
     }
     
+    /**
+     * 创建快照.
+     *
+     * @param exactValues exact values
+     * @param normalizedIdentifiers normalized identifiers
+     * @param policy policy
+     * @return {@code Snapshot<T>} 类型的结果
+     */
     private Snapshot<T> createSnapshot(final Map<String, T> exactValues, final Map<String, Collection<String>> normalizedIdentifiers, final IdentifierCasePolicy policy) {
         Map<String, Collection<String>> immutableNormalizedIdentifiers = new LinkedHashMap<>(normalizedIdentifiers.size(), 1F);
         Map<String, NormalizedBucket<T>> normalizedBuckets = new LinkedHashMap<>(normalizedIdentifiers.size(), 1F);
@@ -291,6 +354,14 @@ public final class IdentifierIndex<T> {
                 Collections.unmodifiableMap(immutableNormalizedIdentifiers), Collections.unmodifiableMap(normalizedBuckets));
     }
     
+    /**
+     * 上层入口见 {@link #createSnapshot}.
+     *
+     * @param exactValues exact values
+     * @param identifiers identifiers
+     * @param policy policy
+     * @return {@code NormalizedBucket<T>} 类型的结果
+     */
     private NormalizedBucket<T> createNormalizedBucket(final Map<String, T> exactValues, final Collection<String> identifiers, final IdentifierCasePolicy policy) {
         String singleIdentifier = null;
         T singleValue = null;
@@ -325,6 +396,10 @@ public final class IdentifierIndex<T> {
         return snapshot.getExactValues().toString();
     }
     
+    /**
+     * {@code Snapshot}，保存{@code exactValues}、{@code normalizedIdentifierNames}、{@code normalizedBuckets}.
+     * @param <T> 该类型的泛型参数
+     */
     @AllArgsConstructor(access = AccessLevel.PRIVATE)
     @Getter(AccessLevel.PRIVATE)
     private static final class Snapshot<T> {
@@ -343,6 +418,10 @@ public final class IdentifierIndex<T> {
         }
     }
     
+    /**
+     * {@code NormalizedBucket}，保存{@code singleIdentifier}、{@code singleValue}、{@code identifiers}.
+     * @param <T> 该类型的泛型参数
+     */
     @AllArgsConstructor(access = AccessLevel.PRIVATE)
     private static final class NormalizedBucket<T> {
         
@@ -363,14 +442,29 @@ public final class IdentifierIndex<T> {
         @Getter(AccessLevel.PRIVATE)
         private final Collection<String> unquotedIdentifiers;
         
+        /**
+         * 最终按 {@code null != singleIdentifier} 判断.
+         *
+         * @return 条件满足时返回 true
+         */
         private boolean hasSingleIdentifier() {
             return null != singleIdentifier;
         }
         
+        /**
+         * 最终按 {@code null != singleUnquotedIdentifier} 判断.
+         *
+         * @return 条件满足时返回 true
+         */
         private boolean hasUnquotedIdentifier() {
             return null != singleUnquotedIdentifier;
         }
         
+        /**
+         * 最终按 {@code null == unquotedIdentifiers && null != singleUnquotedIdentifier} 判断.
+         *
+         * @return 条件满足时返回 true
+         */
         private boolean hasSingleUnquotedIdentifier() {
             return null == unquotedIdentifiers && null != singleUnquotedIdentifier;
         }

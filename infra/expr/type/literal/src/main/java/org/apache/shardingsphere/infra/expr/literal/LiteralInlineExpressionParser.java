@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Properties;
 
 /**
+ * 通过 {@link InlineExpressionParser} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "LITERAL"}。
  * literal inline expression parser.
  */
 public final class LiteralInlineExpressionParser implements InlineExpressionParser {
@@ -34,11 +35,19 @@ public final class LiteralInlineExpressionParser implements InlineExpressionPars
     
     private String inlineExpression;
     
+    /**
+     * 从配置属性初始化本实现需要的运行参数.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#init
+     */
     @Override
     public void init(final Properties props) {
         inlineExpression = props.getProperty(INLINE_EXPRESSION_KEY);
     }
     
+    /**
+     * 此方法实现 {@link InlineExpressionParser#splitAndEvaluate} 定义的契约.
+     */
     @Override
     public List<String> splitAndEvaluate() {
         return Strings.isNullOrEmpty(inlineExpression) ? Collections.emptyList() : split();
@@ -62,6 +71,11 @@ public final class LiteralInlineExpressionParser implements InlineExpressionPars
         return result;
     }
     
+    /**
+     * 此实现的类型标识为 {@code "LITERAL"}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#getType
+     */
     @Override
     public String getType() {
         return "LITERAL";

@@ -23,6 +23,7 @@ import org.apache.shardingsphere.infra.util.yaml.YamlConfiguration;
 import org.apache.shardingsphere.mcp.bootstrap.config.yaml.validator.ValidHttpTransportConfiguration;
 
 /**
+ * 保存 {@code HttpTransport} 的 YAML 配置形态。
  * YAML HTTP transport configuration.
  */
 @Getter

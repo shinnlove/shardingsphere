@@ -44,6 +44,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.route.engine.ShardingSQLRouter#createShardingConditions} 构造。
  * Sharding conditions.
  */
 @Getter
@@ -52,12 +53,20 @@ public final class ShardingConditions {
     
     private final List<ShardingCondition> conditions;
     
+    /** 已绑定的语句上下文.  */
     private final SQLStatementContext sqlStatementContext;
     
     private final ShardingRule rule;
     
     private final boolean subqueryContainsShardingCondition;
     
+    /**
+     * 构造时同时保存已绑定的语句上下文与当前规则.
+     *
+     * @param conditions 条件集合
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param rule 当前规则
+     */
     public ShardingConditions(final List<ShardingCondition> conditions, final SQLStatementContext sqlStatementContext, final ShardingRule rule) {
         this.conditions = conditions;
         this.sqlStatementContext = sqlStatementContext;
@@ -66,6 +75,7 @@ public final class ShardingConditions {
     }
     
     /**
+     * {@code conditions}为空时返回 {@code false}。
      * Judge sharding conditions is always false or not.
      *
      * @return sharding conditions is always false or not
@@ -96,6 +106,13 @@ public final class ShardingConditions {
         }
     }
     
+    /**
+     * 查找唯一一组分片条件.
+     *
+     * @param conditions 条件集合
+     * @param condition 条件
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<ShardingCondition> findUniqueShardingCondition(final Collection<ShardingCondition> conditions, final ShardingCondition condition) {
         for (ShardingCondition each : conditions) {
             if (isSameShardingCondition(rule, condition, each)) {
@@ -136,6 +153,12 @@ public final class ShardingConditions {
         return true;
     }
     
+    /**
+     * 取得查询语句集合.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @return 查询语句集合
+     */
     private Collection<SelectStatement> getSelectStatements(final SQLStatementContext sqlStatementContext) {
         Collection<SelectStatement> result = new LinkedList<>();
         if (sqlStatementContext instanceof SelectStatementContext) {
@@ -155,6 +178,7 @@ public final class ShardingConditions {
     }
     
     /**
+     * 判断是否满足 {@code isSameShardingCondition} 的条件，具体匹配项见本方法的分支.
      * Judge whether all sharding conditions are same or not.
      *
      * @return whether all sharding conditions are same or not
@@ -164,6 +188,14 @@ public final class ShardingConditions {
         return 1 == hintStrategyTables.size() || subqueryContainsShardingCondition && 1 == conditions.size();
     }
     
+    /**
+     * 可从本类的 {@link #findUniqueShardingCondition} 跟入此方法.
+     *
+     * @param shardingRule 运行时分片规则
+     * @param shardingCondition1 sharding condition 1
+     * @param shardingCondition2 sharding condition 2
+     * @return 条件满足时返回 true
+     */
     private boolean isSameShardingCondition(final ShardingRule shardingRule, final ShardingCondition shardingCondition1, final ShardingCondition shardingCondition2) {
         if (shardingCondition1.getValues().size() != shardingCondition2.getValues().size()) {
             return false;
@@ -178,10 +210,23 @@ public final class ShardingConditions {
         return true;
     }
     
+    /**
+     * 可从本类的 {@link #isSameShardingConditionValue} 跟入此方法.
+     *
+     * @param shardingValue1 sharding value 1
+     * @param shardingValue2 sharding value 2
+     * @return 条件满足时返回 true
+     */
     private boolean isSameShardingCondition(final ShardingConditionValue shardingValue1, final ShardingConditionValue shardingValue2) {
         return shardingValue1.getTableName().equals(shardingValue2.getTableName()) && shardingValue1.getColumnName().equals(shardingValue2.getColumnName());
     }
     
+    /**
+     * 查找Hint策略表集合.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @return 结果
+     */
     private Collection<String> findHintStrategyTables(final SQLStatementContext sqlStatementContext) {
         Collection<String> result = new HashSet<>(sqlStatementContext.getTablesContext().getTableNames().size(), 1F);
         for (String each : sqlStatementContext.getTablesContext().getTableNames()) {
@@ -201,11 +246,27 @@ public final class ShardingConditions {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #isSameShardingConditionValue}.
+     *
+     * @param shardingRule 运行时分片规则
+     * @param shardingValue1 sharding value 1
+     * @param shardingValue2 sharding value 2
+     * @return 条件满足时返回 true
+     */
     private boolean isBindingTable(final ShardingRule shardingRule, final ShardingConditionValue shardingValue1, final ShardingConditionValue shardingValue2) {
         Optional<BindingTableRule> bindingRule = shardingRule.findBindingTableRule(shardingValue1.getTableName());
         return bindingRule.isPresent() && !shardingValue1.getTableName().equals(shardingValue2.getTableName()) && bindingRule.get().hasLogicTable(shardingValue2.getTableName());
     }
     
+    /**
+     * 满足 {@code isBindingTable(shardingRule, shardingValue1, shardingValue2)}时返回 {@code true}.
+     *
+     * @param shardingRule 运行时分片规则
+     * @param shardingValue1 sharding value 1
+     * @param shardingValue2 sharding value 2
+     * @return 条件满足时返回 true
+     */
     private boolean isSameShardingConditionValue(final ShardingRule shardingRule, final ShardingConditionValue shardingValue1, final ShardingConditionValue shardingValue2) {
         if (isBindingTable(shardingRule, shardingValue1, shardingValue2)) {
             return true;
@@ -213,6 +274,13 @@ public final class ShardingConditions {
         return isSameShardingCondition(shardingValue1, shardingValue2) && isSameShardingValue(shardingValue1, shardingValue2);
     }
     
+    /**
+     * 上层入口见 {@link #isSameShardingConditionValue}.
+     *
+     * @param shardingConditionValue1 sharding condition value 1
+     * @param shardingConditionValue2 sharding condition value 2
+     * @return 条件满足时返回 true
+     */
     @SuppressWarnings({"rawtypes", "unchecked"})
     private boolean isSameShardingValue(final ShardingConditionValue shardingConditionValue1, final ShardingConditionValue shardingConditionValue2) {
         if (shardingConditionValue1 instanceof ListShardingConditionValue && shardingConditionValue2 instanceof ListShardingConditionValue) {

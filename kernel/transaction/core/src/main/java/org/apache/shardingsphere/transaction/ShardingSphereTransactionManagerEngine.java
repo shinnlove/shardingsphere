@@ -28,6 +28,7 @@ import javax.sql.DataSource;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.transaction.rule.TransactionRule#createTransactionManagerEngine} 构造。
  * ShardingSphere transaction manager engine.
  */
 public final class ShardingSphereTransactionManagerEngine {
@@ -42,10 +43,11 @@ public final class ShardingSphereTransactionManagerEngine {
     }
     
     /**
+     * 满足 {@code TransactionType.LOCAL == transactionType}时提前结束本次处理。
      * Initialize transaction manager.
      *
-     * @param databaseTypes database types
-     * @param dataSourceMap data source map
+     * @param databaseTypes 数据库类型集合 (database types)
+     * @param dataSourceMap 按名称索引的数据源 (data source map)
      * @param providerType transaction manager provider type
      */
     public void init(final Map<String, DatabaseType> databaseTypes, final Map<String, DataSource> dataSourceMap, final String providerType) {
@@ -56,9 +58,10 @@ public final class ShardingSphereTransactionManagerEngine {
     }
     
     /**
+     * 校验失败的分支使用 {@code TransactionManagerNotFoundException} 说明失败原因。
      * Get transaction manager.
      *
-     * @param transactionType transaction type
+     * @param transactionType 事务类型 (transaction type)
      * @return transaction manager
      */
     public ShardingSphereDistributedTransactionManager getTransactionManager(final TransactionType transactionType) {
@@ -69,6 +72,7 @@ public final class ShardingSphereTransactionManagerEngine {
     }
     
     /**
+     * 满足 {@code TransactionType.LOCAL == transactionType}时提前结束本次处理。
      * Close transaction manager.
      */
     public void close() {

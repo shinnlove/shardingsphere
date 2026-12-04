@@ -24,6 +24,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 
 /**
+ * SQL 解析中的{@code OpenGaussLexerBase}，保存{@code tags}。
  * SQL lexer base for openGauss.
  */
 public abstract class OpenGaussLexerBase extends Lexer {
@@ -35,6 +36,7 @@ public abstract class OpenGaussLexerBase extends Lexer {
     }
     
     /**
+     * 将调用交给 {@code tags.push}。
      * Push tag.
      */
     public void pushTag() {
@@ -51,6 +53,7 @@ public abstract class OpenGaussLexerBase extends Lexer {
     }
     
     /**
+     * 将调用交给 {@code tags.pop}。
      * Pop tag.
      */
     public void popTag() {

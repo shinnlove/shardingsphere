@@ -25,6 +25,7 @@ import javax.sql.DataSource;
 import java.util.Map;
 
 /**
+ * {@code AggregatedDataSourceRuleAttribute}，保存{@code aggregatedDataSources}。
  * Aggregated data source rule attribute.
  */
 @RequiredArgsConstructor

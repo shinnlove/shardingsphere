@@ -34,6 +34,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link ShowShadowTableRulesStatement} 对应的 DistSQL 查询操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Show shadow table rules executor.
  */
 @Setter
@@ -45,17 +46,34 @@ public final class ShowShadowTableRulesExecutor implements DistSQLQueryExecutor<
     
     private ShadowRule rule;
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ShowShadowTableRulesStatement sqlStatement) {
         return Arrays.asList(SHADOW_TABLE, SHADOW_ALGORITHM_NAME);
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ShowShadowTableRulesStatement sqlStatement, final ContextManager contextManager) {
         return buildData(rule.getConfiguration(), sqlStatement).stream()
                 .map(each -> new LocalDataQueryResultRow(each.get(SHADOW_TABLE), each.get(SHADOW_ALGORITHM_NAME))).collect(Collectors.toList());
     }
     
+    /**
+     * 构建数据.
+     *
+     * @param ruleConfig 规则配置
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 结果
+     */
     private Collection<Map<String, String>> buildData(final ShadowRuleConfiguration ruleConfig, final ShowShadowTableRulesStatement sqlStatement) {
         Collection<Map<String, String>> result = new ArrayList<>();
         ruleConfig.getTables().forEach((key, value) -> {
@@ -69,19 +87,41 @@ public final class ShowShadowTableRulesExecutor implements DistSQLQueryExecutor<
         return result;
     }
     
+    /**
+     * 以 {@code null != sqlStatement.getTableName() && !sqlStatement.getTableName().isEmpty()} 的结果判断当前条件.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 条件满足时返回 true
+     */
     private boolean isSpecified(final ShowShadowTableRulesStatement sqlStatement) {
         return null != sqlStatement.getTableName() && !sqlStatement.getTableName().isEmpty();
     }
     
+    /**
+     * 转换到字符串.
+     *
+     * @param shadowTables shadow tables
+     * @return {@code String} 类型的结果
+     */
     private String convertToString(final Collection<String> shadowTables) {
         return null == shadowTables ? "" : String.join(",", shadowTables);
     }
     
+    /**
+     * 适用的规则类型为 {@code ShadowRule.class}.
+     *
+     * @see DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<ShadowRule> getRuleClass() {
         return ShadowRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShowShadowTableRulesStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ShowShadowTableRulesStatement> getType() {
         return ShowShadowTableRulesStatement.class;

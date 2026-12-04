@@ -23,15 +23,26 @@ import org.apache.shardingsphere.data.pipeline.scenario.consistencycheck.Consist
 import org.apache.shardingsphere.data.pipeline.scenario.consistencycheck.config.ConsistencyCheckJobConfiguration;
 
 /**
+ * 通过 {@link JobConfigurationChangedProcessor} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "CONSISTENCY_CHECK"}。
  * Consistency check job configuration changed processor.
  */
 public final class ConsistencyCheckJobConfigurationChangedProcessor implements JobConfigurationChangedProcessor<ConsistencyCheckJobConfiguration> {
     
+    /**
+     * 创建 {@link ConsistencyCheckJob} 作为返回值.
+     *
+     * @see JobConfigurationChangedProcessor#createJob
+     */
     @Override
     public PipelineJob createJob(final ConsistencyCheckJobConfiguration jobConfig) {
         return new ConsistencyCheckJob();
     }
     
+    /**
+     * 此实现的类型标识为 {@code "CONSISTENCY_CHECK"}.
+     *
+     * @see JobConfigurationChangedProcessor#getType
+     */
     @Override
     public String getType() {
         return "CONSISTENCY_CHECK";

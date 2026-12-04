@@ -28,6 +28,7 @@ import org.apache.shardingsphere.transaction.rule.TransactionRule;
 import java.sql.SQLException;
 
 /**
+ * 由 {@link org.apache.shardingsphere.driver.executor.engine.pushdown.jdbc.DriverJDBCPushDownExecuteExecutor#execute} 构造。
  * Driver transactional executor.
  */
 public final class DriverTransactionalExecutor {
@@ -42,11 +43,12 @@ public final class DriverTransactionalExecutor {
     }
     
     /**
+     * 处理 {@code execute}，将结果作为 {@code T} 交还调用方.
      * Execute.
      *
-     * @param database database
-     * @param executionContext execution context
-     * @param callback implicit transaction callback
+     * @param database 数据库 (database)
+     * @param executionContext 下推执行上下文 (execution context)
+     * @param callback 执行回调 (implicit transaction callback)
      * @param <T> type of return value
      * @return execution result
      * @throws SQLException SQL exception
@@ -58,12 +60,13 @@ public final class DriverTransactionalExecutor {
     }
     
     /**
+     * 处理 {@code execute}，将结果作为 {@code T} 交还调用方.
      * Execute.
      *
-     * @param database database
-     * @param sqlStatement sql statement
+     * @param database 数据库 (database)
+     * @param sqlStatement 语法解析得到的语句对象 (sql statement)
      * @param multiExecutionUnits is multiple execution units
-     * @param callback implicit transaction callback
+     * @param callback 执行回调 (implicit transaction callback)
      * @param <T> type of return value
      * @return execution result
      * @throws SQLException SQL exception

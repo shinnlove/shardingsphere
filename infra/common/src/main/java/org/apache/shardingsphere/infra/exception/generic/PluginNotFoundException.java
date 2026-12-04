@@ -21,12 +21,18 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.type.generic.GenericSQLException;
 
 /**
+ * 报告 {@code PluginNotFound} 错误。
  * Plugin not found exception.
  */
 public final class PluginNotFoundException extends GenericSQLException {
     
     private static final long serialVersionUID = -2938352776606947755L;
     
+    /**
+     * 以 {@code XOpenSQLState.GENERAL_ERROR} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param pluginClass plugin class
+     */
     public PluginNotFoundException(final String pluginClass) {
         super(XOpenSQLState.GENERAL_ERROR, 10, "Can not find plugin class '%s'.", pluginClass);
     }

@@ -23,6 +23,7 @@ import org.apache.shardingsphere.database.protocol.mysql.packet.command.MySQLCom
 import org.apache.shardingsphere.database.protocol.mysql.payload.MySQLPacketPayload;
 
 /**
+ * 表示 {@code MySQLComRegisterSlaveCommand} 协议包。
  * COM_REGISTER_SLAVE command packet for MySQL.
  */
 @Getter
@@ -50,6 +51,11 @@ public final class MySQLComRegisterSlaveCommandPacket extends MySQLCommandPacket
         masterId = 0;
     }
     
+    /**
+     * 由 {@code payload.readInt4()} 初始化 {@code serverId}.
+     *
+     * @param payload 协议负载
+     */
     public MySQLComRegisterSlaveCommandPacket(final MySQLPacketPayload payload) {
         super(MySQLCommandPacketType.COM_REGISTER_SLAVE);
         serverId = payload.readInt4();
@@ -61,6 +67,9 @@ public final class MySQLComRegisterSlaveCommandPacket extends MySQLCommandPacket
         masterId = payload.readInt4();
     }
     
+    /**
+     * 此方法实现 {@link MySQLCommandPacket#doWrite} 定义的契约.
+     */
     @Override
     protected void doWrite(final MySQLPacketPayload payload) {
         payload.writeInt4(serverId);

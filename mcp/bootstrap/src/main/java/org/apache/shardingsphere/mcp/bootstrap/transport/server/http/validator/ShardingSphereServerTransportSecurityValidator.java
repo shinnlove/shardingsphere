@@ -33,6 +33,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
+ * MCP 服务中的{@code ShardingSphereServerTransportSecurityValidator}，保存{@code sessionManager}、{@code originHeaderConstraint}、{@code protocolVersionHeaderConstraint}。
  * ShardingSphere server transport security validator.
  */
 @RequiredArgsConstructor
@@ -46,6 +47,9 @@ public final class ShardingSphereServerTransportSecurityValidator implements Ser
     
     private final SessionAttributionResolver sessionAttributionResolver;
     
+    /**
+     * 满足 {@code sessionId.isBlank() || !sessionManager.hasSession(sessionId)}时提前结束本次处理.
+     */
     @Override
     public void validateHeaders(final Map<String, List<String>> headers) throws ServerTransportSecurityException {
         originHeaderConstraint.validate(getFirstHeaderValue(headers, "Origin"));
@@ -57,6 +61,14 @@ public final class ShardingSphereServerTransportSecurityValidator implements Ser
         protocolVersionHeaderConstraint.validate(getFirstHeaderValue(headers, HttpHeaders.PROTOCOL_VERSION));
     }
     
+    /**
+     * 满足 {@code !sessionAttributionResolver.isEnabled()}时提前结束本次处理.
+     *
+     * @param headers headers
+     * @param sessionId 会话标识
+     * @throws ServerTransportSecurityException 处理过程中抛出此异常
+     * @throws MCPTransportSecurityException 命中方法体中的异常分支
+     */
     private void validateSessionIdentity(final Map<String, List<String>> headers, final String sessionId) throws ServerTransportSecurityException {
         if (!sessionAttributionResolver.isEnabled()) {
             return;
@@ -75,6 +87,12 @@ public final class ShardingSphereServerTransportSecurityValidator implements Ser
         return expected.getSubject().equals(actual.getSubject()) && expected.getSource().equals(actual.getSource()) && expected.getAttributes().equals(actual.getAttributes());
     }
     
+    /**
+     * 取得会话标识.
+     *
+     * @param headers headers
+     * @return 会话标识
+     */
     private String getSessionId(final Map<String, List<String>> headers) {
         return headers.entrySet().stream()
                 .filter(entry -> HttpHeaders.MCP_SESSION_ID.equalsIgnoreCase(entry.getKey()) && !entry.getValue().isEmpty()).findFirst()

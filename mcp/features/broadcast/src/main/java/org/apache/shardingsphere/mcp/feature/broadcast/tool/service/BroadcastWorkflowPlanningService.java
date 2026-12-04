@@ -34,6 +34,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code BroadcastWorkflowPlanningService}，保存{@code planningSupport}、{@code ruleInspectionService}、{@code ruleDistSQLPlanningService}。
  * Broadcast workflow planning service.
  */
 public final class BroadcastWorkflowPlanningService {
@@ -57,11 +58,12 @@ public final class BroadcastWorkflowPlanningService {
     private final BroadcastRuleDistSQLPlanningService ruleDistSQLPlanningService = new BroadcastRuleDistSQLPlanningService();
     
     /**
+     * 处理 {@code plan} 时使用 {@link WorkflowIssue}。
      * Plan broadcast workflow.
      *
      * @param workflowSessionContext workflow session context
      * @param queryFacade query facade
-     * @param request workflow request
+     * @param request 请求 (workflow request)
      * @return workflow snapshot
      */
     public WorkflowContextSnapshot plan(final WorkflowSessionContext workflowSessionContext, final MCPFeatureQueryFacade queryFacade, final BroadcastWorkflowRequest request) {
@@ -92,6 +94,13 @@ public final class BroadcastWorkflowPlanningService {
         return workflowSessionContext.persist(result, WorkflowLifecycle.STEP_REVIEW, WorkflowLifecycle.STATUS_PLANNED);
     }
     
+    /**
+     * 上层入口见 {@link #plan}.
+     *
+     * @param snapshot 快照
+     * @param request 请求
+     * @return {@code BroadcastWorkflowRequest} 类型的结果
+     */
     private BroadcastWorkflowRequest prepareSnapshot(final WorkflowContextSnapshot snapshot, final BroadcastWorkflowRequest request) {
         BroadcastWorkflowRequest result = BroadcastWorkflowRequest.merge(snapshot.getRequest(), request);
         if (result.getTable().isEmpty() && !result.getTables().isEmpty()) {
@@ -102,6 +111,14 @@ public final class BroadcastWorkflowPlanningService {
                 "Broadcast workflow plan.", INTERACTION_STEPS, VALIDATION_LAYERS);
     }
     
+    /**
+     * 处理 {@code ensurePlanningContext} 时使用 {@link WorkflowIssue}.
+     *
+     * @param request 请求
+     * @param clarifiedIntent clarified intent
+     * @param snapshot 快照
+     * @return 条件满足时返回 true
+     */
     private boolean ensurePlanningContext(final BroadcastWorkflowRequest request, final ClarifiedIntent clarifiedIntent, final WorkflowContextSnapshot snapshot) {
         if (request.getDatabase().isEmpty()) {
             clarifiedIntent.getClarificationMessages().add("Please provide logical database first.");
@@ -126,6 +143,16 @@ public final class BroadcastWorkflowPlanningService {
         return true;
     }
     
+    /**
+     * 上层入口见 {@link #plan}.
+     *
+     * @param clarifiedIntent clarified intent
+     * @param request 请求
+     * @param broadcastRules broadcast rules
+     * @param snapshot 快照
+     * @param queryFacade query facade
+     * @return 条件满足时返回 true
+     */
     private boolean ensureLifecycleState(final ClarifiedIntent clarifiedIntent, final BroadcastWorkflowRequest request, final List<Map<String, Object>> broadcastRules,
                                          final WorkflowContextSnapshot snapshot, final MCPFeatureQueryFacade queryFacade) {
         boolean dropWorkflow = WorkflowLifecycle.OPERATION_DROP.equalsIgnoreCase(clarifiedIntent.getOperationType());
@@ -138,6 +165,14 @@ public final class BroadcastWorkflowPlanningService {
         return result;
     }
     
+    /**
+     * 满足 {@code !ruleExists}时返回 {@code true}.
+     *
+     * @param tableName 表名
+     * @param ruleExists rule exists
+     * @param snapshot 快照
+     * @return 条件满足时返回 true
+     */
     private boolean ensureCreateState(final String tableName, final boolean ruleExists, final WorkflowContextSnapshot snapshot) {
         if (!ruleExists) {
             return true;
@@ -147,6 +182,14 @@ public final class BroadcastWorkflowPlanningService {
         return false;
     }
     
+    /**
+     * 满足 {@code ruleExists}时返回 {@code true}.
+     *
+     * @param tableName 表名
+     * @param ruleExists rule exists
+     * @param snapshot 快照
+     * @return 条件满足时返回 true
+     */
     private boolean ensureDropState(final String tableName, final boolean ruleExists, final WorkflowContextSnapshot snapshot) {
         if (ruleExists) {
             return true;

@@ -33,15 +33,26 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 扩展 {@link SupportedSQLChecker}，提供 {@code ShardingAlterTableSupportedChecker} 的专用实现。
  * Alter table supported checker for sharding.
  */
 public final class ShardingAlterTableSupportedChecker implements SupportedSQLChecker<CommonSQLStatementContext, ShardingRule> {
     
+    /**
+     * 最终按 {@code sqlStatementContext.getSqlStatement() instanceof AlterTableStatement} 判断.
+     *
+     * @see SupportedSQLChecker#isCheck
+     */
     @Override
     public boolean isCheck(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext.getSqlStatement() instanceof AlterTableStatement;
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnsupportedShardingOperationException} 说明失败原因.
+     *
+     * @see SupportedSQLChecker#check
+     */
     @Override
     public void check(final ShardingRule rule, final ShardingSphereDatabase database, final ShardingSphereSchema currentSchema, final CommonSQLStatementContext sqlStatementContext) {
         AlterTableStatement sqlStatement = (AlterTableStatement) sqlStatementContext.getSqlStatement();

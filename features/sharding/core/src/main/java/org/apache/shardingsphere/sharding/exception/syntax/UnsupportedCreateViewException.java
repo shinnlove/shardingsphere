@@ -21,12 +21,16 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.sharding.exception.ShardingSQLException;
 
 /**
+ * 在 数据分片 路径上报告 {@code UnsupportedCreateView} 错误。可从 {@link org.apache.shardingsphere.sharding.route.engine.checker.ddl.ShardingCreateViewRouteContextChecker#check} 的构造位置查看触发条件。
  * Unsupported create view exception.
  */
 public final class UnsupportedCreateViewException extends ShardingSQLException {
     
     private static final long serialVersionUID = -321126834428609310L;
     
+    /**
+     * 以 {@code XOpenSQLState.FEATURE_NOT_SUPPORTED} 标记该异常所属的 SQL 错误类别.
+     */
     public UnsupportedCreateViewException() {
         super(XOpenSQLState.FEATURE_NOT_SUPPORTED, 32, "The CREATE VIEW statement contains unsupported query statement.");
     }

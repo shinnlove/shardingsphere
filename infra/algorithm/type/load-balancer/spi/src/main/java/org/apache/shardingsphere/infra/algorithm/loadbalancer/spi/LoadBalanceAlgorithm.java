@@ -23,6 +23,7 @@ import java.util.Collection;
 import java.util.List;
 
 /**
+ * 继承 {@link ShardingSphereAlgorithm}，声明更具体的接口契约。
  * Load balance algorithm.
  */
 public interface LoadBalanceAlgorithm extends ShardingSphereAlgorithm {
@@ -37,10 +38,11 @@ public interface LoadBalanceAlgorithm extends ShardingSphereAlgorithm {
     }
     
     /**
+     * 取得目标名称。
      * Get target name.
      *
-     * @param groupName group name which uniquely identifies available target names
-     * @param availableTargetNames available target names
+     * @param groupName 分组名称 (group name which uniquely identifies available target names)
+     * @param availableTargetNames 算法可选择的目标名 (available target names)
      * @return available target names
      */
     String getTargetName(String groupName, List<String> availableTargetNames);

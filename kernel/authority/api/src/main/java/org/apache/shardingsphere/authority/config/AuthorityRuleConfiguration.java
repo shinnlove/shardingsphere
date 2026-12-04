@@ -31,6 +31,7 @@ import java.util.Collection;
 import java.util.Map;
 
 /**
+ * 权限规则中的{@code AuthorityRuleConfiguration}，保存{@code users}、{@code privilegeProvider}、{@code authenticators}。
  * Authority rule configuration.
  */
 @RequiredArgsConstructor

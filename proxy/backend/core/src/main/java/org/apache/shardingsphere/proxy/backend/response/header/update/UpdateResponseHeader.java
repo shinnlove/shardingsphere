@@ -30,6 +30,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.backend.handler.skip.SkipProxyBackendHandler#execute} 构造。调用方可通过 {@link ResponseHeader} 的契约使用该实现。
  * Update response header.
  */
 @Getter
@@ -52,6 +53,13 @@ public final class UpdateResponseHeader implements ResponseHeader {
         this(sqlStatement, updateResults, Collections.emptyList());
     }
     
+    /**
+     * 由 {@code getLastInsertId(updateResults, autoIncrementGeneratedValues)} 初始化 {@code lastInsertId}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param updateResults 更新结果集
+     * @param autoIncrementGeneratedValues 自动递增生成的值集合
+     */
     public UpdateResponseHeader(final SQLStatement sqlStatement, final Collection<UpdateResult> updateResults, final Collection<Comparable<?>> autoIncrementGeneratedValues) {
         this.sqlStatement = sqlStatement;
         lastInsertId = getLastInsertId(updateResults, autoIncrementGeneratedValues);
@@ -76,12 +84,19 @@ public final class UpdateResponseHeader implements ResponseHeader {
         return lastInsertIds.isEmpty() ? 0L : getMinLastInsertId(lastInsertIds);
     }
     
+    /**
+     * 为 {@link #getLastInsertId} 计算所需结果，返回路径使用 {@code lastInsertIds.iterator().next()}.
+     *
+     * @param lastInsertIds last insert ids
+     * @return {@code long} 类型的结果
+     */
     private long getMinLastInsertId(final List<Long> lastInsertIds) {
         Collections.sort(lastInsertIds);
         return lastInsertIds.iterator().next();
     }
     
     /**
+     * 合并更新数量。
      * Merge updated counts.
      */
     public void mergeUpdateCount() {

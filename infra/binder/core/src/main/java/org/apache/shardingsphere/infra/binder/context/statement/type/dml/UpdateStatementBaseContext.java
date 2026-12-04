@@ -37,6 +37,7 @@ import java.util.Collections;
 import java.util.LinkedList;
 
 /**
+ * SQL 绑定中的{@code UpdateStatementBaseContext}，保存语法解析得到的语句对象、{@code dataModificationBaseContexts}、{@code tablesContext}。
  * Update SQL statement base context.
  */
 @Getter
@@ -58,6 +59,13 @@ public final class UpdateStatementBaseContext implements SQLStatementContext {
         this(sqlStatement, null, null);
     }
     
+    /**
+     * 初始化 {@code tablesContext}，由 {@code TablesContext} 承担该对象内的相应职责.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param metaData 元数据
+     * @param currentDatabaseName 会话当前选用的数据库名
+     */
     public UpdateStatementBaseContext(final UpdateStatement sqlStatement, final ShardingSphereMetaData metaData, final String currentDatabaseName) {
         this.sqlStatement = sqlStatement;
         dataModificationBaseContexts = null != metaData && sqlStatement.getWith().isPresent()
@@ -76,6 +84,11 @@ public final class UpdateStatementBaseContext implements SQLStatementContext {
         return result;
     }
     
+    /**
+     * 处理 {@code getAllSimpleTableSegments} 时使用 {@link TableExtractor}.
+     *
+     * @return 结果集合，元素类型为 {@code SimpleTableSegment}
+     */
     private Collection<SimpleTableSegment> getAllSimpleTableSegments() {
         TableExtractor tableExtractor = new TableExtractor();
         tableExtractor.extractTablesFromUpdate(sqlStatement);

@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.function.BiFunction;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.core.handler.core.CoreResourceHandlers#createMetadataResourceHandler} 构造。调用方可通过 {@link MCPResourceHandler} 的契约使用该实现。
  * Metadata resource handler backed by one metadata loader function.
  */
 @RequiredArgsConstructor
@@ -39,16 +40,31 @@ public final class MetadataResourceHandler implements MCPResourceHandler<MCPFeat
     
     private final BiFunction<MCPFeatureRequestContext, MCPResourceURIVariables, List<?>> metadataLoader;
     
+    /**
+     * 匹配的上下文类型为 {@code MCPFeatureRequestContext.class}.
+     *
+     * @see MCPResourceHandler#getContextType
+     */
     @Override
     public Class<MCPFeatureRequestContext> getContextType() {
         return MCPFeatureRequestContext.class;
     }
     
+    /**
+     * 资源的 URI 模板为 {@code uriTemplate}.
+     *
+     * @see MCPResourceHandler#getResourceUriTemplate
+     */
     @Override
     public String getResourceUriTemplate() {
         return uriTemplate;
     }
     
+    /**
+     * 本方法包含 {@link MetadataResourcePayloadMapper}、{@link MetadataResourceResponseFactory} 的构造逻辑.
+     *
+     * @see MCPResourceHandler#handle
+     */
     @Override
     public MCPSuccessPayload handle(final MCPFeatureRequestContext requestContext, final MCPResourceURIVariables uriVariables) {
         List<?> items = metadataLoader.apply(requestContext, uriVariables);

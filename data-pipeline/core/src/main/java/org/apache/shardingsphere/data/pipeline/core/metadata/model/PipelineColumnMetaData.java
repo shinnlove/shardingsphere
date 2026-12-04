@@ -24,6 +24,7 @@ import lombok.ToString;
 import org.jspecify.annotations.NonNull;
 
 /**
+ * 数据管道中的{@code PipelineColumnMetaData}，保存{@code ordinalPosition}、名称、{@code dataType}。
  * Column meta data.
  */
 @RequiredArgsConstructor
@@ -47,6 +48,9 @@ public final class PipelineColumnMetaData implements Comparable<PipelineColumnMe
     
     private final boolean uniqueKey;
     
+    /**
+     * 取 {@code Integer.compare} 的返回值作为本次调用结果.
+     */
     @Override
     public int compareTo(final PipelineColumnMetaData o) {
         return Integer.compare(ordinalPosition, o.ordinalPosition);

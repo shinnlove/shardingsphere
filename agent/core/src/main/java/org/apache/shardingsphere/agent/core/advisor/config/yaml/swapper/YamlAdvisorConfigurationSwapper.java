@@ -25,15 +25,17 @@ import org.apache.shardingsphere.agent.core.advisor.config.yaml.entity.YamlAdvis
 import org.apache.shardingsphere.agent.core.advisor.config.yaml.entity.YamlPointcutConfiguration;
 
 /**
+ * 处理 YAML 表示和配置对象之间的映射。
  * YAML advisor configuration swapper.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class YamlAdvisorConfigurationSwapper {
     
     /**
+     * 处理 {@code swap} 时使用 {@link AdvisorConfiguration}、{@link MethodAdvisorConfiguration}。
      * Swap from YAML advisor configuration to advisors configuration.
      *
-     * @param yamlConfig YAML advisor configuration
+     * @param yamlConfig YAML 配置对象 (YAML advisor configuration)
      * @param pluginType plugin type
      * @return advisor configuration
      */

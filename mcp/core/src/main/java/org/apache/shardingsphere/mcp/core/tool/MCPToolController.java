@@ -28,6 +28,7 @@ import org.apache.shardingsphere.mcp.core.tool.handler.ToolDefinitionRegistry;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code MCPToolController}，保存{@code runtimeContext}、{@code toolCallLimiter}、{@code sessionExecutionCoordinator}。
  * MCP tool controller.
  */
 public final class MCPToolController {
@@ -38,6 +39,11 @@ public final class MCPToolController {
     
     private final MCPSessionExecutionCoordinator sessionExecutionCoordinator;
     
+    /**
+     * 初始化 {@code toolCallLimiter}，由 {@code MCPToolCallLimiter} 承担该对象内的相应职责.
+     *
+     * @param runtimeContext runtime context
+     */
     public MCPToolController(final MCPRuntimeContext runtimeContext) {
         this.runtimeContext = runtimeContext;
         toolCallLimiter = new MCPToolCallLimiter();
@@ -59,11 +65,12 @@ public final class MCPToolController {
     }
     
     /**
+     * 在处理过程中构造 {@link MCPFeatureRuntimeRequestContext}。
      * Handle tool call.
      *
-     * @param sessionId session identifier
-     * @param toolDefinition tool definition
-     * @param arguments tool arguments
+     * @param sessionId 会话标识 (session identifier)
+     * @param toolDefinition 工具定义 (tool definition)
+     * @param arguments 参数列表 (tool arguments)
      * @return successful tool payload
      */
     public MCPSuccessPayload handle(final String sessionId, final MCPToolDefinition toolDefinition, final Map<String, Object> arguments) {

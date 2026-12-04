@@ -26,10 +26,16 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.column.In
 import java.util.Optional;
 
 /**
+ * 识别 {@code GeneratedKeyInsertColumn} 对应的改写位置，向 SQL 改写上下文提供替换或插入所需的标记。
  * Generated key insert column token generator.
  */
 public final class GeneratedKeyInsertColumnTokenGenerator extends BaseGeneratedKeyTokenGenerator {
     
+    /**
+     * 判定当前语句片段是否需要生成本类负责的改写标记.
+     *
+     * @see org.apache.shardingsphere.infra.rewrite.sql.token.common.generator.SQLTokenGenerator#isGenerateSQLToken
+     */
     @Override
     protected boolean isGenerateSQLToken(final InsertStatementContext statementContext) {
         Optional<InsertColumnsSegment> insertColumns = statementContext.getSqlStatement().getInsertColumns();
@@ -37,6 +43,11 @@ public final class GeneratedKeyInsertColumnTokenGenerator extends BaseGeneratedK
                 && statementContext.getGeneratedKeyContext().isPresent() && !statementContext.getGeneratedKeyContext().get().getGeneratedValues().isEmpty();
     }
     
+    /**
+     * 生成改写标记.
+     *
+     * @see org.apache.shardingsphere.infra.rewrite.sql.token.common.generator.OptionalSQLTokenGenerator#generateSQLToken
+     */
     @Override
     public GeneratedKeyInsertColumnToken generateSQLToken(final InsertStatementContext insertStatementContext) {
         Optional<GeneratedKeyContext> generatedKey = insertStatementContext.getGeneratedKeyContext();

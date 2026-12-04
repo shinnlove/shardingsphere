@@ -26,6 +26,8 @@ import java.sql.Timestamp;
 import java.time.LocalDateTime;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.protocol.mysql.packet.binlog.row.column.value.MySQLBinlogProtocolValueFactory#registerTimeTypeValue} 构造。调用方可通过
+ * {@link MySQLBinlogProtocolValue} 的契约使用该实现。
  * MySQL DATETIME binlog protocol value.
  * Stored value is in the format YYYYMMDDHHMMSS and can be easily extracted by repeatedly calculating the remainder of dividing the value by 100 and dividing the value by 100
  *
@@ -33,12 +35,23 @@ import java.time.LocalDateTime;
  */
 public final class MySQLDatetimeBinlogProtocolValue implements MySQLBinlogProtocolValue {
     
+    /**
+     * 从协议负载解码当前值.
+     *
+     * @see MySQLBinlogProtocolValue#read
+     */
     @Override
     public Serializable read(final MySQLBinlogColumnDef columnDef, final MySQLPacketPayload payload) {
         long datetime = payload.readInt8();
         return 0L == datetime ? MySQLTimeValueUtils.DATETIME_OF_ZERO : readDateTime(datetime);
     }
     
+    /**
+     * 上层入口见 {@link #read}.
+     *
+     * @param datetime datetime
+     * @return {@code Serializable} 类型的结果
+     */
     private Serializable readDateTime(final long datetime) {
         int date = (int) (datetime / 1000000L);
         int year = date / 10000;

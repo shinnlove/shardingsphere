@@ -21,10 +21,16 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
+ * 表示 {@code DROP DOMAIN} 的语句模型。
  * Drop domain statement.
  */
 public final class DropDomainStatement extends DDLStatement {
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public DropDomainStatement(final DatabaseType databaseType) {
         super(databaseType);
     }

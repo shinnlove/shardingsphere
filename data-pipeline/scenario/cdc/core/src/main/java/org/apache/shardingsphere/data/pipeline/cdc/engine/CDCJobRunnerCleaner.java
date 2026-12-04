@@ -23,6 +23,7 @@ import org.apache.shardingsphere.data.pipeline.core.job.engine.cleaner.PipelineJ
 import org.apache.shardingsphere.infra.util.close.QuietlyCloser;
 
 /**
+ * 数据管道中的{@code CDCJobRunnerCleaner}，保存{@code sink}。
  * CDC job runner cleaner.
  */
 @RequiredArgsConstructor
@@ -30,6 +31,11 @@ public final class CDCJobRunnerCleaner implements PipelineJobRunnerCleaner {
     
     private final PipelineSink sink;
     
+    /**
+     * 将调用交给 {@code QuietlyCloser.close}.
+     *
+     * @see PipelineJobRunnerCleaner#clean
+     */
     @Override
     public void clean() {
         QuietlyCloser.close(sink);

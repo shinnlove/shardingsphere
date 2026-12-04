@@ -27,6 +27,7 @@ import java.util.EnumSet;
 import java.util.Set;
 
 /**
+ * 由 {@link MCPDatabaseCapabilityProvider#createDatabaseCapabilities} 构造。
  * MCP database capability.
  */
 @Getter
@@ -48,6 +49,12 @@ public final class MCPDatabaseCapability {
     
     private final DatabaseIdentifierContext identifierContext;
     
+    /**
+     * 由 {@code databaseProfile.getDatabase()} 初始化 {@code databaseName}.
+     *
+     * @param databaseProfile database profile
+     * @param option 选项
+     */
     MCPDatabaseCapability(final RuntimeDatabaseProfile databaseProfile, final MCPDatabaseCapabilityOption option) {
         databaseName = databaseProfile.getDatabase();
         databaseType = option.getType();
@@ -88,6 +95,7 @@ public final class MCPDatabaseCapability {
     }
     
     /**
+     * 最终按 {@code TransactionCapability.NONE != transactionCapability} 判断。
      * Judge whether transaction control is supported.
      *
      * @return whether transaction control is supported
@@ -97,6 +105,7 @@ public final class MCPDatabaseCapability {
     }
     
     /**
+     * 最终按 {@code TransactionCapability.LOCAL_WITH_SAVEPOINT == transactionCapability} 判断。
      * Judge whether savepoint is supported.
      *
      * @return whether savepoint is supported
@@ -106,6 +115,7 @@ public final class MCPDatabaseCapability {
     }
     
     /**
+     * 取 {@code supportedStatementClasses.contains} 的返回值作为本次调用结果。
      * Judge whether EXPLAIN query is supported.
      *
      * @return whether EXPLAIN query is supported
@@ -115,6 +125,7 @@ public final class MCPDatabaseCapability {
     }
     
     /**
+     * 最终按 {@code SchemaExecutionSemantics.BEST_EFFORT == schemaExecutionSemantics} 判断。
      * Judge whether cross-schema SQL is supported.
      *
      * @return whether cross-schema SQL is supported

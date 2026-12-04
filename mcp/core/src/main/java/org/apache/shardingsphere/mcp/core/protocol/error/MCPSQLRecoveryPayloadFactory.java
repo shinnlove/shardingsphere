@@ -36,6 +36,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
+ * 从 {@link #createSQLToolMismatchRecovery} 可进入MCP 服务的处理逻辑。
  * MCP SQL recovery payload factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -74,6 +75,12 @@ final class MCPSQLRecoveryPayloadFactory {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #createExplainSQLSyntaxRecovery}.
+     *
+     * @param cause cause
+     * @return 结果
+     */
     private static Map<String, Object> createExplainRetryArguments(final ExplainSQLSyntaxException cause) {
         Map<String, Object> result = new LinkedHashMap<>(4, 1F);
         result.put("database", cause.getDatabase());
@@ -98,6 +105,12 @@ final class MCPSQLRecoveryPayloadFactory {
         return result;
     }
     
+    /**
+     * 创建规则DistSQL执行资源集合.
+     *
+     * @param database 数据库
+     * @return 结果集合，元素类型为 {@code Map<String,Object>}
+     */
     private static List<Map<String, Object>> createRuleDistSQLExecutionResources(final String database) {
         return List.of(
                 MCPResourceHintUtils.create("shardingsphere://guidance", "guidance", "read_first",
@@ -110,10 +123,22 @@ final class MCPSQLRecoveryPayloadFactory {
                 createDatabaseCapabilityReason(database), MCPPayloadFieldNames.RESOURCES_TO_READ);
     }
     
+    /**
+     * 由 {@link #createExplainSQLSyntaxRecovery} 和 {@link #createDatabaseCapabilityResourceHint} 复用该处理步骤.
+     *
+     * @param database 数据库
+     * @return {@code String} 类型的结果
+     */
     private static String createDatabaseCapabilityUri(final String database) {
         return database.isEmpty() ? "shardingsphere://databases" : String.format("shardingsphere://databases/%s/capabilities", MCPUriPathSegmentUtils.encodePathSegment(database));
     }
     
+    /**
+     * 由 {@link #createDatabaseCapabilityResourceHint} 和 {@link #createRuleDistSQLExecutionNextActions} 复用该处理步骤.
+     *
+     * @param database 数据库
+     * @return {@code String} 类型的结果
+     */
     private static String createDatabaseCapabilityReason(final String database) {
         return database.isEmpty()
                 ? "Choose a configured logical database before retrying rule DistSQL execution."
@@ -167,6 +192,13 @@ final class MCPSQLRecoveryPayloadFactory {
                 : Map.of("object_types", List.of("database"));
     }
     
+    /**
+     * 上层入口见 {@link #createMetadataIntrospectionSQLRecovery}.
+     *
+     * @param resourcesToRead resources to read
+     * @param suggestedArguments suggested arguments
+     * @return 结果集合，元素类型为 {@code Map<String,Object>}
+     */
     private static List<Map<String, Object>> createMetadataIntrospectionNextActions(final List<Map<String, Object>> resourcesToRead,
                                                                                     final Map<String, Object> suggestedArguments) {
         Map<String, Object> resource = resourcesToRead.getFirst();
@@ -182,6 +214,14 @@ final class MCPSQLRecoveryPayloadFactory {
                         "Search metadata with an explicit database, schema, query, or object_types scope instead of executing metadata SQL.", suggestedArguments), 1));
     }
     
+    /**
+     * 创建资源Hint.
+     *
+     * @param uri uri
+     * @param resourceKind resource kind
+     * @param reason reason
+     * @return 按键组织的结果映射
+     */
     private static Map<String, Object> createResourceHint(final String uri, final String resourceKind, final String reason) {
         return MCPResourceHintUtils.create(uri, resourceKind, "read_first", reason, MCPPayloadFieldNames.RESOURCES_TO_READ);
     }

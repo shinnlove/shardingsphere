@@ -43,6 +43,7 @@ import java.sql.Statement;
 import java.util.Collection;
 
 /**
+ * JDBC 驱动中的{@code AbstractStatementAdapter}，保存{@code forceExecuteTemplate}、{@code poolable}、{@code fetchSize}。
  * Adapter for {@code Statement}.
  */
 @Getter
@@ -66,6 +67,11 @@ public abstract class AbstractStatementAdapter extends WrapperAdapter implements
     
     private int localUpdateCount = -1;
     
+    /**
+     * 设置本地更新数量.
+     *
+     * @param localUpdateCount 本地更新数量
+     */
     protected final void setLocalUpdateCount(final int localUpdateCount) {
         this.localUpdateCount = localUpdateCount;
     }
@@ -77,6 +83,13 @@ public abstract class AbstractStatementAdapter extends WrapperAdapter implements
         }
     }
     
+    /**
+     * 满足 {@code !transactionContext.isExceptionOccur()}时提前结束本次处理.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param connection 数据库连接
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void checkAllowedSQLStatementWhenTransactionFailed(final SQLStatement sqlStatement, final ShardingSphereConnection connection) throws SQLException {
         TransactionConnectionContext transactionContext = connection.getDatabaseConnectionManager().getConnectionContext().getTransactionContext();
         if (!transactionContext.isExceptionOccur()) {
@@ -138,11 +151,17 @@ public abstract class AbstractStatementAdapter extends WrapperAdapter implements
         forceExecuteTemplate.execute((Collection) getRoutedStatements(), statement -> statement.setFetchDirection(direction));
     }
     
+    /**
+     * 取得最大字段大小.
+     */
     @Override
     public final int getMaxFieldSize() throws SQLException {
         return getRoutedStatements().isEmpty() ? 0 : getRoutedStatements().iterator().next().getMaxFieldSize();
     }
     
+    /**
+     * 设置最大字段大小.
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     @Override
     public final void setMaxFieldSize(final int max) throws SQLException {
@@ -151,11 +170,17 @@ public abstract class AbstractStatementAdapter extends WrapperAdapter implements
     }
     
     // TODO Confirm MaxRows for multiple databases is need special handle. eg: 10 statements maybe MaxRows / 10
+    /**
+     * 取得最大数据行.
+     */
     @Override
     public final int getMaxRows() throws SQLException {
         return getRoutedStatements().isEmpty() ? maxRows : getRoutedStatements().iterator().next().getMaxRows();
     }
     
+    /**
+     * 设置最大数据行.
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     @Override
     public final void setMaxRows(final int max) throws SQLException {
@@ -173,6 +198,9 @@ public abstract class AbstractStatementAdapter extends WrapperAdapter implements
         return null == statementManager ? 0 : statementManager.getQueryTimeout();
     }
     
+    /**
+     * 校验失败的分支使用 {@code SQLException} 说明失败原因.
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     @Override
     public final void setQueryTimeout(final int seconds) throws SQLException {
@@ -192,6 +220,9 @@ public abstract class AbstractStatementAdapter extends WrapperAdapter implements
         forceExecuteTemplate.execute((Collection) getRoutedStatements(), statement -> statement.setEscapeProcessing(enable));
     }
     
+    /**
+     * 满足 {@code 0 <= localUpdateCount}时返回 {@code localUpdateCount}.
+     */
     @Override
     public final int getUpdateCount() throws SQLException {
         if (0 <= localUpdateCount) {
@@ -242,6 +273,9 @@ public abstract class AbstractStatementAdapter extends WrapperAdapter implements
         return false;
     }
     
+    /**
+     * 返回当前保存的 {@code closeOnCompletion}.
+     */
     @Override
     public final boolean isCloseOnCompletion() {
         return closeOnCompletion;
@@ -252,18 +286,27 @@ public abstract class AbstractStatementAdapter extends WrapperAdapter implements
         closeOnCompletion = true;
     }
     
+    /**
+     * 校验失败的分支使用 {@code SQLFeatureNotSupportedException} 说明失败原因.
+     */
     @Override
     public final void setCursorName(final String name) throws SQLException {
         ShardingSpherePreconditions.checkState(1 == getRoutedStatements().size(), () -> new SQLFeatureNotSupportedException("setCursorName"));
         getRoutedStatements().iterator().next().setCursorName(name);
     }
     
+    /**
+     * 将调用交给 {@code forceExecuteTemplate.execute}.
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     @Override
     public final void cancel() throws SQLException {
         forceExecuteTemplate.execute((Collection) getRoutedStatements(), Statement::cancel);
     }
     
+    /**
+     * 此实现直接返回 null.
+     */
     @Override
     public final SQLWarning getWarnings() {
         return null;
@@ -306,6 +349,9 @@ public abstract class AbstractStatementAdapter extends WrapperAdapter implements
         }
     }
     
+    /**
+     * {@code statementManager}为空时提前结束本次处理.
+     */
     private void safeCloseAndUnregisterStatementManager() {
         StatementManager statementManager = getStatementManager();
         if (null == statementManager) {

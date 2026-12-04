@@ -23,6 +23,7 @@ import org.apache.shardingsphere.distsql.segment.AlgorithmSegment;
 import org.apache.shardingsphere.distsql.segment.DistSQLSegment;
 
 /**
+ * 影子库中的{@code ShadowAlgorithmSegment}，保存配置中引用的算法名、{@code algorithmSegment}。
  * Shadow algorithm segment.
  */
 @RequiredArgsConstructor

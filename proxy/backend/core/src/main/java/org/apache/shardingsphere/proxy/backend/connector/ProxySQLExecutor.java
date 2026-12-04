@@ -93,12 +93,15 @@ import java.util.Map.Entry;
 import java.util.Optional;
 
 /**
+ * Proxy 常规下推执行器。根据启用规则和配置选择 JDBC 驱动或原始执行路径，将一个 ExecutionContext 的各物理任务交给对应后端。
  * Proxy SQL Executor.
  */
 public final class ProxySQLExecutor {
     
+    /** 类型.  */
     private final JDBCDriverType type;
     
+    /** 后端连接管理器.  */
     private final ProxyDatabaseConnectionManager databaseConnectionManager;
     
     private final ProxyJDBCExecutor regularExecutor;
@@ -112,6 +115,14 @@ public final class ProxySQLExecutor {
     private final Map<ShardingSphereRule, TransactionHook> transactionHooks = OrderedSPILoader.getServices(
             TransactionHook.class, ProxyContext.getInstance().getContextManager().getMetaDataContexts().getMetaData().getGlobalRuleMetaData().getRules());
     
+    /**
+     * 初始化 {@code rawExecutor}，由 {@code RawExecutor} 承担该对象内的相应职责.
+     *
+     * @param type 类型
+     * @param databaseConnectionManager 后端连接管理器
+     * @param databaseProxyConnector database proxy connector
+     * @param sqlStatementContext 已绑定的语句上下文
+     */
     public ProxySQLExecutor(final JDBCDriverType type,
                             final ProxyDatabaseConnectionManager databaseConnectionManager, final DatabaseProxyConnector databaseProxyConnector, final SQLStatementContext sqlStatementContext) {
         this.type = type;
@@ -130,14 +141,22 @@ public final class ProxySQLExecutor {
         sqlFederationEngine = new SQLFederationEngine(currentDatabaseName, currentSchemaName, metaDataContexts.getMetaData(), metaDataContexts.getStatistics(), jdbcExecutor);
     }
     
+    /**
+     * 取得Schema名.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param database 数据库
+     * @return Schema名
+     */
     private String getSchemaName(final SQLStatementContext sqlStatementContext, final ShardingSphereDatabase database) {
         return sqlStatementContext.getTablesContext().getSchemaName().orElseGet(database::getDefaultSchemaName);
     }
     
     /**
+     * 将调用交给 {@code ShardingSpherePreconditions.checkState}。
      * Check execute prerequisites.
      *
-     * @param sqlStatementContext execution context
+     * @param sqlStatementContext 已绑定的语句上下文 (execution context)
      */
     public void checkExecutePrerequisites(final SQLStatementContext sqlStatementContext) {
         ShardingSpherePreconditions.checkState(
@@ -148,6 +167,13 @@ public final class ProxySQLExecutor {
         return !(sqlStatement instanceof DDLStatement) || isSupportDDLInTransaction(sqlStatement.getDatabaseType(), (DDLStatement) sqlStatement);
     }
     
+    /**
+     * 处理 {@code isSupportDDLInTransaction} 时使用 {@link DatabaseTypeRegistry}.
+     *
+     * @param databaseType 数据库方言类型
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 条件满足时返回 true
+     */
     private boolean isSupportDDLInTransaction(final DatabaseType databaseType, final DDLStatement sqlStatement) {
         DialectTransactionOption transactionOption = new DatabaseTypeRegistry(databaseType).getDialectDatabaseMetaData().getTransactionOption();
         boolean isDDLWithoutMetaDataChanged = isDDLWithoutMetaDataChanged(sqlStatement);
@@ -160,6 +186,11 @@ public final class ProxySQLExecutor {
         return true;
     }
     
+    /**
+     * 上层入口见 {@link #isSupportDDLInTransaction}.
+     *
+     * @return 条件满足时返回 true
+     */
     private boolean isInXATransaction() {
         TransactionType transactionType = TransactionUtils.getTransactionType(databaseConnectionManager.getConnectionSession().getConnectionContext().getTransactionContext());
         TransactionStatus transactionStatus = databaseConnectionManager.getConnectionSession().getTransactionStatus();
@@ -171,6 +202,12 @@ public final class ProxySQLExecutor {
     }
     
     // TODO should be removed after metadata refresh supported for all database.
+    /**
+     * 以 {@code isCursorStatement(sqlStatement) || sqlStatement instanceof TruncateStatement} 的结果判断当前条件.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 条件满足时返回 true
+     */
     private boolean isDDLWithoutMetaDataChanged(final DDLStatement sqlStatement) {
         return isCursorStatement(sqlStatement) || sqlStatement instanceof TruncateStatement;
     }
@@ -179,16 +216,23 @@ public final class ProxySQLExecutor {
         return sqlStatement instanceof CursorStatement || sqlStatement instanceof CloseStatement || sqlStatement instanceof MoveStatement || sqlStatement instanceof FetchStatement;
     }
     
+    /**
+     * 取得表名.
+     *
+     * @param tablesContext 表集合上下文
+     * @return 表名
+     */
     private String getTableName(final TablesContext tablesContext) {
         return tablesContext.getSimpleTables().isEmpty() ? "unknown_table" : tablesContext.getSimpleTables().iterator().next().getTableName().getIdentifier().getValue();
     }
     
     /**
+     * 在处理过程中构造 {@link DatabaseTypeRegistry}。
      * Execute SQL.
      *
-     * @param executionContext execution context
+     * @param executionContext 下推执行上下文 (execution context)
      * @return execute results
-     * @throws SQLException SQL exception
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求 (SQL exception)
      */
     public List<ExecuteResult> execute(final ExecutionContext executionContext) throws SQLException {
         String databaseName = databaseConnectionManager.getConnectionSession().getUsedDatabaseName();
@@ -211,6 +255,15 @@ public final class ProxySQLExecutor {
         return false;
     }
     
+    /**
+     * 处理 {@code rawExecute} 时使用 {@link RawExecutionPrepareEngine}、{@link ExecutionGroupReportContext}.
+     *
+     * @param executionContext 下推执行上下文
+     * @param rules 已启用的规则
+     * @param maxConnectionsSizePerQuery max connections size per query
+     * @return 结果集合，元素类型为 {@code ExecuteResult}
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     private List<ExecuteResult> rawExecute(final ExecutionContext executionContext, final Collection<ShardingSphereRule> rules, final int maxConnectionsSizePerQuery) throws SQLException {
         RawExecutionPrepareEngine prepareEngine = new RawExecutionPrepareEngine(maxConnectionsSizePerQuery, rules);
         ExecutionGroupContext<RawSQLExecutionUnit> executionGroupContext;
@@ -226,6 +279,17 @@ public final class ProxySQLExecutor {
         return rawExecutor.execute(executionGroupContext, executionContext.getQueryContext(), new RawSQLExecutorCallback());
     }
     
+    /**
+     * 处理 {@code useDriverToExecute} 时使用 {@link DriverExecutionPrepareEngine}、{@link StatementOption}.
+     *
+     * @param executionContext 下推执行上下文
+     * @param rules 已启用的规则
+     * @param maxConnectionsSizePerQuery max connections size per query
+     * @param isReturnGeneratedKeys is return generated keys
+     * @param isExceptionThrown is exception thrown
+     * @return 结果集合，元素类型为 {@code ExecuteResult}
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     @HighFrequencyInvocation
     private List<ExecuteResult> useDriverToExecute(final ExecutionContext executionContext, final Collection<ShardingSphereRule> rules,
                                                    final int maxConnectionsSizePerQuery, final boolean isReturnGeneratedKeys, final boolean isExceptionThrown) throws SQLException {
@@ -254,6 +318,12 @@ public final class ProxySQLExecutor {
         return regularExecutor.execute(executionContext.getQueryContext(), executionGroupContext, isReturnGeneratedKeys, isExceptionThrown, this::findDialectQueryResultFactory);
     }
     
+    /**
+     * 满足 {@code !getTransactionContext(connectionSession).isInTransaction()}时提前结束本次处理.
+     *
+     * @param connectionSession 客户端连接会话
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private void executeTransactionHooksBeforeExecuteSQL(final ConnectionSession connectionSession) throws SQLException {
         if (!getTransactionContext(connectionSession).isInTransaction()) {
@@ -266,6 +336,12 @@ public final class ProxySQLExecutor {
         }
     }
     
+    /**
+     * 取得事务上下文.
+     *
+     * @param connectionSession 客户端连接会话
+     * @return 事务上下文
+     */
     private TransactionConnectionContext getTransactionContext(final ConnectionSession connectionSession) {
         return connectionSession.getDatabaseConnectionManager().getConnectionSession().getConnectionContext().getTransactionContext();
     }
@@ -277,6 +353,14 @@ public final class ProxySQLExecutor {
                 : Optional.empty();
     }
     
+    /**
+     * 由 {@link #rawExecute} 和 {@link #useDriverToExecute} 复用该处理步骤.
+     *
+     * @param executionContext 下推执行上下文
+     * @param originalException 原始异常
+     * @return 结果集合，元素类型为 {@code ExecuteResult}
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     private List<ExecuteResult> getSaneExecuteResults(final ExecutionContext executionContext, final SQLException originalException) throws SQLException {
         DatabaseType databaseType = ProxyContext.getInstance().getContextManager().getDatabase(databaseConnectionManager.getConnectionSession().getUsedDatabaseName()).getProtocolType();
         Optional<ExecuteResult> executeResult = DatabaseTypedSPILoader.findService(DialectSaneQueryResultEngine.class, databaseType)
@@ -285,11 +369,12 @@ public final class ProxySQLExecutor {
     }
     
     /**
+     * 满足 {@code !insertStatementContext.getGeneratedKeyContext().isPresent()}时返回 {@code false}。
      * Judge whether to return generated keys.
      *
-     * @param sqlStatementContext SQL statement context
-     * @param dialectDatabaseMetaData dialect database meta data
-     * @param params SQL parameters
+     * @param sqlStatementContext 已绑定的语句上下文 (SQL statement context)
+     * @param dialectDatabaseMetaData 数据库方言元数据 (dialect database meta data)
+     * @param params 当前调用的参数列表 (SQL parameters)
      * @return whether to return generated keys
      */
     public static boolean isReturnGeneratedKeys(final SQLStatementContext sqlStatementContext, final DialectDatabaseMetaData dialectDatabaseMetaData, final List<Object> params) {
@@ -310,6 +395,15 @@ public final class ProxySQLExecutor {
         return isReturnGeneratedKeysForExplicit(insertStatementContext, params, generatedKeyOption, generatedKeyContext.getColumnName());
     }
     
+    /**
+     * 判断是否满足 {@code isReturnGeneratedKeysForExplicit} 的条件，具体匹配项见本方法的分支.
+     *
+     * @param insertStatementContext 插入语句上下文
+     * @param params 当前调用的参数列表
+     * @param generatedKeyOption 生成的键选项
+     * @param columnName 列名
+     * @return 条件满足时返回 true
+     */
     private static boolean isReturnGeneratedKeysForExplicit(final InsertStatementContext insertStatementContext, final List<Object> params,
                                                             final DialectGeneratedKeyOption generatedKeyOption, final String columnName) {
         int columnIndex = -1;
@@ -331,6 +425,15 @@ public final class ProxySQLExecutor {
         return false;
     }
     
+    /**
+     * 判断是否满足 {@code isReturnGeneratedKeysForExplicit} 的条件，具体匹配项见本方法的分支.
+     *
+     * @param insertValueContext 插入值上下文
+     * @param columnIndex 列下标
+     * @param params 当前调用的参数列表
+     * @param generatedKeyOption 生成的键选项
+     * @return 条件满足时返回 true
+     */
     private static boolean isReturnGeneratedKeysForExplicit(final InsertValueContext insertValueContext, final int columnIndex, final List<Object> params,
                                                             final DialectGeneratedKeyOption generatedKeyOption) {
         List<ExpressionSegment> expressions = insertValueContext.getValueExpressions();

@@ -20,12 +20,18 @@ package org.apache.shardingsphere.infra.exception.kernel.metadata.rule;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 报告 {@code EmptyRule} 错误。
  * Empty rule unit exception.
  */
 public final class EmptyRuleException extends RuleDefinitionException {
     
     private static final long serialVersionUID = -4150905802300104824L;
     
+    /**
+     * 以 {@code XOpenSQLState.NOT_FOUND} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param databaseName 逻辑数据库名称
+     */
     public EmptyRuleException(final String databaseName) {
         super(XOpenSQLState.NOT_FOUND, 1, "There is no rule in database '%s'.", databaseName);
     }

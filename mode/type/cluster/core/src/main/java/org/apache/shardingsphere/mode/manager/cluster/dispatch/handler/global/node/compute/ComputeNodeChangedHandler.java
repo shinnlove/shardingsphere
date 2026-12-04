@@ -20,6 +20,7 @@ package org.apache.shardingsphere.mode.manager.cluster.dispatch.handler.global.n
 import org.apache.shardingsphere.mode.manager.cluster.dispatch.handler.global.GlobalDataChangedEventHandler;
 
 /**
+ * 定义 运行模式与元数据治理中的扩展契约。可从实现 {@link org.apache.shardingsphere.mode.manager.cluster.dispatch.handler.global.node.compute.type.ComputeNodeOnlineHandler} 进入具体处理。
  * Compute node changed handler.
  */
 public interface ComputeNodeChangedHandler extends GlobalDataChangedEventHandler {

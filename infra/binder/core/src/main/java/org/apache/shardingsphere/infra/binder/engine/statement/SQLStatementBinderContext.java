@@ -36,6 +36,7 @@ import java.util.Collections;
 import java.util.LinkedList;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.binder.engine.SQLBindEngine#bindSQLStatement} 创建，用于在该次处理过程中传递上下文。
  * SQL statement binder context.
  */
 @Getter
@@ -71,6 +72,15 @@ public final class SQLStatementBinderContext {
         this(metaData, currentDatabaseName, hintValueContext, sqlStatement, Collections.emptyList());
     }
     
+    /**
+     * 构造时同时保存元数据与会话当前选用的数据库名.
+     *
+     * @param metaData 元数据
+     * @param currentDatabaseName 会话当前选用的数据库名
+     * @param hintValueContext 从 SQL 提取的 Hint 信息
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param currentSchema 当前Schema
+     */
     public SQLStatementBinderContext(final ShardingSphereMetaData metaData, final String currentDatabaseName, final HintValueContext hintValueContext, final SQLStatement sqlStatement,
                                      final Collection<IdentifierValue> currentSchema) {
         this.metaData = metaData;

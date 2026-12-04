@@ -17,22 +17,39 @@
 
 package org.apache.shardingsphere.data.pipeline.core.exception;
 
+// TODO extends from PipelineSQLException
 /**
+ * 在 数据管道 路径上报告 {@code Ingest} 错误.可从 {@link org.apache.shardingsphere.data.pipeline.core.ingest.dumper.inventory.InventoryDumper#runBlocking} 的构造位置查看触发条件。
  * Ingest exception.
  */
-// TODO extends from PipelineSQLException
 public final class IngestException extends RuntimeException {
     
     private static final long serialVersionUID = 1L;
     
+    /**
+     * 把错误信息传给 {@code RuntimeException}，使捕获方可读取这次失败的信息.
+     *
+     * @param message 消息
+     */
     public IngestException(final String message) {
         super(message);
     }
     
+    /**
+     * 把原始异常传给 {@code RuntimeException}，使捕获方可读取这次失败的信息.
+     *
+     * @param cause cause
+     */
     public IngestException(final Throwable cause) {
         super(cause);
     }
     
+    /**
+     * 把错误信息传给 {@code RuntimeException}，使捕获方可读取这次失败的信息.
+     *
+     * @param message 消息
+     * @param cause cause
+     */
     public IngestException(final String message, final Throwable cause) {
         super(message, cause);
     }

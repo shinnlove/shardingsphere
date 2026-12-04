@@ -31,11 +31,18 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.vi
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.SelectStatement;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.route.engine.checker.ShardingRouteContextCheckerFactory#getDDLRouteContextChecker} 构造。调用方可通过 {@link ShardingRouteContextChecker}
+ * 的契约使用该实现。
  * Sharding create view route context checker.
  */
 @RequiredArgsConstructor
 public final class ShardingCreateViewRouteContextChecker implements ShardingRouteContextChecker {
     
+    /**
+     * 校验失败的分支使用 {@code UnsupportedCreateViewException} 说明失败原因.
+     *
+     * @see ShardingRouteContextChecker#check
+     */
     @Override
     public void check(final ShardingRule shardingRule, final QueryContext queryContext, final ShardingSphereDatabase database, final ConfigurationProperties props, final RouteContext routeContext) {
         SelectStatement selectStatement = ((CreateViewStatement) queryContext.getSqlStatementContext().getSqlStatement()).getSelect();
@@ -44,6 +51,13 @@ public final class ShardingCreateViewRouteContextChecker implements ShardingRout
         }
     }
     
+    /**
+     * 满足 {@code routeContext.getRouteUnits().size() <= 1}时返回 {@code false}.
+     *
+     * @param selectStatement 选择语句
+     * @param routeContext 本次请求的路由映射
+     * @return 条件满足时返回 true
+     */
     private boolean isContainsNotSupportedViewStatement(final SelectStatement selectStatement, final RouteContext routeContext) {
         if (routeContext.getRouteUnits().size() <= 1) {
             return false;
@@ -68,6 +82,12 @@ public final class ShardingCreateViewRouteContextChecker implements ShardingRout
         return selectStatement.getProjections().isDistinctRow();
     }
     
+    /**
+     * 最终按 {@code selectStatement.getLimit().isPresent()} 判断.
+     *
+     * @param selectStatement 选择语句
+     * @return 条件满足时返回 true
+     */
     private boolean hasLimit(final SelectStatement selectStatement) {
         return selectStatement.getLimit().isPresent();
     }

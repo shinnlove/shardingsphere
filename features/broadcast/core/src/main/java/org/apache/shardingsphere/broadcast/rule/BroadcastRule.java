@@ -37,6 +37,7 @@ import java.util.Collection;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.broadcast.rule.builder.BroadcastRuleBuilder#build} 构造。调用方可通过 {@link DatabaseRule} 的契约使用该实现。
  * Broadcast rule.
  */
 @Getter
@@ -50,6 +51,13 @@ public final class BroadcastRule implements DatabaseRule {
     
     private final RuleAttributes attributes;
     
+    /**
+     * 初始化 {@code dataSourceNames}，由 {@code CaseInsensitiveSet<>} 承担该对象内的相应职责.
+     *
+     * @param ruleConfig 规则配置
+     * @param dataSources 数据源集合
+     * @param builtRules built rules
+     */
     public BroadcastRule(final BroadcastRuleConfiguration ruleConfig, final Map<String, DataSource> dataSources, final Collection<ShardingSphereRule> builtRules) {
         configuration = ruleConfig;
         Map<String, DataSource> aggregatedDataSources = new RuleMetaData(builtRules).findAttribute(AggregatedDataSourceRuleAttribute.class)
@@ -77,6 +85,11 @@ public final class BroadcastRule implements DatabaseRule {
         return result;
     }
     
+    /**
+     * 排序值为 {@code BroadcastOrder.ORDER}.
+     *
+     * @see ShardingSphereRule#getOrder
+     */
     @Override
     public int getOrder() {
         return BroadcastOrder.ORDER;

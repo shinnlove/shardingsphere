@@ -23,14 +23,17 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.comp
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.item.ProjectionSegment;
 
 /**
+ * 在语法树中表示 {@code XML TABLE FUNCTION} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Xml table function segment.
  */
 @RequiredArgsConstructor
 @Getter
 public final class XmlTableFunctionSegment implements ComplexExpressionSegment, ProjectionSegment {
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     private final String functionName;
@@ -43,6 +46,11 @@ public final class XmlTableFunctionSegment implements ComplexExpressionSegment, 
     
     private final String text;
     
+    /**
+     * 返回文本.
+     *
+     * @see ProjectionSegment#getColumnLabel
+     */
     @Override
     public String getColumnLabel() {
         return text;

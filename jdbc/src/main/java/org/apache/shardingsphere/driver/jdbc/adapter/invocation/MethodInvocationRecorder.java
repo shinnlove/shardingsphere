@@ -24,6 +24,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
+ * JDBC 驱动中的{@code MethodInvocationRecorder}，保存{@code methodInvocations}。
  * Method invocation recorder.
  *
  * @param <T> type of target
@@ -33,10 +34,11 @@ public final class MethodInvocationRecorder<T> {
     private final Map<String, ForceExecuteCallback<T>> methodInvocations = new LinkedHashMap<>();
     
     /**
+     * 对 {@code methodInvocations} 执行移除对应条目操作。
      * Record method invocation.
      *
      * @param methodName method name
-     * @param callback callback
+     * @param callback 执行回调 (callback)
      */
     public void record(final String methodName, final ForceExecuteCallback<T> callback) {
         methodInvocations.remove(methodName);
@@ -44,6 +46,7 @@ public final class MethodInvocationRecorder<T> {
     }
     
     /**
+     * 将调用交给 {@code methodInvocations.remove}。
      * Remove method invocation.
      *
      * @param methodName method name

@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.backend.connector.StandardDatabaseProxyConnector#getRowData} 构造。
  * Query response cell.
  */
 @RequiredArgsConstructor
@@ -40,6 +41,7 @@ public final class QueryResponseCell {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get column type name.
      *
      * @return column type name

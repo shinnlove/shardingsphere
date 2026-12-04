@@ -24,6 +24,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code ShadowDefaultAlgorithmWorkflowRequest}，保存{@code algorithmType}、{@code algorithmProperties}。
  * Default shadow algorithm workflow request.
  */
 @Getter
@@ -34,9 +35,11 @@ public final class ShadowDefaultAlgorithmWorkflowRequest extends WorkflowRequest
     private final Map<String, String> algorithmProperties = new LinkedHashMap<>(8, 1F);
     
     /**
+     * 设置算法类型。
      * Set algorithm type.
      *
-     * @param algorithmType algorithm type
+     * @param algorithmType 算法类型 (algorithm type)
+     * @see WorkflowRequest#setAlgorithmType
      */
     @Override
     public void setAlgorithmType(final String algorithmType) {
@@ -54,11 +57,21 @@ public final class ShadowDefaultAlgorithmWorkflowRequest extends WorkflowRequest
         }
     }
     
+    /**
+     * 取得算法属性集合.
+     *
+     * @see WorkflowRequest#getAlgorithmProperties
+     */
     @Override
     public Map<String, String> getAlgorithmProperties(final String algorithmRole) {
         return "primary".equals(algorithmRole) ? algorithmProperties : super.getAlgorithmProperties(algorithmRole);
     }
     
+    /**
+     * 在处理过程中构造 {@link ShadowDefaultAlgorithmWorkflowRequest}.
+     *
+     * @see WorkflowRequest#copy
+     */
     @Override
     public ShadowDefaultAlgorithmWorkflowRequest copy() {
         ShadowDefaultAlgorithmWorkflowRequest result = copyTo(new ShadowDefaultAlgorithmWorkflowRequest());

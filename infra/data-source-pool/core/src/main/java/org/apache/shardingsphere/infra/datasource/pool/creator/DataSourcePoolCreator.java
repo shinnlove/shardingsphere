@@ -37,6 +37,7 @@ import java.util.Optional;
 import java.util.Properties;
 
 /**
+ * 从 {@link #setDefaultFields} 可进入该类型的处理逻辑。
  * Data source pool creator.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -58,9 +59,10 @@ public final class DataSourcePoolCreator {
     }
     
     /**
+     * 在处理过程中构造 {@link DataSourcePoolReflection}。
      * Create data source.
      *
-     * @param props data source pool properties
+     * @param props 配置属性 (data source pool properties)
      * @return created data source
      */
     public static DataSource create(final DataSourcePoolProperties props) {
@@ -121,6 +123,12 @@ public final class DataSourcePoolCreator {
         return (DataSource) Class.forName(dataSourceClassName).getConstructor().newInstance();
     }
     
+    /**
+     * 设置默认字段集合.
+     *
+     * @param dataSourcePoolReflection data source pool reflection
+     * @param poolMetaData 连接池元数据
+     */
     private static void setDefaultFields(final DataSourcePoolReflection dataSourcePoolReflection, final DataSourcePoolMetaData poolMetaData) {
         for (Entry<String, Object> entry : poolMetaData.getDefaultProperties().entrySet()) {
             dataSourcePoolReflection.setField(entry.getKey(), entry.getValue());
@@ -147,6 +155,14 @@ public final class DataSourcePoolCreator {
         return !poolMetaData.getSkippedProperties().containsKey(key) || null == value || !value.equals(poolMetaData.getSkippedProperties().get(key));
     }
     
+    /**
+     * 处理 {@code appendJdbcUrlProperties} 时使用 {@link DataSourcePoolMetaDataReflection}.
+     *
+     * @param customPoolProps custom pool props
+     * @param targetDataSource 目标数据源
+     * @param poolMetaData 连接池元数据
+     * @param dataSourcePoolReflection data source pool reflection
+     */
     @SuppressWarnings("unchecked")
     private static void appendJdbcUrlProperties(final CustomDataSourcePoolProperties customPoolProps, final DataSource targetDataSource, final DataSourcePoolMetaData poolMetaData,
                                                 final DataSourcePoolReflection dataSourcePoolReflection) {
@@ -158,6 +174,14 @@ public final class DataSourcePoolCreator {
         }
     }
     
+    /**
+     * 上层入口见 {@link #appendJdbcUrlProperties}.
+     *
+     * @param dataSourcePoolReflection data source pool reflection
+     * @param jdbcConnectionProps 配置属性
+     * @param customProps custom props
+     * @param jdbcUrlPropertiesFieldName jdbc url properties field name
+     */
     private static void setJdbcUrlProperties(final DataSourcePoolReflection dataSourcePoolReflection, final Properties jdbcConnectionProps, final Map<String, Object> customProps,
                                              final String jdbcUrlPropertiesFieldName) {
         for (Entry<String, Object> entry : customProps.entrySet()) {

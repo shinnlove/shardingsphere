@@ -33,6 +33,7 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link ShowDefaultShadowAlgorithmStatement} 对应的 DistSQL 查询操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Show default shadow algorithm executor.
  */
 @Setter
@@ -40,11 +41,21 @@ public final class ShowDefaultShadowAlgorithmExecutor implements DistSQLQueryExe
     
     private ShadowRule rule;
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ShowDefaultShadowAlgorithmStatement sqlStatement) {
         return Arrays.asList("shadow_algorithm_name", "type", "props");
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ShowDefaultShadowAlgorithmStatement sqlStatement, final ContextManager contextManager) {
         String defaultAlgorithm = rule.getConfiguration().getDefaultShadowAlgorithmName();
@@ -56,11 +67,21 @@ public final class ShowDefaultShadowAlgorithmExecutor implements DistSQLQueryExe
         return result;
     }
     
+    /**
+     * 适用的规则类型为 {@code ShadowRule.class}.
+     *
+     * @see DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<ShadowRule> getRuleClass() {
         return ShadowRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShowDefaultShadowAlgorithmStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ShowDefaultShadowAlgorithmStatement> getType() {
         return ShowDefaultShadowAlgorithmStatement.class;

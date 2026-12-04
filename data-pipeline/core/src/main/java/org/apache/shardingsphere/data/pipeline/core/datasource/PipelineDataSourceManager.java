@@ -24,6 +24,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 数据管道中的{@code PipelineDataSourceManager}，保存{@code cachedDataSources}。
  * Pipeline data source manager.
  */
 @Slf4j
@@ -32,9 +33,10 @@ public final class PipelineDataSourceManager implements AutoCloseable {
     private final Map<PipelineDataSourceConfiguration, PipelineDataSource> cachedDataSources = new ConcurrentHashMap<>();
     
     /**
+     * 结果有值时返回 {@code result}。
      * Get cached data source.
      *
-     * @param dataSourceConfig data source configuration
+     * @param dataSourceConfig 数据源配置 (data source configuration)
      * @return data source
      */
     public PipelineDataSource getDataSource(final PipelineDataSourceConfiguration dataSourceConfig) {
@@ -56,6 +58,9 @@ public final class PipelineDataSourceManager implements AutoCloseable {
         }
     }
     
+    /**
+     * 对 {@code cachedDataSources} 执行清空已有条目操作.
+     */
     @Override
     public void close() {
         for (PipelineDataSource each : cachedDataSources.values()) {

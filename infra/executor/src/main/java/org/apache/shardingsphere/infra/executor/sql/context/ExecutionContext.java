@@ -26,19 +26,23 @@ import org.apache.shardingsphere.infra.session.query.QueryContext;
 import java.util.Collection;
 
 /**
+ * 物理 SQL 执行中的{@code ExecutionContext}，保存本次查询的语句、实参及连接上下文、待执行的物理 SQL 单元、本次请求的路由映射。
  * Execution context.
  */
 @RequiredArgsConstructor
 @Getter
 public final class ExecutionContext {
     
+    /** 本次查询的语句、实参及连接上下文.  */
     private final QueryContext queryContext;
     
     private final Collection<ExecutionUnit> executionUnits;
     
+    /** 本次请求的路由映射.  */
     private final RouteContext routeContext;
     
     /**
+     * 取 {@code queryContext.getSqlStatementContext} 的返回值作为本次调用结果。
      * Get SQL statement context.
      *
      * @return SQL statement context.

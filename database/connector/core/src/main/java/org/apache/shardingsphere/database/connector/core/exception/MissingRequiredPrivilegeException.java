@@ -23,12 +23,18 @@ import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.catego
 import java.util.Collection;
 
 /**
+ * 在 数据库方言适配 路径上报告 {@code MissingRequiredPrivilege} 错误。
  * Missing required privilege exception.
  */
 public final class MissingRequiredPrivilegeException extends MetaDataSQLException {
     
     private static final long serialVersionUID = 3755362278200749857L;
     
+    /**
+     * 以 {@code XOpenSQLState.PRIVILEGE_NOT_GRANTED} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param privileges privileges
+     */
     public MissingRequiredPrivilegeException(final Collection<String> privileges) {
         super(XOpenSQLState.PRIVILEGE_NOT_GRANTED, 6, "Missing required privilege(s) `%s`", privileges);
     }

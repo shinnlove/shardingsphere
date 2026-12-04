@@ -40,6 +40,7 @@ import java.util.Date;
 import java.util.LinkedList;
 
 /**
+ * 从 {@link #convertCollectionType} 可进入数据分片的处理逻辑。
  * Data type convert utility for sharding value.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -61,11 +62,12 @@ public final class ShardingValueTypeConvertUtils {
     }
     
     /**
+     * 值为空时返回 {@code null}。
      * Convert value to target type.
      *
      * @param <T> type of exception
-     * @param value source value
-     * @param targetType target type class
+     * @param value 值 (source value)
+     * @param targetType 目标类型 (target type class)
      * @return converted value
      * @throws ClassCastException if conversion is not supported
      */
@@ -127,6 +129,12 @@ public final class ShardingValueTypeConvertUtils {
         throw new ClassCastException("Unsupported type conversion from " + value.getClass().getName() + " to " + targetType.getName());
     }
     
+    /**
+     * 转换到整数.
+     *
+     * @param value 值
+     * @return {@code Integer} 类型的结果
+     */
     private static Integer convertToInteger(final Comparable<?> value) {
         if (value instanceof Number) {
             return ((Number) value).intValue();
@@ -134,6 +142,12 @@ public final class ShardingValueTypeConvertUtils {
         return Integer.parseInt(value.toString());
     }
     
+    /**
+     * 转换到长整数.
+     *
+     * @param value 值
+     * @return {@code Long} 类型的结果
+     */
     private static Long convertToLong(final Comparable<?> value) {
         if (value instanceof Number) {
             return ((Number) value).longValue();
@@ -141,6 +155,12 @@ public final class ShardingValueTypeConvertUtils {
         return Long.parseLong(value.toString());
     }
     
+    /**
+     * 为 {@link #convertToTargetType} 计算所需结果，返回路径使用 {@code Short.parseShort(value.toString())}.
+     *
+     * @param value 值
+     * @return {@code Short} 类型的结果
+     */
     private static Short convertToShort(final Comparable<?> value) {
         if (value instanceof Number) {
             return ((Number) value).shortValue();
@@ -148,6 +168,12 @@ public final class ShardingValueTypeConvertUtils {
         return Short.parseShort(value.toString());
     }
     
+    /**
+     * 为 {@link #convertToTargetType} 计算所需结果，返回路径使用 {@code Byte.parseByte(value.toString())}.
+     *
+     * @param value 值
+     * @return {@code Byte} 类型的结果
+     */
     private static Byte convertToByte(final Comparable<?> value) {
         if (value instanceof Number) {
             return ((Number) value).byteValue();
@@ -155,6 +181,12 @@ public final class ShardingValueTypeConvertUtils {
         return Byte.parseByte(value.toString());
     }
     
+    /**
+     * 为 {@link #convertToTargetType} 计算所需结果，返回路径使用 {@code Double.parseDouble(value.toString())}.
+     *
+     * @param value 值
+     * @return {@code Double} 类型的结果
+     */
     private static Double convertToDouble(final Comparable<?> value) {
         if (value instanceof Number) {
             return ((Number) value).doubleValue();
@@ -162,6 +194,12 @@ public final class ShardingValueTypeConvertUtils {
         return Double.parseDouble(value.toString());
     }
     
+    /**
+     * 为 {@link #convertToTargetType} 计算所需结果，返回路径使用 {@code Float.parseFloat(value.toString())}.
+     *
+     * @param value 值
+     * @return {@code Float} 类型的结果
+     */
     private static Float convertToFloat(final Comparable<?> value) {
         if (value instanceof Number) {
             return ((Number) value).floatValue();
@@ -169,6 +207,12 @@ public final class ShardingValueTypeConvertUtils {
         return Float.parseFloat(value.toString());
     }
     
+    /**
+     * 为 {@link #convertToTargetType} 计算所需结果，返回路径使用 {@code new BigDecimal(value.toString())}.
+     *
+     * @param value 值
+     * @return {@code BigDecimal} 类型的结果
+     */
     private static BigDecimal convertToBigDecimal(final Comparable<?> value) {
         if (value instanceof BigDecimal) {
             return (BigDecimal) value;
@@ -185,6 +229,12 @@ public final class ShardingValueTypeConvertUtils {
         return new BigDecimal(value.toString());
     }
     
+    /**
+     * 为 {@link #convertToTargetType} 计算所需结果，返回路径使用 {@code new BigInteger(value.toString())}.
+     *
+     * @param value 值
+     * @return {@code BigInteger} 类型的结果
+     */
     private static BigInteger convertToBigInteger(final Comparable<?> value) {
         if (value instanceof BigInteger) {
             return (BigInteger) value;
@@ -198,6 +248,12 @@ public final class ShardingValueTypeConvertUtils {
         return new BigInteger(value.toString());
     }
     
+    /**
+     * 满足 {@code "true".equalsIgnoreCase(strValue) || "1".equals(strValue)}时返回 {@code Boolean.TRUE}.
+     *
+     * @param value 值
+     * @return {@code Boolean} 类型的结果
+     */
     private static Boolean convertToBoolean(final Comparable<?> value) {
         if (value instanceof Boolean) {
             return (Boolean) value;
@@ -215,6 +271,12 @@ public final class ShardingValueTypeConvertUtils {
         return Boolean.parseBoolean(strValue);
     }
     
+    /**
+     * 转换到字符.
+     *
+     * @param value 值
+     * @return {@code Character} 类型的结果
+     */
     private static Character convertToCharacter(final Comparable<?> value) {
         if (value instanceof Character) {
             return (Character) value;
@@ -226,6 +288,12 @@ public final class ShardingValueTypeConvertUtils {
         return strValue.isEmpty() ? '\0' : strValue.charAt(0);
     }
     
+    /**
+     * 为 {@link #convertToTargetType} 计算所需结果，返回路径使用 {@code Date.from(parseInstant(value.toString()))}.
+     *
+     * @param value 值
+     * @return {@code Date} 类型的结果
+     */
     private static Date convertToDate(final Comparable<?> value) {
         if (value instanceof Date) {
             return (Date) value;
@@ -245,6 +313,12 @@ public final class ShardingValueTypeConvertUtils {
         return Date.from(parseInstant(value.toString()));
     }
     
+    /**
+     * 为 {@link #convertToTargetType} 计算所需结果，返回路径使用 {@code new java.sql.Date(parseInstant(value.toString()).toEpochMilli())}.
+     *
+     * @param value 值
+     * @return {@code java.sql.Date} 类型的结果
+     */
     private static java.sql.Date convertToSqlDate(final Comparable<?> value) {
         if (value instanceof java.sql.Date) {
             return (java.sql.Date) value;
@@ -264,6 +338,12 @@ public final class ShardingValueTypeConvertUtils {
         return new java.sql.Date(parseInstant(value.toString()).toEpochMilli());
     }
     
+    /**
+     * 转换到SQL时间.
+     *
+     * @param value 值
+     * @return {@code Time} 类型的结果
+     */
     private static Time convertToSqlTime(final Comparable<?> value) {
         if (value instanceof Time) {
             return (Time) value;
@@ -283,6 +363,12 @@ public final class ShardingValueTypeConvertUtils {
         return Time.valueOf(parseLocalTime(value.toString()));
     }
     
+    /**
+     * 转换到时间戳.
+     *
+     * @param value 值
+     * @return {@code Timestamp} 类型的结果
+     */
     private static Timestamp convertToTimestamp(final Comparable<?> value) {
         if (value instanceof Timestamp) {
             return (Timestamp) value;
@@ -302,6 +388,12 @@ public final class ShardingValueTypeConvertUtils {
         return Timestamp.from(parseInstant(value.toString()));
     }
     
+    /**
+     * 为 {@link #convertToTargetType} 计算所需结果，返回路径使用 {@code parseLocalDate(value.toString())}.
+     *
+     * @param value 值
+     * @return {@code LocalDate} 类型的结果
+     */
     private static LocalDate convertToLocalDate(final Comparable<?> value) {
         if (value instanceof LocalDate) {
             return (LocalDate) value;
@@ -324,6 +416,12 @@ public final class ShardingValueTypeConvertUtils {
         return parseLocalDate(value.toString());
     }
     
+    /**
+     * 转换到本地时间.
+     *
+     * @param value 值
+     * @return {@code LocalTime} 类型的结果
+     */
     private static LocalTime convertToLocalTime(final Comparable<?> value) {
         if (value instanceof LocalTime) {
             return (LocalTime) value;
@@ -343,6 +441,12 @@ public final class ShardingValueTypeConvertUtils {
         return LocalTime.parse(value.toString());
     }
     
+    /**
+     * 为 {@link #convertToTargetType} 计算所需结果，返回路径使用 {@code parseLocalDateTime(value.toString())}.
+     *
+     * @param value 值
+     * @return {@code LocalDateTime} 类型的结果
+     */
     private static LocalDateTime convertToLocalDateTime(final Comparable<?> value) {
         if (value instanceof LocalDateTime) {
             return (LocalDateTime) value;
@@ -365,6 +469,12 @@ public final class ShardingValueTypeConvertUtils {
         return parseLocalDateTime(value.toString());
     }
     
+    /**
+     * 为 {@link #convertToTargetType} 计算所需结果，返回路径使用 {@code parseInstant(value.toString())}.
+     *
+     * @param value 值
+     * @return {@code Instant} 类型的结果
+     */
     private static Instant convertToInstant(final Comparable<?> value) {
         if (value instanceof Instant) {
             return (Instant) value;
@@ -381,6 +491,12 @@ public final class ShardingValueTypeConvertUtils {
         return parseInstant(value.toString());
     }
     
+    /**
+     * 为 {@link #convertToTargetType} 计算所需结果，返回路径使用 {@code Year.parse(value.toString())}.
+     *
+     * @param value 值
+     * @return {@code Year} 类型的结果
+     */
     private static Year convertToYear(final Comparable<?> value) {
         if (value instanceof Year) {
             return (Year) value;
@@ -397,6 +513,12 @@ public final class ShardingValueTypeConvertUtils {
         return Year.parse(value.toString());
     }
     
+    /**
+     * 为 {@link #convertToTargetType} 计算所需结果，返回路径使用 {@code YearMonth.parse(value.toString())}.
+     *
+     * @param value 值
+     * @return {@code YearMonth} 类型的结果
+     */
     private static YearMonth convertToYearMonth(final Comparable<?> value) {
         if (value instanceof YearMonth) {
             return (YearMonth) value;
@@ -410,6 +532,12 @@ public final class ShardingValueTypeConvertUtils {
         return YearMonth.parse(value.toString());
     }
     
+    /**
+     * 为 {@link #convertToTargetType} 计算所需结果，返回路径使用 {@code MonthDay.parse(value.toString())}.
+     *
+     * @param value 值
+     * @return {@code MonthDay} 类型的结果
+     */
     private static MonthDay convertToMonthDay(final Comparable<?> value) {
         if (value instanceof MonthDay) {
             return (MonthDay) value;
@@ -423,6 +551,12 @@ public final class ShardingValueTypeConvertUtils {
         return MonthDay.parse(value.toString());
     }
     
+    /**
+     * 由 {@link #convertToDate} 和 {@link #convertToSqlDate} 复用该处理步骤.
+     *
+     * @param value 值
+     * @return {@code Instant} 类型的结果
+     */
     private static Instant parseInstant(final String value) {
         try {
             return Instant.parse(value);
@@ -455,6 +589,12 @@ public final class ShardingValueTypeConvertUtils {
         }
     }
     
+    /**
+     * 解析本地时间.
+     *
+     * @param value 值
+     * @return {@code LocalTime} 类型的结果
+     */
     private static LocalTime parseLocalTime(final String value) {
         try {
             return LocalTime.parse(value);
@@ -463,6 +603,12 @@ public final class ShardingValueTypeConvertUtils {
         }
     }
     
+    /**
+     * 为 {@link #convertToTargetType} 计算所需结果，返回路径使用 {@code Duration.parse(value.toString())}.
+     *
+     * @param value 值
+     * @return {@code Duration} 类型的结果
+     */
     private static Duration convertToDuration(final Comparable<?> value) {
         if (value instanceof Duration) {
             return (Duration) value;

@@ -30,6 +30,7 @@ import java.util.Arrays;
 import java.util.Collection;
 
 /**
+ * 通过 {@link DialectCommonSQLStatementContextWarpProvider} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "MySQL"}。
  * Common SQL Statement context warp provider for MySQL.
  */
 public final class MySQLSQLStatementContextWarpProvider implements DialectCommonSQLStatementContextWarpProvider {
@@ -37,11 +38,21 @@ public final class MySQLSQLStatementContextWarpProvider implements DialectCommon
     private static final Collection<Class<? extends SQLStatement>> NEED_TO_WARP_SQL_STATEMENT_TYPES = Arrays.asList(
             MySQLShowCreateTableStatement.class, MySQLFlushStatement.class, MySQLOptimizeTableStatement.class, MySQLDescribeStatement.class, MySQLLoadDataStatement.class, MySQLLoadXMLStatement.class);
     
+    /**
+     * 返回当前保存的 {@code NEED_TO_WARP_SQL_STATEMENT_TYPES}.
+     *
+     * @see DialectCommonSQLStatementContextWarpProvider#getNeedToWarpSQLStatementTypes
+     */
     @Override
     public Collection<Class<? extends SQLStatement>> getNeedToWarpSQLStatementTypes() {
         return NEED_TO_WARP_SQL_STATEMENT_TYPES;
     }
     
+    /**
+     * 适用的数据库方言为 {@code "MySQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "MySQL";

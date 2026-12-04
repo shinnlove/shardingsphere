@@ -36,18 +36,30 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 执行与 {@link ShowDistVariableStatement} 对应的 DistSQL 管理操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Show dist variable executor.
  */
 @Setter
 public final class ShowDistVariableExecutor implements DistSQLQueryExecutor<ShowDistVariableStatement>, DistSQLExecutorConnectionContextAware {
     
+    /** 连接级上下文.  */
     private DistSQLConnectionContext connectionContext;
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ShowDistVariableStatement sqlStatement) {
         return Arrays.asList("variable_name", "variable_value");
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ShowDistVariableStatement sqlStatement, final ContextManager contextManager) {
         ShardingSphereMetaData metaData = contextManager.getMetaDataContexts().getMetaData();
@@ -61,14 +73,33 @@ public final class ShowDistVariableExecutor implements DistSQLQueryExecutor<Show
         return Collections.singleton(new LocalDataQueryResultRow(variableName.toLowerCase(), getConnectionSize(variableName)));
     }
     
+    /**
+     * 最终按 {@code ConfigurationPropertyKey.getKeyNames().contains(variableName)} 判断.
+     *
+     * @param variableName variable name
+     * @return 条件满足时返回 true
+     */
     private boolean isConfigurationKey(final String variableName) {
         return ConfigurationPropertyKey.getKeyNames().contains(variableName);
     }
     
+    /**
+     * 取得配置值.
+     *
+     * @param metaData 元数据
+     * @param variableName variable name
+     * @return 配置值
+     */
     private String getConfigurationValue(final ShardingSphereMetaData metaData, final String variableName) {
         return getStringResult(metaData.getProps().getValue(ConfigurationPropertyKey.valueOf(variableName)));
     }
     
+    /**
+     * 最终按 {@code TemporaryConfigurationPropertyKey.getKeyNames().contains(variableName)} 判断.
+     *
+     * @param variableName variable name
+     * @return 条件满足时返回 true
+     */
     private boolean isTemporaryConfigurationKey(final String variableName) {
         return TemporaryConfigurationPropertyKey.getKeyNames().contains(variableName);
     }
@@ -77,11 +108,23 @@ public final class ShowDistVariableExecutor implements DistSQLQueryExecutor<Show
         return getStringResult(metaData.getTemporaryProps().getValue(TemporaryConfigurationPropertyKey.valueOf(variableName)));
     }
     
+    /**
+     * 取得连接大小.
+     *
+     * @param variableName variable name
+     * @return 连接大小
+     */
     private String getConnectionSize(final String variableName) {
         checkVariableName(variableName);
         return String.valueOf(connectionContext.getConnectionSize());
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnsupportedVariableException} 说明失败原因.
+     *
+     * @param variableName variable name
+     * @throws UnsupportedVariableException 命中方法体中的异常分支
+     */
     private void checkVariableName(final String variableName) {
         DistSQLVariable distSQLVariable;
         try {
@@ -92,6 +135,12 @@ public final class ShowDistVariableExecutor implements DistSQLQueryExecutor<Show
         ShardingSpherePreconditions.checkState(DistSQLVariable.CACHED_CONNECTIONS == distSQLVariable, () -> new UnsupportedVariableException(variableName));
     }
     
+    /**
+     * 取得字符串结果.
+     *
+     * @param value 值
+     * @return 字符串结果
+     */
     private String getStringResult(final Object value) {
         if (null == value) {
             return "";
@@ -99,6 +148,11 @@ public final class ShowDistVariableExecutor implements DistSQLQueryExecutor<Show
         return value instanceof TypedSPI ? ((TypedSPI) value).getType().toString() : value.toString();
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShowDistVariableStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ShowDistVariableStatement> getType() {
         return ShowDistVariableStatement.class;

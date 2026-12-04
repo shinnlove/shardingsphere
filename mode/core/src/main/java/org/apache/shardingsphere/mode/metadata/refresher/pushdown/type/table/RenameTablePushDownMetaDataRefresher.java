@@ -33,10 +33,16 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 通过 {@link PushDownMetaDataRefresher} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code RenameTableStatement.class}。
  * Rename table push down meta data refresher.
  */
 public final class RenameTablePushDownMetaDataRefresher implements PushDownMetaDataRefresher<RenameTableStatement> {
     
+    /**
+     * 处理 {@code refresh} 时使用 {@link IdentifierValue}、{@link ShardingSphereTable}.
+     *
+     * @see PushDownMetaDataRefresher#refresh
+     */
     @Override
     public void refresh(final MetaDataManagerPersistService metaDataManagerPersistService, final ShardingSphereDatabase database, final String logicDataSourceName,
                         final String schemaName, final DatabaseType databaseType, final RenameTableStatement sqlStatement, final ConfigurationProperties props) {
@@ -55,6 +61,11 @@ public final class RenameTablePushDownMetaDataRefresher implements PushDownMetaD
         metaDataManagerPersistService.dropTables(database, actualSchemaName, droppedTables);
     }
     
+    /**
+     * 此实现的类型标识为 {@code RenameTableStatement.class}.
+     *
+     * @see PushDownMetaDataRefresher#getType
+     */
     @Override
     public Class<RenameTableStatement> getType() {
         return RenameTableStatement.class;

@@ -24,6 +24,7 @@ import org.apache.shardingsphere.infra.algorithm.core.context.AlgorithmSQLContex
 import java.util.Optional;
 
 /**
+ * 继承 {@link ShardingSphereAlgorithm}，声明更具体的接口契约。
  * Encrypt algorithm.
  */
 public interface EncryptAlgorithm extends ShardingSphereAlgorithm {
@@ -47,6 +48,7 @@ public interface EncryptAlgorithm extends ShardingSphereAlgorithm {
     Object decrypt(Object cipherValue, AlgorithmSQLContext algorithmSQLContext);
     
     /**
+     * 取得元数据。
      * Get encrypt algorithm meta data.
      *
      * @return encrypt algorithm meta data
@@ -54,6 +56,7 @@ public interface EncryptAlgorithm extends ShardingSphereAlgorithm {
     EncryptAlgorithmMetaData getMetaData();
     
     /**
+     * 取 {@code Optional.empty} 的返回值作为本次调用结果。
      * Get encoder.
      *
      * @return encoder

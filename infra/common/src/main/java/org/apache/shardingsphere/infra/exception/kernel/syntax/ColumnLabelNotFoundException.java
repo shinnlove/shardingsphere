@@ -21,12 +21,18 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.SyntaxSQLException;
 
 /**
+ * 报告 {@code ColumnLabelNotFound} 错误。
  * Column label not found exception.
  */
 public final class ColumnLabelNotFoundException extends SyntaxSQLException {
     
     private static final long serialVersionUID = -4634399403612501335L;
     
+    /**
+     * 以 {@code XOpenSQLState.NOT_FOUND} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param columnLabel 结果列标签
+     */
     public ColumnLabelNotFoundException(final String columnLabel) {
         super(XOpenSQLState.NOT_FOUND, 21, "Can not find column label '%s'.", columnLabel);
     }

@@ -29,19 +29,31 @@ import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.Iden
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.rewrite.token.generator.impl.ShardingConstraintTokenGenerator#generateSQLTokens} 构造。调用方可通过 {@link SQLToken} 的契约使用该实现。
  * Constraint token.
  */
 public final class ConstraintToken extends SQLToken implements Substitutable, RouteUnitAware {
     
+    /** 片段结束位置.  */
     @Getter
     private final int stopIndex;
     
     private final IdentifierValue identifier;
     
+    /** 已绑定的语句上下文.  */
     private final SQLStatementContext sqlStatementContext;
     
     private final ShardingRule shardingRule;
     
+    /**
+     * 构造时同时保存片段结束位置与标识符.
+     *
+     * @param startIndex 片段起始位置
+     * @param stopIndex 片段结束位置
+     * @param identifier 标识符
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param shardingRule 运行时分片规则
+     */
     public ConstraintToken(final int startIndex, final int stopIndex, final IdentifierValue identifier, final SQLStatementContext sqlStatementContext, final ShardingRule shardingRule) {
         super(startIndex);
         this.stopIndex = stopIndex;
@@ -50,11 +62,20 @@ public final class ConstraintToken extends SQLToken implements Substitutable, Ro
         this.shardingRule = shardingRule;
     }
     
+    /**
+     * 此方法实现 {@link RouteUnitAware#toString} 定义的契约.
+     */
     @Override
     public String toString(final RouteUnit routeUnit) {
         return identifier.getQuoteCharacter().wrap(getConstraintValue(routeUnit));
     }
     
+    /**
+     * 取得约束值.
+     *
+     * @param routeUnit 一个目标数据源及其表映射
+     * @return 约束值
+     */
     private String getConstraintValue(final RouteUnit routeUnit) {
         StringBuilder result = new StringBuilder(identifier.getValue());
         Map<String, String> logicAndActualTables = ShardingTokenUtils.getLogicAndActualTableMap(routeUnit, sqlStatementContext, shardingRule);

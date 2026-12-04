@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.database.protocol.mysql.packet.binlog;
 
 /**
+ * 表示 {@code MySQLBinlogEvent} 协议包。
  * MySQL binlog event packet.
  *
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/page_protocol_replication_binlog_event.html">Binlog Event</a>

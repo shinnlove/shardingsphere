@@ -22,6 +22,7 @@ import lombok.NoArgsConstructor;
 import org.apache.commons.text.RandomStringGenerator;
 
 /**
+ * 从 {@link #randomAlphanumeric} 可进入数据管道的处理逻辑。
  * Random string utils.
  */
 @NoArgsConstructor(access = AccessLevel.NONE)
@@ -35,9 +36,10 @@ public final class RandomStrings {
     }
     
     /**
+     * 取 {@code GENERATOR.generate} 的返回值作为本次调用结果。
      * Generate a random alphanumeric string of the given length.
      *
-     * @param count desired string length
+     * @param count 数量 (desired string length)
      * @return random alphanumeric string
      */
     public static String randomAlphanumeric(final int count) {

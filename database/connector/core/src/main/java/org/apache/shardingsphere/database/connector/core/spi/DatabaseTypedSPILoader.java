@@ -33,10 +33,11 @@ import java.util.Properties;
 public final class DatabaseTypedSPILoader {
     
     /**
+     * 满足 {@code result.isPresent()}时返回 {@code result}。
      * Find service.
      *
      * @param spiClass typed SPI class
-     * @param databaseType database type
+     * @param databaseType 数据库方言类型 (database type)
      * @param <T> SPI class type
      * @return found service
      */
@@ -50,11 +51,12 @@ public final class DatabaseTypedSPILoader {
     }
     
     /**
+     * 满足 {@code result.isPresent()}时返回 {@code result}。
      * Find service.
      *
      * @param spiClass typed SPI class
-     * @param databaseType database type
-     * @param props properties
+     * @param databaseType 数据库方言类型 (database type)
+     * @param props 配置属性 (properties)
      * @param <T> SPI class type
      * @return found service
      */

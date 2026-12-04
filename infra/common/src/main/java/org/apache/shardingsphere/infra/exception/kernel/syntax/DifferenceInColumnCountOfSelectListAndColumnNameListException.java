@@ -21,12 +21,16 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.SyntaxSQLException;
 
 /**
+ * 报告 {@code DifferenceInColumnCountOfSelectListAndColumnNameList} 错误。
  *  Difference in column count of select list and column name list exception.
  */
 public final class DifferenceInColumnCountOfSelectListAndColumnNameListException extends SyntaxSQLException {
     
     private static final long serialVersionUID = 2526071146353972164L;
     
+    /**
+     * 以 {@code XOpenSQLState.GENERAL_ERROR} 标记该异常所属的 SQL 错误类别.
+     */
     public DifferenceInColumnCountOfSelectListAndColumnNameListException() {
         super(XOpenSQLState.GENERAL_ERROR, 600, "In definition of view, derived table or common table expression, SELECT list and column names list have different column counts");
     }

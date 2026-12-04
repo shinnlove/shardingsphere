@@ -27,20 +27,36 @@ import org.apache.shardingsphere.sqlfederation.distsql.parser.core.SQLFederation
 import org.apache.shardingsphere.sqlfederation.distsql.parser.core.SQLFederationDistSQLStatementVisitor;
 
 /**
+ * 通过 {@link DistSQLParserFacade} 服务描述文件注册的提供者。
  * SQL federation DistSQL parser facade.
  */
 public final class SQLFederationDistSQLParserFacade implements DistSQLParserFacade {
     
+    /**
+     * 使用的词法分析器为 {@code SQLFederationDistSQLLexer.class}.
+     *
+     * @see DistSQLParserFacade#getLexerClass
+     */
     @Override
     public Class<? extends SQLLexer> getLexerClass() {
         return SQLFederationDistSQLLexer.class;
     }
     
+    /**
+     * 使用的语法分析器为 {@code SQLFederationDistSQLParser.class}.
+     *
+     * @see DistSQLParserFacade#getParserClass
+     */
     @Override
     public Class<? extends SQLParser> getParserClass() {
         return SQLFederationDistSQLParser.class;
     }
     
+    /**
+     * 返回固定值 {@code SQLFederationDistSQLStatementVisitor.class}.
+     *
+     * @see DistSQLParserFacade#getVisitorClass
+     */
     @Override
     public Class<? extends SQLVisitor<ASTNode>> getVisitorClass() {
         return SQLFederationDistSQLStatementVisitor.class;

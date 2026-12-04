@@ -24,6 +24,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 枚举 数据库线协议中的{@code FirebirdSQLInfoReturnValue} 取值。
  * Firebird SQL info return value.
  */
 @RequiredArgsConstructor
@@ -64,9 +65,10 @@ public enum FirebirdSQLInfoReturnValue {
     }
     
     /**
+     * 取 {@code FIREBIRD_DATABASE_INFO_RETURN_VALUES_CACHE.get} 的返回值作为本次调用结果。
      * Value of.
      *
-     * @param code arch type code
+     * @param code 编码 (arch type code)
      * @return Firebird dpb type
      */
     public static FirebirdSQLInfoReturnValue valueOf(final int code) {

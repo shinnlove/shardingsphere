@@ -28,31 +28,55 @@ import org.apache.shardingsphere.sharding.yaml.config.rule.YamlTableRuleConfigur
 import org.apache.shardingsphere.sharding.yaml.swapper.rule.YamlShardingTableRuleConfigurationSwapper;
 
 /**
+ * 通过 {@link RuleItemConfigurationChangedProcessor} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code new RuleChangedItemType("sharding", "tables")}。
  * Sharding table changed processor.
  */
 public final class ShardingTableChangedProcessor implements RuleItemConfigurationChangedProcessor<ShardingRuleConfiguration, ShardingTableRuleConfiguration> {
     
+    /**
+     * 由 {@link YamlShardingTableRuleConfigurationSwapper} 发起调用，最终取 {@code swapToObject} 的结果，返回类型为 {@code ShardingTableRuleConfiguration}.
+     *
+     * @see RuleItemConfigurationChangedProcessor#swapRuleItemConfiguration
+     */
     @Override
     public ShardingTableRuleConfiguration swapRuleItemConfiguration(final String itemName, final String yamlContent) {
         return new YamlShardingTableRuleConfigurationSwapper().swapToObject(YamlEngine.unmarshal(yamlContent, YamlTableRuleConfiguration.class));
     }
     
+    /**
+     * 查找规则配置.
+     *
+     * @see RuleItemConfigurationChangedProcessor#findRuleConfiguration
+     */
     @Override
     public ShardingRuleConfiguration findRuleConfiguration(final ShardingSphereDatabase database) {
         return database.getRuleMetaData().findSingleRule(ShardingRule.class).map(ShardingRule::getConfiguration).orElseGet(ShardingRuleConfiguration::new);
     }
     
+    /**
+     * 此方法实现 {@link RuleItemConfigurationChangedProcessor#changeRuleItemConfiguration} 定义的契约.
+     */
     @Override
     public void changeRuleItemConfiguration(final String itemName, final ShardingRuleConfiguration currentRuleConfig, final ShardingTableRuleConfiguration toBeChangedItemConfig) {
         currentRuleConfig.getTables().removeIf(each -> each.getLogicTable().equals(itemName));
         currentRuleConfig.getTables().add(toBeChangedItemConfig);
     }
     
+    /**
+     * 在此实现中调用 {@code removeIf}.
+     *
+     * @see RuleItemConfigurationChangedProcessor#dropRuleItemConfiguration
+     */
     @Override
     public void dropRuleItemConfiguration(final String itemName, final ShardingRuleConfiguration currentRuleConfig) {
         currentRuleConfig.getTables().removeIf(each -> each.getLogicTable().equals(itemName));
     }
     
+    /**
+     * 创建 {@link RuleChangedItemType} 作为返回值.
+     *
+     * @see RuleItemConfigurationChangedProcessor#getType
+     */
     @Override
     public RuleChangedItemType getType() {
         return new RuleChangedItemType("sharding", "tables");

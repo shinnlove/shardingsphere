@@ -38,19 +38,32 @@ import java.util.Iterator;
 import java.util.List;
 
 /**
+ * 识别 {@code ShardingInsertValues} 对应的改写位置，向 SQL 改写上下文提供替换或插入所需的标记。可在 {@link org.apache.shardingsphere.sharding.rewrite.token.ShardingTokenGenerateBuilder#getSQLTokenGenerators}
+ * 查看构造位置。
  * Insert values token generator for sharding.
  */
 @HighFrequencyInvocation
 @Setter
 public final class ShardingInsertValuesTokenGenerator implements OptionalSQLTokenGenerator<InsertStatementContext>, RouteContextAware {
     
+    /** 本次请求的路由映射.  */
     private RouteContext routeContext;
     
+    /**
+     * 判定当前语句片段是否需要生成本类负责的改写标记.
+     *
+     * @see org.apache.shardingsphere.infra.rewrite.sql.token.common.generator.SQLTokenGenerator#isGenerateSQLToken
+     */
     @Override
     public boolean isGenerateSQLToken(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext instanceof InsertStatementContext && !((InsertStatementContext) sqlStatementContext).getSqlStatement().getValues().isEmpty();
     }
     
+    /**
+     * 生成改写标记.
+     *
+     * @see OptionalSQLTokenGenerator#generateSQLToken
+     */
     @Override
     public InsertValuesToken generateSQLToken(final InsertStatementContext insertStatementContext) {
         Collection<InsertValuesSegment> insertValuesSegments = insertStatementContext.getSqlStatement().getValues();
@@ -64,6 +77,12 @@ public final class ShardingInsertValuesTokenGenerator implements OptionalSQLToke
         return result;
     }
     
+    /**
+     * 取得片段起始位置.
+     *
+     * @param segments 片段集合
+     * @return 片段起始位置
+     */
     private int getStartIndex(final Collection<InsertValuesSegment> segments) {
         int result = segments.iterator().next().getStartIndex();
         for (InsertValuesSegment each : segments) {
@@ -72,6 +91,12 @@ public final class ShardingInsertValuesTokenGenerator implements OptionalSQLToke
         return result;
     }
     
+    /**
+     * 取得片段结束位置.
+     *
+     * @param segments 片段集合
+     * @return 片段结束位置
+     */
     private int getStopIndex(final Collection<InsertValuesSegment> segments) {
         int result = segments.iterator().next().getStopIndex();
         for (InsertValuesSegment each : segments) {

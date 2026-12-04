@@ -18,11 +18,13 @@
 package org.apache.shardingsphere.infra.props;
 
 /**
+ * 定义 扩展契约。可从实现 {@link org.apache.shardingsphere.infra.hint.SQLHintPropertiesKey} 进入具体处理。
  * Typed property key.
  */
 public interface TypedPropertyKey {
     
     /**
+     * 取得键。
      * Get property key.
      *
      * @return property key
@@ -30,6 +32,7 @@ public interface TypedPropertyKey {
     String getKey();
     
     /**
+     * 取得默认值。
      * Get default property value.
      *
      * @return default property value
@@ -37,6 +40,7 @@ public interface TypedPropertyKey {
     String getDefaultValue();
     
     /**
+     * 取得类型。
      * Get property type.
      *
      * @return property type

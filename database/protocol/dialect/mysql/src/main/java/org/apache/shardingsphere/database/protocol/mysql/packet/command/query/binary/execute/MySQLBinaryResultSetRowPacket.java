@@ -25,6 +25,7 @@ import org.apache.shardingsphere.database.protocol.mysql.packet.command.query.bi
 import org.apache.shardingsphere.database.protocol.mysql.payload.MySQLPacketPayload;
 
 /**
+ * 表示 {@code MySQLBinaryResultSetRow} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * Binary result set row packet for MySQL.
  * 
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/page_protocol_binary_resultset.html#sect_protocol_binary_resultset_row">Binary Protocol Resultset Row</a>
@@ -38,6 +39,11 @@ public final class MySQLBinaryResultSetRowPacket extends MySQLPacket {
     
     private final BinaryRow row;
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final MySQLPacketPayload payload) {
         payload.writeInt1(PACKET_HEADER);
@@ -51,6 +57,11 @@ public final class MySQLBinaryResultSetRowPacket extends MySQLPacket {
         }
     }
     
+    /**
+     * 处理 {@code getNullBitmap} 时使用 {@link MySQLNullBitmap}.
+     *
+     * @return 结果
+     */
     private MySQLNullBitmap getNullBitmap() {
         MySQLNullBitmap result = new MySQLNullBitmap(row.getCells().size(), NULL_BITMAP_OFFSET);
         int index = 0;
@@ -63,6 +74,11 @@ public final class MySQLBinaryResultSetRowPacket extends MySQLPacket {
         return result;
     }
     
+    /**
+     * 写入值集合.
+     *
+     * @param payload 协议负载
+     */
     private void writeValues(final MySQLPacketPayload payload) {
         for (BinaryCell each : row.getCells()) {
             Object data = each.getData();

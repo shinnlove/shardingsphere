@@ -42,6 +42,7 @@ import java.util.Map.Entry;
 import java.util.Optional;
 
 /**
+ * 从 {@link #createRegisteredResourceHandlers} 可进入MCP 服务的处理逻辑。
  * Resource definition registry.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -57,6 +58,12 @@ public final class ResourceDefinitionRegistry {
         validateRegisteredResourceDescriptors();
     }
     
+    /**
+     * 处理 {@code createRegisteredResourceHandlers} 时使用 {@link MCPUriTemplate}.
+     *
+     * @param handlers handlers
+     * @return 结果
+     */
     private static Map<MCPUriTemplate, MCPResourceHandler<?>> createRegisteredResourceHandlers(final Collection<MCPResourceHandler<?>> handlers) {
         ShardingSpherePreconditions.checkNotEmpty(handlers, () -> new IllegalStateException("No resource handlers are registered."));
         Map<MCPUriTemplate, MCPResourceHandler<?>> result = new LinkedHashMap<>(handlers.size(), 1F);
@@ -70,6 +77,11 @@ public final class ResourceDefinitionRegistry {
         return result;
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalArgumentException} 说明失败原因.
+     *
+     * @param resourceHandlers resource handlers
+     */
     private static void validateRegisteredResourceHandlers(final Map<MCPUriTemplate, MCPResourceHandler<?>> resourceHandlers) {
         Map<String, Class<?>> registeredPatterns = new HashMap<>(resourceHandlers.size(), 1F);
         for (Entry<MCPUriTemplate, MCPResourceHandler<?>> entry : resourceHandlers.entrySet()) {
@@ -91,11 +103,20 @@ public final class ResourceDefinitionRegistry {
         }
     }
     
+    /**
+     * 创建已注册资源定义集合.
+     *
+     * @param handlers handlers
+     * @return 结果集合，元素类型为 {@code ResourceDefinition}
+     */
     private static List<ResourceDefinition> createRegisteredResourceDefinitions(final Map<MCPUriTemplate, MCPResourceHandler<?>> handlers) {
         return handlers.entrySet().stream().map(entry -> new ResourceDefinition(entry.getKey(),
                 MCPDescriptorCatalogIndex.getRequiredResourceDescriptor(entry.getValue().getResourceUriTemplate()), entry.getValue())).toList();
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因.
+     */
     private static void validateRegisteredResourceDescriptors() {
         for (MCPResourceDescriptor each : MCPDescriptorCatalogIndex.getResourceDescriptors()) {
             ShardingSpherePreconditions.checkState(isRegisteredResourceDescriptor(each),
@@ -103,6 +124,12 @@ public final class ResourceDefinitionRegistry {
         }
     }
     
+    /**
+     * 上层入口见 {@link #validateRegisteredResourceDescriptors}.
+     *
+     * @param descriptor 描述符
+     * @return 条件满足时返回 true
+     */
     private static boolean isRegisteredResourceDescriptor(final MCPResourceDescriptor descriptor) {
         for (ResourceDefinition each : REGISTERED_RESOURCE_DEFINITIONS) {
             if (descriptor.getUriTemplate().equals(each.handler().getResourceUriTemplate())) {

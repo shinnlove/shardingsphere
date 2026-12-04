@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import java.util.Collection;
 
 /**
+ * 运行模式与元数据治理中的{@code DatabaseRuleNode}，保存{@code ruleType}、{@code namedItems}、{@code uniqueItems}。
  * Database rule node.
  */
 @RequiredArgsConstructor

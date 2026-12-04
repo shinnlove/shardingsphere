@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import javax.validation.constraints.NotBlank;
 
 /**
+ * 数据分片中的{@code HintShardingStrategyConfiguration}，保存{@code shardingAlgorithmName}。
  * Hint sharding strategy configuration.
  */
 @RequiredArgsConstructor
@@ -32,6 +33,11 @@ public final class HintShardingStrategyConfiguration implements ShardingStrategy
     @NotBlank
     private final String shardingAlgorithmName;
     
+    /**
+     * 此实现的类型标识为 {@code "HINT"}.
+     *
+     * @see ShardingStrategyConfiguration#getType
+     */
     @Override
     public String getType() {
         return "HINT";

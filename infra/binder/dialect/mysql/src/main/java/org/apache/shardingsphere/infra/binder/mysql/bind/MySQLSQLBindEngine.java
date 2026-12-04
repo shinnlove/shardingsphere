@@ -36,10 +36,16 @@ import org.apache.shardingsphere.sql.parser.statement.mysql.dml.MySQLLoadXMLStat
 import java.util.Optional;
 
 /**
+ * 通过 {@link DialectSQLBindEngine} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "MySQL"}。
  * SQL bind engine for MySQL.
  */
 public final class MySQLSQLBindEngine implements DialectSQLBindEngine {
     
+    /**
+     * 处理 {@code bind} 时使用 {@link MySQLLoadDataStatementBinder}、{@link MySQLLoadXMLStatementBinder}.
+     *
+     * @see DialectSQLBindEngine#bind
+     */
     @Override
     public Optional<SQLStatement> bind(final SQLStatement sqlStatement, final SQLStatementBinderContext binderContext) {
         if (sqlStatement instanceof MySQLLoadDataStatement) {
@@ -63,6 +69,11 @@ public final class MySQLSQLBindEngine implements DialectSQLBindEngine {
         return Optional.empty();
     }
     
+    /**
+     * 适用的数据库方言为 {@code "MySQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "MySQL";

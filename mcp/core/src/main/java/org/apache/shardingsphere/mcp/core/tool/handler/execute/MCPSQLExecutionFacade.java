@@ -41,6 +41,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.Iden
 import java.util.Optional;
 
 /**
+ * MCP 服务中的{@code MCPSQLExecutionFacade}，保存{@code databaseCapabilityProvider}、{@code sessionExecutionCoordinator}、{@code transactionStatementExecutor}。
  * MCP SQL execution facade.
  */
 @AllArgsConstructor(access = AccessLevel.PACKAGE)
@@ -63,6 +64,11 @@ public final class MCPSQLExecutionFacade implements MCPFeatureExecutionFacade {
                 new MCPStatementAnalyzer());
     }
     
+    /**
+     * 返回值取自 {@code executeWithSessionLock} 的调用结果，类型为 {@code SQLExecutionResult}.
+     *
+     * @see MCPFeatureExecutionFacade#execute
+     */
     @Override
     public SQLExecutionResult execute(final SQLExecutionRequest executionRequest) {
         return sessionExecutionCoordinator.executeWithSessionLock(executionRequest.getSessionId(), () -> {
@@ -71,10 +77,23 @@ public final class MCPSQLExecutionFacade implements MCPFeatureExecutionFacade {
         });
     }
     
+    /**
+     * 可从本类的 {@link #executeExplain} 跟入此方法.
+     *
+     * @param executionRequest 执行请求
+     * @param classificationResult classification result
+     * @param databaseCapability database capability
+     * @return {@code SQLExecutionResult} 类型的结果
+     */
     private SQLExecutionResult execute(final SQLExecutionRequest executionRequest, final ClassificationResult classificationResult, final MCPDatabaseCapability databaseCapability) {
         return sessionExecutionCoordinator.executeWithSessionLock(executionRequest.getSessionId(), () -> executeInternal(executionRequest, classificationResult, databaseCapability));
     }
     
+    /**
+     * 校验失败的分支使用 {@code ExplainSQLSyntaxException} 说明失败原因.
+     *
+     * @see MCPFeatureExecutionFacade#executeExplain
+     */
     @Override
     public SQLExecutionResult executeExplain(final SQLExecutionRequest executionRequest, final String sql) {
         MCPDatabaseCapability databaseCapability = getDatabaseCapability(executionRequest);
@@ -89,6 +108,12 @@ public final class MCPSQLExecutionFacade implements MCPFeatureExecutionFacade {
         }
     }
     
+    /**
+     * 为 {@link #executeExplain} 计算所需结果，返回路径使用 {@code databaseCapability.orElseThrow()}.
+     *
+     * @param executionRequest 执行请求
+     * @return {@code MCPDatabaseCapability} 类型的结果
+     */
     private MCPDatabaseCapability getDatabaseCapability(final SQLExecutionRequest executionRequest) {
         Optional<MCPDatabaseCapability> databaseCapability = databaseCapabilityProvider.provide(executionRequest.getDatabase());
         ShardingSpherePreconditions.checkState(databaseCapability.isPresent(), DatabaseCapabilityNotFoundException::new);
@@ -107,6 +132,14 @@ public final class MCPSQLExecutionFacade implements MCPFeatureExecutionFacade {
         };
     }
     
+    /**
+     * 校验失败的分支使用 {@code MCPInvalidRequestException} 说明失败原因.
+     *
+     * @param executionRequest 执行请求
+     * @param databaseCapability database capability
+     * @param classificationResult classification result
+     * @throws MCPInvalidRequestException 命中方法体中的异常分支
+     */
     private void checkCrossSchemaSql(final SQLExecutionRequest executionRequest, final MCPDatabaseCapability databaseCapability, final ClassificationResult classificationResult) {
         if (SchemaExecutionSemantics.BEST_EFFORT == databaseCapability.getSchemaExecutionSemantics()) {
             return;

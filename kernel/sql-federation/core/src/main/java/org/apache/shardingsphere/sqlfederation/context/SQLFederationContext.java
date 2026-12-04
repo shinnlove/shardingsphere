@@ -27,6 +27,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 联邦查询中的{@code SQLFederationContext}，保存{@code previewExecutionUnits}、{@code preview}、本次查询的语句、实参及连接上下文。
  * SQL federation context.
  */
 @RequiredArgsConstructor
@@ -37,9 +38,11 @@ public final class SQLFederationContext {
     
     private final boolean preview;
     
+    /** 本次查询的语句、实参及连接上下文.  */
     private final QueryContext queryContext;
     
     private final ShardingSphereMetaData metaData;
     
+    /** 本次执行的过程标识.  */
     private final String processId;
 }

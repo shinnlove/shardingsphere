@@ -26,10 +26,16 @@ import org.apache.shardingsphere.agent.plugin.core.util.AgentReflectionUtils;
 import org.apache.shardingsphere.mode.manager.ContextManager;
 
 /**
+ * 扩展 {@link AbstractInstanceMethodAdvice}，提供 {@code ShardingSphereDataSourceAdvice} 的专用实现。
  * ShardingSphere data source advice.
  */
 public final class ShardingSphereDataSourceAdvice extends AbstractInstanceMethodAdvice {
     
+    /**
+     * 在此实现中调用 {@code equals}.
+     *
+     * @see org.apache.shardingsphere.agent.api.advice.type.InstanceMethodAdvice#beforeMethod
+     */
     @Override
     public void beforeMethod(final TargetAdviceObject target, final TargetAdviceMethod method, final Object[] args, final String pluginType) {
         if ("close".equals(method.getName())) {
@@ -38,6 +44,11 @@ public final class ShardingSphereDataSourceAdvice extends AbstractInstanceMethod
         }
     }
     
+    /**
+     * 在此实现中调用 {@code equals}.
+     *
+     * @see org.apache.shardingsphere.agent.api.advice.type.InstanceMethodAdvice#afterMethod
+     */
     @Override
     public void afterMethod(final TargetAdviceObject target, final TargetAdviceMethod method, final Object[] args, final Object result, final String pluginType) {
         if ("createContextManager".equals(method.getName())) {

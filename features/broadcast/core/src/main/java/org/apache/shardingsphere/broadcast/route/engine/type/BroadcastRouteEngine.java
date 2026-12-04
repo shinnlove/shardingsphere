@@ -21,6 +21,7 @@ import org.apache.shardingsphere.broadcast.rule.BroadcastRule;
 import org.apache.shardingsphere.infra.route.context.RouteContext;
 
 /**
+ * 定义 广播表中的扩展契约。可从实现 {@link org.apache.shardingsphere.broadcast.route.engine.type.unicast.BroadcastUnicastRouteEngine} 进入具体处理。
  * Broadcast route engine.
  */
 public interface BroadcastRouteEngine {

@@ -37,6 +37,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #getDatabaseType} 可进入该类型的处理逻辑。
  * Database type engine.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -45,10 +46,11 @@ public final class DatabaseTypeEngine {
     private static final String DEFAULT_DATABASE_TYPE = "MySQL";
     
     /**
+     * 取得对外使用的数据库协议类型。
      * Get protocol type.
      *
-     * @param databaseConfig database configuration
-     * @param props configuration properties
+     * @param databaseConfig 数据库配置 (database configuration)
+     * @param props 配置属性 (configuration properties)
      * @return protocol type
      */
     public static DatabaseType getProtocolType(final DatabaseConfiguration databaseConfig, final ConfigurationProperties props) {
@@ -56,25 +58,45 @@ public final class DatabaseTypeEngine {
     }
     
     /**
+     * 取得对外使用的数据库协议类型。
      * Get protocol type.
      *
-     * @param databaseConfigs database configurations
-     * @param props configuration properties
+     * @param databaseConfigs 数据库配置集合 (database configurations)
+     * @param props 配置属性 (configuration properties)
      * @return protocol type
      */
     public static DatabaseType getProtocolType(final Map<String, DatabaseConfiguration> databaseConfigs, final ConfigurationProperties props) {
         return getDatabaseType(getDataSources(databaseConfigs), props);
     }
     
+    /**
+     * 给出此实现适用的数据库方言.
+     *
+     * @param dataSources 数据源集合
+     * @param props 配置属性
+     * @return 数据库类型
+     */
     private static DatabaseType getDatabaseType(final Map<String, DataSource> dataSources, final ConfigurationProperties props) {
         return findConfiguredDatabaseType(props).orElseGet(() -> dataSources.isEmpty() ? getDefaultStorageType() : getStorageType(dataSources.values().iterator().next()));
     }
     
+    /**
+     * 上层入口见 {@link #getDatabaseType}.
+     *
+     * @param props 配置属性
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<DatabaseType> findConfiguredDatabaseType(final ConfigurationProperties props) {
         DatabaseType configuredDatabaseType = props.getValue(ConfigurationPropertyKey.PROXY_FRONTEND_DATABASE_PROTOCOL_TYPE);
         return null == configuredDatabaseType ? Optional.empty() : Optional.of(configuredDatabaseType.getTrunkDatabaseType().orElse(configuredDatabaseType));
     }
     
+    /**
+     * 取得数据源集合.
+     *
+     * @param databaseConfigs 数据库配置集合
+     * @return 数据源集合
+     */
     private static Map<String, DataSource> getDataSources(final Map<String, DatabaseConfiguration> databaseConfigs) {
         Map<String, DataSource> result = new LinkedHashMap<>();
         for (Entry<String, DatabaseConfiguration> entry : databaseConfigs.entrySet()) {
@@ -83,15 +105,22 @@ public final class DatabaseTypeEngine {
         return result;
     }
     
+    /**
+     * 取得数据源集合.
+     *
+     * @param databaseConfig 数据库配置
+     * @return 数据源集合
+     */
     private static Map<String, DataSource> getDataSources(final DatabaseConfiguration databaseConfig) {
         return databaseConfig.getStorageUnits().entrySet().stream()
                 .collect(Collectors.toMap(Entry::getKey, entry -> entry.getValue().getDataSource(), (oldValue, currentValue) -> oldValue, LinkedHashMap::new));
     }
     
     /**
+     * 取得存储类型。
      * Get storage type.
      *
-     * @param dataSource data source
+     * @param dataSource 数据源 (data source)
      * @return storage type
      * @throws SQLWrapperException SQL wrapper exception
      * @throws RuntimeException Runtime exception
@@ -105,6 +134,7 @@ public final class DatabaseTypeEngine {
     }
     
     /**
+     * 取 {@code TypedSPILoader.getService} 的返回值作为本次调用结果。
      * Get default storage type.
      *
      * @return default storage type

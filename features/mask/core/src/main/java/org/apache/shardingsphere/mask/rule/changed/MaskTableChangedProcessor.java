@@ -31,20 +31,34 @@ import java.util.LinkedHashMap;
 import java.util.LinkedList;
 
 /**
+ * 通过 {@link RuleItemConfigurationChangedProcessor} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code new RuleChangedItemType("mask", "tables")}。
  * Mask table changed processor.
  */
 public final class MaskTableChangedProcessor implements RuleItemConfigurationChangedProcessor<MaskRuleConfiguration, MaskTableRuleConfiguration> {
     
+    /**
+     * 由 {@link YamlMaskTableRuleConfigurationSwapper} 发起调用，最终取 {@code swapToObject} 的结果，返回类型为 {@code MaskTableRuleConfiguration}.
+     *
+     * @see RuleItemConfigurationChangedProcessor#swapRuleItemConfiguration
+     */
     @Override
     public MaskTableRuleConfiguration swapRuleItemConfiguration(final String itemName, final String yamlContent) {
         return new YamlMaskTableRuleConfigurationSwapper().swapToObject(YamlEngine.unmarshal(yamlContent, YamlMaskTableRuleConfiguration.class));
     }
     
+    /**
+     * 查找规则配置.
+     *
+     * @see RuleItemConfigurationChangedProcessor#findRuleConfiguration
+     */
     @Override
     public MaskRuleConfiguration findRuleConfiguration(final ShardingSphereDatabase database) {
         return database.getRuleMetaData().findSingleRule(MaskRule.class).map(MaskRule::getConfiguration).orElseGet(() -> new MaskRuleConfiguration(new LinkedList<>(), new LinkedHashMap<>()));
     }
     
+    /**
+     * 此方法实现 {@link RuleItemConfigurationChangedProcessor#changeRuleItemConfiguration} 定义的契约.
+     */
     @Override
     public void changeRuleItemConfiguration(final String itemName, final MaskRuleConfiguration currentRuleConfig, final MaskTableRuleConfiguration toBeChangedItemConfig) {
         // TODO refactor DistSQL to only persist config
@@ -52,11 +66,21 @@ public final class MaskTableChangedProcessor implements RuleItemConfigurationCha
         currentRuleConfig.getTables().add(toBeChangedItemConfig);
     }
     
+    /**
+     * 在此实现中调用 {@code removeIf}.
+     *
+     * @see RuleItemConfigurationChangedProcessor#dropRuleItemConfiguration
+     */
     @Override
     public void dropRuleItemConfiguration(final String itemName, final MaskRuleConfiguration currentRuleConfig) {
         currentRuleConfig.getTables().removeIf(each -> each.getName().equals(itemName));
     }
     
+    /**
+     * 创建 {@link RuleChangedItemType} 作为返回值.
+     *
+     * @see RuleItemConfigurationChangedProcessor#getType
+     */
     @Override
     public RuleChangedItemType getType() {
         return new RuleChangedItemType("mask", "tables");

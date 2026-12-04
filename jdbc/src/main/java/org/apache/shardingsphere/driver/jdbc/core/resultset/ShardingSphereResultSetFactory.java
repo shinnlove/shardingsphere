@@ -38,30 +38,35 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 把各目标返回的 QueryResult 接到归并引擎，向 JDBC 调用方暴露可按逻辑列读取的 ResultSet。
  * ShardingSphere result set factory.
  */
 @HighFrequencyInvocation
 @RequiredArgsConstructor
 public final class ShardingSphereResultSetFactory {
     
+    /** 连接级上下文.  */
     private final ConnectionContext connectionContext;
     
+    /** 元数据.  */
     private final ShardingSphereMetaData metaData;
     
+    /** 配置属性.  */
     private final ConfigurationProperties props;
     
     private final Collection<Statement> statements;
     
     /**
+     * 将物理结果集与 MergeEngine 返回的归并游标组合成 JDBC 结果集，保留逻辑语句和列标签映射。
      * Create new instance of shardingSphere result set.
      *
-     * @param database database
-     * @param queryContext query context
-     * @param queryResults query results
-     * @param statement statement
-     * @param columnLabelAndIndexMap column label and index map, or {@code null} to build it from result set metadata
-     * @return created instance
-     * @throws SQLException SQL exception
+     * @param database 数据库 (database)
+     * @param queryContext 本次查询的语句、实参及连接上下文 (query context)
+     * @param queryResults 各目标返回的查询结果 (query results)
+     * @param statement 语句 (statement)
+     * @param columnLabelAndIndexMap 结果列标签与下标的映射 column label and index map, or {@code null} to build it from result set metadata
+     * @return JDBC 结果集 (created instance)
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求 (SQL exception)
      */
     public ResultSet newInstance(final ShardingSphereDatabase database, final QueryContext queryContext, final List<QueryResult> queryResults,
                                  final Statement statement, final Map<String, Integer> columnLabelAndIndexMap) throws SQLException {
@@ -70,6 +75,13 @@ public final class ShardingSphereResultSetFactory {
         return new ShardingSphereResultSet(resultSets, mergedResult, statement, queryContext.getSqlStatementContext(), columnLabelAndIndexMap);
     }
     
+    /**
+     * 结果非空时返回 {@code result}.
+     *
+     * @param queryResults 各目标返回的查询结果
+     * @return 结果
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     private List<ResultSet> getResultSets(final Collection<QueryResult> queryResults) throws SQLException {
         List<ResultSet> result = new ArrayList<>(statements.size());
         for (QueryResult each : queryResults) {

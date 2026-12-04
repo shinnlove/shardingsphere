@@ -24,6 +24,7 @@ import org.apache.shardingsphere.infra.util.yaml.YamlConfiguration;
 import java.util.Properties;
 
 /**
+ * 保存 {@code Algorithm} 的 YAML 配置形态。可在 {@link YamlAlgorithmConfigurationSwapper#swapToYamlConfiguration} 查看构造位置。
  * Algorithm configuration for YAML.
  */
 @Getter
@@ -32,5 +33,6 @@ public final class YamlAlgorithmConfiguration implements YamlConfiguration {
     
     private String type;
     
+    /** 配置属性.  */
     private Properties props = new Properties();
 }

@@ -20,10 +20,16 @@ package org.apache.shardingsphere.infra.algorithm.core;
 import org.apache.shardingsphere.infra.spi.type.typed.TypedSPI;
 
 /**
+ * 继承 {@link TypedSPI}，声明更具体的接口契约。
  * ShardingSphere algorithm SPI.
  */
 public interface ShardingSphereAlgorithm extends TypedSPI {
     
+    /**
+     * 此实现的类型标识为 {@code ""}.
+     *
+     * @see TypedSPI#getType
+     */
     @Override
     default String getType() {
         return "";

@@ -76,15 +76,17 @@ import org.apache.shardingsphere.sqlfederation.compiler.sql.ast.converter.segmen
 import java.util.Optional;
 
 /**
+ * 从 {@link #convert} 可进入联邦查询的处理逻辑。
  * Expression converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ExpressionConverter {
     
     /**
+     * 语句片段为空时返回 {@code Optional.empty()}。
      * Convert expression segment to SQL node.
      *
-     * @param segment expression segment
+     * @param segment 语句片段 (expression segment)
      * @return SQL node
      * @throws UnsupportedSQLOperationException unsupported SQL operation exception
      */

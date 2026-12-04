@@ -24,6 +24,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DD
 import java.util.Collection;
 
 /**
+ * 表示 {@code DROP SEQUENCE} 的语句模型。解析结果中的{@code sequenceNames} 由这个节点保存。
  * Drop sequence statement.
  */
 @Getter
@@ -31,6 +32,12 @@ public final class DropSequenceStatement extends DDLStatement {
     
     private final Collection<String> sequenceNames;
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param sequenceNames 序列名称集合
+     */
     public DropSequenceStatement(final DatabaseType databaseType, final Collection<String> sequenceNames) {
         super(databaseType);
         this.sequenceNames = sequenceNames;

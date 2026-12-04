@@ -25,6 +25,7 @@ import java.security.SecureRandom;
 import java.util.Random;
 
 /**
+ * 数据库线协议中的{@code MySQLRandomGenerator}，保存{@code random}。
  * Random generator for MySQL.
  */
 @NoArgsConstructor(access = AccessLevel.NONE)

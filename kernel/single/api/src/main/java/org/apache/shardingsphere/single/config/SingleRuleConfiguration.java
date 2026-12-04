@@ -34,6 +34,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 单表规则中的{@code SingleRuleConfiguration}，保存{@code tables}、{@code defaultDataSource}。
  * Single rule configuration.
  */
 @AllArgsConstructor
@@ -48,6 +49,7 @@ public final class SingleRuleConfiguration implements DatabaseRuleConfiguration,
     private String defaultDataSource;
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get default data source.
      *
      * @return default data source
@@ -56,6 +58,11 @@ public final class SingleRuleConfiguration implements DatabaseRuleConfiguration,
         return Optional.ofNullable(defaultDataSource);
     }
     
+    /**
+     * 取得逻辑表名集合.
+     *
+     * @see org.apache.shardingsphere.infra.config.rule.RuleConfiguration#getLogicTableNames
+     */
     @Override
     public Collection<String> getLogicTableNames() {
         Collection<DataNode> dataNodes = tables.stream().map(DataNode::new).collect(Collectors.toList());

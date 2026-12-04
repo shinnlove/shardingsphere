@@ -33,6 +33,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 
 /**
+ * 运行模式与元数据治理中的{@code TableRowDataPersistService}，保存持久化仓库。
  * Table row data persist service.
  */
 @RequiredArgsConstructor
@@ -58,23 +59,25 @@ public final class TableRowDataPersistService {
     }
     
     /**
+     * 将调用交给 {@code rows.forEach}。
      * Delete table row data.
      *
-     * @param databaseName database name
-     * @param schemaName schema name
-     * @param tableName table name
-     * @param rows rows
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param schemaName Schema 名称 (schema name)
+     * @param tableName 表名 (table name)
+     * @param rows 数据行 (rows)
      */
     public void delete(final String databaseName, final String schemaName, final String tableName, final Collection<YamlRowStatistics> rows) {
         rows.forEach(each -> repository.delete(NodePathGenerator.toPath(new StatisticsDataNodePath(databaseName, schemaName, tableName, each.getUniqueKey()))));
     }
     
     /**
+     * 本方法包含 {@link TableStatistics}、{@link YamlRowStatisticsSwapper}、{@link StatisticsTableNodePath} 的构造逻辑。
      * Load table statistics.
      *
-     * @param databaseName database name
-     * @param schemaName schema name
-     * @param table table
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param schemaName Schema 名称 (schema name)
+     * @param table 表 (table)
      * @return table statistics
      */
     public TableStatistics load(final String databaseName, final String schemaName, final ShardingSphereTable table) {

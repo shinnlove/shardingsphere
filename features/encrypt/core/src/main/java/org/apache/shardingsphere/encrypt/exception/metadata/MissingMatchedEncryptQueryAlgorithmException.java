@@ -21,12 +21,21 @@ import org.apache.shardingsphere.encrypt.exception.EncryptSQLException;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 在 列加密 路径上报告 {@code MissingMatchedEncryptQueryAlgorithm} 错误。可从
+ * {@link org.apache.shardingsphere.encrypt.rewrite.parameter.rewriter.EncryptPredicateParameterRewriter#getEncryptedLikeValues} 的构造位置查看触发条件。
  * Missing matched encrypt query algorithm exception.
  */
 public final class MissingMatchedEncryptQueryAlgorithmException extends EncryptSQLException {
     
     private static final long serialVersionUID = 6863015760524780348L;
     
+    /**
+     * 以 {@code XOpenSQLState.GENERAL_ERROR} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param table 表
+     * @param column 列
+     * @param type 类型
+     */
     public MissingMatchedEncryptQueryAlgorithmException(final String table, final String column, final String type) {
         super(XOpenSQLState.GENERAL_ERROR, 5, "Column '%s' of table '%s' is not configured with %s query algorithm.", column, table, type);
     }

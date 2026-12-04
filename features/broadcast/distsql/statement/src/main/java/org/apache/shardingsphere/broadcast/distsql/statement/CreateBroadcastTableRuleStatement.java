@@ -23,6 +23,7 @@ import org.apache.shardingsphere.distsql.statement.type.rdl.rule.database.type.C
 import java.util.Collection;
 
 /**
+ * 广播表中的{@code CreateBroadcastTableRuleStatement}，保存{@code tables}。
  * Create broadcast table rule statement.
  */
 @Getter

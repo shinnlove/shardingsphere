@@ -24,10 +24,14 @@ import org.apache.shardingsphere.proxy.backend.session.ConnectionSession;
 import org.apache.shardingsphere.sql.parser.statement.core.enums.TransactionIsolationLevel;
 
 /**
+ * 扩展 {@link MySQLSystemVariableValueProvider}，提供 {@code TransactionIsolationValueProvider} 的专用实现。
  * Transaction isolation value provider.
  */
 public final class TransactionIsolationValueProvider implements MySQLSystemVariableValueProvider {
     
+    /**
+     * 此方法实现 {@link MySQLSystemVariableValueProvider#get} 定义的契约.
+     */
     @Override
     public String get(final MySQLSystemVariableScope scope, final ConnectionSession connectionSession, final MySQLSystemVariable variable) {
         return MySQLSystemVariableScope.GLOBAL == scope ? variable.getDefaultValue() : connectionSession.getIsolationLevel().orElse(TransactionIsolationLevel.REPEATABLE_READ).getIsolationLevel();

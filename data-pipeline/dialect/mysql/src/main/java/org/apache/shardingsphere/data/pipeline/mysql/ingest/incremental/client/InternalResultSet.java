@@ -27,6 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.mysql.ingest.incremental.client.netty.MySQLCommandPacketDecoder#decodeResponsePacket} 构造。
  * Internal result set.
  */
 @RequiredArgsConstructor

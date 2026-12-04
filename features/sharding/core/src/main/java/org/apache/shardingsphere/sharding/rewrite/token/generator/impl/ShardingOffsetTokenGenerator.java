@@ -28,11 +28,18 @@ import org.apache.shardingsphere.sharding.rewrite.token.pojo.OffsetToken;
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.pagination.NumberLiteralPaginationValueSegment;
 
 /**
+ * 负责字面量分页偏移的 token。跨片查询需要从各片的较早位置取候选行，再在全局结果上应用真实偏移。
  * Sharding offset token generator.
  */
 @HighFrequencyInvocation
 public final class ShardingOffsetTokenGenerator implements OptionalSQLTokenGenerator<SelectStatementContext>, IgnoreForSingleRoute {
     
+    /**
+     * 判定当前语句片段是否需要生成本类负责的改写标记.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @see org.apache.shardingsphere.infra.rewrite.sql.token.common.generator.SQLTokenGenerator#isGenerateSQLToken
+     */
     @Override
     public boolean isGenerateSQLToken(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext instanceof SelectStatementContext
@@ -40,6 +47,12 @@ public final class ShardingOffsetTokenGenerator implements OptionalSQLTokenGener
                 && ((SelectStatementContext) sqlStatementContext).getPaginationContext().getOffsetSegment().get() instanceof NumberLiteralPaginationValueSegment;
     }
     
+    /**
+     * 生成改写标记.
+     *
+     * @param selectStatementContext 选择语句上下文
+     * @see OptionalSQLTokenGenerator#generateSQLToken
+     */
     @Override
     public OffsetToken generateSQLToken(final SelectStatementContext selectStatementContext) {
         PaginationContext pagination = selectStatementContext.getPaginationContext();

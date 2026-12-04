@@ -21,10 +21,16 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DALStatement;
 
 /**
+ * 表示 {@code CREATE LOADABLE FUNCTION} 的语句模型。
  * Create loadable function statement for MySQL.
  */
 public final class MySQLCreateLoadableFunctionStatement extends DALStatement {
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public MySQLCreateLoadableFunctionStatement(final DatabaseType databaseType) {
         super(databaseType);
     }

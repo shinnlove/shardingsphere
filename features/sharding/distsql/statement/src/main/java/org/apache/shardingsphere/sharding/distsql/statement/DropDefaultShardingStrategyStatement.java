@@ -21,6 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.distsql.statement.type.rdl.rule.database.type.DropRuleStatement;
 
 /**
+ * 数据分片中的{@code DropDefaultShardingStrategyStatement}，保存{@code defaultType}。
  * Drop default sharding strategy statement.
  */
 @Getter

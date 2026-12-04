@@ -21,6 +21,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 
 /**
+ * 定义 Proxy 后端执行中的{@code ConnectionPostProcessor} 契约。
  * Connection post processor.
  */
 @FunctionalInterface

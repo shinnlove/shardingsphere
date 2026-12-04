@@ -33,17 +33,19 @@ import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.Iden
 import java.util.Collection;
 
 /**
+ * 从 {@link #checkShardingTable} 可进入数据分片的处理逻辑。
  * Sharding supported common checker.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ShardingSupportedCommonChecker {
     
     /**
+     * 检查逻辑表的分片拓扑。
      * Check sharding table.
      *
-     * @param shardingRule sharding rule
+     * @param shardingRule 运行时分片规则 (sharding rule)
      * @param operation operation
-     * @param tables tables
+     * @param tables 表集合 (tables)
      * @throws UnsupportedShardingOperationException unsupported sharding operation exception
      */
     public static void checkShardingTable(final ShardingRule shardingRule, final String operation, final Collection<SimpleTableSegment> tables) {
@@ -54,10 +56,11 @@ public final class ShardingSupportedCommonChecker {
     }
     
     /**
+     * 校验失败的分支使用 {@code NoSuchTableException} 说明失败原因。
      * Check table exist.
      *
-     * @param schema ShardingSphere schema
-     * @param tables tables
+     * @param schema Schema (ShardingSphere schema)
+     * @param tables 表集合 (tables)
      * @throws NoSuchTableException no such table exception
      */
     public static void checkTableExist(final ShardingSphereSchema schema, final Collection<SimpleTableSegment> tables) {
@@ -68,10 +71,11 @@ public final class ShardingSupportedCommonChecker {
     }
     
     /**
+     * 校验失败的分支使用 {@code TableExistsException} 说明失败原因。
      * Check table not exist.
      *
-     * @param schema ShardingSphere schema
-     * @param tables tables
+     * @param schema Schema (ShardingSphere schema)
+     * @param tables 表集合 (tables)
      * @throws TableExistsException table exists exception
      */
     public static void checkTableNotExist(final ShardingSphereSchema schema, final Collection<SimpleTableSegment> tables) {
@@ -82,10 +86,11 @@ public final class ShardingSupportedCommonChecker {
     }
     
     /**
+     * 校验失败的分支使用 {@code DMLWithMultipleShardingTablesException} 说明失败原因。
      * Check multiple table.
      *
-     * @param shardingRule sharding rule
-     * @param sqlStatementContext sqlStatementContext
+     * @param shardingRule 运行时分片规则 (sharding rule)
+     * @param sqlStatementContext 已绑定的语句上下文 (sqlStatementContext)
      */
     public static void checkMultipleTable(final ShardingRule shardingRule, final SQLStatementContext sqlStatementContext) {
         Collection<String> tableNames = sqlStatementContext.getTablesContext().getTableNames();

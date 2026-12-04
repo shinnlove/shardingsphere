@@ -24,6 +24,7 @@ import org.apache.shardingsphere.infra.util.yaml.swapper.YamlConfigurationSwappe
 import org.apache.shardingsphere.infra.yaml.config.pojo.rule.YamlRuleConfiguration;
 
 /**
+ * 处理 YAML 表示和配置对象之间的映射。
  * YAML rule configuration swapper.
  * 
  * @param <Y> type of YAML rule configuration
@@ -33,6 +34,7 @@ import org.apache.shardingsphere.infra.yaml.config.pojo.rule.YamlRuleConfigurati
 public interface YamlRuleConfigurationSwapper<Y extends YamlRuleConfiguration, T extends RuleConfiguration> extends YamlConfigurationSwapper<Y, T>, OrderedSPI<T> {
     
     /**
+     * 返回识别本规则配置的 YAML 标签。
      * Get YAML rule tag name.
      *
      * @return YAML rule tag name

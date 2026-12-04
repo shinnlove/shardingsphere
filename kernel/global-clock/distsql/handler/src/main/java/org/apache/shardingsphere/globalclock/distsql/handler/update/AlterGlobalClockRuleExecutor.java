@@ -23,24 +23,45 @@ import org.apache.shardingsphere.globalclock.distsql.statement.updatable.AlterGl
 import org.apache.shardingsphere.globalclock.rule.GlobalClockRule;
 
 /**
+ * 执行与 {@link AlterGlobalClockRuleStatement} 对应的 DistSQL 更新操作。通过 {@link GlobalRuleDefinitionExecutor} 的 SPI 描述文件注册。
  * Alter global clock rule executor.
  */
 public final class AlterGlobalClockRuleExecutor implements GlobalRuleDefinitionExecutor<AlterGlobalClockRuleStatement, GlobalClockRule> {
     
+    /**
+     * 创建 {@link GlobalClockRuleConfiguration} 作为返回值.
+     *
+     * @see GlobalRuleDefinitionExecutor#buildToBeAlteredRuleConfiguration
+     */
     @Override
     public GlobalClockRuleConfiguration buildToBeAlteredRuleConfiguration(final AlterGlobalClockRuleStatement sqlStatement) {
         return new GlobalClockRuleConfiguration(sqlStatement.getType(), sqlStatement.getProvider(), sqlStatement.isEnabled(), sqlStatement.getProps());
     }
     
+    /**
+     * 此实现保留空方法体，调用后直接返回.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.aware.DistSQLExecutorRuleAware#setRule
+     */
     @Override
     public void setRule(final GlobalClockRule rule) {
     }
     
+    /**
+     * 适用的规则类型为 {@code GlobalClockRule.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.aware.DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<GlobalClockRule> getRuleClass() {
         return GlobalClockRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code AlterGlobalClockRuleStatement.class}.
+     *
+     * @see GlobalRuleDefinitionExecutor#getType
+     */
     @Override
     public Class<AlterGlobalClockRuleStatement> getType() {
         return AlterGlobalClockRuleStatement.class;

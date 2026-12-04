@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.database.protocol.packet.command;
 
 /**
+ * 定义 数据库线协议中的{@code CommandPacketType} 契约。
  * Command packet type.
  */
 public interface CommandPacketType {

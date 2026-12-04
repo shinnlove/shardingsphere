@@ -45,6 +45,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link DropReadwriteSplittingRuleStatement} 对应的 DistSQL 更新操作。通过 {@link org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor} 的 SPI 描述文件注册。
  * Drop readwrite-splitting rule executor.
  */
 @DistSQLExecutorCurrentRuleRequired(ReadwriteSplittingRule.class)
@@ -55,6 +56,11 @@ public final class DropReadwriteSplittingRuleExecutor implements DatabaseRuleDro
     
     private ReadwriteSplittingRule rule;
     
+    /**
+     * 执行更新前的规则约束检查.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#checkBeforeUpdate
+     */
     @Override
     public void checkBeforeUpdate(final DropReadwriteSplittingRuleStatement sqlStatement) {
         if (!sqlStatement.isIfExists()) {
@@ -63,18 +69,33 @@ public final class DropReadwriteSplittingRuleExecutor implements DatabaseRuleDro
         checkToBeDroppedInUsed(sqlStatement);
     }
     
+    /**
+     * 校验失败的分支使用 {@code MissingRequiredRuleException} 说明失败原因.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private void checkToBeDroppedRuleNames(final DropReadwriteSplittingRuleStatement sqlStatement) {
         Collection<String> currentRuleNames = rule.getConfiguration().getDataSourceGroups().stream().map(ReadwriteSplittingDataSourceGroupRuleConfiguration::getName).collect(Collectors.toList());
         Collection<String> notExistedRuleNames = sqlStatement.getNames().stream().filter(each -> !currentRuleNames.contains(each)).collect(Collectors.toList());
         ShardingSpherePreconditions.checkMustEmpty(notExistedRuleNames, () -> new MissingRequiredRuleException("Readwrite-splitting", database.getName(), sqlStatement.getNames()));
     }
     
+    /**
+     * 校验失败的分支使用 {@code InUsedRuleException} 说明失败原因.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private void checkToBeDroppedInUsed(final DropReadwriteSplittingRuleStatement sqlStatement) {
         Collection<String> resourceBeUsed = getInUsedResources();
         Collection<String> ruleInUsed = sqlStatement.getNames().stream().filter(resourceBeUsed::contains).collect(Collectors.toSet());
         ShardingSpherePreconditions.checkMustEmpty(ruleInUsed, () -> new InUsedRuleException("Readwrite-splitting", database.getName(), ruleInUsed));
     }
     
+    /**
+     * 上层入口见 {@link #checkToBeDroppedInUsed}.
+     *
+     * @return 结果
+     */
     private Collection<String> getInUsedResources() {
         Collection<String> result = new HashSet<>();
         for (ShardingSphereRule each : database.getRuleMetaData().getRules()) {
@@ -103,6 +124,11 @@ public final class DropReadwriteSplittingRuleExecutor implements DatabaseRuleDro
         return result;
     }
     
+    /**
+     * 计算该管理语句要求移除的规则配置.
+     *
+     * @see DatabaseRuleDropExecutor#buildToBeDroppedRuleConfiguration
+     */
     @Override
     public ReadwriteSplittingRuleConfiguration buildToBeDroppedRuleConfiguration(final DropReadwriteSplittingRuleStatement sqlStatement) {
         Collection<ReadwriteSplittingDataSourceGroupRuleConfiguration> toBeDroppedDataSourceGroups = new LinkedList<>();
@@ -121,23 +147,41 @@ public final class DropReadwriteSplittingRuleExecutor implements DatabaseRuleDro
         dataSourceGroupRuleConfig.ifPresent(optional -> rule.getConfiguration().getDataSourceGroups().remove(optional));
     }
     
+    /**
+     * 上层入口见 {@link #buildToBeDroppedRuleConfiguration}.
+     *
+     * @return 结果集合，元素类型为 {@code String}
+     */
     private Collection<String> findUnusedLoadBalancers() {
         Collection<String> inUsedAlgorithms = rule.getConfiguration().getDataSourceGroups().stream()
                 .map(ReadwriteSplittingDataSourceGroupRuleConfiguration::getLoadBalancerName).collect(Collectors.toSet());
         return rule.getConfiguration().getLoadBalancers().keySet().stream().filter(each -> !inUsedAlgorithms.contains(each)).collect(Collectors.toSet());
     }
     
+    /**
+     * 此方法实现 {@link DatabaseRuleDropExecutor#hasAnyOneToBeDropped} 定义的契约.
+     */
     @Override
     public boolean hasAnyOneToBeDropped(final DropReadwriteSplittingRuleStatement sqlStatement) {
         return !Collections.disjoint(
                 rule.getConfiguration().getDataSourceGroups().stream().map(ReadwriteSplittingDataSourceGroupRuleConfiguration::getName).collect(Collectors.toSet()), sqlStatement.getNames());
     }
     
+    /**
+     * 适用的规则类型为 {@code ReadwriteSplittingRule.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.aware.DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<ReadwriteSplittingRule> getRuleClass() {
         return ReadwriteSplittingRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code DropReadwriteSplittingRuleStatement.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#getType
+     */
     @Override
     public Class<DropReadwriteSplittingRuleStatement> getType() {
         return DropReadwriteSplittingRuleStatement.class;

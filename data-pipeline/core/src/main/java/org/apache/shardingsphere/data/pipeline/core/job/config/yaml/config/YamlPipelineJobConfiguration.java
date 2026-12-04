@@ -20,11 +20,13 @@ package org.apache.shardingsphere.data.pipeline.core.job.config.yaml.config;
 import org.apache.shardingsphere.infra.util.yaml.YamlConfiguration;
 
 /**
+ * 保存 {@code PipelineJob} 的 YAML 配置形态。
  * YAML pipeline job configuration.
  */
 public interface YamlPipelineJobConfiguration extends YamlConfiguration {
     
     /**
+     * 取得作业标识。
      * Get job id.
      *
      * @return job id
@@ -32,6 +34,7 @@ public interface YamlPipelineJobConfiguration extends YamlConfiguration {
     String getJobId();
     
     /**
+     * 取得逻辑数据库名称。
      * Get database name.
      *
      * @return database name

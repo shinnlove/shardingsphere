@@ -24,6 +24,7 @@ import org.apache.shardingsphere.distsql.segment.DistSQLSegment;
 import java.util.Collection;
 
 /**
+ * 数据分片中的{@code AuditStrategySegment}，保存{@code auditorSegments}、{@code allowHintDisable}。
  * Audit strategy segment.
  */
 @RequiredArgsConstructor

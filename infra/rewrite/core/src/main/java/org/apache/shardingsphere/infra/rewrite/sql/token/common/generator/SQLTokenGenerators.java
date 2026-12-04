@@ -33,6 +33,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
+ * SQL 改写中的{@code SQLTokenGenerators}，保存{@code generators}。
  * SQL token generators.
  */
 public final class SQLTokenGenerators {
@@ -40,6 +41,7 @@ public final class SQLTokenGenerators {
     private final Collection<SQLTokenGenerator> generators = new LinkedList<>();
     
     /**
+     * 将调用交给 {@code generators.addAll}。
      * Add all SQL token generators.
      *
      * @param sqlTokenGenerators SQL token generators
@@ -75,6 +77,15 @@ public final class SQLTokenGenerators {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #generateSQLTokens}.
+     *
+     * @param sqlTokenGenerator SQL改写标记生成器
+     * @param params 当前调用的参数列表
+     * @param database 数据库
+     * @param previousSQLTokens previous SQL tokens
+     * @param connectionContext 连接级上下文
+     */
     private void setUpSQLTokenGenerator(final SQLTokenGenerator sqlTokenGenerator, final List<Object> params, final ShardingSphereDatabase database,
                                         final List<SQLToken> previousSQLTokens, final ConnectionContext connectionContext) {
         if (sqlTokenGenerator instanceof ParametersAware) {

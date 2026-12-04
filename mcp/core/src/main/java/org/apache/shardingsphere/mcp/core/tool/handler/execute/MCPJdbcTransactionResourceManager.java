@@ -32,6 +32,7 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * MCP 服务中的{@code MCPJdbcTransactionResourceManager}，保存{@code runtimeDatabases}、{@code transactionResources}。
  * MCP JDBC transaction resource manager.
  */
 @RequiredArgsConstructor
@@ -43,10 +44,11 @@ public final class MCPJdbcTransactionResourceManager {
     private final Map<String, TransactionResourceContext> transactionResources = new ConcurrentHashMap<>();
     
     /**
+     * {@code transactionResource}为空时返回 {@code Optional.empty()}。
      * Find the transaction-bound connection for the session.
      *
-     * @param sessionId session identifier
-     * @param databaseName logical database name
+     * @param sessionId 会话标识 (session identifier)
+     * @param databaseName 逻辑数据库名称 (logical database name)
      * @return transaction-bound connection when present
      */
     public Optional<Connection> findTransactionConnection(final String sessionId, final String databaseName) {
@@ -60,10 +62,11 @@ public final class MCPJdbcTransactionResourceManager {
     }
     
     /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因。
      * Begin one session transaction.
      *
-     * @param sessionId session identifier
-     * @param databaseName logical database name
+     * @param sessionId 会话标识 (session identifier)
+     * @param databaseName 逻辑数据库名称 (logical database name)
      * @throws IllegalStateException when the transaction is already active or the connection cannot be opened
      */
     public void beginTransaction(final String sessionId, final String databaseName) {
@@ -89,9 +92,10 @@ public final class MCPJdbcTransactionResourceManager {
     }
     
     /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因。
      * Commit one session transaction.
      *
-     * @param sessionId session identifier
+     * @param sessionId 会话标识 (session identifier)
      * @throws IllegalStateException when commit fails
      */
     public void commitTransaction(final String sessionId) {
@@ -115,9 +119,10 @@ public final class MCPJdbcTransactionResourceManager {
     }
     
     /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因。
      * Create one savepoint.
      *
-     * @param sessionId session identifier
+     * @param sessionId 会话标识 (session identifier)
      * @param savepointName savepoint name
      * @throws IllegalStateException when the savepoint cannot be created
      */
@@ -132,9 +137,10 @@ public final class MCPJdbcTransactionResourceManager {
     }
     
     /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因。
      * Roll back to one savepoint.
      *
-     * @param sessionId session identifier
+     * @param sessionId 会话标识 (session identifier)
      * @param savepointName savepoint name
      * @throws IllegalStateException when the savepoint does not exist or rollback fails
      */
@@ -149,9 +155,10 @@ public final class MCPJdbcTransactionResourceManager {
     }
     
     /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因。
      * Release one savepoint.
      *
-     * @param sessionId session identifier
+     * @param sessionId 会话标识 (session identifier)
      * @param savepointName savepoint name
      * @throws IllegalStateException when the savepoint does not exist or release fails
      */
@@ -176,14 +183,33 @@ public final class MCPJdbcTransactionResourceManager {
         findTransactionResourceContext(sessionId).ifPresent(optional -> closeSessionTransaction(sessionId, optional));
     }
     
+    /**
+     * 使用 Optional 表示查找结果.底层值为空时返回 Optional.empty().
+     *
+     * @param sessionId 会话标识
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<TransactionResourceContext> findTransactionResourceContext(final String sessionId) {
         return Optional.ofNullable(transactionResources.get(sessionId));
     }
     
+    /**
+     * 取得事务资源上下文.
+     *
+     * @param sessionId 会话标识
+     * @return 事务资源上下文
+     */
     private TransactionResourceContext getTransactionResourceContext(final String sessionId) {
         return findTransactionResourceContext(sessionId).orElseThrow(() -> new IllegalStateException("No active transaction."));
     }
     
+    /**
+     * 异常分支抛出 {@code IllegalStateException}.
+     *
+     * @param sessionId 会话标识
+     * @param transactionResource 事务资源
+     * @throws IllegalStateException 当前状态无法完成该操作
+     */
     private void rollbackAndClose(final String sessionId, final TransactionResourceContext transactionResource) {
         try {
             rollbackAndClose(transactionResource.getConnection());
@@ -213,6 +239,13 @@ public final class MCPJdbcTransactionResourceManager {
         }
     }
     
+    /**
+     * 异常分支抛出 {@code IllegalStateException}.
+     *
+     * @param sessionId 会话标识
+     * @param connection 数据库连接
+     * @throws IllegalStateException 当前状态无法完成该操作
+     */
     private void closeCommittedTransaction(final String sessionId, final Connection connection) {
         try {
             resetAutoCommitAndClose(connection);
@@ -245,6 +278,13 @@ public final class MCPJdbcTransactionResourceManager {
         }
     }
     
+    /**
+     * 关闭本对象所管理的底层资源.
+     *
+     * @param connection 数据库连接
+     * @param previousFailure previous failure
+     * @return {@code SQLException} 类型的结果
+     */
     private SQLException close(final Connection connection, final SQLException previousFailure) {
         try {
             connection.close();
@@ -270,12 +310,21 @@ public final class MCPJdbcTransactionResourceManager {
         return runtimeDatabaseConfig.openConnection(databaseName);
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalArgumentException} 说明失败原因.
+     *
+     * @param savepointName savepoint name
+     * @return 结果
+     */
     private String normalizeSavepointName(final String savepointName) {
         String result = Objects.toString(savepointName, "").trim().toUpperCase(Locale.ENGLISH);
         ShardingSpherePreconditions.checkNotEmpty(result, () -> new IllegalArgumentException("Savepoint name is required."));
         return result;
     }
     
+    /**
+     * MCP 服务中的{@code TransactionResourceContext}，保存逻辑数据库名称、数据库连接、{@code savepoints}.
+     */
     @RequiredArgsConstructor
     @Getter
     private static final class TransactionResourceContext {
@@ -286,14 +335,31 @@ public final class MCPJdbcTransactionResourceManager {
         
         private final Map<String, Savepoint> savepoints = new ConcurrentHashMap<>();
         
+        /**
+         * 将调用交给 {@code savepoints.put}.
+         *
+         * @param savepointName savepoint name
+         * @param savepoint savepoint
+         */
         private void addSavepoint(final String savepointName, final Savepoint savepoint) {
             savepoints.put(savepointName, savepoint);
         }
         
+        /**
+         * 使用 Optional 表示查找结果.底层值为空时返回 Optional.empty().
+         *
+         * @param savepointName savepoint name
+         * @return 匹配到的值，无匹配时为 Optional.empty()
+         */
         private Optional<Savepoint> findSavepoint(final String savepointName) {
             return Optional.ofNullable(savepoints.get(savepointName));
         }
         
+        /**
+         * 将调用交给 {@code savepoints.remove}.
+         *
+         * @param savepointName savepoint name
+         */
         private void removeSavepoint(final String savepointName) {
             savepoints.remove(savepointName);
         }

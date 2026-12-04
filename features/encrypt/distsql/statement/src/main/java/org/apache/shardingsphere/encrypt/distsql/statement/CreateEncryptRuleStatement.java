@@ -24,6 +24,7 @@ import org.apache.shardingsphere.encrypt.distsql.segment.EncryptRuleSegment;
 import java.util.Collection;
 
 /**
+ * 列加密中的{@code CreateEncryptRuleStatement}，保存已启用的规则。
  * Create encrypt rule statement.
  */
 @Getter

@@ -27,6 +27,7 @@ import java.util.Collection;
 import java.util.Objects;
 
 /**
+ * 从 {@link #isAllInventoryTasksFinished} 可进入数据管道的处理逻辑。
  * Pipeline job progress detector.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -61,6 +62,12 @@ public final class PipelineJobProgressDetector {
         return jobShardingCount == jobItemProgresses.size() && jobItemProgresses.stream().allMatch(Objects::nonNull);
     }
     
+    /**
+     * 上层入口见 {@link #isInventoryFinished}.
+     *
+     * @param jobItemProgresses job item progresses
+     * @return 条件满足时返回 true
+     */
     private static boolean isAllInventoryTasksCompleted(final Collection<TransmissionJobItemProgress> jobItemProgresses) {
         if (jobItemProgresses.stream().allMatch(each -> each.getInventory().getProgresses().isEmpty())) {
             return false;

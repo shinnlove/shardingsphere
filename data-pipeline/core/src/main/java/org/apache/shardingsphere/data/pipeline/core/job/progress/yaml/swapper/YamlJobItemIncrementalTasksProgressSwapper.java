@@ -27,14 +27,16 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.infra.spi.type.typed.TypedSPILoader;
 
 /**
+ * 将 YAML 节点转换为 {@code JobItemIncrementalTasksProgress}，供规则或配置的 Java API 使用。
  * YAML job item incremental tasks progress swapper.
  */
 public final class YamlJobItemIncrementalTasksProgressSwapper {
     
     /**
+     * 处理 {@code swapToYaml} 时使用 {@link YamlJobItemIncrementalTasksProgress}。
      * Swap to YAML.
      *
-     * @param progress progress
+     * @param progress 进度 (progress)
      * @return YAML progress
      */
     public YamlJobItemIncrementalTasksProgress swapToYaml(final JobItemIncrementalTasksProgress progress) {
@@ -55,9 +57,10 @@ public final class YamlJobItemIncrementalTasksProgressSwapper {
     }
     
     /**
+     * 从 YAML 节点还原对应的 Java 配置对象。
      * Swap to object.
      *
-     * @param databaseType database type
+     * @param databaseType 数据库方言类型 (database type)
      * @param yamlProgress YAML progress
      * @return progress
      */

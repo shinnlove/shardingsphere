@@ -21,16 +21,28 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.MetaDataSQLException;
 
 /**
+ * 报告 {@code IndexNotFound} 错误。
  * Index not found exception.
  */
 public final class IndexNotFoundException extends MetaDataSQLException {
     
     private static final long serialVersionUID = -4182388839280501305L;
     
+    /**
+     * 以 {@code XOpenSQLState.NOT_FOUND} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param indexName 索引名称
+     */
     public IndexNotFoundException(final String indexName) {
         super(XOpenSQLState.NOT_FOUND, 4, "Index '%s' does not exist.", indexName);
     }
     
+    /**
+     * 以 {@code XOpenSQLState.NOT_FOUND} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param indexName 索引名称
+     * @param schemaName Schema 名称
+     */
     public IndexNotFoundException(final String indexName, final String schemaName) {
         super(XOpenSQLState.NOT_FOUND, 4, "Index '%s' does not exist from schema '%s'.", indexName, schemaName);
     }

@@ -65,12 +65,18 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 
 /**
+ * 扩展 {@link DistributedPipelineJobExecutorCallback}，提供 {@code MigrationJobExecutorCallback} 的专用实现。
  * Migration job executor callback.
  */
 public final class MigrationJobExecutorCallback implements DistributedPipelineJobExecutorCallback<MigrationJobConfiguration, MigrationJobItemContext, TransmissionJobItemProgress> {
     
     private static final String JOB_TYPE = new MigrationJobType().getType();
     
+    /**
+     * 构建作业分片上下文.构造过程使用 {@link MigrationJobItemContext}.
+     *
+     * @see DistributedPipelineJobExecutorCallback#buildJobItemContext
+     */
     @Override
     public MigrationJobItemContext buildJobItemContext(final MigrationJobConfiguration jobConfig, final int shardingItem,
                                                        final TransmissionJobItemProgress jobItemProgress, final TransmissionProcessContext jobProcessContext,
@@ -80,6 +86,11 @@ public final class MigrationJobExecutorCallback implements DistributedPipelineJo
         return new MigrationJobItemContext(jobConfig, shardingItem, jobItemProgress, jobProcessContext, taskConfig, dataSourceManager);
     }
     
+    /**
+     * 处理 {@code transformDataSourceConfigurations} 时使用 {@link PipelineDataSourcePersistService}.
+     *
+     * @param jobConfig 作业配置
+     */
     private void transformDataSourceConfigurations(final MigrationJobConfiguration jobConfig) {
         Map<String, DataSourcePoolProperties> sourceDataSourcePoolProps = new PipelineDataSourcePersistService().load(PipelineJobIdUtils.parseContextKey(jobConfig.getJobId()), JOB_TYPE);
         Map<String, StorageUnit> targetStorageUnits = PipelineContextManager.getProxyContext().getStorageUnits(jobConfig.getTargetDatabaseName());
@@ -97,6 +108,15 @@ public final class MigrationJobExecutorCallback implements DistributedPipelineJo
                 : sourceConfig;
     }
     
+    /**
+     * 构建任务配置.构造过程使用 {@link MigrationIncrementalDumperContextCreator}.
+     *
+     * @param jobConfig 作业配置
+     * @param jobShardingItem 作业分片条目
+     * @param processConfig 处理配置
+     * @param dataSourceManager data source manager
+     * @return {@code MigrationTaskConfiguration} 类型的结果
+     */
     private MigrationTaskConfiguration buildTaskConfiguration(final MigrationJobConfiguration jobConfig, final int jobShardingItem, final PipelineProcessConfiguration processConfig,
                                                               final PipelineDataSourceManager dataSourceManager) {
         Map<ShardingSphereIdentifier, Collection<String>> tableAndRequiredColumnsMap = getTableAndRequiredColumnsMap(jobConfig);
@@ -111,6 +131,14 @@ public final class MigrationJobExecutorCallback implements DistributedPipelineJo
         return new MigrationTaskConfiguration(incrementalDumperContext.getCommonContext().getDataSourceName(), createTableConfigs, incrementalDumperContext, importerConfig);
     }
     
+    /**
+     * 处理 {@code getTargetTableAndSchemaNameMapper} 时使用 {@link TableAndSchemaNameMapper}.
+     *
+     * @param jobConfig 作业配置
+     * @param targetSchemaIdentifierPolicy target schema identifier policy
+     * @param targetTableIdentifierPolicy target table identifier policy
+     * @return {@code TableAndSchemaNameMapper} 类型的结果
+     */
     private TableAndSchemaNameMapper getTargetTableAndSchemaNameMapper(final MigrationJobConfiguration jobConfig, final IdentifierCasePolicy targetSchemaIdentifierPolicy,
                                                                        final IdentifierCasePolicy targetTableIdentifierPolicy) {
         if (null == jobConfig.getTargetTableSchemaMap()) {
@@ -124,6 +152,12 @@ public final class MigrationJobExecutorCallback implements DistributedPipelineJo
         return new TableAndSchemaNameMapper(targetTableSchemaMap);
     }
     
+    /**
+     * 取得表和必需各列映射.
+     *
+     * @param jobConfig 作业配置
+     * @return 表和必需各列映射
+     */
     @SuppressWarnings({"rawtypes", "unchecked"})
     private Map<ShardingSphereIdentifier, Collection<String>> getTableAndRequiredColumnsMap(final MigrationJobConfiguration jobConfig) {
         Map<ShardingSphereIdentifier, Collection<String>> result = new HashMap<>();
@@ -135,6 +169,15 @@ public final class MigrationJobExecutorCallback implements DistributedPipelineJo
         return result;
     }
     
+    /**
+     * 构建创建表配置集合.
+     *
+     * @param jobConfig 作业配置
+     * @param mapper mapper
+     * @param targetSchemaIdentifierPolicy target schema identifier policy
+     * @param targetTableIdentifierPolicy target table identifier policy
+     * @return 结果集合，元素类型为 {@code CreateTableConfiguration}
+     */
     private Collection<CreateTableConfiguration> buildCreateTableConfigurations(final MigrationJobConfiguration jobConfig, final TableAndSchemaNameMapper mapper,
                                                                                 final IdentifierCasePolicy targetSchemaIdentifierPolicy,
                                                                                 final IdentifierCasePolicy targetTableIdentifierPolicy) {
@@ -142,6 +185,16 @@ public final class MigrationJobExecutorCallback implements DistributedPipelineJo
                 .map(each -> getCreateTableConfiguration(jobConfig, mapper, each, targetSchemaIdentifierPolicy, targetTableIdentifierPolicy)).collect(Collectors.toList());
     }
     
+    /**
+     * 取得创建表配置.
+     *
+     * @param jobConfig 作业配置
+     * @param mapper mapper
+     * @param jobDataNodeEntry 作业实际数据节点条目
+     * @param targetSchemaIdentifierPolicy target schema identifier policy
+     * @param targetTableIdentifierPolicy target table identifier policy
+     * @return 创建表配置
+     */
     private CreateTableConfiguration getCreateTableConfiguration(final MigrationJobConfiguration jobConfig, final TableAndSchemaNameMapper mapper,
                                                                  final JobDataNodeEntry jobDataNodeEntry, final IdentifierCasePolicy targetSchemaIdentifierPolicy,
                                                                  final IdentifierCasePolicy targetTableIdentifierPolicy) {
@@ -156,6 +209,15 @@ public final class MigrationJobExecutorCallback implements DistributedPipelineJo
                 jobConfig.getTarget(), new QualifiedTable(targetSchemaName, targetTableName));
     }
     
+    /**
+     * 处理 {@code buildImporterConfiguration} 时使用 {@link TransmissionProcessContext}、{@link ImporterConfiguration}.
+     *
+     * @param jobConfig 作业配置
+     * @param pipelineProcessConfig pipeline process config
+     * @param tableAndRequiredColumnsMap 表和必需各列映射
+     * @param mapper mapper
+     * @return {@code ImporterConfiguration} 类型的结果
+     */
     private ImporterConfiguration buildImporterConfiguration(final MigrationJobConfiguration jobConfig, final PipelineProcessConfiguration pipelineProcessConfig,
                                                              final Map<ShardingSphereIdentifier, Collection<String>> tableAndRequiredColumnsMap, final TableAndSchemaNameMapper mapper) {
         int batchSize = pipelineProcessConfig.getWrite().getBatchSize();
@@ -165,11 +227,21 @@ public final class MigrationJobExecutorCallback implements DistributedPipelineJo
         return new ImporterConfiguration(jobConfig.getTarget(), tableAndRequiredColumnsMap, mapper, batchSize, writeRateLimitAlgorithm, retryTimes, concurrency);
     }
     
+    /**
+     * 创建 {@link TransmissionTasksRunner} 作为返回值.
+     *
+     * @see DistributedPipelineJobExecutorCallback#buildTasksRunner
+     */
     @Override
     public PipelineTasksRunner buildTasksRunner(final MigrationJobItemContext jobItemContext) {
         return new TransmissionTasksRunner(jobItemContext);
     }
     
+    /**
+     * 在处理过程中构造 {@link MigrationJobPreparer}.
+     *
+     * @see DistributedPipelineJobExecutorCallback#prepare
+     */
     @Override
     public void prepare(final MigrationJobItemContext jobItemContext) throws SQLException {
         new MigrationJobPreparer().prepare(jobItemContext);

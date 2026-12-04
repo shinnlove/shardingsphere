@@ -36,6 +36,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 识别 {@code EncryptSelectProjection} 对应的改写位置，向 SQL 改写上下文提供替换或插入所需的标记。可在 {@link org.apache.shardingsphere.encrypt.rewrite.token.EncryptTokenGenerateBuilder#getSQLTokenGenerators}
+ * 查看构造位置。
  * Select projection token generator for encrypt.
  */
 @HighFrequencyInvocation
@@ -49,11 +51,19 @@ public final class EncryptSelectProjectionTokenGenerator implements CollectionSQ
     
     private final DatabaseIdentifierContext identifierContext;
     
+    /**
+     * 判定当前语句片段是否需要生成本类负责的改写标记.
+     *
+     * @see org.apache.shardingsphere.infra.rewrite.sql.token.common.generator.SQLTokenGenerator#isGenerateSQLToken
+     */
     @Override
     public boolean isGenerateSQLToken(final SQLStatementContext sqlStatementContext) {
         return extractSelectStatementContext(sqlStatementContext).map(each -> !each.getTablesContext().getSimpleTables().isEmpty()).orElse(false);
     }
     
+    /**
+     * 此方法实现 {@link CollectionSQLTokenGenerator#generateSQLTokens} 定义的契约.
+     */
     @Override
     public Collection<SQLToken> generateSQLTokens(final SQLStatementContext sqlStatementContext) {
         return extractSelectStatementContext(sqlStatementContext)
@@ -61,6 +71,12 @@ public final class EncryptSelectProjectionTokenGenerator implements CollectionSQ
                 .orElse(Collections.emptyList());
     }
     
+    /**
+     * 提取查询语句上下文.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<SelectStatementContext> extractSelectStatementContext(final SQLStatementContext sqlStatementContext) {
         if (sqlStatementContext instanceof SelectStatementContext) {
             return Optional.of((SelectStatementContext) sqlStatementContext);

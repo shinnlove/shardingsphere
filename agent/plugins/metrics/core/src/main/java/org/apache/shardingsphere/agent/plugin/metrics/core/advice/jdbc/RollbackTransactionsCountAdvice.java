@@ -18,10 +18,16 @@
 package org.apache.shardingsphere.agent.plugin.metrics.core.advice.jdbc;
 
 /**
+ * 扩展 {@link AbstractTransactionsCountAdvice}，提供 {@code RollbackTransactionsCountAdvice} 的专用实现。
  * Rollback transactions count advice for ShardingSphere-JDBC.
  */
 public final class RollbackTransactionsCountAdvice extends AbstractTransactionsCountAdvice {
     
+    /**
+     * 返回固定值 {@code "rollback"}.
+     *
+     * @see AbstractTransactionsCountAdvice#getTransactionType
+     */
     @Override
     protected String getTransactionType() {
         return "rollback";

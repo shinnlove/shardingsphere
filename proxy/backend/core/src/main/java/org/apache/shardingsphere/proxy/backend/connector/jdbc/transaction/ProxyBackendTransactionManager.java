@@ -40,6 +40,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 
 /**
+ * 由 {@link ProxyDatabaseConnectionManager#handleAutoCommit} 构造。
  * Proxy backend transaction manager.
  */
 @SuppressWarnings({"rawtypes", "unchecked"})
@@ -57,6 +58,11 @@ public final class ProxyBackendTransactionManager {
     
     private final TransactionConnectionContext transactionContext;
     
+    /**
+     * 初始化 {@code localTransactionManager}，由 {@code LocalTransactionManager} 承担该对象内的相应职责.
+     *
+     * @param databaseConnectionManager 后端连接管理器
+     */
     public ProxyBackendTransactionManager(final ProxyDatabaseConnectionManager databaseConnectionManager) {
         connection = databaseConnectionManager;
         localTransactionManager = new LocalTransactionManager(databaseConnectionManager);
@@ -85,6 +91,9 @@ public final class ProxyBackendTransactionManager {
         doBegin();
     }
     
+    /**
+     * 上层入口见 {@link #begin}.
+     */
     private void doBegin() {
         DatabaseType databaseType = ProxyContext.getInstance().getContextManager().getDatabaseType();
         for (Entry<ShardingSphereRule, TransactionHook> entry : transactionHooks.entrySet()) {
@@ -101,6 +110,7 @@ public final class ProxyBackendTransactionManager {
     }
     
     /**
+     * 处理 {@code commit} 时使用 {@link TransactionCommitOperation}。
      * Commit transaction.
      *
      * @throws SQLException SQL exception
@@ -233,6 +243,12 @@ public final class ProxyBackendTransactionManager {
         throwSQLExceptionIfNecessary(result);
     }
     
+    /**
+     * {@code exceptions}为空时提前结束本次处理.
+     *
+     * @param exceptions exceptions
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void throwSQLExceptionIfNecessary(final Collection<SQLException> exceptions) throws SQLException {
         if (exceptions.isEmpty()) {
             return;

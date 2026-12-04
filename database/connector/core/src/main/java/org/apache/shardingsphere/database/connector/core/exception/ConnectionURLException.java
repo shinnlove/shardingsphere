@@ -22,6 +22,7 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.SQLState;
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.ConnectionSQLException;
 
 /**
+ * 在 数据库方言适配 路径上报告 {@code ConnectionURL} 错误。
  * Connection URL exception.
  */
 public abstract class ConnectionURLException extends ConnectionSQLException {
@@ -30,10 +31,24 @@ public abstract class ConnectionURLException extends ConnectionSQLException {
     
     private static final int URL_CODE = 1;
     
+    /**
+     * 把SQL 状态码传给 {@code ConnectionSQLException}，使捕获方可读取这次失败的信息.
+     *
+     * @param sqlState SQL状态
+     * @param errorCode 错误编码
+     * @param reason reason
+     * @param messageArgs message args
+     */
     protected ConnectionURLException(final SQLState sqlState, final int errorCode, final String reason, final Object... messageArgs) {
         super(sqlState, getErrorCode(errorCode), reason, messageArgs);
     }
     
+    /**
+     * 取得错误编码.
+     *
+     * @param errorCode 错误编码
+     * @return 错误编码
+     */
     private static int getErrorCode(final int errorCode) {
         Preconditions.checkArgument(errorCode >= 0 && errorCode < 100, "The value range of error code should be [0, 100).");
         return URL_CODE * 100 + errorCode;

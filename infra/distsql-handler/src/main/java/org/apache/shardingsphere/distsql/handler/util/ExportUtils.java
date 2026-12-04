@@ -28,15 +28,17 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 
 /**
+ * 从 {@link #exportToFile} 可进入DistSQL 执行的处理逻辑。
  * Export utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ExportUtils {
     
     /**
+     * 校验失败的分支使用 {@code FileIOException} 说明失败原因。
      * Export configuration data to specified file.
      *
-     * @param filePath file path
+     * @param filePath 文件路径 (file path)
      * @param exportedData exported configuration data
      * @throws FileIOException file IO exception
      */

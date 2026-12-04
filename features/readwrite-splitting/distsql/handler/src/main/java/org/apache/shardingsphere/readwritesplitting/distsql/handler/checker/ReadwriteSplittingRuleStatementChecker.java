@@ -51,6 +51,7 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #checkCreation} 可进入读写分离的处理逻辑。
  * Readwrite-splitting rule statement checker.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -75,6 +76,13 @@ public final class ReadwriteSplittingRuleStatementChecker {
         checkLoadBalancers(toBeCreatedSegments);
     }
     
+    /**
+     * {@code currentRuleConfig}为空时返回 {@code segments}.
+     *
+     * @param segments 片段集合
+     * @param currentRuleConfig 当前规则配置
+     * @return 结果集合，元素类型为 {@code ReadwriteSplittingRuleSegment}
+     */
     private static Collection<ReadwriteSplittingRuleSegment> getNotExistedSegments(final Collection<ReadwriteSplittingRuleSegment> segments,
                                                                                    final ReadwriteSplittingRuleConfiguration currentRuleConfig) {
         if (null == currentRuleConfig) {
@@ -101,6 +109,13 @@ public final class ReadwriteSplittingRuleStatementChecker {
         checkLoadBalancers(segments);
     }
     
+    /**
+     * 校验失败的分支使用 {@code MissingRequiredRuleException} 说明失败原因.
+     *
+     * @param segments 片段集合
+     * @param currentRuleConfig 当前规则配置
+     * @param databaseName 逻辑数据库名称
+     */
     private static void checkRuleNamesExist(final Collection<ReadwriteSplittingRuleSegment> segments, final ReadwriteSplittingRuleConfiguration currentRuleConfig, final String databaseName) {
         Collection<String> requiredRuleNames = segments.stream().map(ReadwriteSplittingRuleSegment::getName).collect(Collectors.toList());
         Collection<String> currentRuleNames = currentRuleConfig.getDataSourceGroups().stream().map(ReadwriteSplittingDataSourceGroupRuleConfiguration::getName).collect(Collectors.toList());
@@ -108,6 +123,14 @@ public final class ReadwriteSplittingRuleStatementChecker {
         ShardingSpherePreconditions.checkMustEmpty(notExistedRuleNames, () -> new MissingRequiredRuleException("Readwrite-splitting", databaseName, notExistedRuleNames));
     }
     
+    /**
+     * 上层入口见 {@link #checkCreation}.
+     *
+     * @param database 数据库
+     * @param segments 片段集合
+     * @param currentRuleConfig 当前规则配置
+     * @param ifNotExists if not exists
+     */
     private static void checkDuplicateRuleNames(final ShardingSphereDatabase database,
                                                 final Collection<ReadwriteSplittingRuleSegment> segments, final ReadwriteSplittingRuleConfiguration currentRuleConfig, final boolean ifNotExists) {
         checkDuplicateRuleNamesWithSelf(database.getName(), segments);
@@ -117,6 +140,12 @@ public final class ReadwriteSplittingRuleStatementChecker {
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code DuplicateRuleException} 说明失败原因.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param segments 片段集合
+     */
     private static void checkDuplicateRuleNamesWithSelf(final String databaseName, final Collection<ReadwriteSplittingRuleSegment> segments) {
         Collection<String> duplicatedRuleNames = getDuplicated(segments.stream().map(ReadwriteSplittingRuleSegment::getName).collect(Collectors.toList()));
         ShardingSpherePreconditions.checkMustEmpty(duplicatedRuleNames, () -> new DuplicateRuleException("Readwrite-splitting", databaseName, duplicatedRuleNames));
@@ -127,6 +156,12 @@ public final class ReadwriteSplittingRuleStatementChecker {
                 .filter(each -> each.getValue() > 1L).map(Entry::getKey).collect(Collectors.toSet());
     }
     
+    /**
+     * 校验失败的分支使用 {@code InvalidRuleConfigurationException} 说明失败原因.
+     *
+     * @param database 数据库
+     * @param segments 片段集合
+     */
     private static void checkDuplicateRuleNamesWithExistsDataSources(final ShardingSphereDatabase database, final Collection<ReadwriteSplittingRuleSegment> segments) {
         Collection<String> currentRuleNames = new HashSet<>();
         ResourceMetaData resourceMetaData = database.getResourceMetaData();
@@ -137,6 +172,13 @@ public final class ReadwriteSplittingRuleStatementChecker {
                 Collections.singleton(String.format("%s already exists in storage unit", toBeCreatedRuleNames))));
     }
     
+    /**
+     * 校验失败的分支使用 {@code DuplicateRuleException} 说明失败原因.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param currentRuleConfig 当前规则配置
+     * @param segments 片段集合
+     */
     private static void checkDuplicateRuleNamesWithRuleConfiguration(final String databaseName, final ReadwriteSplittingRuleConfiguration currentRuleConfig,
                                                                      final Collection<ReadwriteSplittingRuleSegment> segments) {
         Collection<String> currentRuleNames = new LinkedList<>();
@@ -147,6 +189,13 @@ public final class ReadwriteSplittingRuleStatementChecker {
         ShardingSpherePreconditions.checkMustEmpty(toBeCreatedRuleNames, () -> new DuplicateRuleException("Readwrite-splitting", databaseName, toBeCreatedRuleNames));
     }
     
+    /**
+     * 校验失败的分支使用 {@code MissingRequiredStorageUnitsException} 说明失败原因.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param segments 片段集合
+     * @param database 数据库
+     */
     private static void checkDataSourcesExist(final String databaseName, final Collection<ReadwriteSplittingRuleSegment> segments, final ShardingSphereDatabase database) {
         Collection<String> requiredDataSources = new LinkedHashSet<>();
         segments.forEach(each -> {
@@ -157,6 +206,12 @@ public final class ReadwriteSplittingRuleStatementChecker {
         ShardingSpherePreconditions.checkMustEmpty(notExistedDataSources, () -> new MissingRequiredStorageUnitsException(databaseName, notExistedDataSources));
     }
     
+    /**
+     * 取得逻辑数据源集合.
+     *
+     * @param database 数据库
+     * @return 逻辑数据源集合
+     */
     private static Collection<String> getLogicDataSources(final ShardingSphereDatabase database) {
         Collection<String> result = new LinkedHashSet<>();
         for (DataSourceMapperRuleAttribute each : database.getRuleMetaData().getAttributes(DataSourceMapperRuleAttribute.class)) {
@@ -165,6 +220,14 @@ public final class ReadwriteSplittingRuleStatementChecker {
         return result;
     }
     
+    /**
+     * 由 {@link #checkCreation} 和 {@link #checkAlteration} 复用该处理步骤.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param segments 片段集合
+     * @param currentRuleConfig 当前规则配置
+     * @param isCreating is creating
+     */
     private static void checkDuplicatedDataSourceNames(final String databaseName, final Collection<ReadwriteSplittingRuleSegment> segments,
                                                        final ReadwriteSplittingRuleConfiguration currentRuleConfig, final boolean isCreating) {
         Collection<String> existedWriteDataSourceNames = new HashSet<>();
@@ -187,6 +250,13 @@ public final class ReadwriteSplittingRuleStatementChecker {
         return segments.stream().map(ReadwriteSplittingRuleSegment::getName).collect(Collectors.toSet());
     }
     
+    /**
+     * 校验失败的分支使用 {@code DuplicateReadwriteSplittingActualDataSourceException} 说明失败原因.
+     *
+     * @param segments 片段集合
+     * @param databaseName 逻辑数据库名称
+     * @param writeDataSourceNames 写入数据源名称集合
+     */
     private static void checkDuplicateWriteDataSourceNames(final Collection<ReadwriteSplittingRuleSegment> segments, final String databaseName,
                                                            final Collection<String> writeDataSourceNames) {
         for (ReadwriteSplittingRuleSegment each : segments) {
@@ -203,6 +273,13 @@ public final class ReadwriteSplittingRuleStatementChecker {
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code DuplicateReadwriteSplittingActualDataSourceException} 说明失败原因.
+     *
+     * @param segment 语句片段
+     * @param databaseName 逻辑数据库名称
+     * @param readDataSourceNames 读取数据源名称集合
+     */
     private static void checkDuplicateReadDataSourceNames(final ReadwriteSplittingRuleSegment segment, final String databaseName,
                                                           final Collection<String> readDataSourceNames) {
         for (String each : segment.getReadDataSources()) {
@@ -211,6 +288,11 @@ public final class ReadwriteSplittingRuleStatementChecker {
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code MissingRequiredStrategyException} 说明失败原因.
+     *
+     * @param segments 片段集合
+     */
     private static void checkTransactionalReadQueryStrategy(final Collection<ReadwriteSplittingRuleSegment> segments) {
         Collection<String> validStrategyNames = Arrays.stream(TransactionalReadQueryStrategy.values()).map(Enum::name).collect(Collectors.toSet());
         for (ReadwriteSplittingRuleSegment each : segments) {
@@ -221,6 +303,11 @@ public final class ReadwriteSplittingRuleStatementChecker {
         }
     }
     
+    /**
+     * 由 {@link #checkCreation} 和 {@link #checkAlteration} 复用该处理步骤.
+     *
+     * @param segments 片段集合
+     */
     private static void checkLoadBalancers(final Collection<ReadwriteSplittingRuleSegment> segments) {
         for (ReadwriteSplittingRuleSegment each : segments) {
             AlgorithmSegment loadBalancer = each.getLoadBalancer();
@@ -231,6 +318,11 @@ public final class ReadwriteSplittingRuleStatementChecker {
         }
     }
     
+    /**
+     * 检查属性集合.
+     *
+     * @param segment 语句片段
+     */
     private static void checkProperties(final ReadwriteSplittingRuleSegment segment) {
         if ("WEIGHT".equalsIgnoreCase(segment.getLoadBalancer().getName())) {
             ShardingSpherePreconditions.checkNotEmpty(segment.getLoadBalancer().getProps(), () -> new InvalidAlgorithmDefinitionException("Load balancer", segment.getLoadBalancer().getName()));
@@ -238,6 +330,11 @@ public final class ReadwriteSplittingRuleStatementChecker {
         }
     }
     
+    /**
+     * 检查数据源.
+     *
+     * @param ruleSegment 规则片段
+     */
     private static void checkDataSource(final ReadwriteSplittingRuleSegment ruleSegment) {
         Collection<String> weightKeys = ruleSegment.getLoadBalancer().getProps().stringPropertyNames();
         weightKeys.forEach(each -> ShardingSpherePreconditions.checkContains(ruleSegment.getReadDataSources(), each,

@@ -23,6 +23,7 @@ import org.apache.shardingsphere.infra.exception.external.sql.type.generic.Gener
 import java.sql.SQLException;
 
 /**
+ * 报告 {@code SQLWrapper} 错误。
  * SQL wrapper exception.
  */
 public final class SQLWrapperException extends GenericSQLException {

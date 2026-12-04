@@ -29,6 +29,7 @@ import java.util.Map.Entry;
 import java.util.Set;
 
 /**
+ * 从 {@link #validate} 可进入MCP 服务的处理逻辑。
  * Validator for MCP tool input schema contracts supported by the runtime.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -42,9 +43,10 @@ public final class MCPToolInputSchemaValidator {
     private static final Collection<String> SUPPORTED_TYPES = Set.of("string", "integer", "number", "boolean", "array", "object");
     
     /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因。
      * Validate one tool input schema.
      *
-     * @param descriptor tool descriptor
+     * @param descriptor 描述符 (tool descriptor)
      */
     public static void validate(final MCPToolDescriptor descriptor) {
         Map<String, Object> inputSchema = descriptor.getInputSchema();
@@ -64,6 +66,13 @@ public final class MCPToolInputSchemaValidator {
         validateSchema(descriptor, inputSchema, "inputSchema");
     }
     
+    /**
+     * 校验Schema.
+     *
+     * @param descriptor 描述符
+     * @param schema Schema
+     * @param path 路径
+     */
     private static void validateSchema(final MCPToolDescriptor descriptor, final Map<?, ?> schema, final String path) {
         for (Object each : schema.keySet()) {
             String fieldName = String.valueOf(each);
@@ -80,6 +89,13 @@ public final class MCPToolInputSchemaValidator {
         validateAnnotations(descriptor, schema, path);
     }
     
+    /**
+     * 满足 {@code !schema.containsKey("type")}时提前结束本次处理.
+     *
+     * @param descriptor 描述符
+     * @param schema Schema
+     * @param path 路径
+     */
     private static void validateType(final MCPToolDescriptor descriptor, final Map<?, ?> schema, final String path) {
         if (!schema.containsKey("type")) {
             return;
@@ -89,6 +105,13 @@ public final class MCPToolInputSchemaValidator {
                 () -> new IllegalStateException(String.format("Tool `%s` inputSchema at `%s` uses unsupported type `%s`.", descriptor.getName(), path, type)));
     }
     
+    /**
+     * 满足 {@code !schema.containsKey("properties")}时提前结束本次处理.
+     *
+     * @param descriptor 描述符
+     * @param schema Schema
+     * @param path 路径
+     */
     private static void validateProperties(final MCPToolDescriptor descriptor, final Map<?, ?> schema, final String path) {
         if (!schema.containsKey("properties")) {
             return;
@@ -112,6 +135,13 @@ public final class MCPToolInputSchemaValidator {
         }
     }
     
+    /**
+     * 满足 {@code !schema.containsKey("required")}时提前结束本次处理.
+     *
+     * @param descriptor 描述符
+     * @param schema Schema
+     * @param path 路径
+     */
     private static void validateRequired(final MCPToolDescriptor descriptor, final Map<?, ?> schema, final String path) {
         if (!schema.containsKey("required")) {
             return;
@@ -131,6 +161,13 @@ public final class MCPToolInputSchemaValidator {
                 () -> new IllegalStateException(String.format("Tool `%s` inputSchema at `%s.required` references an undeclared property.", descriptor.getName(), path)));
     }
     
+    /**
+     * 满足 {@code !schema.containsKey("items")}时提前结束本次处理.
+     *
+     * @param descriptor 描述符
+     * @param schema Schema
+     * @param path 路径
+     */
     private static void validateItems(final MCPToolDescriptor descriptor, final Map<?, ?> schema, final String path) {
         if (!schema.containsKey("items")) {
             return;
@@ -143,6 +180,13 @@ public final class MCPToolInputSchemaValidator {
         validateSchema(descriptor, (Map<?, ?>) items, path + ".items");
     }
     
+    /**
+     * 满足 {@code !schema.containsKey("additionalProperties")}时提前结束本次处理.
+     *
+     * @param descriptor 描述符
+     * @param schema Schema
+     * @param path 路径
+     */
     private static void validateAdditionalProperties(final MCPToolDescriptor descriptor, final Map<?, ?> schema, final String path) {
         if (!schema.containsKey("additionalProperties")) {
             return;
@@ -157,6 +201,13 @@ public final class MCPToolInputSchemaValidator {
         }
     }
     
+    /**
+     * 满足 {@code !schema.containsKey("enum")}时提前结束本次处理.
+     *
+     * @param descriptor 描述符
+     * @param schema Schema
+     * @param path 路径
+     */
     private static void validateEnum(final MCPToolDescriptor descriptor, final Map<?, ?> schema, final String path) {
         if (!schema.containsKey("enum")) {
             return;
@@ -169,6 +220,13 @@ public final class MCPToolInputSchemaValidator {
                 () -> new IllegalStateException(String.format("Tool `%s` inputSchema at `%s.enum` must contain unique values.", descriptor.getName(), path)));
     }
     
+    /**
+     * 校验整数.
+     *
+     * @param descriptor 描述符
+     * @param schema Schema
+     * @param path 路径
+     */
     private static void validateInteger(final MCPToolDescriptor descriptor, final Map<?, ?> schema, final String path) {
         boolean hasMinimum = schema.containsKey("minimum");
         boolean hasMaximum = schema.containsKey("maximum");
@@ -189,6 +247,13 @@ public final class MCPToolInputSchemaValidator {
         }
     }
     
+    /**
+     * 校验整数范围.
+     *
+     * @param descriptor 描述符
+     * @param schema Schema
+     * @param path 路径
+     */
     private static void validateIntegerRange(final MCPToolDescriptor descriptor, final Map<?, ?> schema, final String path) {
         Object minimum = schema.get("minimum");
         Object maximum = schema.get("maximum");
@@ -198,6 +263,14 @@ public final class MCPToolInputSchemaValidator {
                 () -> new IllegalStateException(String.format("Tool `%s` inputSchema at `%s` minimum must not exceed maximum.", descriptor.getName(), path)));
     }
     
+    /**
+     * 满足 {@code !hasRange}时提前结束本次处理.
+     *
+     * @param descriptor 描述符
+     * @param schema Schema
+     * @param path 路径
+     * @param hasRange has range
+     */
     private static void validateIntegerDefault(final MCPToolDescriptor descriptor, final Map<?, ?> schema, final String path, final boolean hasRange) {
         Object defaultValue = schema.get("default");
         ShardingSpherePreconditions.checkState(isSupportedIntegerValue(defaultValue),
@@ -212,6 +285,13 @@ public final class MCPToolInputSchemaValidator {
                 () -> new IllegalStateException(String.format("Tool `%s` inputSchema at `%s.default` must be within the declared range.", descriptor.getName(), path)));
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因.
+     *
+     * @param descriptor 描述符
+     * @param schema Schema
+     * @param path 路径
+     */
     private static void validateAnnotations(final MCPToolDescriptor descriptor, final Map<?, ?> schema, final String path) {
         ShardingSpherePreconditions.checkState(!schema.containsKey("description") || schema.get("description") instanceof String,
                 () -> new IllegalStateException(String.format("Tool `%s` inputSchema at `%s.description` must be a string.", descriptor.getName(), path)));
@@ -219,6 +299,12 @@ public final class MCPToolInputSchemaValidator {
                 () -> new IllegalStateException(String.format("Tool `%s` inputSchema at `%s.examples` must be an array.", descriptor.getName(), path)));
     }
     
+    /**
+     * 由 {@link #validateIntegerRange} 和 {@link #validateIntegerDefault} 复用该处理步骤.
+     *
+     * @param value 值
+     * @return 条件满足时返回 true
+     */
     private static boolean isSupportedIntegerValue(final Object value) {
         if (!(value instanceof Byte || value instanceof Short || value instanceof Integer || value instanceof Long || value instanceof BigInteger)) {
             return false;
@@ -227,6 +313,12 @@ public final class MCPToolInputSchemaValidator {
         return actual.compareTo(BigInteger.valueOf(Integer.MIN_VALUE)) >= 0 && actual.compareTo(BigInteger.valueOf(Integer.MAX_VALUE)) <= 0;
     }
     
+    /**
+     * 由 {@link #validateIntegerRange} 和 {@link #validateIntegerDefault} 复用该处理步骤.
+     *
+     * @param value 值
+     * @return {@code BigInteger} 类型的结果
+     */
     private static BigInteger toBigInteger(final Object value) {
         return value instanceof BigInteger bigInteger ? bigInteger : BigInteger.valueOf(((Number) value).longValue());
     }

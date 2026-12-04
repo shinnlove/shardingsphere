@@ -24,6 +24,7 @@ import org.apache.shardingsphere.infra.executor.sql.execute.result.query.type.me
 import java.util.List;
 
 /**
+ * 扩展 {@link AbstractMemoryQueryResult}，提供 {@code RawMemoryQueryResult} 的专用实现。
  * Raw query result for memory loading.
  */
 public final class RawMemoryQueryResult extends AbstractMemoryQueryResult {

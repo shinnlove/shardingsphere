@@ -32,16 +32,27 @@ import org.apache.shardingsphere.mode.event.DataChangedEvent;
 import java.util.regex.Pattern;
 
 /**
+ * 通过 {@link PipelineMetaDataChangedEventHandler} 服务描述文件注册的提供者。
  * Config meta data changed event handler.
  */
 @Slf4j
 public final class ConfigMetaDataChangedEventHandler implements PipelineMetaDataChangedEventHandler {
     
+    /**
+     * 取得键匹配模式.
+     *
+     * @see PipelineMetaDataChangedEventHandler#getKeyPattern
+     */
     @Override
     public Pattern getKeyPattern() {
         return PipelineMetaDataNode.CONFIG_PATTERN;
     }
     
+    /**
+     * 在处理过程中构造 {@link JobConfigurationChangedProcessEngine}.
+     *
+     * @see PipelineMetaDataChangedEventHandler#handle
+     */
     @SuppressWarnings("unchecked")
     @Override
     public void handle(final String jobId, final DataChangedEvent event) {

@@ -22,10 +22,16 @@ import org.apache.shardingsphere.encrypt.yaml.config.rule.YamlEncryptColumnItemR
 import org.apache.shardingsphere.infra.util.yaml.swapper.YamlConfigurationSwapper;
 
 /**
+ * 将 YAML 节点转换为 {@code EncryptColumnItemRuleConfiguration}，供规则或配置的 Java API 使用。
  * YAML encrypt column item rule configuration swapper.
  */
 public final class YamlEncryptColumnItemRuleConfigurationSwapper implements YamlConfigurationSwapper<YamlEncryptColumnItemRuleConfiguration, EncryptColumnItemRuleConfiguration> {
     
+    /**
+     * 将 Java 配置写成对应的 YAML 配置节点.
+     *
+     * @see YamlConfigurationSwapper#swapToYamlConfiguration
+     */
     @Override
     public YamlEncryptColumnItemRuleConfiguration swapToYamlConfiguration(final EncryptColumnItemRuleConfiguration data) {
         YamlEncryptColumnItemRuleConfiguration result = new YamlEncryptColumnItemRuleConfiguration();
@@ -34,6 +40,11 @@ public final class YamlEncryptColumnItemRuleConfigurationSwapper implements Yaml
         return result;
     }
     
+    /**
+     * 创建 {@link EncryptColumnItemRuleConfiguration} 作为返回值.
+     *
+     * @see YamlConfigurationSwapper#swapToObject
+     */
     @Override
     public EncryptColumnItemRuleConfiguration swapToObject(final YamlEncryptColumnItemRuleConfiguration yamlConfig) {
         return new EncryptColumnItemRuleConfiguration(yamlConfig.getName(), yamlConfig.getEncryptorName());

@@ -21,12 +21,18 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.sharding.exception.ShardingSQLException;
 
 /**
+ * 在 数据分片 路径上报告 {@code DataNodeGenerate} 错误。
  * Data node generate exception.
  */
 public final class DataNodeGenerateException extends ShardingSQLException {
     
     private static final long serialVersionUID = -1000865538051567910L;
     
+    /**
+     * 以 {@code XOpenSQLState.NOT_FOUND} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param dataNode 实际数据节点
+     */
     public DataNodeGenerateException(final String dataNode) {
         super(XOpenSQLState.NOT_FOUND, 2, "Can not find data source in sharding rule, invalid actual data node '%s'.", dataNode);
     }

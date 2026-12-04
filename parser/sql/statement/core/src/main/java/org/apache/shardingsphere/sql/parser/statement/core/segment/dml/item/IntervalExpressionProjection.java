@@ -25,14 +25,17 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.interval.
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.interval.IntervalYearToMonthExpression;
 
 /**
+ * 在语法树中表示 {@code INTERVAL EXPRESSION PROJECTION} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Between expression.
  */
 @RequiredArgsConstructor
 @Getter
 public final class IntervalExpressionProjection implements ExpressionSegment, ProjectionSegment {
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     private final ExpressionSegment left;
@@ -49,11 +52,21 @@ public final class IntervalExpressionProjection implements ExpressionSegment, Pr
     @Setter
     private IntervalYearToMonthExpression yearToMonthExpression;
     
+    /**
+     * 返回表达式.
+     *
+     * @see ExpressionSegment#getText
+     */
     @Override
     public String getText() {
         return expression;
     }
     
+    /**
+     * 取得结果列标签.
+     *
+     * @see ProjectionSegment#getColumnLabel
+     */
     @Override
     public String getColumnLabel() {
         return getText();

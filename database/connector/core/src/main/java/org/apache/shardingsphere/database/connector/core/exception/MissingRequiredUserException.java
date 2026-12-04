@@ -21,12 +21,18 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.MetaDataSQLException;
 
 /**
+ * 在 数据库方言适配 路径上报告 {@code MissingRequiredUser} 错误。
  * Missing required user exception.
  */
 public final class MissingRequiredUserException extends MetaDataSQLException {
     
     private static final long serialVersionUID = -656859547059598488L;
     
+    /**
+     * 以 {@code XOpenSQLState.NOT_FOUND} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param username 用户名
+     */
     public MissingRequiredUserException(final String username) {
         super(XOpenSQLState.NOT_FOUND, 7, "User '%s' does exist", username);
     }

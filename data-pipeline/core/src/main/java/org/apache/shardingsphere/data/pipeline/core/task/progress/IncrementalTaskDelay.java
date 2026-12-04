@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
+ * 数据管道中的{@code IncrementalTaskDelay}，保存{@code lastEventTimestamps}、{@code latestActiveTimeMillis}。
  * Incremental task delay.
  */
 @Getter

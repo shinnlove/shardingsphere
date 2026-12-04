@@ -47,6 +47,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 /**
+ * 数据管道中的{@code StandardPipelineTableMetaDataLoader}，保存数据源、{@code tableIdentifierCasePolicy}、{@code tableMetaDataMap}。
  * Standard pipeline table meta data loader.
  */
 @RequiredArgsConstructor
@@ -59,6 +60,11 @@ public final class StandardPipelineTableMetaDataLoader implements PipelineTableM
     
     private final Map<TableMetaDataCacheKey, PipelineTableMetaData> tableMetaDataMap = new ConcurrentHashMap<>();
     
+    /**
+     * 结果有值时返回 {@code result}.
+     *
+     * @see PipelineTableMetaDataLoader#getTableMetaData
+     */
     @Override
     public PipelineTableMetaData getTableMetaData(final String schemaName, final String tableName) {
         String qualifiedSchemaName = getQualifiedSchemaName(schemaName, new DatabaseTypeRegistry(dataSource.getDatabaseType()));
@@ -78,6 +84,13 @@ public final class StandardPipelineTableMetaDataLoader implements PipelineTableM
         return result;
     }
     
+    /**
+     * 加载表元数据.
+     *
+     * @param schemaName Schema 名称
+     * @param tableName 表名
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void loadTableMetaData(final String schemaName, final String tableName) throws SQLException {
         try (Connection connection = dataSource.getConnection()) {
             Map<ShardingSphereIdentifier, PipelineTableMetaData> loadedTableMetaData = loadTableMetaData(connection, schemaName, tableName);
@@ -85,6 +98,15 @@ public final class StandardPipelineTableMetaDataLoader implements PipelineTableM
         }
     }
     
+    /**
+     * 加载表元数据.
+     *
+     * @param connection 数据库连接
+     * @param schemaName Schema 名称
+     * @param tableNamePattern 表名匹配模式
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Map<ShardingSphereIdentifier, PipelineTableMetaData> loadTableMetaData(final Connection connection, final String schemaName, final String tableNamePattern) throws SQLException {
         Collection<String> tableNames = new LinkedList<>();
         try (ResultSet resultSet = connection.getMetaData().getTables(connection.getCatalog(), schemaName, tableNamePattern, null)) {
@@ -121,6 +143,15 @@ public final class StandardPipelineTableMetaDataLoader implements PipelineTableM
         return result;
     }
     
+    /**
+     * 加载主键键集合.
+     *
+     * @param connection 数据库连接
+     * @param schemaName Schema 名称
+     * @param tableName 表名
+     * @return 结果集合，元素类型为 {@code ShardingSphereIdentifier}
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Collection<ShardingSphereIdentifier> loadPrimaryKeys(final Connection connection, final String schemaName, final String tableName) throws SQLException {
         SortedMap<Short, ShardingSphereIdentifier> result = new TreeMap<>();
         try (ResultSet resultSet = connection.getMetaData().getPrimaryKeys(connection.getCatalog(), schemaName, tableName)) {
@@ -131,6 +162,15 @@ public final class StandardPipelineTableMetaDataLoader implements PipelineTableM
         return result.values();
     }
     
+    /**
+     * 加载唯一键集合.
+     *
+     * @param connection 数据库连接
+     * @param schemaName Schema 名称
+     * @param tableName 表名
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Map<ShardingSphereIdentifier, Collection<ShardingSphereIdentifier>> loadUniqueKeys(final Connection connection, final String schemaName, final String tableName) throws SQLException {
         Map<String, SortedMap<Short, ShardingSphereIdentifier>> orderedColumnsOfIndexes = new LinkedHashMap<>();
         // Set approximate=true to avoid Oracle driver 19 run `analyze table`
@@ -156,6 +196,13 @@ public final class StandardPipelineTableMetaDataLoader implements PipelineTableM
         return null == schemaName || !databaseTypeRegistry.getDialectDatabaseMetaData().getSchemaOption().isSchemaAvailable() ? null : schemaName;
     }
     
+    /**
+     * 结果有值时返回 {@code result}.
+     *
+     * @param schemaName Schema 名称
+     * @param tableName 表名
+     * @return {@code PipelineTableMetaData} 类型的结果
+     */
     private PipelineTableMetaData findTableMetaData(final String schemaName, final String tableName) {
         PipelineTableMetaData result = tableMetaDataMap.get(new TableMetaDataCacheKey(schemaName, tableName));
         if (null != result) {
@@ -170,6 +217,11 @@ public final class StandardPipelineTableMetaDataLoader implements PipelineTableM
         return storedTableName.equals(tableName) || getTableIdentifierCasePolicy().matches(storedTableName, tableName, QuoteCharacter.NONE);
     }
     
+    /**
+     * 上层入口见 {@link #isSameTable}.
+     *
+     * @return 结果
+     */
     private IdentifierCasePolicy getTableIdentifierCasePolicy() {
         IdentifierCasePolicy result = tableIdentifierCasePolicy;
         if (null == result) {
@@ -184,6 +236,9 @@ public final class StandardPipelineTableMetaDataLoader implements PipelineTableM
         return result;
     }
     
+    /**
+     * 数据管道中的{@code TableMetaDataCacheKey}，保存Schema 名称、表名.
+     */
     @RequiredArgsConstructor
     @EqualsAndHashCode
     private static final class TableMetaDataCacheKey {

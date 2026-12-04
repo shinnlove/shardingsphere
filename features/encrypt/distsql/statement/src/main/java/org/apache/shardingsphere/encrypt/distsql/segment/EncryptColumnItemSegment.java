@@ -23,6 +23,7 @@ import org.apache.shardingsphere.distsql.segment.AlgorithmSegment;
 import org.apache.shardingsphere.distsql.segment.DistSQLSegment;
 
 /**
+ * 列加密中的{@code EncryptColumnItemSegment}，保存名称、{@code encryptor}。
  * Encrypt column item segment.
  */
 @RequiredArgsConstructor

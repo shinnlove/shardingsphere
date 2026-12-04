@@ -23,6 +23,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.mysql.ingest.incremental.client.netty.MySQLNegotiateHandler#channelRead} 构造。
  * MySQL server version.
  */
 @Slf4j
@@ -51,6 +52,7 @@ public final class MySQLServerVersion {
     }
     
     /**
+     * 满足 {@code this.major < major}时返回 {@code false}。
      * Whether to greater than or equal to current version.
      *
      * @param major the major

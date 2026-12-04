@@ -25,6 +25,7 @@ import org.apache.shardingsphere.distsql.segment.DistSQLSegment;
 import java.util.Collection;
 
 /**
+ * 读写分离中的{@code ReadwriteSplittingRuleSegment}，保存名称、{@code writeDataSource}、{@code readDataSources}。
  * Readwrite-splitting rule segment.
  */
 @RequiredArgsConstructor

@@ -21,12 +21,20 @@ import org.apache.shardingsphere.infra.algorithm.core.ShardingSphereAlgorithm;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 报告 {@code AlgorithmInitialization} 错误。
  * Algorithm initialization exception.
  */
 public final class AlgorithmInitializationException extends AlgorithmDefinitionException {
     
     private static final long serialVersionUID = -7634670846091616790L;
     
+    /**
+     * 以 {@code XOpenSQLState.CHECK_OPTION_VIOLATION} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param algorithm 算法
+     * @param reason reason
+     * @param args 调用参数
+     */
     public AlgorithmInitializationException(final ShardingSphereAlgorithm algorithm, final String reason, final Object... args) {
         super(XOpenSQLState.CHECK_OPTION_VIOLATION, 0, "Algorithm '%s' initialization failed, reason is: %s.", algorithm.getClass().getSimpleName(), String.format(reason, args));
     }

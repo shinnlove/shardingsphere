@@ -25,19 +25,23 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 框架 SPI 的发现入口。按接口缓存注册信息，具体提供者由 {@link RegisteredShardingSphereSPI} 使用 JDK ServiceLoader 发现。
  * ShardingSphere service loader.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ShardingSphereServiceLoader {
     
+    /** 服务接口到已发现实现信息的缓存.  */
     private static final Map<Class<?>, RegisteredShardingSphereSPI<?>> REGISTERED_SERVICES = new ConcurrentHashMap<>();
     
+    /** 首次建立服务注册项时使用的互斥锁.  */
     private static final Object LOAD_LOCK = new Object();
     
     /**
+     * 根据服务接口取得可用实现。返回实例是否复用由注册项按接口的 SingletonSPI 标记决定。
      * Get service instances.
      *
-     * @param serviceInterface service interface
+     * @param serviceInterface 需要查找的 SPI 接口 (service interface)
      * @param <T> type of ShardingSphere SPI
      * @return service instances
      */
@@ -48,6 +52,13 @@ public final class ShardingSphereServiceLoader {
     
     /*
      * @see <a href="https://bugs.openjdk.java.net/browse/JDK-8161372">JDK-8161372</a>
+     */
+    /**
+     * 先读注册表，缺失时在锁内再次检查并加载.同一接口的注册信息可被后续查找复用.
+     *
+     * @param serviceInterface 需要查找的 SPI 接口
+     * @param <T> 此调用使用的类型参数
+     * @return 已注册SPI
      */
     private static <T extends ShardingSphereSPI> RegisteredShardingSphereSPI<?> getRegisteredSPI(final Class<T> serviceInterface) {
         RegisteredShardingSphereSPI<?> result = REGISTERED_SERVICES.get(serviceInterface);

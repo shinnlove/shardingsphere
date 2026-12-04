@@ -52,6 +52,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.tcl.xa
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.tcl.xa.XARollbackStatement;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitSetTransaction} 处理 {@code SetTransaction} 语法分支。
  * TCL statement visitor for PostgreSQL.
  */
 public final class PostgreSQLTCLStatementVisitor extends PostgreSQLStatementVisitor implements TCLStatementVisitor {
@@ -60,6 +61,9 @@ public final class PostgreSQLTCLStatementVisitor extends PostgreSQLStatementVisi
         super(databaseType);
     }
     
+    /**
+     * 访问 {@code SetTransaction} 语法节点，构造 {@code SetTransactionStatement}.
+     */
     @Override
     public ASTNode visitSetTransaction(final SetTransactionContext ctx) {
         SetTransactionStatement result = new SetTransactionStatement(getDatabaseType());
@@ -71,6 +75,12 @@ public final class PostgreSQLTCLStatementVisitor extends PostgreSQLStatementVisi
         return result;
     }
     
+    /**
+     * 当前语法规则的解析上下文为空时返回 {@code null}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code TransactionIsolationLevel} 类型的结果
+     */
     private TransactionIsolationLevel getTransactionIsolationLevel(final IsoLevelContext ctx) {
         if (null == ctx) {
             return null;
@@ -90,6 +100,12 @@ public final class PostgreSQLTCLStatementVisitor extends PostgreSQLStatementVisi
         return null;
     }
     
+    /**
+     * 当前语法规则的解析上下文为空时返回 {@code null}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 事务访问类型
+     */
     private TransactionAccessType getTransactionAccessType(final TransactionModeItemContext ctx) {
         if (null == ctx) {
             return null;
@@ -103,66 +119,105 @@ public final class PostgreSQLTCLStatementVisitor extends PostgreSQLStatementVisi
         return null;
     }
     
+    /**
+     * 访问 {@code BeginTransaction} 语法节点，构造 {@code BeginTransactionStatement}.
+     */
     @Override
     public ASTNode visitBeginTransaction(final BeginTransactionContext ctx) {
         return new BeginTransactionStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code Commit} 语法节点，构造 {@code CommitStatement}.
+     */
     @Override
     public ASTNode visitCommit(final CommitContext ctx) {
         return new CommitStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code Rollback} 语法节点，构造 {@code RollbackStatement}.
+     */
     @Override
     public ASTNode visitRollback(final RollbackContext ctx) {
         return new RollbackStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code Abort} 语法节点，构造 {@code RollbackStatement}.
+     */
     @Override
     public ASTNode visitAbort(final AbortContext ctx) {
         return new RollbackStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code Savepoint} 语法节点，构造 {@code SavepointStatement}.
+     */
     @Override
     public ASTNode visitSavepoint(final SavepointContext ctx) {
         return new SavepointStatement(getDatabaseType(), ctx.colId().getText());
     }
     
+    /**
+     * 访问 {@code RollbackToSavepoint} 语法节点，构造 {@code RollbackStatement}.
+     */
     @Override
     public ASTNode visitRollbackToSavepoint(final RollbackToSavepointContext ctx) {
         return new RollbackStatement(getDatabaseType(), ctx.colId().getText());
     }
     
+    /**
+     * 访问 {@code ReleaseSavepoint} 语法节点，构造 {@code ReleaseSavepointStatement}.
+     */
     @Override
     public ASTNode visitReleaseSavepoint(final ReleaseSavepointContext ctx) {
         return new ReleaseSavepointStatement(getDatabaseType(), ctx.colId().getText());
     }
     
+    /**
+     * 访问 {@code StartTransaction} 语法节点，构造 {@code StartTransactionStatement}.
+     */
     @Override
     public ASTNode visitStartTransaction(final StartTransactionContext ctx) {
         return new StartTransactionStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code End} 语法节点，构造 {@code CommitStatement}.
+     */
     @Override
     public ASTNode visitEnd(final EndContext ctx) {
         return new CommitStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code SetConstraints} 语法节点，构造 {@code SetConstraintsStatement}.
+     */
     @Override
     public ASTNode visitSetConstraints(final SetConstraintsContext ctx) {
         return new SetConstraintsStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code PrepareTransaction} 语法节点，构造 {@code XAPrepareStatement}.
+     */
     @Override
     public ASTNode visitPrepareTransaction(final PrepareTransactionContext ctx) {
         return new XAPrepareStatement(getDatabaseType(), ctx.gid().getText());
     }
     
+    /**
+     * 访问 {@code CommitPrepared} 语法节点，构造 {@code XACommitStatement}.
+     */
     @Override
     public ASTNode visitCommitPrepared(final CommitPreparedContext ctx) {
         return new XACommitStatement(getDatabaseType(), ctx.gid().getText());
     }
     
+    /**
+     * 访问 {@code RollbackPrepared} 语法节点，构造 {@code XARollbackStatement}.
+     */
     @Override
     public ASTNode visitRollbackPrepared(final RollbackPreparedContext ctx) {
         return new XARollbackStatement(getDatabaseType(), ctx.gid().getText());

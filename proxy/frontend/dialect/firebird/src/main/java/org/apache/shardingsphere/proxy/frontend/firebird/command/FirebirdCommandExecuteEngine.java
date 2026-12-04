@@ -47,22 +47,32 @@ import java.sql.SQLException;
 import java.util.Optional;
 
 /**
+ * 扩展 {@link CommandExecuteEngine}，提供 {@code FirebirdCommandExecuteEngine} 的专用实现。
  * Command execute engine for Firebird.
  */
 @Slf4j
 public final class FirebirdCommandExecuteEngine implements CommandExecuteEngine {
     
+    /**
+     * 此方法实现 {@link CommandExecuteEngine#getCommandPacketType} 定义的契约.
+     */
     @Override
     public FirebirdCommandPacketType getCommandPacketType(final PacketPayload payload) {
         return FirebirdCommandPacketType.valueOf(payload.getByteBuf().getInt(payload.getByteBuf().readerIndex()));
     }
     
+    /**
+     * 此方法实现 {@link CommandExecuteEngine#getCommandPacket} 定义的契约.
+     */
     @Override
     public FirebirdCommandPacket getCommandPacket(final PacketPayload payload, final CommandPacketType type, final ConnectionSession connectionSession) {
         return FirebirdCommandPacketFactory.newInstance((FirebirdCommandPacketType) type, (FirebirdPacketPayload) payload,
                 FirebirdConnectionProtocolVersion.getInstance().getProtocolVersion(connectionSession.getConnectionId()), connectionSession.getConnectionId());
     }
     
+    /**
+     * 此方法实现 {@link CommandExecuteEngine#getCommandExecutor} 定义的契约.
+     */
     @Override
     @HighFrequencyInvocation
     public CommandExecutor getCommandExecutor(final CommandPacketType type, final CommandPacket packet, final ConnectionSession connectionSession) {
@@ -70,6 +80,13 @@ public final class FirebirdCommandExecuteEngine implements CommandExecuteEngine 
         return FirebirdCommandExecutorFactory.newInstance((FirebirdCommandPacketType) type, packet, connectionSession);
     }
     
+    /**
+     * 满足 {@code !log.isDebugEnabled()}时提前结束本次处理.
+     *
+     * @param type 类型
+     * @param packet 协议包
+     * @param connectionSession 客户端连接会话
+     */
     private void logCommand(final CommandPacketType type, final CommandPacket packet, final ConnectionSession connectionSession) {
         if (!log.isDebugEnabled()) {
             return;
@@ -91,16 +108,31 @@ public final class FirebirdCommandExecuteEngine implements CommandExecuteEngine 
         }
     }
     
+    /**
+     * 取 {@code FirebirdErrorPacketFactory.newInstance} 的返回值作为本次调用结果.
+     *
+     * @see CommandExecuteEngine#getErrorPacket
+     */
     @Override
     public FirebirdPacket getErrorPacket(final Exception cause) {
         return FirebirdErrorPacketFactory.newInstance(cause);
     }
     
+    /**
+     * 取 {@code Optional.empty} 的返回值作为本次调用结果.
+     *
+     * @see CommandExecuteEngine#getOtherPacket
+     */
     @Override
     public Optional<DatabasePacket> getOtherPacket(final ConnectionSession connectionSession) {
         return Optional.empty();
     }
     
+    /**
+     * 写入查询数据.
+     *
+     * @see CommandExecuteEngine#writeQueryData
+     */
     @Override
     public void writeQueryData(final ChannelHandlerContext context,
                                final ProxyDatabaseConnectionManager databaseConnectionManager, final QueryCommandExecutor queryCommandExecutor, final int headerPackagesCount) throws SQLException {

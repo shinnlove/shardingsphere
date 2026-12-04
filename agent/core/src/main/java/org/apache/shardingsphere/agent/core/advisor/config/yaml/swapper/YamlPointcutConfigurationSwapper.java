@@ -35,6 +35,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
+ * 处理 YAML 表示和配置对象之间的映射。
  * YAML pointcut configuration swapper.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -58,12 +59,26 @@ public final class YamlPointcutConfigurationSwapper {
         return Optional.empty();
     }
     
+    /**
+     * 为 {@link #swap} 计算所需结果，返回路径使用 {@code appendReturns(yamlConfig, result)}.
+     *
+     * @param yamlConfig YAML 配置对象
+     * @param pointcut pointcut
+     * @return {@code ElementMatcher<MethodDescription>} 类型的结果
+     */
     private static ElementMatcher<MethodDescription> createElementMatcher(final YamlPointcutConfiguration yamlConfig, final Junction<MethodDescription> pointcut) {
         Junction<MethodDescription> result = appendMethodModifiers(yamlConfig.getModifiers(), pointcut);
         result = appendParameters(yamlConfig, result);
         return appendReturns(yamlConfig, result);
     }
     
+    /**
+     * {@code methodModifiers}为空时返回 {@code result}.
+     *
+     * @param methodModifiers method modifiers
+     * @param pointcut pointcut
+     * @return 结果
+     */
     private static Junction<MethodDescription> appendMethodModifiers(final String methodModifiers, final Junction<MethodDescription> pointcut) {
         Junction<MethodDescription> result = pointcut;
         if (null == methodModifiers) {
@@ -79,6 +94,12 @@ public final class YamlPointcutConfigurationSwapper {
         return result;
     }
     
+    /**
+     * 查找模式.
+     *
+     * @param mode 模式
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<Mode> findMode(final String mode) {
         try {
             return Optional.of(Mode.valueOf(mode.toUpperCase()));
@@ -88,6 +109,11 @@ public final class YamlPointcutConfigurationSwapper {
         return Optional.empty();
     }
     
+    /**
+     * 为 {@link #findMode} 计算所需结果，返回路径使用 {@code String.join(",", result)}.
+     *
+     * @return {@code String} 类型的结果
+     */
     private static String getValidValues() {
         Collection<String> result = new LinkedList<>();
         for (Mode each : Mode.values()) {
@@ -96,6 +122,13 @@ public final class YamlPointcutConfigurationSwapper {
         return String.join(",", result);
     }
     
+    /**
+     * 上层入口见 {@link #createElementMatcher}.
+     *
+     * @param yamlConfig YAML 配置对象
+     * @param pointcut pointcut
+     * @return 结果
+     */
     private static Junction<MethodDescription> appendParameters(final YamlPointcutConfiguration yamlConfig, final Junction<MethodDescription> pointcut) {
         Junction<MethodDescription> result = pointcut;
         if (null != yamlConfig.getParamLength() && 0 <= yamlConfig.getParamLength()) {
@@ -107,6 +140,13 @@ public final class YamlPointcutConfigurationSwapper {
         return result;
     }
     
+    /**
+     * 满足 {@code null == yamlConfig.getReturnType()}时返回 {@code result}.
+     *
+     * @param yamlConfig YAML 配置对象
+     * @param pointcut pointcut
+     * @return 结果
+     */
     private static Junction<MethodDescription> appendReturns(final YamlPointcutConfiguration yamlConfig, final Junction<MethodDescription> pointcut) {
         Junction<MethodDescription> result = pointcut;
         if (null == yamlConfig.getReturnType()) {

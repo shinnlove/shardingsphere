@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * Agent 插件中的{@code TargetAdviceMethod}，保存名称。
  * Target advice method.
  */
 @RequiredArgsConstructor

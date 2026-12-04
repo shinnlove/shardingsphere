@@ -31,6 +31,7 @@ import java.util.Collections;
 import java.util.Optional;
 
 /**
+ * 表示 {@code COMMENT} 的语句模型。解析结果中的{@code table}、{@code column}、{@code comment} 由这个节点保存。
  * Comment statement.
  */
 @Getter
@@ -46,6 +47,15 @@ public final class CommentStatement extends DDLStatement {
     
     private final SQLStatementAttributes attributes;
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param table 表
+     * @param column 列
+     * @param comment comment
+     * @param indexType 索引类型
+     */
     @Builder
     private CommentStatement(final DatabaseType databaseType, final SimpleTableSegment table, final ColumnSegment column, final IdentifierValue comment, final IndexTypeSegment indexType) {
         super(databaseType);
@@ -57,6 +67,7 @@ public final class CommentStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get index type.
      *
      * @return index type

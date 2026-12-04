@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.database.exception.core.exception.SQLDialectException;
 
 /**
+ * 报告 {@code AccessDenied} 错误。
  * Access denied exception.
  */
 @RequiredArgsConstructor

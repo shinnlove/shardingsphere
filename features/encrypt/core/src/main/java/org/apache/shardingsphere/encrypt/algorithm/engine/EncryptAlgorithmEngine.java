@@ -32,6 +32,7 @@ import java.util.Locale;
 import java.util.Optional;
 
 /**
+ * 从 {@link #encrypt} 可进入列加密的处理逻辑。
  * Encrypt algorithm engine.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -58,11 +59,12 @@ public final class EncryptAlgorithmEngine {
     }
     
     /**
+     * {@code cipherValue}为空时返回 {@code null}。
      * Decrypt.
      *
-     * @param encryptAlgorithm encrypt algorithm
+     * @param encryptAlgorithm 加密算法 (encrypt algorithm)
      * @param cipherValue cipher value
-     * @param algorithmSQLContext algorithm SQL context
+     * @param algorithmSQLContext 算法SQL上下文 (algorithm SQL context)
      * @param encoder encoder
      * @return plain value
      */
@@ -73,6 +75,14 @@ public final class EncryptAlgorithmEngine {
         return encryptAlgorithm.decrypt(getActualCipherValue(encryptAlgorithm, cipherValue, encoder), algorithmSQLContext);
     }
     
+    /**
+     * 为 {@link #decrypt} 计算所需结果，返回路径使用 {@code decode(cipherValue.toString(), encoder)}.
+     *
+     * @param encryptAlgorithm 加密算法
+     * @param cipherValue cipher value
+     * @param encoder encoder
+     * @return {@code Object} 类型的结果
+     */
     private static Object getActualCipherValue(final EncryptAlgorithm encryptAlgorithm, final Object cipherValue, final String encoder) {
         if (cipherValue instanceof byte[] || !isByteArrayCipherValue(encryptAlgorithm)) {
             return cipherValue;
@@ -80,6 +90,12 @@ public final class EncryptAlgorithmEngine {
         return decode(cipherValue.toString(), encoder);
     }
     
+    /**
+     * 最终按 {@code byte[].class == encryptAlgorithm.getMetaData().getCipherValueType()} 判断.
+     *
+     * @param encryptAlgorithm 加密算法
+     * @return 条件满足时返回 true
+     */
     private static boolean isByteArrayCipherValue(final EncryptAlgorithm encryptAlgorithm) {
         return byte[].class == encryptAlgorithm.getMetaData().getCipherValueType();
     }
@@ -96,9 +112,10 @@ public final class EncryptAlgorithmEngine {
     }
     
     /**
+     * 使用 Optional 表示查找结果。底层值为空时返回 Optional.empty()。
      * Find encoder.
      *
-     * @param config algorithm configuration
+     * @param config 配置对象 (algorithm configuration)
      * @return encoder
      */
     public static Optional<String> findEncoder(final AlgorithmConfiguration config) {
@@ -127,10 +144,24 @@ public final class EncryptAlgorithmEngine {
         return BASE64.equalsIgnoreCase(encoder) ? CryptographicAlgorithmValueUtils.decodeBase64(value) : decodeHex(value.trim());
     }
     
+    /**
+     * 取 {@code Hex.encodeHexString} 的返回值作为本次调用结果.
+     *
+     * @param value 值
+     * @param lowerCase lower case
+     * @return {@code String} 类型的结果
+     */
     private static String encodeHex(final byte[] value, final boolean lowerCase) {
         return Hex.encodeHexString(value, lowerCase);
     }
     
+    /**
+     * 异常分支抛出 {@code IllegalArgumentException}.
+     *
+     * @param value 值
+     * @return {@code byte[]} 类型的结果
+     * @throws IllegalArgumentException 传入值不符合方法检查的约束
+     */
     private static byte[] decodeHex(final String value) {
         try {
             return Hex.decodeHex(value);

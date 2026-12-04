@@ -42,6 +42,7 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.metadata.database.schema.builder.GenericSchemaBuilder#revise} 构造。
  * Meta data revise engine.
  */
 @RequiredArgsConstructor
@@ -52,9 +53,10 @@ public final class MetaDataReviseEngine {
     private final DatabaseType protocolType;
     
     /**
+     * 处理 {@code revise} 时使用 {@link ShardingSphereSchema}、{@link SchemaMetaDataReviseEngine}。
      * Revise meta data.
      *
-     * @param schemaMetaDataMap schema meta data map
+     * @param schemaMetaDataMap Schema元数据映射 (schema meta data map)
      * @param material generic schema builder material
      * @return ShardingSphere schema map
      */
@@ -71,15 +73,33 @@ public final class MetaDataReviseEngine {
         return result;
     }
     
+    /**
+     * 转换到表集合.构造过程使用 {@link ShardingSphereTable}.
+     *
+     * @param tableMetaDataList 表元数据列表
+     * @return 结果集合，元素类型为 {@code ShardingSphereTable}
+     */
     private Collection<ShardingSphereTable> convertToTables(final Collection<TableMetaData> tableMetaDataList) {
         return tableMetaDataList.stream().map(each -> new ShardingSphereTable(
                 each.getName(), convertToColumns(each.getColumns()), convertToIndexes(each.getIndexes()), convertToConstraints(each.getConstraints()), each.getType())).collect(Collectors.toList());
     }
     
+    /**
+     * 转换到各列.
+     *
+     * @param columnMetaDataList 列元数据列表
+     * @return 结果集合，元素类型为 {@code ShardingSphereColumn}
+     */
     private Collection<ShardingSphereColumn> convertToColumns(final Collection<ColumnMetaData> columnMetaDataList) {
         return columnMetaDataList.stream().map(ShardingSphereColumn::new).collect(Collectors.toList());
     }
     
+    /**
+     * 转换到索引集合.
+     *
+     * @param indexMetaDataList 索引元数据列表
+     * @return 结果集合，元素类型为 {@code ShardingSphereIndex}
+     */
     private Collection<ShardingSphereIndex> convertToIndexes(final Collection<IndexMetaData> indexMetaDataList) {
         return indexMetaDataList.stream().map(ShardingSphereIndex::new).collect(Collectors.toList());
     }

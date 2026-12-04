@@ -31,6 +31,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
+ * 保存 {@code ReadwriteSplittingRule} 的 YAML 配置形态。
  * Readwrite-splitting rule configuration for YAML.
  */
 @RuleNodeTupleEntity("readwrite_splitting")
@@ -44,6 +45,11 @@ public final class YamlReadwriteSplittingRuleConfiguration implements YamlRuleCo
     @RuleNodeTupleField(type = Type.ALGORITHM)
     private Map<String, YamlAlgorithmConfiguration> loadBalancers = new LinkedHashMap<>();
     
+    /**
+     * 返回固定值 {@code ReadwriteSplittingRuleConfiguration.class}.
+     *
+     * @see YamlRuleConfiguration#getRuleConfigurationType
+     */
     @Override
     public Class<ReadwriteSplittingRuleConfiguration> getRuleConfigurationType() {
         return ReadwriteSplittingRuleConfiguration.class;

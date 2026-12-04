@@ -23,6 +23,7 @@ import org.apache.shardingsphere.distsql.segment.AlgorithmSegment;
 import org.apache.shardingsphere.distsql.statement.type.rdl.rule.global.GlobalRuleDefinitionStatement;
 
 /**
+ * {@code AlterSQLTranslatorRuleStatement}，保存{@code provider}、{@code useOriginalSQLWhenTranslatingFailed}。
  * Alter SQL translator rule statement.
  */
 @RequiredArgsConstructor

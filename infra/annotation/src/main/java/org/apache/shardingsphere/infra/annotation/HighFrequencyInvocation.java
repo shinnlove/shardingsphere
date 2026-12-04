@@ -23,6 +23,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
+ * 定义 {@code HighFrequencyInvocation} 注解。其目标与保留期由声明上的元注解决定。
  * Marks declarations on paths whose work repeats as throughput grows under a supported normal workload.
  * SQL execution, metadata queries, and transaction operations can each be high-frequency without running for every SQL request.
  * Repeated Pipeline processing of records, events, packets, or batches remains high-frequency inside a method invoked only once.

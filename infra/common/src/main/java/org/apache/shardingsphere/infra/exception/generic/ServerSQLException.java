@@ -21,6 +21,7 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.type.generic.GenericSQLException;
 
 /**
+ * 报告 {@code ServerSQL} 错误。
  * Server SQL exception.
  */
 public final class ServerSQLException extends GenericSQLException {

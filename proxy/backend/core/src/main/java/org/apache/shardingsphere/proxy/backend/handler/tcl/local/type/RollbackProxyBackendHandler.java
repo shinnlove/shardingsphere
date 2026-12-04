@@ -27,6 +27,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.tcl.TC
 import java.sql.SQLException;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.backend.handler.tcl.local.LocalTCLProxyBackendHandlerFactory#newInstance} 构造。调用方可通过 {@link ProxyBackendHandler} 的契约使用该实现。
  * Rollback proxy backend handler.
  */
 public final class RollbackProxyBackendHandler implements ProxyBackendHandler {
@@ -40,6 +41,11 @@ public final class RollbackProxyBackendHandler implements ProxyBackendHandler {
         transactionManager = new ProxyBackendTransactionManager(connectionSession.getDatabaseConnectionManager());
     }
     
+    /**
+     * 在处理过程中构造 {@link UpdateResponseHeader}.
+     *
+     * @see ProxyBackendHandler#execute
+     */
     @Override
     public ResponseHeader execute() throws SQLException {
         transactionManager.rollback();

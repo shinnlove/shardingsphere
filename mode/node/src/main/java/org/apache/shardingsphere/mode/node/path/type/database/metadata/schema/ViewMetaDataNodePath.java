@@ -25,6 +25,7 @@ import org.apache.shardingsphere.mode.node.path.engine.searcher.NodePathPattern;
 import org.apache.shardingsphere.mode.node.path.engine.searcher.NodePathSearchCriteria;
 
 /**
+ * 运行模式与元数据治理中的{@code ViewMetaDataNodePath}，保存Schema、{@code viewName}。
  * View meta data node path.
  */
 @NodePathEntity("${schema}/views/${viewName}")
@@ -36,6 +37,13 @@ public final class ViewMetaDataNodePath implements NodePath {
     
     private final String viewName;
     
+    /**
+     * 初始化 {@code schema}，由 {@code SchemaMetaDataNodePath} 承担该对象内的相应职责.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param schemaName Schema 名称
+     * @param viewName view name
+     */
     public ViewMetaDataNodePath(final String databaseName, final String schemaName, final String viewName) {
         schema = new SchemaMetaDataNodePath(databaseName, schemaName);
         this.viewName = viewName;

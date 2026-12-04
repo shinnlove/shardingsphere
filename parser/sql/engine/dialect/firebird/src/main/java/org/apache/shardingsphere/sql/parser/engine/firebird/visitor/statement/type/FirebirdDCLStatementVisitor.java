@@ -36,6 +36,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dcl.us
 import java.util.Collections;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitGrant} 处理 {@code Grant} 语法分支。
  * DCL statement visitor for Firebird.
  */
 public final class FirebirdDCLStatementVisitor extends FirebirdStatementVisitor implements DCLStatementVisitor {
@@ -44,26 +45,41 @@ public final class FirebirdDCLStatementVisitor extends FirebirdStatementVisitor 
         super(databaseType);
     }
     
+    /**
+     * 访问 {@code Grant} 语法节点，构造 {@code GrantStatement}.
+     */
     @Override
     public ASTNode visitGrant(final GrantContext ctx) {
         return new GrantStatement(getDatabaseType(), Collections.singleton((SimpleTableSegment) visit(ctx.privilegeClause().onObjectClause().privilegeLevel().tableName())));
     }
     
+    /**
+     * 访问 {@code Revoke} 语法节点，构造 {@code RevokeStatement}.
+     */
     @Override
     public ASTNode visitRevoke(final RevokeContext ctx) {
         return new RevokeStatement(getDatabaseType(), Collections.singleton((SimpleTableSegment) visit(ctx.privilegeClause().onObjectClause().privilegeLevel().tableName())));
     }
     
+    /**
+     * 访问 {@code CreateRole} 语法节点，构造 {@code CreateRoleStatement}.
+     */
     @Override
     public ASTNode visitCreateRole(final CreateRoleContext ctx) {
         return new CreateRoleStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropRole} 语法节点，构造 {@code DropRoleStatement}.
+     */
     @Override
     public ASTNode visitDropRole(final DropRoleContext ctx) {
         return new DropRoleStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateUser} 语法节点，构造 {@code CreateUserStatement}.
+     */
     @Override
     public ASTNode visitCreateUser(final CreateUserContext ctx) {
         return new CreateUserStatement(getDatabaseType());

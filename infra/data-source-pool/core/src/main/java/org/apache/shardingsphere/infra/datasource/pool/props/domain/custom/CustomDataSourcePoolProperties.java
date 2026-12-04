@@ -27,6 +27,7 @@ import java.util.Map.Entry;
 import java.util.Properties;
 
 /**
+ * {@code CustomDataSourcePoolProperties}，保存属性集合。
  * Custom data source pool properties.
  */
 @Getter
@@ -35,6 +36,14 @@ public final class CustomDataSourcePoolProperties {
     
     private final Map<String, Object> properties;
     
+    /**
+     * 由 {@code getProperties(props)} 初始化 {@code properties}.
+     *
+     * @param props 配置属性
+     * @param standardPropertyKeys standard property keys
+     * @param transientFieldNames transient field names
+     * @param propertySynonyms property synonyms
+     */
     public CustomDataSourcePoolProperties(final Map<String, Object> props,
                                           final Collection<String> standardPropertyKeys, final Collection<String> transientFieldNames, final Map<String, String> propertySynonyms) {
         properties = getProperties(props);
@@ -43,6 +52,12 @@ public final class CustomDataSourcePoolProperties {
         propertySynonyms.values().forEach(properties::remove);
     }
     
+    /**
+     * 取得属性集合.
+     *
+     * @param props 配置属性
+     * @return 属性集合
+     */
     private Map<String, Object> getProperties(final Map<String, Object> props) {
         Map<String, Object> result = new LinkedHashMap<>(props.size(), 1F);
         for (Entry<String, Object> entry : props.entrySet()) {

@@ -34,6 +34,7 @@ import java.util.Collections;
 import java.util.Optional;
 
 /**
+ * Agent 插件中的{@code SQLRouteCountAdvice}，保存配置对象。
  * SQL route count advice.
  */
 public final class SQLRouteCountAdvice extends AbstractInstanceMethodAdvice {
@@ -41,6 +42,9 @@ public final class SQLRouteCountAdvice extends AbstractInstanceMethodAdvice {
     private final MetricConfiguration config = new MetricConfiguration("routed_sql_total",
             MetricCollectorType.COUNTER, "Total count of routed SQL", Arrays.asList("database", "type"), Collections.emptyMap());
     
+    /**
+     * 此方法实现 {@link org.apache.shardingsphere.agent.api.advice.type.InstanceMethodAdvice#beforeMethod} 定义的契约.
+     */
     @Override
     public void beforeMethod(final TargetAdviceObject target, final TargetAdviceMethod method, final Object[] args, final String pluginType) {
         QueryContext queryContext = (QueryContext) args[0];
@@ -49,6 +53,12 @@ public final class SQLRouteCountAdvice extends AbstractInstanceMethodAdvice {
         getSQLType(sqlStatement).ifPresent(optional -> MetricsCollectorRegistry.<CounterMetricsCollector>get(config, pluginType).inc(database.getName(), optional));
     }
     
+    /**
+     * 取得SQL类型.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<String> getSQLType(final SQLStatement sqlStatement) {
         return Optional.of(SQLStatementUtils.getType(sqlStatement).name());
     }

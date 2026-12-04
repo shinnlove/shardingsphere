@@ -22,6 +22,7 @@ import org.apache.shardingsphere.sql.parser.api.visitor.statement.type.TCLStatem
 import org.apache.shardingsphere.sql.parser.engine.clickhouse.visitor.statement.ClickHouseStatementVisitor;
 
 /**
+ * 扩展 {@link ClickHouseStatementVisitor}，提供 {@code ClickHouseTCLStatementVisitor} 的专用实现。
  * TCL statement visitor for ClickHouse.
  */
 public final class ClickHouseTCLStatementVisitor extends ClickHouseStatementVisitor implements TCLStatementVisitor {

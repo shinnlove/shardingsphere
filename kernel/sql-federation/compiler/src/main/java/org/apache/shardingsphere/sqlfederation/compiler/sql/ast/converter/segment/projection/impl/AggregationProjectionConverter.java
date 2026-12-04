@@ -43,6 +43,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 从 {@link #convert} 可进入联邦查询的处理逻辑。
  * Aggregation projection converter. 
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -60,18 +61,30 @@ public final class AggregationProjectionConverter {
         register(SqlStdOperatorTable.LISTAGG, "GROUP_CONCAT");
     }
     
+    /**
+     * 将调用交给 {@code REGISTRY.put}.
+     *
+     * @param sqlAggFunction sql agg function
+     */
     private static void register(final SqlAggFunction sqlAggFunction) {
         REGISTRY.put(sqlAggFunction.getName(), sqlAggFunction);
     }
     
+    /**
+     * 将调用交给 {@code REGISTRY.put}.
+     *
+     * @param sqlAggFunction sql agg function
+     * @param alias 别名
+     */
     private static void register(final SqlAggFunction sqlAggFunction, final String alias) {
         REGISTRY.put(alias, sqlAggFunction);
     }
     
     /**
+     * 语句片段为空时返回 {@code Optional.empty()}。
      * Convert aggregation projection segment to SQL node.
      *
-     * @param segment aggregation projection segment
+     * @param segment 语句片段 (aggregation projection segment)
      * @return SQL node
      */
     public static Optional<SqlNode> convert(final AggregationProjectionSegment segment) {
@@ -89,11 +102,25 @@ public final class AggregationProjectionConverter {
         return Optional.of(sqlBasicCall);
     }
     
+    /**
+     * 转换运算符.
+     *
+     * @param operator 运算符
+     * @return {@code SqlAggFunction} 类型的结果
+     */
     private static SqlAggFunction convertOperator(final String operator) {
         Preconditions.checkState(REGISTRY.containsKey(operator), "Unsupported SQL operator: `%s`", operator);
         return REGISTRY.get(operator);
     }
     
+    /**
+     * 转换参数列表.
+     *
+     * @param params 当前调用的参数列表
+     * @param expression 表达式
+     * @param separator separator
+     * @return 结果
+     */
     private static List<SqlNode> convertParameters(final Collection<ExpressionSegment> params, final String expression, final String separator) {
         if (expression.contains("*")) {
             return Collections.singletonList(SqlIdentifier.star(SqlParserPos.ZERO));

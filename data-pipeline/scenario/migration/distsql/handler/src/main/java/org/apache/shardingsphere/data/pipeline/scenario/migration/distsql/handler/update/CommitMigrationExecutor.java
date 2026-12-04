@@ -26,15 +26,26 @@ import org.apache.shardingsphere.mode.manager.ContextManager;
 import java.sql.SQLException;
 
 /**
+ * 执行与 {@link CommitMigrationStatement} 对应的 DistSQL 更新操作。通过 {@link DistSQLUpdateExecutor} 的 SPI 描述文件注册。
  * Commit migration executor.
  */
 public final class CommitMigrationExecutor implements DistSQLUpdateExecutor<CommitMigrationStatement> {
     
+    /**
+     * 在此实现中调用 {@code commit}.
+     *
+     * @see DistSQLUpdateExecutor#executeUpdate
+     */
     @Override
     public void executeUpdate(final CommitMigrationStatement sqlStatement, final ContextManager contextManager) throws SQLException {
         TypedSPILoader.getService(TransmissionJobAPI.class, "MIGRATION").commit(sqlStatement.getJobId());
     }
     
+    /**
+     * 此实现的类型标识为 {@code CommitMigrationStatement.class}.
+     *
+     * @see DistSQLUpdateExecutor#getType
+     */
     @Override
     public Class<CommitMigrationStatement> getType() {
         return CommitMigrationStatement.class;

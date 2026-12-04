@@ -27,6 +27,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * Proxy 前端协议中的{@code FirebirdBlobHandleGenerator}，保存{@code connectionRegistry}。
  * BLOB handle (p_resp_object) generator for Firebird.
  *
  * <p>Firebird carries object handles as 16 bit values and reserves {@code 0xFFFF} as the invalid object handle,
@@ -47,25 +48,32 @@ public final class FirebirdBlobHandleGenerator {
     
     private final Map<Integer, ConnectionBlobHandles> connectionRegistry = new ConcurrentHashMap<>();
     
+    /**
+     * 返回当前保存的 {@code INSTANCE}.
+     *
+     * @return {@code FirebirdBlobHandleGenerator} 类型的结果
+     */
     public static FirebirdBlobHandleGenerator getInstance() {
         return INSTANCE;
     }
     
     /**
+     * 将调用交给 {@code connectionRegistry.put}。
      * Register connection.
      *
-     * @param connectionId connection ID
+     * @param connectionId 连接标识 (connection ID)
      */
     public void registerConnection(final int connectionId) {
         connectionRegistry.put(connectionId, new ConnectionBlobHandles());
     }
     
     /**
+     * 校验失败的分支使用 {@code DatabaseProtocolException} 说明失败原因。
      * Generate next BLOB handle for connection.
      *
      * <p>The search starts at the lowest free handle, so a handle released by close or cancel is reused at once.</p>
      *
-     * @param connectionId connection ID
+     * @param connectionId 连接标识 (connection ID)
      * @return generated BLOB handle within the range 1 to {@code 0xFFFE}
      * @throws DatabaseProtocolException when connection is not registered or no free BLOB handle is available
      */
@@ -83,9 +91,10 @@ public final class FirebirdBlobHandleGenerator {
     }
     
     /**
+     * 满足 {@code INVALID_OBJECT_HANDLE != blobHandle}时返回 {@code blobHandle}。
      * Resolve a BLOB handle, mapping the deferred placeholder handle to the most recently generated one.
      *
-     * @param connectionId connection ID
+     * @param connectionId 连接标识 (connection ID)
      * @param blobHandle blob handle received from the client
      * @return resolved blob handle
      */
@@ -120,9 +129,10 @@ public final class FirebirdBlobHandleGenerator {
     }
     
     /**
+     * {@code connectionBlobHandles}为空时提前结束本次处理。
      * Release BLOB handle for connection.
      *
-     * @param connectionId connection ID
+     * @param connectionId 连接标识 (connection ID)
      * @param blobHandle BLOB handle
      * @throws DatabaseProtocolException when BLOB handle is invalid
      */
@@ -144,14 +154,18 @@ public final class FirebirdBlobHandleGenerator {
     }
     
     /**
+     * 将调用交给 {@code connectionRegistry.remove}。
      * Unregister connection.
      *
-     * @param connectionId connection ID
+     * @param connectionId 连接标识 (connection ID)
      */
     public void unregisterConnection(final int connectionId) {
         connectionRegistry.remove(connectionId);
     }
     
+    /**
+     * Proxy 前端协议中的{@code ConnectionBlobHandles}，保存{@code handles}、{@code searchPosition}、{@code lastBlobHandle}.
+     */
     private static final class ConnectionBlobHandles {
         
         private final BitSet handles = new BitSet();

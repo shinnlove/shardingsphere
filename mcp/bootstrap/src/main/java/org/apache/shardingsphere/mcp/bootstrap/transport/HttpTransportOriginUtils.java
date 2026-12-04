@@ -25,6 +25,7 @@ import java.util.Locale;
 import java.util.Objects;
 
 /**
+ * 从 {@link #normalizeOrigin} 可进入MCP 服务的处理逻辑。
  * HTTP transport origin utilities.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -50,16 +51,34 @@ public final class HttpTransportOriginUtils {
                 && Objects.toString(uri.getRawPath(), "").isEmpty() && null == uri.getRawQuery() && null == uri.getRawFragment();
     }
     
+    /**
+     * 最终按 {@code "http".equals(scheme) || "https".equals(scheme)} 判断.
+     *
+     * @param uri uri
+     * @return 条件满足时返回 true
+     */
     private static boolean isHttpScheme(final URI uri) {
         String scheme = Objects.toString(uri.getScheme(), "").toLowerCase(Locale.ROOT);
         return "http".equals(scheme) || "https".equals(scheme);
     }
     
+    /**
+     * 上层入口见 {@link #normalizeOrigin}.
+     *
+     * @param uri uri
+     * @return {@code String} 类型的结果
+     */
     private static String createOrigin(final URI uri) {
         String result = Objects.toString(uri.getScheme(), "").toLowerCase(Locale.ROOT) + "://" + normalizeHost(uri.getHost());
         return uri.getPort() < 0 ? result : result + ":" + uri.getPort();
     }
     
+    /**
+     * 上层入口见 {@link #createOrigin}.
+     *
+     * @param host host
+     * @return {@code String} 类型的结果
+     */
     private static String normalizeHost(final String host) {
         String result = Objects.toString(host, "").trim().toLowerCase(Locale.ROOT);
         return result.contains(":") && !result.startsWith("[") ? "[" + result + "]" : result;

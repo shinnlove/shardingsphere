@@ -23,6 +23,7 @@ import org.apache.shardingsphere.mcp.api.capability.tool.MCPToolDescriptor;
 import org.apache.shardingsphere.mcp.api.capability.tool.MCPToolHandler;
 
 /**
+ * 由 {@link ToolDefinitionRegistry#createToolDefinition} 构造。
  * MCP tool definition.
  */
 @RequiredArgsConstructor

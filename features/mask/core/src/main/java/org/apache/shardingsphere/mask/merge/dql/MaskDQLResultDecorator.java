@@ -26,6 +26,7 @@ import org.apache.shardingsphere.infra.metadata.database.ShardingSphereDatabase;
 import org.apache.shardingsphere.infra.session.query.QueryContext;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mask.merge.MaskResultDecoratorEngine#newInstance} 构造。调用方可通过 {@link ResultDecorator} 的契约使用该实现。
  * DQL result decorator for mask.
  */
 @RequiredArgsConstructor
@@ -37,6 +38,11 @@ public final class MaskDQLResultDecorator implements ResultDecorator {
     
     private final SelectStatementContext selectStatementContext;
     
+    /**
+     * 创建 {@link MaskMergedResult} 作为返回值.
+     *
+     * @see ResultDecorator#decorate
+     */
     @Override
     public MergedResult decorate(final MergedResult mergedResult, final QueryContext queryContext) {
         return new MaskMergedResult(database, metaData, selectStatementContext, mergedResult);

@@ -28,6 +28,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 保存 {@code SingleRule} 的 YAML 配置形态。可在 {@link org.apache.shardingsphere.single.yaml.swapper.YamlSingleRuleConfigurationSwapper#swapToYamlConfiguration} 查看构造位置。
  * Single rule configuration for YAML.
  */
 @RuleNodeTupleEntity("single")
@@ -41,6 +42,11 @@ public final class YamlSingleRuleConfiguration implements YamlRuleConfiguration 
     @RuleNodeTupleField(type = RuleNodeTupleField.Type.OTHER)
     private String defaultDataSource;
     
+    /**
+     * 返回固定值 {@code SingleRuleConfiguration.class}.
+     *
+     * @see YamlRuleConfiguration#getRuleConfigurationType
+     */
     @Override
     public Class<SingleRuleConfiguration> getRuleConfigurationType() {
         return SingleRuleConfiguration.class;

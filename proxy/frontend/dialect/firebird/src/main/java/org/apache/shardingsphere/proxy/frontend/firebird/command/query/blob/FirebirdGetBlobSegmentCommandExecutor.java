@@ -35,6 +35,7 @@ import java.util.Collections;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.frontend.firebird.command.FirebirdCommandExecutorFactory#newInstance} 构造。调用方可通过 {@link CommandExecutor} 的契约使用该实现。
  * Get blob segment command executor for Firebird.
  *
  * <p>The requested length in the packet is the size of the client buffer receiving the length-prefixed
@@ -59,8 +60,14 @@ public final class FirebirdGetBlobSegmentCommandExecutor implements CommandExecu
     
     private final FirebirdGetBlobSegmentCommandPacket packet;
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
+    /**
+     * 本方法包含 {@link InvalidSegstrHandleException}、{@link FirebirdGenericResponsePacket}、{@link FirebirdGetBlobSegmentResponsePacket} 的构造逻辑.
+     *
+     * @see CommandExecutor#execute
+     */
     @Override
     public Collection<DatabasePacket> execute() {
         int connectionId = connectionSession.getConnectionId();
@@ -75,6 +82,11 @@ public final class FirebirdGetBlobSegmentCommandExecutor implements CommandExecu
         return Collections.singleton(new FirebirdGenericResponsePacket().setHandle(segmentState).setData(new FirebirdGetBlobSegmentResponsePacket(segment.getData())));
     }
     
+    /**
+     * 取得最大片段数据长度.
+     *
+     * @return 最大片段数据长度
+     */
     private int getMaxSegmentDataLength() {
         return Math.min(Math.max(packet.getSegmentLength() - SEGMENT_LENGTH_PREFIX_SIZE, 0), MAX_SEGMENT_DATA_LENGTH);
     }

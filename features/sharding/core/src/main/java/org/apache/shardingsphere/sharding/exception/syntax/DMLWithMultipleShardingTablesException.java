@@ -23,12 +23,19 @@ import org.apache.shardingsphere.sharding.exception.ShardingSQLException;
 import java.util.Collection;
 
 /**
+ * 在 数据分片 路径上报告 {@code DMLWithMultipleShardingTables} 错误。可从 {@link org.apache.shardingsphere.sharding.checker.sql.common.ShardingSupportedCommonChecker#checkMultipleTable}
+ * 的构造位置查看触发条件。
  * DML with multiple sharding tables exception.
  */
 public final class DMLWithMultipleShardingTablesException extends ShardingSQLException {
     
     private static final long serialVersionUID = -7368310216924145478L;
     
+    /**
+     * 以 {@code XOpenSQLState.FEATURE_NOT_SUPPORTED} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param tableNames 参与语句的表名集合
+     */
     public DMLWithMultipleShardingTablesException(final Collection<String> tableNames) {
         super(XOpenSQLState.FEATURE_NOT_SUPPORTED, 35, "Can not support DML operation with multiple tables '%s'.", tableNames);
     }

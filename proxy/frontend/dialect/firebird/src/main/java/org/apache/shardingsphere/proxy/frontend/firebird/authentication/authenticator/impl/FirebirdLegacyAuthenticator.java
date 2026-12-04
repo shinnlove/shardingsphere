@@ -25,6 +25,7 @@ import org.firebirdsql.gds.ng.wire.auth.legacy.UnixCrypt;
 import java.nio.charset.StandardCharsets;
 
 /**
+ * 扩展 {@link FirebirdAuthenticator}，提供 {@code FirebirdLegacyAuthenticator} 的专用实现。
  * Legacy authenticator for Firebird.
  *
  * @see <a href=https://github.com/FirebirdSQL/jaybird/blob/Branch_5_0/src/main/org/firebirdsql/gds/ng/wire/auth/legacy/LegacyAuthenticationPlugin.java>Jaybird implementation</a>
@@ -33,6 +34,9 @@ public final class FirebirdLegacyAuthenticator implements FirebirdAuthenticator 
     
     private static final String SALT = "9z";
     
+    /**
+     * 此方法实现 {@link org.apache.shardingsphere.authentication.Authenticator#authenticate} 定义的契约.
+     */
     @Override
     public boolean authenticate(final ShardingSphereUser user, final Object[] authInfo) {
         // TODO update when version 6 of jaybird comes out
@@ -41,6 +45,11 @@ public final class FirebirdLegacyAuthenticator implements FirebirdAuthenticator 
         return expectedPassword.equals(password);
     }
     
+    /**
+     * 取 {@code FirebirdAuthenticationMethod.LEGACY_AUTH.getMethodName} 的返回值作为本次调用结果.
+     *
+     * @see org.apache.shardingsphere.authentication.Authenticator#getAuthenticationMethodName
+     */
     @Override
     public String getAuthenticationMethodName() {
         return FirebirdAuthenticationMethod.LEGACY_AUTH.getMethodName();

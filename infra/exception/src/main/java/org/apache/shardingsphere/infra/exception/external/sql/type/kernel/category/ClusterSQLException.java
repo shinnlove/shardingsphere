@@ -21,6 +21,7 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.SQLState;
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.KernelSQLException;
 
 /**
+ * 报告 {@code ClusterSQL} 错误。
  * Cluster SQL exception.
  */
 public abstract class ClusterSQLException extends KernelSQLException {
@@ -29,6 +30,14 @@ public abstract class ClusterSQLException extends KernelSQLException {
     
     private static final int KERNEL_CODE = 7;
     
+    /**
+     * 把SQL 状态码传给 {@code KernelSQLException}，使捕获方可读取这次失败的信息.
+     *
+     * @param sqlState SQL状态
+     * @param errorCode 错误编码
+     * @param reason reason
+     * @param messageArgs message args
+     */
     protected ClusterSQLException(final SQLState sqlState, final int errorCode, final String reason, final Object... messageArgs) {
         super(sqlState, KERNEL_CODE, errorCode, reason, messageArgs);
     }

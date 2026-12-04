@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 从 {@link #recommend} 可进入MCP 服务的处理逻辑。
  * Sharding algorithm and key-generator recommendation service.
  */
 public final class ShardingAlgorithmRecommendationService {
@@ -93,10 +94,26 @@ public final class ShardingAlgorithmRecommendationService {
                 "Selected from algorithms reported by the current Proxy using MCP's built-in key-generator preference order."));
     }
     
+    /**
+     * 由 {@link #recommendAlgorithm} 和 {@link #recommendKeyGenerator} 复用该处理步骤.
+     *
+     * @param role role
+     * @param algorithmType 算法类型
+     * @param score score
+     * @param reason reason
+     * @return {@code AlgorithmCandidate} 类型的结果
+     */
     private AlgorithmCandidate createCandidate(final String role, final String algorithmType, final int score, final String reason) {
         return AlgorithmCandidate.builder().algorithmRole(role).algorithmType(algorithmType).recommendationScore(score).recommendationReason(reason).riskNotes("").build();
     }
     
+    /**
+     * 由 {@link #recommendAlgorithm} 和 {@link #recommendKeyGenerator} 复用该处理步骤.
+     *
+     * @param algorithmRows 算法数据行
+     * @param preferredTypes preferred types
+     * @return {@code String} 类型的结果
+     */
     private String resolveRecommendedAlgorithm(final List<Map<String, Object>> algorithmRows, final List<String> preferredTypes) {
         for (String each : preferredTypes) {
             if (WorkflowAlgorithmUtils.containsAlgorithm(algorithmRows, each, "type", "name")) {
@@ -106,12 +123,25 @@ public final class ShardingAlgorithmRecommendationService {
         return algorithmRows.isEmpty() ? "" : WorkflowAlgorithmUtils.getAlgorithmType(algorithmRows.getFirst(), "type", "name");
     }
     
+    /**
+     * 将调用交给 {@code issues.add}.
+     *
+     * @param issues issues
+     * @param label 标签
+     * @param algorithmType 算法类型
+     */
     private void addAlgorithmNotFoundIssue(final List<WorkflowIssue> issues, final String label, final String algorithmType) {
         issues.add(new WorkflowIssue(WorkflowIssueCode.ALGORITHM_NOT_FOUND, "error", WorkflowLifecycle.STEP_SELECTING_ALGORITHM,
                 String.format("%s `%s` is not visible from the current Proxy.", label, algorithmType),
                 "Choose an available algorithm.", false, Map.of()));
     }
     
+    /**
+     * 将调用交给 {@code issues.add}.
+     *
+     * @param issues issues
+     * @param label 标签
+     */
     private void addNoAlgorithmIssue(final List<WorkflowIssue> issues, final String label) {
         issues.add(new WorkflowIssue(WorkflowIssueCode.ALGORITHM_NOT_FOUND, "error", WorkflowLifecycle.STEP_SELECTING_ALGORITHM,
                 String.format("No %s is available from the current Proxy.", label), "Install or expose an available algorithm.", false, Map.of()));

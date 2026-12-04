@@ -36,6 +36,7 @@ import java.util.LinkedList;
 import java.util.Map.Entry;
 
 /**
+ * 执行与 {@link ShowUnusedShardingAlgorithmsStatement} 对应的 DistSQL 查询操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Show unused sharding algorithms executor.
  */
 @Setter
@@ -43,11 +44,21 @@ public final class ShowUnusedShardingAlgorithmsExecutor implements DistSQLQueryE
     
     private ShardingRule rule;
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ShowUnusedShardingAlgorithmsStatement sqlStatement) {
         return Arrays.asList("name", "type", "props");
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ShowUnusedShardingAlgorithmsStatement sqlStatement, final ContextManager contextManager) {
         ShardingRuleConfiguration shardingRuleConfig = rule.getConfiguration();
@@ -61,6 +72,12 @@ public final class ShowUnusedShardingAlgorithmsExecutor implements DistSQLQueryE
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #getRows}.
+     *
+     * @param shardingRuleConfig 运行时分片规则配置
+     * @return 结果
+     */
     private Collection<String> getUsedShardingAlgorithms(final ShardingRuleConfiguration shardingRuleConfig) {
         Collection<String> result = new LinkedHashSet<>();
         shardingRuleConfig.getTables().forEach(each -> {
@@ -83,11 +100,21 @@ public final class ShowUnusedShardingAlgorithmsExecutor implements DistSQLQueryE
         return result;
     }
     
+    /**
+     * 适用的规则类型为 {@code ShardingRule.class}.
+     *
+     * @see DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<ShardingRule> getRuleClass() {
         return ShardingRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShowUnusedShardingAlgorithmsStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ShowUnusedShardingAlgorithmsStatement> getType() {
         return ShowUnusedShardingAlgorithmsStatement.class;

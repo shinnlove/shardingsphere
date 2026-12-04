@@ -30,6 +30,7 @@ import java.util.Map.Entry;
 import java.util.Objects;
 
 /**
+ * 从 {@link #createSecretReferences} 可进入MCP 服务的处理逻辑。
  * Workflow secret reference utilities.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -40,6 +41,7 @@ public final class WorkflowSecretReferenceUtils {
     private static final String LABEL = "label";
     
     /**
+     * 创建算法属性集合。
      * Create algorithm properties from a raw argument value.
      *
      * @param rawValue raw argument value
@@ -53,6 +55,13 @@ public final class WorkflowSecretReferenceUtils {
         return Map.of();
     }
     
+    /**
+     * 创建算法属性集合.
+     *
+     * @param rawValue raw value
+     * @param algorithmRole algorithm role
+     * @return 结果
+     */
     private static Map<String, String> createAlgorithmProperties(final Map<?, ?> rawValue, final String algorithmRole) {
         Map<String, String> result = new LinkedHashMap<>(rawValue.size(), 1F);
         for (Entry<?, ?> entry : rawValue.entrySet()) {
@@ -101,10 +110,11 @@ public final class WorkflowSecretReferenceUtils {
     }
     
     /**
+     * 请求为空时返回 {@code result}。
      * Replace secret reference placeholders with manual placeholders in SQL.
      *
-     * @param sql SQL text
-     * @param request workflow request
+     * @param sql SQL (SQL text)
+     * @param request 请求 (workflow request)
      * @return SQL text with manual placeholders
      */
     public static String replacePlaceholdersWithManualPlaceholders(final String sql, final WorkflowRequest request) {
@@ -131,9 +141,10 @@ public final class WorkflowSecretReferenceUtils {
     }
     
     /**
+     * 请求为空时返回 {@code false}。
      * Judge whether a workflow property source has malformed secret references.
      *
-     * @param request workflow request
+     * @param request 请求 (workflow request)
      * @return whether malformed secret references exist
      */
     public static boolean hasMalformedSecretReferences(final WorkflowRequest request) {
@@ -175,10 +186,22 @@ public final class WorkflowSecretReferenceUtils {
         return comparableExpected.equals(comparableActual);
     }
     
+    /**
+     * 以 {@code value instanceof final Map<?, ?> map && (map.containsKey(SECRET_REF) || map.containsKey(LABEL))} 的结果判断当前条件.
+     *
+     * @param value 值
+     * @return 条件满足时返回 true
+     */
     private static boolean isSecretReferenceObject(final Object value) {
         return value instanceof final Map<?, ?> map && (map.containsKey(SECRET_REF) || map.containsKey(LABEL));
     }
     
+    /**
+     * 上层入口见 {@link #createSecretReferences}.
+     *
+     * @param value 值
+     * @return {@code SecretReferenceValue} 类型的结果
+     */
     private static SecretReferenceValue createSecretReferenceValue(final Map<?, ?> value) {
         Object secretRef = value.get(SECRET_REF);
         return secretRef instanceof String stringValue && !stringValue.trim().isEmpty() ? SecretReferenceValue.create() : SecretReferenceValue.malformed();

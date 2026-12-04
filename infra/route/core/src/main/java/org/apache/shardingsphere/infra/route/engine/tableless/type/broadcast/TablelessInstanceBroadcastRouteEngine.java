@@ -29,6 +29,7 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.route.engine.tableless.TablelessRouteEngineFactory#getCursorRouteEngine} 构造。调用方可通过 {@link TablelessRouteEngine} 的契约使用该实现。
  * Tableless instance broadcast route engine.
  */
 @RequiredArgsConstructor
@@ -36,6 +37,11 @@ public final class TablelessInstanceBroadcastRouteEngine implements TablelessRou
     
     private final ShardingSphereDatabase database;
     
+    /**
+     * 处理 {@code route} 时使用 {@link RouteContext}、{@link RouteUnit}.
+     *
+     * @see TablelessRouteEngine#route
+     */
     @Override
     public RouteContext route(final RuleMetaData globalRuleMetaData, final Collection<String> aggregatedDataSources) {
         RouteContext result = new RouteContext();

@@ -21,6 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 
 /**
+ * 表示 {@code SET AUTO COMMIT} 的语句模型。解析结果中的{@code autoCommit} 由这个节点保存。
  * Set auto commit statement.
  */
 @Getter
@@ -28,6 +29,12 @@ public final class SetAutoCommitStatement extends TCLStatement {
     
     private final boolean autoCommit;
     
+    /**
+     * 将数据库方言传给 {@code TCLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param autoCommit auto commit
+     */
     public SetAutoCommitStatement(final DatabaseType databaseType, final boolean autoCommit) {
         super(databaseType);
         this.autoCommit = autoCommit;

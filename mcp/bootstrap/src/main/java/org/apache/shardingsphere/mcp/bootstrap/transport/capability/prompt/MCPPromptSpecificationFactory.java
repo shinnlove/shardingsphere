@@ -34,6 +34,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
+ * MCP 服务中的{@code MCPPromptSpecificationFactory}，保存{@code promptDescriptors}。
  * MCP prompt specification factory.
  */
 public final class MCPPromptSpecificationFactory {
@@ -49,15 +50,34 @@ public final class MCPPromptSpecificationFactory {
         return promptDescriptors.stream().map(each -> new SyncPromptSpecification(createPrompt(each), (exchange, request) -> handle(request, each))).toList();
     }
     
+    /**
+     * 创建 {@code Prompt} 作为返回值.
+     *
+     * @param descriptor 描述符
+     * @return {@code McpSchema.Prompt} 类型的结果
+     */
     private McpSchema.Prompt createPrompt(final MCPPromptDescriptor descriptor) {
         return new McpSchema.Prompt(
                 descriptor.getName(), descriptor.getTitle(), descriptor.getDescription(), descriptor.getArguments().stream().map(this::createPromptArgument).toList(), descriptor.getMeta());
     }
     
+    /**
+     * 创建 {@code PromptArgument} 作为返回值.
+     *
+     * @param descriptor 描述符
+     * @return {@code McpSchema.PromptArgument} 类型的结果
+     */
     private McpSchema.PromptArgument createPromptArgument(final MCPPromptArgumentDescriptor descriptor) {
         return new McpSchema.PromptArgument(descriptor.getName(), descriptor.getTitle(), descriptor.getDescription(), descriptor.isRequired());
     }
     
+    /**
+     * 上层入口见 {@link #createPromptSpecifications}.
+     *
+     * @param request 请求
+     * @param descriptor 描述符
+     * @return {@code McpSchema.GetPromptResult} 类型的结果
+     */
     private McpSchema.GetPromptResult handle(final McpSchema.GetPromptRequest request, final MCPPromptDescriptor descriptor) {
         Map<String, Object> arguments = Optional.ofNullable(request.arguments()).orElse(Map.of());
         validateRequiredArguments(descriptor, arguments);
@@ -66,6 +86,12 @@ public final class MCPPromptSpecificationFactory {
         return new McpSchema.GetPromptResult(descriptor.getDescription(), List.of(new McpSchema.PromptMessage(McpSchema.Role.USER, new McpSchema.TextContent(text))), descriptor.getMeta());
     }
     
+    /**
+     * 校验必需参数列表.
+     *
+     * @param descriptor 描述符
+     * @param arguments 参数列表
+     */
     private void validateRequiredArguments(final MCPPromptDescriptor descriptor, final Map<String, Object> arguments) {
         for (MCPPromptArgumentDescriptor each : descriptor.getArguments()) {
             if (each.isRequired() && Objects.toString(arguments.get(each.getName()), "").trim().isEmpty()) {

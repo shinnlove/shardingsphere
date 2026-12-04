@@ -24,6 +24,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code ShadowRuleWorkflowRequest}，保存规则名称、{@code sourceStorageUnit}、{@code shadowStorageUnit}。
  * Shadow rule workflow request.
  */
 @Getter
@@ -42,24 +43,27 @@ public final class ShadowRuleWorkflowRequest extends WorkflowRequest {
     private final Map<String, String> algorithmProperties = new LinkedHashMap<>(8, 1F);
     
     /**
+     * 设置规则名称。
      * Set rule name.
      *
-     * @param ruleName rule name
+     * @param ruleName 规则名称 (rule name)
      */
     public void setRuleName(final String ruleName) {
         this.ruleName = null == ruleName ? "" : ruleName.trim();
     }
     
     /**
+     * 设置来源存储单元。
      * Set source storage unit.
      *
-     * @param sourceStorageUnit source storage unit
+     * @param sourceStorageUnit 来源存储单元 (source storage unit)
      */
     public void setSourceStorageUnit(final String sourceStorageUnit) {
         this.sourceStorageUnit = null == sourceStorageUnit ? "" : sourceStorageUnit.trim();
     }
     
     /**
+     * 执行 {@code setShadowStorageUnit} 负责的处理步骤.
      * Set shadow storage unit.
      *
      * @param shadowStorageUnit shadow storage unit
@@ -69,9 +73,10 @@ public final class ShadowRuleWorkflowRequest extends WorkflowRequest {
     }
     
     /**
+     * 设置表名。
      * Set table name.
      *
-     * @param tableName table name
+     * @param tableName 表名 (table name)
      */
     public void setTableName(final String tableName) {
         this.tableName = null == tableName ? "" : tableName.trim();
@@ -79,9 +84,11 @@ public final class ShadowRuleWorkflowRequest extends WorkflowRequest {
     }
     
     /**
+     * 设置算法类型。
      * Set algorithm type.
      *
-     * @param algorithmType algorithm type
+     * @param algorithmType 算法类型 (algorithm type)
+     * @see WorkflowRequest#setAlgorithmType
      */
     @Override
     public void setAlgorithmType(final String algorithmType) {
@@ -99,11 +106,21 @@ public final class ShadowRuleWorkflowRequest extends WorkflowRequest {
         }
     }
     
+    /**
+     * 取得算法属性集合.
+     *
+     * @see WorkflowRequest#getAlgorithmProperties
+     */
     @Override
     public Map<String, String> getAlgorithmProperties(final String algorithmRole) {
         return "primary".equals(algorithmRole) ? algorithmProperties : super.getAlgorithmProperties(algorithmRole);
     }
     
+    /**
+     * 在处理过程中构造 {@link ShadowRuleWorkflowRequest}.
+     *
+     * @see WorkflowRequest#copy
+     */
     @Override
     public ShadowRuleWorkflowRequest copy() {
         ShadowRuleWorkflowRequest result = copyTo(new ShadowRuleWorkflowRequest());

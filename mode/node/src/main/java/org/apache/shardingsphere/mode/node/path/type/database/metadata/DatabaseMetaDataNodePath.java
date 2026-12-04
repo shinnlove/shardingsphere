@@ -25,6 +25,7 @@ import org.apache.shardingsphere.mode.node.path.engine.searcher.NodePathPattern;
 import org.apache.shardingsphere.mode.node.path.engine.searcher.NodePathSearchCriteria;
 
 /**
+ * 运行模式与元数据治理中的{@code DatabaseMetaDataNodePath}，保存逻辑数据库名称。
  * Database metadata node path.
  */
 @NodePathEntity("/metadata/${databaseName}")

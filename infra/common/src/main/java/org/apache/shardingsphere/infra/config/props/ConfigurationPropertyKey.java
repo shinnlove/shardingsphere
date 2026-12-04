@@ -27,6 +27,7 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
+ * 枚举 {@code ConfigurationPropertyKey} 取值。
  * Typed property key of configuration.
  */
 @RequiredArgsConstructor
@@ -149,6 +150,7 @@ public enum ConfigurationPropertyKey implements TypedPropertyKey {
     private final boolean rebootRequired;
     
     /**
+     * 取得键名称集合。
      * Get property key names.
      *
      * @return collection of key names

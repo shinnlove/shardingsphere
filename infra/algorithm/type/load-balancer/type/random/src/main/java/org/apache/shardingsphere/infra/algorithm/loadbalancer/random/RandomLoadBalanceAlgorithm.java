@@ -24,16 +24,27 @@ import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
+ * 通过 {@link LoadBalanceAlgorithm} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "RANDOM"}。
  * Random load balance algorithm.
  */
 public final class RandomLoadBalanceAlgorithm implements LoadBalanceAlgorithm {
     
+    /**
+     * 取得目标名称.
+     *
+     * @see LoadBalanceAlgorithm#getTargetName
+     */
     @HighFrequencyInvocation
     @Override
     public String getTargetName(final String groupName, final List<String> availableTargetNames) {
         return availableTargetNames.get(ThreadLocalRandom.current().nextInt(availableTargetNames.size()));
     }
     
+    /**
+     * 此实现的类型标识为 {@code "RANDOM"}.
+     *
+     * @see org.apache.shardingsphere.infra.algorithm.core.ShardingSphereAlgorithm#getType
+     */
     @Override
     public String getType() {
         return "RANDOM";

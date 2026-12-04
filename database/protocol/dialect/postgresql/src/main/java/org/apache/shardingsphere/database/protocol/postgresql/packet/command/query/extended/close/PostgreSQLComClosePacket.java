@@ -26,6 +26,7 @@ import org.apache.shardingsphere.database.protocol.postgresql.packet.identifier.
 import org.apache.shardingsphere.database.protocol.postgresql.payload.PostgreSQLPacketPayload;
 
 /**
+ * 表示 {@code PostgreSQLComClose} 协议包。本类型的 {@link #write} 为空实现。
  * Command close packet for PostgreSQL.
  */
 @Getter
@@ -35,21 +36,39 @@ public final class PostgreSQLComClosePacket extends PostgreSQLCommandPacket {
     
     private final String name;
     
+    /**
+     * 由 {@code Type.valueOf((char) payload.readInt1())} 初始化 {@code type}.
+     *
+     * @param payload 协议负载
+     */
     public PostgreSQLComClosePacket(final PostgreSQLPacketPayload payload) {
         payload.readInt4();
         type = Type.valueOf((char) payload.readInt1());
         name = payload.readStringNul();
     }
     
+    /**
+     * 此包的写方法为空，调用时不向协议负载追加字段.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final PostgreSQLPacketPayload payload) {
     }
     
+    /**
+     * 取得标识符.
+     *
+     * @see org.apache.shardingsphere.database.protocol.postgresql.packet.identifier.PostgreSQLIdentifierPacket#getIdentifier
+     */
     @Override
     public PostgreSQLIdentifierTag getIdentifier() {
         return PostgreSQLCommandPacketType.CLOSE_COMMAND;
     }
     
+    /**
+     * 枚举 数据库线协议中的{@code Type} 取值.
+     */
     @RequiredArgsConstructor
     public enum Type {
         
@@ -60,9 +79,10 @@ public final class PostgreSQLComClosePacket extends PostgreSQLCommandPacket {
         private final char value;
         
         /**
+         * 校验失败的分支使用 {@code DatabaseProtocolException} 说明失败原因。
          * Value of type.
          *
-         * @param type type char
+         * @param type 类型 (type char)
          * @return type
          * @throws DatabaseProtocolException database protocol exception
          */

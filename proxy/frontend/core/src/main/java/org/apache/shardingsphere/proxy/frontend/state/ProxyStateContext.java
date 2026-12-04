@@ -31,6 +31,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 从 {@link #execute} 可进入Proxy 前端协议的处理逻辑。
  * Proxy state context.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

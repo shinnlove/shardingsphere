@@ -24,30 +24,54 @@ import org.apache.shardingsphere.sharding.api.config.ShardingRuleConfiguration;
 import org.apache.shardingsphere.sharding.rule.ShardingRule;
 
 /**
+ * 通过 {@link RuleItemConfigurationChangedProcessor} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code new RuleChangedItemType("sharding", "default_sharding_column")}。
  * Default sharding column changed processor.
  */
 public final class DefaultShardingColumnChangedProcessor implements RuleItemConfigurationChangedProcessor<ShardingRuleConfiguration, String> {
     
+    /**
+     * 此方法实现 {@link RuleItemConfigurationChangedProcessor#swapRuleItemConfiguration} 定义的契约.
+     */
     @Override
     public String swapRuleItemConfiguration(final String itemName, final String yamlContent) {
         return yamlContent;
     }
     
+    /**
+     * 查找规则配置.
+     *
+     * @see RuleItemConfigurationChangedProcessor#findRuleConfiguration
+     */
     @Override
     public ShardingRuleConfiguration findRuleConfiguration(final ShardingSphereDatabase database) {
         return database.getRuleMetaData().findSingleRule(ShardingRule.class).map(ShardingRule::getConfiguration).orElseGet(ShardingRuleConfiguration::new);
     }
     
+    /**
+     * 将调用交给 {@code currentRuleConfig.setDefaultShardingColumn}.
+     *
+     * @see RuleItemConfigurationChangedProcessor#changeRuleItemConfiguration
+     */
     @Override
     public void changeRuleItemConfiguration(final String itemName, final ShardingRuleConfiguration currentRuleConfig, final String toBeChangedItemConfig) {
         currentRuleConfig.setDefaultShardingColumn(toBeChangedItemConfig);
     }
     
+    /**
+     * 将调用交给 {@code currentRuleConfig.setDefaultShardingColumn}.
+     *
+     * @see RuleItemConfigurationChangedProcessor#dropRuleItemConfiguration
+     */
     @Override
     public void dropRuleItemConfiguration(final String itemName, final ShardingRuleConfiguration currentRuleConfig) {
         currentRuleConfig.setDefaultShardingColumn(null);
     }
     
+    /**
+     * 创建 {@link RuleChangedItemType} 作为返回值.
+     *
+     * @see RuleItemConfigurationChangedProcessor#getType
+     */
     @Override
     public RuleChangedItemType getType() {
         return new RuleChangedItemType("sharding", "default_sharding_column");

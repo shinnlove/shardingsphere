@@ -20,11 +20,13 @@ package org.apache.shardingsphere.infra.config.mode;
 import java.util.Properties;
 
 /**
+ * 定义 {@code PersistRepositoryConfiguration} 契约。
  * Persist repository configuration.
  */
 public interface PersistRepositoryConfiguration {
     
     /**
+     * 取得类型。
      * Get persist repository type.
      *
      * @return persist repository type
@@ -32,6 +34,7 @@ public interface PersistRepositoryConfiguration {
     String getType();
     
     /**
+     * 取得配置属性。
      * Get persist repository properties.
      *
      * @return persist repository properties

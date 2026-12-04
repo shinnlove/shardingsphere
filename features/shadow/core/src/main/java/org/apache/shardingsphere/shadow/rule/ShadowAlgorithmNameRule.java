@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 由 {@link ShadowTableRule#getColumnShadowAlgorithmRules} 构造。
  * Shadow algorithm name rule.
  */
 @RequiredArgsConstructor

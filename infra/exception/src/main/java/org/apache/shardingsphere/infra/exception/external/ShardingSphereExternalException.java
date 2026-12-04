@@ -20,6 +20,7 @@ package org.apache.shardingsphere.infra.exception.external;
 import lombok.NoArgsConstructor;
 
 /**
+ * 报告 {@code ShardingSphereExternal} 错误。
  * ShardingSphere external exception.
  */
 @NoArgsConstructor
@@ -27,10 +28,21 @@ public abstract class ShardingSphereExternalException extends RuntimeException {
     
     private static final long serialVersionUID = 1629786588176694067L;
     
+    /**
+     * 把失败原因传给 {@code RuntimeException}，使捕获方可读取这次失败的信息.
+     *
+     * @param reason reason
+     */
     protected ShardingSphereExternalException(final String reason) {
         super(reason);
     }
     
+    /**
+     * 把失败原因传给 {@code RuntimeException}，使捕获方可读取这次失败的信息.
+     *
+     * @param reason reason
+     * @param cause cause
+     */
     protected ShardingSphereExternalException(final String reason, final Exception cause) {
         super(reason, cause);
     }

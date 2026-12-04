@@ -23,6 +23,7 @@ import lombok.NoArgsConstructor;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
+ * 事务管理中的{@code ResourceIdGenerator}，保存数量。
  * Resource ID generator.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -33,6 +34,7 @@ public final class ResourceIdGenerator {
     private final AtomicInteger count = new AtomicInteger();
     
     /**
+     * 返回当前保存的 {@code INSTANCE}。
      * Get instance.
      *
      * @return instance

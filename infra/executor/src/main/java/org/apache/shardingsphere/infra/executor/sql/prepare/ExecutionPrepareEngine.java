@@ -27,6 +27,7 @@ import java.util.Collection;
 import java.util.Map;
 
 /**
+ * 定义 物理 SQL 执行中的扩展契约。可从实现 {@link AbstractExecutionPrepareEngine} 进入具体处理。
  * Execution prepare engine.
  * 
  * @param <T> type of input value

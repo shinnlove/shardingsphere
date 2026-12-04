@@ -31,6 +31,7 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 执行与 {@link ShowGlobalClockRuleStatement} 对应的 DistSQL 查询操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Show global clock rule executor.
  */
 @Setter
@@ -38,22 +39,42 @@ public final class ShowGlobalClockRuleExecutor implements DistSQLQueryExecutor<S
     
     private GlobalClockRule rule;
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ShowGlobalClockRuleStatement sqlStatement) {
         return Arrays.asList("type", "provider", "enable", "props");
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ShowGlobalClockRuleStatement sqlStatement, final ContextManager contextManager) {
         GlobalClockRuleConfiguration ruleConfig = rule.getConfiguration();
         return Collections.singleton(new LocalDataQueryResultRow(ruleConfig.getType(), ruleConfig.getProvider(), ruleConfig.isEnabled(), ruleConfig.getProps()));
     }
     
+    /**
+     * 适用的规则类型为 {@code GlobalClockRule.class}.
+     *
+     * @see DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<GlobalClockRule> getRuleClass() {
         return GlobalClockRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShowGlobalClockRuleStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ShowGlobalClockRuleStatement> getType() {
         return ShowGlobalClockRuleStatement.class;

@@ -25,6 +25,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 从 {@link #getSQLStatementCompilerEngine} 可进入联邦查询的处理逻辑。
  * SQL statement compiler engine factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -33,11 +34,12 @@ public final class SQLStatementCompilerEngineFactory {
     private static final Map<String, SQLStatementCompilerEngine> COMPILER_ENGINES = new ConcurrentHashMap<>(1, 1F);
     
     /**
+     * 处理 {@code getSQLStatementCompilerEngine} 时使用 {@link SQLStatementCompilerEngine}。
      * Get SQL statement compiler engine.
      *
-     * @param databaseName database name
-     * @param schemaName schema name
-     * @param cacheOption execution plan cache option
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param schemaName Schema 名称 (schema name)
+     * @param cacheOption 缓存选项 (execution plan cache option)
      * @return SQL statement compiler engine
      */
     public static SQLStatementCompilerEngine getSQLStatementCompilerEngine(final String databaseName, final String schemaName, final SQLFederationCacheOption cacheOption) {

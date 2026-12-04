@@ -25,12 +25,19 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
+ * 报告 {@code InUsedStorageUnit} 错误。
  * In used storage unit exception.
  */
 public final class InUsedStorageUnitException extends ResourceDefinitionException {
     
     private static final long serialVersionUID = -3427324685070457375L;
     
+    /**
+     * 以 {@code XOpenSQLState.CHECK_OPTION_VIOLATION} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param storageUnitName 存储单元名称
+     * @param ruleClasses rule classes
+     */
     public InUsedStorageUnitException(final String storageUnitName, final Collection<Class<? extends ShardingSphereRule>> ruleClasses) {
         super(XOpenSQLState.CHECK_OPTION_VIOLATION, 3, "Storage unit '%s' still used by '%s'.", storageUnitName, ruleClasses.stream().map(Class::getSimpleName).collect(Collectors.toList()));
     }

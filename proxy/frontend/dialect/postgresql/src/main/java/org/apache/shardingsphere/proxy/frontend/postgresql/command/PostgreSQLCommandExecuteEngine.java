@@ -45,36 +45,59 @@ import java.sql.SQLException;
 import java.util.Optional;
 
 /**
+ * 扩展 {@link CommandExecuteEngine}，提供 {@code PostgreSQLCommandExecuteEngine} 的专用实现。
  * Command execute engine for PostgreSQL.
  */
 public final class PostgreSQLCommandExecuteEngine implements CommandExecuteEngine {
     
+    /**
+     * 此方法实现 {@link CommandExecuteEngine#getCommandPacketType} 定义的契约.
+     */
     @Override
     public PostgreSQLCommandPacketType getCommandPacketType(final PacketPayload payload) {
         return PostgreSQLCommandPacketType.valueOf(payload.getByteBuf().getByte(payload.getByteBuf().readerIndex()));
     }
     
+    /**
+     * 此方法实现 {@link CommandExecuteEngine#getCommandPacket} 定义的契约.
+     */
     @Override
     public PostgreSQLCommandPacket getCommandPacket(final PacketPayload payload, final CommandPacketType type, final ConnectionSession connectionSession) {
         return PostgreSQLCommandPacketFactory.newInstance((PostgreSQLCommandPacketType) type, (PostgreSQLPacketPayload) payload);
     }
     
+    /**
+     * 此方法实现 {@link CommandExecuteEngine#getCommandExecutor} 定义的契约.
+     */
     @Override
     public CommandExecutor getCommandExecutor(final CommandPacketType type, final CommandPacket packet, final ConnectionSession connectionSession) throws SQLException {
         PortalContext portalContext = PostgreSQLPortalContextRegistry.getInstance().get(connectionSession.getConnectionId());
         return PostgreSQLCommandExecutorFactory.newInstance((PostgreSQLCommandPacketType) type, (PostgreSQLCommandPacket) packet, connectionSession, portalContext);
     }
     
+    /**
+     * 取 {@code PostgreSQLErrorPacketFactory.newInstance} 的返回值作为本次调用结果.
+     *
+     * @see CommandExecuteEngine#getErrorPacket
+     */
     @Override
     public PostgreSQLPacket getErrorPacket(final Exception cause) {
         return PostgreSQLErrorPacketFactory.newInstance(cause);
     }
     
+    /**
+     * 此方法实现 {@link CommandExecuteEngine#getOtherPacket} 定义的契约.
+     */
     @Override
     public Optional<DatabasePacket> getOtherPacket(final ConnectionSession connectionSession) {
         return Optional.of(connectionSession.getTransactionStatus().isInTransaction() ? PostgreSQLReadyForQueryPacket.TRANSACTION_FAILED : PostgreSQLReadyForQueryPacket.NOT_IN_TRANSACTION);
     }
     
+    /**
+     * 写入查询数据.
+     *
+     * @see CommandExecuteEngine#writeQueryData
+     */
     @Override
     public void writeQueryData(final ChannelHandlerContext context,
                                final ProxyDatabaseConnectionManager databaseConnectionManager, final QueryCommandExecutor queryCommandExecutor, final int headerPackagesCount) throws SQLException {
@@ -85,6 +108,14 @@ public final class PostgreSQLCommandExecuteEngine implements CommandExecuteEngin
         processSimpleQuery(context, databaseConnectionManager, queryCommandExecutor);
     }
     
+    /**
+     * 处理 {@code processSimpleQuery} 时使用 {@link PostgreSQLCommandCompletePacket}.
+     *
+     * @param context 上下文
+     * @param databaseConnectionManager 后端连接管理器
+     * @param queryExecutor 查询执行器
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void processSimpleQuery(final ChannelHandlerContext context,
                                     final ProxyDatabaseConnectionManager databaseConnectionManager, final QueryCommandExecutor queryExecutor) throws SQLException {
         if (ResponseType.QUERY == queryExecutor.getResponseType()) {
@@ -96,6 +127,15 @@ public final class PostgreSQLCommandExecuteEngine implements CommandExecuteEngin
                 : PostgreSQLReadyForQueryPacket.NOT_IN_TRANSACTION);
     }
     
+    /**
+     * 为 {@link #processSimpleQuery} 计算所需结果，返回路径使用 {@code dataRows}.
+     *
+     * @param context 上下文
+     * @param databaseConnectionManager 后端连接管理器
+     * @param queryCommandExecutor query command executor
+     * @return {@code long} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private long writeDataPackets(final ChannelHandlerContext context, final ProxyDatabaseConnectionManager databaseConnectionManager,
                                   final QueryCommandExecutor queryCommandExecutor) throws SQLException {
         long dataRows = 0L;

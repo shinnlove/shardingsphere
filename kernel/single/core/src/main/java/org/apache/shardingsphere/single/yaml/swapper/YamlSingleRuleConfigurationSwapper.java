@@ -23,10 +23,16 @@ import org.apache.shardingsphere.single.constant.SingleOrder;
 import org.apache.shardingsphere.single.yaml.config.YamlSingleRuleConfiguration;
 
 /**
+ * 将 YAML 节点转换为 {@code SingleRuleConfiguration}，供规则或配置的 Java API 使用。通过 {@link YamlRuleConfigurationSwapper} 的 SPI 描述文件注册。
  * YAML single rule configuration swapper.
  */
 public final class YamlSingleRuleConfigurationSwapper implements YamlRuleConfigurationSwapper<YamlSingleRuleConfiguration, SingleRuleConfiguration> {
     
+    /**
+     * 将 Java 配置写成对应的 YAML 配置节点.
+     *
+     * @see org.apache.shardingsphere.infra.util.yaml.swapper.YamlConfigurationSwapper#swapToYamlConfiguration
+     */
     @Override
     public YamlSingleRuleConfiguration swapToYamlConfiguration(final SingleRuleConfiguration data) {
         YamlSingleRuleConfiguration result = new YamlSingleRuleConfiguration();
@@ -35,6 +41,11 @@ public final class YamlSingleRuleConfigurationSwapper implements YamlRuleConfigu
         return result;
     }
     
+    /**
+     * 从 YAML 节点还原对应的 Java 配置对象.
+     *
+     * @see org.apache.shardingsphere.infra.util.yaml.swapper.YamlConfigurationSwapper#swapToObject
+     */
     @Override
     public SingleRuleConfiguration swapToObject(final YamlSingleRuleConfiguration yamlConfig) {
         SingleRuleConfiguration result = new SingleRuleConfiguration();
@@ -45,16 +56,31 @@ public final class YamlSingleRuleConfigurationSwapper implements YamlRuleConfigu
         return result;
     }
     
+    /**
+     * 匹配的目标类型为 {@code SingleRuleConfiguration.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<SingleRuleConfiguration> getTypeClass() {
         return SingleRuleConfiguration.class;
     }
     
+    /**
+     * 规则在 YAML 中的标签为 {@code "SINGLE"}.
+     *
+     * @see YamlRuleConfigurationSwapper#getRuleTagName
+     */
     @Override
     public String getRuleTagName() {
         return "SINGLE";
     }
     
+    /**
+     * 排序值为 {@code SingleOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return SingleOrder.ORDER;

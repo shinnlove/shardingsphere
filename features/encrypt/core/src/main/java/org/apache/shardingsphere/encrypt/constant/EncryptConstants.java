@@ -25,6 +25,7 @@ import java.util.Arrays;
 import java.util.Collection;
 
 /**
+ * 集中定义列加密使用的常量，例如 {@code LIKE_OPERATORS}。
  * Encrypt constants.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

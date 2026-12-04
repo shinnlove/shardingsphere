@@ -21,6 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.database.exception.core.exception.SQLDialectException;
 
 /**
+ * 报告 {@code BatchTooBig} 错误。
  * Batch too big exception for Firebird.
  */
 @Getter

@@ -25,6 +25,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
+ * 由 {@link MCPDescriptorCatalogYamlSwapper#swapShardingSphereResourceMetadata} 构造。
  * ShardingSphere MCP resource metadata descriptor.
  */
 @RequiredArgsConstructor

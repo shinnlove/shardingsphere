@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code RuleWorkflowFeatureData}，保存{@code expectedRules}。
  * Rule workflow feature-scoped state.
  */
 @NoArgsConstructor
@@ -37,6 +38,11 @@ public final class RuleWorkflowFeatureData {
         expectedRules.forEach(each -> this.expectedRules.add(WorkflowContextSnapshot.copyMap(each)));
     }
     
+    /**
+     * 创建 {@link RuleWorkflowFeatureData} 作为返回值.
+     *
+     * @return {@code RuleWorkflowFeatureData} 类型的结果
+     */
     RuleWorkflowFeatureData copy() {
         return new RuleWorkflowFeatureData(expectedRules);
     }

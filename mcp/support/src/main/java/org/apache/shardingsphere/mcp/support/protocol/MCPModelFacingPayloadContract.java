@@ -28,6 +28,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
+ * 从 {@link #createNextActionSchemaAllowedFields} 可进入MCP 服务的处理逻辑。
  * MCP model-facing payload contract.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -68,9 +69,10 @@ public final class MCPModelFacingPayloadContract {
     }
     
     /**
+     * 取 {@code REMOVED_MODEL_FACING_FIELDS.contains} 的返回值作为本次调用结果。
      * Check whether a field name is a removed model-facing alias.
      *
-     * @param fieldName field name
+     * @param fieldName 字段名称 (field name)
      * @return true if removed, otherwise false
      */
     public static boolean isRemovedFieldName(final String fieldName) {
@@ -98,6 +100,7 @@ public final class MCPModelFacingPayloadContract {
     }
     
     /**
+     * 返回当前保存的 {@code NEXT_ACTION_SCHEMA_ALLOWED_FIELDS}。
      * Get fields allowed by the next_actions item output schema.
      *
      * @return allowed schema field names
@@ -107,6 +110,7 @@ public final class MCPModelFacingPayloadContract {
     }
     
     /**
+     * 返回当前保存的 {@code MODEL_CRITICAL_FIELD_NAMES}。
      * Get model-critical field names that must stay visible to MCP clients and E2E model prompts.
      *
      * @return model-critical field names

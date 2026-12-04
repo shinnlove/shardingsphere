@@ -33,6 +33,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.cdc.client.CDCClient#dropStreaming} 构造。
  * Response future.
  */
 @RequiredArgsConstructor
@@ -56,10 +57,11 @@ public final class ResponseFuture {
     private Object result;
     
     /**
+     * 满足 {@code !Strings.isNullOrEmpty(errorMessage)}时抛出 {@code ServerResultException}。
      * Wait response result.
      *
      * @param timeoutMillis timeout milliseconds
-     * @param connectionContext connection context
+     * @param connectionContext 连接级上下文 (connection context)
      * @return response result
      * @throws GetResultTimeoutException get result timeout
      * @throws ServerResultException server result exception
@@ -78,6 +80,7 @@ public final class ResponseFuture {
     }
     
     /**
+     * 将调用交给 {@code countDownLatch.countDown}。
      * Count down.
      */
     public void countDown() {

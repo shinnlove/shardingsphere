@@ -28,6 +28,7 @@ import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
 /**
+ * Proxy 前端协议中的{@code ConnectionThreadExecutorGroup}，保存{@code executorServices}。
  * Connection thread executor group.
  *
  * <p>
@@ -43,6 +44,7 @@ public final class ConnectionThreadExecutorGroup {
     private final Map<Integer, ExecutorService> executorServices = new ConcurrentHashMap<>();
     
     /**
+     * 返回当前保存的 {@code INSTANCE}。
      * Get connection thread executor group.
      *
      * @return connection thread executor group
@@ -52,9 +54,10 @@ public final class ConnectionThreadExecutorGroup {
     }
     
     /**
+     * 将调用交给 {@code executorServices.put}。
      * Register connection.
      *
-     * @param connectionId connection id
+     * @param connectionId 连接标识 (connection id)
      */
     public void register(final int connectionId) {
         executorServices.put(connectionId, newSingleThreadExecutorService(connectionId));
@@ -65,9 +68,10 @@ public final class ConnectionThreadExecutorGroup {
     }
     
     /**
+     * 取 {@code executorServices.get} 的返回值作为本次调用结果。
      * Get executor service of connection.
      *
-     * @param connectionId connection id
+     * @param connectionId 连接标识 (connection id)
      * @return executor service of current connection
      */
     public ExecutorService get(final int connectionId) {
@@ -75,9 +79,10 @@ public final class ConnectionThreadExecutorGroup {
     }
     
     /**
+     * {@code executorService}为空时提前结束本次处理。
      * Unregister connection and await termination.
      *
-     * @param connectionId connection id
+     * @param connectionId 连接标识 (connection id)
      */
     public void unregisterAndAwaitTermination(final int connectionId) {
         ExecutorService executorService = executorServices.remove(connectionId);

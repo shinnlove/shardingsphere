@@ -36,6 +36,7 @@ import java.util.Collections;
 import java.util.Map;
 
 /**
+ * 执行与 {@link RefreshTableMetaDataStatement} 对应的 DistSQL 管理操作。通过 {@link DistSQLUpdateExecutor} 的 SPI 描述文件注册。
  * Refresh table meta data executor.
  */
 @Setter
@@ -43,6 +44,9 @@ public final class RefreshTableMetaDataExecutor implements DistSQLUpdateExecutor
     
     private ShardingSphereDatabase database;
     
+    /**
+     * 此方法实现 {@link DistSQLUpdateExecutor#executeUpdate} 定义的契约.
+     */
     @Override
     public void executeUpdate(final RefreshTableMetaDataStatement sqlStatement, final ContextManager contextManager) {
         IdentifierValue schemaName = getSchemaName(sqlStatement);
@@ -63,10 +67,23 @@ public final class RefreshTableMetaDataExecutor implements DistSQLUpdateExecutor
         }
     }
     
+    /**
+     * 取得Schema名.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return Schema名
+     */
     private IdentifierValue getSchemaName(final RefreshTableMetaDataStatement sqlStatement) {
         return sqlStatement.getSchemaName().orElseGet(() -> new IdentifierValue(database.getDefaultSchemaName()));
     }
     
+    /**
+     * 执行更新前的规则约束检查.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param schemaName Schema 名称
+     * @return 结果
+     */
     private ShardingSphereSchema checkBeforeUpdate(final RefreshTableMetaDataStatement sqlStatement, final IdentifierValue schemaName) {
         checkStorageUnit(database.getResourceMetaData().getStorageUnits(), sqlStatement);
         ShardingSphereSchema result = checkSchema(schemaName);
@@ -74,6 +91,12 @@ public final class RefreshTableMetaDataExecutor implements DistSQLUpdateExecutor
         return result;
     }
     
+    /**
+     * 检查存储单元.
+     *
+     * @param storageUnits 存储单元集合
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private void checkStorageUnit(final Map<String, StorageUnit> storageUnits, final RefreshTableMetaDataStatement sqlStatement) {
         ShardingSpherePreconditions.checkNotEmpty(storageUnits, () -> new EmptyStorageUnitException(database.getName()));
         if (sqlStatement.getStorageUnitName().isPresent()) {
@@ -82,12 +105,24 @@ public final class RefreshTableMetaDataExecutor implements DistSQLUpdateExecutor
         }
     }
     
+    /**
+     * 检查Schema.
+     *
+     * @param schemaName Schema 名称
+     * @return 结果
+     */
     private ShardingSphereSchema checkSchema(final IdentifierValue schemaName) {
         ShardingSphereSchema result = database.getSchema(schemaName);
         ShardingSpherePreconditions.checkNotNull(result, () -> new SchemaNotFoundException(schemaName.getValue()));
         return result;
     }
     
+    /**
+     * 检查表.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param schema Schema
+     */
     private void checkTable(final RefreshTableMetaDataStatement sqlStatement, final ShardingSphereSchema schema) {
         if (sqlStatement.getTableName().isPresent()) {
             IdentifierValue tableName = sqlStatement.getTableName().get();
@@ -95,6 +130,11 @@ public final class RefreshTableMetaDataExecutor implements DistSQLUpdateExecutor
         }
     }
     
+    /**
+     * 此实现的类型标识为 {@code RefreshTableMetaDataStatement.class}.
+     *
+     * @see DistSQLUpdateExecutor#getType
+     */
     @Override
     public Class<RefreshTableMetaDataStatement> getType() {
         return RefreshTableMetaDataStatement.class;

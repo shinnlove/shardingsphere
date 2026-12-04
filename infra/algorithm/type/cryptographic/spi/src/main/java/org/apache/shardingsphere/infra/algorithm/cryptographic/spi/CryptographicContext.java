@@ -24,6 +24,7 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 
 /**
+ * {@code CryptographicContext}，保存{@code plainCharset}、{@code plainValueBinary}。
  * Cryptographic context.
  */
 @RequiredArgsConstructor

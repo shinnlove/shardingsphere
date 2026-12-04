@@ -52,6 +52,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 
 /**
+ * 联邦查询中的{@code SQLFederationEngine}，保存{@code processEngine}、{@code deciders}、元数据。
  * SQL federation engine.
  */
 @Getter
@@ -72,10 +73,20 @@ public final class SQLFederationEngine implements AutoCloseable {
     
     private final SQLFederationExecutor execution;
     
+    /** 本次查询的语句、实参及连接上下文.  */
     private QueryContext queryContext;
     
     private ResultSet resultSet;
     
+    /**
+     * 构造时同时保存元数据与会话当前选用的数据库名.
+     *
+     * @param currentDatabaseName 会话当前选用的数据库名
+     * @param currentSchemaName 当前Schema 名称
+     * @param metaData 元数据
+     * @param statistics statistics
+     * @param jdbcExecutor jdbc executor
+     */
     @HighFrequencyInvocation
     public SQLFederationEngine(final String currentDatabaseName, final String currentSchemaName, final ShardingSphereMetaData metaData,
                                final ShardingSphereStatistics statistics, final JDBCExecutor jdbcExecutor) {
@@ -87,11 +98,12 @@ public final class SQLFederationEngine implements AutoCloseable {
     }
     
     /**
+     * 构造时同时保存元数据与会话当前选用的数据库名。
      * Create a SQL federation engine for PREVIEW without a JDBC executor.
      *
-     * @param currentDatabaseName current database name
-     * @param currentSchemaName current schema name
-     * @param metaData metadata
+     * @param currentDatabaseName 会话当前选用的数据库名 (current database name)
+     * @param currentSchemaName 当前Schema 名称 (current schema name)
+     * @param metaData 元数据 (metadata)
      * @param statistics statistics
      */
     @HighFrequencyInvocation
@@ -105,6 +117,7 @@ public final class SQLFederationEngine implements AutoCloseable {
     }
     
     /**
+     * 取 {@code sqlFederationRule.isSqlFederationEnabled} 的返回值作为本次调用结果。
      * Judge whether SQL federation enabled.
      *
      * @return SQL federation enabled or disabled
@@ -113,6 +126,11 @@ public final class SQLFederationEngine implements AutoCloseable {
         return sqlFederationRule.isSqlFederationEnabled();
     }
     
+    /**
+     * 为 {@link #decide} 计算所需结果，返回路径使用 {@code deciders}.
+     *
+     * @return 按键组织的结果映射
+     */
     @SuppressWarnings("rawtypes")
     private Map<ShardingSphereRule, SQLFederationDecider> getDeciders() {
         if (null == deciders) {
@@ -126,10 +144,11 @@ public final class SQLFederationEngine implements AutoCloseable {
     }
     
     /**
+     * 满足 {@code allQueryUseSQLFederation}时返回 {@code true}。
      * Decide use SQL federation or not.
      *
-     * @param queryContext query context
-     * @param globalRuleMetaData global rule meta data
+     * @param queryContext 本次查询的语句、实参及连接上下文 (query context)
+     * @param globalRuleMetaData 全局规则元数据 (global rule meta data)
      * @return use SQL federation or not
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
@@ -168,10 +187,11 @@ public final class SQLFederationEngine implements AutoCloseable {
     }
     
     /**
+     * 满足 {@code !isSQLFederationEnabled()}时抛出 {@code IllegalStateException}。
      * Execute query.
      *
-     * @param prepareEngine prepare engine
-     * @param callback callback
+     * @param prepareEngine 准备物理连接和语句的执行引擎 (prepare engine)
+     * @param callback 执行回调 (callback)
      * @param federationContext federation context
      * @return result set
      * @throws IllegalStateException if SQL Federation is disabled
@@ -188,6 +208,7 @@ public final class SQLFederationEngine implements AutoCloseable {
     }
     
     /**
+     * 取得结果集。
      * Get result set.
      *
      * @return result set
@@ -197,6 +218,9 @@ public final class SQLFederationEngine implements AutoCloseable {
         return sqlStatement instanceof SelectStatement || sqlStatement instanceof ExplainStatement ? resultSet : null;
     }
     
+    /**
+     * 关闭底层委托持有的资源.
+     */
     @Override
     public void close() throws SQLException {
         if (null != execution) {

@@ -30,6 +30,7 @@ import org.apache.shardingsphere.infra.util.close.QuietlyCloser;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.preparer.inventory.splitter.InventoryTaskSplitter#split} 构造。调用方可通过 {@link AbstractPipelineLifecycleRunnable} 的契约使用该实现。
  * Single channel consumer importer.
  */
 @RequiredArgsConstructor
@@ -45,6 +46,11 @@ public final class SingleChannelConsumerImporter extends AbstractPipelineLifecyc
     
     private final PipelineJobProgressListener jobProgressListener;
     
+    /**
+     * 在此实现中调用 {@code isRunning}.
+     *
+     * @see AbstractPipelineLifecycleRunnable#runBlocking
+     */
     @Override
     protected void runBlocking() {
         while (isRunning()) {
@@ -61,6 +67,11 @@ public final class SingleChannelConsumerImporter extends AbstractPipelineLifecyc
         }
     }
     
+    /**
+     * 将调用交给 {@code QuietlyCloser.close}.
+     *
+     * @see AbstractPipelineLifecycleRunnable#doStop
+     */
     @Override
     protected void doStop() {
         QuietlyCloser.close(sink);

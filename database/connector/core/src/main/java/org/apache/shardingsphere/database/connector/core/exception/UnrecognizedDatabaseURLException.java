@@ -20,12 +20,19 @@ package org.apache.shardingsphere.database.connector.core.exception;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 在 数据库方言适配 路径上报告 {@code UnrecognizedDatabaseURL} 错误。可从 {@link org.apache.shardingsphere.database.connector.core.jdbcurl.parser.StandardJdbcUrlParser#parse} 的构造位置查看触发条件。
  * Unrecognized database URL exception.
  */
 public final class UnrecognizedDatabaseURLException extends ConnectionURLException {
     
     private static final long serialVersionUID = -1551117178863766353L;
     
+    /**
+     * 以 {@code XOpenSQLState.CONNECTION_EXCEPTION} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param url 连接地址
+     * @param pattern 匹配模式
+     */
     public UnrecognizedDatabaseURLException(final String url, final String pattern) {
         super(XOpenSQLState.CONNECTION_EXCEPTION, 1, "The URL `%s` is not recognized, please refer to the pattern `%s`.", url, pattern);
     }

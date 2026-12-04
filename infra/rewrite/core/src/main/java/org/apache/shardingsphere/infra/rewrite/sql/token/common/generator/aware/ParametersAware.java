@@ -20,14 +20,16 @@ package org.apache.shardingsphere.infra.rewrite.sql.token.common.generator.aware
 import java.util.List;
 
 /**
+ * 定义 SQL 改写中的扩展契约。可从实现 {@link org.apache.shardingsphere.infra.rewrite.sql.token.keygen.generator.GeneratedKeyAssignmentTokenGenerator} 进入具体处理。
  * SQL parameters aware.
  */
 public interface ParametersAware {
     
     /**
+     * 设置参数列表。
      * Set parameters.
      *
-     * @param params parameters
+     * @param params 当前调用的参数列表 (parameters)
      */
     void setParameters(List<Object> params);
 }

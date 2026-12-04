@@ -40,6 +40,7 @@ import java.util.Optional;
 import java.util.regex.Pattern;
 
 /**
+ * 从 {@link #newInstance} 可进入Proxy 后端执行的处理逻辑。
  * Select without from admin executor factory for MySQL.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -63,6 +64,15 @@ public final class MySQLSelectWithoutFromAdminExecutorFactory {
         return result.isPresent() ? result : getSelectFunctionOrVariableExecutor(selectStatement, sql, databaseName, metaData);
     }
     
+    /**
+     * 处理 {@code getSelectFunctionOrVariableExecutor} 时使用 {@link ShowConnectionIdExecutor}、{@link ShowVersionExecutor}.
+     *
+     * @param selectStatement 选择语句
+     * @param sql SQL
+     * @param databaseName 逻辑数据库名称
+     * @param metaData 元数据
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<DatabaseAdminExecutor> getSelectFunctionOrVariableExecutor(final SelectStatement selectStatement, final String sql,
                                                                                        final String databaseName, final ShardingSphereMetaData metaData) {
         if (isShowSpecialFunction(selectStatement, ShowConnectionIdExecutor.FUNCTION_NAME)) {
@@ -80,6 +90,13 @@ public final class MySQLSelectWithoutFromAdminExecutorFactory {
         return mockExecutor(selectStatement, sql, databaseName, metaData);
     }
     
+    /**
+     * 为 {@link #getSelectFunctionOrVariableExecutor} 计算所需结果，返回路径使用 {@code functionName.equalsIgnoreCase(trimmedText)}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param functionName 函数名称
+     * @return 条件满足时返回 true
+     */
     private static boolean isShowSpecialFunction(final SelectStatement sqlStatement, final String functionName) {
         Iterator<ProjectionSegment> segmentIterator = sqlStatement.getProjections().getProjections().iterator();
         ProjectionSegment firstProjection = segmentIterator.next();
@@ -91,6 +108,15 @@ public final class MySQLSelectWithoutFromAdminExecutorFactory {
         return functionName.equalsIgnoreCase(trimmedText);
     }
     
+    /**
+     * 满足 {@code !isUseDatabase && hasMultipleProjections(sqlStatement)}时返回 {@code Optional.empty()}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param sql SQL
+     * @param databaseName 逻辑数据库名称
+     * @param metaData 元数据
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<DatabaseAdminExecutor> mockExecutor(final SelectStatement sqlStatement, final String sql, final String databaseName, final ShardingSphereMetaData metaData) {
         if (isEmptyResource(metaData)) {
             return Optional.of(new NoResourceShowExecutor(sqlStatement));
@@ -107,6 +133,12 @@ public final class MySQLSelectWithoutFromAdminExecutorFactory {
         return projections.size() > 1;
     }
     
+    /**
+     * 判断空资源条件是否成立.
+     *
+     * @param metaData 元数据
+     * @return 条件满足时返回 true
+     */
     private static boolean isEmptyResource(final ShardingSphereMetaData metaData) {
         Collection<ShardingSphereDatabase> databases = metaData.getAllDatabases();
         return databases.isEmpty() || databases.stream().noneMatch(ShardingSphereDatabase::containsDataSource);

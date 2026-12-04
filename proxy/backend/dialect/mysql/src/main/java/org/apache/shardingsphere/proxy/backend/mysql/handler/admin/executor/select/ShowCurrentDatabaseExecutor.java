@@ -32,6 +32,8 @@ import java.sql.Types;
 import java.util.Collections;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.backend.mysql.handler.admin.factory.withoutfrom.MySQLSelectWithoutFromAdminExecutorFactory#getSelectFunctionOrVariableExecutor} 构造。调用方可通过
+ *  {@link DatabaseAdminQueryExecutor} 的契约使用该实现。
  * Show current database executor.
  */
 @Getter
@@ -39,13 +41,24 @@ public final class ShowCurrentDatabaseExecutor implements DatabaseAdminQueryExec
     
     public static final String FUNCTION_NAME = "DATABASE()";
     
+    /** 归并后的结果游标.  */
     private MergedResult mergedResult;
     
+    /**
+     * 本方法包含 {@link LocalDataMergedResult}、{@link LocalDataQueryResultRow} 的构造逻辑.
+     *
+     * @see org.apache.shardingsphere.proxy.backend.handler.admin.executor.DatabaseAdminExecutor#execute
+     */
     @Override
     public void execute(final ConnectionSession connectionSession, final ShardingSphereMetaData metaData) {
         mergedResult = new LocalDataMergedResult(Collections.singleton(new LocalDataQueryResultRow(connectionSession.getUsedDatabaseName())));
     }
     
+    /**
+     * 取得单个查询结果元数据.
+     *
+     * @see DatabaseAdminQueryExecutor#getQueryResultMetaData
+     */
     @Override
     public QueryResultMetaData getQueryResultMetaData() {
         return new RawQueryResultMetaData(Collections.singletonList(new RawQueryResultColumnMetaData("SCHEMATA", FUNCTION_NAME, FUNCTION_NAME, Types.VARCHAR, "VARCHAR", 100, 0)));

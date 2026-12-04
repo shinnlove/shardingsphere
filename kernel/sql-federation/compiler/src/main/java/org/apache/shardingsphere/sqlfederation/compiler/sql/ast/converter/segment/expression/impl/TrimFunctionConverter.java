@@ -38,15 +38,17 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * 从 {@link #convert} 可进入联邦查询的处理逻辑。
  * Trim function converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class TrimFunctionConverter {
     
     /**
+     * 本方法调用 {@code SqlStdOperatorTable.instance().lookupOperatorOverloads} 处理当前请求.
      * Convert function segment to SQL node.
      *
-     * @param segment function segment
+     * @param segment 语句片段 (function segment)
      * @return SQL node
      */
     public static SqlBasicCall convert(final FunctionSegment segment) {
@@ -56,6 +58,12 @@ public final class TrimFunctionConverter {
         return new SqlBasicCall(functions.iterator().next(), getTrimFunctionParameters(segment.getParameters()), SqlParserPos.ZERO);
     }
     
+    /**
+     * 上层入口见 {@link #convert}.
+     *
+     * @param sqlSegments SQL片段集合
+     * @return 结果
+     */
     private static List<SqlNode> getTrimFunctionParameters(final Collection<ExpressionSegment> sqlSegments) {
         List<SqlNode> result = new LinkedList<>();
         if (1 == sqlSegments.size()) {

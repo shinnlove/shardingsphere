@@ -25,11 +25,13 @@ import org.apache.shardingsphere.sharding.spi.ShardingAlgorithm;
 import java.util.Collection;
 
 /**
+ * 定义 数据分片中的扩展契约。可从实现 {@link org.apache.shardingsphere.sharding.route.strategy.type.hint.HintShardingStrategy} 进入具体处理。
  * Sharding strategy.
  */
 public interface ShardingStrategy {
     
     /**
+     * 取得分片各列。
      * Get sharding columns.
      *
      * @return sharding columns
@@ -37,6 +39,7 @@ public interface ShardingStrategy {
     Collection<String> getShardingColumns();
     
     /**
+     * 取得执行分片计算的算法。
      * Get sharding algorithm.
      *
      * @return sharding algorithm

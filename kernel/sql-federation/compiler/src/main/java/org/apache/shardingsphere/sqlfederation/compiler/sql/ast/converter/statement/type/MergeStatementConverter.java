@@ -34,10 +34,16 @@ import org.apache.shardingsphere.sqlfederation.compiler.sql.ast.converter.statem
 import java.util.stream.Collectors;
 
 /**
+ * 扩展 {@link SQLStatementConverter}，提供 {@code MergeStatementConverter} 的专用实现。
  * Merge statement converter.
  */
 public final class MergeStatementConverter implements SQLStatementConverter<MergeStatement, SqlNode> {
     
+    /**
+     * 处理 {@code convert}，将结果作为 {@code SqlNode} 交还调用方.
+     *
+     * @see SQLStatementConverter#convert
+     */
     @Override
     public SqlNode convert(final MergeStatement mergeStatement) {
         SqlNode targetTable = TableConverter.convert(mergeStatement.getTarget()).orElseThrow(IllegalStateException::new);
@@ -47,6 +53,12 @@ public final class MergeStatementConverter implements SQLStatementConverter<Merg
         return new SqlMerge(SqlParserPos.ZERO, targetTable, condition, sourceTable, sqlUpdate, null, null, null);
     }
     
+    /**
+     * 转换更新.
+     *
+     * @param updateStatement 更新语句
+     * @return {@code SqlUpdate} 类型的结果
+     */
     private SqlUpdate convertUpdate(final UpdateStatement updateStatement) {
         SqlNode table = TableConverter.convert(updateStatement.getTable()).orElse(SqlNodeList.EMPTY);
         SqlNode condition = updateStatement.getWhere().flatMap(WhereConverter::convert).orElse(null);

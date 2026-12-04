@@ -30,6 +30,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 /**
+ * 表示 {@code FirebirdDatabaseInfoReturn} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * Database info return data packet for Firebird.
  */
 @RequiredArgsConstructor
@@ -59,6 +60,11 @@ public final class FirebirdDatabaseInfoReturnPacket extends FirebirdPacket {
     
     private final List<FirebirdInfoPacketType> infoItems;
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final FirebirdPacketPayload payload) {
         for (FirebirdInfoPacketType type : infoItems) {
@@ -70,6 +76,13 @@ public final class FirebirdDatabaseInfoReturnPacket extends FirebirdPacket {
         }
     }
     
+    /**
+     * 根据数据库信息项的类型读取方言、版本等字段，遇到未支持的信息类型时报告协议错误.
+     *
+     * @param data 待转换的数据
+     * @param type 类型
+     * @throws DatabaseProtocolException 命中方法体中的异常分支
+     */
     private void parseDatabaseInfo(final FirebirdPacketPayload data, final FirebirdDatabaseInfoPacketType type) {
         // TODO implement other request types handle
         switch (type) {

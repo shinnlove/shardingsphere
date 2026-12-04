@@ -26,6 +26,7 @@ import org.apache.shardingsphere.database.protocol.mysql.payload.MySQLPacketPayl
 import java.util.Arrays;
 
 /**
+ * 表示 {@code MySQLAuthSwitchRequest} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * MySQL authentication switch request packet.
  *
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/page_protocol_connection_phase_packets_protocol_auth_switch_request.html">AuthSwitchRequest</a>
@@ -43,6 +44,11 @@ public final class MySQLAuthSwitchRequestPacket extends MySQLPacket {
     
     private final MySQLAuthenticationPluginData authPluginData;
     
+    /**
+     * 由 {@code payload.readStringNul()} 初始化 {@code authPluginName}.
+     *
+     * @param payload 协议负载
+     */
     public MySQLAuthSwitchRequestPacket(final MySQLPacketPayload payload) {
         Preconditions.checkArgument(HEADER == payload.readInt1(), "Header of MySQL auth switch request packet must be `0xfe`.");
         authPluginName = payload.readStringNul();
@@ -50,6 +56,11 @@ public final class MySQLAuthSwitchRequestPacket extends MySQLPacket {
         authPluginData = new MySQLAuthenticationPluginData(Arrays.copyOfRange(strAuthPluginData.getBytes(), 0, 8), Arrays.copyOfRange(strAuthPluginData.getBytes(), 8, 20));
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final MySQLPacketPayload payload) {
         payload.writeInt1(HEADER);

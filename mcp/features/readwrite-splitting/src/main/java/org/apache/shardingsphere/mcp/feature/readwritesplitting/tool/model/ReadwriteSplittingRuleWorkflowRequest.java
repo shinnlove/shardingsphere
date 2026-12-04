@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code ReadwriteSplittingRuleWorkflowRequest}，保存规则名称、{@code writeStorageUnit}、{@code readStorageUnits}。
  * Readwrite-splitting rule workflow request.
  */
 @Getter
@@ -46,18 +47,20 @@ public final class ReadwriteSplittingRuleWorkflowRequest extends WorkflowRequest
     private final Map<String, String> loadBalancerProperties = new LinkedHashMap<>(8, 1F);
     
     /**
+     * 设置规则名称。
      * Set rule name.
      *
-     * @param ruleName rule name
+     * @param ruleName 规则名称 (rule name)
      */
     public void setRuleName(final String ruleName) {
         this.ruleName = null == ruleName ? "" : ruleName.trim();
     }
     
     /**
+     * 执行 {@code setWriteStorageUnit} 负责的处理步骤.
      * Set write storage unit.
      *
-     * @param writeStorageUnit write storage unit
+     * @param writeStorageUnit 写入存储单元 (write storage unit)
      */
     public void setWriteStorageUnit(final String writeStorageUnit) {
         this.writeStorageUnit = null == writeStorageUnit ? "" : writeStorageUnit.trim();
@@ -73,9 +76,10 @@ public final class ReadwriteSplittingRuleWorkflowRequest extends WorkflowRequest
     }
     
     /**
+     * 满足 {@code null == readStorageUnits || readStorageUnits.isEmpty()}时提前结束本次处理。
      * Set read storage units.
      *
-     * @param readStorageUnits read storage units
+     * @param readStorageUnits 读取存储单元集合 (read storage units)
      */
     public void setReadStorageUnits(final Collection<String> readStorageUnits) {
         if (null == readStorageUnits || readStorageUnits.isEmpty()) {
@@ -91,6 +95,7 @@ public final class ReadwriteSplittingRuleWorkflowRequest extends WorkflowRequest
     }
     
     /**
+     * 执行 {@code setTransactionalReadQueryStrategy} 负责的处理步骤.
      * Set transactional read query strategy.
      *
      * @param transactionalReadQueryStrategy transactional read query strategy
@@ -100,6 +105,7 @@ public final class ReadwriteSplittingRuleWorkflowRequest extends WorkflowRequest
     }
     
     /**
+     * 执行 {@code setLoadBalancerType} 负责的处理步骤.
      * Set load balancer type.
      *
      * @param loadBalancerType load balancer type
@@ -119,11 +125,21 @@ public final class ReadwriteSplittingRuleWorkflowRequest extends WorkflowRequest
         }
     }
     
+    /**
+     * 取得算法属性集合.
+     *
+     * @see WorkflowRequest#getAlgorithmProperties
+     */
     @Override
     public Map<String, String> getAlgorithmProperties(final String algorithmRole) {
         return "primary".equals(algorithmRole) ? loadBalancerProperties : super.getAlgorithmProperties(algorithmRole);
     }
     
+    /**
+     * 在处理过程中构造 {@link ReadwriteSplittingRuleWorkflowRequest}.
+     *
+     * @see WorkflowRequest#copy
+     */
     @Override
     public ReadwriteSplittingRuleWorkflowRequest copy() {
         ReadwriteSplittingRuleWorkflowRequest result = copyTo(new ReadwriteSplittingRuleWorkflowRequest());
@@ -137,10 +153,11 @@ public final class ReadwriteSplittingRuleWorkflowRequest extends WorkflowRequest
     }
     
     /**
+     * 满足 {@code null == previousRequest && null == currentRequest}时返回 {@code null}。
      * Merge the current request with the previous request.
      *
      * @param previousRequest previous workflow request
-     * @param currentRequest current readwrite-splitting rule request
+     * @param currentRequest 当前请求 (current readwrite-splitting rule request)
      * @return merged request
      */
     public static ReadwriteSplittingRuleWorkflowRequest merge(final WorkflowRequest previousRequest, final ReadwriteSplittingRuleWorkflowRequest currentRequest) {

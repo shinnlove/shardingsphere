@@ -27,6 +27,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 表示 {@code ALTER CATALOG} 的语句模型。解析结果中的{@code catalogName}、{@code newCatalogName}、{@code comment} 由这个节点保存。
  * Alter catalog statement.
  */
 @Getter
@@ -41,11 +42,17 @@ public final class AlterCatalogStatement extends DDLStatement {
     
     private Map<String, String> properties = new LinkedHashMap<>();
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public AlterCatalogStatement(final DatabaseType databaseType) {
         super(databaseType);
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get new catalog name.
      *
      * @return new catalog name
@@ -55,6 +62,7 @@ public final class AlterCatalogStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get comment.
      *
      * @return comment

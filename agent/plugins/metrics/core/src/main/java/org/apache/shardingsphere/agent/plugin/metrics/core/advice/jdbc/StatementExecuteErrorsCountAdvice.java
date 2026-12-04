@@ -18,10 +18,16 @@
 package org.apache.shardingsphere.agent.plugin.metrics.core.advice.jdbc;
 
 /**
+ * 扩展 {@link AbstractExecuteErrorsCountAdvice}，提供 {@code StatementExecuteErrorsCountAdvice} 的专用实现。
  * Execute errors count advice for ShardingSphereStatement.
  */
 public final class StatementExecuteErrorsCountAdvice extends AbstractExecuteErrorsCountAdvice {
     
+    /**
+     * 返回固定值 {@code "statement"}.
+     *
+     * @see AbstractExecuteErrorsCountAdvice#getStatementType
+     */
     @Override
     protected String getStatementType() {
         return "statement";

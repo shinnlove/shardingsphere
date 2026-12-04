@@ -27,16 +27,18 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #createRowValues} 可进入该类型的处理逻辑。
  * Row statistics collector utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class RowStatisticsCollectorUtils {
     
     /**
+     * 创建行值集合。
      * Create row values.
      *
-     * @param columnValues column values
-     * @param table table
+     * @param columnValues 列值集合 (column values)
+     * @param table 表 (table)
      * @return row values
      */
     public static List<Object> createRowValues(final Map<String, Object> columnValues, final ShardingSphereTable table) {

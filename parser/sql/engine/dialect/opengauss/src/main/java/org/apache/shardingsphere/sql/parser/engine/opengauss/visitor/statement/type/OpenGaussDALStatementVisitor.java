@@ -57,6 +57,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitShow} 处理 {@code Show} 语法分支。
  * DAL statement visitor for openGauss.
  */
 public final class OpenGaussDALStatementVisitor extends OpenGaussStatementVisitor implements DALStatementVisitor {
@@ -65,6 +66,9 @@ public final class OpenGaussDALStatementVisitor extends OpenGaussStatementVisito
         super(databaseType);
     }
     
+    /**
+     * 访问 {@code Show} 语法节点，构造 {@code ShowStatement}.
+     */
     @Override
     public ASTNode visitShow(final ShowContext ctx) {
         if (null != ctx.varName()) {
@@ -82,6 +86,9 @@ public final class OpenGaussDALStatementVisitor extends OpenGaussStatementVisito
         return new ShowStatement(getDatabaseType(), "ALL");
     }
     
+    /**
+     * 访问 {@code Set} 语法节点，构造 {@code SetStatement}.
+     */
     @Override
     public ASTNode visitSet(final SetContext ctx) {
         List<VariableAssignSegment> variableAssigns = new LinkedList<>();
@@ -95,12 +102,21 @@ public final class OpenGaussDALStatementVisitor extends OpenGaussStatementVisito
         return new SetStatement(getDatabaseType(), variableAssigns);
     }
     
+    /**
+     * 访问 {@code ConfigurationParameterClause} 语法节点，构造 {@code VariableAssignSegment}、{@code VariableSegment}.
+     */
     @Override
     public ASTNode visitConfigurationParameterClause(final ConfigurationParameterClauseContext ctx) {
         return new VariableAssignSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(),
                 new VariableSegment(ctx.varName().start.getStartIndex(), ctx.varName().stop.getStopIndex(), ctx.varName().getText()), getAssignValue(ctx));
     }
     
+    /**
+     * 上层入口见 {@link #visitConfigurationParameterClause}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code String} 类型的结果
+     */
     private String getAssignValue(final ConfigurationParameterClauseContext ctx) {
         if (null != ctx.varList()) {
             return ctx.varList().getText();
@@ -111,11 +127,17 @@ public final class OpenGaussDALStatementVisitor extends OpenGaussStatementVisito
         return null;
     }
     
+    /**
+     * 访问 {@code ResetParameter} 语法节点，构造 {@code PostgreSQLResetParameterStatement}.
+     */
     @Override
     public ASTNode visitResetParameter(final ResetParameterContext ctx) {
         return new PostgreSQLResetParameterStatement(getDatabaseType(), null == ctx.ALL() ? ctx.identifier().getText() : "ALL");
     }
     
+    /**
+     * 访问 {@code AnalyzeTable} 语法节点，构造 {@code AnalyzeTableStatement}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitAnalyzeTable(final AnalyzeTableContext ctx) {
@@ -123,6 +145,9 @@ public final class OpenGaussDALStatementVisitor extends OpenGaussStatementVisito
                 null == ctx.vacuumRelationList() ? Collections.emptyList() : ((CollectionValue<SimpleTableSegment>) visit(ctx.vacuumRelationList())).getValue());
     }
     
+    /**
+     * 访问 {@code VacuumRelationList} 语法节点，构造 {@code CollectionValue}、{@code TableNameSegment}.
+     */
     @Override
     public ASTNode visitVacuumRelationList(final VacuumRelationListContext ctx) {
         CollectionValue<SimpleTableSegment> result = new CollectionValue<>();
@@ -134,21 +159,33 @@ public final class OpenGaussDALStatementVisitor extends OpenGaussStatementVisito
         return result;
     }
     
+    /**
+     * 访问 {@code Load} 语法节点，构造 {@code PostgreSQLLoadStatement}.
+     */
     @Override
     public ASTNode visitLoad(final LoadContext ctx) {
         return new PostgreSQLLoadStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code Vacuum} 语法节点，构造 {@code PostgreSQLVacuumStatement}.
+     */
     @Override
     public ASTNode visitVacuum(final VacuumContext ctx) {
         return new PostgreSQLVacuumStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code Explain} 语法节点，构造 {@code ExplainStatement}.
+     */
     @Override
     public ASTNode visitExplain(final ExplainContext ctx) {
         return new ExplainStatement(getDatabaseType(), (SQLStatement) visit(ctx.explainableStmt()));
     }
     
+    /**
+     * 访问 {@code ExplainableStmt} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitExplainableStmt(final ExplainableStmtContext ctx) {
         if (null != ctx.select()) {
@@ -178,11 +215,17 @@ public final class OpenGaussDALStatementVisitor extends OpenGaussStatementVisito
         return visit(ctx.refreshMatViewStmt());
     }
     
+    /**
+     * 访问 {@code Checkpoint} 语法节点，构造 {@code PostgreSQLCheckpointStatement}.
+     */
     @Override
     public ASTNode visitCheckpoint(final CheckpointContext ctx) {
         return new PostgreSQLCheckpointStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code EmptyStatement} 语法节点，构造 {@code EmptyStatement}.
+     */
     @Override
     public ASTNode visitEmptyStatement(final EmptyStatementContext ctx) {
         return new EmptyStatement(getDatabaseType());

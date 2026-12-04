@@ -21,12 +21,18 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.MetaDataSQLException;
 
 /**
+ * 报告 {@code DuplicateColumn} 错误。
  * Duplicate column column exception.
  */
 public final class DuplicateColumnException extends MetaDataSQLException {
     
     private static final long serialVersionUID = -8930912306382133265L;
     
+    /**
+     * 以 {@code XOpenSQLState.DUPLICATE} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param columnExpression 列表达式
+     */
     public DuplicateColumnException(final String columnExpression) {
         super(XOpenSQLState.DUPLICATE, 13, "Duplicate column name '%s'.", columnExpression);
     }

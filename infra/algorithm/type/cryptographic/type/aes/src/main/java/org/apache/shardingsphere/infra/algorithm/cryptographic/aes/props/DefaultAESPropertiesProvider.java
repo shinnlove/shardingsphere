@@ -28,6 +28,7 @@ import java.util.Arrays;
 import java.util.Properties;
 
 /**
+ * 通过 {@link CryptographicPropertiesProvider} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "DEFAULT"}。
  * Provider of default AES cryptographic properties.
  */
 public final class DefaultAESPropertiesProvider implements CryptographicPropertiesProvider {
@@ -51,6 +52,11 @@ public final class DefaultAESPropertiesProvider implements CryptographicProperti
     @Getter
     private String encoder;
     
+    /**
+     * 从配置属性初始化本实现需要的运行参数.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#init
+     */
     @Override
     public void init(final Properties props) {
         secretKey = getSecretKey(props);
@@ -60,6 +66,12 @@ public final class DefaultAESPropertiesProvider implements CryptographicProperti
         encoder = "BASE64";
     }
     
+    /**
+     * 校验失败的分支使用 {@code AlgorithmInitializationException} 说明失败原因.
+     *
+     * @param props 配置属性
+     * @return {@code byte[]} 类型的结果
+     */
     private byte[] getSecretKey(final Properties props) {
         String aesKey = props.getProperty(AES_KEY);
         ShardingSpherePreconditions.checkNotEmpty(aesKey, () -> new AlgorithmInitializationException(this, "%s can not be null or empty", AES_KEY));
@@ -68,6 +80,11 @@ public final class DefaultAESPropertiesProvider implements CryptographicProperti
         return Arrays.copyOf(DigestUtils.getDigest(digestAlgorithm.toUpperCase()).digest(aesKey.getBytes(StandardCharsets.UTF_8)), 16);
     }
     
+    /**
+     * 此实现的类型标识为 {@code "DEFAULT"}.
+     *
+     * @see org.apache.shardingsphere.infra.algorithm.core.ShardingSphereAlgorithm#getType
+     */
     @Override
     public String getType() {
         return "DEFAULT";

@@ -22,6 +22,7 @@ import org.apache.shardingsphere.sharding.spi.ShardingAlgorithm;
 import java.util.Collection;
 
 /**
+ * 继承 {@link ShardingAlgorithm}，声明更具体的接口契约。
  * Complex keys sharding algorithm.
  * 
  * @param <T> class type of sharding value

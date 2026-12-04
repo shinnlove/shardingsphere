@@ -23,6 +23,7 @@ import org.apache.shardingsphere.database.protocol.mysql.payload.MySQLPacketPayl
 import org.apache.shardingsphere.database.protocol.packet.command.CommandPacket;
 
 /**
+ * 表示 {@code MySQLCommand} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * Command packet for MySQL.
  */
 @RequiredArgsConstructor
@@ -30,6 +31,11 @@ public abstract class MySQLCommandPacket extends MySQLPacket implements CommandP
     
     private final MySQLCommandPacketType type;
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected final void write(final MySQLPacketPayload payload) {
         payload.writeInt1(type.getValue());

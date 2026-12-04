@@ -20,6 +20,7 @@ package org.apache.shardingsphere.data.pipeline.scenario.migration.distsql.state
 import org.apache.shardingsphere.data.pipeline.distsql.statement.queryable.QueryablePipelineRALStatement;
 
 /**
+ * 扩展 {@link QueryablePipelineRALStatement}，提供 {@code ShowMigrationSourceStorageUnitsStatement} 的专用实现。
  * Show migration source storage units statement.
  */
 public final class ShowMigrationSourceStorageUnitsStatement extends QueryablePipelineRALStatement {

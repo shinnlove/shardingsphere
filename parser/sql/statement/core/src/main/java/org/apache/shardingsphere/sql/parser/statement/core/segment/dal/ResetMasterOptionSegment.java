@@ -21,14 +21,17 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
+ * 在语法树中表示 {@code RESET MASTER OPTION} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Reset master option segment.
  */
 @Getter
 @Setter
 public final class ResetMasterOptionSegment extends ResetOptionSegment {
     
+    /** 片段起始位置.  */
     private int startIndex;
     
+    /** 片段结束位置.  */
     private int stopIndex;
     
     private Long binaryLogFileIndexNumber;

@@ -20,6 +20,7 @@ package org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.sim
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.ExpressionSegment;
 
 /**
+ * 语法树中的 {@code SIMPLE EXPRESSION} 节点。
  * Simple expression segment.
  */
 public interface SimpleExpressionSegment extends ExpressionSegment {

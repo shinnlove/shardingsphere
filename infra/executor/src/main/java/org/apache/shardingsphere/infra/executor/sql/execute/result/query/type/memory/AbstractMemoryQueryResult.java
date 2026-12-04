@@ -41,6 +41,7 @@ import java.util.Collection;
 import java.util.Iterator;
 
 /**
+ * 物理 SQL 执行中的{@code AbstractMemoryQueryResult}，保存元数据、{@code rows}、{@code currentRow}。
  * Abstract memory query result.
  */
 public abstract class AbstractMemoryQueryResult implements QueryResult {
@@ -58,12 +59,21 @@ public abstract class AbstractMemoryQueryResult implements QueryResult {
     
     private boolean wasNull;
     
+    /**
+     * 由 {@code rows.iterator()} 初始化 {@code rows}.
+     *
+     * @param metaData 元数据
+     * @param rows 数据行
+     */
     protected AbstractMemoryQueryResult(final QueryResultMetaData metaData, final Collection<MemoryQueryResultDataRow> rows) {
         this.metaData = metaData;
         this.rows = rows.iterator();
         rowCount = rows.size();
     }
     
+    /**
+     * 此方法实现 {@link QueryResult#next} 定义的契约.
+     */
     @Override
     public final boolean next() {
         if (rows.hasNext()) {
@@ -75,6 +85,11 @@ public abstract class AbstractMemoryQueryResult implements QueryResult {
         return false;
     }
     
+    /**
+     * 取得值.
+     *
+     * @see QueryResult#getValue
+     */
     @Override
     public final Object getValue(final int columnIndex, final Class<?> type) {
         Object result = currentRow.getValue().get(columnIndex - 1);
@@ -82,6 +97,9 @@ public abstract class AbstractMemoryQueryResult implements QueryResult {
         return result;
     }
     
+    /**
+     * 此方法实现 {@link QueryResult#getCalendarValue} 定义的契约.
+     */
     @Override
     public final Object getCalendarValue(final int columnIndex, final Class<?> type, @SuppressWarnings("UseOfObsoleteDateTimeApi") final Calendar calendar) {
         Object result = currentRow.getValue().get(columnIndex - 1);
@@ -89,6 +107,9 @@ public abstract class AbstractMemoryQueryResult implements QueryResult {
         return result;
     }
     
+    /**
+     * 此方法实现 {@link QueryResult#getInputStream} 定义的契约.
+     */
     @Override
     public final InputStream getInputStream(final int columnIndex, final String type) {
         Object value = currentRow.getValue().get(columnIndex - 1);
@@ -106,6 +127,11 @@ public abstract class AbstractMemoryQueryResult implements QueryResult {
         return new ByteArrayInputStream(byteArrayOutputStream.toByteArray());
     }
     
+    /**
+     * 值为空时返回 {@code null}.
+     *
+     * @see QueryResult#getCharacterStream
+     */
     @Override
     public Reader getCharacterStream(final int columnIndex) throws SQLException {
         Object value = currentRow.getValue().get(columnIndex - 1);
@@ -129,6 +155,11 @@ public abstract class AbstractMemoryQueryResult implements QueryResult {
         return new StringReader(value.toString());
     }
     
+    /**
+     * 返回当前保存的 {@code wasNull}.
+     *
+     * @see QueryResult#wasNull
+     */
     @Override
     public final boolean wasNull() {
         return wasNull;

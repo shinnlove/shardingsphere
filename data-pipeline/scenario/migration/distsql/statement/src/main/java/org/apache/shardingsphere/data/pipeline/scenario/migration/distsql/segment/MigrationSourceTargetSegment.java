@@ -23,6 +23,7 @@ import org.apache.shardingsphere.distsql.segment.DistSQLSegment;
 import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.IdentifierValue;
 
 /**
+ * 数据管道中的{@code MigrationSourceTargetSegment}，保存{@code sourceDatabaseIdentifier}、{@code sourceSchemaIdentifier}、{@code sourceTableIdentifier}。
  * Migration source target segment.
  */
 @RequiredArgsConstructor
@@ -51,6 +52,7 @@ public final class MigrationSourceTargetSegment implements DistSQLSegment {
     }
     
     /**
+     * 取 {@code sourceDatabaseIdentifier.getValue} 的返回值作为本次调用结果。
      * Get source database name.
      *
      * @return source database name
@@ -60,6 +62,7 @@ public final class MigrationSourceTargetSegment implements DistSQLSegment {
     }
     
     /**
+     * 取得来源Schema 名称。
      * Get source schema name.
      *
      * @return source schema name
@@ -69,6 +72,7 @@ public final class MigrationSourceTargetSegment implements DistSQLSegment {
     }
     
     /**
+     * 取 {@code sourceTableIdentifier.getValue} 的返回值作为本次调用结果。
      * Get source table name.
      *
      * @return source table name
@@ -78,6 +82,7 @@ public final class MigrationSourceTargetSegment implements DistSQLSegment {
     }
     
     /**
+     * 取 {@code targetTableIdentifier.getValue} 的返回值作为本次调用结果。
      * Get target table name.
      *
      * @return target table name

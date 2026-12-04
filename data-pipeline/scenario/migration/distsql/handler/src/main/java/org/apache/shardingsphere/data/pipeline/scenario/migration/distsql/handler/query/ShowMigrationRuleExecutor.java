@@ -26,22 +26,38 @@ import org.apache.shardingsphere.mode.manager.ContextManager;
 import java.util.Collection;
 
 /**
+ * 执行与 {@link ShowMigrationRuleStatement} 对应的 DistSQL 查询操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Show migration rule executor.
  */
 public final class ShowMigrationRuleExecutor implements DistSQLQueryExecutor<ShowMigrationRuleStatement> {
     
     private final ShowTransmissionRuleQueryResult queryResult = new ShowTransmissionRuleQueryResult("MIGRATION");
     
+    /**
+     * 委托给 {@code queryResult.getColumnNames} 并返回其结果.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ShowMigrationRuleStatement sqlStatement) {
         return queryResult.getColumnNames();
     }
     
+    /**
+     * 取 {@code queryResult.getRows} 的返回值作为本次调用结果.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ShowMigrationRuleStatement sqlStatement, final ContextManager contextManager) {
         return queryResult.getRows();
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShowMigrationRuleStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ShowMigrationRuleStatement> getType() {
         return ShowMigrationRuleStatement.class;

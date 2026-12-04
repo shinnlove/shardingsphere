@@ -37,6 +37,7 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 
 /**
+ * 将改写结果转成可执行任务。路由改写分支把每个 RouteUnit 的实际数据源与对应 SQL、参数及表映射组成 ExecutionUnit。
  * Execution context builder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -56,6 +57,14 @@ public final class ExecutionContextBuilder {
                 : build((RouteSQLRewriteResult) sqlRewriteResult);
     }
     
+    /**
+     * {@code instanceDataSourceNames}为空时返回 {@code Collections.emptyList()}.
+     *
+     * @param database 数据库
+     * @param sqlRewriteResult 物理 SQL 与改写后的参数
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @return 结果集合，元素类型为 {@code ExecutionUnit}
+     */
     private static Collection<ExecutionUnit> build(final ShardingSphereDatabase database,
                                                    final GenericSQLRewriteResult sqlRewriteResult, final SQLStatementContext sqlStatementContext) {
         Collection<String> instanceDataSourceNames = database.getResourceMetaData().getAllInstanceDataSourceNames();
@@ -66,6 +75,12 @@ public final class ExecutionContextBuilder {
                 new SQLUnit(sqlRewriteResult.getSqlRewriteUnit().getSql(), sqlRewriteResult.getSqlRewriteUnit().getParameters(), getGenericTableRouteMappers(sqlStatementContext))));
     }
     
+    /**
+     * 本方法包含 {@link ExecutionUnit}、{@link SQLUnit} 的构造逻辑.
+     *
+     * @param sqlRewriteResult 物理 SQL 与改写后的参数
+     * @return 结果
+     */
     private static Collection<ExecutionUnit> build(final RouteSQLRewriteResult sqlRewriteResult) {
         Collection<ExecutionUnit> result = new LinkedHashSet<>(sqlRewriteResult.getSqlRewriteUnits().size(), 1F);
         for (Entry<RouteUnit, SQLRewriteUnit> entry : sqlRewriteResult.getSqlRewriteUnits().entrySet()) {
@@ -79,6 +94,12 @@ public final class ExecutionContextBuilder {
         return sqlStatementContext.getTablesContext().getTableNames().stream().map(each -> new RouteMapper(each, each)).collect(Collectors.toList());
     }
     
+    /**
+     * {@code tableMappers}为空时返回 {@code Collections.emptyList()}.
+     *
+     * @param tableMappers table mappers
+     * @return 结果
+     */
     private static List<RouteMapper> getRouteTableRouteMappers(final Collection<RouteMapper> tableMappers) {
         if (null == tableMappers) {
             return Collections.emptyList();

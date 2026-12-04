@@ -23,16 +23,18 @@ import org.apache.shardingsphere.infra.spi.type.typed.TypedSPI;
 import java.sql.SQLFeatureNotSupportedException;
 
 /**
+ * 定义 JDBC 驱动中的扩展契约。可从实现 {@link MySQLResultSetValueConverter} 进入具体处理。
  * Dialect result set value converter.
  */
 @SingletonSPI
 public interface DialectResultSetValueConverter extends TypedSPI {
     
     /**
+     * 转换值。
      * Convert value via expected class type.
      *
-     * @param value original value
-     * @param convertType expected class type
+     * @param value 值 (original value)
+     * @param convertType 转换类型 (expected class type)
      * @return converted value
      * @throws SQLFeatureNotSupportedException SQL feature not supported exception
      */

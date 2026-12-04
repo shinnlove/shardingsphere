@@ -24,10 +24,12 @@ import org.apache.shardingsphere.infra.session.connection.ConnectionContext;
 import org.apache.shardingsphere.sql.parser.statement.core.enums.DirectionType;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.rewrite.token.generator.impl.ShardingFetchDirectionTokenGenerator#generateSQLToken} 构造。调用方可通过 {@link SQLToken} 的契约使用该实现。
  * Fetch direction token.
  */
 public final class FetchDirectionToken extends SQLToken implements Substitutable {
     
+    /** 片段结束位置.  */
     @Getter
     private final int stopIndex;
     
@@ -37,8 +39,19 @@ public final class FetchDirectionToken extends SQLToken implements Substitutable
     
     private final String cursorName;
     
+    /** 连接级上下文.  */
     private final ConnectionContext connectionContext;
     
+    /**
+     * 构造时同时保存片段结束位置与连接级上下文.
+     *
+     * @param startIndex 片段起始位置
+     * @param stopIndex 片段结束位置
+     * @param directionType direction type
+     * @param fetchCount fetch count
+     * @param cursorName cursor name
+     * @param connectionContext 连接级上下文
+     */
     public FetchDirectionToken(final int startIndex, final int stopIndex, final DirectionType directionType, final long fetchCount,
                                final String cursorName, final ConnectionContext connectionContext) {
         super(startIndex);

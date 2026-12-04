@@ -20,6 +20,7 @@ package org.apache.shardingsphere.data.pipeline.core.ingest.dumper.incremental;
 import org.apache.shardingsphere.data.pipeline.core.datanode.JobDataNodeLine;
 
 /**
+ * 定义 数据管道中的{@code IncrementalDumperContextCreator} 契约。
  * Incremental dumper context creator.
  */
 public interface IncrementalDumperContextCreator {

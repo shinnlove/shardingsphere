@@ -23,6 +23,7 @@ import org.apache.shardingsphere.infra.metadata.identifier.DatabaseIdentifierCon
 import org.apache.shardingsphere.mcp.support.database.metadata.TransactionCapability;
 
 /**
+ * MCP 服务中的{@code RuntimeDatabaseProfile}，保存数据库、数据库方言类型、{@code databaseVersion}。
  * Runtime database profile.
  */
 @RequiredArgsConstructor

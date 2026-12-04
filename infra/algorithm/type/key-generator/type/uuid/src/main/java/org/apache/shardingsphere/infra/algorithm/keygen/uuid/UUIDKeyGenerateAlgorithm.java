@@ -26,10 +26,16 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
+ * 通过 {@link KeyGenerateAlgorithm} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "UUID"}。
  * UUID key generate algorithm.
  */
 public final class UUIDKeyGenerateAlgorithm implements KeyGenerateAlgorithm {
     
+    /**
+     * 生成键集合.
+     *
+     * @see KeyGenerateAlgorithm#generateKeys
+     */
     @Override
     public Collection<String> generateKeys(final AlgorithmSQLContext context, final int keyGenerateCount) {
         Collection<String> result = new LinkedList<>();
@@ -40,10 +46,21 @@ public final class UUIDKeyGenerateAlgorithm implements KeyGenerateAlgorithm {
         return result;
     }
     
+    /**
+     * 由 {@code UUID} 发起调用，最终取 {@code replace} 的结果，返回类型为 {@code String}.
+     *
+     * @param threadLocalRandom thread local random
+     * @return {@code String} 类型的结果
+     */
     private String generateKey(final ThreadLocalRandom threadLocalRandom) {
         return new UUID(threadLocalRandom.nextLong(), threadLocalRandom.nextLong()).toString().replace("-", "");
     }
     
+    /**
+     * 此实现的类型标识为 {@code "UUID"}.
+     *
+     * @see org.apache.shardingsphere.infra.algorithm.core.ShardingSphereAlgorithm#getType
+     */
     @Override
     public String getType() {
         return "UUID";

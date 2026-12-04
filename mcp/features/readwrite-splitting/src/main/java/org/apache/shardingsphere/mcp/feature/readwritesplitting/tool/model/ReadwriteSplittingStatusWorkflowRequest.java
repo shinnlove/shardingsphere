@@ -21,6 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.mcp.support.workflow.model.WorkflowRequest;
 
 /**
+ * MCP 服务中的{@code ReadwriteSplittingStatusWorkflowRequest}，保存规则名称、存储单元、{@code targetStatus}。
  * Readwrite-splitting storage-unit status workflow request.
  */
 @Getter
@@ -28,37 +29,46 @@ public final class ReadwriteSplittingStatusWorkflowRequest extends WorkflowReque
     
     private String ruleName = "";
     
+    /** 存储单元.  */
     private String storageUnit = "";
     
     private String targetStatus = "";
     
     /**
+     * 设置规则名称。
      * Set rule name.
      *
-     * @param ruleName rule name
+     * @param ruleName 规则名称 (rule name)
      */
     public void setRuleName(final String ruleName) {
         this.ruleName = null == ruleName ? "" : ruleName.trim();
     }
     
     /**
+     * 设置存储单元。
      * Set storage unit.
      *
-     * @param storageUnit storage unit
+     * @param storageUnit 存储单元 (storage unit)
      */
     public void setStorageUnit(final String storageUnit) {
         this.storageUnit = null == storageUnit ? "" : storageUnit.trim();
     }
     
     /**
+     * 设置目标状态。
      * Set target status.
      *
-     * @param targetStatus target status
+     * @param targetStatus 目标状态 (target status)
      */
     public void setTargetStatus(final String targetStatus) {
         this.targetStatus = null == targetStatus ? "" : targetStatus.trim();
     }
     
+    /**
+     * 在处理过程中构造 {@link ReadwriteSplittingStatusWorkflowRequest}.
+     *
+     * @see WorkflowRequest#copy
+     */
     @Override
     public ReadwriteSplittingStatusWorkflowRequest copy() {
         ReadwriteSplittingStatusWorkflowRequest result = copyTo(new ReadwriteSplittingStatusWorkflowRequest());
@@ -69,10 +79,11 @@ public final class ReadwriteSplittingStatusWorkflowRequest extends WorkflowReque
     }
     
     /**
+     * 满足 {@code null == previousRequest && null == currentRequest}时返回 {@code null}。
      * Merge the current request with the previous request.
      *
      * @param previousRequest previous workflow request
-     * @param currentRequest current readwrite-splitting status request
+     * @param currentRequest 当前请求 (current readwrite-splitting status request)
      * @return merged request
      */
     public static ReadwriteSplittingStatusWorkflowRequest merge(final WorkflowRequest previousRequest, final ReadwriteSplittingStatusWorkflowRequest currentRequest) {

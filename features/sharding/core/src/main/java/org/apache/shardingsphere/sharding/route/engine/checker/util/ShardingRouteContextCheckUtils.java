@@ -41,6 +41,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 从 {@link #isSameRouteContext} 可进入数据分片的处理逻辑。
  * Sharding route context check utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -73,6 +74,13 @@ public final class ShardingRouteContextCheckUtils {
         return true;
     }
     
+    /**
+     * 满足 {@code tableMappers.size() != setAssignmentTableMappers.size()}时返回 {@code false}.
+     *
+     * @param tableMappers table mappers
+     * @param setAssignmentTableMappers set assignment table mappers
+     * @return 条件满足时返回 true
+     */
     private static boolean isSameTableMapper(final Collection<RouteMapper> tableMappers, final Collection<RouteMapper> setAssignmentTableMappers) {
         if (tableMappers.size() != setAssignmentTableMappers.size()) {
             return false;
@@ -91,12 +99,13 @@ public final class ShardingRouteContextCheckUtils {
     }
     
     /**
+     * 值集合为空时返回 {@code Optional.empty()}。
      * Create sharding conditions.
      *
-     * @param sqlStatementContext SQL statement context
-     * @param shardingRule shardingRule
+     * @param sqlStatementContext 已绑定的语句上下文 (SQL statement context)
+     * @param shardingRule 运行时分片规则 (shardingRule)
      * @param assignments assignments
-     * @param params parameters
+     * @param params 当前调用的参数列表 (parameters)
      * @return sharding conditions
      */
     @SuppressWarnings({"rawtypes", "unchecked"})
@@ -120,6 +129,13 @@ public final class ShardingRouteContextCheckUtils {
         return Optional.of(new ShardingConditions(Collections.singletonList(shardingCondition), sqlStatementContext, shardingRule));
     }
     
+    /**
+     * 为 {@link #createShardingConditions} 计算所需结果，返回路径使用 {@code Optional.of(params.get(shardingSetAssignIndex))}.
+     *
+     * @param assignmentSegment assignment segment
+     * @param params 当前调用的参数列表
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<Object> getShardingColumnAssignmentValue(final ColumnAssignmentSegment assignmentSegment, final List<Object> params) {
         ExpressionSegment segment = assignmentSegment.getValue();
         int shardingSetAssignIndex = -1;

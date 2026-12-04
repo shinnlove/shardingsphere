@@ -23,15 +23,17 @@ import org.antlr.v4.runtime.tree.ParseTree;
 import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.IdentifierValue;
 
 /**
+ * 从 {@link #getValue} 可进入SQL 解析的处理逻辑。
  * Identifier value utilities.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class IdentifierValueUtils {
     
     /**
+     * 取得值。
      * Get identifier value.
      *
-     * @param context parse tree
+     * @param context 上下文 (parse tree)
      * @return identifier value
      */
     public static String getValue(final ParseTree context) {

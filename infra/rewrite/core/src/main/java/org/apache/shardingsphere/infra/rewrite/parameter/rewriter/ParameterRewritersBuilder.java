@@ -25,12 +25,14 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * SQL 改写中的{@code ParameterRewritersBuilder}，保存已绑定的语句上下文。
  * Parameter rewriters builder.
  */
 @HighFrequencyInvocation
 @RequiredArgsConstructor
 public final class ParameterRewritersBuilder {
     
+    /** 已绑定的语句上下文.  */
     private final SQLStatementContext sqlStatementContext;
     
     /**

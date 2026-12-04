@@ -23,6 +23,7 @@ import lombok.Setter;
 import java.util.Properties;
 
 /**
+ * 保存 {@code Plugin} 的 YAML 配置形态。
  * YAML plugin configuration.
  */
 @Getter
@@ -35,5 +36,6 @@ public final class YamlPluginConfiguration {
     
     private String password;
     
+    /** 配置属性.  */
     private Properties props = new Properties();
 }

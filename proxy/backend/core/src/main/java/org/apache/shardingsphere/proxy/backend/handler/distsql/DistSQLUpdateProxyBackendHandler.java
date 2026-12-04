@@ -29,6 +29,7 @@ import org.apache.shardingsphere.proxy.backend.session.ConnectionSession;
 import java.sql.SQLException;
 
 /**
+ * 由 {@link DistSQLProxyBackendHandlerFactory#createBackendHandler} 构造。调用方可通过 {@link DistSQLProxyBackendHandler} 的契约使用该实现。
  * DistSQL update proxy backend handler.
  */
 public final class DistSQLUpdateProxyBackendHandler implements DistSQLProxyBackendHandler {
@@ -45,6 +46,11 @@ public final class DistSQLUpdateProxyBackendHandler implements DistSQLProxyBacke
         engine = new DistSQLUpdateExecuteEngine(sqlStatement, connectionSession.getUsedDatabaseName(), contextManager, distsqlConnectionContext);
     }
     
+    /**
+     * 在处理过程中构造 {@link UpdateResponseHeader}.
+     *
+     * @see org.apache.shardingsphere.proxy.backend.handler.ProxyBackendHandler#execute
+     */
     @Override
     public ResponseHeader execute() throws SQLException {
         engine.executeUpdate();

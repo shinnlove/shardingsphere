@@ -26,11 +26,13 @@ import java.util.Collection;
 import java.util.Map;
 
 /**
+ * 定义 扩展契约。可从实现 {@link org.apache.shardingsphere.infra.config.database.impl.DataSourceProvidedDatabaseConfiguration} 进入具体处理。
  * Database configuration.
  */
 public interface DatabaseConfiguration {
     
     /**
+     * 取得规则配置集合。
      * Get rule configurations.
      *
      * @return rule configurations
@@ -38,6 +40,7 @@ public interface DatabaseConfiguration {
     Collection<RuleConfiguration> getRuleConfigurations();
     
     /**
+     * 取得存储单元集合。
      * Get storage units.
      *
      * @return storage units
@@ -45,6 +48,7 @@ public interface DatabaseConfiguration {
     Map<String, StorageUnit> getStorageUnits();
     
     /**
+     * 取得数据源集合。
      * Get data sources.
      *
      * @return data sources

@@ -27,10 +27,14 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.preparer.inventory.splitter.InventoryTaskSplitter#split} 构造。调用方可通过 {@link InventoryDataRecordPositionCreator} 的契约使用该实现。
  * Unique key inventory data record position creator.
  */
 public final class UniqueKeyInventoryDataRecordPositionCreator implements InventoryDataRecordPositionCreator {
     
+    /**
+     * 此方法实现 {@link InventoryDataRecordPositionCreator#create} 定义的契约.
+     */
     @Override
     public IngestPosition create(final InventoryDumperContext dumperContext, final ResultSet resultSet) throws SQLException {
         return UniqueKeyIngestPosition.newInstance(Range.closed(resultSet.getObject(dumperContext.getUniqueKeyColumns().get(0).getName()),

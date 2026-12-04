@@ -24,6 +24,7 @@ import lombok.ToString;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.postgresql.ingest.incremental.wal.decode.TestDecodingPlugin#readDeleteRowEvent} 构造。调用方可通过 {@link AbstractRowEvent} 的契约使用该实现。
  * Delete row event.
  */
 @Getter

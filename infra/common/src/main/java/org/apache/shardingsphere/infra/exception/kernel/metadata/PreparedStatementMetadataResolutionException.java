@@ -21,12 +21,18 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.MetaDataSQLException;
 
 /**
+ * 报告 {@code PreparedStatementMetadataResolution} 错误。
  * Prepared statement metadata resolution exception.
  */
 public final class PreparedStatementMetadataResolutionException extends MetaDataSQLException {
     
     private static final long serialVersionUID = -2700384641437115231L;
     
+    /**
+     * 以 {@code XOpenSQLState.GENERAL_ERROR} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param reason reason
+     */
     public PreparedStatementMetadataResolutionException(final String reason) {
         super(XOpenSQLState.GENERAL_ERROR, 24, "Can not resolve prepared statement metadata because %s.", reason);
     }

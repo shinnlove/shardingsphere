@@ -35,6 +35,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitLock} 处理 {@code Lock} 语法分支。
  * LCL statement visitor for MySQL.
  */
 public final class MySQLLCLStatementVisitor extends MySQLStatementVisitor implements LCLStatementVisitor {
@@ -43,11 +44,20 @@ public final class MySQLLCLStatementVisitor extends MySQLStatementVisitor implem
         super(databaseType);
     }
     
+    /**
+     * 访问 {@code Lock} 语法节点，构造 {@code LockStatement}.
+     */
     @Override
     public ASTNode visitLock(final LockContext ctx) {
         return new LockStatement(getDatabaseType(), null == ctx.tableLock() ? Collections.emptyList() : getLockTables(ctx.tableLock()));
     }
     
+    /**
+     * 取得锁表集合.
+     *
+     * @param tableLockContexts 表锁上下文集合
+     * @return 锁表集合
+     */
     private Collection<SimpleTableSegment> getLockTables(final List<TableLockContext> tableLockContexts) {
         Collection<SimpleTableSegment> result = new LinkedList<>();
         for (TableLockContext each : tableLockContexts) {
@@ -60,6 +70,9 @@ public final class MySQLLCLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code Unlock} 语法节点，构造 {@code UnlockStatement}.
+     */
     @Override
     public ASTNode visitUnlock(final UnlockContext ctx) {
         return new UnlockStatement(getDatabaseType());

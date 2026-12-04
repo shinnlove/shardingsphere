@@ -21,6 +21,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
+ * 集中定义Agent 插件使用的常量，例如 {@code COMPONENT}。
  * Attribute constants.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

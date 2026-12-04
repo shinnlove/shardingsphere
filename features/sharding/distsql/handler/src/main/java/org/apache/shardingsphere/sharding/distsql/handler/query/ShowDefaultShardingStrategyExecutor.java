@@ -35,6 +35,7 @@ import java.util.Iterator;
 import java.util.LinkedList;
 
 /**
+ * 执行与 {@link ShowDefaultShardingStrategyStatement} 对应的 DistSQL 查询操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Show default sharding strategy executor.
  */
 @Setter
@@ -42,11 +43,21 @@ public final class ShowDefaultShardingStrategyExecutor implements DistSQLQueryEx
     
     private ShardingRule rule;
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ShowDefaultShardingStrategyStatement sqlStatement) {
         return Arrays.asList("name", "type", "sharding_column", "sharding_algorithm_name", "sharding_algorithm_type", "sharding_algorithm_props");
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ShowDefaultShardingStrategyStatement sqlStatement, final ContextManager contextManager) {
         Collection<LocalDataQueryResultRow> result = new LinkedList<>();
@@ -55,6 +66,14 @@ public final class ShowDefaultShardingStrategyExecutor implements DistSQLQueryEx
         return result;
     }
     
+    /**
+     * 构建数据条目.构造过程使用 {@link LocalDataQueryResultRow}.
+     *
+     * @param defaultType 默认类型
+     * @param ruleConfig 规则配置
+     * @param strategyConfig 策略配置
+     * @return {@code LocalDataQueryResultRow} 类型的结果
+     */
     private LocalDataQueryResultRow buildDataItem(final String defaultType, final ShardingRuleConfiguration ruleConfig, final ShardingStrategyConfiguration strategyConfig) {
         if (null == strategyConfig) {
             return new LocalDataQueryResultRow(defaultType, "", "", "", "", "");
@@ -70,11 +89,21 @@ public final class ShowDefaultShardingStrategyExecutor implements DistSQLQueryEx
         return new LocalDataQueryResultRow(defaultType, strategyType, shardingColumn, algorithmName, algorithmConfig.getType(), algorithmConfig.getProps());
     }
     
+    /**
+     * 适用的规则类型为 {@code ShardingRule.class}.
+     *
+     * @see DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<ShardingRule> getRuleClass() {
         return ShardingRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShowDefaultShardingStrategyStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ShowDefaultShardingStrategyStatement> getType() {
         return ShowDefaultShardingStrategyStatement.class;

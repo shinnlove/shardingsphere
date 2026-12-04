@@ -31,6 +31,7 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
+ * MCP 服务中的{@code MCPDatabaseDialect}，保存数据库方言元数据、{@code systemDatabase}、{@code capabilityOption}。
  * MCP database dialect capabilities.
  */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
@@ -43,9 +44,10 @@ public final class MCPDatabaseDialect {
     private final Optional<MCPDatabaseCapabilityOption> capabilityOption;
     
     /**
+     * 处理 {@code of} 时使用 {@link SystemDatabase}。
      * Create MCP database dialect capabilities.
      *
-     * @param databaseType database type
+     * @param databaseType 数据库方言类型 (database type)
      * @return MCP database dialect capabilities
      */
     public static MCPDatabaseDialect of(final String databaseType) {
@@ -59,6 +61,7 @@ public final class MCPDatabaseDialect {
     }
     
     /**
+     * 从 {@code dialectDatabaseMetaData.getSchemaOption().getSchemaSemantics()} 取得结果。
      * Get default schema semantics.
      *
      * @return default schema semantics
@@ -68,6 +71,7 @@ public final class MCPDatabaseDialect {
     }
     
     /**
+     * 取 {@code capabilityOption.flatMap} 的返回值作为本次调用结果。
      * Get sequence metadata query.
      *
      * @return sequence metadata query
@@ -77,9 +81,10 @@ public final class MCPDatabaseDialect {
     }
     
     /**
+     * {@code actualSchemaName}为空时返回 {@code false}。
      * Judge whether schema is a system schema.
      *
-     * @param schemaName schema name
+     * @param schemaName Schema 名称 (schema name)
      * @return whether schema is a system schema
      */
     public boolean isSystemSchema(final String schemaName) {
@@ -102,6 +107,13 @@ public final class MCPDatabaseDialect {
         return isSystemSchema(schemaName) || DialectSchemaSemantics.DATABASE_AS_SCHEMA == defaultSchemaSemantics && isSystemSchema(catalogName);
     }
     
+    /**
+     * 检查是否包含系统Schema.
+     *
+     * @param systemSchemas 系统Schema集合
+     * @param schemaName Schema 名称
+     * @return 条件满足时返回 true
+     */
     private static boolean containsSystemSchema(final Collection<String> systemSchemas, final String schemaName) {
         for (String each : systemSchemas) {
             if (schemaName.equalsIgnoreCase(each)) {

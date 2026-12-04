@@ -21,6 +21,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 
 /**
+ * 定义 JDBC 驱动中的{@code StatementExecuteCallback} 契约。
  * Statement execute callback.
  */
 public interface StatementExecuteCallback {

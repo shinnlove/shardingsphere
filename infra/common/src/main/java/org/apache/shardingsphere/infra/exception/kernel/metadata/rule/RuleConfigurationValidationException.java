@@ -20,12 +20,19 @@ package org.apache.shardingsphere.infra.exception.kernel.metadata.rule;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 报告 {@code RuleConfigurationValidation} 错误。
  * Rule configuration validation exception.
  */
 public final class RuleConfigurationValidationException extends RuleDefinitionException {
     
     private static final long serialVersionUID = -4109547431930113883L;
     
+    /**
+     * 以 {@code XOpenSQLState.GENERAL_ERROR} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param ruleType 规则类型
+     * @param cause cause
+     */
     public RuleConfigurationValidationException(final String ruleType, final Exception cause) {
         super(XOpenSQLState.GENERAL_ERROR, 5, cause, "Can not validate '%s' rule configuration.", ruleType);
     }

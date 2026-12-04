@@ -22,6 +22,7 @@ import org.apache.shardingsphere.data.pipeline.core.ingest.record.Record;
 import java.util.List;
 
 /**
+ * 定义 数据管道中的扩展契约。可从实现 {@link org.apache.shardingsphere.data.pipeline.core.task.InventoryTaskAckCallback} 进入具体处理。
  * Pipeline channel acknowledged callback.
  */
 @FunctionalInterface

@@ -33,18 +33,20 @@ import java.util.Optional;
 import java.util.function.Function;
 
 /**
+ * 从 {@link #newInstance} 可进入Proxy 后端执行的处理逻辑。
  * Proxy JDBC executor callback factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ProxyJDBCExecutorCallbackFactory {
     
     /**
+     * 本方法包含 {@link ProxyStatementExecutorCallback}、{@link ProxyPreparedStatementExecutorCallback}、{@link UnsupportedSQLOperationException} 的构造逻辑。
      * Create new instance of Proxy JDBC executor callback.
      *
-     * @param type driver type
-     * @param protocolType protocol type
-     * @param resourceMetaData resource meta data
-     * @param sqlStatement SQL statement
+     * @param type 类型 (driver type)
+     * @param protocolType 对外使用的数据库协议类型 (protocol type)
+     * @param resourceMetaData 存储资源元数据 (resource meta data)
+     * @param sqlStatement 语法解析得到的语句对象 (SQL statement)
      * @param databaseProxyConnector database proxy connector
      * @param isReturnGeneratedKeys is return generated keys or not
      * @param isExceptionThrown is exception thrown or not

@@ -32,6 +32,7 @@ import org.apache.shardingsphere.mode.spi.repository.PersistRepository;
 import java.util.Collection;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mode.manager.cluster.dispatch.handler.global.node.process.KillProcessHandler#handle} 构造。
  * Cluster process persist coordinator.
  */
 @RequiredArgsConstructor
@@ -42,10 +43,11 @@ public final class ClusterProcessPersistCoordinator {
     private final YamlProcessListSwapper swapper = new YamlProcessListSwapper();
     
     /**
+     * 处理 {@code reportLocalProcesses} 时使用 {@link ProcessNodePath}、{@link ShowProcessListTriggerNodePath}。
      * Report local processes.
      *
      * @param instanceId instance ID
-     * @param taskId task ID
+     * @param taskId 任务标识 (task ID)
      */
     public void reportLocalProcesses(final String instanceId, final String taskId) {
         Collection<Process> processes = ProcessRegistry.getInstance().listAll();
@@ -56,10 +58,11 @@ public final class ClusterProcessPersistCoordinator {
     }
     
     /**
+     * 将调用交给 {@code repository.delete}。
      * Clean process.
      *
      * @param instanceId instance ID
-     * @param processId process ID
+     * @param processId 本次执行的过程标识 (process ID)
      */
     public void cleanProcess(final String instanceId, final String processId) {
         repository.delete(NodePathGenerator.toPath(new KillProcessTriggerNodePath(new InstanceProcessNodeValue(instanceId, processId))));

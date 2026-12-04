@@ -24,15 +24,17 @@ import org.apache.calcite.sql.parser.SqlParserPos;
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.ExtractArgExpression;
 
 /**
+ * 从 {@link #convert} 可进入联邦查询的处理逻辑。
  * Extract arg expression converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ExtractArgExpressionConverter {
     
     /**
+     * 创建 {@code SqlIdentifier} 作为返回值。
      * Convert extract arg expression to SQL node.
      *
-     * @param expression extract arg expression
+     * @param expression 表达式 (extract arg expression)
      * @return SQL node
      */
     public static SqlIdentifier convert(final ExtractArgExpression expression) {

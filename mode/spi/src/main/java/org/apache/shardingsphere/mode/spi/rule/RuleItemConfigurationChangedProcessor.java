@@ -23,6 +23,7 @@ import org.apache.shardingsphere.infra.spi.annotation.SingletonSPI;
 import org.apache.shardingsphere.infra.spi.type.typed.TypedSPI;
 
 /**
+ * 继承 {@link TypedSPI}，声明更具体的接口契约。
  * Rule item configuration changed processor.
  *
  * @param <T> type of rule configuration
@@ -41,9 +42,10 @@ public interface RuleItemConfigurationChangedProcessor<T extends RuleConfigurati
     I swapRuleItemConfiguration(String itemName, String yamlContent);
     
     /**
+     * 查找规则配置。
      * Find rule configuration.
      *
-     * @param database database
+     * @param database 数据库 (database)
      * @return found rule configuration
      */
     T findRuleConfiguration(ShardingSphereDatabase database);
@@ -65,6 +67,11 @@ public interface RuleItemConfigurationChangedProcessor<T extends RuleConfigurati
      */
     void dropRuleItemConfiguration(String itemName, T currentRuleConfig);
     
+    /**
+     * 取得类型.
+     *
+     * @see TypedSPI#getType
+     */
     @Override
     RuleChangedItemType getType();
 }

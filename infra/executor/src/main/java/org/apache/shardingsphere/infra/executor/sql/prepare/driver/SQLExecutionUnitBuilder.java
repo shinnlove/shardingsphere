@@ -27,6 +27,7 @@ import org.apache.shardingsphere.infra.spi.type.typed.TypedSPI;
 import java.sql.SQLException;
 
 /**
+ * 定义 物理 SQL 执行中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.infra.executor.sql.prepare.driver.jdbc.builder.JDBCExecutionUnitBuilder}。
  * SQL execution unit builder.
  *
  * @param <T> type of storage resource execution unit

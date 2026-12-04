@@ -26,10 +26,16 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 通过 {@link DialectKernelSupportedSystemTable} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "openGauss"}。
  * Kernel supported system table for openGauss.
  */
 public final class OpenGaussKernelSupportedSystemTable implements DialectKernelSupportedSystemTable {
     
+    /**
+     * 取得Schema和表集合映射.
+     *
+     * @see DialectKernelSupportedSystemTable#getSchemaAndTablesMap
+     */
     @Override
     public Map<String, Collection<String>> getSchemaAndTablesMap() {
         Map<String, Collection<String>> result = new HashMap<>(15, 1F);
@@ -51,6 +57,11 @@ public final class OpenGaussKernelSupportedSystemTable implements DialectKernelS
         return result;
     }
     
+    /**
+     * 适用的数据库方言为 {@code "openGauss"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "openGauss";

@@ -23,12 +23,18 @@ import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.catego
 import java.sql.SQLException;
 
 /**
+ * 报告 {@code DatetimeLoading} 错误。可从 {@link org.apache.shardingsphere.timeservice.type.database.DatabaseTimestampService#getTimestamp} 的构造位置查看触发条件。
  * Datetime loading exception.
  */
 public final class DatetimeLoadingException extends ConnectionSQLException {
     
     private static final long serialVersionUID = 7844267165522132993L;
     
+    /**
+     * 以 {@code XOpenSQLState.GENERAL_ERROR} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param cause cause
+     */
     public DatetimeLoadingException(final SQLException cause) {
         super(XOpenSQLState.GENERAL_ERROR, 400, "Load datetime from database failed.", cause);
     }

@@ -24,6 +24,7 @@ import org.apache.shardingsphere.mode.node.path.engine.searcher.NodePathPattern;
 import org.apache.shardingsphere.mode.node.path.engine.searcher.NodePathSearchCriteria;
 
 /**
+ * 运行模式与元数据治理中的{@code StatisticsSchemaNodePath}，保存数据库、Schema 名称。
  * Statistics schema node path.
  */
 @NodePathEntity("${database}/schemas/${schemaName}")
@@ -34,6 +35,12 @@ public final class StatisticsSchemaNodePath implements NodePath {
     
     private final String schemaName;
     
+    /**
+     * 初始化 {@code database}，由 {@code StatisticsDatabaseNodePath} 承担该对象内的相应职责.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param schemaName Schema 名称
+     */
     public StatisticsSchemaNodePath(final String databaseName, final String schemaName) {
         database = new StatisticsDatabaseNodePath(databaseName);
         this.schemaName = schemaName;

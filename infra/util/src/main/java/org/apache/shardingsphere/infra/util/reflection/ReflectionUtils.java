@@ -27,6 +27,7 @@ import java.lang.reflect.Method;
 import java.util.Optional;
 
 /**
+ * 从 {@link #findField} 可进入该类型的处理逻辑。
  * Reflection utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -35,10 +36,11 @@ public final class ReflectionUtils {
     private static final String GETTER_PREFIX = "get";
     
     /**
+     * 取得字段值。
      * Get field value.
      *
-     * @param target target
-     * @param fieldName field name
+     * @param target 目标 (target)
+     * @param fieldName 字段名称 (field name)
      * @param <T> type of field value
      * @return field value
      */
@@ -46,6 +48,14 @@ public final class ReflectionUtils {
         return findField(fieldName, target.getClass()).map(optional -> getFieldValue(target, optional));
     }
     
+    /**
+     * 取得字段值.
+     *
+     * @param target 目标
+     * @param field 字段
+     * @param <T> 此调用使用的类型参数
+     * @return 字段值
+     */
     @SuppressWarnings("unchecked")
     @SneakyThrows(IllegalAccessException.class)
     private static <T> T getFieldValue(final Object target, final Field field) {
@@ -60,6 +70,13 @@ public final class ReflectionUtils {
         return result;
     }
     
+    /**
+     * 查找字段.
+     *
+     * @param fieldName 字段名称
+     * @param targetClass 目标类型
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<Field> findField(final String fieldName, final Class<?> targetClass) {
         Class<?> currentTargetClass = targetClass;
         while (Object.class != currentTargetClass) {
@@ -157,6 +174,14 @@ public final class ReflectionUtils {
         }
     }
     
+    /**
+     * 查找方法.
+     *
+     * @param clazz clazz
+     * @param methodName method name
+     * @param parameterTypes 参数类型集合
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<Method> findMethod(final Class<?> clazz, final String methodName, final Class<?>... parameterTypes) {
         try {
             return Optional.of(clazz.getMethod(methodName, parameterTypes));

@@ -83,6 +83,7 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitParameterMarker} 处理 {@code ParameterMarker} 语法分支。
  * ClickHouse Statement visitor.
  */
 @RequiredArgsConstructor
@@ -93,11 +94,17 @@ public abstract class ClickHouseStatementVisitor extends ClickHouseStatementBase
     
     private final Collection<ParameterMarkerSegment> parameterMarkerSegments = new LinkedList<>();
     
+    /**
+     * 访问 {@code ParameterMarker} 语法节点，构造 {@code ParameterMarkerValue}.
+     */
     @Override
     public final ASTNode visitParameterMarker(final ClickHouseStatementParser.ParameterMarkerContext ctx) {
         return new ParameterMarkerValue(parameterMarkerSegments.size(), ParameterMarkerType.QUESTION);
     }
     
+    /**
+     * 访问 {@code Literals} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public final ASTNode visitLiterals(final ClickHouseStatementParser.LiteralsContext ctx) {
         if (null != ctx.stringLiterals()) {
@@ -121,54 +128,84 @@ public abstract class ClickHouseStatementVisitor extends ClickHouseStatementBase
         throw new IllegalStateException("Literals must have string, number, dateTime, hex, bit, boolean or null.");
     }
     
+    /**
+     * 访问 {@code StringLiterals} 语法节点，构造 {@code StringLiteralValue}.
+     */
     @Override
     public final ASTNode visitStringLiterals(final ClickHouseStatementParser.StringLiteralsContext ctx) {
         return new StringLiteralValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code NumberLiterals} 语法节点，构造 {@code NumberLiteralValue}.
+     */
     @Override
     public final ASTNode visitNumberLiterals(final ClickHouseStatementParser.NumberLiteralsContext ctx) {
         return new NumberLiteralValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code HexadecimalLiterals} 语法节点，构造 {@code OtherLiteralValue}.
+     */
     @Override
     public final ASTNode visitHexadecimalLiterals(final ClickHouseStatementParser.HexadecimalLiteralsContext ctx) {
         // TODO deal with hexadecimalLiterals
         return new OtherLiteralValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code BitValueLiterals} 语法节点，构造 {@code OtherLiteralValue}.
+     */
     @Override
     public final ASTNode visitBitValueLiterals(final ClickHouseStatementParser.BitValueLiteralsContext ctx) {
         // TODO deal with bitValueLiterals
         return new OtherLiteralValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code BooleanLiterals} 语法节点，构造 {@code BooleanLiteralValue}.
+     */
     @Override
     public final ASTNode visitBooleanLiterals(final ClickHouseStatementParser.BooleanLiteralsContext ctx) {
         return new BooleanLiteralValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code NullValueLiterals} 语法节点，构造 {@code NullLiteralValue}.
+     */
     @Override
     public final ASTNode visitNullValueLiterals(final ClickHouseStatementParser.NullValueLiteralsContext ctx) {
         return new NullLiteralValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code Identifier} 语法节点，构造 {@code IdentifierValue}.
+     */
     @Override
     public final ASTNode visitIdentifier(final ClickHouseStatementParser.IdentifierContext ctx) {
         ClickHouseStatementParser.UnreservedWordContext unreservedWord = ctx.unreservedWord();
         return null == unreservedWord ? new IdentifierValue(ctx.getText()) : visit(unreservedWord);
     }
     
+    /**
+     * 访问 {@code UnreservedWord} 语法节点，构造 {@code IdentifierValue}.
+     */
     @Override
     public final ASTNode visitUnreservedWord(final ClickHouseStatementParser.UnreservedWordContext ctx) {
         return new IdentifierValue(ctx.getText());
     }
     
+    /**
+     * 将 {@code SchemaName} 分支交给 {@code visit} 处理.
+     */
     @Override
     public final ASTNode visitSchemaName(final ClickHouseStatementParser.SchemaNameContext ctx) {
         return visit(ctx.identifier());
     }
     
+    /**
+     * 访问 {@code TableName} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     */
     @Override
     public final ASTNode visitTableName(final ClickHouseStatementParser.TableNameContext ctx) {
         SimpleTableSegment result = new SimpleTableSegment(new TableNameSegment(ctx.name().getStart().getStartIndex(), ctx.name().getStop().getStopIndex(), (IdentifierValue) visit(ctx.name())));
@@ -179,6 +216,9 @@ public abstract class ClickHouseStatementVisitor extends ClickHouseStatementBase
         return result;
     }
     
+    /**
+     * 访问 {@code ColumnName} 语法节点，构造 {@code ColumnSegment}、{@code OwnerSegment}.
+     */
     @Override
     public final ASTNode visitColumnName(final ClickHouseStatementParser.ColumnNameContext ctx) {
         ColumnSegment result = new ColumnSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (IdentifierValue) visit(ctx.name()));
@@ -189,6 +229,9 @@ public abstract class ClickHouseStatementVisitor extends ClickHouseStatementBase
         return result;
     }
     
+    /**
+     * 访问 {@code TableNames} 语法节点，构造 {@code CollectionValue}.
+     */
     @Override
     public final ASTNode visitTableNames(final ClickHouseStatementParser.TableNamesContext ctx) {
         CollectionValue<SimpleTableSegment> result = new CollectionValue<>();
@@ -198,6 +241,9 @@ public abstract class ClickHouseStatementVisitor extends ClickHouseStatementBase
         return result;
     }
     
+    /**
+     * 访问 {@code ColumnNames} 语法节点，构造 {@code CollectionValue}.
+     */
     @Override
     public final ASTNode visitColumnNames(final ClickHouseStatementParser.ColumnNamesContext ctx) {
         CollectionValue<ColumnSegment> result = new CollectionValue<>();
@@ -207,6 +253,9 @@ public abstract class ClickHouseStatementVisitor extends ClickHouseStatementBase
         return result;
     }
     
+    /**
+     * 访问 {@code Expr} 语法节点，构造 {@code NotExpression}.
+     */
     @Override
     public final ASTNode visitExpr(final ClickHouseStatementParser.ExprContext ctx) {
         if (null != ctx.booleanPrimary()) {
@@ -224,6 +273,13 @@ public abstract class ClickHouseStatementVisitor extends ClickHouseStatementBase
         return new NotExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), (ExpressionSegment) visit(ctx.expr(0)), false);
     }
     
+    /**
+     * 处理 {@code createBinaryOperationExpression} 时使用 {@link BinaryOperationExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param operator 运算符
+     * @return {@code ASTNode} 类型的结果
+     */
     private ASTNode createBinaryOperationExpression(final ClickHouseStatementParser.ExprContext ctx, final String operator) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.expr(0));
         ExpressionSegment right = (ExpressionSegment) visit(ctx.expr(1));
@@ -231,6 +287,9 @@ public abstract class ClickHouseStatementVisitor extends ClickHouseStatementBase
         return new BinaryOperationExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, operator, text);
     }
     
+    /**
+     * 访问 {@code BooleanPrimary} 语法节点，构造 {@code LiteralExpressionSegment}、{@code BinaryOperationExpression}.
+     */
     @Override
     public final ASTNode visitBooleanPrimary(final ClickHouseStatementParser.BooleanPrimaryContext ctx) {
         if (null != ctx.IS()) {
@@ -262,6 +321,12 @@ public abstract class ClickHouseStatementVisitor extends ClickHouseStatementBase
         return visit(ctx.predicate());
     }
     
+    /**
+     * 处理 {@code createCompareSegment} 时使用 {@link BinaryOperationExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code ASTNode} 类型的结果
+     */
     private ASTNode createCompareSegment(final ClickHouseStatementParser.BooleanPrimaryContext ctx) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.booleanPrimary());
         ExpressionSegment right = null == ctx.predicate() ? (ExpressionSegment) visit(ctx.subquery()) : (ExpressionSegment) visit(ctx.predicate());
@@ -270,6 +335,9 @@ public abstract class ClickHouseStatementVisitor extends ClickHouseStatementBase
         return new BinaryOperationExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, operator, text);
     }
     
+    /**
+     * 访问 {@code Predicate} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public final ASTNode visitPredicate(final ClickHouseStatementParser.PredicateContext ctx) {
         if (null != ctx.IN()) {
@@ -284,6 +352,12 @@ public abstract class ClickHouseStatementVisitor extends ClickHouseStatementBase
         return visit(ctx.bitExpr(0));
     }
     
+    /**
+     * 处理 {@code createBinaryOperationExpressionFromLike} 时使用 {@link ListExpression}、{@link BinaryOperationExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code BinaryOperationExpression} 类型的结果
+     */
     private BinaryOperationExpression createBinaryOperationExpressionFromLike(final ClickHouseStatementParser.PredicateContext ctx) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.bitExpr(0));
         ListExpression right = new ListExpression(ctx.simpleExpr(0).start.getStartIndex(), ctx.simpleExpr().get(ctx.simpleExpr().size() - 1).stop.getStopIndex());
@@ -295,6 +369,12 @@ public abstract class ClickHouseStatementVisitor extends ClickHouseStatementBase
         return new BinaryOperationExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, operator, text);
     }
     
+    /**
+     * 创建中片段.构造过程使用 {@link SubqueryExpressionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code InExpression} 类型的结果
+     */
     private InExpression createInSegment(final ClickHouseStatementParser.PredicateContext ctx) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.bitExpr(0));
         ExpressionSegment right;
@@ -312,6 +392,12 @@ public abstract class ClickHouseStatementVisitor extends ClickHouseStatementBase
         return new InExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, not);
     }
     
+    /**
+     * 处理 {@code createBetweenSegment} 时使用 {@link BetweenExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code BetweenExpression} 类型的结果
+     */
     private BetweenExpression createBetweenSegment(final ClickHouseStatementParser.PredicateContext ctx) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.bitExpr(0));
         ExpressionSegment between = (ExpressionSegment) visit(ctx.bitExpr(1));
@@ -319,6 +405,9 @@ public abstract class ClickHouseStatementVisitor extends ClickHouseStatementBase
         return new BetweenExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, between, and, null != ctx.NOT());
     }
     
+    /**
+     * 访问 {@code BitExpr} 语法节点，构造 {@code BinaryOperationExpression}.
+     */
     @Override
     public final ASTNode visitBitExpr(final ClickHouseStatementParser.BitExprContext ctx) {
         if (null != ctx.simpleExpr()) {
@@ -331,6 +420,13 @@ public abstract class ClickHouseStatementVisitor extends ClickHouseStatementBase
         return new BinaryOperationExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, operator, text);
     }
     
+    /**
+     * 创建表达式片段.构造过程使用 {@link LiteralExpressionSegment}.
+     *
+     * @param astNode ast node
+     * @param context 上下文
+     * @return {@code ASTNode} 类型的结果
+     */
     private ASTNode createExpressionSegment(final ASTNode astNode, final ParserRuleContext context) {
         if (astNode instanceof StringLiteralValue) {
             return new LiteralExpressionSegment(context.start.getStartIndex(), context.stop.getStopIndex(), ((StringLiteralValue) astNode).getValue());
@@ -357,6 +453,9 @@ public abstract class ClickHouseStatementVisitor extends ClickHouseStatementBase
         return astNode;
     }
     
+    /**
+     * 访问 {@code SimpleExpr} 语法节点，构造 {@code SubquerySegment}、{@code ParameterMarkerExpressionSegment}.
+     */
     @Override
     public final ASTNode visitSimpleExpr(final ClickHouseStatementParser.SimpleExprContext ctx) {
         int startIndex = ctx.getStart().getStartIndex();
@@ -388,6 +487,9 @@ public abstract class ClickHouseStatementVisitor extends ClickHouseStatementBase
         return new CommonExpressionSegment(startIndex, stopIndex, ctx.getText(), Collections.emptyList());
     }
     
+    /**
+     * 访问 {@code IntervalExpression} 语法节点，构造 {@code IntervalExpression}.
+     */
     @Override
     public final ASTNode visitIntervalExpression(final ClickHouseStatementParser.IntervalExpressionContext ctx) {
         IntervalUnit intervalUnit = IntervalUnit.valueOf(ctx.intervalUnit().getText().toUpperCase());
@@ -395,6 +497,9 @@ public abstract class ClickHouseStatementVisitor extends ClickHouseStatementBase
                 getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code FunctionCall} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public final ASTNode visitFunctionCall(final ClickHouseStatementParser.FunctionCallContext ctx) {
         if (null != ctx.aggregationFunction()) {
@@ -409,6 +514,9 @@ public abstract class ClickHouseStatementVisitor extends ClickHouseStatementBase
         throw new IllegalStateException("FunctionCallContext must have aggregationFunction, regularFunction or specialFunction.");
     }
     
+    /**
+     * 访问 {@code AggregationFunction} 语法节点，构造 {@code ExpressionProjectionSegment}.
+     */
     @Override
     @HighFrequencyInvocation
     public final ASTNode visitAggregationFunction(final ClickHouseStatementParser.AggregationFunctionContext ctx) {
@@ -422,6 +530,13 @@ public abstract class ClickHouseStatementVisitor extends ClickHouseStatementBase
         return result;
     }
     
+    /**
+     * 处理 {@code createAggregationSegment} 时使用 {@link AggregationDistinctProjectionSegment}、{@link AggregationProjectionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param aggregationType aggregation type
+     * @return 结果
+     */
     private ASTNode createAggregationSegment(final ClickHouseStatementParser.AggregationFunctionContext ctx, final String aggregationType) {
         AggregationType type = AggregationType.valueOf(aggregationType.toUpperCase());
         if (null != ctx.distinct()) {
@@ -435,6 +550,12 @@ public abstract class ClickHouseStatementVisitor extends ClickHouseStatementBase
         return result;
     }
     
+    /**
+     * 为 {@link #createAggregationSegment} 计算所需结果，返回路径使用 {@code result.toString()}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code String} 类型的结果
+     */
     private String getDistinctExpression(final ClickHouseStatementParser.AggregationFunctionContext ctx) {
         StringBuilder result = new StringBuilder();
         ParseTree end = ctx.RP_();
@@ -444,6 +565,12 @@ public abstract class ClickHouseStatementVisitor extends ClickHouseStatementBase
         return result.toString();
     }
     
+    /**
+     * 取得表达式集合.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 表达式集合
+     */
     private Collection<ExpressionSegment> getExpressions(final ClickHouseStatementParser.AggregationFunctionContext ctx) {
         Collection<ExpressionSegment> result = new ArrayList<>(ctx.expr().size());
         for (ClickHouseStatementParser.ExprContext each : ctx.expr()) {
@@ -452,6 +579,9 @@ public abstract class ClickHouseStatementVisitor extends ClickHouseStatementBase
         return result;
     }
     
+    /**
+     * 访问 {@code SpecialFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public final ASTNode visitSpecialFunction(final ClickHouseStatementParser.SpecialFunctionContext ctx) {
         return null == ctx.castFunction()
@@ -459,6 +589,9 @@ public abstract class ClickHouseStatementVisitor extends ClickHouseStatementBase
                 : visit(ctx.castFunction());
     }
     
+    /**
+     * 访问 {@code CastFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     @HighFrequencyInvocation
     public final ASTNode visitCastFunction(final ClickHouseStatementParser.CastFunctionContext ctx) {
@@ -475,6 +608,9 @@ public abstract class ClickHouseStatementVisitor extends ClickHouseStatementBase
         return result;
     }
     
+    /**
+     * 访问 {@code RegularFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     @HighFrequencyInvocation
     public final ASTNode visitRegularFunction(final ClickHouseStatementParser.RegularFunctionContext ctx) {
@@ -488,6 +624,9 @@ public abstract class ClickHouseStatementVisitor extends ClickHouseStatementBase
         return result;
     }
     
+    /**
+     * 访问 {@code OverClause} 语法节点，构造 {@code WindowItemSegment}.
+     */
     @Override
     @HighFrequencyInvocation
     public final ASTNode visitOverClause(final ClickHouseStatementParser.OverClauseContext ctx) {
@@ -503,6 +642,9 @@ public abstract class ClickHouseStatementVisitor extends ClickHouseStatementBase
         return result;
     }
     
+    /**
+     * 访问 {@code ArrayExpression} 语法节点，构造 {@code ListExpression}.
+     */
     @Override
     @HighFrequencyInvocation
     public final ASTNode visitArrayExpression(final ClickHouseStatementParser.ArrayExpressionContext ctx) {
@@ -513,16 +655,25 @@ public abstract class ClickHouseStatementVisitor extends ClickHouseStatementBase
         return result;
     }
     
+    /**
+     * 访问 {@code DataTypeName} 语法节点，构造 {@code KeywordValue}.
+     */
     @Override
     public final ASTNode visitDataTypeName(final ClickHouseStatementParser.DataTypeNameContext ctx) {
         return new KeywordValue(IntStream.range(0, ctx.getChildCount()).mapToObj(i -> ctx.getChild(i).getText()).collect(Collectors.joining(" ")));
     }
     
+    /**
+     * 访问 {@code OrderByClause} 语法节点，构造 {@code OrderBySegment}.
+     */
     @Override
     public final ASTNode visitOrderByClause(final ClickHouseStatementParser.OrderByClauseContext ctx) {
         return new OrderBySegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.orderByItem().stream().map(each -> (OrderByItemSegment) visit(each)).collect(Collectors.toList()));
     }
     
+    /**
+     * 访问 {@code OrderByItem} 语法节点，构造 {@code ColumnOrderByItemSegment}、{@code IndexOrderByItemSegment}.
+     */
     @Override
     public final ASTNode visitOrderByItem(final ClickHouseStatementParser.OrderByItemContext ctx) {
         OrderDirection orderDirection = null == ctx.DESC() ? OrderDirection.ASC : OrderDirection.DESC;
@@ -533,6 +684,9 @@ public abstract class ClickHouseStatementVisitor extends ClickHouseStatementBase
                 SQLUtils.getExactlyNumber(ctx.numberLiterals().getText(), 10).intValue(), orderDirection, null);
     }
     
+    /**
+     * 访问 {@code DataType} 语法节点，构造 {@code DataTypeSegment}.
+     */
     @Override
     public final ASTNode visitDataType(final ClickHouseStatementParser.DataTypeContext ctx) {
         DataTypeSegment result = new DataTypeSegment();
@@ -545,6 +699,9 @@ public abstract class ClickHouseStatementVisitor extends ClickHouseStatementBase
         return result;
     }
     
+    /**
+     * 访问 {@code DataTypeLength} 语法节点，构造 {@code DataTypeLengthSegment}.
+     */
     @Override
     public final ASTNode visitDataTypeLength(final ClickHouseStatementParser.DataTypeLengthContext ctx) {
         DataTypeLengthSegment result = new DataTypeLengthSegment();
@@ -562,9 +719,10 @@ public abstract class ClickHouseStatementVisitor extends ClickHouseStatementBase
     }
     
     /**
+     * 取得原始文本。
      * Get original text.
      *
-     * @param ctx context
+     * @param ctx 当前语法规则的解析上下文 (context)
      * @return original text
      */
     protected String getOriginalText(final ParserRuleContext ctx) {

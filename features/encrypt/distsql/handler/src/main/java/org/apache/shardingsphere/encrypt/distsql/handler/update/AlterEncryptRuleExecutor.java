@@ -44,6 +44,7 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link AlterEncryptRuleStatement} 对应的 DistSQL 更新操作。通过 {@link org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor} 的 SPI 描述文件注册。
  * Alter encrypt rule executor.
  */
 @DistSQLExecutorCurrentRuleRequired(EncryptRule.class)
@@ -54,12 +55,22 @@ public final class AlterEncryptRuleExecutor implements DatabaseRuleAlterExecutor
     
     private EncryptRule rule;
     
+    /**
+     * 执行更新前的规则约束检查.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#checkBeforeUpdate
+     */
     @Override
     public void checkBeforeUpdate(final AlterEncryptRuleStatement sqlStatement) {
         checkToBeAlteredRules(sqlStatement);
         checkToBeAlteredEncryptors(sqlStatement);
     }
     
+    /**
+     * 校验失败的分支使用 {@code MissingRequiredRuleException} 说明失败原因.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private void checkToBeAlteredRules(final AlterEncryptRuleStatement sqlStatement) {
         Collection<String> notExistEncryptTableNames = getToBeAlteredEncryptTableNames(sqlStatement).stream().filter(each -> !rule.getAllTableNames().contains(each)).collect(Collectors.toList());
         ShardingSpherePreconditions.checkMustEmpty(notExistEncryptTableNames, () -> new MissingRequiredRuleException("Encrypt", database.getName(), notExistEncryptTableNames));
@@ -69,6 +80,11 @@ public final class AlterEncryptRuleExecutor implements DatabaseRuleAlterExecutor
         return sqlStatement.getRules().stream().map(EncryptRuleSegment::getTableName).collect(Collectors.toList());
     }
     
+    /**
+     * 上层入口见 {@link #checkBeforeUpdate}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private void checkToBeAlteredEncryptors(final AlterEncryptRuleStatement sqlStatement) {
         Collection<AlgorithmSegment> encryptors = new LinkedHashSet<>();
         sqlStatement.getRules().forEach(each -> each.getColumns().forEach(column -> {
@@ -83,11 +99,21 @@ public final class AlterEncryptRuleExecutor implements DatabaseRuleAlterExecutor
         encryptors.stream().filter(Objects::nonNull).forEach(each -> TypedSPILoader.checkService(EncryptAlgorithm.class, each.getName(), each.getProps()));
     }
     
+    /**
+     * 收集这条管理语句要求变更的规则配置.
+     *
+     * @see DatabaseRuleAlterExecutor#buildToBeAlteredRuleConfiguration
+     */
     @Override
     public EncryptRuleConfiguration buildToBeAlteredRuleConfiguration(final AlterEncryptRuleStatement sqlStatement) {
         return EncryptRuleStatementConverter.convert(sqlStatement.getRules());
     }
     
+    /**
+     * 计算该管理语句要求移除的规则配置.
+     *
+     * @see DatabaseRuleAlterExecutor#buildToBeDroppedRuleConfiguration
+     */
     @Override
     public EncryptRuleConfiguration buildToBeDroppedRuleConfiguration(final EncryptRuleConfiguration toBeAlteredRuleConfig) {
         Collection<String> toBeAlteredTableNames = toBeAlteredRuleConfig.getLogicTableNames();
@@ -101,11 +127,21 @@ public final class AlterEncryptRuleExecutor implements DatabaseRuleAlterExecutor
         return new EncryptRuleConfiguration(Collections.emptyList(), toBeDroppedEncryptors);
     }
     
+    /**
+     * 适用的规则类型为 {@code EncryptRule.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.aware.DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<EncryptRule> getRuleClass() {
         return EncryptRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code AlterEncryptRuleStatement.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#getType
+     */
     @Override
     public Class<AlterEncryptRuleStatement> getType() {
         return AlterEncryptRuleStatement.class;

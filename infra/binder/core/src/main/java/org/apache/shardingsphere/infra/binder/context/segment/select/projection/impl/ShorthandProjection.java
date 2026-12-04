@@ -29,6 +29,7 @@ import java.util.LinkedList;
 import java.util.Optional;
 
 /**
+ * SQL 绑定中的{@code ShorthandProjection}，保存限定该名称的对象、{@code actualColumns}。
  * Shorthand projection.
  */
 @RequiredArgsConstructor
@@ -42,6 +43,7 @@ public final class ShorthandProjection implements Projection {
     private final Collection<Projection> actualColumns;
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get owner.
      *
      * @return owner
@@ -65,21 +67,41 @@ public final class ShorthandProjection implements Projection {
         return result;
     }
     
+    /**
+     * 取得列名.
+     *
+     * @see Projection#getColumnName
+     */
     @Override
     public String getColumnName() {
         return null == owner ? "*" : owner.getValue() + ".*";
     }
     
+    /**
+     * 返回固定值 {@code "*"}.
+     *
+     * @see Projection#getColumnLabel
+     */
     @Override
     public String getColumnLabel() {
         return "*";
     }
     
+    /**
+     * 取得表达式.
+     *
+     * @see Projection#getExpression
+     */
     @Override
     public String getExpression() {
         return null == owner ? "*" : owner.getValue() + ".*";
     }
     
+    /**
+     * 取 {@code Optional.empty} 的返回值作为本次调用结果.
+     *
+     * @see Projection#getAlias
+     */
     @Override
     public Optional<IdentifierValue> getAlias() {
         return Optional.empty();

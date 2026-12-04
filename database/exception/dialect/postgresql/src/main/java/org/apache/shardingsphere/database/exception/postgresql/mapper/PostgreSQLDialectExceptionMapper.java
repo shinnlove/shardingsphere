@@ -42,6 +42,7 @@ import org.apache.shardingsphere.database.exception.postgresql.vendor.PostgreSQL
 import java.sql.SQLException;
 
 /**
+ * 通过 {@link SQLDialectExceptionMapper} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "PostgreSQL"}。
  * PostgreSQL dialect exception mapper.
  */
 public final class PostgreSQLDialectExceptionMapper implements SQLDialectExceptionMapper {
@@ -50,6 +51,11 @@ public final class PostgreSQLDialectExceptionMapper implements SQLDialectExcepti
     
     private static final String ERROR_SEVERITY = "ERROR";
     
+    /**
+     * 本方法包含 {@link PostgreSQLException}、{@link ServerErrorMessage} 的构造逻辑.
+     *
+     * @see SQLDialectExceptionMapper#convert
+     */
     @Override
     public SQLException convert(final SQLDialectException sqlDialectException) {
         if (sqlDialectException instanceof UnknownDatabaseException) {
@@ -106,6 +112,11 @@ public final class PostgreSQLDialectExceptionMapper implements SQLDialectExcepti
         return new PostgreSQLException(sqlDialectException.getMessage(), PostgreSQLState.UNEXPECTED_ERROR.getValue());
     }
     
+    /**
+     * 适用的数据库方言为 {@code "PostgreSQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "PostgreSQL";

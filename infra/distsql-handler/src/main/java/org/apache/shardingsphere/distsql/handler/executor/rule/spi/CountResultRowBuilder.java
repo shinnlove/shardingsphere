@@ -25,6 +25,7 @@ import org.apache.shardingsphere.infra.spi.type.typed.TypedSPI;
 import java.util.Collection;
 
 /**
+ * 继承 {@link TypedSPI}，声明更具体的接口契约。
  * Count result row builder.
  * 
  * @param <T> type of ShardingSphere rule
@@ -33,21 +34,28 @@ import java.util.Collection;
 public interface CountResultRowBuilder<T extends ShardingSphereRule> extends TypedSPI {
     
     /**
+     * 生成数据行。
      * Generate rows.
      *
-     * @param rule rule
-     * @param databaseName database name
+     * @param rule 当前规则 (rule)
+     * @param databaseName 逻辑数据库名称 (database name)
      * @return generated rows
      */
     Collection<LocalDataQueryResultRow> generateRows(T rule, String databaseName);
     
     /**
+     * 返回当前处理器所对应的规则类。
      * Get rule class.
      *
      * @return rule class
      */
     Class<T> getRuleClass();
     
+    /**
+     * 取得类型.
+     *
+     * @see TypedSPI#getType
+     */
     @Override
     String getType();
 }

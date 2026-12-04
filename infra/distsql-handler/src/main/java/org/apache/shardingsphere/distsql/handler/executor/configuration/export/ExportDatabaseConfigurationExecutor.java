@@ -30,6 +30,7 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 执行与 {@link ExportDatabaseConfigurationStatement} 对应的 DistSQL 管理操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Export database configuration executor.
  */
 @Setter
@@ -37,11 +38,21 @@ public final class ExportDatabaseConfigurationExecutor implements DistSQLQueryEx
     
     private ShardingSphereDatabase database;
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ExportDatabaseConfigurationStatement sqlStatement) {
         return Collections.singleton("result");
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ExportDatabaseConfigurationStatement sqlStatement, final ContextManager contextManager) {
         String exportedData = new DatabaseExportMetaDataGenerator(database).generateYAMLFormat();
@@ -53,6 +64,11 @@ public final class ExportDatabaseConfigurationExecutor implements DistSQLQueryEx
         return Collections.singleton(new LocalDataQueryResultRow(exportedData));
     }
     
+    /**
+     * 此实现的类型标识为 {@code ExportDatabaseConfigurationStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ExportDatabaseConfigurationStatement> getType() {
         return ExportDatabaseConfigurationStatement.class;

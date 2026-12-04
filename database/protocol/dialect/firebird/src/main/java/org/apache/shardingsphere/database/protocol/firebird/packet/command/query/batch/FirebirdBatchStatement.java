@@ -25,6 +25,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
+ * 数据库线协议中的{@code FirebirdBatchStatement}，保存{@code statementHandle}、{@code columnDescriptors}、{@code bufferSize}。
  * Firebird batch statement metadata.
  */
 @RequiredArgsConstructor
@@ -54,22 +55,25 @@ public final class FirebirdBatchStatement {
     }
     
     /**
+     * 将调用交给 {@code parameterValues.add}。
      * Add batched parameter values.
-     * @param values parameter values to add
+     * @param values 值集合 (parameter values to add)
      */
     public void addParameterValues(final List<Object> values) {
         parameterValues.add(values);
     }
     
     /**
+     * 添加大小。
      * Add accumulated batch message size in bytes.
-     * @param size size in bytes to add
+     * @param size 大小 (size in bytes to add)
      */
     public void addSize(final long size) {
         accumulatedSize += size;
     }
     
     /**
+     * 对 {@code parameterValues} 执行清空已有条目操作。
      * Reset accumulated batch state.
      */
     public void reset() {

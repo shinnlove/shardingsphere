@@ -50,6 +50,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * SQL 绑定中的{@code InsertStatementBaseContext}，保存元数据、Schema、语法解析得到的语句对象。
  * Insert SQL statement base context.
  */
 @Getter
@@ -75,6 +76,13 @@ public final class InsertStatementBaseContext implements SQLStatementContext {
     
     private final Map<Integer, SelectStatementContext> subqueryContexts;
     
+    /**
+     * 初始化 {@code tablesContext}，由 {@code TablesContext} 承担该对象内的相应职责.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param metaData 元数据
+     * @param currentDatabaseName 会话当前选用的数据库名
+     */
     public InsertStatementBaseContext(final InsertStatement sqlStatement, final ShardingSphereMetaData metaData, final String currentDatabaseName) {
         this.metaData = metaData;
         this.sqlStatement = sqlStatement;
@@ -94,6 +102,14 @@ public final class InsertStatementBaseContext implements SQLStatementContext {
         insertColumnNamesAndIndexes = createInsertColumnNamesAndIndexes(insertColumnNames);
     }
     
+    /**
+     * 创建子查询上下文集合.构造过程使用 {@link SelectStatementContext}.
+     *
+     * @param metaData 元数据
+     * @param currentDatabaseName 会话当前选用的数据库名
+     * @param tableSegments 表片段集合
+     * @return 结果
+     */
     private Map<Integer, SelectStatementContext> createSubqueryContexts(final ShardingSphereMetaData metaData, final String currentDatabaseName, final Collection<TableSegment> tableSegments) {
         Collection<SubquerySegment> subquerySegments = SubqueryExtractor.extractSubquerySegments(sqlStatement, false);
         Map<Integer, SelectStatementContext> result = new HashMap<>(subquerySegments.size(), 1F);
@@ -105,6 +121,12 @@ public final class InsertStatementBaseContext implements SQLStatementContext {
         return result;
     }
     
+    /**
+     * 创建插入列名集合和索引集合.
+     *
+     * @param insertColumnNames 插入列名集合
+     * @return 按键组织的结果映射
+     */
     private Map<String, Integer> createInsertColumnNamesAndIndexes(final List<String> insertColumnNames) {
         if (containsInsertColumns()) {
             Map<String, Integer> result = new CaseInsensitiveMap<>(insertColumnNames.size(), 1F);
@@ -117,6 +139,13 @@ public final class InsertStatementBaseContext implements SQLStatementContext {
         return Collections.emptyMap();
     }
     
+    /**
+     * 取得Schema.
+     *
+     * @param metaData 元数据
+     * @param currentDatabaseName 会话当前选用的数据库名
+     * @return Schema
+     */
     private ShardingSphereSchema getSchema(final ShardingSphereMetaData metaData, final String currentDatabaseName) {
         String databaseName = tablesContext.getDatabaseName().orElse(currentDatabaseName);
         ShardingSpherePreconditions.checkNotNull(databaseName, NoDatabaseSelectedException::new);
@@ -125,6 +154,11 @@ public final class InsertStatementBaseContext implements SQLStatementContext {
         return tablesContext.getSchemaName().map(database::getSchema).orElseGet(() -> database.getSchema(database.getDefaultSchemaName()));
     }
     
+    /**
+     * 处理 {@code getAllSimpleTableSegments} 时使用 {@link TableExtractor}.
+     *
+     * @return 结果集合，元素类型为 {@code TableSegment}
+     */
     private Collection<TableSegment> getAllSimpleTableSegments() {
         TableExtractor tableExtractor = new TableExtractor();
         tableExtractor.extractTablesFromInsert(sqlStatement);
@@ -141,6 +175,7 @@ public final class InsertStatementBaseContext implements SQLStatementContext {
     }
     
     /**
+     * 检查是否包含插入各列。
      * Judge whether contains insert columns.
      *
      * @return contains insert columns or not
@@ -151,6 +186,7 @@ public final class InsertStatementBaseContext implements SQLStatementContext {
     }
     
     /**
+     * 取得值列表数量。
      * Get value list count.
      *
      * @return value list count
@@ -161,6 +197,7 @@ public final class InsertStatementBaseContext implements SQLStatementContext {
     }
     
     /**
+     * 取得插入列名集合。
      * Get insert column names.
      *
      * @return column names collection
@@ -177,6 +214,12 @@ public final class InsertStatementBaseContext implements SQLStatementContext {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #getInsertColumnNames}.
+     *
+     * @param columns 列集合
+     * @return 列名集合用于插入各列
+     */
     private List<String> getColumnNamesForInsertColumns(final Collection<ColumnSegment> columns) {
         List<String> result = new LinkedList<>();
         for (ColumnSegment each : columns) {
@@ -191,6 +234,12 @@ public final class InsertStatementBaseContext implements SQLStatementContext {
                 .map(optional -> Collections.singletonList(getAllValueExpressionsFromSetAssignment(optional))).orElseGet(() -> getAllValueExpressionsFromValues(insertStatement.getValues()));
     }
     
+    /**
+     * 上层入口见 {@link #getAllValueExpressions}.
+     *
+     * @param setAssignment set assignment
+     * @return 结果
+     */
     private List<ExpressionSegment> getAllValueExpressionsFromSetAssignment(final SetAssignmentSegment setAssignment) {
         List<ExpressionSegment> result = new ArrayList<>(setAssignment.getAssignments().size());
         for (ColumnAssignmentSegment each : setAssignment.getAssignments()) {
@@ -199,6 +248,12 @@ public final class InsertStatementBaseContext implements SQLStatementContext {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #getAllValueExpressions}.
+     *
+     * @param values 值集合
+     * @return 结果
+     */
     private List<List<ExpressionSegment>> getAllValueExpressionsFromValues(final Collection<InsertValuesSegment> values) {
         List<List<ExpressionSegment>> result = new ArrayList<>(values.size());
         for (InsertValuesSegment each : values) {

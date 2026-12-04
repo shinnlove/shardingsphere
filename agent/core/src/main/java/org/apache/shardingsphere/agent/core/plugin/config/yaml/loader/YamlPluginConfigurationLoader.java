@@ -30,6 +30,7 @@ import java.nio.file.Paths;
 import java.util.Optional;
 
 /**
+ * 保存 {@code PluginLoader} 的 YAML 配置形态。
  * Plugin configuration loader.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

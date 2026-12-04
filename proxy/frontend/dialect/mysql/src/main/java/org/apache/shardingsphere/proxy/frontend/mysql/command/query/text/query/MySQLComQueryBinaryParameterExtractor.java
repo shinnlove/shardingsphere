@@ -37,6 +37,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * Proxy 前端协议中的{@code MySQLComQueryBinaryParameterExtractor}，保存SQL、{@code charset}、{@code decoder}。
  * Binary parameter extractor for MySQL COM_QUERY.
  *
  * <p>Rewrite unambiguous single-quoted literals containing malformed bytes to placeholders and preserve their values as {@link SerialBlob} parameters.
@@ -56,6 +57,12 @@ final class MySQLComQueryBinaryParameterExtractor {
     
     private final CharBuffer output;
     
+    /**
+     * 由 {@code ByteBuffer.wrap(sql)} 初始化 {@code input}.
+     *
+     * @param sql SQL
+     * @param charset 字符集
+     */
     private MySQLComQueryBinaryParameterExtractor(final byte[] sql, final Charset charset) {
         this.sql = sql;
         this.charset = charset;
@@ -64,6 +71,14 @@ final class MySQLComQueryBinaryParameterExtractor {
         output = CharBuffer.allocate(2);
     }
     
+    /**
+     * 由 {@link MySQLComQueryBinaryParameterExtractor} 发起调用，最终取 {@code extract} 的结果，返回类型为 {@code ExtractionResult}.
+     *
+     * @param sql SQL
+     * @param charset 字符集
+     * @return {@code ExtractionResult} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     static ExtractionResult extract(final byte[] sql, final Charset charset) throws SQLException {
         return new MySQLComQueryBinaryParameterExtractor(sql, charset).extract();
     }
@@ -112,6 +127,12 @@ final class MySQLComQueryBinaryParameterExtractor {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #findParameterLiterals}.
+     *
+     * @param startIndex 片段起始位置
+     * @return 结果
+     */
     private int findNextQuotedLiteralStart(final int startIndex) {
         int result = startIndex;
         while (result < sql.length) {
@@ -131,6 +152,13 @@ final class MySQLComQueryBinaryParameterExtractor {
         return result;
     }
     
+    /**
+     * 为 {@link #findParameterLiterals} 计算所需结果，返回路径使用 {@code new QuotedLiteral(startIndex, -1, containsMalformedBytes)}.
+     *
+     * @param startIndex 片段起始位置
+     * @param quote quote
+     * @return {@code QuotedLiteral} 类型的结果
+     */
     private QuotedLiteral findQuotedLiteral(final int startIndex, final byte quote) {
         boolean containsMalformedBytes = false;
         int i = startIndex + 1;
@@ -158,6 +186,13 @@ final class MySQLComQueryBinaryParameterExtractor {
         return new QuotedLiteral(startIndex, -1, containsMalformedBytes);
     }
     
+    /**
+     * 最终按 {@code '\'' == quote && literal.containsMalformedBytes} 判断.
+     *
+     * @param quote quote
+     * @param literal 字面量
+     * @return 条件满足时返回 true
+     */
     private boolean isParameterLiteral(final byte quote, final QuotedLiteral literal) {
         return '\'' == quote && literal.containsMalformedBytes;
     }
@@ -166,6 +201,12 @@ final class MySQLComQueryBinaryParameterExtractor {
         return containsOnlyTrivia(previousLiteral.endIndex + 1, findLiteralTokenStart(currentLiteral.startIndex));
     }
     
+    /**
+     * 查找字面量改写标记开始.
+     *
+     * @param quoteIndex quote index
+     * @return {@code int} 类型的结果
+     */
     private int findLiteralTokenStart(final int quoteIndex) {
         int prefixEnd = quoteIndex;
         while (0 < prefixEnd && isWhitespace(sql[prefixEnd - 1])) {
@@ -179,6 +220,13 @@ final class MySQLComQueryBinaryParameterExtractor {
         return hasCharacterSetIntroducer ? prefixStart : quoteIndex;
     }
     
+    /**
+     * 上层入口见 {@link #areAdjacent}.
+     *
+     * @param startIndex 片段起始位置
+     * @param endIndex 结束索引
+     * @return 条件满足时返回 true
+     */
     private boolean containsOnlyTrivia(final int startIndex, final int endIndex) {
         int i = startIndex;
         while (i < endIndex) {
@@ -197,6 +245,12 @@ final class MySQLComQueryBinaryParameterExtractor {
         return true;
     }
     
+    /**
+     * 对 {@code output} 执行清空已有条目操作.
+     *
+     * @param index 下标
+     * @return {@code int} 类型的结果
+     */
     private int readCharacterLength(final int index) {
         if (0 <= sql[index]) {
             return 1;
@@ -236,6 +290,12 @@ final class MySQLComQueryBinaryParameterExtractor {
         return introducerStart;
     }
     
+    /**
+     * 满足 {@code 0 > index}时返回 {@code false}.
+     *
+     * @param index 下标
+     * @return 条件满足时返回 true
+     */
     private boolean isIdentifierCharacter(final int index) {
         if (0 > index) {
             return false;
@@ -248,10 +308,22 @@ final class MySQLComQueryBinaryParameterExtractor {
         return '0' <= value && '9' >= value || 'a' <= lowerCaseValue && 'z' >= lowerCaseValue;
     }
     
+    /**
+     * 由 {@link #findLiteralTokenStart} 和 {@link #findBinaryIntroducerStart} 复用该处理步骤.
+     *
+     * @param value 值
+     * @return {@code byte} 类型的结果
+     */
     private static byte toLowerCase(final byte value) {
         return 'A' <= value && 'Z' >= value ? (byte) (value + 'a' - 'A') : value;
     }
     
+    /**
+     * 由 {@link #findLiteralTokenStart} 和 {@link #containsOnlyTrivia} 复用该处理步骤.
+     *
+     * @param value 值
+     * @return 条件满足时返回 true
+     */
     private static boolean isWhitespace(final byte value) {
         switch (value) {
             case ' ':
@@ -265,10 +337,22 @@ final class MySQLComQueryBinaryParameterExtractor {
         }
     }
     
+    /**
+     * 由 {@link #findNextQuotedLiteralStart} 和 {@link #containsOnlyTrivia} 复用该处理步骤.
+     *
+     * @param index 下标
+     * @return 条件满足时返回 true
+     */
     private boolean isDashComment(final int index) {
         return index + 2 < sql.length && '-' == sql[index] && '-' == sql[index + 1] && Byte.toUnsignedInt(sql[index + 2]) <= ' ';
     }
     
+    /**
+     * 最终按 {@code index + 1 < sql.length && '/' == sql[index] && '*' == sql[index + 1]} 判断.
+     *
+     * @param index 下标
+     * @return 条件满足时返回 true
+     */
     private boolean isBlockComment(final int index) {
         return index + 1 < sql.length && '/' == sql[index] && '*' == sql[index + 1];
     }
@@ -349,6 +433,9 @@ final class MySQLComQueryBinaryParameterExtractor {
         }
     }
     
+    /**
+     * Proxy 前端协议中的{@code ExtractionResult}，保存SQL、{@code binaryLiteralValues}.
+     */
     @RequiredArgsConstructor
     @Getter
     static final class ExtractionResult {
@@ -358,9 +445,13 @@ final class MySQLComQueryBinaryParameterExtractor {
         private final List<Object> binaryLiteralValues;
     }
     
+    /**
+     * Proxy 前端协议中的{@code QuotedLiteral}，保存片段起始位置、{@code endIndex}、{@code containsMalformedBytes}.
+     */
     @RequiredArgsConstructor
     private static final class QuotedLiteral {
         
+        /** 片段起始位置.  */
         private final int startIndex;
         
         private final int endIndex;

@@ -20,6 +20,7 @@ package org.apache.shardingsphere.mcp.support.database.exception;
 import org.apache.shardingsphere.mcp.api.exception.MCPNotFoundException;
 
 /**
+ * 在 MCP 服务 路径上报告 {@code DatabaseCapabilityNotFound} 错误。
  * Exception for absent database capabilities.
  */
 public final class DatabaseCapabilityNotFoundException extends MCPNotFoundException {

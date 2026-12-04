@@ -23,6 +23,7 @@ import java.sql.SQLException;
 import java.util.List;
 
 /**
+ * 定义 物理 SQL 执行中的{@code DatabaseConnectionManager} 契约。
  * Database connection manager.
  * 
  * @param <C> type of database connection

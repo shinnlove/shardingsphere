@@ -28,6 +28,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 数据库线协议中的{@code FirebirdBatchCompletionStateResponse}，保存{@code statementHandle}、{@code recordsCount}、{@code updateCounts}。
  * Batch completion state response (op_batch_cs) for Firebird.
  *
  * <p>Failures are reported as detailed errors (record number plus status vector). The simplified-errors list
@@ -56,9 +57,10 @@ public class FirebirdBatchCompletionStateResponse extends FirebirdPacket {
     }
     
     /**
+     * 设置记录集合数量。
      * Set records count.
      *
-     * @param recordsCount records count
+     * @param recordsCount 记录集合数量 (records count)
      * @return this response
      */
     public FirebirdBatchCompletionStateResponse setRecordsCount(final long recordsCount) {
@@ -78,6 +80,7 @@ public class FirebirdBatchCompletionStateResponse extends FirebirdPacket {
     }
     
     /**
+     * 对 {@code detailedErrors} 执行追加条目操作。
      * Add detailed error for a failed batch message.
      *
      * @param element zero-based index of the failed batch message
@@ -89,6 +92,11 @@ public class FirebirdBatchCompletionStateResponse extends FirebirdPacket {
         return this;
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final FirebirdPacketPayload payload) {
         payload.writeInt4(FirebirdCommandPacketType.BATCH_CS.getValue());
@@ -107,6 +115,7 @@ public class FirebirdBatchCompletionStateResponse extends FirebirdPacket {
     }
     
     /**
+     * 数据库线协议中的{@code DetailedError}，保存{@code element}、{@code statusVector}。
      * Detailed error reporting a failed batch message.
      */
     @RequiredArgsConstructor

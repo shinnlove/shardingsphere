@@ -23,6 +23,7 @@ import org.apache.shardingsphere.database.protocol.mysql.packet.command.MySQLCom
 import org.apache.shardingsphere.database.protocol.mysql.payload.MySQLPacketPayload;
 
 /**
+ * 表示 {@code MySQLComFieldList} 协议包。
  * COM_FIELD_LIST command packet for MySQL.
  * 
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/page_protocol_com_field_list.html">COM_FIELD_LIST</a>
@@ -34,12 +35,20 @@ public final class MySQLComFieldListPacket extends MySQLCommandPacket {
     
     private final String fieldWildcard;
     
+    /**
+     * 由 {@code payload.readStringNul()} 初始化 {@code table}.
+     *
+     * @param payload 协议负载
+     */
     public MySQLComFieldListPacket(final MySQLPacketPayload payload) {
         super(MySQLCommandPacketType.COM_FIELD_LIST);
         table = payload.readStringNul();
         fieldWildcard = payload.readStringEOF();
     }
     
+    /**
+     * 此方法实现 {@link MySQLCommandPacket#doWrite} 定义的契约.
+     */
     @Override
     public void doWrite(final MySQLPacketPayload payload) {
         payload.writeStringNul(table);

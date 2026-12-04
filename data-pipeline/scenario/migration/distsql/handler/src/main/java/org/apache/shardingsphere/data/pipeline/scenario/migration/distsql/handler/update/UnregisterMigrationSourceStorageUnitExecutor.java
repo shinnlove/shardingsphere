@@ -27,17 +27,28 @@ import org.apache.shardingsphere.infra.spi.type.typed.TypedSPILoader;
 import org.apache.shardingsphere.mode.manager.ContextManager;
 
 /**
+ * 执行与 {@link UnregisterMigrationSourceStorageUnitStatement} 对应的 DistSQL 更新操作。通过 {@link DistSQLUpdateExecutor} 的 SPI 描述文件注册。
  * Unregister migration source storage unit executor.
  */
 public final class UnregisterMigrationSourceStorageUnitExecutor implements DistSQLUpdateExecutor<UnregisterMigrationSourceStorageUnitStatement> {
     
     private final MigrationJobAPI jobAPI = (MigrationJobAPI) TypedSPILoader.getService(TransmissionJobAPI.class, "MIGRATION");
     
+    /**
+     * 将调用交给 {@code jobAPI.dropMigrationSourceResources}.
+     *
+     * @see DistSQLUpdateExecutor#executeUpdate
+     */
     @Override
     public void executeUpdate(final UnregisterMigrationSourceStorageUnitStatement sqlStatement, final ContextManager contextManager) {
         jobAPI.dropMigrationSourceResources(new PipelineContextKey(InstanceType.PROXY), sqlStatement.getNames());
     }
     
+    /**
+     * 此实现的类型标识为 {@code UnregisterMigrationSourceStorageUnitStatement.class}.
+     *
+     * @see DistSQLUpdateExecutor#getType
+     */
     @Override
     public Class<UnregisterMigrationSourceStorageUnitStatement> getType() {
         return UnregisterMigrationSourceStorageUnitStatement.class;

@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.ingest.dumper.inventory.InventoryDumper#getColumn} 构造。调用方可通过 {@link Column} 的契约使用该实现。
  * Column.
  */
 @RequiredArgsConstructor
@@ -44,6 +45,9 @@ public final class NormalColumn implements Column {
         this(name, null, value, updated, uniqueKey);
     }
     
+    /**
+     * 取 {@code String.format} 的返回值作为本次调用结果.
+     */
     @Override
     public String toString() {
         return String.format("%s: oldValue=%s, value=%s", name, oldValue, value);

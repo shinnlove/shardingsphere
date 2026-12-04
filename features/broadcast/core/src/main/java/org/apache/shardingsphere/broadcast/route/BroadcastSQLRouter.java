@@ -31,11 +31,17 @@ import org.apache.shardingsphere.infra.session.query.QueryContext;
 import java.util.Collection;
 
 /**
+ * 通过 {@link org.apache.shardingsphere.infra.route.SQLRouter} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code Type.DATA_NODE}。
  * Broadcast SQL router.
  */
 @HighFrequencyInvocation
 public final class BroadcastSQLRouter implements EntranceSQLRouter<BroadcastRule> {
     
+    /**
+     * 创建本次请求的路由映射.
+     *
+     * @see EntranceSQLRouter#createRouteContext
+     */
     @Override
     public RouteContext createRouteContext(final QueryContext queryContext, final RuleMetaData globalRuleMetaData, final ShardingSphereDatabase database,
                                            final BroadcastRule rule, final Collection<String> tableNames, final ConfigurationProperties props) {
@@ -46,16 +52,31 @@ public final class BroadcastSQLRouter implements EntranceSQLRouter<BroadcastRule
         return BroadcastRouteEngineFactory.newInstance(queryContext, broadcastTableNames).route(rule);
     }
     
+    /**
+     * 此实现的类型标识为 {@code Type.DATA_NODE}.
+     *
+     * @see org.apache.shardingsphere.infra.route.SQLRouter#getType
+     */
     @Override
     public Type getType() {
         return Type.DATA_NODE;
     }
     
+    /**
+     * 排序值为 {@code BroadcastOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return BroadcastOrder.ORDER;
     }
     
+    /**
+     * 匹配的目标类型为 {@code BroadcastRule.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<BroadcastRule> getTypeClass() {
         return BroadcastRule.class;

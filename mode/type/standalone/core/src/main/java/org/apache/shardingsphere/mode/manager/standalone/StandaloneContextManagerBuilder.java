@@ -37,10 +37,20 @@ import java.sql.SQLException;
 import java.util.Properties;
 
 /**
+ * 单机模式的上下文构建入口。准备实例身份、工作节点编号与持久化仓库，再由 MetaDataContextsFactory 创建元数据视图。
  * Standalone context manager builder.
  */
 public final class StandaloneContextManagerBuilder implements ContextManagerBuilder {
     
+    /**
+     * 处理 {@code build} 时使用 {@link ComputeNodeInstanceContext}、{@link ComputeNodeInstance}.
+     *
+     * @param param 上下文构建参数
+     * @param eventBusContext 事件总线上下文
+     * @return 实例运行上下文
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     * @see ContextManagerBuilder#build
+     */
     @Override
     public ContextManager build(final ContextManagerBuilderParameter param, final EventBusContext eventBusContext) throws SQLException {
         PersistRepositoryConfiguration repositoryConfig = param.getModeConfiguration().getRepository();
@@ -53,11 +63,21 @@ public final class StandaloneContextManagerBuilder implements ContextManagerBuil
         return new ContextManager(metaDataContexts, computeNodeInstanceContext, exclusiveOperatorEngine, repository);
     }
     
+    /**
+     * 此实现的类型标识为 {@code "Standalone"}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#getType
+     */
     @Override
     public String getType() {
         return "Standalone";
     }
     
+    /**
+     * 此实现对 {@code isDefault} 的判断固定为 {@code true}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#isDefault
+     */
     @Override
     public boolean isDefault() {
         return true;

@@ -31,6 +31,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+/**
+ * MCP 服务中的{@code SQLStatementObjectName}，保存{@code objectName}、{@code firstIdentifier}、{@code firstIdentifierQuoteCharacter}.
+ */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 @Getter
 @EqualsAndHashCode
@@ -52,6 +55,12 @@ final class SQLStatementObjectName {
                 QuoteCharacter.NONE, -1 != qualifierSeparatorIndex, false);
     }
     
+    /**
+     * 创建 {@link SQLStatementObjectName} 作为返回值.
+     *
+     * @param objectName 对象名称
+     * @return {@code SQLStatementObjectName} 类型的结果
+     */
     static SQLStatementObjectName fromNormalizedNamespaceName(final String objectName) {
         return new SQLStatementObjectName(objectName, objectName, QuoteCharacter.NONE, false, true);
     }
@@ -63,6 +72,12 @@ final class SQLStatementObjectName {
         return from(identifiers);
     }
     
+    /**
+     * 取 {@code from} 的返回值作为本次调用结果.
+     *
+     * @param identifiers identifiers
+     * @return {@code SQLStatementObjectName} 类型的结果
+     */
     static SQLStatementObjectName from(final List<IdentifierValue> identifiers) {
         return from(identifiers, false);
     }
@@ -73,10 +88,22 @@ final class SQLStatementObjectName {
                 firstIdentifier.getValue(), firstIdentifier.getQuoteCharacter(), 1 < identifiers.size(), namespaceTarget);
     }
     
+    /**
+     * 取 {@code from} 的返回值作为本次调用结果.
+     *
+     * @param identifiers identifiers
+     * @return {@code SQLStatementObjectName} 类型的结果
+     */
     static SQLStatementObjectName fromNamespace(final List<IdentifierValue> identifiers) {
         return from(identifiers, true);
     }
     
+    /**
+     * 创建 {@link SQLStatementObjectName} 作为返回值.
+     *
+     * @param identifier 标识符
+     * @return {@code SQLStatementObjectName} 类型的结果
+     */
     static SQLStatementObjectName fromNamespace(final IdentifierValue identifier) {
         return new SQLStatementObjectName(identifier.getValue(), identifier.getValue(), identifier.getQuoteCharacter(), false, true);
     }

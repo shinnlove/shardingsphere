@@ -28,6 +28,7 @@ import java.sql.Timestamp;
 import java.util.Properties;
 
 /**
+ * 由 {@link org.apache.shardingsphere.timeservice.core.rule.builder.TimestampServiceRuleBuilder#build} 构造。调用方可通过 {@link GlobalRule} 的契约使用该实现。
  * Timestamp service rule.
  */
 public final class TimestampServiceRule implements GlobalRule {
@@ -43,6 +44,7 @@ public final class TimestampServiceRule implements GlobalRule {
     }
     
     /**
+     * 取 {@code timestampService.getTimestamp} 的返回值作为本次调用结果。
      * Get timestamp.
      *
      * @return timestamp
@@ -51,6 +53,11 @@ public final class TimestampServiceRule implements GlobalRule {
         return timestampService.getTimestamp();
     }
     
+    /**
+     * 排序值为 {@code TimestampServiceOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.rule.ShardingSphereRule#getOrder
+     */
     @Override
     public int getOrder() {
         return TimestampServiceOrder.ORDER;

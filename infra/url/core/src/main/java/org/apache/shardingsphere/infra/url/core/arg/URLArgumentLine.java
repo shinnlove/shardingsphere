@@ -26,6 +26,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
+ * {@code URLArgumentLine}，保存{@code placeholderMatcher}。
  * URL argument line.
  */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
@@ -36,6 +37,7 @@ public final class URLArgumentLine {
     private final Matcher placeholderMatcher;
     
     /**
+     * 满足 {@code !matcher.find()}时返回 {@code Optional.empty()}。
      * Parse URL argument line.
      *
      * @param line line
@@ -78,6 +80,13 @@ public final class URLArgumentLine {
         return buffer.toString();
     }
     
+    /**
+     * 取得参数值.
+     *
+     * @param argName arg name
+     * @param type 类型
+     * @return 参数值
+     */
     private String getArgumentValue(final String argName, final URLArgumentPlaceholderType type) {
         if (URLArgumentPlaceholderType.ENVIRONMENT == type) {
             return System.getenv(argName);

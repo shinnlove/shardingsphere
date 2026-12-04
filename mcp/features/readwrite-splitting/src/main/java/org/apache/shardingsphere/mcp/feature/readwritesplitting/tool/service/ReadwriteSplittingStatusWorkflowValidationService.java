@@ -33,6 +33,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.feature.readwritesplitting.ReadwriteSplittingMCPHandlerProvider#getWorkflowDefinitions} 构造。调用方可通过 {@link MCPWorkflowRuntimeHandler}
+ * 的契约使用该实现。
  * Readwrite-splitting status workflow validation service.
  */
 public final class ReadwriteSplittingStatusWorkflowValidationService implements MCPWorkflowRuntimeHandler {
@@ -43,6 +45,11 @@ public final class ReadwriteSplittingStatusWorkflowValidationService implements 
     
     private final ReadwriteSplittingStatusDistSQLPlanningService distSQLPlanningService = new ReadwriteSplittingStatusDistSQLPlanningService();
     
+    /**
+     * 处理 {@code validate} 时使用 {@link ValidationReport}.
+     *
+     * @see MCPWorkflowRuntimeHandler#validate
+     */
     @Override
     public ValidationReport validate(final WorkflowContextSnapshot snapshot, final MCPFeatureQueryFacade queryFacade) {
         ValidationReport result = new ValidationReport();
@@ -54,6 +61,15 @@ public final class ReadwriteSplittingStatusWorkflowValidationService implements 
         return result;
     }
     
+    /**
+     * 校验状态.
+     *
+     * @param request 请求
+     * @param statuses statuses
+     * @param validationReport validation report
+     * @param queryFacade query facade
+     * @return {@code ValidationSection} 类型的结果
+     */
     private ValidationSection validateStatus(final ReadwriteSplittingStatusWorkflowRequest request, final List<Map<String, Object>> statuses,
                                              final ValidationReport validationReport, final MCPFeatureQueryFacade queryFacade) {
         String expectedStatus = "ENABLE".equals(distSQLPlanningService.resolveStatusOperation(request)) ? "ENABLED" : "DISABLED";

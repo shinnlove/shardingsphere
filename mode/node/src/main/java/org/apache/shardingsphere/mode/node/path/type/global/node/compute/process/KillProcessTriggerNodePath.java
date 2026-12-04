@@ -25,6 +25,7 @@ import org.apache.shardingsphere.mode.node.path.engine.searcher.NodePathPattern;
 import org.apache.shardingsphere.mode.node.path.engine.searcher.NodePathSearchCriteria;
 
 /**
+ * 运行模式与元数据治理中的{@code KillProcessTriggerNodePath}，保存{@code instanceProcess}。
  * Kill process trigger node path.
  */
 @NodePathEntity("/nodes/compute_nodes/kill_process_trigger/${instanceProcess}")

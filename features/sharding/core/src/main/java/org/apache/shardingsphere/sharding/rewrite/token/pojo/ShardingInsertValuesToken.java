@@ -24,6 +24,7 @@ import org.apache.shardingsphere.infra.rewrite.sql.token.common.pojo.generic.Ins
 import org.apache.shardingsphere.infra.route.context.RouteUnit;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.rewrite.token.generator.impl.ShardingInsertValuesTokenGenerator#generateSQLToken} 构造。调用方可通过 {@link InsertValuesToken} 的契约使用该实现。
  * Insert values token for sharding.
  */
 public final class ShardingInsertValuesToken extends InsertValuesToken implements RouteUnitAware {
@@ -32,6 +33,9 @@ public final class ShardingInsertValuesToken extends InsertValuesToken implement
         super(startIndex, stopIndex);
     }
     
+    /**
+     * 此方法实现 {@link RouteUnitAware#toString} 定义的契约.
+     */
     @Override
     public String toString(final RouteUnit routeUnit) {
         StringBuilder result = new StringBuilder();
@@ -40,6 +44,9 @@ public final class ShardingInsertValuesToken extends InsertValuesToken implement
         return result.toString();
     }
     
+    /**
+     * 取 {@code toString} 的返回值作为本次调用结果.
+     */
     @Override
     public String toString() {
         return toString(null);
@@ -53,6 +60,13 @@ public final class ShardingInsertValuesToken extends InsertValuesToken implement
         }
     }
     
+    /**
+     * 满足 {@code insertValueToken.getDataNodes().isEmpty() || null == routeUnit}时返回 {@code true}.
+     *
+     * @param routeUnit 一个目标数据源及其表映射
+     * @param insertValueToken 插入值改写标记
+     * @return 条件满足时返回 true
+     */
     private boolean isAppend(final RouteUnit routeUnit, final ShardingInsertValue insertValueToken) {
         if (insertValueToken.getDataNodes().isEmpty() || null == routeUnit) {
             return true;

@@ -24,6 +24,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.backend.handler.distsql.DistSQLQueryProxyBackendHandler#createQueryHeader} 构造。
  * Query header.
  */
 @RequiredArgsConstructor
@@ -34,6 +35,7 @@ public final class QueryHeader {
     
     private final String table;
     
+    /** 结果列标签.  */
     private final String columnLabel;
     
     private final String columnName;

@@ -39,17 +39,19 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * 从 {@link #getIntegerUniqueKeyValuesRange} 可进入数据管道的处理逻辑。
  * Inventory position estimated calculator.
  */
 @NoArgsConstructor(access = AccessLevel.NONE)
 public final class InventoryPositionEstimatedCalculator {
     
     /**
+     * 取得整数唯一键值集合范围。
      * Get integer unique key values range.
      *
      * @param qualifiedTable qualified table
-     * @param uniqueKey unique key
-     * @param dataSource data source
+     * @param uniqueKey 唯一键 (unique key)
+     * @param dataSource 数据源 (data source)
      * @return unique key values range
      * @throws SplitPipelineJobByUniqueKeyException if an error occurs while getting unique key values range
      */
@@ -69,11 +71,12 @@ public final class InventoryPositionEstimatedCalculator {
     }
     
     /**
+     * 处理 {@code getIntegerPositions} 时使用 {@link IntegerRangeSplittingIterator}。
      * Get positions by integer unique key range.
      *
-     * @param tableRecordsCount table records count
-     * @param uniqueKeyValuesRange unique key values range
-     * @param shardingSize sharding size
+     * @param tableRecordsCount 表记录集合数量 (table records count)
+     * @param uniqueKeyValuesRange 唯一键值集合范围 (unique key values range)
+     * @param shardingSize 分片大小 (sharding size)
      * @return positions
      */
     public static List<IngestPosition> getIntegerPositions(final long tableRecordsCount, final Range<BigInteger> uniqueKeyValuesRange, final long shardingSize) {

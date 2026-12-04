@@ -47,6 +47,7 @@ import java.util.Collections;
 import java.util.Optional;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitAlterResourceCost} 处理 {@code AlterResourceCost} 语法分支。
  * DAL statement visitor for Oracle.
  */
 public final class OracleDALStatementVisitor extends OracleStatementVisitor implements DALStatementVisitor {
@@ -55,11 +56,17 @@ public final class OracleDALStatementVisitor extends OracleStatementVisitor impl
         super(databaseType);
     }
     
+    /**
+     * 访问 {@code AlterResourceCost} 语法节点，构造 {@code OracleAlterResourceCostStatement}.
+     */
     @Override
     public ASTNode visitAlterResourceCost(final AlterResourceCostContext ctx) {
         return new OracleAlterResourceCostStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code Explain} 语法节点，构造 {@code ExplainStatement}.
+     */
     @Override
     public ASTNode visitExplain(final ExplainContext ctx) {
         OracleDMLStatementVisitor visitor = new OracleDMLStatementVisitor(getDatabaseType());
@@ -71,6 +78,13 @@ public final class OracleDALStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 为 {@link #visitExplain} 计算所需结果，返回路径使用 {@code Optional.empty()}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param visitor 访问器
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<SQLStatement> getExplainableSQLStatement(final ExplainContext ctx, final OracleDMLStatementVisitor visitor) {
         if (null != ctx.insert()) {
             return Optional.of((SQLStatement) visitor.visit(ctx.insert()));
@@ -87,21 +101,33 @@ public final class OracleDALStatementVisitor extends OracleStatementVisitor impl
         return Optional.empty();
     }
     
+    /**
+     * 访问 {@code Show} 语法节点，构造 {@code ShowStatement}.
+     */
     @Override
     public ASTNode visitShow(final ShowContext ctx) {
         return new ShowStatement(getDatabaseType(), "");
     }
     
+    /**
+     * 访问 {@code Spool} 语法节点，构造 {@code OracleSpoolStatement}.
+     */
     @Override
     public ASTNode visitSpool(final SpoolContext ctx) {
         return new OracleSpoolStatement(getDatabaseType(), null == ctx.spoolFileName() ? null : ctx.spoolFileName().getText());
     }
     
+    /**
+     * 访问 {@code Set} 语法节点，构造 {@code SetStatement}.
+     */
     @Override
     public ASTNode visitSet(final SetContext ctx) {
         return new SetStatement(getDatabaseType(), Collections.singletonList((VariableAssignSegment) visit(ctx.setParameter())));
     }
     
+    /**
+     * 访问 {@code SetParameter} 语法节点，构造 {@code VariableSegment}、{@code VariableAssignSegment}.
+     */
     @Override
     public ASTNode visitSetParameter(final SetParameterContext ctx) {
         VariableSegment variable = null == ctx.systemVariable()
@@ -116,16 +142,25 @@ public final class OracleDALStatementVisitor extends OracleStatementVisitor impl
         return new VariableAssignSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), variable, value);
     }
     
+    /**
+     * 访问 {@code List} 语法节点，构造 {@code OracleListStatement}.
+     */
     @Override
     public ASTNode visitList(final ListContext ctx) {
         return new OracleListStatement(getDatabaseType(), null == ctx.forDbUniqueName() ? null : ctx.forDbUniqueName().identifier().getText());
     }
     
+    /**
+     * 访问 {@code Report} 语法节点，构造 {@code OracleReportStatement}.
+     */
     @Override
     public ASTNode visitReport(final ReportContext ctx) {
         return new OracleReportStatement(getDatabaseType(), null == ctx.forDbUniqueName() ? null : ctx.forDbUniqueName().identifier().getText());
     }
     
+    /**
+     * 访问 {@code Change} 语法节点，构造 {@code OracleChangeStatement}.
+     */
     @Override
     public ASTNode visitChange(final ChangeContext ctx) {
         return new OracleChangeStatement(getDatabaseType());

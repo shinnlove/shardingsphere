@@ -26,20 +26,36 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 通过 {@link CountResultRowBuilder} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "MASK"}。
  * Mask count result row builder.
  */
 public final class MaskCountResultRowBuilder implements CountResultRowBuilder<MaskRule> {
     
+    /**
+     * 生成数据行.
+     *
+     * @see CountResultRowBuilder#generateRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> generateRows(final MaskRule rule, final String databaseName) {
         return Collections.singleton(new LocalDataQueryResultRow("mask", databaseName, rule.getAttributes().getAttribute(TableMapperRuleAttribute.class).getLogicTableNames().size()));
     }
     
+    /**
+     * 适用的规则类型为 {@code MaskRule.class}.
+     *
+     * @see CountResultRowBuilder#getRuleClass
+     */
     @Override
     public Class<MaskRule> getRuleClass() {
         return MaskRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code "MASK"}.
+     *
+     * @see CountResultRowBuilder#getType
+     */
     @Override
     public String getType() {
         return "MASK";

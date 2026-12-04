@@ -29,6 +29,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
+ * 读写分离中的{@code ReadwriteSplittingExportableRuleAttribute}，保存{@code dataSourceGroupRules}。
  * Readwrite-splitting exportable rule attribute.
  */
 @RequiredArgsConstructor
@@ -36,6 +37,9 @@ public final class ReadwriteSplittingExportableRuleAttribute implements Exportab
     
     private final Map<String, ReadwriteSplittingDataSourceGroupRule> dataSourceGroupRules;
     
+    /**
+     * 此方法实现 {@link ExportableRuleAttribute#getExportData} 定义的契约.
+     */
     @Override
     public Map<String, Object> getExportData() {
         Map<String, Object> result = new HashMap<>(2, 1F);

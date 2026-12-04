@@ -25,17 +25,28 @@ import org.apache.shardingsphere.infra.spi.type.typed.TypedSPILoader;
 import org.apache.shardingsphere.mode.manager.ContextManager;
 
 /**
+ * 执行与 {@link DropStreamingStatement} 对应的 DistSQL 更新操作。通过 {@link DistSQLUpdateExecutor} 的 SPI 描述文件注册。
  * Drop streaming executor.
  */
 public final class DropStreamingExecutor implements DistSQLUpdateExecutor<DropStreamingStatement> {
     
     private final CDCJobAPI jobAPI = (CDCJobAPI) TypedSPILoader.getService(TransmissionJobAPI.class, "STREAMING");
     
+    /**
+     * 将调用交给 {@code jobAPI.drop}.
+     *
+     * @see DistSQLUpdateExecutor#executeUpdate
+     */
     @Override
     public void executeUpdate(final DropStreamingStatement sqlStatement, final ContextManager contextManager) {
         jobAPI.drop(sqlStatement.getJobId());
     }
     
+    /**
+     * 此实现的类型标识为 {@code DropStreamingStatement.class}.
+     *
+     * @see DistSQLUpdateExecutor#getType
+     */
     @Override
     public Class<DropStreamingStatement> getType() {
         return DropStreamingStatement.class;

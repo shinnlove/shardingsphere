@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 定义 MCP 服务中的扩展契约。可从实现 {@link org.apache.shardingsphere.mcp.support.database.capability.MCPDatabaseCapabilityProvider} 进入具体处理。
  * MCP feature capability facade.
  */
 public interface MCPFeatureCapabilityFacade {

@@ -25,6 +25,7 @@ import org.apache.shardingsphere.database.protocol.firebird.payload.FirebirdPack
 import org.apache.shardingsphere.infra.exception.ShardingSpherePreconditions;
 
 /**
+ * 表示 {@code FirebirdBatchCreateCommand} 协议包。本类型的 {@link #write} 为空实现。
  * Firebird create batch command packet.
  */
 @Getter
@@ -38,6 +39,11 @@ public final class FirebirdBatchCreateCommandPacket extends FirebirdCommandPacke
     
     private final ByteBuf batchParametersBuffer;
     
+    /**
+     * 由 {@code payload.readInt4()} 初始化 {@code statementHandle}.
+     *
+     * @param payload 协议负载
+     */
     public FirebirdBatchCreateCommandPacket(final FirebirdPacketPayload payload) {
         payload.skipReserved(4);
         statementHandle = payload.readInt4();
@@ -47,14 +53,20 @@ public final class FirebirdBatchCreateCommandPacket extends FirebirdCommandPacke
         batchParametersBuffer = payload.readBuffer();
     }
     
+    /**
+     * 此包的写方法为空，调用时不向协议负载追加字段.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final FirebirdPacketPayload payload) {
     }
     
     /**
+     * 取得长度。
      * Get length of packet.
      *
-     * @param payload Firebird packet payload
+     * @param payload 协议负载 (Firebird packet payload)
      * @return length of packet
      */
     public static int getLength(final FirebirdPacketPayload payload) {

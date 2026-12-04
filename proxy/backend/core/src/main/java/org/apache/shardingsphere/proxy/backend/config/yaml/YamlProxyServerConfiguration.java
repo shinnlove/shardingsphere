@@ -36,6 +36,7 @@ import java.util.Map;
 import java.util.Properties;
 
 /**
+ * 保存 {@code ProxyServer} 的 YAML 配置形态。
  * YAML server configuration for ShardingSphere-Proxy.
  */
 @Getter
@@ -60,12 +61,14 @@ public final class YamlProxyServerConfiguration implements YamlConfiguration {
     
     private Collection<YamlRuleConfiguration> rules = new LinkedList<>();
     
+    /** 配置属性.  */
     private Properties props = new Properties();
     
     /**
+     * 设置规则集合。
      * Set rules if the param rules is not null.
      *
-     * @param rules the rules to set
+     * @param rules 已启用的规则 (the rules to set)
      */
     public void setRules(final Collection<YamlRuleConfiguration> rules) {
         if (null != rules) {
@@ -74,9 +77,10 @@ public final class YamlProxyServerConfiguration implements YamlConfiguration {
     }
     
     /**
+     * 设置配置属性。
      * Set props if the param props is not null.
      *
-     * @param props the props to set
+     * @param props 配置属性 (the props to set)
      */
     public void setProps(final Properties props) {
         if (null != props) {

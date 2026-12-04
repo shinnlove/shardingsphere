@@ -24,6 +24,7 @@ import org.apache.shardingsphere.data.pipeline.core.ingest.dumper.incremental.In
 import org.apache.shardingsphere.data.pipeline.core.task.config.PipelineTaskConfiguration;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.cdc.CDCJob#buildTaskConfiguration} 构造。调用方可通过 {@link PipelineTaskConfiguration} 的契约使用该实现。
  * CDC task configuration.
  */
 @RequiredArgsConstructor

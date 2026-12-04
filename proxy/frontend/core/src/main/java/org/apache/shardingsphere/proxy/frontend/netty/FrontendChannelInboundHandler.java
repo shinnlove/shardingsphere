@@ -43,6 +43,7 @@ import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
+ * 由 {@link ServerHandlerInitializer#initChannel} 构造。
  * Frontend channel inbound handler.
  */
 @Slf4j
@@ -50,6 +51,7 @@ public final class FrontendChannelInboundHandler extends ChannelInboundHandlerAd
     
     private final DatabaseProtocolFrontendEngine databaseProtocolFrontendEngine;
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
     private final ProcessEngine processEngine = new ProcessEngine();
@@ -95,6 +97,11 @@ public final class FrontendChannelInboundHandler extends ChannelInboundHandlerAd
         return false;
     }
     
+    /**
+     * 处理 {@code finishAuthentication} 时使用 {@link Grantee}.
+     *
+     * @param authenticationResult authentication result
+     */
     private void finishAuthentication(final AuthenticationResult authenticationResult) {
         connectionSession.setGrantee(new Grantee(authenticationResult.getUsername(), authenticationResult.getHostname()));
         connectionSession.setCurrentDatabaseName(authenticationResult.getDatabase());
@@ -129,6 +136,11 @@ public final class FrontendChannelInboundHandler extends ChannelInboundHandlerAd
         super.userEventTriggered(ctx, event);
     }
     
+    /**
+     * 满足 {@code null == connectionSession.getProcessId()}时返回 {@code true}.
+     *
+     * @return 条件满足时返回 true
+     */
     private boolean isIdle() {
         if (null == connectionSession.getProcessId()) {
             return true;
@@ -150,6 +162,11 @@ public final class FrontendChannelInboundHandler extends ChannelInboundHandlerAd
         databaseProtocolFrontendEngine.release(connectionSession);
     }
     
+    /**
+     * {@code exceptions}为空时提前结束本次处理.
+     *
+     * @param exceptions exceptions
+     */
     private void processCloseExceptions(final Collection<SQLException> exceptions) {
         if (exceptions.isEmpty()) {
             return;
@@ -169,6 +186,9 @@ public final class FrontendChannelInboundHandler extends ChannelInboundHandlerAd
         }
     }
     
+    /**
+     * 实现中调用 {@code isWritable}.
+     */
     @Override
     public void channelWritabilityChanged(final ChannelHandlerContext context) {
         if (context.channel().isWritable()) {

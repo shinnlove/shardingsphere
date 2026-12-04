@@ -32,11 +32,17 @@ import org.apache.shardingsphere.mode.state.ShardingSphereState;
 import java.sql.SQLException;
 
 /**
+ * 执行与 {@link LockClusterStatement} 对应的 DistSQL 管理操作。通过 {@link DistSQLUpdateExecutor} 的 SPI 描述文件注册。
  * Lock cluster executor.
  */
 @DistSQLExecutorClusterModeRequired
 public final class LockClusterExecutor implements DistSQLUpdateExecutor<LockClusterStatement> {
     
+    /**
+     * 在处理过程中构造 {@link LockClusterOperation}.
+     *
+     * @see DistSQLUpdateExecutor#executeUpdate
+     */
     @Override
     public void executeUpdate(final LockClusterStatement sqlStatement, final ContextManager contextManager) throws SQLException {
         checkState(contextManager);
@@ -47,15 +53,30 @@ public final class LockClusterExecutor implements DistSQLUpdateExecutor<LockClus
         });
     }
     
+    /**
+     * 将调用交给 {@code ShardingSpherePreconditions.checkState}.
+     *
+     * @param contextManager 管理当前实例元数据和运行状态的上下文
+     */
     private void checkState(final ContextManager contextManager) {
         ShardingSpherePreconditions.checkState(ShardingSphereState.OK == contextManager.getStateContext().getState(), LockedClusterException::new);
     }
     
+    /**
+     * 检查算法.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private void checkAlgorithm(final LockClusterStatement sqlStatement) {
         ShardingSpherePreconditions.checkNotNull(sqlStatement.getLockStrategy(), () -> new MissingRequiredAlgorithmException("Lock", new SQLExceptionIdentifier("")));
         TypedSPILoader.checkService(ClusterLockStrategy.class, sqlStatement.getLockStrategy().getName(), sqlStatement.getLockStrategy().getProps());
     }
     
+    /**
+     * 此实现的类型标识为 {@code LockClusterStatement.class}.
+     *
+     * @see DistSQLUpdateExecutor#getType
+     */
     @Override
     public Class<LockClusterStatement> getType() {
         return LockClusterStatement.class;

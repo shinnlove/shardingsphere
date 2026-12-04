@@ -42,11 +42,17 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 通过 {@link SQLRewriteContextDecorator} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code EncryptRule.class}。
  * SQL rewrite context decorator for encrypt.
  */
 @HighFrequencyInvocation
 public final class EncryptSQLRewriteContextDecorator implements SQLRewriteContextDecorator<EncryptRule> {
     
+    /**
+     * 满足 {@code !containsEncryptTable(rule, sqlStatementContext)}时提前结束本次处理.
+     *
+     * @see SQLRewriteContextDecorator#decorate
+     */
     @Override
     public void decorate(final EncryptRule rule, final ConfigurationProperties props, final SQLRewriteContext sqlRewriteContext, final RouteContext routeContext) {
         SQLStatementContext sqlStatementContext = sqlRewriteContext.getSqlStatementContext();
@@ -64,10 +70,24 @@ public final class EncryptSQLRewriteContextDecorator implements SQLRewriteContex
         sqlRewriteContext.addSQLTokenGenerators(sqlTokenGeneratorBuilder.getSQLTokenGenerators());
     }
     
+    /**
+     * 取 {@code containsEncryptTableInCurrentContext} 的返回值作为本次调用结果.
+     *
+     * @param rule 当前规则
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @return 条件满足时返回 true
+     */
     private boolean containsEncryptTable(final EncryptRule rule, final SQLStatementContext sqlStatementContext) {
         return containsEncryptTableInCurrentContext(rule, sqlStatementContext);
     }
     
+    /**
+     * 检查是否包含加密表中当前上下文.
+     *
+     * @param rule 当前规则
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @return 条件满足时返回 true
+     */
     private boolean containsEncryptTableInCurrentContext(final EncryptRule rule, final SQLStatementContext sqlStatementContext) {
         for (SimpleTableSegment each : sqlStatementContext.getTablesContext().getSimpleTables()) {
             String tableName = each.getTableName().getIdentifier().getValue();
@@ -78,6 +98,13 @@ public final class EncryptSQLRewriteContextDecorator implements SQLRewriteContex
         return false;
     }
     
+    /**
+     * 满足 {@code !(sqlStatementContext instanceof WhereContextAvailable)}时返回 {@code Collections.emptyList()}.
+     *
+     * @param rule 当前规则
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @return 结果集合，元素类型为 {@code EncryptCondition}
+     */
     private Collection<EncryptCondition> createEncryptConditions(final EncryptRule rule, final SQLStatementContext sqlStatementContext) {
         if (!(sqlStatementContext instanceof WhereContextAvailable)) {
             return Collections.emptyList();
@@ -93,16 +120,35 @@ public final class EncryptSQLRewriteContextDecorator implements SQLRewriteContex
         }
     }
     
+    /**
+     * 创建 {@link EncryptTokenGenerateBuilder} 作为返回值.
+     *
+     * @param rule 当前规则
+     * @param sqlRewriteContext 本次 SQL 的改写上下文
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param encryptConditions 加密条件集合
+     * @return {@code SQLTokenGeneratorBuilder} 类型的结果
+     */
     private SQLTokenGeneratorBuilder createSQLTokenGeneratorBuilder(final EncryptRule rule, final SQLRewriteContext sqlRewriteContext,
                                                                     final SQLStatementContext sqlStatementContext, final Collection<EncryptCondition> encryptConditions) {
         return new EncryptTokenGenerateBuilder(sqlStatementContext, encryptConditions, rule, sqlRewriteContext);
     }
     
+    /**
+     * 排序值为 {@code EncryptOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return EncryptOrder.ORDER;
     }
     
+    /**
+     * 匹配的目标类型为 {@code EncryptRule.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<EncryptRule> getTypeClass() {
         return EncryptRule.class;

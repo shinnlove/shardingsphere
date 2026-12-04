@@ -30,6 +30,7 @@ import java.util.Collections;
 import java.util.Optional;
 
 /**
+ * {@code TableMetaDataReviseEngine}，保存当前规则、{@code reviseEntry}。
  * Table meta data revise engine.
  *
  * @param <T> type of rule
@@ -63,10 +64,11 @@ public final class TableMetaDataReviseEngine<T extends ShardingSphereRule> {
     }
     
     /**
+     * 处理 {@code revise} 时使用 {@link TableMetaData}、{@link ColumnReviseEngine}。
      * Revise table meta data.
      *
-     * @param originalMetaData original table meta data
-     * @param originalMetaDataList original table meta data list
+     * @param originalMetaData 原始元数据 (original table meta data)
+     * @param originalMetaDataList 原始元数据列表 (original table meta data list)
      * @param indexNameRecoveryCandidateTables index name recovery candidate tables
      * @return revised table meta data
      */

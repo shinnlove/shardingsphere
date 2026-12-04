@@ -22,6 +22,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
+ * 从 {@link #isEmpty} 可进入事务管理的处理逻辑。
  * Seata xid context.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -30,6 +31,7 @@ public final class SeataXIDContext {
     private static final TransmittableThreadLocal<String> XID = new TransmittableThreadLocal<>();
     
     /**
+     * 最终按 {@code null == XID.get()} 判断。
      * Judge whether xid is empty or not.
      *
      * @return whether xid is empty or not
@@ -39,6 +41,7 @@ public final class SeataXIDContext {
     }
     
     /**
+     * 取 {@code XID.get} 的返回值作为本次调用结果。
      * Get xid.
      *
      * @return xid
@@ -48,6 +51,7 @@ public final class SeataXIDContext {
     }
     
     /**
+     * 将调用交给 {@code XID.set}。
      * Set xid.
      *
      * @param xid xid
@@ -57,6 +61,7 @@ public final class SeataXIDContext {
     }
     
     /**
+     * 将调用交给 {@code XID.remove}。
      * Remove xid.
      */
     public static void remove() {

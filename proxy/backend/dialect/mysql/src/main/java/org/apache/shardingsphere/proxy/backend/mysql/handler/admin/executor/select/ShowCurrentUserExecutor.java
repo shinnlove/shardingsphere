@@ -36,6 +36,8 @@ import java.util.Collections;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.backend.mysql.handler.admin.factory.withoutfrom.MySQLSelectWithoutFromAdminExecutorFactory#getSelectFunctionOrVariableExecutor} 构造。调用方可通过
+ *  {@link DatabaseAdminQueryExecutor} 的契约使用该实现。
  * Show current user executor.
  */
 @Getter
@@ -45,8 +47,14 @@ public final class ShowCurrentUserExecutor implements DatabaseAdminQueryExecutor
     
     public static final String FUNCTION_NAME_ALIAS = "current_user";
     
+    /** 归并后的结果游标.  */
     private MergedResult mergedResult;
     
+    /**
+     * 本方法包含 {@link LocalDataMergedResult}、{@link LocalDataQueryResultRow} 的构造逻辑.
+     *
+     * @see org.apache.shardingsphere.proxy.backend.handler.admin.executor.DatabaseAdminExecutor#execute
+     */
     @Override
     public void execute(final ConnectionSession connectionSession, final ShardingSphereMetaData metaData) {
         AuthorityRule authorityRule = metaData.getGlobalRuleMetaData().getSingleRule(AuthorityRule.class);
@@ -54,6 +62,11 @@ public final class ShowCurrentUserExecutor implements DatabaseAdminQueryExecutor
         mergedResult = new LocalDataMergedResult(Collections.singleton(new LocalDataQueryResultRow(grantee.map(Grantee::toString).orElse(""))));
     }
     
+    /**
+     * 取得单个查询结果元数据.
+     *
+     * @see DatabaseAdminQueryExecutor#getQueryResultMetaData
+     */
     @Override
     public QueryResultMetaData getQueryResultMetaData() {
         return new RawQueryResultMetaData(Collections.singletonList(new RawQueryResultColumnMetaData("", FUNCTION_NAME, FUNCTION_NAME, Types.VARCHAR, "VARCHAR", 100, 0)));

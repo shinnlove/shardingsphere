@@ -29,6 +29,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 从 {@link #getConnection} 可进入JDBC 驱动的处理逻辑。
  * Driver state context.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -42,10 +43,11 @@ public final class DriverStateContext {
     }
     
     /**
+     * 取得连接。
      * Get connection.
      *
-     * @param databaseName database name
-     * @param contextManager context manager
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param contextManager 管理当前实例元数据和运行状态的上下文 (context manager)
      * @return connection
      */
     public static Connection getConnection(final String databaseName, final ContextManager contextManager) {

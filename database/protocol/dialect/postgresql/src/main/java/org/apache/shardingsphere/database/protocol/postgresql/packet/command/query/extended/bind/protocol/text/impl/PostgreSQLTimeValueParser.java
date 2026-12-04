@@ -25,6 +25,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 
 /**
+ * 扩展 {@link PostgreSQLTextValueParser}，提供 {@code PostgreSQLTimeValueParser} 的专用实现。
  * Time value parser of PostgreSQL.
  */
 public final class PostgreSQLTimeValueParser implements PostgreSQLTextValueParser<LocalTime> {
@@ -35,6 +36,11 @@ public final class PostgreSQLTimeValueParser implements PostgreSQLTextValueParse
                     + "[ ]"
                     + "[XXXXX][XXXX][XXX][XX][X]");
     
+    /**
+     * 在处理过程中构造 {@link UnsupportedSQLOperationException}.
+     *
+     * @see PostgreSQLTextValueParser#parse
+     */
     @Override
     public LocalTime parse(final String value) {
         try {

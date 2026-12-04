@@ -27,6 +27,7 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
+ * MCP 服务中的{@code SecretReferenceValue}，保存{@code malformed}。
  * Secret reference value.
  */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
@@ -40,6 +41,7 @@ public final class SecretReferenceValue {
     private final boolean malformed;
     
     /**
+     * 创建 {@link SecretReferenceValue} 作为此分支的返回值。
      * Create secret reference value.
      *
      * @return secret reference value
@@ -49,6 +51,7 @@ public final class SecretReferenceValue {
     }
     
     /**
+     * 创建 {@link SecretReferenceValue} 作为返回值。
      * Create malformed secret reference value.
      *
      * @return malformed secret reference value
@@ -69,9 +72,10 @@ public final class SecretReferenceValue {
     }
     
     /**
+     * 取 {@code value.startsWith} 的返回值作为本次调用结果。
      * Judge whether the value is a secret reference placeholder.
      *
-     * @param value value to be judged
+     * @param value 值 (value to be judged)
      * @return whether the value is a secret reference placeholder
      */
     public static boolean isPlaceholder(final String value) {
@@ -107,10 +111,22 @@ public final class SecretReferenceValue {
         return result;
     }
     
+    /**
+     * 由 {@link #createPlaceholder} 和 {@link #toSafeSummary} 复用该处理步骤.
+     *
+     * @param value 值
+     * @return {@code String} 类型的结果
+     */
     private static String normalize(final String value) {
         return null == value ? "" : value.trim();
     }
     
+    /**
+     * 上层入口见 {@link #createManualPlaceholder}.
+     *
+     * @param value 值
+     * @return {@code String} 类型的结果
+     */
     private static String normalizeForManualPlaceholder(final String value) {
         String result = MANUAL_PLACEHOLDER_SEPARATOR_PATTERN.matcher(normalize(value).toUpperCase(Locale.ENGLISH)).replaceAll("_");
         return result.isEmpty() ? "VALUE" : result;

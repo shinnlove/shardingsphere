@@ -32,6 +32,7 @@ import java.sql.Statement;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.driver.executor.engine.pushdown.jdbc.DriverJDBCPushDownExecuteUpdateExecutor#doExecuteUpdate} 构造。
  * Execute update callback factory.
  */
 @RequiredArgsConstructor
@@ -40,10 +41,11 @@ public final class ExecuteUpdateCallbackFactory {
     private final JDBCDriverType type;
     
     /**
+     * 在处理过程中构造 {@link JDBCExecutorCallback}。
      * Create new instance of execute update callback.
      *
-     * @param database database
-     * @param sqlStatement SQL statement
+     * @param database 数据库 (database)
+     * @param sqlStatement 语法解析得到的语句对象 (SQL statement)
      * @param updateCallback statement execute update callback
      * @return created instance
      */

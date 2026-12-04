@@ -40,16 +40,18 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 从 {@link #ensureSupportedIdentifiers} 可进入MCP 服务的处理逻辑。
  * Validator for workflow planning context.
  */
 public final class WorkflowPlanningContextValidator {
     
     /**
+     * 取 {@code ensureIdentifiers} 的返回值作为本次调用结果。
      * Ensure workflow identifiers can be rendered into reviewable DistSQL.
      *
-     * @param fieldName field name for issue details
+     * @param fieldName 字段名称 (field name for issue details)
      * @param identifiers identifiers to check
-     * @param snapshot workflow snapshot
+     * @param snapshot 快照 (workflow snapshot)
      * @param issueStage issue stage
      * @return whether all identifiers are supported
      */
@@ -58,11 +60,12 @@ public final class WorkflowPlanningContextValidator {
     }
     
     /**
+     * 取 {@code ensureIdentifiers} 的返回值作为本次调用结果。
      * Ensure optional workflow identifiers can be rendered into reviewable DistSQL when present.
      *
-     * @param fieldName field name for issue details
+     * @param fieldName 字段名称 (field name for issue details)
      * @param identifiers identifiers to check
-     * @param snapshot workflow snapshot
+     * @param snapshot 快照 (workflow snapshot)
      * @param issueStage issue stage
      * @return whether all present identifiers are supported
      */
@@ -71,13 +74,14 @@ public final class WorkflowPlanningContextValidator {
     }
     
     /**
+     * 处理 {@code ensurePlanningContext} 时使用 {@link WorkflowIssue}。
      * Ensure workflow planning context is complete and valid.
      *
      * @param metadataQueryFacade metadata query facade
      * @param queryFacade query facade for database capability resolution
-     * @param request workflow request
+     * @param request 请求 (workflow request)
      * @param clarifiedIntent clarified intent
-     * @param snapshot workflow snapshot
+     * @param snapshot 快照 (workflow snapshot)
      * @return whether planning context is ready
      * @throws DatabaseCapabilityNotFoundException when database profile or capability does not exist
      */
@@ -127,12 +131,31 @@ public final class WorkflowPlanningContextValidator {
         return true;
     }
     
+    /**
+     * 查找Schema.
+     *
+     * @param schemas Schema集合
+     * @param request 请求
+     * @param queryFacade query facade
+     * @param databaseName 逻辑数据库名称
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<ShardingSphereSchema> findSchema(final Collection<ShardingSphereSchema> schemas, final WorkflowRequest request,
                                                       final MCPFeatureQueryFacade queryFacade, final String databaseName) {
         return schemas.stream().filter(each -> matchesMetadataIdentifier(
                 queryFacade, databaseName, IdentifierScope.SCHEMA, request.getSchema(), each.getName())).findFirst();
     }
     
+    /**
+     * 由 {@link #ensureSupportedIdentifiers} 和 {@link #ensureOptionalSupportedIdentifiers} 复用该处理步骤.
+     *
+     * @param fieldName 字段名称
+     * @param identifiers identifiers
+     * @param snapshot 快照
+     * @param issueStage issue stage
+     * @param allowEmpty allow empty
+     * @return 条件满足时返回 true
+     */
     private boolean ensureIdentifiers(final String fieldName, final Collection<String> identifiers, final WorkflowContextSnapshot snapshot, final String issueStage, final boolean allowEmpty) {
         for (String each : identifiers) {
             if (!ensureSupportedIdentifier(fieldName, each, snapshot, issueStage, allowEmpty)) {
@@ -142,10 +165,23 @@ public final class WorkflowPlanningContextValidator {
         return true;
     }
     
+    /**
+     * 最终按 {@code WorkflowSQLUtils.normalizeIdentifier(identifier).isEmpty()} 判断.
+     *
+     * @param identifier 标识符
+     * @return 条件满足时返回 true
+     */
     private boolean isEmptyIdentifier(final String identifier) {
         return WorkflowSQLUtils.normalizeIdentifier(identifier).isEmpty();
     }
     
+    /**
+     * 上层入口见 {@link #ensurePlanningContext}.
+     *
+     * @param request 请求
+     * @param clarifiedIntent clarified intent
+     * @param snapshot 快照
+     */
     private void addMissingQuestions(final WorkflowRequest request, final ClarifiedIntent clarifiedIntent, final WorkflowContextSnapshot snapshot) {
         if (isEmptyIdentifier(request.getSchema())) {
             clarifiedIntent.getClarificationMessages().add("Please specify schema.");
@@ -170,6 +206,16 @@ public final class WorkflowPlanningContextValidator {
         }
     }
     
+    /**
+     * 处理 {@code ensureSupportedIdentifier} 时使用 {@link WorkflowIssue}.
+     *
+     * @param fieldName 字段名称
+     * @param identifier 标识符
+     * @param snapshot 快照
+     * @param issueStage issue stage
+     * @param allowEmpty allow empty
+     * @return 条件满足时返回 true
+     */
     private boolean ensureSupportedIdentifier(final String fieldName, final String identifier, final WorkflowContextSnapshot snapshot, final String issueStage, final boolean allowEmpty) {
         if (allowEmpty && identifier.isEmpty() || WorkflowSQLUtils.isSupportedIdentifier(identifier)) {
             return true;
@@ -179,6 +225,13 @@ public final class WorkflowPlanningContextValidator {
         return false;
     }
     
+    /**
+     * 创建不支持标识符消息.
+     *
+     * @param fieldName 字段名称
+     * @param identifier 标识符
+     * @return {@code String} 类型的结果
+     */
     private String createUnsupportedIdentifierMessage(final String fieldName, final String identifier) {
         return fieldName.isEmpty()
                 ? String.format("Identifier `%s` contains unsupported characters.", identifier)
@@ -191,10 +244,27 @@ public final class WorkflowPlanningContextValidator {
                 : "Use a reviewable logical identifier without NUL or line terminators.";
     }
     
+    /**
+     * 创建不支持标识符明细.
+     *
+     * @param fieldName 字段名称
+     * @param identifier 标识符
+     * @return 按键组织的结果映射
+     */
     private Map<String, Object> createUnsupportedIdentifierDetails(final String fieldName, final String identifier) {
         return fieldName.isEmpty() ? Map.of("identifier", identifier) : Map.of("field", fieldName, "identifier", identifier);
     }
     
+    /**
+     * 满足 {@code !isEmptyIdentifier(actualSchema)}时返回 {@code actualSchema}.
+     *
+     * @param schemas Schema集合
+     * @param request 请求
+     * @param clarifiedIntent clarified intent
+     * @param queryFacade query facade
+     * @param databaseName 逻辑数据库名称
+     * @return {@code String} 类型的结果
+     */
     private String resolveSchema(final Collection<ShardingSphereSchema> schemas, final WorkflowRequest request, final ClarifiedIntent clarifiedIntent,
                                  final MCPFeatureQueryFacade queryFacade, final String databaseName) {
         String actualSchema = request.getSchema();
@@ -218,6 +288,15 @@ public final class WorkflowPlanningContextValidator {
         return 1 == schemas.size() ? recordInferredSchema(clarifiedIntent, schemas.iterator().next().getName()) : "";
     }
     
+    /**
+     * 检查是否包含表.
+     *
+     * @param queryFacade query facade
+     * @param databaseName 逻辑数据库名称
+     * @param tableName 表名
+     * @param tables 表集合
+     * @return 条件满足时返回 true
+     */
     private boolean containsTable(final MCPFeatureQueryFacade queryFacade, final String databaseName, final String tableName, final Collection<ShardingSphereTable> tables) {
         for (ShardingSphereTable each : tables) {
             if (TableType.TABLE == each.getType() && queryFacade.isSameIdentifier(databaseName, IdentifierScope.TABLE, tableName, each.getName())) {
@@ -234,6 +313,15 @@ public final class WorkflowPlanningContextValidator {
         return schema;
     }
     
+    /**
+     * 查找表.
+     *
+     * @param schema Schema
+     * @param request 请求
+     * @param queryFacade query facade
+     * @param databaseName 逻辑数据库名称
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<ShardingSphereTable> findTable(final Optional<ShardingSphereSchema> schema, final WorkflowRequest request,
                                                     final MCPFeatureQueryFacade queryFacade, final String databaseName) {
         return schema.flatMap(optional -> optional.getAllTables().stream()
@@ -249,6 +337,14 @@ public final class WorkflowPlanningContextValidator {
                 : queryFacade.isSameIdentifier(databaseName, identifierScope, identifier, existingIdentifier);
     }
     
+    /**
+     * 满足 {@code table.isPresent()}时返回 {@code true}.
+     *
+     * @param table 表
+     * @param request 请求
+     * @param snapshot 快照
+     * @return 条件满足时返回 true
+     */
     private boolean ensureTableExists(final Optional<ShardingSphereTable> table, final WorkflowRequest request, final WorkflowContextSnapshot snapshot) {
         if (table.isPresent()) {
             return true;
@@ -258,6 +354,16 @@ public final class WorkflowPlanningContextValidator {
         return false;
     }
     
+    /**
+     * 处理 {@code ensureColumnExists} 时使用 {@link WorkflowIssue}.
+     *
+     * @param columns 列集合
+     * @param request 请求
+     * @param snapshot 快照
+     * @param queryFacade query facade
+     * @param databaseName 逻辑数据库名称
+     * @return 条件满足时返回 true
+     */
     private boolean ensureColumnExists(final Collection<MCPColumnMetadata> columns, final WorkflowRequest request, final WorkflowContextSnapshot snapshot,
                                        final MCPFeatureQueryFacade queryFacade, final String databaseName) {
         for (MCPColumnMetadata each : columns) {

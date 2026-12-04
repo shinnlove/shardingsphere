@@ -23,6 +23,7 @@ import lombok.NoArgsConstructor;
 import java.util.List;
 
 /**
+ * 从 {@link #isAllowed} 可进入MCP 服务的处理逻辑。
  * Shared response mode vocabulary for model-facing MCP payloads.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -60,9 +61,10 @@ public final class MCPResponseMode {
             CATALOG, RUNTIME, GUIDANCE, LIST, DETAIL, SEARCH, QUERY, PREVIEW, EXECUTED, PLANNING, MANUAL_ONLY, VALIDATION, RECOVERY, TERMINAL);
     
     /**
+     * 取 {@code ALLOWED_MODES.contains} 的返回值作为本次调用结果。
      * Judge whether a response mode is in the public contract.
      *
-     * @param responseMode response mode
+     * @param responseMode 响应模式 (response mode)
      * @return whether response mode is allowed
      */
     public static boolean isAllowed(final String responseMode) {

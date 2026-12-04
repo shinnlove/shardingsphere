@@ -29,15 +29,17 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.Se
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.UpdateStatement;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.binder.engine.SQLBindEngine#bindSQLStatement} 构造。
  * DML statement bind engine.
  */
 public final class DMLStatementBindEngine {
     
     /**
+     * 本方法包含 {@link SelectStatementBinder}、{@link InsertStatementBinder}、{@link UpdateStatementBinder} 的构造逻辑。
      * Bind DML statement.
      *
-     * @param statement to be bound DML statement
-     * @param binderContext binder context
+     * @param statement 语句 (to be bound DML statement)
+     * @param binderContext 名称绑定上下文 (binder context)
      * @return bound DML statement
      */
     public DMLStatement bind(final DMLStatement statement, final SQLStatementBinderContext binderContext) {

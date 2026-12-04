@@ -20,12 +20,16 @@ package org.apache.shardingsphere.driver.exception;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 在 JDBC 驱动 路径上报告 {@code ResultSetClosed} 错误。可从 {@link org.apache.shardingsphere.driver.jdbc.core.resultset.DatabaseMetaDataResultSet#checkClosed} 的构造位置查看触发条件。
  * Result set closed exception.
  */
 public final class ResultSetClosedException extends DriverConnectionException {
     
     private static final long serialVersionUID = 3931974854134322934L;
     
+    /**
+     * 以 {@code XOpenSQLState.CONNECTION_EXCEPTION} 标记该异常所属的 SQL 错误类别.
+     */
     public ResultSetClosedException() {
         super(XOpenSQLState.CONNECTION_EXCEPTION, 2, "Result set has been closed.");
     }

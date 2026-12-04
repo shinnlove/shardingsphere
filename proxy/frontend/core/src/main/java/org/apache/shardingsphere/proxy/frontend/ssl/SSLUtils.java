@@ -46,6 +46,7 @@ import java.util.Date;
 import java.util.concurrent.TimeUnit;
 
 /**
+ * 从 {@link #generateRSAKeyPair} 可进入Proxy 前端协议的处理逻辑。
  * SSL utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

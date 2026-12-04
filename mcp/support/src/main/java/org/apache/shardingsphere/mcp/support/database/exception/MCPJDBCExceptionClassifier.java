@@ -37,6 +37,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
+ * 从 {@link #classifySQLException} 可进入MCP 服务的处理逻辑。
  * MCP JDBC exception classifier.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -98,6 +99,13 @@ public final class MCPJDBCExceptionClassifier {
         return candidate;
     }
     
+    /**
+     * 满足 {@code standardCategory.isPresent()}时返回 {@code standardCategory}.
+     *
+     * @param dialectClassifier dialect classifier
+     * @param cause cause
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<MCPJDBCErrorCategory> classifySQLException(final Optional<MCPDialectSQLExceptionClassifier> dialectClassifier, final SQLException cause) {
         Optional<MCPJDBCErrorCategory> standardCategory = classifyJDBCInvariant(cause);
         if (standardCategory.isPresent()) {
@@ -135,6 +143,13 @@ public final class MCPJDBCExceptionClassifier {
         return "42601".equals(sqlState) ? Optional.of(MCPJDBCErrorCategory.SYNTAX) : Optional.empty();
     }
     
+    /**
+     * 最终按 {@code null != value && value.startsWith(prefix)} 判断.
+     *
+     * @param value 值
+     * @param prefix 前缀
+     * @return 条件满足时返回 true
+     */
     private static boolean startsWith(final String value, final String prefix) {
         return null != value && value.startsWith(prefix);
     }

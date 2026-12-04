@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.distsql.statement.type.rdl.rule.database.DatabaseRuleDefinitionStatement;
 
 /**
+ * 解析后的 DistSQL 语句节点 {@code CreateRuleStatement}。解析结果中的{@code ifNotExists} 由这个节点保存。
  * Create rule statement.
  */
 @RequiredArgsConstructor

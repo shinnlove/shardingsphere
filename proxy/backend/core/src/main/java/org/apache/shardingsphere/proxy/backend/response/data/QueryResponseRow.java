@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.backend.handler.ProxyBackendHandler#getRowData} 构造。
  * Query response row.
  */
 @RequiredArgsConstructor
@@ -33,6 +34,7 @@ public final class QueryResponseRow {
     private final List<QueryResponseCell> cells;
     
     /**
+     * 取得数据。
      * Get row data.
      *
      * @return row data

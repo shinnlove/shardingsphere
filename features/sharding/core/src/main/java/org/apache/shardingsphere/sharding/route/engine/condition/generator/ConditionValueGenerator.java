@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 定义 数据分片中的扩展契约。可从实现 {@link org.apache.shardingsphere.sharding.route.engine.condition.generator.impl.ConditionValueInOperatorGenerator} 进入具体处理。
  * Condition value generator.
  *
  * @param <T> type of predicate right value

@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.encrypt.enums;
 
 /**
+ * 枚举 列加密中的{@code EncryptColumnItemType} 取值。
  * Encrypt column item type.
  */
 public enum EncryptColumnItemType {

@@ -39,6 +39,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
+ * 从 {@link #convert} 可进入MCP 服务的处理逻辑。
  * MCP error converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -79,6 +80,12 @@ public final class MCPErrorConverter {
         return createError(cause, "Service is temporarily unavailable.");
     }
     
+    /**
+     * 取得JDBC错误消息.
+     *
+     * @param category category
+     * @return JDBC错误消息
+     */
     private static String getJDBCErrorMessage(final MCPJDBCErrorCategory category) {
         return switch (category) {
             case SYNTAX -> "Invalid request.";
@@ -88,14 +95,32 @@ public final class MCPErrorConverter {
         };
     }
     
+    /**
+     * 创建错误.构造过程使用 {@link MCPErrorPayload}.
+     *
+     * @param cause cause
+     * @param defaultMessage 默认消息
+     * @return {@code MCPErrorPayload} 类型的结果
+     */
     private static MCPErrorPayload createError(final Throwable cause, final String defaultMessage) {
         String causeMessage = Objects.toString(cause.getMessage(), "").trim();
         String message = MCPQueryRecoveryPayloadFactory.isQueryFailure(cause) || causeMessage.isEmpty() ? defaultMessage : causeMessage;
         return new MCPErrorPayload(message, MCPRecoveryPayloadFactory.create(cause));
     }
     
+    /**
+     * 从 {@link #matches} 可进入MCP 服务的处理逻辑.
+     * @param causeType 记录组件 causeType
+     * @param defaultMessage 记录组件 defaultMessage
+     */
     private record ErrorMapping(Class<? extends Throwable> causeType, String defaultMessage) {
         
+        /**
+         * 取 {@code causeType.isInstance} 的返回值作为本次调用结果.
+         *
+         * @param cause cause
+         * @return 条件满足时返回 true
+         */
         private boolean matches(final Throwable cause) {
             return causeType.isInstance(cause);
         }

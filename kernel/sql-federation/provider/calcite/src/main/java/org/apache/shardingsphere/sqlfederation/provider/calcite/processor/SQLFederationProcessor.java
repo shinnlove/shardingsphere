@@ -64,6 +64,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 联邦查询中的{@code SQLFederationProcessor}，保存{@code statistics}、{@code jdbcExecutor}、{@code executorContext}。
  * SQL federation processor.
  */
 @RequiredArgsConstructor
@@ -84,12 +85,13 @@ public final class SQLFederationProcessor {
     }
     
     /**
+     * {@code schemaPlus}为空时提前结束本次处理。
      * Prepare.
      *
-     * @param prepareEngine prepare engine
+     * @param prepareEngine 准备物理连接和语句的执行引擎 (prepare engine)
      * @param queryCallback query callback
-     * @param currentDatabaseName current database name
-     * @param currentSchemaName current schema name
+     * @param currentDatabaseName 会话当前选用的数据库名 (current database name)
+     * @param currentSchemaName 当前Schema 名称 (current schema name)
      * @param federationContext federation context
      * @param compilerContext compiler context
      * @param schemaPlus SQL federation schema
@@ -114,6 +116,17 @@ public final class SQLFederationProcessor {
         }
     }
     
+    /**
+     * 取得表.
+     *
+     * @param currentDatabaseName 会话当前选用的数据库名
+     * @param currentSchemaName 当前Schema 名称
+     * @param schemaPlus schema plus
+     * @param tableSegment 表片段
+     * @param databaseType 数据库方言类型
+     * @param sql SQL
+     * @return 表
+     */
     private Table getTable(final String currentDatabaseName, final String currentSchemaName, final SchemaPlus schemaPlus, final SimpleTableSegment tableSegment, final DatabaseType databaseType,
                            final String sql) {
         DialectDatabaseMetaData dialectDatabaseMetaData = new DatabaseTypeRegistry(databaseType).getDialectDatabaseMetaData();
@@ -124,11 +137,28 @@ public final class SQLFederationProcessor {
         return currentSchemaPlus.tables().get(tableSegment.getTableName().getIdentifier().getValue());
     }
     
+    /**
+     * 为 {@link #getTable} 计算所需结果，返回路径使用 {@code getSchemaPlus(databaseSchema, schemaName, sql)}.
+     *
+     * @param schemaPlus schema plus
+     * @param databaseName 逻辑数据库名称
+     * @param schemaName Schema 名称
+     * @param sql SQL
+     * @return {@code SchemaPlus} 类型的结果
+     */
     private SchemaPlus getNestedSchemaPlus(final SchemaPlus schemaPlus, final String databaseName, final String schemaName, final String sql) {
         SchemaPlus databaseSchema = getSchemaPlus(schemaPlus, databaseName, sql);
         return getSchemaPlus(databaseSchema, schemaName, sql);
     }
     
+    /**
+     * 校验失败的分支使用 {@code SQLFederationSchemaNotFoundException} 说明失败原因.
+     *
+     * @param schemaPlus schema plus
+     * @param schemaName Schema 名称
+     * @param sql SQL
+     * @return 结果
+     */
     private SchemaPlus getSchemaPlus(final SchemaPlus schemaPlus, final String schemaName, final String sql) {
         SchemaPlus result = schemaPlus.subSchemas().get(schemaName);
         ShardingSpherePreconditions.checkNotNull(result, () -> new SQLFederationSchemaNotFoundException(schemaName, sql));
@@ -154,6 +184,7 @@ public final class SQLFederationProcessor {
     }
     
     /**
+     * 处理 {@code executePlan} 时使用 {@link ExecutorBindContext}、{@link SQLFederationResultSet}。
      * Execute plan.
      *
      * @param executionPlan execution plan
@@ -177,6 +208,13 @@ public final class SQLFederationProcessor {
         return result;
     }
     
+    /**
+     * 创建参数列表.
+     *
+     * @param selectStatementContext 选择语句上下文
+     * @param params 当前调用的参数列表
+     * @return 结果
+     */
     private Map<String, Object> createParameters(final SelectStatementContext selectStatementContext, final List<Object> params) {
         Collection<Integer> paginationParameterIndexes = getPaginationParameterIndexes(selectStatementContext);
         Map<String, Object> result = new HashMap<>(params.size(), 1F);
@@ -188,6 +226,12 @@ public final class SQLFederationProcessor {
         return result;
     }
     
+    /**
+     * 取得分页参数索引集合.
+     *
+     * @param selectStatementContext 选择语句上下文
+     * @return 分页参数索引集合
+     */
     private Collection<Integer> getPaginationParameterIndexes(final SelectStatementContext selectStatementContext) {
         Collection<Integer> result = new LinkedList<>();
         collectPaginationParameterIndexes(result, selectStatementContext.getPaginationContext());
@@ -197,11 +241,23 @@ public final class SQLFederationProcessor {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #getPaginationParameterIndexes}.
+     *
+     * @param result 结果
+     * @param paginationContext 分页上下文
+     */
     private void collectPaginationParameterIndexes(final Collection<Integer> result, final PaginationContext paginationContext) {
         paginationContext.getOffsetParameterIndex().ifPresent(result::add);
         paginationContext.getRowCountParameterIndex().ifPresent(result::add);
     }
     
+    /**
+     * 满足 {@code !(value instanceof Number)}时返回 {@code value}.
+     *
+     * @param value 值
+     * @return {@code Object} 类型的结果
+     */
     private Object convertPaginationParameter(final Object value) {
         if (!(value instanceof Number)) {
             return value;
@@ -212,6 +268,13 @@ public final class SQLFederationProcessor {
         return integerValue.intValue();
     }
     
+    /**
+     * 取得整数值.
+     *
+     * @param value 值
+     * @return 整数值
+     * @throws IllegalArgumentException 传入值不符合方法检查的约束
+     */
     private BigInteger getIntegerValue(final Number value) {
         try {
             return new BigDecimal(value.toString()).toBigIntegerExact();
@@ -221,6 +284,7 @@ public final class SQLFederationProcessor {
     }
     
     /**
+     * 从 {@code EnumerableConvention.INSTANCE} 取得结果。
      * Get convention.
      *
      * @return convention

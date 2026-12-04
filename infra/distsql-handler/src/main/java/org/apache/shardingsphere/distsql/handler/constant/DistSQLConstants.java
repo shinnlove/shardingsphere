@@ -21,6 +21,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
+ * 集中定义DistSQL 执行使用的常量，例如 {@code COMMA}。
  * DistSQL constants.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

@@ -23,6 +23,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dal.FromDatab
 import java.util.Optional;
 
 /**
+ * 数据分片中的{@code ShowShardingKeyGeneratorsStatement}，保存名称。
  * Show sharding key generators statement.
  */
 public final class ShowShardingKeyGeneratorsStatement extends ShowDatabaseRulesStatement {
@@ -35,6 +36,7 @@ public final class ShowShardingKeyGeneratorsStatement extends ShowDatabaseRulesS
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get name.
      *
      * @return name

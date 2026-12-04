@@ -25,6 +25,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 表示 {@code SHOW TRASH} 的语句模型。解析结果中的{@code backends} 由这个节点保存。
  * Show trash statement for Doris.
  */
 @Getter
@@ -32,6 +33,11 @@ public final class DorisShowTrashStatement extends DALStatement {
     
     private final Collection<String> backends = new LinkedList<>();
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public DorisShowTrashStatement(final DatabaseType databaseType) {
         super(databaseType);
     }

@@ -20,6 +20,7 @@ package org.apache.shardingsphere.distsql.handler.executor.aware;
 import org.apache.shardingsphere.infra.rule.ShardingSphereRule;
 
 /**
+ * 定义 DistSQL 执行中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.global.GlobalRuleDefinitionExecutor}。
  * DistSQL executor rule aware.
  * 
  * @param <T> type of ShardingSphere rule
@@ -27,13 +28,15 @@ import org.apache.shardingsphere.infra.rule.ShardingSphereRule;
 public interface DistSQLExecutorRuleAware<T extends ShardingSphereRule> {
     
     /**
+     * 设置规则。
      * Set rule.
      *
-     * @param rule rule
+     * @param rule 当前规则 (rule)
      */
     void setRule(T rule);
     
     /**
+     * 返回当前处理器所对应的规则类。
      * Get rule class.
      *
      * @return rule class

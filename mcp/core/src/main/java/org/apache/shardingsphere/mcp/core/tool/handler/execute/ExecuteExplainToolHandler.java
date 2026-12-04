@@ -28,20 +28,36 @@ import org.apache.shardingsphere.mcp.support.descriptor.CoreToolNames;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.core.handler.core.CoreHandlerProvider#getToolHandlers} 构造。调用方可通过 {@link MCPToolHandler} 的契约使用该实现。
  * Execute model-assisted EXPLAIN SQL tool handler.
  */
 public final class ExecuteExplainToolHandler implements MCPToolHandler<MCPFeatureRequestContext> {
     
+    /**
+     * 匹配的上下文类型为 {@code MCPFeatureRequestContext.class}.
+     *
+     * @see MCPToolHandler#getContextType
+     */
     @Override
     public Class<MCPFeatureRequestContext> getContextType() {
         return MCPFeatureRequestContext.class;
     }
     
+    /**
+     * 工具注册名为 {@code CoreToolNames.EXECUTE_EXPLAIN_QUERY}.
+     *
+     * @see MCPToolHandler#getToolName
+     */
     @Override
     public String getToolName() {
         return CoreToolNames.EXECUTE_EXPLAIN_QUERY;
     }
     
+    /**
+     * 在处理过程中构造 {@link MCPToolArguments}.
+     *
+     * @see MCPToolHandler#handle
+     */
     @Override
     public MCPSuccessPayload handle(final MCPFeatureRequestContext requestContext, final Map<String, Object> arguments) {
         MCPToolArguments toolArguments = new MCPToolArguments(arguments);

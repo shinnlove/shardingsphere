@@ -22,6 +22,7 @@ import org.apache.shardingsphere.mode.persist.service.MetaDataManagerPersistServ
 import org.apache.shardingsphere.mode.persist.service.ProcessPersistService;
 
 /**
+ * 定义 运行模式与元数据治理中的{@code ModePersistServiceFacade} 契约。
  * Mode persist service facade.
  */
 public interface ModePersistServiceFacade extends AutoCloseable {

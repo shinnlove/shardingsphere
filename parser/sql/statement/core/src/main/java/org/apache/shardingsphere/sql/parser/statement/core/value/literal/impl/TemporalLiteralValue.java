@@ -21,6 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.sql.parser.statement.core.value.literal.LiteralValue;
 
 /**
+ * SQL 解析中的{@code TemporalLiteralValue}，保存{@code temporalType}、值。
  * Temporal literal value.
  */
 @Getter
@@ -30,6 +31,12 @@ public final class TemporalLiteralValue implements LiteralValue<Object> {
     
     private final String value;
     
+    /**
+     * 由 {@code value.substring(1, value.length() - 1)} 初始化 {@code value}.
+     *
+     * @param temporalType temporal type
+     * @param value 值
+     */
     public TemporalLiteralValue(final String temporalType, final String value) {
         this.temporalType = temporalType;
         this.value = value.substring(1, value.length() - 1);

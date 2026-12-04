@@ -26,17 +26,26 @@ import java.sql.SQLException;
 import java.util.Optional;
 
 /**
+ * 通过 {@link DialectResultSetMapper} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "MySQL"}。
  * Result set mapper of MySQL.
  */
 public final class MySQLResultSetMapper implements DialectResultSetMapper {
     
     private static final String YEAR_DATA_TYPE = "YEAR";
     
+    /**
+     * 取 {@code resultSet.getInt} 的返回值作为本次调用结果.
+     *
+     * @see DialectResultSetMapper#getSmallintValue
+     */
     @Override
     public Object getSmallintValue(final ResultSet resultSet, final int columnIndex) throws SQLException {
         return resultSet.getInt(columnIndex);
     }
     
+    /**
+     * 此方法实现 {@link DialectResultSetMapper#getDateValue} 定义的契约.
+     */
     @Override
     public Object getDateValue(final ResultSet resultSet, final int columnIndex) throws SQLException {
         if (isYearDataType(resultSet.getMetaData().getColumnTypeName(columnIndex))) {
@@ -45,16 +54,30 @@ public final class MySQLResultSetMapper implements DialectResultSetMapper {
         return resultSet.getDate(columnIndex);
     }
     
+    /**
+     * 取 {@code YEAR_DATA_TYPE.equalsIgnoreCase} 的返回值作为本次调用结果.
+     *
+     * @param columnDataTypeName 列数据类型名称
+     * @return 条件满足时返回 true
+     */
     private static boolean isYearDataType(final String columnDataTypeName) {
         return YEAR_DATA_TYPE.equalsIgnoreCase(columnDataTypeName);
     }
     
+    /**
+     * 此方法实现 {@link DialectResultSetMapper#createTimeValueReader} 定义的契约.
+     */
     @Override
     @HighFrequencyInvocation
     public Optional<ResultSetTimeValueReader> createTimeValueReader() {
         return Optional.of(new MySQLTimeValueReader());
     }
     
+    /**
+     * 适用的数据库方言为 {@code "MySQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "MySQL";

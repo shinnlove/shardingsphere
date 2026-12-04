@@ -27,6 +27,7 @@ import java.util.LinkedList;
 import java.util.Optional;
 
 /**
+ * {@code ColumnReviseEngine}，保存当前规则、{@code reviseEntry}。
  * Column revise engine.
  * 
  * @param <T> type of rule
@@ -39,10 +40,11 @@ public final class ColumnReviseEngine<T extends ShardingSphereRule> {
     private final MetaDataReviseEntry<T> reviseEntry;
     
     /**
+     * 处理 {@code revise} 时使用 {@link ColumnMetaData}。
      * Revise column meta data.
      *
-     * @param tableName table name
-     * @param originalMetaDataList original column meta data list
+     * @param tableName 表名 (table name)
+     * @param originalMetaDataList 原始元数据列表 (original column meta data list)
      * @return revised column meta data
      */
     public Collection<ColumnMetaData> revise(final String tableName, final Collection<ColumnMetaData> originalMetaDataList) {

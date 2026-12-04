@@ -29,10 +29,14 @@ import java.util.Iterator;
 import java.util.List;
 
 /**
+ * 扩展 {@link ParameterRewriter}，提供 {@code GeneratedKeyInsertValueParameterRewriter} 的专用实现。
  * Generated key insert value parameter rewriter.
  */
 public final class GeneratedKeyInsertValueParameterRewriter implements ParameterRewriter {
     
+    /**
+     * 此方法实现 {@link ParameterRewriter#isNeedRewrite} 定义的契约.
+     */
     @Override
     public boolean isNeedRewrite(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext instanceof InsertStatementContext
@@ -41,6 +45,11 @@ public final class GeneratedKeyInsertValueParameterRewriter implements Parameter
                 && !((InsertStatementContext) sqlStatementContext).getGeneratedKeyContext().get().getGeneratedValues().isEmpty();
     }
     
+    /**
+     * 满足 {@code !insertStatementContext.getGeneratedKeyContext().isPresent()}时提前结束本次处理.
+     *
+     * @see ParameterRewriter#rewrite
+     */
     @Override
     public void rewrite(final ParameterBuilder paramBuilder, final SQLStatementContext sqlStatementContext, final List<Object> params) {
         InsertStatementContext insertStatementContext = (InsertStatementContext) sqlStatementContext;

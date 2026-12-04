@@ -21,17 +21,28 @@ import org.apache.shardingsphere.database.protocol.postgresql.payload.PostgreSQL
 import org.apache.shardingsphere.infra.exception.generic.UnsupportedSQLOperationException;
 
 /**
+ * 由 {@link PostgreSQLBinaryProtocolValueFactory#setStringArrayBinaryProtocolValue} 构造。调用方可通过 {@link PostgreSQLBinaryProtocolValue} 的契约使用该实现。
  * Binary protocol value for string array for PostgreSQL.
  */
 public final class PostgreSQLStringArrayBinaryProtocolValue implements PostgreSQLBinaryProtocolValue {
     
     private static final PostgreSQLArrayParameterDecoder ARRAY_PARAMETER_DECODER = new PostgreSQLArrayParameterDecoder();
     
+    /**
+     * 取得列长度.
+     *
+     * @see PostgreSQLBinaryProtocolValue#getColumnLength
+     */
     @Override
     public int getColumnLength(final PostgreSQLPacketPayload payload, final Object value) {
         throw new UnsupportedSQLOperationException("PostgreSQLStringArrayBinaryProtocolValue.getColumnLength()");
     }
     
+    /**
+     * 从协议负载解码当前值.
+     *
+     * @see PostgreSQLBinaryProtocolValue#read
+     */
     @Override
     public Object read(final PostgreSQLPacketPayload payload, final int parameterValueLength) {
         byte[] bytes = new byte[parameterValueLength];
@@ -39,6 +50,11 @@ public final class PostgreSQLStringArrayBinaryProtocolValue implements PostgreSQ
         return ARRAY_PARAMETER_DECODER.decodeStringArray(bytes, '{' != bytes[0]);
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see PostgreSQLBinaryProtocolValue#write
+     */
     @Override
     public void write(final PostgreSQLPacketPayload payload, final Object value) {
         throw new UnsupportedSQLOperationException("PostgreSQLStringArrayBinaryProtocolValue.write()");

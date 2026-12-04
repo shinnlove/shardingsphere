@@ -25,6 +25,7 @@ import org.apache.shardingsphere.sql.parser.autogen.SQL92StatementParser;
 import org.apache.shardingsphere.sql.parser.engine.core.ParseASTNode;
 
 /**
+ * 从 {@link #parse} 可进入SQL 解析的处理逻辑。
  * SQL parser for SQL92.
  */
 public final class SQL92Parser extends SQL92StatementParser implements SQLParser {
@@ -33,6 +34,11 @@ public final class SQL92Parser extends SQL92StatementParser implements SQLParser
         super(input);
     }
     
+    /**
+     * 创建 {@link ParseASTNode} 作为返回值.
+     *
+     * @see SQLParser#parse
+     */
     @Override
     public ASTNode parse() {
         return new ParseASTNode(execute(), (CommonTokenStream) getTokenStream());

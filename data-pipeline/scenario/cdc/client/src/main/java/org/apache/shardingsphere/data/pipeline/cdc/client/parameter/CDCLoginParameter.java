@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 数据管道中的{@code CDCLoginParameter}，保存用户名、密码。
  * CDC login parameter.
  */
 @RequiredArgsConstructor

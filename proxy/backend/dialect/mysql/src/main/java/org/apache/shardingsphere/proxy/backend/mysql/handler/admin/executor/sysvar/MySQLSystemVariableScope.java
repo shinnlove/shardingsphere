@@ -20,6 +20,7 @@ package org.apache.shardingsphere.proxy.backend.mysql.handler.admin.executor.sys
 import java.util.Arrays;
 
 /**
+ * 枚举 Proxy 后端执行中的{@code MySQLSystemVariableScope} 取值。
  * System variable scope for MySQL.
  */
 public enum MySQLSystemVariableScope {

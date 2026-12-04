@@ -24,6 +24,7 @@ import org.apache.shardingsphere.agent.plugin.core.advice.AbstractInstanceMethod
 import org.apache.shardingsphere.agent.plugin.core.recorder.MethodTimeRecorder;
 
 /**
+ * Agent 插件中的{@code MetaDataContextsFactoryAdvice}，保存{@code methodTimeRecorder}。
  * Meta data contexts factory advice.
  */
 @Slf4j
@@ -31,11 +32,21 @@ public final class MetaDataContextsFactoryAdvice extends AbstractInstanceMethodA
     
     private final MethodTimeRecorder methodTimeRecorder = new MethodTimeRecorder(MetaDataContextsFactoryAdvice.class);
     
+    /**
+     * 将调用交给 {@code methodTimeRecorder.recordNow}.
+     *
+     * @see org.apache.shardingsphere.agent.api.advice.type.InstanceMethodAdvice#beforeMethod
+     */
     @Override
     public void beforeMethod(final TargetAdviceObject target, final TargetAdviceMethod method, final Object[] args, final String pluginType) {
         methodTimeRecorder.recordNow(method);
     }
     
+    /**
+     * 在此实现中调用 {@code info}.
+     *
+     * @see org.apache.shardingsphere.agent.api.advice.type.InstanceMethodAdvice#afterMethod
+     */
     @Override
     public void afterMethod(final TargetAdviceObject target, final TargetAdviceMethod method, final Object[] args, final Object result, final String pluginType) {
         log.info("Build meta data contexts finished, cost {} milliseconds.", methodTimeRecorder.getElapsedTimeAndClean(method));

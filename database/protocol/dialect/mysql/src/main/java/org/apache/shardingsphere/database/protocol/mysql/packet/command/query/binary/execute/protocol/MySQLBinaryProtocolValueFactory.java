@@ -27,6 +27,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 从 {@link #setStringLenencBinaryProtocolValue} 可进入数据库线协议的处理逻辑。
  * Binary protocol value factory for MySQL.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -48,6 +49,9 @@ public final class MySQLBinaryProtocolValueFactory {
         setNullBinaryProtocolValue();
     }
     
+    /**
+     * 对 {@code BINARY_PROTOCOL_VALUES} 执行写入键值映射操作.
+     */
     private static void setStringLenencBinaryProtocolValue() {
         MySQLStringLenencBinaryProtocolValue binaryProtocolValue = new MySQLStringLenencBinaryProtocolValue();
         BINARY_PROTOCOL_VALUES.put(MySQLBinaryColumnType.VARCHAR, binaryProtocolValue);
@@ -60,6 +64,9 @@ public final class MySQLBinaryProtocolValueFactory {
         BINARY_PROTOCOL_VALUES.put(MySQLBinaryColumnType.NEWDECIMAL, binaryProtocolValue);
     }
     
+    /**
+     * 对 {@code BINARY_PROTOCOL_VALUES} 执行写入键值映射操作.
+     */
     private static void setByteLenencBinaryProtocolValue() {
         MySQLByteLenencBinaryProtocolValue binaryProtocolValue = new MySQLByteLenencBinaryProtocolValue();
         BINARY_PROTOCOL_VALUES.put(MySQLBinaryColumnType.STRING, binaryProtocolValue);
@@ -69,38 +76,59 @@ public final class MySQLBinaryProtocolValueFactory {
         BINARY_PROTOCOL_VALUES.put(MySQLBinaryColumnType.TINY_BLOB, binaryProtocolValue);
     }
     
+    /**
+     * 对 {@code BINARY_PROTOCOL_VALUES} 执行写入键值映射操作.
+     */
     private static void setInt8BinaryProtocolValue() {
         MySQLInt8BinaryProtocolValue binaryProtocolValue = new MySQLInt8BinaryProtocolValue();
         BINARY_PROTOCOL_VALUES.put(MySQLBinaryColumnType.LONGLONG, binaryProtocolValue);
     }
     
+    /**
+     * 对 {@code BINARY_PROTOCOL_VALUES} 执行写入键值映射操作.
+     */
     private static void setInt4BinaryProtocolValue() {
         MySQLInt4BinaryProtocolValue binaryProtocolValue = new MySQLInt4BinaryProtocolValue();
         BINARY_PROTOCOL_VALUES.put(MySQLBinaryColumnType.LONG, binaryProtocolValue);
         BINARY_PROTOCOL_VALUES.put(MySQLBinaryColumnType.INT24, binaryProtocolValue);
     }
     
+    /**
+     * 对 {@code BINARY_PROTOCOL_VALUES} 执行写入键值映射操作.
+     */
     private static void setInt2BinaryProtocolValue() {
         MySQLInt2BinaryProtocolValue binaryProtocolValue = new MySQLInt2BinaryProtocolValue();
         BINARY_PROTOCOL_VALUES.put(MySQLBinaryColumnType.SHORT, binaryProtocolValue);
         BINARY_PROTOCOL_VALUES.put(MySQLBinaryColumnType.YEAR, binaryProtocolValue);
     }
     
+    /**
+     * 对 {@code BINARY_PROTOCOL_VALUES} 执行写入键值映射操作.
+     */
     private static void setInt1BinaryProtocolValue() {
         MySQLInt1BinaryProtocolValue binaryProtocolValue = new MySQLInt1BinaryProtocolValue();
         BINARY_PROTOCOL_VALUES.put(MySQLBinaryColumnType.TINY, binaryProtocolValue);
     }
     
+    /**
+     * 对 {@code BINARY_PROTOCOL_VALUES} 执行写入键值映射操作.
+     */
     private static void setDoubleBinaryProtocolValue() {
         MySQLDoubleBinaryProtocolValue binaryProtocolValue = new MySQLDoubleBinaryProtocolValue();
         BINARY_PROTOCOL_VALUES.put(MySQLBinaryColumnType.DOUBLE, binaryProtocolValue);
     }
     
+    /**
+     * 对 {@code BINARY_PROTOCOL_VALUES} 执行写入键值映射操作.
+     */
     private static void setFloatBinaryProtocolValue() {
         MySQLFloatBinaryProtocolValue binaryProtocolValue = new MySQLFloatBinaryProtocolValue();
         BINARY_PROTOCOL_VALUES.put(MySQLBinaryColumnType.FLOAT, binaryProtocolValue);
     }
     
+    /**
+     * 对 {@code BINARY_PROTOCOL_VALUES} 执行写入键值映射操作.
+     */
     private static void setDateBinaryProtocolValue() {
         MySQLDateBinaryProtocolValue binaryProtocolValue = new MySQLDateBinaryProtocolValue();
         BINARY_PROTOCOL_VALUES.put(MySQLBinaryColumnType.DATE, binaryProtocolValue);
@@ -108,19 +136,26 @@ public final class MySQLBinaryProtocolValueFactory {
         BINARY_PROTOCOL_VALUES.put(MySQLBinaryColumnType.TIMESTAMP, binaryProtocolValue);
     }
     
+    /**
+     * 对 {@code BINARY_PROTOCOL_VALUES} 执行写入键值映射操作.
+     */
     private static void setTimeBinaryProtocolValue() {
         MySQLTimeBinaryProtocolValue binaryProtocolValue = new MySQLTimeBinaryProtocolValue();
         BINARY_PROTOCOL_VALUES.put(MySQLBinaryColumnType.TIME, binaryProtocolValue);
     }
     
+    /**
+     * 将调用交给 {@code BINARY_PROTOCOL_VALUES.put}.
+     */
     private static void setNullBinaryProtocolValue() {
         BINARY_PROTOCOL_VALUES.put(MySQLBinaryColumnType.NULL, null);
     }
     
     /**
+     * 取得二进制协议值。
      * Get binary protocol value.
      *
-     * @param binaryColumnType binary column type
+     * @param binaryColumnType 二进制列类型 (binary column type)
      * @return binary protocol value
      */
     public static MySQLBinaryProtocolValue getBinaryProtocolValue(final BinaryColumnType binaryColumnType) {

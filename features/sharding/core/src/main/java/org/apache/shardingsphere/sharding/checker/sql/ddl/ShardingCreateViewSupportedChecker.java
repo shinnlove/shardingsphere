@@ -32,15 +32,26 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.generic.table
 import java.util.Collection;
 
 /**
+ * 扩展 {@link SupportedSQLChecker}，提供 {@code ShardingCreateViewSupportedChecker} 的专用实现。
  * Create view supported checker for sharding.
  */
 public final class ShardingCreateViewSupportedChecker implements SupportedSQLChecker<CreateViewStatementContext, ShardingRule> {
     
+    /**
+     * 最终按 {@code sqlStatementContext instanceof CreateViewStatementContext} 判断.
+     *
+     * @see SupportedSQLChecker#isCheck
+     */
     @Override
     public boolean isCheck(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext instanceof CreateViewStatementContext;
     }
     
+    /**
+     * 校验失败的分支使用 {@code EngagedViewException} 说明失败原因.
+     *
+     * @see SupportedSQLChecker#check
+     */
     @Override
     public void check(final ShardingRule rule, final ShardingSphereDatabase database, final ShardingSphereSchema currentSchema, final CreateViewStatementContext sqlStatementContext) {
         TableExtractor extractor = new TableExtractor();

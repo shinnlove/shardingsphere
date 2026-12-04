@@ -25,10 +25,14 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 /**
+ * 通过 {@link DialectJDBCStreamQueryBuilder} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "openGauss"}。
  * JDBC stream query builder for openGauss.
  */
 public final class OpenGaussJDBCStreamQueryBuilder implements DialectJDBCStreamQueryBuilder {
     
+    /**
+     * 此方法实现 {@link DialectJDBCStreamQueryBuilder#build} 定义的契约.
+     */
     @Override
     public PreparedStatement build(final Connection connection, final String sql, final int batchSize) throws SQLException {
         PreparedStatement result = connection.prepareStatement(sql, ResultSet.TYPE_FORWARD_ONLY, ResultSet.CONCUR_READ_ONLY, ResultSet.CLOSE_CURSORS_AT_COMMIT);
@@ -39,6 +43,11 @@ public final class OpenGaussJDBCStreamQueryBuilder implements DialectJDBCStreamQ
         return result;
     }
     
+    /**
+     * 适用的数据库方言为 {@code "openGauss"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "openGauss";

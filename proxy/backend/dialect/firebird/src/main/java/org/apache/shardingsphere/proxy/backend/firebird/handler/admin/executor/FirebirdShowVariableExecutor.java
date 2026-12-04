@@ -37,6 +37,7 @@ import java.util.Locale;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.backend.firebird.handler.admin.FirebirdAdminExecutorCreator#create} 构造。调用方可通过 {@link DatabaseAdminQueryExecutor} 的契约使用该实现。
  * Executor for Firebird show statement.
  */
 @RequiredArgsConstructor
@@ -47,9 +48,15 @@ public final class FirebirdShowVariableExecutor implements DatabaseAdminQueryExe
     @Getter
     private QueryResultMetaData queryResultMetaData;
     
+    /** 归并后的结果游标.  */
     @Getter
     private MergedResult mergedResult;
     
+    /**
+     * 本方法包含 {@link RawQueryResultMetaData}、{@link RawQueryResultColumnMetaData}、{@link LocalDataMergedResult} 的构造逻辑.
+     *
+     * @see org.apache.shardingsphere.proxy.backend.handler.admin.executor.DatabaseAdminExecutor#execute
+     */
     @Override
     public void execute(final ConnectionSession connectionSession, final ShardingSphereMetaData metaData) {
         String name = Optional.ofNullable(showStatement.getName()).orElse("").toLowerCase(Locale.ROOT);

@@ -23,6 +23,7 @@ import lombok.Setter;
 import javax.validation.constraints.NotBlank;
 
 /**
+ * MCP 服务中的{@code YamlMCPPromptBindingDescriptor}，保存{@code templateResource}。
  * YAML MCP prompt binding descriptor.
  */
 @Getter

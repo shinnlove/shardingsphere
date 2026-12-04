@@ -38,16 +38,18 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
+ * 为 {@code SHORTHAND PROJECTION} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Shorthand projection segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ShorthandProjectionSegmentBinder {
     
     /**
+     * 结合绑定上下文处理 {@code SHORTHAND PROJECTION}，为下游补齐能够从元数据取得的语义信息。
      * Bind shorthand projection segment.
      *
-     * @param segment table segment
-     * @param boundTableSegment bound table segment
+     * @param segment 语句片段 (table segment)
+     * @param boundTableSegment 绑定后的表片段 (bound table segment)
      * @param tableBinderContexts table binder contexts
      * @return bound shorthand projection segment
      */
@@ -66,6 +68,12 @@ public final class ShorthandProjectionSegmentBinder {
         return result;
     }
     
+    /**
+     * 在处理过程中构造 {@link ShorthandProjectionSegment}.
+     *
+     * @param segment 语句片段
+     * @return 结果
+     */
     private static ShorthandProjectionSegment copy(final ShorthandProjectionSegment segment) {
         ShorthandProjectionSegment result = new ShorthandProjectionSegment(segment.getStartIndex(), segment.getStopIndex());
         segment.getOwner().ifPresent(result::setOwner);
@@ -73,6 +81,13 @@ public final class ShorthandProjectionSegmentBinder {
         return result;
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因.
+     *
+     * @param tableBinderContexts table binder contexts
+     * @param tableAliasOrName 表别名或名称
+     * @return 投影片段集合依据表别名或名称
+     */
     private static Collection<ProjectionSegment> getProjectionSegmentsByTableAliasOrName(final Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts,
                                                                                          final String tableAliasOrName) {
         ShardingSpherePreconditions.checkNotNull(tableAliasOrName, () -> new IllegalStateException("Table alias or name for shorthand projection segment owner can not be null."));
@@ -109,6 +124,14 @@ public final class ShorthandProjectionSegmentBinder {
                 || boundTableSegment instanceof SimpleTableSegment && ((SimpleTableSegment) boundTableSegment).getTableName().getIdentifier().getValue().equalsIgnoreCase(owner);
     }
     
+    /**
+     * 满足 {@code !pivotSegment.isPresent() || pivotSegment.get().isUnPivot()}时返回 {@code false}.
+     *
+     * @param boundTableSegment 绑定后的表片段
+     * @param tableBinderContexts table binder contexts
+     * @param segment 语句片段
+     * @return 条件满足时返回 true
+     */
     private static boolean expandPivotColumns(final TableSegment boundTableSegment, final Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts,
                                               final ShorthandProjectionSegment segment) {
         Optional<PivotSegment> pivotSegment = getPivotSegment(boundTableSegment);
@@ -124,6 +147,12 @@ public final class ShorthandProjectionSegmentBinder {
         return true;
     }
     
+    /**
+     * 为 {@link #expandPivotColumns} 计算所需结果，返回路径使用 {@code Optional.empty()}.
+     *
+     * @param boundTableSegment 绑定后的表片段
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<PivotSegment> getPivotSegment(final TableSegment boundTableSegment) {
         if (boundTableSegment instanceof SimpleTableSegment) {
             return ((SimpleTableSegment) boundTableSegment).getPivot();
@@ -134,6 +163,13 @@ public final class ShorthandProjectionSegmentBinder {
         return Optional.empty();
     }
     
+    /**
+     * 上层入口见 {@link #expandPivotColumns}.
+     *
+     * @param boundTableSegment 绑定后的表片段
+     * @param tableBinderContexts table binder contexts
+     * @return 投影片段集合依据表片段
+     */
     private static Collection<ProjectionSegment> getProjectionSegmentsByTableSegment(final TableSegment boundTableSegment,
                                                                                      final Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts) {
         String tableAliasOrName = boundTableSegment instanceof SimpleTableSegment
@@ -142,6 +178,13 @@ public final class ShorthandProjectionSegmentBinder {
         return getProjectionSegmentsByTableAliasOrName(tableBinderContexts, tableAliasOrName);
     }
     
+    /**
+     * 满足 {@code !(projectionSegment instanceof ColumnProjectionSegment)}时返回 {@code false}.
+     *
+     * @param projectionSegment 投影片段
+     * @param pivotSegment pivot segment
+     * @return 条件满足时返回 true
+     */
     private static boolean isPivotInputColumn(final ProjectionSegment projectionSegment, final PivotSegment pivotSegment) {
         if (!(projectionSegment instanceof ColumnProjectionSegment)) {
             return false;
@@ -150,6 +193,13 @@ public final class ShorthandProjectionSegmentBinder {
         return containsColumn(pivotSegment.getPivotForColumns(), columnSegment) || containsColumn(pivotSegment.getPivotAggregationColumns(), columnSegment);
     }
     
+    /**
+     * 检查是否包含列.
+     *
+     * @param columns 列集合
+     * @param columnSegment 列片段
+     * @return 条件满足时返回 true
+     */
     private static boolean containsColumn(final Collection<ColumnSegment> columns, final ColumnSegment columnSegment) {
         for (ColumnSegment each : columns) {
             if (isSameColumn(each, columnSegment)) {
@@ -159,6 +209,13 @@ public final class ShorthandProjectionSegmentBinder {
         return false;
     }
     
+    /**
+     * 上层入口见 {@link #containsColumn}.
+     *
+     * @param left left
+     * @param right right
+     * @return 条件满足时返回 true
+     */
     private static boolean isSameColumn(final ColumnSegment left, final ColumnSegment right) {
         ColumnSegmentBoundInfo leftBoundInfo = left.getColumnBoundInfo();
         ColumnSegmentBoundInfo rightBoundInfo = right.getColumnBoundInfo();

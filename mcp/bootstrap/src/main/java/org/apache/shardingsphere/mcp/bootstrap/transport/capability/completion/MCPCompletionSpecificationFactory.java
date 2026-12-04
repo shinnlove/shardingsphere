@@ -34,6 +34,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
+ * MCP 服务中的{@code MCPCompletionSpecificationFactory}，保存{@code completionService}、{@code completionTargetDescriptors}。
  * MCP completion specification factory.
  */
 public final class MCPCompletionSpecificationFactory {
@@ -42,6 +43,11 @@ public final class MCPCompletionSpecificationFactory {
     
     private final Collection<MCPCompletionTargetDescriptor> completionTargetDescriptors;
     
+    /**
+     * 初始化 {@code completionService}，由 {@code MCPCompletionService} 承担该对象内的相应职责.
+     *
+     * @param runtimeContext runtime context
+     */
     public MCPCompletionSpecificationFactory(final MCPRuntimeContext runtimeContext) {
         completionService = new MCPCompletionService(runtimeContext);
         completionTargetDescriptors = MCPDescriptorCatalogIndex.getCompletionTargetDescriptors();
@@ -56,10 +62,24 @@ public final class MCPCompletionSpecificationFactory {
         return completionTargetDescriptors.stream().map(each -> new SyncCompletionSpecification(createReference(each), (exchange, request) -> handle(exchange, request, each))).toList();
     }
     
+    /**
+     * 创建引用.
+     *
+     * @param descriptor 描述符
+     * @return {@code McpSchema.CompleteReference} 类型的结果
+     */
     private McpSchema.CompleteReference createReference(final MCPCompletionTargetDescriptor descriptor) {
         return "prompt".equals(descriptor.getReferenceType()) ? new McpSchema.PromptReference(descriptor.getReference()) : new McpSchema.ResourceReference(descriptor.getReference());
     }
     
+    /**
+     * 上层入口见 {@link #createCompletionSpecifications}.
+     *
+     * @param exchange exchange
+     * @param request 请求
+     * @param descriptor 描述符
+     * @return {@code McpSchema.CompleteResult} 类型的结果
+     */
     private McpSchema.CompleteResult handle(final McpSyncServerExchange exchange, final McpSchema.CompleteRequest request,
                                             final MCPCompletionTargetDescriptor descriptor) {
         String argumentName = request.argument().name();

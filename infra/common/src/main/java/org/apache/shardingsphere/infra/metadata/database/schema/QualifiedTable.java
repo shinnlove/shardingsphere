@@ -22,6 +22,7 @@ import org.apache.shardingsphere.infra.metadata.identifier.ShardingSphereIdentif
 import java.util.Objects;
 
 /**
+ * {@code QualifiedTable}，保存Schema 名称、表名。
  * Qualified table.
  */
 public final class QualifiedTable {
@@ -30,12 +31,19 @@ public final class QualifiedTable {
     
     private final ShardingSphereIdentifier tableName;
     
+    /**
+     * 初始化 {@code schemaName}，由 {@code ShardingSphereIdentifier} 承担该对象内的相应职责.
+     *
+     * @param schemaName Schema 名称
+     * @param tableName 表名
+     */
     public QualifiedTable(final String schemaName, final String tableName) {
         this.schemaName = new ShardingSphereIdentifier(schemaName);
         this.tableName = new ShardingSphereIdentifier(tableName);
     }
     
     /**
+     * 取 {@code schemaName.getValue} 的返回值作为本次调用结果。
      * Get schema name.
      *
      * @return schema name
@@ -45,6 +53,7 @@ public final class QualifiedTable {
     }
     
     /**
+     * 取 {@code tableName.getValue} 的返回值作为本次调用结果。
      * Get table name.
      *
      * @return table name
@@ -62,6 +71,9 @@ public final class QualifiedTable {
         return null == getSchemaName() ? getTableName() : String.join(".", getSchemaName(), getTableName());
     }
     
+    /**
+     * 满足 {@code null == o || getClass() != o.getClass()}时返回 {@code false}.
+     */
     @Override
     public boolean equals(final Object o) {
         if (null == o || getClass() != o.getClass()) {
@@ -72,11 +84,17 @@ public final class QualifiedTable {
                 && Objects.equals(null == tableName.getValue() ? null : tableName, null == that.tableName.getValue() ? null : that.tableName);
     }
     
+    /**
+     * 取 {@code Objects.hash} 的返回值作为本次调用结果.
+     */
     @Override
     public int hashCode() {
         return Objects.hash(schemaName, tableName);
     }
     
+    /**
+     * 取 {@code format} 的返回值作为本次调用结果.
+     */
     @Override
     public String toString() {
         return format();

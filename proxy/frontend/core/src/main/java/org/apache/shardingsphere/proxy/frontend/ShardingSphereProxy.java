@@ -46,6 +46,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 持有 Proxy 前端使用的 Netty 事件循环，接管监听套接字和入站连接。启动所需的规则上下文由 BootstrapInitializer 先建好。
  * ShardingSphere-Proxy.
  */
 @Slf4j
@@ -57,12 +58,20 @@ public final class ShardingSphereProxy {
     
     private boolean isClosed;
     
+    /**
+     * 由 {@code getWorkerGroup()} 初始化 {@code workerGroup}.
+     */
     public ShardingSphereProxy() {
         bossGroup = Epoll.isAvailable() ? new EpollEventLoopGroup(1) : new NioEventLoopGroup(1);
         workerGroup = getWorkerGroup();
         Runtime.getRuntime().addShutdownHook(new Thread(this::close));
     }
     
+    /**
+     * 取得工作节点分组.
+     *
+     * @return 工作节点分组
+     */
     private EventLoopGroup getWorkerGroup() {
         int workerThreads = ProxyContext.getInstance().getContextManager().getMetaDataContexts().getMetaData().getProps().<Integer>getValue(ConfigurationPropertyKey.PROXY_FRONTEND_EXECUTOR_SIZE);
         return Epoll.isAvailable() ? new EpollEventLoopGroup(workerThreads) : new NioEventLoopGroup(workerThreads);
@@ -137,6 +146,11 @@ public final class ShardingSphereProxy {
         }
     }
     
+    /**
+     * 处理 {@code initServerBootstrap} 时使用 {@link ServerHandlerInitializer}.
+     *
+     * @param bootstrap bootstrap
+     */
     private void initServerBootstrap(final ServerBootstrap bootstrap) {
         Integer backLog = ProxyContext.getInstance().getContextManager().getMetaDataContexts().getMetaData().getProps().<Integer>getValue(ConfigurationPropertyKey.PROXY_NETTY_BACKLOG);
         bootstrap.group(bossGroup, workerGroup)
@@ -160,6 +174,7 @@ public final class ShardingSphereProxy {
     }
     
     /**
+     * 满足 {@code isClosed}时提前结束本次处理。
      * Close ShardingSphere-Proxy.
      */
     public synchronized void close() {

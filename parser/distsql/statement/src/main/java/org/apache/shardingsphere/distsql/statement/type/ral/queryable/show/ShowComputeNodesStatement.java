@@ -20,6 +20,7 @@ package org.apache.shardingsphere.distsql.statement.type.ral.queryable.show;
 import org.apache.shardingsphere.distsql.statement.type.ral.queryable.QueryableRALStatement;
 
 /**
+ * 解析后的 DistSQL 语句节点 {@code ShowComputeNodesStatement}。
  * Show compute nodes statement.
  */
 public final class ShowComputeNodesStatement extends QueryableRALStatement {

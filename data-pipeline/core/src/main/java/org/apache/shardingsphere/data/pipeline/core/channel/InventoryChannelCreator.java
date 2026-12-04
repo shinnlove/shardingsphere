@@ -27,17 +27,19 @@ import org.apache.shardingsphere.infra.spi.type.typed.TypedSPILoader;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
+ * 从 {@link #create} 可进入数据管道的处理逻辑。
  * Inventory channel creator.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class InventoryChannelCreator {
     
     /**
+     * 在处理过程中构造 {@link InventoryTaskAckCallback}。
      * Create pipeline channel for inventory task.
      *
      * @param channelConfig pipeline channel configuration
      * @param importerBatchSize importer batch size
-     * @param position ingest position
+     * @param position 位置 (ingest position)
      * @return created pipeline channel
      */
     public static PipelineChannel create(final AlgorithmConfiguration channelConfig, final int importerBatchSize, final AtomicReference<IngestPosition> position) {

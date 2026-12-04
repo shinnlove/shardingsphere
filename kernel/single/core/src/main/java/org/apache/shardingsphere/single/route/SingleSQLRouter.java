@@ -41,11 +41,17 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 通过 {@link org.apache.shardingsphere.infra.route.SQLRouter} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code Type.DATA_NODE}。
  * Single SQL router.
  */
 @HighFrequencyInvocation
 public final class SingleSQLRouter implements EntranceSQLRouter<SingleRule>, DecorateSQLRouter<SingleRule> {
     
+    /**
+     * 创建本次请求的路由映射.
+     *
+     * @see EntranceSQLRouter#createRouteContext
+     */
     @Override
     public RouteContext createRouteContext(final QueryContext queryContext, final RuleMetaData globalRuleMetaData, final ShardingSphereDatabase database,
                                            final SingleRule rule, final Collection<String> tableNames, final ConfigurationProperties props) {
@@ -65,11 +71,22 @@ public final class SingleSQLRouter implements EntranceSQLRouter<SingleRule>, Dec
         return 1 == rule.getDataSourceNames().size() && isOnlySingleDataNodeRuleAttribute(database);
     }
     
+    /**
+     * 上层入口见 {@link #isAllowedToRouteWithSingleLogicalDataSource}.
+     *
+     * @param database 数据库
+     * @return 条件满足时返回 true
+     */
     private boolean isOnlySingleDataNodeRuleAttribute(final ShardingSphereDatabase database) {
         Collection<DataNodeRuleAttribute> dataNodeRuleAttributes = database.getRuleMetaData().getAttributes(DataNodeRuleAttribute.class);
         return 1 == dataNodeRuleAttributes.size() && dataNodeRuleAttributes.iterator().next() instanceof SingleDataNodeRuleAttribute;
     }
     
+    /**
+     * {@code singleTables}为空时提前结束本次处理.
+     *
+     * @see DecorateSQLRouter#decorateRouteContext
+     */
     @Override
     public void decorateRouteContext(final RouteContext routeContext, final QueryContext queryContext, final ShardingSphereDatabase database,
                                      final SingleRule rule, final Collection<String> tableNames, final ConfigurationProperties props) {
@@ -81,6 +98,14 @@ public final class SingleSQLRouter implements EntranceSQLRouter<SingleRule>, Dec
         new SingleRouteEngine(singleTables, sqlStatementContext.getSqlStatement(), queryContext.getHintValueContext()).route(routeContext, rule, database);
     }
     
+    /**
+     * 处理 {@code createSingleDataSourceRouteContext} 时使用 {@link RouteContext}、{@link RouteUnit}.
+     *
+     * @param rule 当前规则
+     * @param database 数据库
+     * @param queryContext 本次查询的语句、实参及连接上下文
+     * @return 本次请求的路由映射
+     */
     private RouteContext createSingleDataSourceRouteContext(final SingleRule rule, final ShardingSphereDatabase database, final QueryContext queryContext) {
         String logicDataSource = rule.getDataSourceNames().iterator().next();
         String actualDataSource = database.getResourceMetaData().getStorageUnits().keySet().iterator().next();
@@ -90,6 +115,13 @@ public final class SingleSQLRouter implements EntranceSQLRouter<SingleRule>, Dec
         return result;
     }
     
+    /**
+     * 处理 {@code createSingleLogicalDataSourceRouteContext} 时使用 {@link RouteContext}、{@link RouteUnit}.
+     *
+     * @param rule 当前规则
+     * @param queryContext 本次查询的语句、实参及连接上下文
+     * @return 本次请求的路由映射
+     */
     private RouteContext createSingleLogicalDataSourceRouteContext(final SingleRule rule, final QueryContext queryContext) {
         String logicDataSource = rule.getDataSourceNames().iterator().next();
         RouteContext result = new RouteContext();
@@ -98,6 +130,12 @@ public final class SingleSQLRouter implements EntranceSQLRouter<SingleRule>, Dec
         return result;
     }
     
+    /**
+     * 处理 {@code createTableMappers} 时使用 {@link RouteMapper}.
+     *
+     * @param tableNames 参与语句的表名集合
+     * @return 结果
+     */
     private Collection<RouteMapper> createTableMappers(final Collection<String> tableNames) {
         Collection<RouteMapper> result = new LinkedList<>();
         for (String each : tableNames) {
@@ -106,6 +144,14 @@ public final class SingleSQLRouter implements EntranceSQLRouter<SingleRule>, Dec
         return result;
     }
     
+    /**
+     * 由 {@link #createRouteContext} 和 {@link #decorateRouteContext} 复用该处理步骤.
+     *
+     * @param database 数据库
+     * @param rule 当前规则
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @return 结果集合，元素类型为 {@code QualifiedTable}
+     */
     private Collection<QualifiedTable> getSingleTables(final ShardingSphereDatabase database, final SingleRule rule, final SQLStatementContext sqlStatementContext) {
         Collection<QualifiedTable> result = new LinkedList<>();
         Collection<TableMapperRuleAttribute> tableMapperRuleAttributes = database.getRuleMetaData().getAttributes(TableMapperRuleAttribute.class);
@@ -117,6 +163,13 @@ public final class SingleSQLRouter implements EntranceSQLRouter<SingleRule>, Dec
         return sqlStatementContext.getSqlStatement() instanceof CreateTableStatement ? result : rule.getSingleTables(result, database);
     }
     
+    /**
+     * 上层入口见 {@link #getSingleTables}.
+     *
+     * @param tableMapperRuleAttributes table mapper rule attributes
+     * @param tableName 表名
+     * @return 条件满足时返回 true
+     */
     private boolean isDistributedTable(final Collection<TableMapperRuleAttribute> tableMapperRuleAttributes, final String tableName) {
         for (TableMapperRuleAttribute each : tableMapperRuleAttributes) {
             Collection<String> distributedTableNames = each.getDistributedTableNames();
@@ -127,16 +180,31 @@ public final class SingleSQLRouter implements EntranceSQLRouter<SingleRule>, Dec
         return false;
     }
     
+    /**
+     * 此实现的类型标识为 {@code Type.DATA_NODE}.
+     *
+     * @see org.apache.shardingsphere.infra.route.SQLRouter#getType
+     */
     @Override
     public Type getType() {
         return Type.DATA_NODE;
     }
     
+    /**
+     * 排序值为 {@code SingleOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return SingleOrder.ORDER;
     }
     
+    /**
+     * 匹配的目标类型为 {@code SingleRule.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<SingleRule> getTypeClass() {
         return SingleRule.class;

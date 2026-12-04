@@ -245,6 +245,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitLockClauseList} 处理 {@code LockClauseList} 语法分支。
  * DML statement visitor for Hive.
  */
 public final class HiveDMLStatementVisitor extends HiveStatementVisitor implements DMLStatementVisitor {
@@ -256,11 +257,17 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         super(databaseType);
     }
     
+    /**
+     * 将 {@code Subquery} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitSubquery(final SubqueryContext ctx) {
         return visit(ctx.queryExpressionParens());
     }
     
+    /**
+     * 访问 {@code QueryExpressionParens} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitQueryExpressionParens(final QueryExpressionParensContext ctx) {
         if (null != ctx.queryExpressionParens()) {
@@ -274,6 +281,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code LockClauseList} 语法节点，构造 {@code LockSegment}.
+     */
     @Override
     public ASTNode visitLockClauseList(final LockClauseListContext ctx) {
         LockSegment result = new LockSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex());
@@ -285,6 +295,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code QueryExpression} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitQueryExpression(final QueryExpressionContext ctx) {
         WithSegment with = null == ctx.withClause() ? null : (WithSegment) visit(ctx.withClause());
@@ -307,6 +320,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return buildSelectStatement(selectStatementBuilder, result);
     }
     
+    /**
+     * 访问 {@code SelectWithInto} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitSelectWithInto(final SelectWithIntoContext ctx) {
         if (null != ctx.selectWithInto()) {
@@ -319,6 +335,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code WithClause} 语法节点，构造 {@code WithSegment}.
+     */
     @Override
     public ASTNode visitWithClause(final WithClauseContext ctx) {
         Collection<CommonTableExpressionSegment> commonTableExpressions = new LinkedList<>();
@@ -328,6 +347,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return new WithSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), commonTableExpressions, null != ctx.RECURSIVE());
     }
     
+    /**
+     * 访问 {@code CteClause} 语法节点，构造 {@code CommonTableExpressionSegment}、{@code SubquerySegment}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitCteClause(final CteClauseContext ctx) {
@@ -339,10 +361,19 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 创建别名片段.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code AliasSegment} 类型的结果
+     */
     private AliasSegment createAliasSegment(final IdentifierContext ctx) {
         return new AliasSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), new IdentifierValue(ctx.getText()));
     }
     
+    /**
+     * 访问 {@code QueryExpressionBody} 语法节点，构造 {@code SubquerySegment}.
+     */
     @Override
     public ASTNode visitQueryExpressionBody(final QueryExpressionBodyContext ctx) {
         if (1 == ctx.getChildCount() && ctx.getChild(0) instanceof QueryPrimaryContext) {
@@ -361,6 +392,13 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return visit(ctx.queryExpressionParens());
     }
     
+    /**
+     * 上层入口见 {@link #visitQueryExpressionBody}.
+     *
+     * @param left left
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private SelectStatement createCombineSelectStatement(final SubquerySegment left, final CombineClauseContext ctx) {
         CombineSegment combineSegment = createCombineSegment(ctx, left);
         SelectStatement result = SelectStatement.builder().databaseType(getDatabaseType()).projections(left.getSelect().getProjections())
@@ -370,6 +408,13 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 处理 {@code createCombineSegment} 时使用 {@link SubquerySegment}、{@link CombineSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param left left
+     * @return {@code CombineSegment} 类型的结果
+     */
     private CombineSegment createCombineSegment(final CombineClauseContext ctx, final SubquerySegment left) {
         CombineType combineType;
         if (null != ctx.EXCEPT()) {
@@ -384,10 +429,19 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return new CombineSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), left, combineType, right);
     }
     
+    /**
+     * 最终按 {@code null != ctx.combineOption() && null != ctx.combineOption().ALL()} 判断.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 条件满足时返回 true
+     */
     private boolean isCombineAll(final CombineClauseContext ctx) {
         return null != ctx.combineOption() && null != ctx.combineOption().ALL();
     }
     
+    /**
+     * 访问 {@code QuerySpecification} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     */
     @Override
     public ASTNode visitQuerySpecification(final QuerySpecificationContext ctx) {
         ProjectionsSegment projections = (ProjectionsSegment) visit(ctx.projections());
@@ -430,6 +484,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code TransformMapReduceQuerySpecification} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitTransformMapReduceQuerySpecification(final TransformMapReduceQuerySpecificationContext ctx) {
         SelectStatement.SelectStatementBuilder selectStatementBuilder = SelectStatement.builder().databaseType(getDatabaseType())
@@ -444,6 +501,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code TableValueConstructor} 语法节点，构造 {@code ValuesExpression}、{@code ProjectionsSegment}.
+     */
     @Override
     public ASTNode visitTableValueConstructor(final TableValueConstructorContext ctx) {
         int startIndex = ctx.getStart().getStartIndex();
@@ -455,6 +515,12 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return SelectStatement.builder().databaseType(getDatabaseType()).projections(projections).build();
     }
     
+    /**
+     * 上层入口见 {@link #visitTableValueConstructor}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private Collection<InsertValuesSegment> createRowConstructorList(final RowConstructorListContext ctx) {
         Collection<InsertValuesSegment> result = new LinkedList<>();
         for (AssignmentValuesContext each : ctx.assignmentValues()) {
@@ -463,6 +529,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code TableStatement} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     */
     @Override
     public ASTNode visitTableStatement(final TableStatementContext ctx) {
         if (null != ctx.TABLE()) {
@@ -472,6 +541,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return SelectStatement.builder().databaseType(getDatabaseType()).from((SimpleTableSegment) visit(ctx.tableName())).build();
     }
     
+    /**
+     * 访问 {@code WindowClause} 语法节点，构造 {@code WindowSegment}.
+     */
     @Override
     public ASTNode visitWindowClause(final WindowClauseContext ctx) {
         WindowSegment result = new WindowSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex());
@@ -481,6 +553,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code WindowItem} 语法节点，构造 {@code WindowItemSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitWindowItem(final WindowItemContext ctx) {
         WindowItemSegment result = new WindowItemSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex());
@@ -498,6 +573,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code WindowSpecification} 语法节点，构造 {@code WindowItemSegment}、{@code CommonExpressionSegment}.
+     */
     @Override
     public ASTNode visitWindowSpecification(final WindowSpecificationContext ctx) {
         WindowItemSegment result = new WindowItemSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex());
@@ -517,6 +595,12 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * {@code exprList}为空时返回 {@code Collections.emptyList()}.
+     *
+     * @param exprList expr list
+     * @return 结果
+     */
     private Collection<ExpressionSegment> getExpressionsFromExprList(final List<ExprContext> exprList) {
         if (null == exprList) {
             return Collections.emptyList();
@@ -528,12 +612,18 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code HavingClause} 语法节点，构造 {@code HavingSegment}.
+     */
     @Override
     public ASTNode visitHavingClause(final HavingClauseContext ctx) {
         ExpressionSegment expr = (ExpressionSegment) visit(ctx.expr());
         return new HavingSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), expr);
     }
     
+    /**
+     * 访问 {@code IntervalExpression} 语法节点，构造 {@code FunctionSegment}、{@code LiteralExpressionSegment}.
+     */
     @Override
     public ASTNode visitIntervalExpression(final IntervalExpressionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.INTERVAL().getSymbol().getStartIndex(), ctx.INTERVAL().getSymbol().getStopIndex(), ctx.INTERVAL().getText(), ctx.INTERVAL().getText());
@@ -543,6 +633,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code FunctionCall} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitFunctionCall(final FunctionCallContext ctx) {
         if (null != ctx.aggregationFunction()) {
@@ -563,6 +656,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         throw new IllegalStateException("FunctionCallContext must have aggregationFunction, regularFunction, specialFunction, jsonFunction or udfFunction.");
     }
     
+    /**
+     * 访问 {@code UdfFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitUdfFunction(final UdfFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), getOriginalText(ctx), getOriginalText(ctx));
@@ -574,6 +670,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code AggregationFunction} 语法节点，构造 {@code ExpressionProjectionSegment}.
+     */
     @Override
     public ASTNode visitAggregationFunction(final AggregationFunctionContext ctx) {
         String aggregationType = ctx.aggregationFunctionName().getText();
@@ -582,6 +681,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
                 : new ExpressionProjectionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code JsonFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitJsonFunction(final JsonFunctionContext ctx) {
         JsonFunctionNameContext functionNameContext = ctx.jsonFunctionName();
@@ -599,6 +701,13 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), functionName, getOriginalText(ctx));
     }
     
+    /**
+     * 处理 {@code createAggregationSegment} 时使用 {@link AggregationDistinctProjectionSegment}、{@link AggregationProjectionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param aggregationType aggregation type
+     * @return 结果
+     */
     private ASTNode createAggregationSegment(final AggregationFunctionContext ctx, final String aggregationType) {
         AggregationType type = AggregationType.valueOf(aggregationType.toUpperCase());
         String innerExpression = ctx.start.getInputStream().getText(new Interval(ctx.LP_().getSymbol().getStartIndex(), ctx.stop.getStopIndex()));
@@ -621,6 +730,12 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         }
     }
     
+    /**
+     * 满足 {@code null == ctx.expr()}时返回 {@code Collections.emptyList()}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 表达式集合
+     */
     private Collection<ExpressionSegment> getExpressions(final AggregationFunctionContext ctx) {
         if (null == ctx.expr()) {
             return Collections.emptyList();
@@ -632,6 +747,12 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 为 {@link #createAggregationSegment} 计算所需结果，返回路径使用 {@code result.toString()}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code String} 类型的结果
+     */
     private String getDistinctExpression(final AggregationFunctionContext ctx) {
         StringBuilder result = new StringBuilder();
         for (int i = 3; i < ctx.getChildCount() - 1; i++) {
@@ -640,6 +761,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result.toString();
     }
     
+    /**
+     * 访问 {@code SpecialFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitSpecialFunction(final SpecialFunctionContext ctx) {
         if (null != ctx.groupConcatFunction()) {
@@ -681,6 +805,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), getOriginalText(ctx), getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code GroupConcatFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitGroupConcatFunction(final GroupConcatFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.GROUP_CONCAT().getText(), getOriginalText(ctx));
@@ -690,6 +817,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code WindowFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitWindowFunction(final WindowFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.funcName.getText(), getOriginalText(ctx));
@@ -710,6 +840,12 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 当前语法规则的解析上下文为空时提前结束本次处理.
+     *
+     * @param parameters 参数列表
+     * @param ctx 当前语法规则的解析上下文
+     */
     private void appendLeadLagParameters(final Collection<ExpressionSegment> parameters, final LeadLagInfoContext ctx) {
         if (null == ctx) {
             return;
@@ -729,6 +865,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         }
     }
     
+    /**
+     * 访问 {@code WindowingClause} 语法节点，构造 {@code WindowItemSegment}.
+     */
     @Override
     public ASTNode visitWindowingClause(final WindowingClauseContext ctx) {
         WindowItemSegment result = new WindowItemSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex());
@@ -744,6 +883,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code CastFunction} 语法节点，构造 {@code FunctionSegment}、{@code DataTypeSegment}.
+     */
     @Override
     public ASTNode visitCastFunction(final CastFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.CAST().getText(), getOriginalText(ctx));
@@ -767,6 +909,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code CastType} 语法节点，构造 {@code DataTypeSegment}.
+     */
     @Override
     public ASTNode visitCastType(final CastTypeContext ctx) {
         DataTypeSegment result = new DataTypeSegment();
@@ -788,6 +933,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code ConvertFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitConvertFunction(final ConvertFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.CONVERT().getText(), getOriginalText(ctx));
@@ -800,6 +948,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code PositionFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitPositionFunction(final PositionFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.POSITION().getText(), getOriginalText(ctx));
@@ -808,6 +959,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code SubstringFunction} 语法节点，构造 {@code FunctionSegment}、{@code LiteralExpressionSegment}.
+     */
     @Override
     public ASTNode visitSubstringFunction(final SubstringFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(
@@ -819,6 +973,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code ExtractFunction} 语法节点，构造 {@code FunctionSegment}、{@code LiteralExpressionSegment}.
+     */
     @Override
     public ASTNode visitExtractFunction(final ExtractFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.EXTRACT().getText(), getOriginalText(ctx));
@@ -827,6 +984,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code CharFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitCharFunction(final CharFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.CHAR().getText(), getOriginalText(ctx));
@@ -837,6 +997,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code TrimFunction} 语法节点，构造 {@code FunctionSegment}、{@code LiteralExpressionSegment}.
+     */
     @Override
     public ASTNode visitTrimFunction(final TrimFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.TRIM().getText(), getOriginalText(ctx));
@@ -858,6 +1021,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code WeightStringFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitWeightStringFunction(final WeightStringFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.WEIGHT_STRING().getText(), getOriginalText(ctx));
@@ -865,6 +1031,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code ValuesFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitValuesFunction(final ValuesFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.VALUES().getText(), getOriginalText(ctx));
@@ -875,16 +1044,25 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code CurrentUserFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitCurrentUserFunction(final CurrentUserFunctionContext ctx) {
         return new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.CURRENT_USER().getText(), getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code RegularFunction} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitRegularFunction(final RegularFunctionContext ctx) {
         return null == ctx.completeRegularFunction() ? visit(ctx.shorthandRegularFunction()) : visit(ctx.completeRegularFunction());
     }
     
+    /**
+     * 访问 {@code CompleteRegularFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitCompleteRegularFunction(final CompleteRegularFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), ctx.regularFunctionName().getText(), getOriginalText(ctx));
@@ -893,6 +1071,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code ShorthandRegularFunction} 语法节点，构造 {@code FunctionSegment}、{@code LiteralExpressionSegment}.
+     */
     @Override
     public ASTNode visitShorthandRegularFunction(final ShorthandRegularFunctionContext ctx) {
         String text = getOriginalText(ctx);
@@ -909,6 +1090,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code CaseExpression} 语法节点，构造 {@code CaseWhenExpression}.
+     */
     @Override
     public ASTNode visitCaseExpression(final CaseExpressionContext ctx) {
         Collection<ExpressionSegment> whenExprs = new LinkedList<>();
@@ -922,16 +1106,25 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return new CaseWhenExpression(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), caseExpr, whenExprs, thenExprs, elseExpr, getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code Variable} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitVariable(final VariableContext ctx) {
         return null == ctx.systemVariable() ? visit(ctx.userVariable()) : visit(ctx.systemVariable());
     }
     
+    /**
+     * 访问 {@code UserVariable} 语法节点，构造 {@code VariableSegment}.
+     */
     @Override
     public ASTNode visitUserVariable(final UserVariableContext ctx) {
         return new VariableSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), ctx.textOrIdentifier().getText());
     }
     
+    /**
+     * 访问 {@code SystemVariable} 语法节点，构造 {@code VariableSegment}.
+     */
     @Override
     public ASTNode visitSystemVariable(final SystemVariableContext ctx) {
         VariableSegment result = new VariableSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), ctx.rvalueSystemVariable().getText());
@@ -941,6 +1134,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code MatchExpression} 语法节点，构造 {@code CommonExpressionSegment}.
+     */
     @Override
     public ASTNode visitMatchExpression(final MatchExpressionContext ctx) {
         visit(ctx.expr());
@@ -948,6 +1144,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return new CommonExpressionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), text, Collections.emptyList());
     }
     
+    /**
+     * 访问 {@code DataType} 语法节点，构造 {@code DataTypeSegment}.
+     */
     @Override
     public ASTNode visitDataType(final DataTypeContext ctx) {
         DataTypeSegment result = new DataTypeSegment();
@@ -965,6 +1164,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code FieldLength} 语法节点，构造 {@code DataTypeLengthSegment}.
+     */
     @Override
     public ASTNode visitFieldLength(final FieldLengthContext ctx) {
         DataTypeLengthSegment result = new DataTypeLengthSegment();
@@ -974,6 +1176,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code Precision} 语法节点，构造 {@code DataTypeLengthSegment}.
+     */
     @Override
     public ASTNode visitPrecision(final PrecisionContext ctx) {
         DataTypeLengthSegment result = new DataTypeLengthSegment();
@@ -985,6 +1190,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code TypeDatetimePrecision} 语法节点，构造 {@code DataTypeLengthSegment}.
+     */
     @Override
     public ASTNode visitTypeDatetimePrecision(final TypeDatetimePrecisionContext ctx) {
         DataTypeLengthSegment result = new DataTypeLengthSegment();
@@ -994,6 +1202,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code OrderByClause} 语法节点，构造 {@code OrderBySegment}.
+     */
     @Override
     public ASTNode visitOrderByClause(final OrderByClauseContext ctx) {
         Collection<OrderByItemSegment> items = new LinkedList<>();
@@ -1003,6 +1214,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return new OrderBySegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), items);
     }
     
+    /**
+     * 访问 {@code HiveSelectTailClause} 语法节点，构造 {@code OrderBySegment}.
+     */
     @Override
     public ASTNode visitHiveSelectTailClause(final HiveSelectTailClauseContext ctx) {
         Collection<OrderByItemSegment> items = new LinkedList<>();
@@ -1036,6 +1250,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         }
     }
     
+    /**
+     * 访问 {@code OrderByItem} 语法节点，构造 {@code IndexOrderByItemSegment}、{@code ColumnOrderByItemSegment}.
+     */
     @Override
     public ASTNode visitOrderByItem(final OrderByItemContext ctx) {
         OrderDirection orderDirection;
@@ -1058,6 +1275,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         }
     }
     
+    /**
+     * 访问 {@code Insert} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitInsert(final InsertContext ctx) {
         // TODO :FIXME, since there is no segment for insertValuesClause, InsertStatement is created by sub rule.
@@ -1096,6 +1316,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code InsertDataIntoTablesFromQueries} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitInsertDataIntoTablesFromQueries(final InsertDataIntoTablesFromQueriesContext ctx) {
         if (null != ctx.standardSyntax()) {
@@ -1110,11 +1333,17 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         throw new IllegalStateException("InsertDataIntoTablesFromQueriesContext must have standardSyntax, multipleInserts or dynamicPartitionInserts.");
     }
     
+    /**
+     * 访问 {@code StandardSyntax} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitStandardSyntax(final StandardSyntaxContext ctx) {
         return createHiveInsertStatement(ctx.tableName(), ctx.insertSelectColumns(), ctx.select(), ctx.start.getStartIndex());
     }
     
+    /**
+     * 访问 {@code MultipleInserts} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitMultipleInserts(final MultipleInsertsContext ctx) {
         TableSegment sourceTable = null;
@@ -1124,16 +1353,29 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return visitHiveMultipleInserts(ctx.hiveMultipleInserts(), sourceTable);
     }
     
+    /**
+     * 访问 {@code DynamicPartitionInserts} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitDynamicPartitionInserts(final DynamicPartitionInsertsContext ctx) {
         return createHiveInsertStatement(ctx.tableName(), ctx.insertSelectColumns(), ctx.select(), ctx.start.getStartIndex());
     }
     
+    /**
+     * 将 {@code HiveMultipleInserts} 分支交给 {@code visitHiveMultipleInserts} 处理.
+     */
     @Override
     public ASTNode visitHiveMultipleInserts(final HiveMultipleInsertsContext ctx) {
         return visitHiveMultipleInserts(ctx, null);
     }
     
+    /**
+     * 访问 {@code HiveMultipleInserts} 语法节点，构造 {@code MultiTableInsertIntoSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param sourceTable 来源表
+     * @return 结果
+     */
     private ASTNode visitHiveMultipleInserts(final HiveMultipleInsertsContext ctx, final TableSegment sourceTable) {
         List<HiveInsertStatementContext> insertStatements = ctx.hiveInsertStatement();
         if (1 == insertStatements.size()) {
@@ -1164,6 +1406,15 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
                 .ifPresent(selectStmt -> subquery.setSelect(createSelectStatementBuilder(selectStmt).from(sourceTable).build()));
     }
     
+    /**
+     * 创建Hive插入语句.
+     *
+     * @param tableName 表名
+     * @param insertSelectColumns 插入查询各列
+     * @param select 选择
+     * @param startIndex 片段起始位置
+     * @return 结果
+     */
     private InsertStatement createHiveInsertStatement(final TableNameContext tableName, final InsertSelectColumnsContext insertSelectColumns, final SelectContext select, final int startIndex) {
         InsertStatement result = InsertStatement.builder().databaseType(getDatabaseType()).table((SimpleTableSegment) visit(tableName))
                 .insertColumns(createInsertColumns(insertSelectColumns, startIndex)).insertSelect(createInsertSelectSegment(select)).build();
@@ -1171,6 +1422,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code HiveInsertStatement} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitHiveInsertStatement(final HiveInsertStatementContext ctx) {
         return InsertStatement.builder().databaseType(getDatabaseType()).table((SimpleTableSegment) visit(ctx.tableName()))
@@ -1178,16 +1432,25 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
                 .insertSelect(null == ctx.select() ? null : createInsertSelectSegment(ctx.select())).build();
     }
     
+    /**
+     * 访问 {@code DynamicPartitionClause} 语法节点，构造 {@code PartitionSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitDynamicPartitionClause(final DynamicPartitionClauseContext ctx) {
         return new PartitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), new IdentifierValue("partition"));
     }
     
+    /**
+     * 访问 {@code DynamicPartitionKey} 语法节点，构造 {@code PartitionSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitDynamicPartitionKey(final DynamicPartitionKeyContext ctx) {
         return new PartitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), new IdentifierValue(ctx.identifier().getText()));
     }
     
+    /**
+     * 访问 {@code WritingDataIntoFileSystem} 语法节点，构造 {@code MultiTableInsertIntoSegment}.
+     */
     @Override
     public ASTNode visitWritingDataIntoFileSystem(final WritingDataIntoFileSystemContext ctx) {
         if (null != ctx.insertOverwriteStandardSyntax()) {
@@ -1214,11 +1477,21 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code InsertOverwriteStandardSyntax} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitInsertOverwriteStandardSyntax(final InsertOverwriteStandardSyntaxContext ctx) {
         return createHiveInsertStatementForDirectory(ctx.select(), ctx.start.getStartIndex());
     }
     
+    /**
+     * 处理 {@code createHiveInsertStatementForDirectory} 时使用 {@link InsertColumnsSegment}.
+     *
+     * @param select 选择
+     * @param startIndex 片段起始位置
+     * @return 结果
+     */
     private InsertStatement createHiveInsertStatementForDirectory(final SelectContext select, final int startIndex) {
         InsertStatement result = InsertStatement.builder().databaseType(getDatabaseType())
                 .insertColumns(new InsertColumnsSegment(startIndex, startIndex, Collections.emptyList())).insertSelect(createInsertSelectSegment(select)).build();
@@ -1226,6 +1499,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code InsertingValuesIntoTables} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitInsertingValuesIntoTables(final InsertingValuesIntoTablesContext ctx) {
         InsertStatement insertStatement = (InsertStatement) visit(ctx.insertValuesClause());
@@ -1246,16 +1522,31 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 创建插入查询片段.构造过程使用 {@link SubquerySegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code SubquerySegment} 类型的结果
+     */
     private SubquerySegment createInsertSelectSegment(final SelectContext ctx) {
         SelectStatement selectStatement = (SelectStatement) visit(ctx);
         return new SubquerySegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), selectStatement, getOriginalText(ctx));
     }
     
+    /**
+     * 创建插入查询片段.构造过程使用 {@link SubquerySegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code SubquerySegment} 类型的结果
+     */
     private SubquerySegment createInsertSelectSegment(final InsertSelectClauseContext ctx) {
         SelectStatement selectStatement = (SelectStatement) visit(ctx.select());
         return new SubquerySegment(ctx.select().start.getStartIndex(), ctx.select().stop.getStopIndex(), selectStatement, getOriginalText(ctx.select()));
     }
     
+    /**
+     * 访问 {@code InsertSelectClause} 语法节点，构造 {@code InsertColumnsSegment}.
+     */
     @Override
     public ASTNode visitInsertSelectClause(final InsertSelectClauseContext ctx) {
         InsertColumnsSegment insertColumns;
@@ -1271,6 +1562,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return InsertStatement.builder().databaseType(getDatabaseType()).insertColumns(insertColumns).insertSelect(createInsertSelectSegment(ctx)).build();
     }
     
+    /**
+     * 访问 {@code InsertValuesClause} 语法节点，构造 {@code InsertColumnsSegment}.
+     */
     @Override
     public ASTNode visitInsertValuesClause(final InsertValuesClauseContext ctx) {
         InsertColumnsSegment insertColumns;
@@ -1286,6 +1580,12 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return InsertStatement.builder().databaseType(getDatabaseType()).insertColumns(insertColumns).values(createInsertValuesSegments(ctx.assignmentValues())).build();
     }
     
+    /**
+     * 创建插入值集合片段集合.
+     *
+     * @param assignmentValuesContexts assignment values contexts
+     * @return 结果
+     */
     private Collection<InsertValuesSegment> createInsertValuesSegments(final Collection<AssignmentValuesContext> assignmentValuesContexts) {
         Collection<InsertValuesSegment> result = new LinkedList<>();
         for (AssignmentValuesContext each : assignmentValuesContexts) {
@@ -1294,6 +1594,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code OnDuplicateKeyClause} 语法节点，构造 {@code OnDuplicateKeyColumnsSegment}.
+     */
     @Override
     public ASTNode visitOnDuplicateKeyClause(final OnDuplicateKeyClauseContext ctx) {
         Collection<ColumnAssignmentSegment> columns = new LinkedList<>();
@@ -1303,6 +1606,12 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return new OnDuplicateKeyColumnsSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), columns);
     }
     
+    /**
+     * 创建插入各列.
+     *
+     * @param fields 字段集合
+     * @return 结果
+     */
     private List<ColumnSegment> createInsertColumns(final FieldsContext fields) {
         List<ColumnSegment> result = new LinkedList<>();
         for (InsertIdentifierContext each : fields.insertIdentifier()) {
@@ -1311,6 +1620,13 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 创建插入各列.构造过程使用 {@link InsertColumnsSegment}.
+     *
+     * @param insertSelectColumns 插入查询各列
+     * @param defaultIndex 默认索引
+     * @return {@code InsertColumnsSegment} 类型的结果
+     */
     private InsertColumnsSegment createInsertColumns(final InsertSelectColumnsContext insertSelectColumns, final int defaultIndex) {
         if (null == insertSelectColumns) {
             return new InsertColumnsSegment(defaultIndex, defaultIndex, Collections.emptyList());
@@ -1319,6 +1635,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
                 null == insertSelectColumns.fields() ? Collections.emptyList() : createInsertColumns(insertSelectColumns.fields()));
     }
     
+    /**
+     * 访问 {@code Update} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitUpdate(final UpdateContext ctx) {
         TableSegment tableSegment = (TableSegment) visit(ctx.tableReferences());
@@ -1340,6 +1659,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return updateStatement;
     }
     
+    /**
+     * 访问 {@code SetAssignmentsClause} 语法节点，构造 {@code SetAssignmentSegment}.
+     */
     @Override
     public ASTNode visitSetAssignmentsClause(final SetAssignmentsClauseContext ctx) {
         Collection<ColumnAssignmentSegment> assignments = new LinkedList<>();
@@ -1349,6 +1671,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return new SetAssignmentSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), assignments);
     }
     
+    /**
+     * 访问 {@code AssignmentValues} 语法节点，构造 {@code InsertValuesSegment}.
+     */
     @Override
     public ASTNode visitAssignmentValues(final AssignmentValuesContext ctx) {
         List<ExpressionSegment> segments = new LinkedList<>();
@@ -1358,6 +1683,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return new InsertValuesSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), segments);
     }
     
+    /**
+     * 访问 {@code Assignment} 语法节点，构造 {@code ColumnAssignmentSegment}.
+     */
     @Override
     public ASTNode visitAssignment(final AssignmentContext ctx) {
         ColumnSegment column = (ColumnSegment) visit(ctx.columnRef());
@@ -1367,6 +1695,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return new ColumnAssignmentSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), columnSegments, value);
     }
     
+    /**
+     * 访问 {@code AssignmentValue} 语法节点，构造 {@code CommonExpressionSegment}.
+     */
     @Override
     public ASTNode visitAssignmentValue(final AssignmentValueContext ctx) {
         ExprContext expr = ctx.expr();
@@ -1376,11 +1707,17 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return new CommonExpressionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.getText(), Collections.emptyList());
     }
     
+    /**
+     * 访问 {@code BlobValue} 语法节点，构造 {@code StringLiteralValue}.
+     */
     @Override
     public ASTNode visitBlobValue(final BlobValueContext ctx) {
         return new StringLiteralValue(ctx.string_().getText());
     }
     
+    /**
+     * 访问 {@code Delete} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitDelete(final DeleteContext ctx) {
         DeleteStatement.DeleteStatementBuilder result = DeleteStatement.builder()
@@ -1400,6 +1737,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return deleteStatement;
     }
     
+    /**
+     * 访问 {@code Merge} 语法节点，构造 {@code SubquerySegment}、{@code SubqueryTableSegment}.
+     */
     @Override
     public ASTNode visitMerge(final MergeContext ctx) {
         TableSegment target = (TableSegment) visit(ctx.tableName(0));
@@ -1445,6 +1785,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code SingleTableClause} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitSingleTableClause(final SingleTableClauseContext ctx) {
         SimpleTableSegment result = (SimpleTableSegment) visit(ctx.tableName());
@@ -1454,6 +1797,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code MultipleTablesClause} 语法节点，构造 {@code DeleteMultiTableSegment}.
+     */
     @Override
     public ASTNode visitMultipleTablesClause(final MultipleTablesClauseContext ctx) {
         DeleteMultiTableSegment result = new DeleteMultiTableSegment();
@@ -1463,6 +1809,12 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 由 {@link #visitLockClauseList} 和 {@link #visitMultipleTablesClause} 复用该处理步骤.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private List<SimpleTableSegment> generateTablesFromTableAliasRefList(final TableAliasRefListContext ctx) {
         List<SimpleTableSegment> result = new LinkedList<>();
         for (TableIdentOptWildContext each : ctx.tableIdentOptWild()) {
@@ -1471,6 +1823,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code Select} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitSelect(final SelectContext ctx) {
         // TODO :Unsupported for withClause.
@@ -1489,6 +1844,12 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #visitQuerySpecification}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 条件满足时返回 true
+     */
     private boolean isDistinct(final QuerySpecificationContext ctx) {
         for (SelectSpecificationContext each : ctx.selectSpecification()) {
             if (((BooleanLiteralValue) visit(each)).getValue()) {
@@ -1498,6 +1859,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return false;
     }
     
+    /**
+     * 访问 {@code SelectSpecification} 语法节点，构造 {@code BooleanLiteralValue}.
+     */
     @Override
     public ASTNode visitSelectSpecification(final SelectSpecificationContext ctx) {
         if (null != ctx.duplicateSpecification()) {
@@ -1506,6 +1870,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return new BooleanLiteralValue(false);
     }
     
+    /**
+     * 访问 {@code DuplicateSpecification} 语法节点，构造 {@code BooleanLiteralValue}.
+     */
     @Override
     public ASTNode visitDuplicateSpecification(final DuplicateSpecificationContext ctx) {
         String text = ctx.getText();
@@ -1515,6 +1882,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return new BooleanLiteralValue(false);
     }
     
+    /**
+     * 访问 {@code Projections} 语法节点，构造 {@code ShorthandProjectionSegment}、{@code ProjectionsSegment}.
+     */
     @Override
     public ASTNode visitProjections(final ProjectionsContext ctx) {
         if (null != ctx.transformClause()) {
@@ -1532,6 +1902,13 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 处理 {@code createTransformProjections} 时使用 {@link ProjectionsSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param output 输出对象
+     * @return 结果
+     */
     private ProjectionsSegment createTransformProjections(final ParserRuleContext ctx, final TransformOutputContext output) {
         ProjectionsSegment result = new ProjectionsSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex());
         if (null == output) {
@@ -1550,6 +1927,12 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return new ColumnProjectionSegment(new ColumnSegment(startIndex, stopIndex, new IdentifierValue(name)));
     }
     
+    /**
+     * 处理 {@code createTransformSegment} 时使用 {@link FunctionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private FunctionSegment createTransformSegment(final TransformClauseContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.TRANSFORM().getText(), getOriginalText(ctx));
         for (ExprContext each : ctx.expr()) {
@@ -1558,6 +1941,12 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 处理 {@code createMapReduceSegment} 时使用 {@link FunctionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private FunctionSegment createMapReduceSegment(final MapReduceClauseContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.getStart().getText(), getOriginalText(ctx));
         for (ExprContext each : ctx.expr()) {
@@ -1566,6 +1955,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code Projection} 语法节点，构造 {@code ColumnProjectionSegment}、{@code SubqueryProjectionSegment}.
+     */
     @Override
     public ASTNode visitProjection(final ProjectionContext ctx) {
         // FIXME :The stop index of project is the stop index of projection, instead of alias.
@@ -1596,6 +1988,12 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return createProjection(ctx, alias, exprProjection);
     }
     
+    /**
+     * 处理 {@code createShorthandProjection} 时使用 {@link ShorthandProjectionSegment}、{@link OwnerSegment}.
+     *
+     * @param shorthand shorthand
+     * @return 结果
+     */
     private ShorthandProjectionSegment createShorthandProjection(final QualifiedShorthandContext shorthand) {
         ShorthandProjectionSegment result = new ShorthandProjectionSegment(shorthand.getStart().getStartIndex(), shorthand.getStop().getStopIndex());
         IdentifierContext identifier = shorthand.identifier().get(shorthand.identifier().size() - 1);
@@ -1608,11 +2006,22 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code Alias} 语法节点，构造 {@code AliasSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitAlias(final AliasContext ctx) {
         return new AliasSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), new IdentifierValue(ctx.textOrIdentifier().getText()));
     }
     
+    /**
+     * 创建投影.构造过程使用 {@link ExpressionProjectionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param alias 别名
+     * @param projection 投影
+     * @return 结果
+     */
     private ASTNode createProjection(final ProjectionContext ctx, final AliasSegment alias, final ASTNode projection) {
         if (projection instanceof AggregationProjectionSegment) {
             ((AggregationProjectionSegment) projection).setAlias(alias);
@@ -1687,11 +2096,17 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 将 {@code FromClause} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitFromClause(final FromClauseContext ctx) {
         return visit(ctx.tableReferences());
     }
     
+    /**
+     * 访问 {@code TableReferences} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitTableReferences(final TableReferencesContext ctx) {
         TableSegment result = (TableSegment) visit(ctx.tableReference(0));
@@ -1703,6 +2118,13 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 处理 {@code generateJoinTableSourceFromEscapedTableReference} 时使用 {@link JoinTableSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param tableSegment 表片段
+     * @return 结果
+     */
     private JoinTableSegment generateJoinTableSourceFromEscapedTableReference(final TableReferenceContext ctx, final TableSegment tableSegment) {
         JoinTableSegment result = new JoinTableSegment();
         result.setStartIndex(tableSegment.getStartIndex());
@@ -1713,6 +2135,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code EscapedTableReference} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitEscapedTableReference(final EscapedTableReferenceContext ctx) {
         TableSegment result;
@@ -1725,6 +2150,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code TableReference} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitTableReference(final TableReferenceContext ctx) {
         TableSegment left;
@@ -1738,6 +2166,13 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return left;
     }
     
+    /**
+     * 访问 {@code LateralView} 语法节点，构造 {@code FunctionTableSegment}、{@code JoinTableSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param tableSegment 表片段
+     * @return 结果
+     */
     @SuppressWarnings("unchecked")
     private JoinTableSegment visitLateralView(final LateralViewContext ctx, final TableSegment tableSegment) {
         FunctionTableSegment functionTable = new FunctionTableSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), (FunctionSegment) visit(ctx.functionCall()));
@@ -1754,6 +2189,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code TableFactor} 语法节点，构造 {@code SubquerySegment}、{@code SubqueryTableSegment}.
+     */
     @Override
     public ASTNode visitTableFactor(final TableFactorContext ctx) {
         if (null != ctx.subquery()) {
@@ -1778,6 +2216,13 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return visit(ctx.tableReferences());
     }
     
+    /**
+     * 访问 {@code JoinedTable} 语法节点，构造 {@code JoinTableSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param tableSegment 表片段
+     * @return {@code JoinTableSegment} 类型的结果
+     */
     private JoinTableSegment visitJoinedTable(final JoinedTableContext ctx, final TableSegment tableSegment) {
         JoinTableSegment result = new JoinTableSegment();
         result.setLeft(tableSegment);
@@ -1790,6 +2235,12 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return null == ctx.joinSpecification() ? result : visitJoinSpecification(ctx.joinSpecification(), result);
     }
     
+    /**
+     * 为 {@link #visitJoinedTable} 计算所需结果，返回路径使用 {@code JoinType.COMMA.name()}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code String} 类型的结果
+     */
     private String getJoinType(final JoinedTableContext ctx) {
         if (null != ctx.innerJoinType()) {
             return JoinType.INNER.name();
@@ -1821,6 +2272,13 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         }
     }
     
+    /**
+     * 访问 {@code JoinSpecification} 语法节点，返回 {@code JoinTableSegment} 供上层访问器组合.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param result 结果
+     * @return 结果
+     */
     private JoinTableSegment visitJoinSpecification(final JoinSpecificationContext ctx, final JoinTableSegment result) {
         if (null != ctx.expr()) {
             ExpressionSegment condition = (ExpressionSegment) visit(ctx.expr());
@@ -1832,12 +2290,18 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code WhereClause} 语法节点，构造 {@code WhereSegment}.
+     */
     @Override
     public ASTNode visitWhereClause(final WhereClauseContext ctx) {
         ASTNode segment = visit(ctx.expr());
         return new WhereSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (ExpressionSegment) segment);
     }
     
+    /**
+     * 访问 {@code GroupByClause} 语法节点，构造 {@code GroupBySegment}.
+     */
     @Override
     public ASTNode visitGroupByClause(final GroupByClauseContext ctx) {
         Collection<OrderByItemSegment> items = new LinkedList<>();
@@ -1856,6 +2320,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return new GroupBySegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), items, withRollup, null != groupByModifier);
     }
     
+    /**
+     * 访问 {@code LimitClause} 语法节点，构造 {@code LimitSegment}.
+     */
     @Override
     public ASTNode visitLimitClause(final LimitClauseContext ctx) {
         if (null == ctx.limitOffset()) {
@@ -1873,6 +2340,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return new LimitSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), offset, rowCount);
     }
     
+    /**
+     * 访问 {@code LimitRowCount} 语法节点，构造 {@code NumberLiteralLimitValueSegment}、{@code ParameterMarkerLimitValueSegment}.
+     */
     @Override
     public ASTNode visitLimitRowCount(final LimitRowCountContext ctx) {
         if (null != ctx.numberLiterals()) {
@@ -1884,11 +2354,17 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code ConstraintName} 语法节点，构造 {@code ConstraintSegment}.
+     */
     @Override
     public ASTNode visitConstraintName(final ConstraintNameContext ctx) {
         return new ConstraintSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (IdentifierValue) visit(ctx.identifier()));
     }
     
+    /**
+     * 访问 {@code LimitOffset} 语法节点，构造 {@code NumberLiteralLimitValueSegment}、{@code ParameterMarkerLimitValueSegment}.
+     */
     @Override
     public ASTNode visitLimitOffset(final LimitOffsetContext ctx) {
         if (null != ctx.numberLiterals()) {
@@ -1900,6 +2376,9 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code CollateClause} 语法节点，构造 {@code LiteralExpressionSegment}、{@code ParameterMarkerExpressionSegment}.
+     */
     @Override
     public ASTNode visitCollateClause(final CollateClauseContext ctx) {
         if (null != ctx.collationName()) {
@@ -1911,16 +2390,28 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 将 {@code LoadStatement} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitLoadStatement(final LoadStatementContext ctx) {
         return visit(ctx.loadDataStatement());
     }
     
+    /**
+     * 访问 {@code LoadDataStatement} 语法节点，构造 {@code MySQLLoadDataStatement}.
+     */
     @Override
     public ASTNode visitLoadDataStatement(final LoadDataStatementContext ctx) {
         return new MySQLLoadDataStatement(getDatabaseType(), (SimpleTableSegment) visit(ctx.tableName()));
     }
     
+    /**
+     * 创建查询语句构建器.
+     *
+     * @param selectStatement 选择语句
+     * @return {@code SelectStatement.SelectStatementBuilder} 类型的结果
+     */
     private SelectStatement.SelectStatementBuilder createSelectStatementBuilder(final SelectStatement selectStatement) {
         return SelectStatement.builder().databaseType(selectStatement.getDatabaseType()).projections(selectStatement.getProjections())
                 .from(selectStatement.getFrom().orElse(null)).where(selectStatement.getWhere().orElse(null))
@@ -1933,6 +2424,13 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
                 .outfile(selectStatement.getOutfile().orElse(null)).withTableHint(selectStatement.getWithTableHint().orElse(null));
     }
     
+    /**
+     * 构建查询语句.
+     *
+     * @param builder 构建器
+     * @param source 来源
+     * @return 结果
+     */
     private SelectStatement buildSelectStatement(final SelectStatement.SelectStatementBuilder builder, final SelectStatement source) {
         SelectStatement result = builder.build();
         result.getVariableNames().addAll(source.getVariableNames());
@@ -1940,10 +2438,21 @@ public final class HiveDMLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 由 {@link #visitQuerySpecification} 和 {@link #visitTransformMapReduceQuerySpecification} 复用该处理步骤.
+     *
+     * @param selectStatement 选择语句
+     */
     private void addHiveSystemColumnVariableNames(final SelectStatement selectStatement) {
         selectStatement.getVariableNames().addAll(HIVE_SYSTEM_COLUMN_NAMES);
     }
     
+    /**
+     * 由 {@link #visitQuerySpecification} 和 {@link #visitTransformMapReduceQuerySpecification} 复用该处理步骤.
+     *
+     * @param selectStatement 选择语句
+     * @param output 输出对象
+     */
     private void addTransformOutputVariableNames(final SelectStatement selectStatement, final TransformOutputContext output) {
         if (null == output) {
             selectStatement.getVariableNames().add("key");

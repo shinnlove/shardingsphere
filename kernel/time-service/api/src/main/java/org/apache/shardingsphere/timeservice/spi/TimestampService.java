@@ -22,11 +22,13 @@ import org.apache.shardingsphere.infra.spi.type.typed.TypedSPI;
 import java.sql.Timestamp;
 
 /**
+ * 继承 {@link TypedSPI}，声明更具体的接口契约。
  * Timestamp service.
  */
 public interface TimestampService extends TypedSPI {
     
     /**
+     * 取得时间戳。
      * Get timestamp.
      *
      * @return timestamp

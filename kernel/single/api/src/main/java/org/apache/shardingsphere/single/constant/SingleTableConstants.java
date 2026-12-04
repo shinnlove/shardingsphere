@@ -21,6 +21,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
+ * 集中定义单表规则使用的常量，例如 {@code ASTERISK}。
  * Single table constants.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

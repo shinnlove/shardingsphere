@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code MCPResourceDescriptor}，保存{@code uriTemplate}、名称、{@code title}。
  * SDK-independent MCP resource descriptor.
  *
  * <p>The URI template is the canonical resource identifier. A fixed resource URI is a URI template without variables.</p>

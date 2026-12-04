@@ -27,6 +27,7 @@ import org.apache.shardingsphere.mode.node.path.engine.searcher.NodePathSearcher
 import org.apache.shardingsphere.mode.node.path.type.database.metadata.schema.SchemaMetaDataNodePath;
 
 /**
+ * 运行模式与元数据治理中的{@code SchemaChangedHandler}，保存管理当前实例元数据和运行状态的上下文、{@code statisticsRefreshEngine}。
  * Schema changed handler.
  */
 public final class SchemaChangedHandler implements DatabaseNodeValueChangedHandler {
@@ -35,16 +36,29 @@ public final class SchemaChangedHandler implements DatabaseNodeValueChangedHandl
     
     private final StatisticsRefreshEngine statisticsRefreshEngine;
     
+    /**
+     * 初始化 {@code statisticsRefreshEngine}，由 {@code StatisticsRefreshEngine} 承担该对象内的相应职责.
+     *
+     * @param contextManager 管理当前实例元数据和运行状态的上下文
+     */
     public SchemaChangedHandler(final ContextManager contextManager) {
         this.contextManager = contextManager;
         statisticsRefreshEngine = new StatisticsRefreshEngine(contextManager);
     }
     
+    /**
+     * 创建 {@link SchemaMetaDataNodePath} 作为返回值.
+     *
+     * @see org.apache.shardingsphere.mode.manager.cluster.dispatch.handler.database.DatabaseChangedHandler#getSubscribedNodePath
+     */
     @Override
     public NodePath getSubscribedNodePath(final String databaseName) {
         return new SchemaMetaDataNodePath(databaseName, NodePathPattern.IDENTIFIER);
     }
     
+    /**
+     * 此方法实现 {@link org.apache.shardingsphere.mode.manager.cluster.dispatch.handler.database.DatabaseChangedHandler#handle} 定义的契约.
+     */
     @Override
     public void handle(final String databaseName, final DataChangedEvent event) {
         String schemaName = NodePathSearcher.get(event.getKey(), SchemaMetaDataNodePath.createSchemaSearchCriteria(databaseName, false));
@@ -61,11 +75,23 @@ public final class SchemaChangedHandler implements DatabaseNodeValueChangedHandl
         }
     }
     
+    /**
+     * 上层入口见 {@link #handle}.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param schemaName Schema 名称
+     */
     private void handleCreated(final String databaseName, final String schemaName) {
         contextManager.getMetaDataContextManager().getDatabaseMetaDataManager().addSchema(databaseName, schemaName);
         statisticsRefreshEngine.asyncRefresh();
     }
     
+    /**
+     * 上层入口见 {@link #handle}.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param schemaName Schema 名称
+     */
     private void handleDropped(final String databaseName, final String schemaName) {
         contextManager.getMetaDataContextManager().getDatabaseMetaDataManager().dropSchema(databaseName, schemaName);
         statisticsRefreshEngine.asyncRefresh();

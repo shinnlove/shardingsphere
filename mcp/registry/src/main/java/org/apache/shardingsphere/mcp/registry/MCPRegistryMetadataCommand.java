@@ -35,6 +35,7 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
+ * 从 {@link #main} 可进入MCP 服务的处理逻辑。
  * MCP Registry metadata command.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -74,9 +75,10 @@ public final class MCPRegistryMetadataCommand {
     }
     
     /**
+     * 在处理过程中构造 {@link JsonTypeReference}。
      * Execute metadata preparation or validation.
      *
-     * @param args command arguments
+     * @param args 调用参数 (command arguments)
      * @throws IOException when server.json cannot be read or written
      */
     public static void execute(final String... args) throws IOException {
@@ -97,6 +99,13 @@ public final class MCPRegistryMetadataCommand {
         }
     }
     
+    /**
+     * 解析选项.
+     *
+     * @param args 调用参数
+     * @return {@code CommandOptions} 类型的结果
+     * @throws IllegalArgumentException 传入值不符合方法检查的约束
+     */
     private static CommandOptions parseOptions(final String[] args) {
         Path path = Path.of("mcp/server.json");
         String version = "";
@@ -138,12 +147,27 @@ public final class MCPRegistryMetadataCommand {
         return new CommandOptions(path, version, identifier, dockerfilePath, validateOnly, allowSnapshot);
     }
     
+    /**
+     * 读取选项值.
+     *
+     * @param args 调用参数
+     * @param index 下标
+     * @param optionName 选项名称
+     * @return {@code String} 类型的结果
+     */
     private static String readOptionValue(final String[] args, final int index, final String optionName) {
         ShardingSpherePreconditions.checkState(index < args.length && !args[index].startsWith("--"),
                 () -> new IllegalArgumentException(optionName + " requires a value."));
         return args[index];
     }
     
+    /**
+     * 上层入口见 {@link #execute}.
+     *
+     * @param server 服务端
+     * @param version 版本
+     * @param identifier 标识符
+     */
     private static void prepareServerJson(final Map<String, Object> server, final String version, final String identifier) {
         server.put("version", version);
         for (Map<String, Object> each : getPackages(server)) {
@@ -152,6 +176,12 @@ public final class MCPRegistryMetadataCommand {
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalArgumentException} 说明失败原因.
+     *
+     * @param server 服务端
+     * @param allowSnapshot allow snapshot
+     */
     private static void validateServerJson(final Map<String, Object> server, final boolean allowSnapshot) {
         ShardingSpherePreconditions.checkState(REGISTRY_SCHEMA_URL.equals(server.get("$schema")), () -> new IllegalArgumentException("server.json must use the official MCP Registry schema."));
         ShardingSpherePreconditions.checkState(SERVER_NAME.equals(server.get("name")),
@@ -169,6 +199,14 @@ public final class MCPRegistryMetadataCommand {
         ShardingSpherePreconditions.checkState(SUPPORTED_TRANSPORTS.equals(transportTypes), () -> new IllegalArgumentException(PACKAGE_SHAPE_ERROR_MESSAGE));
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalArgumentException} 说明失败原因.
+     *
+     * @param packageMetadata package metadata
+     * @param serverVersion 服务端版本
+     * @param allowSnapshot allow snapshot
+     * @return {@code String} 类型的结果
+     */
     private static String validatePackage(final Map<String, Object> packageMetadata, final String serverVersion, final boolean allowSnapshot) {
         ShardingSpherePreconditions.checkState("oci".equals(packageMetadata.get("registryType")),
                 () -> new IllegalArgumentException("MCP Registry package registryType must be oci."));
@@ -195,6 +233,11 @@ public final class MCPRegistryMetadataCommand {
         return transportType;
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalArgumentException} 说明失败原因.
+     *
+     * @param packageMetadata package metadata
+     */
     private static void validateStreamableHttpRuntime(final Map<String, Object> packageMetadata) {
         ShardingSpherePreconditions.checkState(STREAMABLE_HTTP_RUNTIME_HINT.equals(packageMetadata.get("runtimeHint")),
                 () -> new IllegalArgumentException("streamable-http OCI package runtimeHint must be docker."));
@@ -206,18 +249,38 @@ public final class MCPRegistryMetadataCommand {
                 () -> new IllegalArgumentException("streamable-http OCI package must expose Docker port 18088 on 127.0.0.1."));
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalArgumentException} 说明失败原因.
+     *
+     * @param server 服务端
+     * @return 结果集合，元素类型为 {@code Map<String,Object>}
+     */
     private static List<Map<String, Object>> getPackages(final Map<String, Object> server) {
         Object packages = server.get("packages");
         ShardingSpherePreconditions.checkState(packages instanceof List<?>, () -> new IllegalArgumentException("server.json packages must be a non-empty array."));
         return ((List<?>) packages).stream().map(each -> asMap(each, "MCP Registry package must be an object.")).toList();
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalArgumentException} 说明失败原因.
+     *
+     * @param value 值
+     * @param message 消息
+     * @return 按键组织的结果映射
+     */
     @SuppressWarnings("unchecked")
     private static Map<String, Object> asMap(final Object value, final String message) {
         ShardingSpherePreconditions.checkState(value instanceof Map<?, ?>, () -> new IllegalArgumentException(message));
         return (Map<String, Object>) value;
     }
     
+    /**
+     * 校验字符串.
+     *
+     * @param target 目标
+     * @param key 键
+     * @param maxLength 最大长度
+     */
     private static void validateString(final Map<String, Object> target, final String key, final int maxLength) {
         Object value = target.get(key);
         ShardingSpherePreconditions.checkState(value instanceof String string && !string.isBlank(), () -> new IllegalArgumentException("server.json field " + key + " must be a non-empty string."));
@@ -225,6 +288,13 @@ public final class MCPRegistryMetadataCommand {
                 () -> new IllegalArgumentException("server.json field " + key + " must be at most " + maxLength + " characters."));
     }
     
+    /**
+     * 校验版本.
+     *
+     * @param label 标签
+     * @param value 值
+     * @param allowSnapshot allow snapshot
+     */
     private static void validateVersion(final String label, final String value, final boolean allowSnapshot) {
         ShardingSpherePreconditions.checkState(!value.isBlank() && !"null".equals(value), () -> new IllegalArgumentException(label + " must be a non-empty string."));
         ShardingSpherePreconditions.checkState(!"latest".equals(value), () -> new IllegalArgumentException(label + " must not use latest."));
@@ -235,6 +305,12 @@ public final class MCPRegistryMetadataCommand {
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalArgumentException} 说明失败原因.
+     *
+     * @param value 值
+     * @throws IllegalArgumentException 传入值不符合方法检查的约束
+     */
     private static void validateHttpUrl(final Object value) {
         ShardingSpherePreconditions.checkState(value instanceof String string && !string.isBlank(), () -> new IllegalArgumentException("streamable-http transport must define a URL."));
         try {
@@ -246,6 +322,12 @@ public final class MCPRegistryMetadataCommand {
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalArgumentException} 说明失败原因.
+     *
+     * @param packageMetadata package metadata
+     * @param name 名称
+     */
     private static void validateEnvironmentVariable(final Map<String, Object> packageMetadata, final String name) {
         Object envVars = packageMetadata.get("environmentVariables");
         ShardingSpherePreconditions.checkState(envVars instanceof List<?>, () -> new IllegalArgumentException("MCP Registry package must define " + name + "."));

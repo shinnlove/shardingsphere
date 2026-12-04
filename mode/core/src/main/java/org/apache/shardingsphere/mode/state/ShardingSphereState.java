@@ -20,6 +20,7 @@ package org.apache.shardingsphere.mode.state;
 import com.google.common.base.Strings;
 
 /**
+ * 枚举 运行模式与元数据治理中的{@code ShardingSphereState} 取值。
  * ShardingSphere state.
  */
 public enum ShardingSphereState {

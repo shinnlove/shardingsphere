@@ -24,10 +24,16 @@ import org.apache.shardingsphere.infra.metadata.user.Grantee;
 import org.apache.shardingsphere.infra.session.query.QueryContext;
 
 /**
+ * 通过 {@link SQLExecutionChecker} 服务描述文件注册的提供者。
  * Audit SQL execution checker.
  */
 public final class AuditSQLExecutionChecker implements SQLExecutionChecker {
     
+    /**
+     * 将调用交给 {@code SQLAuditEngine.audit}.
+     *
+     * @see SQLExecutionChecker#check
+     */
     @Override
     public void check(final Grantee grantee, final QueryContext queryContext, final ShardingSphereDatabase database) {
         SQLAuditEngine.audit(queryContext, database);

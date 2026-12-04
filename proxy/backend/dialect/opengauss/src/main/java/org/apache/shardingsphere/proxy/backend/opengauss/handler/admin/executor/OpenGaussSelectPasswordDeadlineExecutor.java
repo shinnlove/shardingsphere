@@ -35,6 +35,8 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.backend.opengauss.handler.admin.factory.OpenGaussSystemFunctionQueryExecutorFactory#newInstance} 构造。调用方可通过
+ * {@link DatabaseAdminQueryExecutor} 的契约使用该实现。
  * OpenGauss select password deadline executor.
  */
 @RequiredArgsConstructor
@@ -58,14 +60,25 @@ public final class OpenGaussSelectPasswordDeadlineExecutor implements DatabaseAd
     
     private final String functionName;
     
+    /** 归并后的结果游标.  */
     @Getter
     private MergedResult mergedResult;
     
+    /**
+     * 本方法包含 {@link LocalDataMergedResult}、{@link LocalDataQueryResultRow} 的构造逻辑.
+     *
+     * @see org.apache.shardingsphere.proxy.backend.handler.admin.executor.DatabaseAdminExecutor#execute
+     */
     @Override
     public void execute(final ConnectionSession connectionSession, final ShardingSphereMetaData metaData) {
         mergedResult = new LocalDataMergedResult(Collections.singleton(new LocalDataQueryResultRow(DEFAULT_PASSWORD_DEADLINE)));
     }
     
+    /**
+     * 取得单个查询结果元数据.
+     *
+     * @see DatabaseAdminQueryExecutor#getQueryResultMetaData
+     */
     @Override
     public QueryResultMetaData getQueryResultMetaData() {
         String columnName = INTERVAL_TO_NUM_PASSWORD_DEADLINE.equals(functionName) ? "intervaltonum" : "gs_password_deadline";
@@ -73,9 +86,10 @@ public final class OpenGaussSelectPasswordDeadlineExecutor implements DatabaseAd
     }
     
     /**
+     * 取 {@code FUNCTION_NAMES.contains} 的返回值作为本次调用结果。
      * Accept.
      *
-     * @param functionName function name.
+     * @param functionName 函数名称 (function name.)
      * @return true or false
      */
     public static boolean accept(final String functionName) {

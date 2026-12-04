@@ -27,6 +27,9 @@ import org.apache.shardingsphere.database.protocol.postgresql.payload.PostgreSQL
 
 import java.util.List;
 
+/**
+ * 表示 {@code PostgreSQLAggregatedCommand} 协议包.写出时的字段顺序可从 {@link #write} 核对.
+ */
 @Getter
 public final class PostgreSQLAggregatedCommandPacket extends PostgreSQLCommandPacket {
     
@@ -93,10 +96,20 @@ public final class PostgreSQLAggregatedCommandPacket extends PostgreSQLCommandPa
         containsBatchedStatements = bindPacketCountForFirstStatement == executePacketCountForFirstStatement && bindPacketCountForFirstStatement >= 3;
     }
     
+    /**
+     * 此包的写方法为空，调用时不向协议负载追加字段.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final PostgreSQLPacketPayload payload) {
     }
     
+    /**
+     * 取得标识符.
+     *
+     * @see org.apache.shardingsphere.database.protocol.postgresql.packet.identifier.PostgreSQLIdentifierPacket#getIdentifier
+     */
     @Override
     public PostgreSQLIdentifierTag getIdentifier() {
         return () -> '?';

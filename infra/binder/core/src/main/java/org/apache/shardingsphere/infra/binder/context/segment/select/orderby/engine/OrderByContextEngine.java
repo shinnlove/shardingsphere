@@ -36,6 +36,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * SQL 绑定中的{@code OrderByContextEngine}，保存数据库方言类型。
  * Order by context engine.
  */
 @RequiredArgsConstructor
@@ -44,10 +45,11 @@ public final class OrderByContextEngine {
     private final DatabaseType databaseType;
     
     /**
+     * 处理 {@code createOrderBy} 时使用 {@link OrderByContext}、{@link OrderByItem}。
      * Create order by context.
      *
-     * @param selectStatement select statement
-     * @param groupByContext group by context
+     * @param selectStatement 选择语句 (select statement)
+     * @param groupByContext 分组依据上下文 (group by context)
      * @return order by context
      */
     public OrderByContext createOrderBy(final SelectStatement selectStatement, final GroupByContext groupByContext) {
@@ -66,6 +68,13 @@ public final class OrderByContextEngine {
         return new OrderByContext(orderByItems, false);
     }
     
+    /**
+     * 处理 {@code createOrderByContextForDistinctRowWithoutGroupBy} 时使用 {@link DatabaseTypeRegistry}、{@link ColumnOrderByItemSegment}.
+     *
+     * @param selectStatement 选择语句
+     * @param groupByContext 分组依据上下文
+     * @return {@code OrderByContext} 类型的结果
+     */
     private OrderByContext createOrderByContextForDistinctRowWithoutGroupBy(final SelectStatement selectStatement, final GroupByContext groupByContext) {
         if (groupByContext.getItems().isEmpty() && selectStatement.getProjections().isDistinctRow()) {
             int index = 0;

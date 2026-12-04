@@ -27,17 +27,19 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 从 {@link #newInstance} 可进入Proxy 后端执行的处理逻辑。
  * Select admin executor factory for openGauss.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class OpenGaussSelectAdminExecutorFactory {
     
     /**
+     * 满足 {@code systemTableQueryExecutor.isPresent()}时返回 {@code systemTableQueryExecutor}。
      * Create new instance of database admin executor.
      *
-     * @param selectStatementContext select statement context
-     * @param sql SQL
-     * @param parameters SQL parameters
+     * @param selectStatementContext 选择语句上下文 (select statement context)
+     * @param sql SQL (SQL)
+     * @param parameters 参数列表 (SQL parameters)
      * @return created instance
      */
     public static Optional<DatabaseAdminExecutor> newInstance(final SelectStatementContext selectStatementContext, final String sql, final List<Object> parameters) {

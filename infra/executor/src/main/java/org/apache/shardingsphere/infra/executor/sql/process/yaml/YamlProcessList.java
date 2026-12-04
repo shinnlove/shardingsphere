@@ -25,6 +25,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 保存 {@code ProcessList} 的 YAML 配置形态。可在 {@link org.apache.shardingsphere.infra.executor.sql.process.yaml.swapper.YamlProcessListSwapper#swapToYamlConfiguration} 查看构造位置。
  * YAML process list.
  */
 @Getter

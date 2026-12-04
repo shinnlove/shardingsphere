@@ -24,12 +24,14 @@ import java.util.Collection;
 import java.util.Map;
 
 /**
+ * 继承 {@link DatabaseTypedSPI}，声明更具体的接口契约。
  * Dialect kernel supported system table.
  */
 @SingletonSPI
 public interface DialectKernelSupportedSystemTable extends DatabaseTypedSPI {
     
     /**
+     * 取得Schema和表集合映射。
      * Get system database schema map.
      *
      * @return system database schema map

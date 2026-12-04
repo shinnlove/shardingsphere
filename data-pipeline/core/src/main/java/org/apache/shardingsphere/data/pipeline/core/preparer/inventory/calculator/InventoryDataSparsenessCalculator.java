@@ -27,6 +27,7 @@ import java.math.BigInteger;
 import java.math.RoundingMode;
 
 /**
+ * 从 {@link #isIntegerUniqueKeyDataSparse} 可进入数据管道的处理逻辑。
  * Inventory data sparseness calculator.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

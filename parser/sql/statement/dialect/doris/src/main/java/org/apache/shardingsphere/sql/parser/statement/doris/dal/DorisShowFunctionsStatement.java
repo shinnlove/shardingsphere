@@ -27,6 +27,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DA
 import java.util.Optional;
 
 /**
+ * 表示 {@code SHOW FUNCTIONS} 的语句模型。解析结果中的{@code global}、{@code full}、{@code builtin} 由这个节点保存。
  * Show functions statement for Doris.
  */
 @Getter
@@ -43,11 +44,17 @@ public final class DorisShowFunctionsStatement extends DALStatement {
     
     private ShowLikeSegment likeSegment;
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public DorisShowFunctionsStatement(final DatabaseType databaseType) {
         super(databaseType);
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get from database segment.
      *
      * @return from database segment
@@ -57,6 +64,7 @@ public final class DorisShowFunctionsStatement extends DALStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get like segment.
      *
      * @return like segment

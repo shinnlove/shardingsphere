@@ -30,10 +30,14 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
+ * 通过 {@link RuleConfigurationToDistSQLConverter} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code ReadwriteSplittingRuleConfiguration.class}。
  * Readwrite-splitting rule configuration to DistSQL converter.
  */
 public final class ReadwriteSplittingRuleConfigurationToDistSQLConverter implements RuleConfigurationToDistSQLConverter<ReadwriteSplittingRuleConfiguration> {
     
+    /**
+     * 此方法实现 {@link RuleConfigurationToDistSQLConverter#convert} 定义的契约.
+     */
     @Override
     public String convert(final ReadwriteSplittingRuleConfiguration ruleConfig) {
         return ruleConfig.getDataSourceGroups().isEmpty()
@@ -45,6 +49,13 @@ public final class ReadwriteSplittingRuleConfigurationToDistSQLConverter impleme
         return ruleConfig.getDataSourceGroups().stream().map(each -> convertReadWriteSplittingRule(each, ruleConfig.getLoadBalancers())).collect(Collectors.joining(DistSQLConstants.COMMA));
     }
     
+    /**
+     * 上层入口见 {@link #convertReadWriteSplittingRules}.
+     *
+     * @param dataSourceGroupRuleConfig 数据源分组规则配置
+     * @param loadBalancers load balancers
+     * @return {@code String} 类型的结果
+     */
     private String convertReadWriteSplittingRule(final ReadwriteSplittingDataSourceGroupRuleConfiguration dataSourceGroupRuleConfig, final Map<String, AlgorithmConfiguration> loadBalancers) {
         String readDataSourceNames = convertReadDataSourceNames(dataSourceGroupRuleConfig.getReadDataSourceNames());
         String transactionalReadQueryStrategy = dataSourceGroupRuleConfig.getTransactionalReadQueryStrategy().name();
@@ -57,11 +68,22 @@ public final class ReadwriteSplittingRuleConfigurationToDistSQLConverter impleme
         return readDataSourceNames.stream().map(each -> String.format(ReadwriteSplittingConvertDistSQLConstants.READ_DATA_SOURCE, each)).collect(Collectors.joining(DistSQLConstants.COMMA));
     }
     
+    /**
+     * 上层入口见 {@link #convertReadWriteSplittingRule}.
+     *
+     * @param algorithmConfig 算法配置
+     * @return {@code String} 类型的结果
+     */
     private String convertLoadBalancerType(final AlgorithmConfiguration algorithmConfig) {
         String loadBalancerType = AlgorithmDistSQLConverter.getAlgorithmType(algorithmConfig);
         return Strings.isNullOrEmpty(loadBalancerType) ? "" : DistSQLConstants.COMMA + System.lineSeparator() + loadBalancerType;
     }
     
+    /**
+     * 此实现的类型标识为 {@code ReadwriteSplittingRuleConfiguration.class}.
+     *
+     * @see RuleConfigurationToDistSQLConverter#getType
+     */
     @Override
     public Class<ReadwriteSplittingRuleConfiguration> getType() {
         return ReadwriteSplittingRuleConfiguration.class;

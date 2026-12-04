@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 枚举 数据管道中的{@code TableDataConsistencyCheckIgnoredType} 取值。
  * Table data consistency check ignored type.
  */
 @RequiredArgsConstructor

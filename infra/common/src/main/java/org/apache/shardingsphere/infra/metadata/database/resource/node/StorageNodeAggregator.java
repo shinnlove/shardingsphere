@@ -35,6 +35,7 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #aggregateDataSources} 可进入该类型的处理逻辑。
  * Storage node aggregator.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -72,6 +73,16 @@ public final class StorageNodeAggregator {
         return result;
     }
     
+    /**
+     * 取得存储节点.
+     *
+     * @param dataSourceName 数据源名称
+     * @param url 连接地址
+     * @param username 用户名
+     * @param databaseType 数据库方言类型
+     * @param isInstanceConnectionEnabled is instance connection enabled
+     * @return 存储节点
+     */
     private static StorageNode getStorageNode(final String dataSourceName, final String url, final String username,
                                               final DatabaseType databaseType, final boolean isInstanceConnectionEnabled) {
         try {

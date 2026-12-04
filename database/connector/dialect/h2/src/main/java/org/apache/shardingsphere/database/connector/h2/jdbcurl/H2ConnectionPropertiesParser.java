@@ -29,6 +29,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
+ * 通过 {@link ConnectionPropertiesParser} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "H2"}。
  * Connection properties parser of H2.
  */
 public final class H2ConnectionPropertiesParser implements ConnectionPropertiesParser {
@@ -41,6 +42,11 @@ public final class H2ConnectionPropertiesParser implements ConnectionPropertiesP
             + "(?<modelSslOrTcp>ssl:|tcp:)(//)?(?<hostname>[\\w\\-.]+)(:(?<port>\\d{1,4})/)?[/~\\w\\-.]+/(?<name>[\\-\\w]*)|"
             + "(?<modelFile>file:)[/~\\w\\-]+/(?<fileName>[\\-\\w]*));?\\S*", Pattern.CASE_INSENSITIVE);
     
+    /**
+     * 本方法包含 {@link UnrecognizedDatabaseURLException}、{@link ConnectionProperties}、{@link Property} 的构造逻辑.
+     *
+     * @see ConnectionPropertiesParser#parse
+     */
     @Override
     public ConnectionProperties parse(final String url, final String username, final String catalog) {
         Matcher matcher = URL_PATTERN.matcher(url);
@@ -48,16 +54,34 @@ public final class H2ConnectionPropertiesParser implements ConnectionPropertiesP
         return new ConnectionProperties(getHostname(matcher), getPort(matcher), getCatalog(matcher), null, PropertiesBuilder.build(new Property("model", getModel(matcher))));
     }
     
+    /**
+     * 上层入口见 {@link #parse}.
+     *
+     * @param matcher matcher
+     * @return {@code String} 类型的结果
+     */
     private String getHostname(final Matcher matcher) {
         String hostname = matcher.group("hostname");
         return null == hostname ? DEFAULT_HOST_NAME : hostname;
     }
     
+    /**
+     * 取得端口.
+     *
+     * @param matcher matcher
+     * @return 端口
+     */
     private int getPort(final Matcher matcher) {
         String port = matcher.group("port");
         return Strings.isNullOrEmpty(port) ? DEFAULT_PORT : Integer.parseInt(port);
     }
     
+    /**
+     * 名称有值时返回 {@code name}.
+     *
+     * @param matcher matcher
+     * @return {@code String} 类型的结果
+     */
     private static String getCatalog(final Matcher matcher) {
         String name = matcher.group("name");
         if (null != name) {
@@ -70,6 +94,12 @@ public final class H2ConnectionPropertiesParser implements ConnectionPropertiesP
         return matcher.group("catalog");
     }
     
+    /**
+     * {@code modelMem}有值时返回 {@code modelMem}.
+     *
+     * @param matcher matcher
+     * @return {@code String} 类型的结果
+     */
     private static String getModel(final Matcher matcher) {
         String modelMem = matcher.group("modelMem");
         if (null != modelMem) {
@@ -82,6 +112,11 @@ public final class H2ConnectionPropertiesParser implements ConnectionPropertiesP
         return matcher.group("modelFile");
     }
     
+    /**
+     * 适用的数据库方言为 {@code "H2"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "H2";

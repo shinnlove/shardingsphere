@@ -24,6 +24,7 @@ import org.apache.shardingsphere.mcp.support.database.capability.SupportedMCPMet
 import java.util.Set;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.core.tool.handler.metadata.SearchMetadataToolHandler#handle} 构造。
  * Search-metadata request.
  */
 @RequiredArgsConstructor

@@ -21,12 +21,19 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.sharding.exception.ShardingSQLException;
 
 /**
+ * 在 数据分片 路径上报告 {@code UnsupportedUpdatingShardingValue} 错误。可从 {@link org.apache.shardingsphere.sharding.route.engine.checker.dml.ShardingInsertRouteContextChecker#check}
+ * 的构造位置查看触发条件。
  * Unsupported updating sharding value exception.
  */
 public final class UnsupportedUpdatingShardingValueException extends ShardingSQLException {
     
     private static final long serialVersionUID = 2552228890146113383L;
     
+    /**
+     * 以 {@code XOpenSQLState.CHECK_OPTION_VIOLATION} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param tableName 表名
+     */
     public UnsupportedUpdatingShardingValueException(final String tableName) {
         super(XOpenSQLState.CHECK_OPTION_VIOLATION, 31, "Can not update sharding value for table '%s'.", tableName);
     }

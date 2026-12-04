@@ -32,10 +32,16 @@ import java.util.LinkedList;
 import java.util.Map;
 
 /**
+ * 通过 {@link DialectMetaDataLoader} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "Firebird"}。
  * Meta data loader for Firebird.
  */
 public final class FirebirdMetaDataLoader implements DialectMetaDataLoader {
     
+    /**
+     * 在处理过程中构造 {@link SchemaMetaData}.
+     *
+     * @see DialectMetaDataLoader#load
+     */
     @Override
     public Collection<SchemaMetaData> load(final MetaDataLoaderMaterial material) throws SQLException {
         Collection<TableMetaData> tableMetaData = new LinkedList<>();
@@ -47,6 +53,12 @@ public final class FirebirdMetaDataLoader implements DialectMetaDataLoader {
         return Collections.singleton(new SchemaMetaData(material.getDefaultSchemaName(), tableMetaData));
     }
     
+    /**
+     * 处理 {@code loadBlobColumns} 时使用 {@link FirebirdBlobColumnLoader}.
+     *
+     * @param material material
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void loadBlobColumns(final MetaDataLoaderMaterial material) throws SQLException {
         Map<String, Map<String, Integer>> blobColumns = new FirebirdBlobColumnLoader(material).load();
         for (String each : material.getActualTableNames()) {
@@ -54,6 +66,12 @@ public final class FirebirdMetaDataLoader implements DialectMetaDataLoader {
         }
     }
     
+    /**
+     * 处理 {@code loadNonFixedLengthColumnSizes} 时使用 {@link FirebirdNonFixedLengthColumnSizeLoader}.
+     *
+     * @param material material
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void loadNonFixedLengthColumnSizes(final MetaDataLoaderMaterial material) throws SQLException {
         Map<String, Map<String, Integer>> nonFixedColumnSizes = new FirebirdNonFixedLengthColumnSizeLoader(material).load();
         for (String each : material.getActualTableNames()) {
@@ -61,6 +79,11 @@ public final class FirebirdMetaDataLoader implements DialectMetaDataLoader {
         }
     }
     
+    /**
+     * 适用的数据库方言为 {@code "Firebird"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "Firebird";

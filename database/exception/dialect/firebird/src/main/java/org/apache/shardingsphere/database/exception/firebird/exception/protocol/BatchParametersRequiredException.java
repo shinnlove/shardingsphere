@@ -21,6 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.database.exception.core.exception.SQLDialectException;
 
 /**
+ * 报告 {@code BatchParametersRequired} 错误。
  * Batch parameters required exception for Firebird.
  */
 @Getter

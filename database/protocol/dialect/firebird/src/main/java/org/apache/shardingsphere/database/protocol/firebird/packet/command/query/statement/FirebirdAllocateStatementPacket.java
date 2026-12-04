@@ -22,6 +22,7 @@ import org.apache.shardingsphere.database.protocol.firebird.packet.command.Fireb
 import org.apache.shardingsphere.database.protocol.firebird.payload.FirebirdPacketPayload;
 
 /**
+ * 表示 {@code FirebirdAllocateStatement} 协议包。本类型的 {@link #write} 为空实现。
  * Firebird allocate statement packet.
  */
 @Getter
@@ -29,12 +30,18 @@ public final class FirebirdAllocateStatementPacket extends FirebirdCommandPacket
     
     private final int databaseId;
     
+    /**
+     * 由 {@code payload.readInt4()} 初始化 {@code databaseId}.
+     *
+     * @param payload 协议负载
+     */
     public FirebirdAllocateStatementPacket(final FirebirdPacketPayload payload) {
         payload.skipReserved(4);
         databaseId = payload.readInt4();
     }
     
     /**
+     * 返回固定值 {@code 8}。
      * Get length of packet.
      *
      * @return Length of packet
@@ -43,6 +50,11 @@ public final class FirebirdAllocateStatementPacket extends FirebirdCommandPacket
         return 8;
     }
     
+    /**
+     * 此包的写方法为空，调用时不向协议负载追加字段.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final FirebirdPacketPayload payload) {
     }

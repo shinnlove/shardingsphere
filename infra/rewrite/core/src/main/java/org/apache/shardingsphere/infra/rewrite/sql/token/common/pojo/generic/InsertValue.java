@@ -35,6 +35,7 @@ import java.util.Map;
 import java.util.StringJoiner;
 
 /**
+ * SQL 改写中的{@code InsertValue}，保存值集合、{@code substitutedSQLTokens}、{@code orderedAddedItems}。
  * Insert value.
  */
 @Getter
@@ -52,10 +53,11 @@ public class InsertValue {
     }
     
     /**
+     * 将调用交给 {@code substitutedSQLTokens.put}。
      * Put substituted SQL token.
      *
-     * @param index index
-     * @param sqlToken SQL token
+     * @param index 下标 (index)
+     * @param sqlToken SQL改写标记 (SQL token)
      */
     public void putSubstitutedSQLToken(final int index, final SQLToken sqlToken) {
         substitutedSQLTokens.put(index, sqlToken);
@@ -71,6 +73,9 @@ public class InsertValue {
         orderedAddedItems.computeIfAbsent(index, unused -> new LinkedList<>()).add(sqlToken);
     }
     
+    /**
+     * 返回值取自 {@code toString} 的调用结果，类型为 {@code String}.
+     */
     @Override
     public final String toString() {
         StringJoiner result = new StringJoiner(", ", "(", ")");
@@ -81,6 +86,12 @@ public class InsertValue {
         return result.toString();
     }
     
+    /**
+     * {@code currentAddedItems}为空时提前结束本次处理.
+     *
+     * @param index 下标
+     * @param joiner joiner
+     */
     private void getAddedItems(final int index, final StringJoiner joiner) {
         Collection<Object> currentAddedItems = orderedAddedItems.get(index);
         if (null == currentAddedItems) {
@@ -91,6 +102,13 @@ public class InsertValue {
         }
     }
     
+    /**
+     * 取得条目值.
+     *
+     * @param value 值
+     * @return 条目值
+     * @throws IllegalStateException 当前状态无法完成该操作
+     */
     private String getItemValue(final Object value) {
         if (value instanceof ExpressionSegment) {
             return doGetValue((ExpressionSegment) value);
@@ -102,9 +120,10 @@ public class InsertValue {
     }
     
     /**
+     * 取得值。
      * Get value.
      *
-     * @param index index
+     * @param index 下标 (index)
      * @return value
      */
     public String getValue(final int index) {
@@ -112,6 +131,12 @@ public class InsertValue {
         return null == substitutedSQLToken ? doGetValue(values.get(index)) : substitutedSQLToken.toString();
     }
     
+    /**
+     * 由 {@link #getItemValue} 和 {@link #getValue} 复用该处理步骤.
+     *
+     * @param expressionSegment 表达式片段
+     * @return {@code String} 类型的结果
+     */
     private String doGetValue(final ExpressionSegment expressionSegment) {
         if (expressionSegment instanceof ParameterMarkerExpressionSegment) {
             ParameterMarkerExpressionSegment segment = (ParameterMarkerExpressionSegment) expressionSegment;
@@ -127,6 +152,13 @@ public class InsertValue {
         return expressionSegment.getText();
     }
     
+    /**
+     * 取得字面量值.
+     *
+     * @param expressionSegment 表达式片段
+     * @param literals literals
+     * @return 字面量值
+     */
     private String getLiteralValue(final LiteralExpressionSegment expressionSegment, final Object literals) {
         if (null == literals) {
             return "NULL";

@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code ShardingStrategyResourceHandler}，保存{@code resourceKind}。
  * Sharding strategy resource handler.
  */
 public final class ShardingStrategyResourceHandler extends AbstractShardingResourceHandler {
@@ -37,6 +38,7 @@ public final class ShardingStrategyResourceHandler extends AbstractShardingResou
     }
     
     /**
+     * 创建 {@link ShardingStrategyResourceHandler} 作为返回值。
      * Create handler for default sharding strategy resources.
      *
      * @return sharding strategy resource handler
@@ -46,6 +48,7 @@ public final class ShardingStrategyResourceHandler extends AbstractShardingResou
     }
     
     /**
+     * 创建 {@link ShardingStrategyResourceHandler} 作为返回值。
      * Create handler for sharding key generator resources.
      *
      * @return sharding strategy resource handler
@@ -55,6 +58,7 @@ public final class ShardingStrategyResourceHandler extends AbstractShardingResou
     }
     
     /**
+     * 创建 {@link ShardingStrategyResourceHandler} 作为返回值。
      * Create handler for a sharding key generator resource.
      *
      * @return sharding strategy resource handler
@@ -64,6 +68,7 @@ public final class ShardingStrategyResourceHandler extends AbstractShardingResou
     }
     
     /**
+     * 创建 {@link ShardingStrategyResourceHandler} 作为返回值。
      * Create handler for sharding key generate strategy resources.
      *
      * @return sharding strategy resource handler
@@ -73,6 +78,7 @@ public final class ShardingStrategyResourceHandler extends AbstractShardingResou
     }
     
     /**
+     * 创建 {@link ShardingStrategyResourceHandler} 作为返回值。
      * Create handler for a sharding key generate strategy resource.
      *
      * @return sharding strategy resource handler
@@ -82,6 +88,7 @@ public final class ShardingStrategyResourceHandler extends AbstractShardingResou
     }
     
     /**
+     * 创建 {@link ShardingStrategyResourceHandler} 作为返回值。
      * Create handler for unused sharding key generator resources.
      *
      * @return sharding strategy resource handler
@@ -91,6 +98,7 @@ public final class ShardingStrategyResourceHandler extends AbstractShardingResou
     }
     
     /**
+     * 创建 {@link ShardingStrategyResourceHandler} 作为返回值。
      * Create handler for table rules that use a sharding key generator.
      *
      * @return sharding strategy resource handler
@@ -99,6 +107,9 @@ public final class ShardingStrategyResourceHandler extends AbstractShardingResou
         return new ShardingStrategyResourceHandler(ShardingFeatureDefinition.KEY_GENERATOR_USED_TABLE_RULES_RESOURCE_URI, ResourceKind.KEY_GENERATOR_USED_TABLE_RULES);
     }
     
+    /**
+     * 此方法实现 {@link AbstractShardingResourceHandler#query} 定义的契约.
+     */
     @Override
     protected List<Map<String, Object>> query(final MCPFeatureRequestContext requestContext, final MCPResourceURIVariables uriVariables) {
         String databaseName = uriVariables.getValue("database");
@@ -115,6 +126,9 @@ public final class ShardingStrategyResourceHandler extends AbstractShardingResou
         };
     }
     
+    /**
+     * 枚举 MCP 服务中的{@code ResourceKind} 取值.
+     */
     enum ResourceKind {
         
         DEFAULT_STRATEGY, KEY_GENERATORS, KEY_GENERATOR, KEY_GENERATE_STRATEGIES, KEY_GENERATE_STRATEGY, UNUSED_KEY_GENERATORS, KEY_GENERATOR_USED_TABLE_RULES

@@ -30,11 +30,13 @@ import java.sql.SQLException;
 import java.util.Properties;
 
 /**
+ * 从 {@link #createConnection} 可进入数据管道的处理逻辑。
  * PostgreSQL logical replication.
  */
 public final class PostgreSQLLogicalReplication {
     
     /**
+     * 创建连接。
      * Create connection.
      *
      * @param pipelineDataSourceConfig pipeline data source configuration

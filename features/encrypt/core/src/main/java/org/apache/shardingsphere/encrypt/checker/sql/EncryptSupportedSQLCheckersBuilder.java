@@ -35,6 +35,7 @@ import java.util.Arrays;
 import java.util.Collection;
 
 /**
+ * 通过 {@link SupportedSQLCheckersBuilder} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code EncryptRule.class}。
  * Encrypt SQL supported checker factory.
  */
 public final class EncryptSupportedSQLCheckersBuilder implements SupportedSQLCheckersBuilder<EncryptRule> {
@@ -49,17 +50,32 @@ public final class EncryptSupportedSQLCheckersBuilder implements SupportedSQLChe
             new EncryptInsertSelectSupportedChecker(),
             new EncryptOpenQuerySupportedChecker());
     
+    /**
+     * 返回当前保存的 {@code supportedSQLCheckers}.
+     *
+     * @see SupportedSQLCheckersBuilder#getSupportedSQLCheckers
+     */
     @HighFrequencyInvocation
     @Override
     public Collection<SupportedSQLChecker<?, EncryptRule>> getSupportedSQLCheckers() {
         return supportedSQLCheckers;
     }
     
+    /**
+     * 排序值为 {@code EncryptOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return EncryptOrder.ORDER;
     }
     
+    /**
+     * 匹配的目标类型为 {@code EncryptRule.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<EncryptRule> getTypeClass() {
         return EncryptRule.class;

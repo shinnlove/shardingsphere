@@ -21,12 +21,16 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.sharding.exception.ShardingSQLException;
 
 /**
+ * 在 数据分片 路径上报告 {@code InvalidShardingStrategyConfigCount} 错误。
  * Invalid sharding strategy config count exception.
  */
 public final class InvalidShardingStrategyConfigCountException extends ShardingSQLException {
     
     private static final long serialVersionUID = 9006408233608414517L;
     
+    /**
+     * 以 {@code XOpenSQLState.CHECK_OPTION_VIOLATION} 标记该异常所属的 SQL 错误类别.
+     */
     public InvalidShardingStrategyConfigCountException() {
         super(XOpenSQLState.CHECK_OPTION_VIOLATION, 11, "Only allowed 0 or 1 sharding strategy configuration.");
     }

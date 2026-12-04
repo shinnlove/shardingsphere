@@ -36,12 +36,18 @@ import org.apache.shardingsphere.infra.spi.type.typed.TypedSPILoader;
 import org.apache.shardingsphere.mode.manager.ContextManager;
 
 /**
+ * 执行与 {@link AlterTransmissionRuleStatement} 对应的 DistSQL 更新操作。通过 {@link DistSQLUpdateExecutor} 的 SPI 描述文件注册。
  * Alter transmission rule executor.
  */
 public final class AlterTransmissionRuleExecutor implements DistSQLUpdateExecutor<AlterTransmissionRuleStatement> {
     
     private final PipelineProcessConfigurationPersistService processConfigPersistService = new PipelineProcessConfigurationPersistService();
     
+    /**
+     * 本方法包含 {@link PipelineInvalidParameterException}、{@link PipelineContextKey} 的构造逻辑.
+     *
+     * @see DistSQLUpdateExecutor#executeUpdate
+     */
     @Override
     public void executeUpdate(final AlterTransmissionRuleStatement sqlStatement, final ContextManager contextManager) {
         PipelineProcessConfiguration processConfig = convertToProcessConfiguration(sqlStatement.getProcessConfigSegment());
@@ -53,6 +59,12 @@ public final class AlterTransmissionRuleExecutor implements DistSQLUpdateExecuto
         processConfigPersistService.persist(new PipelineContextKey(InstanceType.PROXY), jobType, processConfig);
     }
     
+    /**
+     * 创建 {@link PipelineProcessConfiguration} 作为返回值.
+     *
+     * @param segment 语句片段
+     * @return {@code PipelineProcessConfiguration} 类型的结果
+     */
     private PipelineProcessConfiguration convertToProcessConfiguration(final TransmissionRuleSegment segment) {
         return new PipelineProcessConfiguration(
                 convertToReadConfiguration(segment.getReadSegment()), convertToWriteConfiguration(segment.getWriteSegment()), convertToAlgorithm(segment.getStreamChannel()));
@@ -68,10 +80,21 @@ public final class AlterTransmissionRuleExecutor implements DistSQLUpdateExecuto
         return null == writeSegment ? null : new PipelineWriteConfiguration(writeSegment.getWorkerThread(), writeSegment.getBatchSize(), convertToAlgorithm(writeSegment.getRateLimiter()));
     }
     
+    /**
+     * 转换到算法.构造过程使用 {@link AlgorithmConfiguration}.
+     *
+     * @param algorithmSegment 算法片段
+     * @return {@code AlgorithmConfiguration} 类型的结果
+     */
     private AlgorithmConfiguration convertToAlgorithm(final AlgorithmSegment algorithmSegment) {
         return null == algorithmSegment ? null : new AlgorithmConfiguration(algorithmSegment.getName(), algorithmSegment.getProps());
     }
     
+    /**
+     * 此实现的类型标识为 {@code AlterTransmissionRuleStatement.class}.
+     *
+     * @see DistSQLUpdateExecutor#getType
+     */
     @Override
     public Class<AlterTransmissionRuleStatement> getType() {
         return AlterTransmissionRuleStatement.class;

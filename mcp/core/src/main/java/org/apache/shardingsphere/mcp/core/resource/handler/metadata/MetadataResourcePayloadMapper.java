@@ -36,6 +36,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 由 {@link MetadataResourceHandler#handle} 构造。
  * Metadata resource payload mapper.
  */
 @RequiredArgsConstructor
@@ -80,6 +81,12 @@ public final class MetadataResourcePayloadMapper {
         return item;
     }
     
+    /**
+     * 创建数据库协议负载.
+     *
+     * @param databaseProfile database profile
+     * @return 结果
+     */
     private Map<String, Object> createDatabasePayload(final RuntimeDatabaseProfile databaseProfile) {
         Map<String, Object> result = new LinkedHashMap<>(4, 1F);
         result.put("database", databaseProfile.getDatabase());
@@ -91,6 +98,14 @@ public final class MetadataResourcePayloadMapper {
         return result;
     }
     
+    /**
+     * 创建Schema协议负载.
+     *
+     * @param database 数据库
+     * @param schema Schema
+     * @param detail 明细
+     * @return 结果
+     */
     private Map<String, Object> createSchemaPayload(final String database, final ShardingSphereSchema schema, final boolean detail) {
         Map<String, Object> result = new LinkedHashMap<>(5, 1F);
         result.put("database", database);
@@ -110,6 +125,15 @@ public final class MetadataResourcePayloadMapper {
         return result;
     }
     
+    /**
+     * 创建表协议负载.
+     *
+     * @param database 数据库
+     * @param schema Schema
+     * @param table 表
+     * @param detail 明细
+     * @return 结果
+     */
     private Map<String, Object> createTablePayload(final String database, final String schema, final ShardingSphereTable table, final boolean detail) {
         Map<String, Object> result = new LinkedHashMap<>(5, 1F);
         result.put("database", database);
@@ -125,6 +149,15 @@ public final class MetadataResourcePayloadMapper {
         return result;
     }
     
+    /**
+     * 由 {@link #mapItem} 和 {@link #createSchemaPayload} 复用该处理步骤.
+     *
+     * @param database 数据库
+     * @param schema Schema
+     * @param view view
+     * @param detail 明细
+     * @return 结果
+     */
     private Map<String, Object> createViewPayload(final String database, final String schema, final ShardingSphereTable view, final boolean detail) {
         Map<String, Object> result = new LinkedHashMap<>(4, 1F);
         result.put("database", database);
@@ -137,10 +170,26 @@ public final class MetadataResourcePayloadMapper {
         return result;
     }
     
+    /**
+     * 创建列协议负载.
+     *
+     * @param column 列
+     * @return 按键组织的结果映射
+     */
     private Map<String, Object> createColumnPayload(final MCPColumnMetadata column) {
         return createColumnPayload(getDatabase(), getSchema(), getVariable("table"), getVariable("view"), column);
     }
     
+    /**
+     * 创建列协议负载.
+     *
+     * @param database 数据库
+     * @param schema Schema
+     * @param table 表
+     * @param view view
+     * @param column 列
+     * @return 结果
+     */
     private Map<String, Object> createColumnPayload(final String database, final String schema, final String table, final String view, final MCPColumnMetadata column) {
         Map<String, Object> result = new LinkedHashMap<>(9, 1F);
         result.put("database", database);
@@ -155,10 +204,25 @@ public final class MetadataResourcePayloadMapper {
         return result;
     }
     
+    /**
+     * 创建索引协议负载.
+     *
+     * @param index 下标
+     * @return 按键组织的结果映射
+     */
     private Map<String, Object> createIndexPayload(final ShardingSphereIndex index) {
         return createIndexPayload(getDatabase(), getSchema(), getVariable("table"), index);
     }
     
+    /**
+     * 创建索引协议负载.
+     *
+     * @param database 数据库
+     * @param schema Schema
+     * @param table 表
+     * @param index 下标
+     * @return 结果
+     */
     private Map<String, Object> createIndexPayload(final String database, final String schema, final String table, final ShardingSphereIndex index) {
         Map<String, Object> result = new LinkedHashMap<>(6, 1F);
         result.put("database", database);
@@ -170,6 +234,12 @@ public final class MetadataResourcePayloadMapper {
         return result;
     }
     
+    /**
+     * 创建序列协议负载.
+     *
+     * @param sequence 序列
+     * @return 结果
+     */
     private Map<String, Object> createSequencePayload(final MCPSequenceMetadata sequence) {
         Map<String, Object> result = new LinkedHashMap<>(3, 1F);
         result.put("database", sequence.getDatabase());
@@ -178,14 +248,30 @@ public final class MetadataResourcePayloadMapper {
         return result;
     }
     
+    /**
+     * 取 {@code getVariable} 的返回值作为本次调用结果.
+     *
+     * @return 数据库
+     */
     private String getDatabase() {
         return getVariable("database");
     }
     
+    /**
+     * 取 {@code getVariable} 的返回值作为本次调用结果.
+     *
+     * @return Schema
+     */
     private String getSchema() {
         return getVariable("schema");
     }
     
+    /**
+     * 由 {@link #getDatabase} 和 {@link #getSchema} 复用该处理步骤.
+     *
+     * @param variableName variable name
+     * @return {@code String} 类型的结果
+     */
     private String getVariable(final String variableName) {
         return uriVariables.containsVariable(variableName) ? uriVariables.getValue(variableName) : "";
     }

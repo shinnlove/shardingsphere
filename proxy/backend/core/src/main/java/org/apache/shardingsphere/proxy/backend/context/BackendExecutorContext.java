@@ -23,6 +23,7 @@ import org.apache.shardingsphere.infra.config.props.ConfigurationPropertyKey;
 import org.apache.shardingsphere.infra.executor.kernel.ExecutorEngine;
 
 /**
+ * Proxy 后端执行中的{@code BackendExecutorContext}，保存{@code executorEngine}、{@code lifecycleState}。
  * Backend executor context.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -35,6 +36,7 @@ public final class BackendExecutorContext {
     private LifecycleState lifecycleState = LifecycleState.UNINITIALIZED;
     
     /**
+     * 返回当前保存的 {@code INSTANCE}。
      * Get executor context instance.
      *
      * @return instance of executor context
@@ -57,6 +59,7 @@ public final class BackendExecutorContext {
     }
     
     /**
+     * 满足 {@code LifecycleState.RUNNING != lifecycleState}时抛出 {@code IllegalStateException}。
      * Get executor engine.
      *
      * @return executor engine
@@ -92,6 +95,9 @@ public final class BackendExecutorContext {
         }
     }
     
+    /**
+     * 枚举 Proxy 后端执行中的{@code LifecycleState} 取值.
+     */
     private enum LifecycleState {
         
         UNINITIALIZED,

@@ -24,6 +24,7 @@ import org.apache.shardingsphere.mode.node.rule.tuple.annotation.RuleNodeTupleEn
 import org.apache.shardingsphere.sqlfederation.config.SQLFederationRuleConfiguration;
 
 /**
+ * 保存 {@code SQLFederationRule} 的 YAML 配置形态。可在 {@link org.apache.shardingsphere.sqlfederation.yaml.swapper.YamlSQLFederationRuleConfigurationSwapper#swapToYamlConfiguration} 查看构造位置。
  * SQL federation rule configuration for YAML.
  */
 @RuleNodeTupleEntity(value = "sql_federation", leaf = true)
@@ -37,6 +38,11 @@ public final class YamlSQLFederationRuleConfiguration implements YamlGlobalRuleC
     
     private String providerType;
     
+    /**
+     * 返回固定值 {@code SQLFederationRuleConfiguration.class}.
+     *
+     * @see org.apache.shardingsphere.infra.yaml.config.pojo.rule.YamlRuleConfiguration#getRuleConfigurationType
+     */
     @Override
     public Class<SQLFederationRuleConfiguration> getRuleConfigurationType() {
         return SQLFederationRuleConfiguration.class;

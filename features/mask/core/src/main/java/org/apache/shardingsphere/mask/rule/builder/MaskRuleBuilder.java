@@ -29,21 +29,37 @@ import org.apache.shardingsphere.mask.rule.MaskRule;
 import java.util.Collection;
 
 /**
+ * 通过 {@link DatabaseRuleBuilder} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code MaskRuleConfiguration.class}。
  * Mask rule builder.
  */
 public final class MaskRuleBuilder implements DatabaseRuleBuilder<MaskRuleConfiguration> {
     
+    /**
+     * 创建 {@link MaskRule} 作为返回值.
+     *
+     * @see DatabaseRuleBuilder#build
+     */
     @Override
     public MaskRule build(final MaskRuleConfiguration ruleConfig, final String databaseName, final DatabaseType protocolType,
                           final ResourceMetaData resourceMetaData, final Collection<ShardingSphereRule> builtRules, final ComputeNodeInstanceContext computeNodeInstanceContext) {
         return new MaskRule(ruleConfig);
     }
     
+    /**
+     * 排序值为 {@code MaskOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return MaskOrder.ORDER;
     }
     
+    /**
+     * 匹配的目标类型为 {@code MaskRuleConfiguration.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<MaskRuleConfiguration> getTypeClass() {
         return MaskRuleConfiguration.class;

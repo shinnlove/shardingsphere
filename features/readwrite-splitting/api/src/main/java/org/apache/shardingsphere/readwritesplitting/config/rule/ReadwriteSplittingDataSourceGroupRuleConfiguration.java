@@ -27,6 +27,7 @@ import javax.validation.constraints.NotNull;
 import java.util.List;
 
 /**
+ * 读写分离中的{@code ReadwriteSplittingDataSourceGroupRuleConfiguration}，保存名称、{@code writeDataSourceName}、{@code readDataSourceNames}。
  * Readwrite-splitting data source group rule configuration.
  */
 @RequiredArgsConstructor

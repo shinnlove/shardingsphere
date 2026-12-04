@@ -34,25 +34,40 @@ import java.util.Collection;
 import java.util.List;
 
 /**
+ * 通过 {@link org.apache.shardingsphere.mcp.api.MCPHandlerProvider} 服务描述文件注册的提供者。
  * Encrypt MCP handler provider.
  */
 public final class EncryptMCPHandlerProvider implements MCPWorkflowDefinitionProvider {
     
+    /**
+     * 此方法实现 {@link org.apache.shardingsphere.mcp.api.MCPHandlerProvider#getResourceHandlers} 定义的契约.
+     */
     @Override
     public Collection<MCPResourceHandler<?>> getResourceHandlers() {
         return List.of(new EncryptAlgorithmsHandler(), new EncryptRulesHandler(), new EncryptRuleHandler());
     }
     
+    /**
+     * 此方法实现 {@link org.apache.shardingsphere.mcp.api.MCPHandlerProvider#getToolHandlers} 定义的契约.
+     */
     @Override
     public Collection<MCPToolHandler<?>> getToolHandlers() {
         return List.of(new PlanEncryptRuleToolHandler());
     }
     
+    /**
+     * 此方法实现 {@link org.apache.shardingsphere.mcp.api.MCPHandlerProvider#getCompletionHandlers} 定义的契约.
+     */
     @Override
     public Collection<MCPCompletionHandler<?>> getCompletionHandlers() {
         return List.of(new EncryptAlgorithmCompletionHandler());
     }
     
+    /**
+     * 处理 {@code getWorkflowDefinitions} 时使用 {@link EncryptWorkflowValidationService}、{@link WorkflowRuntimeDefinition}.
+     *
+     * @see MCPWorkflowDefinitionProvider#getWorkflowDefinitions
+     */
     @Override
     public Collection<WorkflowRuntimeDefinition> getWorkflowDefinitions() {
         EncryptWorkflowValidationService validationService = new EncryptWorkflowValidationService();

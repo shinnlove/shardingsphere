@@ -44,6 +44,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 枚举 数据库线协议中的{@code PostgreSQLBinaryColumnType} 取值。
  * Binary column type for PostgreSQL.
  */
 @RequiredArgsConstructor
@@ -211,10 +212,11 @@ public enum PostgreSQLBinaryColumnType implements BinaryColumnType {
     }
     
     /**
+     * 满足 {@code isBit(jdbcType, columnTypeName)}时返回 {@code BIT}。
      * Value of JDBC type.
      *
      * @param jdbcType JDBC type
-     * @param columnTypeName column type name
+     * @param columnTypeName 列类型名称 (column type name)
      * @return PostgreSQL column type enum
      */
     public static PostgreSQLBinaryColumnType valueOfJDBCType(final int jdbcType, final String columnTypeName) {
@@ -231,10 +233,11 @@ public enum PostgreSQLBinaryColumnType implements BinaryColumnType {
     }
     
     /**
+     * 最终按 {@code Types.BIT == jdbcType && "bit".equalsIgnoreCase(columnTypeName)} 判断。
      * Check if pg PostgreSQL type.
      *
      * @param jdbcType JDBC type
-     * @param columnTypeName column type name
+     * @param columnTypeName 列类型名称 (column type name)
      * @return whether is PostgreSQL bit
      */
     public static boolean isBit(final int jdbcType, final String columnTypeName) {
@@ -242,10 +245,11 @@ public enum PostgreSQLBinaryColumnType implements BinaryColumnType {
     }
     
     /**
+     * 最终按 {@code Types.BIT == jdbcType && "bool".equalsIgnoreCase(columnTypeName)} 判断。
      * Check if PostgreSQL bit type.
      *
      * @param jdbcType JDBC type
-     * @param columnTypeName column type name
+     * @param columnTypeName 列类型名称 (column type name)
      * @return whether is PostgreSQL bit
      */
     public static boolean isBool(final int jdbcType, final String columnTypeName) {
@@ -253,10 +257,11 @@ public enum PostgreSQLBinaryColumnType implements BinaryColumnType {
     }
     
     /**
+     * 最终按 {@code Types.OTHER == jdbcType && "uuid".equalsIgnoreCase(columnTypeName)} 判断。
      * Check if PostgreSQL is UUID type.
      *
      * @param jdbcType JDBC type
-     * @param columnTypeName column type name
+     * @param columnTypeName 列类型名称 (column type name)
      * @return whether it is PostgreSQL UUID
      */
     public static boolean isUUID(final int jdbcType, final String columnTypeName) {
@@ -264,9 +269,10 @@ public enum PostgreSQLBinaryColumnType implements BinaryColumnType {
     }
     
     /**
+     * 校验失败的分支使用 {@code DatabaseProtocolException} 说明失败原因。
      * Value of.
      *
-     * @param value value
+     * @param value 值 (value)
      * @return PostgreSQL column type
      * @throws DatabaseProtocolException database protocol exception
      */

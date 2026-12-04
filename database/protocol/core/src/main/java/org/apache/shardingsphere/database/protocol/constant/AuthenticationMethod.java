@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.database.protocol.constant;
 
 /**
+ * 定义 数据库线协议中的{@code AuthenticationMethod} 契约。
  * Authentication method.
  */
 public interface AuthenticationMethod {

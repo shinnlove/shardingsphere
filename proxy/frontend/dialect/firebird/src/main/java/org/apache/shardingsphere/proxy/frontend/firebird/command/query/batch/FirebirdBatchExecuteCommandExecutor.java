@@ -35,13 +35,22 @@ import java.sql.SQLException;
 import java.util.Collection;
 import java.util.Collections;
 
+/**
+ * 由 {@link org.apache.shardingsphere.proxy.frontend.firebird.command.FirebirdCommandExecutorFactory#newInstance} 构造.调用方可通过 {@link CommandExecutor} 的契约使用该实现.
+ */
 @RequiredArgsConstructor
 public final class FirebirdBatchExecuteCommandExecutor implements CommandExecutor {
     
     private final FirebirdBatchExecuteCommandPacket packet;
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
+    /**
+     * 本方法包含 {@link InvalidBatchHandleException}、{@link FirebirdBatchCompletionStateResponse}、{@link FirebirdBatchedStatementsExecutor} 的构造逻辑.
+     *
+     * @see CommandExecutor#execute
+     */
     @Override
     public Collection<DatabasePacket> execute() throws SQLException {
         FirebirdBatchStatementManager batchStatementManager = FirebirdBatchStatementManager.getInstance();
@@ -59,11 +68,21 @@ public final class FirebirdBatchExecuteCommandExecutor implements CommandExecuto
         return Collections.singleton(createResponse(completion, batchStatement.isRecordCounts()));
     }
     
+    /**
+     * 将调用交给 {@code ShardingSpherePreconditions.checkState}.
+     */
     private void validateTransactionHandle() {
         ShardingSpherePreconditions.checkState(FirebirdTransactionIdGenerator.getInstance().isTransactionActive(connectionSession.getConnectionId(), packet.getTransactionHandle()),
                 () -> new InvalidTransactionHandleException(packet.getTransactionHandle()));
     }
     
+    /**
+     * 创建响应.构造过程使用 {@link FirebirdBatchCompletionStateResponse}.
+     *
+     * @param completion completion
+     * @param recordCounts record counts
+     * @return 结果
+     */
     private FirebirdBatchCompletionStateResponse createResponse(final FirebirdBatchCompletion completion, final boolean recordCounts) {
         FirebirdBatchCompletionStateResponse result = new FirebirdBatchCompletionStateResponse()
                 .setHandle(packet.getStatementHandle())

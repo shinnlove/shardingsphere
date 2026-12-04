@@ -44,6 +44,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.route.engine.type.ShardingRouteEngineFactory#getDALRouteEngine} 构造。调用方可通过 {@link ShardingRouteEngine} 的契约使用该实现。
  * Sharding unicast route engine.
  */
 @RequiredArgsConstructor
@@ -53,8 +54,14 @@ public final class ShardingUnicastRouteEngine implements ShardingRouteEngine {
     
     private final Collection<String> logicTables;
     
+    /** 连接级上下文.  */
     private final ConnectionContext connectionContext;
     
+    /**
+     * 处理 {@code route} 时使用 {@link RouteContext}、{@link RouteMapper}.
+     *
+     * @see ShardingRouteEngine#route
+     */
     @Override
     public RouteContext route(final ShardingRule shardingRule) {
         RouteContext result = new RouteContext();
@@ -77,6 +84,12 @@ public final class ShardingUnicastRouteEngine implements ShardingRouteEngine {
         return result;
     }
     
+    /**
+     * 取得数据源名.
+     *
+     * @param dataSourceNames 数据源名称集合
+     * @return 数据源名
+     */
     private String getDataSourceName(final Collection<String> dataSourceNames) {
         return sqlStatement.getAttributes().findAttribute(CursorSQLStatementAttribute.class).isPresent() || isViewStatementContext(sqlStatement)
                 ? dataSourceNames.iterator().next()
@@ -87,6 +100,13 @@ public final class ShardingUnicastRouteEngine implements ShardingRouteEngine {
         return sqlStatement instanceof CreateViewStatement || sqlStatement instanceof AlterViewStatement || sqlStatement instanceof DropViewStatement;
     }
     
+    /**
+     * {@code availableDataSourceNames}为空时抛出 {@code DataSourceIntersectionNotFoundException}.
+     *
+     * @param routeContext 本次请求的路由映射
+     * @param shardingRule 运行时分片规则
+     * @throws DataSourceIntersectionNotFoundException 命中方法体中的异常分支
+     */
     private void routeWithMultipleTables(final RouteContext routeContext, final ShardingRule shardingRule) {
         List<RouteMapper> tableMappers = new ArrayList<>(logicTables.size());
         Set<String> availableDataSourceNames = Collections.emptySet();
@@ -111,6 +131,12 @@ public final class ShardingUnicastRouteEngine implements ShardingRouteEngine {
         routeContext.getRouteUnits().add(new RouteUnit(new RouteMapper(dataSourceName, dataSourceName), tableMappers));
     }
     
+    /**
+     * 上层入口见 {@link #getDataSourceName}.
+     *
+     * @param dataSourceNames 数据源名称集合
+     * @return {@code String} 类型的结果
+     */
     private String getRandomDataSourceName(final Collection<String> dataSourceNames) {
         Collection<String> usedDataSourceNames = connectionContext.getUsedDataSourceNames();
         List<String> availableDataSourceNames = new ArrayList<>(usedDataSourceNames.isEmpty() ? dataSourceNames : usedDataSourceNames);

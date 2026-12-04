@@ -26,6 +26,7 @@ import org.apache.shardingsphere.mode.node.rule.tuple.annotation.RuleNodeTupleEn
 import java.util.Properties;
 
 /**
+ * 保存 {@code GlobalClockRule} 的 YAML 配置形态。可在 {@link org.apache.shardingsphere.globalclock.yaml.swapper.YamlGlobalClockRuleConfigurationSwapper#swapToYamlConfiguration} 查看构造位置。
  * Global clock rule configuration for YAML.
  */
 @RuleNodeTupleEntity(value = "global_clock", leaf = true)
@@ -39,8 +40,14 @@ public final class YamlGlobalClockRuleConfiguration implements YamlGlobalRuleCon
     
     private boolean enabled;
     
+    /** 配置属性.  */
     private Properties props = new Properties();
     
+    /**
+     * 返回固定值 {@code GlobalClockRuleConfiguration.class}.
+     *
+     * @see org.apache.shardingsphere.infra.yaml.config.pojo.rule.YamlRuleConfiguration#getRuleConfigurationType
+     */
     @Override
     public Class<GlobalClockRuleConfiguration> getRuleConfigurationType() {
         return GlobalClockRuleConfiguration.class;

@@ -26,6 +26,7 @@ import java.net.SocketException;
 import java.util.Enumeration;
 
 /**
+ * {@code IpUtils}，保存{@code cachedIpAddress}。
  * IP utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -34,6 +35,7 @@ public final class IpUtils {
     private static volatile String cachedIpAddress;
     
     /**
+     * {@code cachedIpAddress}有值时返回 {@code cachedIpAddress}。
      * Get localhost IP address, maybe get of router.
      *
      * @return IP address of localhost, return unknown if exception occur. 
@@ -76,6 +78,12 @@ public final class IpUtils {
         return ipAddress.isSiteLocalAddress() && !ipAddress.isLoopbackAddress() && !isV6IpAddress(ipAddress);
     }
     
+    /**
+     * 最终按 {@code ipAddress.getHostAddress().contains(":")} 判断.
+     *
+     * @param ipAddress ip address
+     * @return 条件满足时返回 true
+     */
     private static boolean isV6IpAddress(final InetAddress ipAddress) {
         return ipAddress.getHostAddress().contains(":");
     }

@@ -34,6 +34,8 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.job.executor.DistributedPipelineJobExecutor#createTransmissionProcessContext} 构造。调用方可通过
+ * {@link PipelineMetaDataPersistService} 的契约使用该实现。
  * Pipeline process configuration persist service.
  */
 public final class PipelineProcessConfigurationPersistService implements PipelineMetaDataPersistService<PipelineProcessConfiguration> {
@@ -42,6 +44,11 @@ public final class PipelineProcessConfigurationPersistService implements Pipelin
     
     private final YamlPipelineProcessConfigurationSwapper swapper = new YamlPipelineProcessConfigurationSwapper();
     
+    /**
+     * 满足 {@code Strings.isNullOrEmpty(yamlText)}时返回 {@code null}.
+     *
+     * @see PipelineMetaDataPersistService#load
+     */
     @Override
     public PipelineProcessConfiguration load(final PipelineContextKey contextKey, final String jobType) {
         String yamlText = PipelineAPIFactory.getPipelineGovernanceFacade(contextKey).getMetaDataFacade().getProcessConfiguration().load(jobType);
@@ -54,6 +61,9 @@ public final class PipelineProcessConfigurationPersistService implements Pipelin
         return result;
     }
     
+    /**
+     * 此方法实现 {@link PipelineMetaDataPersistService#persist} 定义的契约.
+     */
     @Override
     public void persist(final PipelineContextKey contextKey, final String jobType, final PipelineProcessConfiguration processConfig) {
         validate(processConfig);
@@ -61,6 +71,11 @@ public final class PipelineProcessConfigurationPersistService implements Pipelin
         PipelineAPIFactory.getPipelineGovernanceFacade(contextKey).getMetaDataFacade().getProcessConfiguration().persist(jobType, yamlText);
     }
     
+    /**
+     * {@code processConfig}为空时提前结束本次处理.
+     *
+     * @param processConfig 处理配置
+     */
     private void validate(final PipelineProcessConfiguration processConfig) {
         if (null == processConfig) {
             return;

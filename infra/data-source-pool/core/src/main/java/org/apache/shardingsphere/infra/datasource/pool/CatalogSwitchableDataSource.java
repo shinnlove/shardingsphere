@@ -29,6 +29,7 @@ import java.sql.SQLFeatureNotSupportedException;
 import java.util.logging.Logger;
 
 /**
+ * {@code CatalogSwitchableDataSource}，保存数据源、{@code catalog}、连接地址。
  * Catalog switchable data source.
  */
 @RequiredArgsConstructor
@@ -42,6 +43,9 @@ public final class CatalogSwitchableDataSource implements DataSource, AutoClosea
     @Getter
     private final String url;
     
+    /**
+     * 取得连接.
+     */
     @Override
     public Connection getConnection() throws SQLException {
         Connection result = dataSource.getConnection();
@@ -59,46 +63,73 @@ public final class CatalogSwitchableDataSource implements DataSource, AutoClosea
         return result;
     }
     
+    /**
+     * 取 {@code getConnection} 的返回值作为本次调用结果.
+     */
     @Override
     public Connection getConnection(final String username, final String password) throws SQLException {
         return getConnection();
     }
     
+    /**
+     * 取 {@code dataSource.getLogWriter} 的返回值作为本次调用结果.
+     */
     @Override
     public PrintWriter getLogWriter() throws SQLException {
         return dataSource.getLogWriter();
     }
     
+    /**
+     * 将调用交给 {@code dataSource.setLogWriter}.
+     */
     @Override
     public void setLogWriter(final PrintWriter out) throws SQLException {
         dataSource.setLogWriter(out);
     }
     
+    /**
+     * 将调用交给 {@code dataSource.setLoginTimeout}.
+     */
     @Override
     public void setLoginTimeout(final int seconds) throws SQLException {
         dataSource.setLoginTimeout(seconds);
     }
     
+    /**
+     * 取 {@code dataSource.getLoginTimeout} 的返回值作为本次调用结果.
+     */
     @Override
     public int getLoginTimeout() throws SQLException {
         return dataSource.getLoginTimeout();
     }
     
+    /**
+     * 取 {@code dataSource.getParentLogger} 的返回值作为本次调用结果.
+     */
     @Override
     public Logger getParentLogger() throws SQLFeatureNotSupportedException {
         return dataSource.getParentLogger();
     }
     
+    /**
+     * 取 {@code dataSource.unwrap} 的返回值作为本次调用结果.
+     */
     @Override
     public <T> T unwrap(final Class<T> iface) throws SQLException {
         return dataSource.unwrap(iface);
     }
     
+    /**
+     * 取 {@code dataSource.isWrapperFor} 的返回值作为本次调用结果.
+     */
     @Override
     public boolean isWrapperFor(final Class<?> iface) throws SQLException {
         return dataSource.isWrapperFor(iface);
     }
     
+    /**
+     * 关闭底层委托持有的资源.
+     */
     @Override
     public void close() throws Exception {
         if (dataSource instanceof AutoCloseable) {

@@ -24,6 +24,7 @@ import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 
 /**
+ * {@code JsonTypeReference}，保存类型。
  * JSON type reference.
  *
  * @param <T> referenced type

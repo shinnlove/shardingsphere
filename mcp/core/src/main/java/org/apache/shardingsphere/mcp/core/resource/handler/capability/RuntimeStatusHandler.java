@@ -40,22 +40,38 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.core.handler.core.CoreResourceHandlers#addTopLevelHandlers} 构造。调用方可通过 {@link MCPResourceHandler} 的契约使用该实现。
  * Handler for runtime status resource URI.
  */
 public final class RuntimeStatusHandler implements MCPResourceHandler<MCPFeatureRequestContext> {
     
     private static final String URI_PATTERN = "shardingsphere://runtime";
     
+    /**
+     * 匹配的上下文类型为 {@code MCPFeatureRequestContext.class}.
+     *
+     * @see MCPResourceHandler#getContextType
+     */
     @Override
     public Class<MCPFeatureRequestContext> getContextType() {
         return MCPFeatureRequestContext.class;
     }
     
+    /**
+     * 资源的 URI 模板为 {@code URI_PATTERN}.
+     *
+     * @see MCPResourceHandler#getResourceUriTemplate
+     */
     @Override
     public String getResourceUriTemplate() {
         return URI_PATTERN;
     }
     
+    /**
+     * 在处理过程中构造 {@link MCPMapPayload}.
+     *
+     * @see MCPResourceHandler#handle
+     */
     @Override
     public MCPSuccessPayload handle(final MCPFeatureRequestContext handlerContext, final MCPResourceURIVariables uriVariables) {
         List<RuntimeDatabaseProfile> databases = handlerContext.getMetadataQueryFacade().queryDatabases();
@@ -84,6 +100,12 @@ public final class RuntimeStatusHandler implements MCPResourceHandler<MCPFeature
                 : "Runtime requires at least one configured logical database before metadata discovery or SQL execution.";
     }
     
+    /**
+     * 上层入口见 {@link #handle}.
+     *
+     * @param activeTransport active transport
+     * @return 结果
+     */
     private Map<String, Object> createTransportSecuritySummary(final MCPTransportType activeTransport) {
         Map<String, Object> result = new LinkedHashMap<>(3, 1F);
         result.put("authentication", MCPTransportType.HTTP == activeTransport ? "not_enabled_by_mcp_transport" : "local_client_process");
@@ -92,6 +114,12 @@ public final class RuntimeStatusHandler implements MCPResourceHandler<MCPFeature
         return result;
     }
     
+    /**
+     * 满足 {@code hasConfiguredDatabase}时返回 {@code result}.
+     *
+     * @param hasConfiguredDatabase has configured database
+     * @return 结果
+     */
     private Map<String, Object> createReadiness(final boolean hasConfiguredDatabase) {
         Map<String, Object> result = new LinkedHashMap<>(hasConfiguredDatabase ? 3 : 4, 1F);
         result.put("ready", hasConfiguredDatabase);
@@ -104,6 +132,12 @@ public final class RuntimeStatusHandler implements MCPResourceHandler<MCPFeature
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #handle}.
+     *
+     * @param hasConfiguredDatabase has configured database
+     * @return 结果
+     */
     private Map<String, Object> createDiagnostics(final boolean hasConfiguredDatabase) {
         Map<String, Object> result = new LinkedHashMap<>(4, 1F);
         result.put("current_category", hasConfiguredDatabase ? "ready" : RuntimeDatabaseConnectionException.CATEGORY_INVALID_CONFIGURATION);
@@ -137,6 +171,13 @@ public final class RuntimeStatusHandler implements MCPResourceHandler<MCPFeature
                 createDiagnosticOperatorAction(RuntimeDatabaseConnectionException.CATEGORY_DATABASE_NOT_VISIBLE, "Check the configured logical database name and account visibility outside MCP."));
     }
     
+    /**
+     * 上层入口见 {@link #createDiagnosticOperatorActions}.
+     *
+     * @param category category
+     * @param operatorAction operator action
+     * @return 结果
+     */
     private Map<String, Object> createDiagnosticOperatorAction(final String category, final String operatorAction) {
         Map<String, Object> result = new LinkedHashMap<>(3, 1F);
         result.put("category", category);
@@ -145,6 +186,12 @@ public final class RuntimeStatusHandler implements MCPResourceHandler<MCPFeature
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #handle}.
+     *
+     * @param hasConfiguredDatabase has configured database
+     * @return 结果集合，元素类型为 {@code Map<String,Object>}
+     */
     private List<Map<String, Object>> createResourcesToRead(final boolean hasConfiguredDatabase) {
         Map<String, Object> capabilitiesResource = MCPResourceHintUtils.create("shardingsphere://capabilities", "capability", "read_first",
                 "Read full MCP capabilities before choosing tools.", MCPPayloadFieldNames.RESOURCES_TO_READ);
@@ -155,6 +202,12 @@ public final class RuntimeStatusHandler implements MCPResourceHandler<MCPFeature
                 "Read logical databases before choosing a database scope.", MCPPayloadFieldNames.RESOURCES_TO_READ));
     }
     
+    /**
+     * 上层入口见 {@link #handle}.
+     *
+     * @param hasConfiguredDatabase has configured database
+     * @return 结果集合，元素类型为 {@code Map<String,Object>}
+     */
     private List<Map<String, Object>> createNextActions(final boolean hasConfiguredDatabase) {
         if (hasConfiguredDatabase) {
             return List.of(MCPNextActionUtils.readResource("shardingsphere://databases", "Read logical databases before choosing a database scope."));
@@ -164,6 +217,13 @@ public final class RuntimeStatusHandler implements MCPResourceHandler<MCPFeature
                 "Ask the operator to configure at least one runtimeDatabases entry before metadata discovery or SQL execution.", List.of("runtimeDatabases")), 1));
     }
     
+    /**
+     * 创建数据库状态.
+     *
+     * @param handlerContext 处理器上下文
+     * @param database 数据库
+     * @return 结果
+     */
     private Map<String, Object> createDatabaseStatus(final MCPFeatureRequestContext handlerContext, final RuntimeDatabaseProfile database) {
         Optional<MCPDatabaseCapability> capability = handlerContext.getCapabilityFacade().provide(database.getDatabase());
         Map<String, Object> result = new LinkedHashMap<>(4, 1F);

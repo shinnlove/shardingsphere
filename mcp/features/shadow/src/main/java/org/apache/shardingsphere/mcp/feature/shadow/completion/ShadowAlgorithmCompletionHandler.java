@@ -30,22 +30,37 @@ import java.util.Objects;
 import java.util.stream.Stream;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.feature.shadow.ShadowMCPHandlerProvider#getCompletionHandlers} 构造。调用方可通过 {@link MCPCompletionHandler} 的契约使用该实现。
  * Shadow algorithm completion handler.
  */
 public final class ShadowAlgorithmCompletionHandler implements MCPCompletionHandler<MCPFeatureRequestContext> {
     
     private final ShadowInspectionService inspectionService = new ShadowInspectionService();
     
+    /**
+     * 匹配的上下文类型为 {@code MCPFeatureRequestContext.class}.
+     *
+     * @see MCPCompletionHandler#getContextType
+     */
     @Override
     public Class<MCPFeatureRequestContext> getContextType() {
         return MCPFeatureRequestContext.class;
     }
     
+    /**
+     * 此方法实现 {@link MCPCompletionHandler#supports} 定义的契约.
+     */
     @Override
     public boolean supports(final MCPCompletionRequest request) {
         return ShadowFeatureDefinition.ALGORITHM_TYPE_FIELD.equals(request.getArgumentName()) && isShadowReference(request);
     }
     
+    /**
+     * 上层入口见 {@link #supports}.
+     *
+     * @param request 请求
+     * @return 条件满足时返回 true
+     */
     private boolean isShadowReference(final MCPCompletionRequest request) {
         String reference = request.getDescriptor().getReference();
         return ShadowFeatureDefinition.PLAN_RULE_PROMPT_NAME.equals(reference)
@@ -53,6 +68,11 @@ public final class ShadowAlgorithmCompletionHandler implements MCPCompletionHand
                 || ShadowFeatureDefinition.ALGORITHM_PLUGINS_RESOURCE_URI.equals(reference);
     }
     
+    /**
+     * 处理 {@code complete} 时使用 {@link MCPCompletionHandlerResult}.
+     *
+     * @see MCPCompletionHandler#complete
+     */
     @Override
     public MCPCompletionHandlerResult complete(final MCPFeatureRequestContext handlerContext, final MCPCompletionRequest request) {
         Stream<MCPCompletionCandidate> candidates = inspectionService.queryAlgorithmPlugins(handlerContext.getQueryFacade()).stream()
@@ -63,6 +83,12 @@ public final class ShadowAlgorithmCompletionHandler implements MCPCompletionHand
         return new MCPCompletionHandlerResult(candidates.toList());
     }
     
+    /**
+     * 处理 {@code createAlgorithmCandidate} 时使用 {@link MCPCompletionCandidate}.
+     *
+     * @param row 数据行
+     * @return {@code MCPCompletionCandidate} 类型的结果
+     */
     private MCPCompletionCandidate createAlgorithmCandidate(final Map<String, Object> row) {
         String value = Objects.toString(row.getOrDefault("type", row.getOrDefault("name", "")), "").trim();
         String label = Objects.toString(row.getOrDefault("description", "shadow algorithm"), "shadow algorithm");

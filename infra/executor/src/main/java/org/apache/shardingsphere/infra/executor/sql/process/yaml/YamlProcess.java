@@ -22,6 +22,7 @@ import lombok.Setter;
 import org.apache.shardingsphere.infra.util.yaml.YamlConfiguration;
 
 /**
+ * 保存 {@code Process} 的 YAML 配置形态。可在 {@link org.apache.shardingsphere.infra.executor.sql.process.yaml.swapper.YamlProcessSwapper#swapToYamlConfiguration} 查看构造位置。
  * YAML process.
  */
 @Getter

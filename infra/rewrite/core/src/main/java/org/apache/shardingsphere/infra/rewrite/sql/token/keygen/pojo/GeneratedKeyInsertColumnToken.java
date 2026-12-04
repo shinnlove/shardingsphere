@@ -21,6 +21,7 @@ import org.apache.shardingsphere.infra.rewrite.sql.token.common.pojo.Attachable;
 import org.apache.shardingsphere.infra.rewrite.sql.token.common.pojo.SQLToken;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.rewrite.sql.token.keygen.generator.GeneratedKeyInsertColumnTokenGenerator#generateSQLToken} 构造。调用方可通过 {@link SQLToken} 的契约使用该实现。
  * Generated key insert column token.
  */
 public final class GeneratedKeyInsertColumnToken extends SQLToken implements Attachable {
@@ -37,6 +38,11 @@ public final class GeneratedKeyInsertColumnToken extends SQLToken implements Att
         return ", " + column;
     }
     
+    /**
+     * 取得片段结束位置.
+     *
+     * @see SQLToken#getStopIndex
+     */
     @Override
     public int getStopIndex() {
         return getStartIndex();

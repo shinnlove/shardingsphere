@@ -24,6 +24,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 从 {@link #putImporter} 可进入数据管道的处理逻辑。
  * CDC importer manager.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -32,6 +33,7 @@ public final class CDCImporterManager {
     private static final Map<String, CDCImporter> IMPORTER_MAP = new ConcurrentHashMap<>();
     
     /**
+     * 将调用交给 {@code IMPORTER_MAP.put}。
      * Put importer.
      *
      * @param importer importer
@@ -41,9 +43,10 @@ public final class CDCImporterManager {
     }
     
     /**
+     * 取 {@code IMPORTER_MAP.get} 的返回值作为本次调用结果。
      * Get importer.
      *
-     * @param id importer id
+     * @param id 标识 (importer id)
      * @return importer
      */
     public static CDCImporter getImporter(final String id) {
@@ -51,9 +54,10 @@ public final class CDCImporterManager {
     }
     
     /**
+     * 将调用交给 {@code IMPORTER_MAP.remove}。
      * Remove importer.
      *
-     * @param id importer id
+     * @param id 标识 (importer id)
      */
     public static void removeImporter(final String id) {
         IMPORTER_MAP.remove(id);

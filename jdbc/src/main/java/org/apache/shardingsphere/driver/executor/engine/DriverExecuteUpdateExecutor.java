@@ -40,6 +40,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 
 /**
+ * JDBC 驱动中的{@code DriverExecuteUpdateExecutor}，保存元数据、{@code jdbcPushDownExecutor}、{@code rawPushDownExecutor}。
  * Driver execute update executor.
  */
 @RequiredArgsConstructor
@@ -58,14 +59,15 @@ public final class DriverExecuteUpdateExecutor {
     }
     
     /**
+     * 本方法包含 {@link KernelProcessor}、{@link PushDownSQLExecutionCheckEngine} 的构造逻辑。
      * Execute update.
      *
-     * @param database database
-     * @param queryContext query context
-     * @param prepareEngine prepare engine
+     * @param database 数据库 (database)
+     * @param queryContext 本次查询的语句、实参及连接上下文 (query context)
+     * @param prepareEngine 准备物理连接和语句的执行引擎 (prepare engine)
      * @param updateCallback statement execute update callback
-     * @param replayCallback statement replay callback
-     * @param addCallback statement add callback
+     * @param replayCallback 重放语句设置及参数的回调 (statement replay callback)
+     * @param addCallback 登记物理语句的回调 (statement add callback)
      * @return updated row count
      * @throws SQLException SQL exception
      */

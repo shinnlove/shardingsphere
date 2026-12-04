@@ -28,6 +28,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.preparer.datasource.PipelineJobDataSourcePreparer#prepareTargetSchemas} 构造。
  * Pipeline prepare SQL builder.
  */
 public final class PipelinePrepareSQLBuilder {
@@ -46,10 +47,11 @@ public final class PipelinePrepareSQLBuilder {
     }
     
     /**
+     * 初始化 {@code sqlSegmentBuilder}，由 {@code PipelineSQLSegmentBuilder} 承担该对象内的相应职责。
      * Create a builder using the SQL endpoint identifier context.
      *
-     * @param databaseType database type
-     * @param identifierContext endpoint context, or null for actual identifiers only
+     * @param databaseType 数据库方言类型 (database type)
+     * @param identifierContext 标识符上下文 (endpoint context, or null for actual identifiers only)
      */
     public PipelinePrepareSQLBuilder(final DatabaseType databaseType, @Nullable final DatabaseIdentifierContext identifierContext) {
         dialectSQLBuilder = DatabaseTypedSPILoader.getService(DialectPipelineSQLBuilder.class, databaseType);
@@ -57,9 +59,10 @@ public final class PipelinePrepareSQLBuilder {
     }
     
     /**
+     * 构建创建SchemaSQL。
      * Build create schema SQL.
      *
-     * @param schemaName schema name
+     * @param schemaName Schema 名称 (schema name)
      * @return create schema SQL
      */
     public Optional<String> buildCreateSchemaSQL(final String schemaName) {
@@ -67,10 +70,11 @@ public final class PipelinePrepareSQLBuilder {
     }
     
     /**
+     * 构建删除SQL。
      * Build drop SQL for resolved actual identifiers.
      *
-     * @param schemaName actual schema name
-     * @param tableName actual table name
+     * @param schemaName Schema 名称 (actual schema name)
+     * @param tableName 表名 (actual table name)
      * @return drop SQL
      */
     public String buildDropSQL(final String schemaName, final String tableName) {
@@ -78,10 +82,11 @@ public final class PipelinePrepareSQLBuilder {
     }
     
     /**
+     * 构建数量SQL。
      * Build count SQL.
      *
-     * @param schemaName schema name
-     * @param tableName table name
+     * @param schemaName Schema 名称 (schema name)
+     * @param tableName 表名 (table name)
      * @return count SQL
      */
     public String buildCountSQL(final String schemaName, final String tableName) {
@@ -101,11 +106,12 @@ public final class PipelinePrepareSQLBuilder {
     }
     
     /**
+     * 构建唯一键最小最大值集合SQL。
      * Build unique key minimum maximum values SQL.
      *
-     * @param schemaName schema name
-     * @param tableName table name
-     * @param uniqueKey unique key
+     * @param schemaName Schema 名称 (schema name)
+     * @param tableName 表名 (table name)
+     * @param uniqueKey 唯一键 (unique key)
      * @return min max unique key SQL
      */
     public String buildUniqueKeyMinMaxValuesSQL(final String schemaName, final String tableName, final String uniqueKey) {
@@ -114,10 +120,11 @@ public final class PipelinePrepareSQLBuilder {
     }
     
     /**
+     * 构建检查空表SQL。
      * Build check empty table SQL.
      *
-     * @param schemaName schema name
-     * @param tableName table name
+     * @param schemaName Schema 名称 (schema name)
+     * @param tableName 表名 (table name)
      * @return check SQL
      */
     public String buildCheckEmptyTableSQL(final String schemaName, final String tableName) {

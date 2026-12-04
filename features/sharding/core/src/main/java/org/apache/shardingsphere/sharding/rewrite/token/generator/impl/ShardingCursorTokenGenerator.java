@@ -31,6 +31,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.t
 import java.util.Optional;
 
 /**
+ * 识别 {@code ShardingCursor} 对应的改写位置，向 SQL 改写上下文提供替换或插入所需的标记。可在 {@link org.apache.shardingsphere.sharding.rewrite.token.ShardingTokenGenerateBuilder#getSQLTokenGenerators} 查看构造位置。
  * Sharding cursor token generator.
  */
 @HighFrequencyInvocation
@@ -39,12 +40,22 @@ public final class ShardingCursorTokenGenerator implements OptionalSQLTokenGener
     
     private final ShardingRule rule;
     
+    /**
+     * 判定当前语句片段是否需要生成本类负责的改写标记.
+     *
+     * @see org.apache.shardingsphere.infra.rewrite.sql.token.common.generator.SQLTokenGenerator#isGenerateSQLToken
+     */
     @Override
     public boolean isGenerateSQLToken(final SQLStatementContext sqlStatementContext) {
         Optional<CursorSQLStatementAttribute> cursorSQLStatementAttribute = sqlStatementContext.getSqlStatement().getAttributes().findAttribute(CursorSQLStatementAttribute.class);
         return cursorSQLStatementAttribute.isPresent() && cursorSQLStatementAttribute.get().getCursorName().isPresent();
     }
     
+    /**
+     * 生成改写标记.
+     *
+     * @see OptionalSQLTokenGenerator#generateSQLToken
+     */
     @Override
     public SQLToken generateSQLToken(final SQLStatementContext sqlStatementContext) {
         CursorSQLStatementAttribute cursorSQLStatementAttribute = sqlStatementContext.getSqlStatement().getAttributes().getAttribute(CursorSQLStatementAttribute.class);

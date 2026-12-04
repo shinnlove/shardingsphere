@@ -26,6 +26,7 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
+ * 处理 YAML 表示和配置对象之间的映射。
  * YAML advisors configuration swapper.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

@@ -22,10 +22,14 @@ import org.apache.shardingsphere.agent.api.plugin.AgentPluginEnable;
 import org.apache.shardingsphere.agent.plugin.core.context.PluginContext;
 
 /**
+ * 扩展 {@link StaticMethodAdvice}，提供 {@code AbstractStaticMethodAdvice} 的专用实现。
  * Abstract static method advice.
  */
 public abstract class AbstractStaticMethodAdvice implements StaticMethodAdvice, AgentPluginEnable {
     
+    /**
+     * 此方法实现 {@link AgentPluginEnable#isPluginEnabled} 定义的契约.
+     */
     @Override
     public boolean isPluginEnabled() {
         return PluginContext.getInstance().isPluginEnabled();

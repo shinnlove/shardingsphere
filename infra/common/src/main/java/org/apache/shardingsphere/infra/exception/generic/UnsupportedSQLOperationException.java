@@ -21,12 +21,18 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.type.generic.GenericSQLException;
 
 /**
+ * 报告 {@code UnsupportedSQLOperation} 错误。
  * Unsupported SQL operation exception.
  */
 public final class UnsupportedSQLOperationException extends GenericSQLException {
     
     private static final long serialVersionUID = -4387122733989386705L;
     
+    /**
+     * 以 {@code XOpenSQLState.FEATURE_NOT_SUPPORTED} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param reason reason
+     */
     public UnsupportedSQLOperationException(final String reason) {
         super(XOpenSQLState.FEATURE_NOT_SUPPORTED, 1, "Unsupported SQL operation: %s.", reason);
     }

@@ -105,6 +105,7 @@ import java.util.Collections;
 import java.util.LinkedList;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitCreateDatabase} 处理 {@code CreateDatabase} 语法分支。
  * DDL statement visitor for Hive.
  */
 public final class HiveDDLStatementVisitor extends HiveStatementVisitor implements DDLStatementVisitor {
@@ -113,21 +114,33 @@ public final class HiveDDLStatementVisitor extends HiveStatementVisitor implemen
         super(databaseType);
     }
     
+    /**
+     * 访问 {@code CreateDatabase} 语法节点，构造 {@code CreateDatabaseStatement}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitCreateDatabase(final CreateDatabaseContext ctx) {
         return new CreateDatabaseStatement(getDatabaseType(), new IdentifierValue(ctx.identifier().getText()).getValue(), null != ctx.ifNotExists());
     }
     
+    /**
+     * 访问 {@code DropDatabase} 语法节点，构造 {@code DropDatabaseStatement}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitDropDatabase(final DropDatabaseContext ctx) {
         return new DropDatabaseStatement(getDatabaseType(), new IdentifierValue(ctx.identifier().getText()).getValue(), null != ctx.ifExists());
     }
     
+    /**
+     * 访问 {@code AlterDatabase} 语法节点，构造 {@code AlterDatabaseStatement}.
+     */
     @Override
     public ASTNode visitAlterDatabase(final AlterDatabaseContext ctx) {
         return new AlterDatabaseStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterTable} 语法节点，构造 {@code LiteralExpressionSegment}、{@code NumberLiteralValue}.
+     */
     @Override
     public ASTNode visitAlterTable(final AlterTableContext ctx) {
         AlterTableStatement.AlterTableStatementBuilder result = AlterTableStatement.builder().databaseType(getDatabaseType())
@@ -186,21 +199,33 @@ public final class HiveDDLStatementVisitor extends HiveStatementVisitor implemen
                 || "REBALANCE".equalsIgnoreCase(compactionType);
     }
     
+    /**
+     * 访问 {@code MsckStatement} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitMsckStatement(final MsckStatementContext ctx) {
         return AlterTableStatement.builder().databaseType(getDatabaseType()).table((SimpleTableSegment) visit(ctx.tableName())).build();
     }
     
+    /**
+     * 访问 {@code DropTable} 语法节点，构造 {@code DropTableStatement}.
+     */
     @Override
     public ASTNode visitDropTable(final DropTableContext ctx) {
         return new DropTableStatement(getDatabaseType(), Collections.singleton((SimpleTableSegment) visit(ctx.tableNameWithDb())), null != ctx.ifExists(), false);
     }
     
+    /**
+     * 访问 {@code TruncateTable} 语法节点，构造 {@code TruncateStatement}.
+     */
     @Override
     public ASTNode visitTruncateTable(final TruncateTableContext ctx) {
         return new TruncateStatement(getDatabaseType(), Collections.singleton((SimpleTableSegment) visit(ctx.tableNameWithDb())), Collections.emptyList());
     }
     
+    /**
+     * 访问 {@code CreateTable} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitCreateTable(final CreateTableContext ctx) {
@@ -234,6 +259,9 @@ public final class HiveDDLStatementVisitor extends HiveStatementVisitor implemen
                 .build();
     }
     
+    /**
+     * 访问 {@code CreateDefinitionClause} 语法节点，构造 {@code CollectionValue}.
+     */
     @Override
     public ASTNode visitCreateDefinitionClause(final CreateDefinitionClauseContext ctx) {
         CollectionValue<CreateDefinitionSegment> result = new CollectionValue<>();
@@ -246,6 +274,9 @@ public final class HiveDDLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code ColumnDefinition} 语法节点，构造 {@code ColumnSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitColumnDefinition(final ColumnDefinitionContext ctx) {
         ColumnSegment column = new ColumnSegment(ctx.columnName().getStart().getStartIndex(), ctx.columnName().getStop().getStopIndex(),
@@ -255,6 +286,9 @@ public final class HiveDDLStatementVisitor extends HiveStatementVisitor implemen
         return new ColumnDefinitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), column, dataType, false, isNotNull, getText(ctx));
     }
     
+    /**
+     * 访问 {@code ChangeColumn} 语法节点，构造 {@code ColumnSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitChangeColumn(final ChangeColumnContext ctx) {
         ColumnSegment oldColumn = new ColumnSegment(ctx.columnName(0).getStart().getStartIndex(), ctx.columnName(0).getStop().getStopIndex(),
@@ -279,6 +313,9 @@ public final class HiveDDLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code AddColumns} 语法节点，构造 {@code AddColumnDefinitionSegment}.
+     */
     @Override
     public ASTNode visitAddColumns(final AddColumnsContext ctx) {
         Collection<ColumnDefinitionSegment> cols = new LinkedList<>();
@@ -288,6 +325,9 @@ public final class HiveDDLStatementVisitor extends HiveStatementVisitor implemen
         return new AddColumnDefinitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), cols);
     }
     
+    /**
+     * 访问 {@code ReplaceColumns} 语法节点，构造 {@code ReplaceColumnDefinitionSegment}.
+     */
     @Override
     public ASTNode visitReplaceColumns(final ReplaceColumnsContext ctx) {
         Collection<ColumnDefinitionSegment> cols = new LinkedList<>();
@@ -297,10 +337,19 @@ public final class HiveDDLStatementVisitor extends HiveStatementVisitor implemen
         return new ReplaceColumnDefinitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), cols);
     }
     
+    /**
+     * 取得文本.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 文本
+     */
     private String getText(final ParserRuleContext ctx) {
         return ctx.start.getInputStream().getText(new Interval(ctx.start.getStartIndex(), ctx.stop.getStopIndex()));
     }
     
+    /**
+     * 访问 {@code DataTypeClause} 语法节点，构造 {@code DataTypeSegment}.
+     */
     @Override
     public ASTNode visitDataTypeClause(final DataTypeClauseContext ctx) {
         DataTypeSegment result = new DataTypeSegment();
@@ -320,6 +369,9 @@ public final class HiveDDLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code TableNameWithDb} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     */
     @Override
     public ASTNode visitTableNameWithDb(final TableNameWithDbContext ctx) {
         if (1 == ctx.identifier().size()) {
@@ -335,11 +387,17 @@ public final class HiveDDLStatementVisitor extends HiveStatementVisitor implemen
         }
     }
     
+    /**
+     * 访问 {@code TableConstraint} 语法节点，构造 {@code ConstraintDefinitionSegment}.
+     */
     @Override
     public ASTNode visitTableConstraint(final TableConstraintContext ctx) {
         return new ConstraintDefinitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex());
     }
     
+    /**
+     * 访问 {@code CreateView} 语法节点，构造 {@code CreateViewStatement}.
+     */
     @Override
     public ASTNode visitCreateView(final CreateViewContext ctx) {
         CreateViewStatement result = new CreateViewStatement(getDatabaseType());
@@ -359,6 +417,9 @@ public final class HiveDDLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code ViewNameWithDb} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     */
     @Override
     public ASTNode visitViewNameWithDb(final ViewNameWithDbContext ctx) {
         if (1 == ctx.identifier().size()) {
@@ -374,11 +435,17 @@ public final class HiveDDLStatementVisitor extends HiveStatementVisitor implemen
         }
     }
     
+    /**
+     * 访问 {@code DropView} 语法节点，构造 {@code DropViewStatement}.
+     */
     @Override
     public ASTNode visitDropView(final DropViewContext ctx) {
         return new DropViewStatement(getDatabaseType(), Collections.singleton((SimpleTableSegment) visit(ctx.viewNameWithDb())), null != ctx.ifExists());
     }
     
+    /**
+     * 访问 {@code AlterView} 语法节点，构造 {@code AlterViewStatement}.
+     */
     @Override
     public ASTNode visitAlterView(final AlterViewContext ctx) {
         AlterViewStatement result = new AlterViewStatement(getDatabaseType());
@@ -394,21 +461,33 @@ public final class HiveDDLStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code CreateMaterializedView} 语法节点，构造 {@code CreateMaterializedViewStatement}.
+     */
     @Override
     public ASTNode visitCreateMaterializedView(final CreateMaterializedViewContext ctx) {
         return new CreateMaterializedViewStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropMaterializedView} 语法节点，构造 {@code DropMaterializedViewStatement}.
+     */
     @Override
     public ASTNode visitDropMaterializedView(final DropMaterializedViewContext ctx) {
         return new DropMaterializedViewStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterMaterializedView} 语法节点，构造 {@code AlterMaterializedViewStatement}.
+     */
     @Override
     public ASTNode visitAlterMaterializedView(final AlterMaterializedViewContext ctx) {
         return new AlterMaterializedViewStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateIndex} 语法节点，构造 {@code ColumnSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitCreateIndex(final CreateIndexContext ctx) {
         Collection<ColumnSegment> columns = new LinkedList<>();
@@ -427,6 +506,9 @@ public final class HiveDDLStatementVisitor extends HiveStatementVisitor implemen
                 .build();
     }
     
+    /**
+     * 访问 {@code DropIndex} 语法节点，构造 {@code IndexNameSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitDropIndex(final DropIndexContext ctx) {
         IndexNameSegment indexName = new IndexNameSegment(ctx.indexName().getStart().getStartIndex(), ctx.indexName().getStop().getStopIndex(),
@@ -439,6 +521,9 @@ public final class HiveDDLStatementVisitor extends HiveStatementVisitor implemen
                 .build();
     }
     
+    /**
+     * 访问 {@code AlterIndex} 语法节点，构造 {@code IndexNameSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitAlterIndex(final AlterIndexContext ctx) {
         IndexNameSegment indexName = new IndexNameSegment(ctx.indexName().getStart().getStartIndex(), ctx.indexName().getStop().getStopIndex(), new IdentifierValue(ctx.indexName().getText()));
@@ -446,26 +531,41 @@ public final class HiveDDLStatementVisitor extends HiveStatementVisitor implemen
                 new IndexSegment(ctx.indexName().getStart().getStartIndex(), ctx.indexName().getStop().getStopIndex(), indexName), null, (SimpleTableSegment) visit(ctx.tableNameWithDb()));
     }
     
+    /**
+     * 访问 {@code CreateMacro} 语法节点，构造 {@code CreateMacroStatement}.
+     */
     @Override
     public ASTNode visitCreateMacro(final CreateMacroContext ctx) {
         return new CreateMacroStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropMacro} 语法节点，构造 {@code DropMacroStatement}.
+     */
     @Override
     public ASTNode visitDropMacro(final DropMacroContext ctx) {
         return new DropMacroStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateFunction} 语法节点，构造 {@code CreateFunctionStatement}.
+     */
     @Override
     public ASTNode visitCreateFunction(final CreateFunctionContext ctx) {
         return new CreateFunctionStatement(getDatabaseType(), null, null, Collections.emptyList());
     }
     
+    /**
+     * 访问 {@code DropFunction} 语法节点，构造 {@code DropFunctionStatement}.
+     */
     @Override
     public ASTNode visitDropFunction(final DropFunctionContext ctx) {
         return new DropFunctionStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code ReloadFunction} 语法节点，构造 {@code ReloadFunctionStatement}.
+     */
     @Override
     public ASTNode visitReloadFunction(final ReloadFunctionContext ctx) {
         return new ReloadFunctionStatement(getDatabaseType());

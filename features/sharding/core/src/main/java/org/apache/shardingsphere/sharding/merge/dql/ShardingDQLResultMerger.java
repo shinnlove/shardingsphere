@@ -48,13 +48,26 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 在拼接、排序归并和分组归并之间选择。多路结果的分页装饰位于基础归并之后，因此各分片读取的行数可能大于逻辑页大小。
  * DQL result merger for Sharding.
  */
 @RequiredArgsConstructor
 public final class ShardingDQLResultMerger implements ResultMerger {
     
+    /** 对外使用的数据库协议类型.  */
     private final DatabaseType protocolType;
     
+    /**
+     * 单结果且无需聚合改写时直接使用迭代游标.其他情况先建立列标签到下标的映射，再选归并方式及分页装饰.
+     *
+     * @param queryResults 各目标返回的查询结果
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param database 数据库
+     * @param connectionContext 连接级上下文
+     * @return 归并结果游标
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     * @see ResultMerger#merge
+     */
     @Override
     public MergedResult merge(final List<QueryResult> queryResults, final SQLStatementContext sqlStatementContext,
                               final ShardingSphereDatabase database, final ConnectionContext connectionContext) throws SQLException {
@@ -64,6 +77,7 @@ public final class ShardingDQLResultMerger implements ResultMerger {
         Map<String, Integer> columnLabelIndexMap = getColumnLabelIndexMap(queryResults.get(0));
         SelectStatementContext selectStatementContext = (SelectStatementContext) sqlStatementContext;
         selectStatementContext.setIndexes(columnLabelIndexMap);
+        // 先得到全局顺序或全局分组，逻辑分页随后消费这个游标。
         MergedResult mergedResult = build(queryResults, selectStatementContext, columnLabelIndexMap, database);
         return decorate(queryResults, selectStatementContext, mergedResult);
     }
@@ -72,6 +86,13 @@ public final class ShardingDQLResultMerger implements ResultMerger {
         return sqlStatementContext instanceof SelectStatementContext && ((SelectStatementContext) sqlStatementContext).isNeedAggregateRewrite();
     }
     
+    /**
+     * 取得结果列标签索引映射.
+     *
+     * @param queryResult 单个查询结果
+     * @return 结果列标签索引映射
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     private Map<String, Integer> getColumnLabelIndexMap(final QueryResult queryResult) throws SQLException {
         Map<String, Integer> result = new CaseInsensitiveMap<>();
         for (int i = queryResult.getMetaData().getColumnCount(); i > 0; i--) {
@@ -80,6 +101,16 @@ public final class ShardingDQLResultMerger implements ResultMerger {
         return result;
     }
     
+    /**
+     * 优先处理分组或聚合，其次处理 DISTINCT，再处理 ORDER BY，剩余查询按结果集顺序迭代.
+     *
+     * @param queryResults 各目标返回的查询结果
+     * @param selectStatementContext 选择语句上下文
+     * @param columnLabelIndexMap 结果列标签索引映射
+     * @param database 数据库
+     * @return 归并结果游标
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     private MergedResult build(final List<QueryResult> queryResults, final SelectStatementContext selectStatementContext,
                                final Map<String, Integer> columnLabelIndexMap, final ShardingSphereDatabase database) throws SQLException {
         ShardingSphereSchema schema = selectStatementContext.getTablesContext().getSchemaName()
@@ -87,6 +118,7 @@ public final class ShardingDQLResultMerger implements ResultMerger {
         if (isNeedProcessGroupBy(selectStatementContext)) {
             return getGroupByMergedResult(queryResults, selectStatementContext, columnLabelIndexMap, schema);
         }
+        // 将 DISTINCT 的投影转换为分组项，复用跨分片消重逻辑。
         if (isNeedProcessDistinctRow(selectStatementContext)) {
             setGroupByForDistinctRow(selectStatementContext);
             return getGroupByMergedResult(queryResults, selectStatementContext, columnLabelIndexMap, schema);
@@ -105,6 +137,11 @@ public final class ShardingDQLResultMerger implements ResultMerger {
         return selectStatementContext.getProjectionsContext().isDistinctRow();
     }
     
+    /**
+     * 处理 {@code setGroupByForDistinctRow} 时使用 {@link DatabaseTypeRegistry}、{@link OrderByItem}.
+     *
+     * @param selectStatementContext 选择语句上下文
+     */
     private void setGroupByForDistinctRow(final SelectStatementContext selectStatementContext) {
         NullsOrderType nullsOrderType = new DatabaseTypeRegistry(selectStatementContext.getSqlStatement().getDatabaseType()).getDialectDatabaseMetaData().getDefaultNullsOrderType()
                 .getResolvedOrderType(OrderDirection.ASC.name());
@@ -115,6 +152,16 @@ public final class ShardingDQLResultMerger implements ResultMerger {
         }
     }
     
+    /**
+     * 分组键与排序项一致时同组数据可顺序归集.否则按组在内存中保存中间状态.
+     *
+     * @param queryResults 各目标返回的查询结果
+     * @param selectStatementContext 选择语句上下文
+     * @param columnLabelIndexMap 结果列标签索引映射
+     * @param schema Schema
+     * @return 归并结果游标
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     private MergedResult getGroupByMergedResult(final List<QueryResult> queryResults, final SelectStatementContext selectStatementContext,
                                                 final Map<String, Integer> columnLabelIndexMap, final ShardingSphereSchema schema) throws SQLException {
         return selectStatementContext.isSameGroupByAndOrderByItems()
@@ -122,10 +169,25 @@ public final class ShardingDQLResultMerger implements ResultMerger {
                 : new GroupByMemoryMergedResult(queryResults, selectStatementContext, schema);
     }
     
+    /**
+     * 最终按 {@code !selectStatementContext.getOrderByContext().getItems().isEmpty()} 判断.
+     *
+     * @param selectStatementContext 选择语句上下文
+     * @return 条件满足时返回 true
+     */
     private boolean isNeedProcessOrderBy(final SelectStatementContext selectStatementContext) {
         return !selectStatementContext.getOrderByContext().getItems().isEmpty();
     }
     
+    /**
+     * 多结果、有分页且方言提供对应构建器时，将逻辑分页窗口套在已归并的游标外层.
+     *
+     * @param queryResults 各目标返回的查询结果
+     * @param selectStatementContext 选择语句上下文
+     * @param mergedResult 归并后的结果游标
+     * @return 归并结果游标
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     private MergedResult decorate(final List<QueryResult> queryResults, final SelectStatementContext selectStatementContext, final MergedResult mergedResult) throws SQLException {
         PaginationContext paginationContext = selectStatementContext.getPaginationContext();
         if (!paginationContext.isHasPagination() || 1 == queryResults.size()) {

@@ -29,6 +29,7 @@ import java.sql.SQLException;
 import java.util.Map;
 
 /**
+ * 继承 {@link TypedSPI}，声明更具体的接口契约。
  * ShardingSphere distributed transaction manager.
  */
 public interface ShardingSphereDistributedTransactionManager extends TypedSPI, TransactionManager, AutoCloseable {
@@ -43,6 +44,7 @@ public interface ShardingSphereDistributedTransactionManager extends TypedSPI, T
     void init(Map<String, DatabaseType> databaseTypes, Map<String, DataSource> dataSources, String providerType);
     
     /**
+     * 取得事务类型。
      * Get transaction type.
      *
      * @return transaction type
@@ -57,11 +59,12 @@ public interface ShardingSphereDistributedTransactionManager extends TypedSPI, T
     boolean isInTransaction();
     
     /**
+     * 取得连接。
      * Get transactional connection.
      *
-     * @param databaseName database name
-     * @param dataSourceName data source name
-     * @param transactionOptionReplayCallback transaction option replay callback
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param dataSourceName 数据源名称 (data source name)
+     * @param transactionOptionReplayCallback 事务选项重放语句设置及参数的回调 (transaction option replay callback)
      * @return connection
      * @throws SQLException SQL exception
      */

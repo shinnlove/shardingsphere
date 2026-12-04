@@ -28,6 +28,7 @@ import org.apache.shardingsphere.data.pipeline.core.task.config.PipelineTaskConf
 import java.util.Collection;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.scenario.migration.MigrationJobExecutorCallback#buildTaskConfiguration} 构造。调用方可通过 {@link PipelineTaskConfiguration} 的契约使用该实现。
  * Migration task configuration.
  */
 @RequiredArgsConstructor
@@ -35,6 +36,7 @@ import java.util.Collection;
 @ToString
 public final class MigrationTaskConfiguration implements PipelineTaskConfiguration {
     
+    /** 数据源名称.  */
     private final String dataSourceName;
     
     private final Collection<CreateTableConfiguration> createTableConfigurations;

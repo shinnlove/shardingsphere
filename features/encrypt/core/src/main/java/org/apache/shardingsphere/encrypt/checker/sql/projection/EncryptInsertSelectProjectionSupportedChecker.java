@@ -26,16 +26,25 @@ import org.apache.shardingsphere.infra.metadata.database.ShardingSphereDatabase;
 import org.apache.shardingsphere.infra.metadata.database.schema.model.ShardingSphereSchema;
 
 /**
+ * 扩展 {@link SupportedSQLChecker}，提供 {@code EncryptInsertSelectProjectionSupportedChecker} 的专用实现。
  * Insert select projection supported checker for encrypt.
  */
 @HighFrequencyInvocation
 public final class EncryptInsertSelectProjectionSupportedChecker implements SupportedSQLChecker<InsertStatementContext, EncryptRule> {
     
+    /**
+     * 此方法实现 {@link SupportedSQLChecker#isCheck} 定义的契约.
+     */
     @Override
     public boolean isCheck(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext instanceof InsertStatementContext && null != ((InsertStatementContext) sqlStatementContext).getInsertSelectContext();
     }
     
+    /**
+     * 在此实现中调用 {@code check}.
+     *
+     * @see SupportedSQLChecker#check
+     */
     @Override
     public void check(final EncryptRule rule, final ShardingSphereDatabase database, final ShardingSphereSchema currentSchema, final InsertStatementContext sqlStatementContext) {
         new EncryptSelectProjectionSupportedChecker().check(rule, database, currentSchema, sqlStatementContext.getInsertSelectContext().getSelectStatementContext());

@@ -48,6 +48,7 @@ import java.util.Properties;
 import java.util.stream.Collectors;
 
 /**
+ * {@code ShardingSphereMetaData}，保存{@code databaseIndex}、{@code globalResourceMetaData}、全局规则元数据。
  * ShardingSphere meta data.
  */
 @Getter
@@ -60,6 +61,7 @@ public final class ShardingSphereMetaData implements AutoCloseable {
     
     private final RuleMetaData globalRuleMetaData;
     
+    /** 配置属性.  */
     private final ConfigurationProperties props;
     
     private final TemporaryConfigurationProperties temporaryProps;
@@ -90,6 +92,16 @@ public final class ShardingSphereMetaData implements AutoCloseable {
         this(databases, globalResourceMetaData, globalRuleMetaData, props, protocolType, DatabaseIdentifierContextFactory.create(protocolType, props));
     }
     
+    /**
+     * 初始化 {@code temporaryProps}，由 {@code TemporaryConfigurationProperties} 承担该对象内的相应职责.
+     *
+     * @param databases 数据库集合
+     * @param globalResourceMetaData 全局存储资源元数据
+     * @param globalRuleMetaData 全局规则元数据
+     * @param props 配置属性
+     * @param protocolType 对外使用的数据库协议类型
+     * @param identifierContext 标识符上下文
+     */
     private ShardingSphereMetaData(final Collection<ShardingSphereDatabase> databases, final ResourceMetaData globalResourceMetaData,
                                    final RuleMetaData globalRuleMetaData, final ConfigurationProperties props, final DatabaseType protocolType,
                                    final DatabaseIdentifierContext identifierContext) {
@@ -103,6 +115,7 @@ public final class ShardingSphereMetaData implements AutoCloseable {
     }
     
     /**
+     * 取 {@code databaseIndex.getAll} 的返回值作为本次调用结果。
      * Get all databases.
      *
      * @return all databases
@@ -112,9 +125,10 @@ public final class ShardingSphereMetaData implements AutoCloseable {
     }
     
     /**
+     * 取 {@code databaseIndex.find} 的返回值作为本次调用结果。
      * Find database.
      *
-     * @param databaseName database name
+     * @param databaseName 逻辑数据库名称 (database name)
      * @return found database
      */
     private Optional<ShardingSphereDatabase> findDatabase(final IdentifierValue databaseName) {
@@ -122,9 +136,10 @@ public final class ShardingSphereMetaData implements AutoCloseable {
     }
     
     /**
+     * 取 {@code databaseIndex.contains} 的返回值作为本次调用结果。
      * Judge contains database from meta data or not.
      *
-     * @param databaseName database name
+     * @param databaseName 逻辑数据库名称 (database name)
      * @return contains database from meta data or not
      */
     public boolean containsDatabase(final String databaseName) {
@@ -132,9 +147,10 @@ public final class ShardingSphereMetaData implements AutoCloseable {
     }
     
     /**
+     * 最终按 {@code findDatabase(databaseName).isPresent()} 判断。
      * Judge contains database from meta data or not.
      *
-     * @param databaseName database name
+     * @param databaseName 逻辑数据库名称 (database name)
      * @return contains database from meta data or not
      */
     public boolean containsDatabase(final IdentifierValue databaseName) {
@@ -142,9 +158,10 @@ public final class ShardingSphereMetaData implements AutoCloseable {
     }
     
     /**
+     * 取 {@code databaseIndex.get} 的返回值作为本次调用结果。
      * Get database.
      *
-     * @param databaseName database name
+     * @param databaseName 逻辑数据库名称 (database name)
      * @return meta data database
      */
     public ShardingSphereDatabase getDatabase(final String databaseName) {
@@ -152,9 +169,10 @@ public final class ShardingSphereMetaData implements AutoCloseable {
     }
     
     /**
+     * 取得数据库。
      * Get database.
      *
-     * @param databaseName database name
+     * @param databaseName 逻辑数据库名称 (database name)
      * @return meta data database
      */
     public ShardingSphereDatabase getDatabase(final IdentifierValue databaseName) {
@@ -162,11 +180,12 @@ public final class ShardingSphereMetaData implements AutoCloseable {
     }
     
     /**
+     * 对 {@code databaseIndex} 执行写入键值映射操作。
      * Add database.
      *
-     * @param databaseName database name
-     * @param protocolType protocol database type
-     * @param props configuration properties
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param protocolType 对外使用的数据库协议类型 (protocol database type)
+     * @param props 配置属性 (configuration properties)
      */
     public void addDatabase(final String databaseName, final DatabaseType protocolType, final ConfigurationProperties props) {
         ShardingSphereDatabase database = ShardingSphereDatabaseFactory.create(databaseName, protocolType, props);
@@ -175,18 +194,20 @@ public final class ShardingSphereMetaData implements AutoCloseable {
     }
     
     /**
+     * 将调用交给 {@code databaseIndex.put}。
      * Put database.
      *
-     * @param database database
+     * @param database 数据库 (database)
      */
     public void putDatabase(final ShardingSphereDatabase database) {
         databaseIndex.put(database.getName(), database);
     }
     
     /**
+     * 数据库为空时提前结束本次处理。
      * Drop database.
      *
-     * @param databaseName database name
+     * @param databaseName 逻辑数据库名称 (database name)
      */
     public void dropDatabase(final String databaseName) {
         ShardingSphereDatabase database = getDatabase(databaseName);
@@ -197,6 +218,11 @@ public final class ShardingSphereMetaData implements AutoCloseable {
         cleanResources(database);
     }
     
+    /**
+     * 处理 {@code cleanResources} 时使用 {@link DataSourcePoolDestroyer}.
+     *
+     * @param database 数据库
+     */
     @SneakyThrows(Exception.class)
     private void cleanResources(final ShardingSphereDatabase database) {
         globalRuleMetaData.getRules().forEach(each -> ((GlobalRule) each).refresh(getAllDatabases(), GlobalRuleChangedType.DATABASE_CHANGED));
@@ -210,6 +236,9 @@ public final class ShardingSphereMetaData implements AutoCloseable {
                 .ifPresent(optional -> optional.getStorageUnits().values().forEach(each -> new DataSourcePoolDestroyer(each.getDataSource()).asyncDestroy()));
     }
     
+    /**
+     * 关闭本对象所管理的底层资源.
+     */
     @SneakyThrows(Exception.class)
     @Override
     public void close() {
@@ -220,12 +249,23 @@ public final class ShardingSphereMetaData implements AutoCloseable {
         }
     }
     
+    /**
+     * 上层入口见 {@link #close}.
+     *
+     * @return 结果
+     */
     private Collection<ShardingSphereRule> getAllRules() {
         Collection<ShardingSphereRule> result = new LinkedList<>(globalRuleMetaData.getRules());
         getAllDatabases().stream().map(each -> each.getRuleMetaData().getRules()).forEach(result::addAll);
         return result;
     }
     
+    /**
+     * 取得配置属性.
+     *
+     * @param props 配置属性
+     * @return 框架配置属性
+     */
     private static ConfigurationProperties getProps(final ConfigurationProperties props) {
         return null == props ? new ConfigurationProperties(new Properties()) : props;
     }

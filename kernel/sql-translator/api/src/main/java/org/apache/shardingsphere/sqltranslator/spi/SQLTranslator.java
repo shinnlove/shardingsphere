@@ -27,6 +27,7 @@ import org.apache.shardingsphere.sqltranslator.context.SQLTranslatorContext;
 import java.util.List;
 
 /**
+ * 继承 {@link ShardingSphereAlgorithm}，声明更具体的接口契约。
  * SQL translator.
  */
 public interface SQLTranslator extends ShardingSphereAlgorithm {

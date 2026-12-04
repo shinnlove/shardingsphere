@@ -26,6 +26,8 @@ import java.sql.Timestamp;
 import java.time.LocalDateTime;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.protocol.mysql.packet.binlog.row.column.value.MySQLBinlogProtocolValueFactory#registerTimeTypeValue} 构造。调用方可通过
+ * {@link MySQLBinlogProtocolValue} 的契约使用该实现。
  * MySQL DATETIME2 binlog protocol value.
  * Stored as 4-byte value The number of decimals for the fractional part is stored in the table metadata as a one byte value.
  * The number of bytes that follow the 5 byte datetime value can be calculated with the following formula: (decimals + 1) / 2
@@ -34,6 +36,11 @@ import java.time.LocalDateTime;
  */
 public final class MySQLDatetime2BinlogProtocolValue implements MySQLBinlogProtocolValue {
     
+    /**
+     * 从协议负载解码当前值.
+     *
+     * @see MySQLBinlogProtocolValue#read
+     */
     @Override
     public Serializable read(final MySQLBinlogColumnDef columnDef, final MySQLPacketPayload payload) {
         long datetime = readDatetimeV2FromPayload(payload);
@@ -44,6 +51,12 @@ public final class MySQLDatetime2BinlogProtocolValue implements MySQLBinlogProto
         return readDatetime(columnDef, datetime, payload);
     }
     
+    /**
+     * 上层入口见 {@link #read}.
+     *
+     * @param payload 协议负载
+     * @return 结果
+     */
     private long readDatetimeV2FromPayload(final MySQLPacketPayload payload) {
         long result = 0L;
         for (int i = 4; i >= 0; i--) {
@@ -52,6 +65,14 @@ public final class MySQLDatetime2BinlogProtocolValue implements MySQLBinlogProto
         return result;
     }
     
+    /**
+     * 处理 {@code readDatetime} 时使用 {@link MySQLFractionalSeconds}.
+     *
+     * @param columnDef column def
+     * @param datetime datetime
+     * @param payload 协议负载
+     * @return {@code Serializable} 类型的结果
+     */
     private Serializable readDatetime(final MySQLBinlogColumnDef columnDef, final long datetime, final MySQLPacketPayload payload) {
         long datetimeWithoutSign = datetime & (0x8000000000L - 1L);
         if (0 == datetimeWithoutSign) {

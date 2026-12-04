@@ -73,6 +73,7 @@ import java.util.Optional;
 import java.util.TreeMap;
 
 /**
+ * 由 {@link FirebirdBatchExecuteCommandExecutor#execute} 构造。
  * Batched statements executor for Firebird.
  */
 public final class FirebirdBatchedStatementsExecutor {
@@ -83,6 +84,7 @@ public final class FirebirdBatchedStatementsExecutor {
     
     private final JDBCExecutor jdbcExecutor;
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
     private final MetaDataContexts metaDataContexts;
@@ -103,6 +105,14 @@ public final class FirebirdBatchedStatementsExecutor {
     
     private ExecutionGroupContext<JDBCExecutionUnit> executionGroupContext;
     
+    /**
+     * 由 {@code parameterSets.size()} 初始化 {@code batchMessageCount}.
+     *
+     * @param connectionSession 客户端连接会话
+     * @param preparedStatement 预编译语句
+     * @param parameterSets parameter sets
+     * @param multiError multi error
+     */
     public FirebirdBatchedStatementsExecutor(final ConnectionSession connectionSession, final FirebirdServerPreparedStatement preparedStatement, final List<List<Object>> parameterSets,
                                              final boolean multiError) {
         jdbcExecutor = new JDBCExecutor(BackendExecutorContext.getInstance().getExecutorEngine(), connectionSession.getConnectionContext());
@@ -125,6 +135,12 @@ public final class FirebirdBatchedStatementsExecutor {
         prepareForRestOfParametersSet(parameterSetsIterator, sqlStatementContext, batchMessageIndex);
     }
     
+    /**
+     * 创建SQL语句上下文.构造过程使用 {@link SQLBindEngine}.
+     *
+     * @param params 当前调用的参数列表
+     * @return 已绑定的语句上下文
+     */
     private SQLStatementContext createSQLStatementContext(final List<Object> params) {
         SQLStatementContext result = new SQLBindEngine(metaDataContexts.getMetaData(), connectionSession.getCurrentDatabaseName(), preparedStatement.getHintValueContext())
                 .bind(preparedStatement.getSqlStatementContext().getSqlStatement());
@@ -153,12 +169,25 @@ public final class FirebirdBatchedStatementsExecutor {
         }
     }
     
+    /**
+     * 创建下推执行上下文.
+     *
+     * @param queryContext 本次查询的语句、实参及连接上下文
+     * @return 可下推的执行上下文
+     */
     private ExecutionContext createExecutionContext(final QueryContext queryContext) {
         ShardingSphereDatabase currentDatabase = metaDataContexts.getMetaData().getDatabase(connectionSession.getCurrentDatabaseName());
         SQLAuditEngine.audit(queryContext, currentDatabase);
         return kernelProcessor.generateExecutionContext(queryContext, metaDataContexts.getMetaData().getGlobalRuleMetaData(), metaDataContexts.getMetaData().getProps());
     }
     
+    /**
+     * 创建 {@link QueryContext} 作为返回值.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param params 当前调用的参数列表
+     * @return 本次查询的语句、实参及连接上下文
+     */
     private QueryContext createQueryContext(final SQLStatementContext sqlStatementContext, final List<Object> params) {
         return new QueryContext(sqlStatementContext, preparedStatement.getSql(), params, preparedStatement.getHintValueContext(), connectionSession.getConnectionContext(),
                 metaDataContexts.getMetaData());
@@ -184,6 +213,11 @@ public final class FirebirdBatchedStatementsExecutor {
         return createBatchCompletion(batchExecutions, executeResults);
     }
     
+    /**
+     * 处理 {@code prepareBatchedStatements} 时使用 {@link DriverExecutionPrepareEngine}、{@link StatementOption}.
+     *
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void prepareBatchedStatements() throws SQLException {
         Collection<ShardingSphereRule> rules = metaDataContexts.getMetaData().getDatabase(connectionSession.getUsedDatabaseName()).getRuleMetaData().getRules();
         int maxConnectionsSizePerQuery = metaDataContexts.getMetaData().getProps().<Integer>getValue(ConfigurationPropertyKey.MAX_CONNECTIONS_SIZE_PER_QUERY);
@@ -193,6 +227,12 @@ public final class FirebirdBatchedStatementsExecutor {
                 new ExecutionGroupReportContext(connectionSession.getProcessId(), connectionSession.getUsedDatabaseName(), connectionSession.getConnectionContext().getGrantee()));
     }
     
+    /**
+     * 对 {@code pendingBatchParams} 执行写入键值映射操作.
+     *
+     * @param batchExecution 批量执行
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void addPendingBatch(final BatchExecution batchExecution) throws SQLException {
         PreparedStatement preparedStatement = (PreparedStatement) batchExecution.executionUnit.getStorageResource();
         List<List<Object>> params = getBatchParams(batchExecution);
@@ -217,6 +257,12 @@ public final class FirebirdBatchedStatementsExecutor {
                 .subList(batchExecution.fromOffset, batchExecution.toOffset);
     }
     
+    /**
+     * 取得批量消息索引集合.
+     *
+     * @param batchExecution 批量执行
+     * @return 批量消息索引集合
+     */
     private List<Integer> getBatchMessageIndexes(final BatchExecution batchExecution) {
         return executionUnitBatchMessageIndexes.getOrDefault(batchExecution.executionUnit.getExecutionUnit(), Collections.emptyList())
                 .subList(batchExecution.fromOffset, batchExecution.toOffset);
@@ -230,6 +276,13 @@ public final class FirebirdBatchedStatementsExecutor {
         }
     }
     
+    /**
+     * 上层入口见 {@link #executeBatch}.
+     *
+     * @param batchExecutions batch executions
+     * @return 结果集合，元素类型为 {@code BatchExecutionUnitResult}
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private List<BatchExecutionUnitResult> executeBatchedPreparedStatements(final List<BatchExecution> batchExecutions) throws SQLException {
         boolean isExceptionThrown = SQLExecutorExceptionHandler.isExceptionThrown();
         ShardingSphereDatabase database = metaDataContexts.getMetaData().getDatabase(connectionSession.getUsedDatabaseName());
@@ -238,6 +291,14 @@ public final class FirebirdBatchedStatementsExecutor {
         return multiError ? jdbcExecutor.execute(executionGroupContext, callback) : executeInBatchMessageOrder(batchExecutions, callback);
     }
     
+    /**
+     * 上层入口见 {@link #executeBatchedPreparedStatements}.
+     *
+     * @param batchExecutions batch executions
+     * @param callback 执行回调
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private List<BatchExecutionUnitResult> executeInBatchMessageOrder(final List<BatchExecution> batchExecutions, final JDBCExecutorCallback<BatchExecutionUnitResult> callback) throws SQLException {
         List<BatchExecutionUnitResult> result = new LinkedList<>();
         for (BatchExecution each : batchExecutions) {
@@ -255,6 +316,14 @@ public final class FirebirdBatchedStatementsExecutor {
         return new ExecutionGroupContext<>(Collections.singleton(new ExecutionGroup<>(Collections.singletonList(executionUnit))), executionGroupContext.getReportContext());
     }
     
+    /**
+     * 处理 {@code createBatchCompletion} 时使用 {@link FirebirdBatchCompletion}.
+     *
+     * @param batchExecutions batch executions
+     * @param executeResults 执行结果集
+     * @return {@code FirebirdBatchCompletion} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private FirebirdBatchCompletion createBatchCompletion(final List<BatchExecution> batchExecutions, final List<BatchExecutionUnitResult> executeResults) throws SQLException {
         int[] messageUpdateCounts = new int[batchMessageCount];
         Arrays.fill(messageUpdateCounts, NOT_EXECUTED);
@@ -278,6 +347,13 @@ public final class FirebirdBatchedStatementsExecutor {
         }
     }
     
+    /**
+     * 取得批量消息索引.
+     *
+     * @param batchMessageIndexes 批量消息索引集合
+     * @param offset 偏移量
+     * @return 批量消息索引
+     */
     private int getBatchMessageIndex(final List<Integer> batchMessageIndexes, final int offset) {
         if (batchMessageIndexes.isEmpty()) {
             return 0;
@@ -290,6 +366,14 @@ public final class FirebirdBatchedStatementsExecutor {
         failedMessages.putIfAbsent(messageIndex, failureCause);
     }
     
+    /**
+     * {@code failedMessages}为空时返回 {@code notExecutedMessageIndex}.
+     *
+     * @param messageUpdateCounts message update counts
+     * @param failedMessages failed messages
+     * @return {@code int} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private int getProcessedMessageCount(final int[] messageUpdateCounts, final NavigableMap<Integer, SQLException> failedMessages) throws SQLException {
         int notExecutedMessageIndex = batchMessageCount;
         for (int i = 0; i < batchMessageCount; i++) {
@@ -308,6 +392,13 @@ public final class FirebirdBatchedStatementsExecutor {
         return multiError ? notExecutedMessageIndex : Math.min(notExecutedMessageIndex, firstFailedMessage.getKey() + 1);
     }
     
+    /**
+     * 上层入口见 {@link #createBatchCompletion}.
+     *
+     * @param failedMessages failed messages
+     * @param processedMessageCount processed message count
+     * @return 结果
+     */
     private Collection<FirebirdBatchCompletion.Failure> createFailures(final Map<Integer, SQLException> failedMessages, final int processedMessageCount) {
         Collection<FirebirdBatchCompletion.Failure> result = new LinkedList<>();
         for (Entry<Integer, SQLException> each : failedMessages.entrySet()) {
@@ -318,6 +409,13 @@ public final class FirebirdBatchedStatementsExecutor {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #createBatchCompletion}.
+     *
+     * @param messageUpdateCounts message update counts
+     * @param processedMessageCount processed message count
+     * @return 结果
+     */
     private int[] toFirebirdUpdateCounts(final int[] messageUpdateCounts, final int processedMessageCount) {
         int[] result = Arrays.copyOf(messageUpdateCounts, processedMessageCount);
         for (int i = 0; i < result.length; i++) {
@@ -328,6 +426,12 @@ public final class FirebirdBatchedStatementsExecutor {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #executeBatch}.
+     *
+     * @return 结果集合，元素类型为 {@code BatchExecution}
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private List<BatchExecution> createBatchExecutionPlan() throws SQLException {
         List<JDBCExecutionUnit> executionUnits = new LinkedList<>();
         for (ExecutionGroup<JDBCExecutionUnit> eachGroup : executionGroupContext.getInputGroups()) {
@@ -336,6 +440,13 @@ public final class FirebirdBatchedStatementsExecutor {
         return multiError ? createWholeUnitBatchExecutions(executionUnits) : createBatchExecutionsInMessageOrder(executionUnits);
     }
     
+    /**
+     * 上层入口见 {@link #createBatchExecutionPlan}.
+     *
+     * @param executionUnits 待执行的物理 SQL 单元
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private List<BatchExecution> createWholeUnitBatchExecutions(final Collection<JDBCExecutionUnit> executionUnits) throws SQLException {
         List<BatchExecution> result = new ArrayList<>(executionUnits.size());
         for (JDBCExecutionUnit each : executionUnits) {
@@ -346,6 +457,12 @@ public final class FirebirdBatchedStatementsExecutor {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #createBatchExecutionPlan}.
+     *
+     * @param executionUnits 待执行的物理 SQL 单元
+     * @return 结果
+     */
     private List<BatchExecution> createBatchExecutionsInMessageOrder(final Collection<JDBCExecutionUnit> executionUnits) {
         Map<Integer, Collection<JDBCExecutionUnit>> unitsByBatchMessageIndex = new TreeMap<>();
         for (JDBCExecutionUnit each : executionUnits) {
@@ -364,6 +481,13 @@ public final class FirebirdBatchedStatementsExecutor {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #createBatchCompletion}.
+     *
+     * @param result 结果
+     * @param batchMessageIndexes 批量消息索引集合
+     * @param updateCounts update counts
+     */
     private void mergeUpdateCounts(final int[] result, final List<Integer> batchMessageIndexes, final int[] updateCounts) {
         int countSize = Math.min(batchMessageIndexes.size(), updateCounts.length);
         for (int i = 0; i < countSize; i++) {
@@ -372,6 +496,13 @@ public final class FirebirdBatchedStatementsExecutor {
         }
     }
     
+    /**
+     * 满足 {@code NOT_EXECUTED == current}时返回 {@code updateCount}.
+     *
+     * @param current 当前
+     * @param updateCount 更新数量
+     * @return {@code int} 类型的结果
+     */
     private int mergeUpdateCount(final int current, final int updateCount) {
         if (NOT_EXECUTED == current) {
             return updateCount;
@@ -385,17 +516,30 @@ public final class FirebirdBatchedStatementsExecutor {
         return current + updateCount;
     }
     
+    /**
+     * 扩展 {@link JDBCExecutorCallback}，提供 {@code BatchedStatementsJDBCExecutorCallback} 的专用实现.
+     */
     private final class BatchedStatementsJDBCExecutorCallback extends JDBCExecutorCallback<BatchExecutionUnitResult> {
         
         private BatchedStatementsJDBCExecutorCallback(final DatabaseType protocolType, final ResourceMetaData resourceMetaData, final SQLStatement sqlStatement, final boolean isExceptionThrown) {
             super(protocolType, resourceMetaData, sqlStatement, isExceptionThrown);
         }
         
+        /**
+         * 此方法实现 {@link JDBCExecutorCallback#executeSQL} 定义的契约.
+         */
         @Override
         protected BatchExecutionUnitResult executeSQL(final String sql, final Statement statement, final ConnectionMode connectionMode, final DatabaseType storageType) throws SQLException {
             return executeBatchedStatement((PreparedStatement) statement);
         }
         
+        /**
+         * 上层入口见 {@link #executeSQL}.
+         *
+         * @param statement 语句
+         * @return {@code BatchExecutionUnitResult} 类型的结果
+         * @throws SQLException 处理过程中抛出此异常
+         */
         private BatchExecutionUnitResult executeBatchedStatement(final PreparedStatement statement) throws SQLException {
             List<List<Object>> params = pendingBatchParams.getOrDefault(statement, Collections.emptyList());
             List<Integer> updateCounts = new LinkedList<>();
@@ -418,6 +562,12 @@ public final class FirebirdBatchedStatementsExecutor {
             }
         }
         
+        /**
+         * 上层入口见 {@link #executeBatchedStatement}.
+         *
+         * @param ex ex
+         * @return {@code int[]} 类型的结果
+         */
         private int[] getExecutedUpdateCounts(final SQLException ex) {
             if (!(ex instanceof BatchUpdateException)) {
                 return new int[0];
@@ -447,6 +597,13 @@ public final class FirebirdBatchedStatementsExecutor {
             }
         }
         
+        /**
+         * 上层入口见 {@link #registerFailures}.
+         *
+         * @param ex ex
+         * @param failedCount failed count
+         * @return 结果集合，元素类型为 {@code SQLException}
+         */
         private Collection<SQLException> getFailureCauses(final SQLException ex, final int failedCount) {
             Collection<SQLException> chainedCauses = new LinkedList<>();
             for (SQLException each = ex.getNextException(); null != each; each = each.getNextException()) {
@@ -455,12 +612,20 @@ public final class FirebirdBatchedStatementsExecutor {
             return chainedCauses.size() == failedCount ? chainedCauses : Collections.nCopies(failedCount, ex);
         }
         
+        /**
+         * 取 {@code Optional.empty} 的返回值作为本次调用结果.
+         *
+         * @see JDBCExecutorCallback#getSaneResult
+         */
         @Override
         protected Optional<BatchExecutionUnitResult> getSaneResult(final SQLStatement sqlStatement, final SQLException ex) {
             return Optional.empty();
         }
     }
     
+    /**
+     * Proxy 前端协议中的{@code BatchExecution}，保存目标数据源及其物理 SQL 单元、{@code fromOffset}、{@code toOffset}.
+     */
     @RequiredArgsConstructor
     private static final class BatchExecution {
         
@@ -471,6 +636,9 @@ public final class FirebirdBatchedStatementsExecutor {
         private final int toOffset;
     }
     
+    /**
+     * Proxy 前端协议中的{@code BatchExecutionUnitResult}，保存{@code updateCounts}、{@code failures}.
+     */
     @RequiredArgsConstructor
     private static final class BatchExecutionUnitResult {
         

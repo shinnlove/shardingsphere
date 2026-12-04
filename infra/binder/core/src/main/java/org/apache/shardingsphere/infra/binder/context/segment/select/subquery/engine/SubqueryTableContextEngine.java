@@ -31,15 +31,17 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 从 {@link #createSubqueryTableContexts} 可进入SQL 绑定的处理逻辑。
  * Subquery table context engine.
  */
 public final class SubqueryTableContextEngine {
     
     /**
+     * 创建子查询表上下文集合。
      * Create subquery table contexts.
      *
-     * @param subqueryContext subquery context
-     * @param aliasName subquery alias name
+     * @param subqueryContext 子查询上下文 (subquery context)
+     * @param aliasName 别名名称 (subquery alias name)
      * @return subquery table context map
      */
     public Map<String, SubqueryTableContext> createSubqueryTableContexts(final SelectStatementContext subqueryContext, final String aliasName) {
@@ -62,6 +64,13 @@ public final class SubqueryTableContextEngine {
         return result;
     }
     
+    /**
+     * 为 {@link #createSubqueryTableContexts} 计算所需结果，返回路径使用 {@code Optional.empty()}.
+     *
+     * @param simpleTableSegments simple table segments
+     * @param owner 限定该名称的对象
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<String> getTableNameByOwner(final Collection<SimpleTableSegment> simpleTableSegments, final String owner) {
         for (SimpleTableSegment each : simpleTableSegments) {
             String tableNameOrAlias = each.getAliasName().orElseGet(() -> each.getTableName().getIdentifier().getValue());

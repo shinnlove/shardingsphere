@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import java.time.Instant;
 
 /**
+ * MCP 服务中的{@code MCPCompletionCandidate}，保存值、标签、来源。
  * MCP completion candidate.
  */
 @RequiredArgsConstructor

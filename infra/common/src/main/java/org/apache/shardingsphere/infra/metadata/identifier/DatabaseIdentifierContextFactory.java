@@ -42,12 +42,14 @@ import java.util.Map;
 import java.util.Properties;
 
 /**
+ * 从 {@link #createDefault} 可进入该类型的处理逻辑。
  * Database identifier context factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class DatabaseIdentifierContextFactory {
     
     /**
+     * 创建 {@link DatabaseIdentifierContext} 作为返回值。
      * Create default identifier context.
      *
      * @return default identifier context
@@ -57,10 +59,11 @@ public final class DatabaseIdentifierContextFactory {
     }
     
     /**
+     * 本方法包含 {@link ConfigurationProperties}、{@link DatabaseIdentifierContext} 的构造逻辑。
      * Create identifier context for a single database type and data source.
      *
-     * @param databaseType database type
-     * @param dataSource data source
+     * @param databaseType 数据库方言类型 (database type)
+     * @param dataSource 数据源 (data source)
      * @return identifier context
      */
     public static DatabaseIdentifierContext create(final DatabaseType databaseType, final DataSource dataSource) {
@@ -72,10 +75,11 @@ public final class DatabaseIdentifierContextFactory {
     }
     
     /**
+     * 在处理过程中构造 {@link DatabaseIdentifierContext}。
      * Create identifier context with protocol-aware identifier policies.
      *
-     * @param protocolType protocol type
-     * @param props configuration properties
+     * @param protocolType 对外使用的数据库协议类型 (protocol type)
+     * @param props 配置属性 (configuration properties)
      * @return identifier context
      */
     public static DatabaseIdentifierContext create(final DatabaseType protocolType, final ConfigurationProperties props) {
@@ -85,11 +89,12 @@ public final class DatabaseIdentifierContextFactory {
     }
     
     /**
+     * 在处理过程中构造 {@link DatabaseIdentifierContext}。
      * Create identifier context with protocol-aware identifier policies.
      *
-     * @param protocolType protocol type
-     * @param resourceMetaData resource meta data
-     * @param props configuration properties
+     * @param protocolType 对外使用的数据库协议类型 (protocol type)
+     * @param resourceMetaData 存储资源元数据 (resource meta data)
+     * @param props 配置属性 (configuration properties)
      * @return identifier context
      */
     public static DatabaseIdentifierContext create(final DatabaseType protocolType, final ResourceMetaData resourceMetaData, final ConfigurationProperties props) {
@@ -112,6 +117,14 @@ public final class DatabaseIdentifierContextFactory {
                 resolvedContext.metaDataPolicySet, resolvedContext.heterogeneousTableLookupEnabled);
     }
     
+    /**
+     * 上层入口见 {@link #refresh}.
+     *
+     * @param protocolType 对外使用的数据库协议类型
+     * @param resourceMetaData 存储资源元数据
+     * @param props 配置属性
+     * @return {@code ResolvedIdentifierContext} 类型的结果
+     */
     private static ResolvedIdentifierContext resolve(final DatabaseType protocolType, final ResourceMetaData resourceMetaData, final ConfigurationProperties props) {
         Collection<StorageUnit> storageUnits = getStorageUnits(resourceMetaData);
         StorageUnit storageUnit = storageUnits.stream().findFirst().orElse(null);
@@ -126,6 +139,15 @@ public final class DatabaseIdentifierContextFactory {
                 createMetaDataPolicySet(protocolPolicySet, storagePolicySet, props, schemaPolicy), isHeterogeneous(protocolType, storageUnits));
     }
     
+    /**
+     * 处理 {@code createMetaDataPolicySet} 时使用 {@link TemporaryConfigurationProperties}.
+     *
+     * @param protocolPolicySet protocol policy set
+     * @param storagePolicySet storage policy set
+     * @param props 配置属性
+     * @param schemaPolicy schema policy
+     * @return {@code IdentifierCasePolicySet} 类型的结果
+     */
     private static IdentifierCasePolicySet createMetaDataPolicySet(final IdentifierCasePolicySet protocolPolicySet, final IdentifierCasePolicySet storagePolicySet,
                                                                    final ConfigurationProperties props, final IdentifierCasePolicy schemaPolicy) {
         MetadataIdentifierCaseSensitivity configuredCaseSensitivity = new TemporaryConfigurationProperties(props.getProps())
@@ -137,6 +159,12 @@ public final class DatabaseIdentifierContextFactory {
         return createScopeAwarePolicySet(insensitivePolicySet, insensitivePolicySet, insensitivePolicySet.getPolicy(IdentifierScope.SCHEMA));
     }
     
+    /**
+     * 取得存储单元集合.
+     *
+     * @param resourceMetaData 存储资源元数据
+     * @return 存储单元集合
+     */
     private static Collection<StorageUnit> getStorageUnits(final ResourceMetaData resourceMetaData) {
         if (null == resourceMetaData || null == resourceMetaData.getStorageUnits() || resourceMetaData.getStorageUnits().isEmpty()) {
             return Collections.emptyList();
@@ -144,6 +172,14 @@ public final class DatabaseIdentifierContextFactory {
         return resourceMetaData.getStorageUnits().values();
     }
     
+    /**
+     * 处理 {@code createScopeAwarePolicySet} 时使用 {@link IdentifierCasePolicySet}.
+     *
+     * @param protocolPolicySet protocol policy set
+     * @param storagePolicySet storage policy set
+     * @param schemaPolicy schema policy
+     * @return {@code IdentifierCasePolicySet} 类型的结果
+     */
     private static IdentifierCasePolicySet createScopeAwarePolicySet(final IdentifierCasePolicySet protocolPolicySet, final IdentifierCasePolicySet storagePolicySet,
                                                                      final IdentifierCasePolicy schemaPolicy) {
         Map<IdentifierScope, IdentifierCasePolicy> scopedPolicies = new EnumMap<>(IdentifierScope.class);
@@ -171,6 +207,9 @@ public final class DatabaseIdentifierContextFactory {
         return protocolType.getType().equalsIgnoreCase(storageType.getType());
     }
     
+    /**
+     * {@code ResolvedIdentifierContext}，保存{@code protocolPolicySet}、{@code storagePolicySet}、{@code metaDataPolicySet}.
+     */
     @RequiredArgsConstructor
     private static final class ResolvedIdentifierContext {
         

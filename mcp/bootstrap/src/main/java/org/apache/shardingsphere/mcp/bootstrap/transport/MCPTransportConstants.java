@@ -24,6 +24,7 @@ import lombok.NoArgsConstructor;
 import java.util.List;
 
 /**
+ * 集中定义MCP 服务使用的常量，例如 {@code PROTOCOL_VERSION}。
  * MCP transport constants.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

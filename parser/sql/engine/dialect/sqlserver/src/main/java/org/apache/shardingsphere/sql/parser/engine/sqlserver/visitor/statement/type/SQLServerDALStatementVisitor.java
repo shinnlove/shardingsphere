@@ -34,6 +34,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.Se
 import java.util.Collections;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitExplain} 处理 {@code Explain} 语法分支。
  * DAL statement visitor for SQLServer.
  */
 public final class SQLServerDALStatementVisitor extends SQLServerStatementVisitor implements DALStatementVisitor {
@@ -42,16 +43,25 @@ public final class SQLServerDALStatementVisitor extends SQLServerStatementVisito
         super(databaseType);
     }
     
+    /**
+     * 访问 {@code Explain} 语法节点，构造 {@code ExplainStatement}.
+     */
     @Override
     public ASTNode visitExplain(final ExplainContext ctx) {
         return new ExplainStatement(getDatabaseType(), (SQLStatement) visit(ctx.explainableStatement()));
     }
     
+    /**
+     * 访问 {@code Set} 语法节点，构造 {@code SetStatement}.
+     */
     @Override
     public ASTNode visitSet(final SetContext ctx) {
         return new SetStatement(getDatabaseType(), Collections.singletonList((VariableAssignSegment) visit(ctx.setParameter())));
     }
     
+    /**
+     * 访问 {@code SetParameter} 语法节点，构造 {@code VariableSegment}、{@code VariableAssignSegment}.
+     */
     @Override
     public ASTNode visitSetParameter(final SetParameterContext ctx) {
         int startIndex = ctx.start.getStartIndex();
@@ -64,6 +74,9 @@ public final class SQLServerDALStatementVisitor extends SQLServerStatementVisito
         return new VariableAssignSegment(startIndex, stopIndex, variable, ctx.numberLiterals().getText());
     }
     
+    /**
+     * 访问 {@code ExplainableStatement} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitExplainableStatement(final ExplainableStatementContext ctx) {
         if (null != ctx.select()) {

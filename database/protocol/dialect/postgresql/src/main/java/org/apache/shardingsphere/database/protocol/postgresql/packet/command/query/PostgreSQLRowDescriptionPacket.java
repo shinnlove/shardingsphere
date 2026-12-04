@@ -26,6 +26,7 @@ import org.apache.shardingsphere.database.protocol.postgresql.payload.PostgreSQL
 import java.util.Collection;
 
 /**
+ * 表示 {@code PostgreSQLRowDescription} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * Row description packet for PostgreSQL.
  */
 @RequiredArgsConstructor
@@ -33,6 +34,11 @@ public final class PostgreSQLRowDescriptionPacket extends PostgreSQLIdentifierPa
     
     private final Collection<PostgreSQLColumnDescription> columnDescriptions;
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final PostgreSQLPacketPayload payload) {
         payload.writeInt2(columnDescriptions.size());
@@ -47,6 +53,11 @@ public final class PostgreSQLRowDescriptionPacket extends PostgreSQLIdentifierPa
         }
     }
     
+    /**
+     * 取得标识符.
+     *
+     * @see PostgreSQLIdentifierPacket#getIdentifier
+     */
     @Override
     public PostgreSQLIdentifierTag getIdentifier() {
         return PostgreSQLMessagePacketType.ROW_DESCRIPTION;

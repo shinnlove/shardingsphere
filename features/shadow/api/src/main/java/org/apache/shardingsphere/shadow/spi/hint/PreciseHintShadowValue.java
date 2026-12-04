@@ -23,6 +23,7 @@ import org.apache.shardingsphere.shadow.spi.ShadowOperationType;
 import org.apache.shardingsphere.shadow.spi.ShadowValue;
 
 /**
+ * 影子库中的{@code PreciseHintShadowValue}，保存SQL 中使用的逻辑表名、{@code shadowOperationType}、值。
  * Precise hint of shadow in SQL comment.
  *
  * @param <T> class type of hint value
@@ -31,6 +32,7 @@ import org.apache.shardingsphere.shadow.spi.ShadowValue;
 @Getter
 public final class PreciseHintShadowValue<T extends Comparable<?>> implements ShadowValue {
     
+    /** SQL 中使用的逻辑表名.  */
     private final String logicTableName;
     
     private final ShadowOperationType shadowOperationType;

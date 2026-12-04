@@ -22,10 +22,16 @@ import org.apache.shardingsphere.infra.util.yaml.swapper.YamlConfigurationSwappe
 import org.apache.shardingsphere.infra.yaml.schema.pojo.YamlShardingSphereIndex;
 
 /**
+ * 将 YAML 节点转换为 {@code ShardingSphereIndex}，供规则或配置的 Java API 使用。
  * YAML index swapper.
  */
 public final class YamlIndexSwapper implements YamlConfigurationSwapper<YamlShardingSphereIndex, ShardingSphereIndex> {
     
+    /**
+     * 将 Java 配置写成对应的 YAML 配置节点.
+     *
+     * @see YamlConfigurationSwapper#swapToYamlConfiguration
+     */
     @Override
     public YamlShardingSphereIndex swapToYamlConfiguration(final ShardingSphereIndex data) {
         YamlShardingSphereIndex result = new YamlShardingSphereIndex();
@@ -35,6 +41,11 @@ public final class YamlIndexSwapper implements YamlConfigurationSwapper<YamlShar
         return result;
     }
     
+    /**
+     * 创建 {@link ShardingSphereIndex} 作为返回值.
+     *
+     * @see YamlConfigurationSwapper#swapToObject
+     */
     @Override
     public ShardingSphereIndex swapToObject(final YamlShardingSphereIndex yamlConfig) {
         return new ShardingSphereIndex(yamlConfig.getName(), yamlConfig.getColumns(), yamlConfig.isUnique());

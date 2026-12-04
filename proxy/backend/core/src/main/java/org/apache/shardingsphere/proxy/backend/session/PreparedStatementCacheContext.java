@@ -30,6 +30,7 @@ import java.util.Map.Entry;
 import java.util.Objects;
 
 /**
+ * Proxy 后端执行中的{@code PreparedStatementCacheContext}，保存{@code maxSize}、{@code cachedPreparedStatements}。
  * Prepared statement cache context.
  */
 public final class PreparedStatementCacheContext {
@@ -45,17 +46,23 @@ public final class PreparedStatementCacheContext {
         this(DEFAULT_MAX_SIZE);
     }
     
+    /**
+     * 由 {@code Math.max(1, maxSize)} 初始化 {@code maxSize}.
+     *
+     * @param maxSize 最大大小
+     */
     public PreparedStatementCacheContext(final int maxSize) {
         this.maxSize = Math.max(1, maxSize);
     }
     
     /**
+     * 对 {@code cachedPreparedStatements} 执行写入键值映射操作。
      * Get or create prepared statement.
      *
-     * @param connection connection
-     * @param sql SQL
-     * @param returnGeneratedKeys return generated keys flag
-     * @param preparedStatementCacheKey prepared statement cache key
+     * @param connection 数据库连接 (connection)
+     * @param sql SQL (SQL)
+     * @param returnGeneratedKeys 是否返回生成的键 (return generated keys flag)
+     * @param preparedStatementCacheKey 预编译语句缓存键 (prepared statement cache key)
      * @param supplier prepared statement supplier
      * @return prepared statement
      * @throws SQLException SQL exception
@@ -78,9 +85,10 @@ public final class PreparedStatementCacheContext {
     }
     
     /**
+     * 取 {@code cachedPreparedStatements.containsValue} 的返回值作为本次调用结果。
      * Check whether statement is cached.
      *
-     * @param statement statement
+     * @param statement 语句 (statement)
      * @return cached or not
      */
     public synchronized boolean contains(final Statement statement) {
@@ -121,6 +129,7 @@ public final class PreparedStatementCacheContext {
     }
     
     /**
+     * 对 {@code cachedPreparedStatements} 执行清空已有条目操作。
      * Close all cached statements.
      */
     public synchronized void closeAll() {
@@ -131,6 +140,7 @@ public final class PreparedStatementCacheContext {
     }
     
     /**
+     * 取 {@code cachedPreparedStatements.size} 的返回值作为本次调用结果。
      * Get cache size.
      *
      * @return cache size
@@ -166,6 +176,9 @@ public final class PreparedStatementCacheContext {
         }
     }
     
+    /**
+     * 定义 Proxy 后端执行中的{@code PreparedStatementSupplier} 契约.
+     */
     @FunctionalInterface
     public interface PreparedStatementSupplier {
         
@@ -178,6 +191,9 @@ public final class PreparedStatementCacheContext {
         PreparedStatement get() throws SQLException;
     }
     
+    /**
+     * Proxy 后端执行中的{@code CacheKey}，保存数据库连接、SQL、是否返回生成的键.
+     */
     private static final class CacheKey {
         
         private final Connection connection;
@@ -190,6 +206,14 @@ public final class PreparedStatementCacheContext {
         
         private final int connectionIdentityHash;
         
+        /**
+         * 由 {@code System.identityHashCode(connection)} 初始化 {@code connectionIdentityHash}.
+         *
+         * @param connection 数据库连接
+         * @param sql SQL
+         * @param returnGeneratedKeys 是否返回生成的键
+         * @param preparedStatementCacheKey 预编译语句缓存键
+         */
         private CacheKey(final Connection connection, final String sql, final boolean returnGeneratedKeys, final PreparedStatementCacheKey preparedStatementCacheKey) {
             this.connection = connection;
             this.sql = sql;
@@ -198,6 +222,9 @@ public final class PreparedStatementCacheContext {
             connectionIdentityHash = System.identityHashCode(connection);
         }
         
+        /**
+         * 满足 {@code !(obj instanceof CacheKey)}时返回 {@code false}.
+         */
         @Override
         public boolean equals(final Object obj) {
             if (!(obj instanceof CacheKey)) {

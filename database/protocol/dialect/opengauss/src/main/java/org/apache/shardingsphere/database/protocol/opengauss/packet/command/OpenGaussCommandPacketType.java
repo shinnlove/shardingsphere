@@ -24,6 +24,7 @@ import org.apache.shardingsphere.database.protocol.packet.command.CommandPacketT
 import org.apache.shardingsphere.database.protocol.postgresql.packet.command.PostgreSQLCommandPacketType;
 
 /**
+ * 枚举 数据库线协议中的{@code OpenGaussCommandPacketType} 取值。
  * Command packet type for openGauss.
  */
 @RequiredArgsConstructor

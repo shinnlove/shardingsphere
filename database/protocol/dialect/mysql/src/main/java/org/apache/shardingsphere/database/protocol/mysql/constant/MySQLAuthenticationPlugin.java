@@ -24,6 +24,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 枚举 数据库线协议中的{@code MySQLAuthenticationPlugin} 取值。
  * MySQL client/server protocol authentication plugins.
  *
  * @see <a href="https://dev.mysql.com/doc/refman/8.0/en/authentication-plugins.html">Authentication Plugins</a>
@@ -51,6 +52,7 @@ public enum MySQLAuthenticationPlugin {
     private final String pluginName;
     
     /**
+     * 取 {@code VALUE_AND_COLUMN_TYPE_MAP.getOrDefault} 的返回值作为本次调用结果。
      * Get plugin by name.
      *
      * @param pluginName plugin name

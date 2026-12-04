@@ -31,14 +31,17 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 在语法树中表示 {@code COLUMN} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Column segment.
  */
 @Getter
 @Setter
 public final class ColumnSegment implements ExpressionSegment, OwnerAvailable {
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     private final IdentifierValue identifier;
@@ -57,6 +60,13 @@ public final class ColumnSegment implements ExpressionSegment, OwnerAvailable {
     
     private ParenthesesSegment rightParentheses;
     
+    /**
+     * 初始化 {@code columnBoundInfo}，由 {@code ColumnSegmentBoundInfo} 承担该对象内的相应职责.
+     *
+     * @param startIndex 片段起始位置
+     * @param stopIndex 片段结束位置
+     * @param identifier 标识符
+     */
     public ColumnSegment(final int startIndex, final int stopIndex, final IdentifierValue identifier) {
         this.startIndex = startIndex;
         this.stopIndex = stopIndex;
@@ -79,6 +89,7 @@ public final class ColumnSegment implements ExpressionSegment, OwnerAvailable {
     }
     
     /**
+     * 取得表达式。
      * Get expression.
      *
      * @return expression
@@ -92,6 +103,7 @@ public final class ColumnSegment implements ExpressionSegment, OwnerAvailable {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get left parentheses.
      *
      * @return left parentheses
@@ -101,6 +113,7 @@ public final class ColumnSegment implements ExpressionSegment, OwnerAvailable {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get right parentheses.
      *
      * @return right parentheses
@@ -109,11 +122,21 @@ public final class ColumnSegment implements ExpressionSegment, OwnerAvailable {
         return Optional.ofNullable(rightParentheses);
     }
     
+    /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果.
+     *
+     * @see OwnerAvailable#getOwner
+     */
     @Override
     public Optional<OwnerSegment> getOwner() {
         return Optional.ofNullable(owner);
     }
     
+    /**
+     * 取 {@code getExpression} 的返回值作为本次调用结果.
+     *
+     * @see ExpressionSegment#getText
+     */
     @Override
     public String getText() {
         return getExpression();

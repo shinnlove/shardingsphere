@@ -22,6 +22,7 @@ import org.apache.shardingsphere.infra.exception.external.server.ShardingSphereS
 import java.util.Collection;
 
 /**
+ * 报告 {@code TypedPropertiesServer} 错误。可从 {@link org.apache.shardingsphere.infra.props.TypedProperties#preload} 的构造位置查看触发条件。
  * Typed properties exception.
  */
 public final class TypedPropertiesServerException extends ShardingSphereServerException {

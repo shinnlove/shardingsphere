@@ -25,6 +25,7 @@ import org.apache.shardingsphere.encrypt.spi.EncryptAlgorithm;
 import org.apache.shardingsphere.sql.parser.statement.core.segment.generic.bound.ColumnSegmentBoundInfo;
 
 /**
+ * 从 {@link #isAllSame} 可进入列加密的处理逻辑。
  * Encryptor comparator.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -45,12 +46,13 @@ public final class EncryptorComparator {
     }
     
     /**
+     * 为 {@link #isAllSame} 计算所需结果，返回路径使用 {@code isSame(leftColumnEncryptor, rightColumnEncryptor)}。
      * Compare whether specific encryptor is same or not.
      *
-     * @param encryptRule encrypt rule
+     * @param encryptRule 加密规则 (encrypt rule)
      * @param leftColumnInfo left column info
      * @param rightColumnInfo right column info
-     * @param columnItemType column item type
+     * @param columnItemType 列条目类型 (column item type)
      * @return whether specific encryptor is same or not
      */
     public static boolean isSpecificSame(final EncryptRule encryptRule, final ColumnSegmentBoundInfo leftColumnInfo, final ColumnSegmentBoundInfo rightColumnInfo,
@@ -82,6 +84,7 @@ public final class EncryptorComparator {
     }
     
     /**
+     * 由 {@link #isSpecificSame} 和 {@link #isEquivalentFilterSame} 复用该处理步骤。
      * Compare whether is same encryptor.
      *
      * @param encryptor1 encryptor 1 to be compared

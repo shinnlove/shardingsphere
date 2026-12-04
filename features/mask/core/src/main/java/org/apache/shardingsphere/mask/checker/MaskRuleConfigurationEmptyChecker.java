@@ -21,15 +21,26 @@ import org.apache.shardingsphere.infra.config.rule.checker.DatabaseRuleConfigura
 import org.apache.shardingsphere.mask.config.MaskRuleConfiguration;
 
 /**
+ * 通过 {@link DatabaseRuleConfigurationEmptyChecker} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code MaskRuleConfiguration.class}。
  * Mask rule configuration empty checker.
  */
 public final class MaskRuleConfigurationEmptyChecker implements DatabaseRuleConfigurationEmptyChecker<MaskRuleConfiguration> {
     
+    /**
+     * 以 {@code ruleConfig.getTables().isEmpty() && ruleConfig.getMaskAlgorithms().isEmpty()} 的结果判断当前条件.
+     *
+     * @see DatabaseRuleConfigurationEmptyChecker#isEmpty
+     */
     @Override
     public boolean isEmpty(final MaskRuleConfiguration ruleConfig) {
         return ruleConfig.getTables().isEmpty() && ruleConfig.getMaskAlgorithms().isEmpty();
     }
     
+    /**
+     * 此实现的类型标识为 {@code MaskRuleConfiguration.class}.
+     *
+     * @see DatabaseRuleConfigurationEmptyChecker#getType
+     */
     @Override
     public Class<MaskRuleConfiguration> getType() {
         return MaskRuleConfiguration.class;

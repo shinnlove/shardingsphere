@@ -22,6 +22,7 @@ import org.apache.shardingsphere.infra.props.TypedProperties;
 import java.util.Properties;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mode.repository.standalone.jdbc.JDBCRepository#init} 构造。调用方可通过 {@link TypedProperties} 的契约使用该实现。
  * JDBC repository properties.
  */
 public final class JDBCRepositoryProperties extends TypedProperties<JDBCRepositoryPropertyKey> {

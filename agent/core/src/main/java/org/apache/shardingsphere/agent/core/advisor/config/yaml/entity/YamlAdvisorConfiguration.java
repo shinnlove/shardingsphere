@@ -24,6 +24,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 保存 {@code Advisor} 的 YAML 配置形态。
  * YAML advisor configuration.
  */
 @Getter

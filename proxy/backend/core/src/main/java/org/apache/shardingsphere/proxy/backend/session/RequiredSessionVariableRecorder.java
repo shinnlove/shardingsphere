@@ -26,6 +26,7 @@ import java.util.StringJoiner;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * Proxy 后端执行中的{@code RequiredSessionVariableRecorder}，保存{@code sessionVariables}。
  * This class only records variables need to be replayed on connections.
  */
 public final class RequiredSessionVariableRecorder {
@@ -37,6 +38,7 @@ public final class RequiredSessionVariableRecorder {
     private final Map<String, String> sessionVariables = new ConcurrentHashMap<>();
     
     /**
+     * 将调用交给 {@code sessionVariables.put}。
      * Set variable.
      *
      * @param variableName variable name
@@ -47,6 +49,7 @@ public final class RequiredSessionVariableRecorder {
     }
     
     /**
+     * 取 {@code sessionVariables.isEmpty} 的返回值作为本次调用结果。
      * Return true if no session variable was set.
      *
      * @return true if no session variable was set
@@ -56,9 +59,10 @@ public final class RequiredSessionVariableRecorder {
     }
     
     /**
+     * {@code sessionVariables}为空时返回 {@code Collections.emptyList()}。
      * Get set SQLs for database.
      *
-     * @param databaseType database type
+     * @param databaseType 数据库方言类型 (database type)
      * @return set SQLs
      */
     public List<String> toSetSQLs(final String databaseType) {
@@ -84,6 +88,11 @@ public final class RequiredSessionVariableRecorder {
         return result.toString();
     }
     
+    /**
+     * 上层入口见 {@link #toSetSQLs}.
+     *
+     * @return 结果
+     */
     private List<String> convertToPostgreSQLSetSQLs() {
         List<String> result = new ArrayList<>(sessionVariables.size());
         for (Entry<String, String> entry : sessionVariables.entrySet()) {
@@ -93,9 +102,10 @@ public final class RequiredSessionVariableRecorder {
     }
     
     /**
+     * {@code sessionVariables}为空时返回 {@code Collections.emptyList()}。
      * Get reset SQLs for database.
      *
-     * @param databaseType database type
+     * @param databaseType 数据库方言类型 (database type)
      * @return reset SQLs
      */
     public List<String> toResetSQLs(final String databaseType) {

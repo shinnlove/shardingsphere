@@ -20,10 +20,14 @@ package org.apache.shardingsphere.single.rule.attribute;
 import org.apache.shardingsphere.infra.rule.attribute.resoure.UnregisterStorageUnitRuleAttribute;
 
 /**
+ * 由 {@link org.apache.shardingsphere.single.rule.SingleRule#createAttributes} 构造。调用方可通过 {@link UnregisterStorageUnitRuleAttribute} 的契约使用该实现。
  * Single unregister storage unit rule attribute.
  */
 public final class SingleUnregisterStorageUnitRuleAttribute implements UnregisterStorageUnitRuleAttribute {
     
+    /**
+     * 此方法实现 {@link UnregisterStorageUnitRuleAttribute#ignoreUsageCheck} 定义的契约.
+     */
     @Override
     public boolean ignoreUsageCheck(final boolean ignoreSingleTables, final boolean ignoreBroadcastTables) {
         return ignoreSingleTables;

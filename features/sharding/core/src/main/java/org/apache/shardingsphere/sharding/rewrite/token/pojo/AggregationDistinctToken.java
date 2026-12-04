@@ -22,6 +22,7 @@ import org.apache.shardingsphere.infra.rewrite.sql.token.common.pojo.SQLToken;
 import org.apache.shardingsphere.infra.rewrite.sql.token.common.pojo.Substitutable;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.rewrite.token.generator.impl.ShardingAggregationDistinctTokenGenerator#generateSQLToken} 构造。调用方可通过 {@link SQLToken} 的契约使用该实现。
  * Aggregation distinct token.
  */
 public final class AggregationDistinctToken extends SQLToken implements Substitutable {
@@ -30,9 +31,18 @@ public final class AggregationDistinctToken extends SQLToken implements Substitu
     
     private final String derivedAlias;
     
+    /** 片段结束位置.  */
     @Getter
     private final int stopIndex;
     
+    /**
+     * 构造时同时保存列名与片段结束位置.
+     *
+     * @param startIndex 片段起始位置
+     * @param stopIndex 片段结束位置
+     * @param columnName 列名
+     * @param derivedAlias derived alias
+     */
     public AggregationDistinctToken(final int startIndex, final int stopIndex, final String columnName, final String derivedAlias) {
         super(startIndex);
         this.columnName = columnName;

@@ -22,6 +22,7 @@ import java.sql.SQLException;
 import java.util.List;
 
 /**
+ * 定义 JDBC 驱动中的{@code PreparedStatementParametersReplayCallback} 契约。
  * Prepared statement parameters replay callback.
  */
 public interface PreparedStatementParametersReplayCallback {

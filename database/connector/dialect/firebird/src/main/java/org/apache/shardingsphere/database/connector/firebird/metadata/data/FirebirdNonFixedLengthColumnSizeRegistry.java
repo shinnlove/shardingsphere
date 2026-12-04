@@ -34,6 +34,7 @@ import java.util.Properties;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 从 {@link #loadSystemColumnSizes} 可进入数据库方言适配的处理逻辑。
  * Registry for Firebird sizes.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -57,10 +58,11 @@ public final class FirebirdNonFixedLengthColumnSizeRegistry {
     }
     
     /**
+     * 表名为空时提前结束本次处理。
      * Refresh column sizes for a table.
      *
-     * @param schemaName schema name
-     * @param tableName table name
+     * @param schemaName Schema 名称 (schema name)
+     * @param tableName 表名 (table name)
      * @param columnSizes column sizes map
      */
     public static void refreshTable(final String schemaName, final String tableName, final Map<String, Integer> columnSizes) {
@@ -83,11 +85,12 @@ public final class FirebirdNonFixedLengthColumnSizeRegistry {
     }
     
     /**
+     * 查找列大小。
      * Find registered column size.
      *
-     * @param schemaName schema name
-     * @param tableName table name
-     * @param columnName column name
+     * @param schemaName Schema 名称 (schema name)
+     * @param tableName 表名 (table name)
+     * @param columnName 列名 (column name)
      * @return column size
      */
     @HighFrequencyInvocation
@@ -102,6 +105,13 @@ public final class FirebirdNonFixedLengthColumnSizeRegistry {
         return null == columnSize ? OptionalInt.empty() : OptionalInt.of(columnSize);
     }
     
+    /**
+     * 构建表键.
+     *
+     * @param schemaName Schema 名称
+     * @param tableName 表名
+     * @return {@code String} 类型的结果
+     */
     private static String buildTableKey(final String schemaName, final String tableName) {
         String schemaKey = null == schemaName ? "" : toKey(schemaName);
         return new StringBuilder(schemaKey).append('.').append(toKey(trimToLogicTableName(tableName))).toString();
@@ -115,6 +125,12 @@ public final class FirebirdNonFixedLengthColumnSizeRegistry {
         return end < 0 ? tableName : tableName.substring(0, end + 1);
     }
     
+    /**
+     * 取 {@code value.toUpperCase} 的返回值作为本次调用结果.
+     *
+     * @param value 值
+     * @return {@code String} 类型的结果
+     */
     private static String toKey(final String value) {
         return value.toUpperCase(Locale.ENGLISH);
     }

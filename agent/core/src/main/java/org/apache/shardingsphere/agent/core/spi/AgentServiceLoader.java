@@ -27,6 +27,7 @@ import java.util.ServiceLoader;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * Agent 插件中的{@code AgentServiceLoader}，保存{@code services}。
  * Agent service loader.
  * 
  * @param <T> type of service 
@@ -38,6 +39,11 @@ public final class AgentServiceLoader<T> {
     
     private final Collection<T> services;
     
+    /**
+     * 由 {@code load(service)} 初始化 {@code services}.
+     *
+     * @param service service
+     */
     private AgentServiceLoader(final Class<T> service) {
         AgentPreconditions.checkArgument(service.isInterface(), String.format("SPI class `%s` is not interface.", service));
         services = load(service);

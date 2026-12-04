@@ -20,6 +20,7 @@ package org.apache.shardingsphere.sql.parser.statement.core.enums;
 import java.util.Arrays;
 
 /**
+ * 枚举 SQL 解析中的{@code AggregationType} 取值。
  * Aggregation type.
  */
 public enum AggregationType {

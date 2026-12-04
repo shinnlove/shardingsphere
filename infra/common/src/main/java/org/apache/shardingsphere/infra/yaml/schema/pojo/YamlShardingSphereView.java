@@ -22,6 +22,7 @@ import lombok.Setter;
 import org.apache.shardingsphere.infra.util.yaml.YamlConfiguration;
 
 /**
+ * 保存 {@code ShardingSphereView} 的 YAML 配置形态。可在 {@link org.apache.shardingsphere.infra.yaml.schema.swapper.YamlViewSwapper#swapToYamlConfiguration} 查看构造位置。
  * ShardingSphere view meta data for YAML.
  */
 @Getter

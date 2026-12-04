@@ -38,6 +38,7 @@ import java.util.Map.Entry;
 import java.util.Optional;
 
 /**
+ * 单表规则中的{@code SingleMutableDataNodeRuleAttribute}，保存{@code singleRule}、{@code configuration}、数据源名称集合。
  * Single mutable data node rule attribute.
  */
 @RequiredArgsConstructor
@@ -55,16 +56,31 @@ public final class SingleMutableDataNodeRuleAttribute implements MutableDataNode
     
     private final SingleTableMapperRuleAttribute tableMapperRuleAttribute;
     
+    /**
+     * 取 {@code singleRule.copyAndPut} 的返回值作为本次调用结果.
+     *
+     * @see MutableDataNodeRuleAttribute#copyRuleAndPut
+     */
     @Override
     public ShardingSphereRule copyRuleAndPut(final String dataSourceName, final String schemaName, final String tableName) {
         return singleRule.copyAndPut(dataSourceName, schemaName, tableName);
     }
     
+    /**
+     * 取 {@code singleRule.copyAndRemove} 的返回值作为本次调用结果.
+     *
+     * @see MutableDataNodeRuleAttribute#copyRuleAndRemove
+     */
     @Override
     public ShardingSphereRule copyRuleAndRemove(final String schemaName, final String tableName) {
         return singleRule.copyAndRemove(schemaName, tableName);
     }
     
+    /**
+     * 在此实现中调用 {@code contains}.
+     *
+     * @see MutableDataNodeRuleAttribute#put
+     */
     @SuppressWarnings("CollectionWithoutInitialCapacity")
     @Override
     public void put(final String dataSourceName, final String schemaName, final String tableName) {
@@ -76,6 +92,13 @@ public final class SingleMutableDataNodeRuleAttribute implements MutableDataNode
         }
     }
     
+    /**
+     * 添加表配置.
+     *
+     * @param dataSourceName 数据源名称
+     * @param schemaName Schema 名称
+     * @param tableName 表名
+     */
     private void addTableConfiguration(final String dataSourceName, final String schemaName, final String tableName) {
         Collection<String> splitTables = SingleTableLoadUtils.splitTableLines(configuration.getTables());
         if (splitTables.contains(SingleTableLoadUtils.getAllTablesNodeStr(protocolType))
@@ -88,11 +111,17 @@ public final class SingleMutableDataNodeRuleAttribute implements MutableDataNode
         }
     }
     
+    /**
+     * 实现中调用 {@code remove}.
+     */
     @Override
     public void remove(final String schemaName, final String tableName) {
         remove(Collections.singleton(schemaName), tableName);
     }
     
+    /**
+     * 实现中调用 {@code findMatchedTableKeys}.
+     */
     @Override
     public void remove(final Collection<String> schemaNames, final String tableName) {
         for (String each : findMatchedTableKeys(tableName)) {
@@ -100,6 +129,12 @@ public final class SingleMutableDataNodeRuleAttribute implements MutableDataNode
         }
     }
     
+    /**
+     * 实际数据节点集合为空时提前结束本次处理.
+     *
+     * @param schemaNames Schema名称集合
+     * @param tableName 表名
+     */
     private void removeTableDataNodes(final Collection<String> schemaNames, final String tableName) {
         Collection<DataNode> dataNodes = singleTableDataNodes.get(tableName);
         if (null == dataNodes) {
@@ -130,10 +165,22 @@ public final class SingleMutableDataNodeRuleAttribute implements MutableDataNode
         }
     }
     
+    /**
+     * 取得实际数据节点字符串.
+     *
+     * @param dataNode 实际数据节点
+     * @param tableName 表名
+     * @return 实际数据节点字符串
+     */
     private String getDataNodeString(final DataNode dataNode, final String tableName) {
         return SingleTableLoadUtils.getDataNodeString(protocolType, dataNode.getDataSourceName(), dataNode.getSchemaName(), tableName);
     }
     
+    /**
+     * 查找表实际数据节点.
+     *
+     * @see MutableDataNodeRuleAttribute#findTableDataNode
+     */
     @SuppressWarnings("CollectionWithoutInitialCapacity")
     @Override
     public Optional<DataNode> findTableDataNode(final String schemaName, final String tableName) {
@@ -147,9 +194,10 @@ public final class SingleMutableDataNodeRuleAttribute implements MutableDataNode
     }
     
     /**
+     * 查找表实际数据节点集合。
      * Find table data nodes.
      *
-     * @param tableName table name
+     * @param tableName 表名 (table name)
      * @return table data nodes
      */
     public Collection<DataNode> findTableDataNodes(final String tableName) {
@@ -162,6 +210,12 @@ public final class SingleMutableDataNodeRuleAttribute implements MutableDataNode
         return Collections.emptyList();
     }
     
+    /**
+     * 上层入口见 {@link #findTableDataNodes}.
+     *
+     * @param tableName 表名
+     * @return 结果
+     */
     private Collection<String> findMatchedTableKeys(final String tableName) {
         Collection<String> result = new LinkedList<>();
         if (singleTableDataNodes.containsKey(tableName)) {
@@ -176,6 +230,11 @@ public final class SingleMutableDataNodeRuleAttribute implements MutableDataNode
         return result;
     }
     
+    /**
+     * 创建 {@link SingleRule} 作为返回值.
+     *
+     * @see MutableDataNodeRuleAttribute#reloadRule
+     */
     @Override
     public ShardingSphereRule reloadRule(final RuleConfiguration ruleConfig, final String databaseName, final Map<String, DataSource> dataSourceMap,
                                          final Collection<ShardingSphereRule> builtRules) {

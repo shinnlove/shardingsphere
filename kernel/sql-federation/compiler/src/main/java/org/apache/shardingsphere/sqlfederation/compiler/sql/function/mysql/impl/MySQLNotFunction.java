@@ -33,6 +33,7 @@ import org.apache.calcite.sql.validate.SqlUserDefinedFunction;
 import java.util.Collections;
 
 /**
+ * 从 {@link #getSyntax} 可进入联邦查询的处理逻辑。
  * MySQL not function.
  */
 public final class MySQLNotFunction extends SqlUserDefinedFunction {
@@ -43,15 +44,19 @@ public final class MySQLNotFunction extends SqlUserDefinedFunction {
                 ScalarFunctionImpl.create(MySQLNotFunction.class, "not"));
     }
     
+    /**
+     * 从 {@code SqlSyntax.PREFIX} 取得结果.
+     */
     @Override
     public SqlSyntax getSyntax() {
         return SqlSyntax.PREFIX;
     }
     
     /**
+     * 值为空时返回 {@code null}。
      * not.
      *
-     * @param value value
+     * @param value 值 (value)
      * @return not operator result
      */
     @SuppressWarnings("unused")

@@ -24,10 +24,16 @@ import org.postgresql.util.PGobject;
 import java.sql.SQLException;
 
 /**
+ * 扩展 {@link PostgreSQLTextValueParser}，提供 {@code PostgreSQLBitValueParser} 的专用实现。
  * Bit value parser of PostgreSQL.
  */
 public final class PostgreSQLBitValueParser implements PostgreSQLTextValueParser<PGobject> {
     
+    /**
+     * 在处理过程中构造 {@link SQLWrapperException}.
+     *
+     * @see PostgreSQLTextValueParser#parse
+     */
     @Override
     public PGobject parse(final String value) {
         try {

@@ -20,10 +20,16 @@ package org.apache.shardingsphere.database.protocol.postgresql.packet.command.qu
 import org.apache.shardingsphere.database.protocol.postgresql.payload.PostgreSQLPacketPayload;
 
 /**
+ * 由 {@link PostgreSQLBinaryProtocolValueFactory#setStringLenencBinaryProtocolValue} 构造。调用方可通过 {@link PostgreSQLBinaryProtocolValue} 的契约使用该实现。
  * Binary protocol value for string for PostgreSQL.
  */
 public final class PostgreSQLStringBinaryProtocolValue implements PostgreSQLBinaryProtocolValue {
     
+    /**
+     * 取得列长度.
+     *
+     * @see PostgreSQLBinaryProtocolValue#getColumnLength
+     */
     @Override
     public int getColumnLength(final PostgreSQLPacketPayload payload, final Object value) {
         if (value instanceof byte[]) {
@@ -32,6 +38,11 @@ public final class PostgreSQLStringBinaryProtocolValue implements PostgreSQLBina
         return value.toString().getBytes(payload.getCharset()).length;
     }
     
+    /**
+     * 从协议负载解码当前值.
+     *
+     * @see PostgreSQLBinaryProtocolValue#read
+     */
     @Override
     public Object read(final PostgreSQLPacketPayload payload, final int parameterValueLength) {
         byte[] result = new byte[parameterValueLength];
@@ -39,6 +50,11 @@ public final class PostgreSQLStringBinaryProtocolValue implements PostgreSQLBina
         return new String(result, payload.getCharset());
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see PostgreSQLBinaryProtocolValue#write
+     */
     @Override
     public void write(final PostgreSQLPacketPayload payload, final Object value) {
         if (value instanceof byte[]) {

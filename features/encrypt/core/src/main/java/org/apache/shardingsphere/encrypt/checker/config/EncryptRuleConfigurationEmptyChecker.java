@@ -21,15 +21,26 @@ import org.apache.shardingsphere.encrypt.config.EncryptRuleConfiguration;
 import org.apache.shardingsphere.infra.config.rule.checker.DatabaseRuleConfigurationEmptyChecker;
 
 /**
+ * 通过 {@link DatabaseRuleConfigurationEmptyChecker} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code EncryptRuleConfiguration.class}。
  * Encrypt rule configuration empty checker.
  */
 public final class EncryptRuleConfigurationEmptyChecker implements DatabaseRuleConfigurationEmptyChecker<EncryptRuleConfiguration> {
     
+    /**
+     * 最终按 {@code ruleConfig.getTables().isEmpty() && ruleConfig.getEncryptors().isEmpty()} 判断.
+     *
+     * @see DatabaseRuleConfigurationEmptyChecker#isEmpty
+     */
     @Override
     public boolean isEmpty(final EncryptRuleConfiguration ruleConfig) {
         return ruleConfig.getTables().isEmpty() && ruleConfig.getEncryptors().isEmpty();
     }
     
+    /**
+     * 此实现的类型标识为 {@code EncryptRuleConfiguration.class}.
+     *
+     * @see DatabaseRuleConfigurationEmptyChecker#getType
+     */
     @Override
     public Class<EncryptRuleConfiguration> getType() {
         return EncryptRuleConfiguration.class;

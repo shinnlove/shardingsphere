@@ -42,6 +42,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.logging.Logger;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.metadata.loader.PipelineSchemaUtils#getDefaultSchema} 构造。
  * Pipeline data source.
  */
 @RequiredArgsConstructor
@@ -65,6 +66,11 @@ public final class PipelineDataSource implements DataSource, AutoCloseable {
         }
     };
     
+    /**
+     * 由 {@code pipelineDataSourceConfig.getDatabaseType()} 初始化 {@code databaseType}.
+     *
+     * @param pipelineDataSourceConfig pipeline data source config
+     */
     @SneakyThrows(SQLException.class)
     public PipelineDataSource(final PipelineDataSourceConfiguration pipelineDataSourceConfig) {
         dataSource = TypedSPILoader.getService(PipelineDataSourceCreator.class, pipelineDataSourceConfig.getType()).create(pipelineDataSourceConfig.getDataSourceConfiguration());
@@ -72,6 +78,7 @@ public final class PipelineDataSource implements DataSource, AutoCloseable {
     }
     
     /**
+     * 取 {@code identifierContext.get} 的返回值作为本次调用结果。
      * Get the SQL endpoint's identifier context, resolved once for this data source.
      * ShardingSphere JDBC receives protocol identifiers; native data sources use their storage policy.
      *
@@ -83,6 +90,7 @@ public final class PipelineDataSource implements DataSource, AutoCloseable {
     }
     
     /**
+     * 取 {@code closed.get} 的返回值作为本次调用结果。
      * Whether underlying data source is closed or not.
      *
      * @return true if closed
@@ -91,51 +99,81 @@ public final class PipelineDataSource implements DataSource, AutoCloseable {
         return closed.get();
     }
     
+    /**
+     * 取 {@code dataSource.getConnection} 的返回值作为本次调用结果.
+     */
     @Override
     public Connection getConnection() throws SQLException {
         return dataSource.getConnection();
     }
     
+    /**
+     * 取 {@code dataSource.getConnection} 的返回值作为本次调用结果.
+     */
     @Override
     public Connection getConnection(final String username, final String password) throws SQLException {
         return dataSource.getConnection(username, password);
     }
     
+    /**
+     * 取 {@code dataSource.unwrap} 的返回值作为本次调用结果.
+     */
     @Override
     public <T> T unwrap(final Class<T> iface) throws SQLException {
         return dataSource.unwrap(iface);
     }
     
+    /**
+     * 取 {@code dataSource.isWrapperFor} 的返回值作为本次调用结果.
+     */
     @Override
     public boolean isWrapperFor(final Class<?> iface) throws SQLException {
         return dataSource.isWrapperFor(iface);
     }
     
+    /**
+     * 取 {@code dataSource.getLogWriter} 的返回值作为本次调用结果.
+     */
     @Override
     public PrintWriter getLogWriter() throws SQLException {
         return dataSource.getLogWriter();
     }
     
+    /**
+     * 将调用交给 {@code dataSource.setLogWriter}.
+     */
     @Override
     public void setLogWriter(final PrintWriter out) throws SQLException {
         dataSource.setLogWriter(out);
     }
     
+    /**
+     * 取 {@code dataSource.getLoginTimeout} 的返回值作为本次调用结果.
+     */
     @Override
     public int getLoginTimeout() throws SQLException {
         return dataSource.getLoginTimeout();
     }
     
+    /**
+     * 将调用交给 {@code dataSource.setLoginTimeout}.
+     */
     @Override
     public void setLoginTimeout(final int seconds) throws SQLException {
         dataSource.setLoginTimeout(seconds);
     }
     
+    /**
+     * 取 {@code dataSource.getParentLogger} 的返回值作为本次调用结果.
+     */
     @Override
     public Logger getParentLogger() throws SQLFeatureNotSupportedException {
         return dataSource.getParentLogger();
     }
     
+    /**
+     * 满足 {@code closed.get()}时提前结束本次处理.
+     */
     @Override
     public void close() {
         if (closed.get()) {

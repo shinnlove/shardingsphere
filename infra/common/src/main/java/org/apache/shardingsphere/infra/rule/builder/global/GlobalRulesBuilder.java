@@ -35,17 +35,19 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #buildRules} 可进入该类型的处理逻辑。
  * Global rules builder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class GlobalRulesBuilder {
     
     /**
+     * 构建规则集合。
      * Build rules.
      *
-     * @param globalRuleConfigs global rule configurations
-     * @param databases databases
-     * @param props props
+     * @param globalRuleConfigs 全局规则配置集合 (global rule configurations)
+     * @param databases 数据库集合 (databases)
+     * @param props 配置属性 (props)
      * @return built rules
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
@@ -60,6 +62,12 @@ public final class GlobalRulesBuilder {
         return result;
     }
     
+    /**
+     * 取得规则构建器映射.
+     *
+     * @param globalRuleConfigs 全局规则配置集合
+     * @return 规则构建器映射
+     */
     @SuppressWarnings("rawtypes")
     private static Map<RuleConfiguration, GlobalRuleBuilder> getRuleBuilderMap(final Collection<RuleConfiguration> globalRuleConfigs) {
         Map<RuleConfiguration, GlobalRuleBuilder> result = new LinkedHashMap<>();
@@ -68,6 +76,12 @@ public final class GlobalRulesBuilder {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #getRuleBuilderMap}.
+     *
+     * @param builders builders
+     * @return 按键组织的结果映射
+     */
     @SuppressWarnings("rawtypes")
     private static Map<RuleConfiguration, GlobalRuleBuilder> getMissedDefaultRuleBuilderMap(final Map<RuleConfiguration, GlobalRuleBuilder> builders) {
         Map<GlobalRuleBuilder, DefaultGlobalRuleConfigurationBuilder> defaultBuilders = OrderedSPILoader.getServices(
@@ -76,6 +90,12 @@ public final class GlobalRulesBuilder {
                 Collectors.toMap(entry -> entry.getValue().build(), Entry::getKey, (oldValue, currentValue) -> currentValue, LinkedHashMap::new));
     }
     
+    /**
+     * 上层入口见 {@link #getMissedDefaultRuleBuilderMap}.
+     *
+     * @param configuredBuilders configured builders
+     * @return 结果集合，元素类型为 {@code GlobalRuleBuilder}
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static Collection<GlobalRuleBuilder> getMissedDefaultRuleBuilders(final Collection<GlobalRuleBuilder> configuredBuilders) {
         Collection<Class<GlobalRuleBuilder>> configuredBuilderClasses = configuredBuilders.stream().map(each -> (Class<GlobalRuleBuilder>) each.getClass()).collect(Collectors.toSet());

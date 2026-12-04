@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.mode.exclusive;
 
 /**
+ * 定义 运行模式与元数据治理中的{@code ExclusiveLockHandle} 契约。
  * Exclusive lock handle.
  */
 public interface ExclusiveLockHandle extends AutoCloseable {

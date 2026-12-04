@@ -30,6 +30,7 @@ import java.sql.SQLException;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.frontend.postgresql.command.PostgreSQLCommandExecutorFactory#getCommandExecutor} 构造。调用方可通过 {@link CommandExecutor} 的契约使用该实现。
  * Command execute executor for PostgreSQL.
  */
 @RequiredArgsConstructor
@@ -39,11 +40,17 @@ public final class PostgreSQLComExecuteExecutor implements CommandExecutor {
     
     private final PostgreSQLComExecutePacket packet;
     
+    /**
+     * 此方法实现 {@link CommandExecutor#execute} 定义的契约.
+     */
     @Override
     public List<DatabasePacket> execute() throws SQLException {
         return portalContext.get(packet.getPortal()).execute(packet.getMaxRows());
     }
     
+    /**
+     * 此方法实现 {@link CommandExecutor#close} 定义的契约.
+     */
     @Override
     public void close() throws SQLException {
         Portal portal = portalContext.get(packet.getPortal());

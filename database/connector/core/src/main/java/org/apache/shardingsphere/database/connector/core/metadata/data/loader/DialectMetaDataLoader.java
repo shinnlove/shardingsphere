@@ -25,6 +25,7 @@ import java.sql.SQLException;
 import java.util.Collection;
 
 /**
+ * 继承 {@link DatabaseTypedSPI}，声明更具体的接口契约。
  * Dialect meta data loader.
  */
 @SingletonSPI

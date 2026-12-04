@@ -24,6 +24,7 @@ import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 
 /**
+ * 由 {@link IdentifierCasePolicyFactory#newCasePreservingInsensitivePolicySet} 构造。
  * Policy of identifier case normalization and matching.
  */
 @RequiredArgsConstructor
@@ -63,9 +64,10 @@ public final class IdentifierCasePolicy {
     }
     
     /**
+     * 取 {@code lookupNormalizer.apply} 的返回值作为本次调用结果。
      * Normalize identifier value for lookup.
      *
-     * @param value identifier value
+     * @param value 值 (identifier value)
      * @return normalized identifier value
      */
     public String normalizeForLookup(final String value) {

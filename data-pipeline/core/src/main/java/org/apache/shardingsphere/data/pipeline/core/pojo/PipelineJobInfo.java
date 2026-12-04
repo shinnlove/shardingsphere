@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.job.service.PipelineJobManager#createJobInfo} 构造。
  * Pipeline job info.
  */
 @RequiredArgsConstructor

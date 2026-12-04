@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 数据库线协议中的{@code FirebirdSQLRecordsInfo}，保存{@code insertCount}、{@code updateCount}、{@code deleteCount}。
  * Affected records info for Firebird isc_info_sql_records response.
  */
 @RequiredArgsConstructor

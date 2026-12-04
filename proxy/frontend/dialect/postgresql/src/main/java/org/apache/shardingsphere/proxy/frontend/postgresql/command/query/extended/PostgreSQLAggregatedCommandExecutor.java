@@ -28,11 +28,19 @@ import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 
+/**
+ * 由 {@link org.apache.shardingsphere.proxy.frontend.postgresql.command.PostgreSQLCommandExecutorFactory#newInstance} 构造.调用方可通过 {@link CommandExecutor} 的契约使用该实现.
+ */
 @RequiredArgsConstructor
 public final class PostgreSQLAggregatedCommandExecutor implements CommandExecutor {
     
     private final List<CommandExecutor> executors;
     
+    /**
+     * 在处理过程中构造 {@link PostgreSQLAggregatedResponsesPacket}.
+     *
+     * @see CommandExecutor#execute
+     */
     @Override
     public Collection<DatabasePacket> execute() throws SQLException {
         List<DatabasePacket> result = new LinkedList<>();

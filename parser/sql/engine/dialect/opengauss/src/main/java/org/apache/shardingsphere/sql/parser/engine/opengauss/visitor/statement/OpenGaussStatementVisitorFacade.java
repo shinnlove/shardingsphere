@@ -32,40 +32,76 @@ import org.apache.shardingsphere.sql.parser.engine.opengauss.visitor.statement.t
 import org.apache.shardingsphere.sql.parser.spi.SQLStatementVisitorFacade;
 
 /**
+ * 通过 {@link SQLStatementVisitorFacade} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "openGauss"}。
  * Statement visitor facade for openGauss.
  */
 public final class OpenGaussStatementVisitorFacade implements SQLStatementVisitorFacade {
     
+    /**
+     * 返回固定值 {@code OpenGaussDMLStatementVisitor.class}.
+     *
+     * @see SQLStatementVisitorFacade#getDMLVisitorClass
+     */
     @Override
     public Class<? extends DMLStatementVisitor> getDMLVisitorClass() {
         return OpenGaussDMLStatementVisitor.class;
     }
     
+    /**
+     * 返回固定值 {@code OpenGaussDDLStatementVisitor.class}.
+     *
+     * @see SQLStatementVisitorFacade#getDDLVisitorClass
+     */
     @Override
     public Class<? extends DDLStatementVisitor> getDDLVisitorClass() {
         return OpenGaussDDLStatementVisitor.class;
     }
     
+    /**
+     * 返回固定值 {@code OpenGaussTCLStatementVisitor.class}.
+     *
+     * @see SQLStatementVisitorFacade#getTCLVisitorClass
+     */
     @Override
     public Class<? extends TCLStatementVisitor> getTCLVisitorClass() {
         return OpenGaussTCLStatementVisitor.class;
     }
     
+    /**
+     * 返回固定值 {@code OpenGaussLCLStatementVisitor.class}.
+     *
+     * @see SQLStatementVisitorFacade#getLCLVisitorClass
+     */
     @Override
     public Class<? extends LCLStatementVisitor> getLCLVisitorClass() {
         return OpenGaussLCLStatementVisitor.class;
     }
     
+    /**
+     * 返回固定值 {@code OpenGaussDCLStatementVisitor.class}.
+     *
+     * @see SQLStatementVisitorFacade#getDCLVisitorClass
+     */
     @Override
     public Class<? extends DCLStatementVisitor> getDCLVisitorClass() {
         return OpenGaussDCLStatementVisitor.class;
     }
     
+    /**
+     * 返回固定值 {@code OpenGaussDALStatementVisitor.class}.
+     *
+     * @see SQLStatementVisitorFacade#getDALVisitorClass
+     */
     @Override
     public Class<? extends DALStatementVisitor> getDALVisitorClass() {
         return OpenGaussDALStatementVisitor.class;
     }
     
+    /**
+     * 适用的数据库方言为 {@code "openGauss"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "openGauss";

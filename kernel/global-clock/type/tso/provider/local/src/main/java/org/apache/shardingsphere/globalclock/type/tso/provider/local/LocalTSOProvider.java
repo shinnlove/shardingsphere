@@ -22,27 +22,48 @@ import org.apache.shardingsphere.globalclock.type.tso.provider.TSOProvider;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
+ * 通过 {@link org.apache.shardingsphere.globalclock.provider.GlobalClockProvider} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "TSO.local"}。
  * Local TSO provider.
  */
 public final class LocalTSOProvider implements TSOProvider {
     
     private final AtomicLong localClock = new AtomicLong();
     
+    /**
+     * 取 {@code localClock.get} 的返回值作为本次调用结果.
+     *
+     * @see org.apache.shardingsphere.globalclock.provider.GlobalClockProvider#getCurrentTimestamp
+     */
     @Override
     public long getCurrentTimestamp() {
         return localClock.get();
     }
     
+    /**
+     * 取 {@code localClock.incrementAndGet} 的返回值作为本次调用结果.
+     *
+     * @see org.apache.shardingsphere.globalclock.provider.GlobalClockProvider#getNextTimestamp
+     */
     @Override
     public long getNextTimestamp() {
         return localClock.incrementAndGet();
     }
     
+    /**
+     * 此实现的类型标识为 {@code "TSO.local"}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#getType
+     */
     @Override
     public String getType() {
         return "TSO.local";
     }
     
+    /**
+     * 此实现对 {@code isDefault} 的判断固定为 {@code true}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#isDefault
+     */
     @Override
     public boolean isDefault() {
         return true;

@@ -23,12 +23,19 @@ import org.apache.shardingsphere.infra.exception.kernel.metadata.resource.Resour
 import java.util.Collection;
 
 /**
+ * 报告 {@code MissingRequiredStorageUnits} 错误。可从 {@link org.apache.shardingsphere.infra.metadata.database.ShardingSphereDatabase#checkStorageUnitsExisted} 的构造位置查看触发条件。
  * Missing required storage units exception.
  */
 public final class MissingRequiredStorageUnitsException extends ResourceDefinitionException {
     
     private static final long serialVersionUID = 1704331180489268L;
     
+    /**
+     * 以 {@code XOpenSQLState.CHECK_OPTION_VIOLATION} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param storageUnitNames 存储单元名称集合
+     */
     public MissingRequiredStorageUnitsException(final String databaseName, final Collection<String> storageUnitNames) {
         super(XOpenSQLState.CHECK_OPTION_VIOLATION, 2, "Storage units '%s' do not exist in database '%s'.", storageUnitNames, databaseName);
     }

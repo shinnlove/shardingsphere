@@ -28,6 +28,7 @@ import java.util.Optional;
 import java.util.regex.Pattern;
 
 /**
+ * 从 {@link #removeApacheLicenseHeader} 可进入MCP 服务的处理逻辑。
  * MCP Markdown resource loader.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -37,9 +38,10 @@ public final class MCPMarkdownResourceLoader {
             "\\A<!--(?:(?!-->)[\\s\\S])*Licensed to the Apache Software Foundation(?:(?!-->)[\\s\\S])*Apache License, Version 2\\.0(?:(?!-->)[\\s\\S])*-->\\s*");
     
     /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因。
      * Load resource from classpath.
      *
-     * @param resourceName resource name
+     * @param resourceName 资源名称 (resource name)
      * @param resourceDescription resource description
      * @return Markdown content without source-control header
      */
@@ -50,6 +52,15 @@ public final class MCPMarkdownResourceLoader {
         return result;
     }
     
+    /**
+     * 异常分支抛出 {@code IllegalStateException}.
+     *
+     * @param resourceName 资源名称
+     * @param resourceDescription resource description
+     * @param classLoader class loader
+     * @return {@code String} 类型的结果
+     * @throws IllegalStateException 当前状态无法完成该操作
+     */
     private static String load(final String resourceName, final String resourceDescription, final ClassLoader classLoader) {
         try (InputStream inputStream = classLoader.getResourceAsStream(resourceName)) {
             ShardingSpherePreconditions.checkNotNull(inputStream, () -> new IllegalStateException(String.format("MCP %s resource `%s` is not found.", resourceDescription, resourceName)));

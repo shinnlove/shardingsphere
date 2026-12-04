@@ -29,6 +29,7 @@ import java.util.LinkedList;
 import java.util.Map;
 
 /**
+ * 保存 {@code ProxyDatabase} 的 YAML 配置形态。
  * YAML database configuration for ShardingSphere-Proxy.
  */
 @Getter
@@ -42,6 +43,7 @@ public final class YamlProxyDatabaseConfiguration implements YamlConfiguration {
     private Collection<YamlRuleConfiguration> rules = new LinkedList<>();
     
     /**
+     * 以 {@code Strings.isNullOrEmpty(databaseName) && dataSources.isEmpty() && rules.isEmpty()} 的结果判断当前条件。
      * Check whether the YAML database configuration is empty.
      *
      * @return whether the YAML database configuration is empty

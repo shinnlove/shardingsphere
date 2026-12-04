@@ -25,6 +25,7 @@ import javax.validation.constraints.NotNull;
 import java.util.Collection;
 
 /**
+ * 数据分片中的{@code ShardingAuditStrategyConfiguration}，保存{@code auditorNames}、{@code allowHintDisable}。
  * Sharding audit strategy configuration.
  */
 @RequiredArgsConstructor

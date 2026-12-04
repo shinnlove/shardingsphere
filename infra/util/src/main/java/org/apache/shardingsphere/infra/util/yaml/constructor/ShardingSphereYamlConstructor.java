@@ -41,6 +41,7 @@ import java.util.Set;
 import java.util.stream.IntStream;
 
 /**
+ * 汇集 ShardingSphereYamlShortcuts 的标签映射并向 SnakeYAML 登记类型描述，同时限制可按名加载的类。规则文件加载和 SPI 实现发现分别发生在两处。
  * ShardingSphere YAML constructor.
  */
 public final class ShardingSphereYamlConstructor extends Constructor {
@@ -52,6 +53,7 @@ public final class ShardingSphereYamlConstructor extends Constructor {
         super(rootClass, createLoaderOptions());
         Map<String, Class<?>> yamlShortcuts = new HashMap<>();
         ShardingSphereServiceLoader.getServiceInstances(ShardingSphereYamlShortcuts.class).stream().map(ShardingSphereYamlShortcuts::getYamlShortcuts).forEach(yamlShortcuts::putAll);
+        // 此处登记 YAML 短标签与类型，后续才能按标签反序列化 rules 中的不同配置。
         yamlShortcuts.forEach((key, value) -> addTypeDescription(new TypeDescription(value, key)));
         this.rootClass = rootClass;
     }
@@ -87,6 +89,11 @@ public final class ShardingSphereYamlConstructor extends Constructor {
         return result;
     }
     
+    /**
+     * 校验映射键集合.
+     *
+     * @param map 映射
+     */
     private void validateMapKeys(final Map<?, ?> map) {
         for (Object each : map.keySet()) {
             Preconditions.checkArgument(null != each, "YAML map key cannot be null.");
@@ -109,6 +116,12 @@ public final class ShardingSphereYamlConstructor extends Constructor {
         }
     }
     
+    /**
+     * 满足 {@code Map.class.isAssignableFrom(propertyType)}时返回 {@code Collections.emptyMap()}.
+     *
+     * @param propertyType 属性类型
+     * @return {@code Object} 类型的结果
+     */
     private Object getEmptyCollection(final Class<?> propertyType) {
         if (Properties.class.isAssignableFrom(propertyType)) {
             return new Properties();

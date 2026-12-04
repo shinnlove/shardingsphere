@@ -38,12 +38,14 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
+ * SQL 改写中的{@code SubstitutableColumnNameToken}，保存片段结束位置、{@code projections}、{@code quoteCharacter}。
  * Substitutable column name token.
  */
 public final class SubstitutableColumnNameToken extends SQLToken implements Substitutable, RouteUnitAware {
     
     private static final String COLUMN_NAME_SPLITTER = ", ";
     
+    /** 片段结束位置.  */
     @Getter
     private final int stopIndex;
     
@@ -62,6 +64,15 @@ public final class SubstitutableColumnNameToken extends SQLToken implements Subs
         this(startIndex, stopIndex, projections, databaseType, false);
     }
     
+    /**
+     * 构造时同时保存片段结束位置与数据库方言类型.
+     *
+     * @param startIndex 片段起始位置
+     * @param stopIndex 片段结束位置
+     * @param projections projections
+     * @param databaseType 数据库方言类型
+     * @param tableShorthand table shorthand
+     */
     public SubstitutableColumnNameToken(final int startIndex, final int stopIndex, final Collection<Projection> projections, final DatabaseType databaseType, final boolean tableShorthand) {
         super(startIndex);
         this.stopIndex = stopIndex;
@@ -71,6 +82,11 @@ public final class SubstitutableColumnNameToken extends SQLToken implements Subs
         this.tableShorthand = tableShorthand;
     }
     
+    /**
+     * 返回值取自 {@code toString} 的调用结果，类型为 {@code String}.
+     *
+     * @see RouteUnitAware#toString
+     */
     @Override
     public String toString(final RouteUnit routeUnit) {
         StringBuilder result = new StringBuilder();
@@ -78,6 +94,12 @@ public final class SubstitutableColumnNameToken extends SQLToken implements Subs
         return result.toString();
     }
     
+    /**
+     * 上层入口见 {@link #toString}.
+     *
+     * @param routeUnit 一个目标数据源及其表映射
+     * @param result 结果
+     */
     private void appendProjections(final RouteUnit routeUnit, final StringBuilder result) {
         Map<String, String> logicAndActualTables = getLogicAndActualTables(routeUnit);
         int index = 0;
@@ -90,6 +112,12 @@ public final class SubstitutableColumnNameToken extends SQLToken implements Subs
         }
     }
     
+    /**
+     * 一个目标数据源及其表映射为空时返回 {@code Collections.emptyMap()}.
+     *
+     * @param routeUnit 一个目标数据源及其表映射
+     * @return 逻辑和实际表集合
+     */
     private Map<String, String> getLogicAndActualTables(final RouteUnit routeUnit) {
         if (null == routeUnit) {
             return Collections.emptyMap();
@@ -101,6 +129,13 @@ public final class SubstitutableColumnNameToken extends SQLToken implements Subs
         return result;
     }
     
+    /**
+     * 取得列表达式.
+     *
+     * @param projection 投影
+     * @param logicActualTableNames 逻辑实际参与语句的表名集合
+     * @return 列表达式
+     */
     private String getColumnExpression(final Projection projection, final Map<String, String> logicActualTableNames) {
         StringBuilder builder = new StringBuilder();
         if (projection instanceof ColumnProjection) {
@@ -116,6 +151,13 @@ public final class SubstitutableColumnNameToken extends SQLToken implements Subs
         return builder.toString();
     }
     
+    /**
+     * 处理 {@code appendColumnProjection} 时使用 {@link IdentifierValue}.
+     *
+     * @param columnProjection 列投影
+     * @param logicActualTableNames 逻辑实际参与语句的表名集合
+     * @param builder 构建器
+     */
     private void appendColumnProjection(final ColumnProjection columnProjection, final Map<String, String> logicActualTableNames, final StringBuilder builder) {
         columnProjection.getLeftParentheses().ifPresent(optional -> builder.append("("));
         if (columnProjection.getOwner().isPresent()) {
@@ -128,6 +170,12 @@ public final class SubstitutableColumnNameToken extends SQLToken implements Subs
         columnProjection.getRightParentheses().ifPresent(optional -> builder.append(")"));
     }
     
+    /**
+     * 由 {@link #getColumnExpression} 和 {@link #appendColumnProjection} 复用该处理步骤.
+     *
+     * @param identifierValue 标识符值
+     * @return {@code String} 类型的结果
+     */
     private String getValueWithQuoteCharacters(final IdentifierValue identifierValue) {
         if (QuoteCharacter.NONE == identifierValue.getQuoteCharacter()) {
             return identifierValue.getValue();

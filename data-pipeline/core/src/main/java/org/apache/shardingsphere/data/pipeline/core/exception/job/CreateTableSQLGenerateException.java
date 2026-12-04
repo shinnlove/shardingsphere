@@ -20,12 +20,18 @@ package org.apache.shardingsphere.data.pipeline.core.exception.job;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 在 数据管道 路径上报告 {@code CreateTableSQLGenerate} 错误。
  * Create table SQL generate exception.
  */
 public final class CreateTableSQLGenerateException extends PipelineJobException {
     
     private static final long serialVersionUID = -219467568498936298L;
     
+    /**
+     * 以 {@code XOpenSQLState.GENERAL_ERROR} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param tableName 表名
+     */
     public CreateTableSQLGenerateException(final String tableName) {
         super(XOpenSQLState.GENERAL_ERROR, 14, String.format("Failed to get DDL for table '%s'.", tableName));
     }

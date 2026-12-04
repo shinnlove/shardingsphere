@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.distsql.segment.DistSQLSegment;
 
 /**
+ * 联邦查询中的{@code CacheOptionSegment}，保存{@code initialCapacity}、{@code maximumSize}。
  * Cache option segment.
  */
 @RequiredArgsConstructor

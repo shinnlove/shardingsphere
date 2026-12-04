@@ -26,6 +26,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.connector.oracle.metadata.database.OracleDatabaseMetaData#getDataTypeOption} 构造。调用方可通过 {@link DialectDataTypeOption} 的契约使用该实现。
  * Data type option for Oracle.
  */
 public final class OracleDataTypeOption implements DialectDataTypeOption {
@@ -60,26 +61,49 @@ public final class OracleDataTypeOption implements DialectDataTypeOption {
         return result;
     }
     
+    /**
+     * 返回当前保存的 {@code EXTRA_DATA_TYPES}.
+     *
+     * @see DialectDataTypeOption#getExtraDataTypes
+     */
     @Override
     public Map<String, Integer> getExtraDataTypes() {
         return EXTRA_DATA_TYPES;
     }
     
+    /**
+     * 取 {@code Optional.empty} 的返回值作为本次调用结果.
+     *
+     * @see DialectDataTypeOption#findExtraSQLTypeClass
+     */
     @Override
     public Optional<Class<?>> findExtraSQLTypeClass(final int dataType, final boolean unsigned) {
         return Optional.empty();
     }
     
+    /**
+     * 取 {@code delegate.isIntegerDataType} 的返回值作为本次调用结果.
+     *
+     * @see DialectDataTypeOption#isIntegerDataType
+     */
     @Override
     public boolean isIntegerDataType(final int sqlType) {
         return delegate.isIntegerDataType(sqlType);
     }
     
+    /**
+     * 取 {@code delegate.isStringDataType} 的返回值作为本次调用结果.
+     *
+     * @see DialectDataTypeOption#isStringDataType
+     */
     @Override
     public boolean isStringDataType(final int sqlType) {
         return delegate.isStringDataType(sqlType);
     }
     
+    /**
+     * 此方法实现 {@link DialectDataTypeOption#isBinaryDataType} 定义的契约.
+     */
     @Override
     public boolean isBinaryDataType(final int sqlType, final String dataTypeName) {
         return delegate.isBinaryDataType(sqlType, dataTypeName) || "RAW".equalsIgnoreCase(dataTypeName)

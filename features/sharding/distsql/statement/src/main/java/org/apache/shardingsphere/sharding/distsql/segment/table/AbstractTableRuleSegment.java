@@ -27,6 +27,7 @@ import org.apache.shardingsphere.sharding.distsql.segment.strategy.KeyGenerateSt
 import java.util.Collection;
 
 /**
+ * 数据分片中的{@code AbstractTableRuleSegment}，保存逻辑表、{@code dataSourceNodes}、{@code keyGenerateStrategySegment}。
  * Abstract table rule segment.
  */
 @RequiredArgsConstructor

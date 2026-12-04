@@ -29,6 +29,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code YamlMCPResourceDescriptor}，保存{@code uri}、{@code uriTemplate}、名称。
  * YAML MCP resource descriptor.
  */
 @Getter

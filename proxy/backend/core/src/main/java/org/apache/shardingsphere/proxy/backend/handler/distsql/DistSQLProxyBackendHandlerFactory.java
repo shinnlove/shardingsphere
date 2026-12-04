@@ -33,6 +33,7 @@ import org.apache.shardingsphere.proxy.backend.handler.ProxyBackendHandler;
 import org.apache.shardingsphere.proxy.backend.session.ConnectionSession;
 
 /**
+ * 由 {@link ProxyContext#init} 构造。
  * DistSQL proxy backend handler factory.
  */
 @RequiredArgsConstructor
@@ -41,11 +42,12 @@ public final class DistSQLProxyBackendHandlerFactory {
     private final ContextManager contextManager;
     
     /**
+     * 在处理过程中构造 {@link DistSQLQueryProxyBackendHandler}。
      * Create new instance of DistSQL proxy backend handler.
      *
-     * @param sqlStatement DistSQL statement
-     * @param queryContext query context
-     * @param connectionSession connection session
+     * @param sqlStatement 语法解析得到的语句对象 (DistSQL statement)
+     * @param queryContext 本次查询的语句、实参及连接上下文 (query context)
+     * @param connectionSession 客户端连接会话 (connection session)
      * @return proxy backend handler
      * @throws UnsupportedSQLOperationException unsupported SQL operation exception
      */
@@ -59,6 +61,15 @@ public final class DistSQLProxyBackendHandlerFactory {
         return factory.createBackendHandler(sqlStatement, queryContext, connectionSession);
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnsupportedSQLOperationException} 说明失败原因.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param queryContext 本次查询的语句、实参及连接上下文
+     * @param connectionSession 客户端连接会话
+     * @return {@code ProxyBackendHandler} 类型的结果
+     * @throws UnsupportedSQLOperationException 语句属于当前路径不支持的操作
+     */
     private ProxyBackendHandler createBackendHandler(final DistSQLStatement sqlStatement, final QueryContext queryContext, final ConnectionSession connectionSession) {
         if (sqlStatement instanceof RDLStatement) {
             return new DistSQLUpdateProxyBackendHandler(sqlStatement, queryContext, connectionSession, contextManager);

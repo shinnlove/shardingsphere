@@ -28,6 +28,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 
 /**
+ * 表示 {@code OpenGaussErrorResponse} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * Error response packet for openGauss.
  */
 public final class OpenGaussErrorResponsePacket extends PostgreSQLIdentifierPacket {
@@ -60,12 +61,24 @@ public final class OpenGaussErrorResponsePacket extends PostgreSQLIdentifierPack
     
     private final Map<Character, String> fields;
     
+    /**
+     * 初始化 {@code fields}，由 {@code LinkedHashMap<>} 承担该对象内的相应职责.
+     *
+     * @param serverErrorMessage 服务端错误消息
+     */
     public OpenGaussErrorResponsePacket(final ServerErrorMessage serverErrorMessage) {
         fields = new LinkedHashMap<>(13, 1F);
         fillFieldsByServerErrorMessage(serverErrorMessage);
         fillRequiredFieldsIfNecessary();
     }
     
+    /**
+     * 初始化 {@code fields}，由 {@code LinkedHashMap<>} 承担该对象内的相应职责.
+     *
+     * @param severityLevel severity level
+     * @param sqlState SQL状态
+     * @param message 消息
+     */
     public OpenGaussErrorResponsePacket(final String severityLevel, final String sqlState, final String message) {
         fields = new LinkedHashMap<>(4, 1F);
         fields.put(FIELD_TYPE_SEVERITY, severityLevel);
@@ -116,10 +129,18 @@ public final class OpenGaussErrorResponsePacket extends PostgreSQLIdentifierPack
         }
     }
     
+    /**
+     * 将调用交给 {@code fields.putIfAbsent}.
+     */
     private void fillRequiredFieldsIfNecessary() {
         fields.putIfAbsent(FIELD_TYPE_ERROR_CODE, "0");
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final PostgreSQLPacketPayload payload) {
         for (Entry<Character, String> entry : fields.entrySet()) {
@@ -129,6 +150,11 @@ public final class OpenGaussErrorResponsePacket extends PostgreSQLIdentifierPack
         payload.writeInt1(0);
     }
     
+    /**
+     * 取得标识符.
+     *
+     * @see PostgreSQLIdentifierPacket#getIdentifier
+     */
     @Override
     public PostgreSQLIdentifierTag getIdentifier() {
         return PostgreSQLMessagePacketType.ERROR_RESPONSE;

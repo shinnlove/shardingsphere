@@ -35,6 +35,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 由 {@link WorkflowGuidancePayloadBuilder#appendPlanningGuidance} 构造。
  * Provides model-facing workflow resource read hints.
  */
 public final class WorkflowGuidanceResourceHintProvider {
@@ -53,6 +54,13 @@ public final class WorkflowGuidanceResourceHintProvider {
         return result;
     }
     
+    /**
+     * {@code planningToolName}为空时提前结束本次处理.
+     *
+     * @param resourcesToRead resources to read
+     * @param snapshot 快照
+     * @param request 请求
+     */
     private void addDescriptorRelatedResources(final Collection<Map<String, Object>> resourcesToRead, final WorkflowContextSnapshot snapshot, final WorkflowRequest request) {
         Optional<String> planningToolName = MCPDescriptorCatalogIndex.findPlanningToolNameByWorkflowKind(resolveWorkflowKind(snapshot));
         if (planningToolName.isEmpty()) {
@@ -66,6 +74,13 @@ public final class WorkflowGuidanceResourceHintProvider {
         addResources(resourcesToRead, (Collection<?>) relatedResourceUris, request);
     }
     
+    /**
+     * 添加资源集合.
+     *
+     * @param resourcesToRead resources to read
+     * @param uriTemplates uri templates
+     * @param request 请求
+     */
     private void addResources(final Collection<Map<String, Object>> resourcesToRead, final Collection<?> uriTemplates, final WorkflowRequest request) {
         for (Object each : uriTemplates) {
             String uriTemplate = String.valueOf(each);
@@ -75,10 +90,23 @@ public final class WorkflowGuidanceResourceHintProvider {
         }
     }
     
+    /**
+     * 查找资源描述符.
+     *
+     * @param uriTemplate uri template
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<MCPResourceDescriptor> findResourceDescriptor(final String uriTemplate) {
         return MCPDescriptorCatalogIndex.getResourceDescriptors().stream().filter(each -> uriTemplate.equals(each.getUriTemplate())).findFirst();
     }
     
+    /**
+     * 结果为空时返回 {@code result}.
+     *
+     * @param uriTemplate uri template
+     * @param request 请求
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<String> createConcreteResourceUri(final String uriTemplate, final WorkflowRequest request) {
         Optional<String> result = replaceRequiredVariable(uriTemplate, "database", request.getDatabase());
         if (result.isEmpty()) {
@@ -104,6 +132,15 @@ public final class WorkflowGuidanceResourceHintProvider {
         return descriptor.isTemplated() ? "inspect_detail" : "read_first";
     }
     
+    /**
+     * 添加资源Hint.
+     *
+     * @param resourcesToRead resources to read
+     * @param uri uri
+     * @param resourceKind resource kind
+     * @param action action
+     * @param reason reason
+     */
     private void addResourceHint(final Collection<Map<String, Object>> resourcesToRead, final String uri, final String resourceKind, final String action, final String reason) {
         if (resourcesToRead.stream().anyMatch(each -> uri.equals(each.get("uri")))) {
             return;
@@ -111,6 +148,12 @@ public final class WorkflowGuidanceResourceHintProvider {
         resourcesToRead.add(MCPResourceHintUtils.create(uri, resourceKind, action, reason, MCPPayloadFieldNames.RESOURCES_TO_READ));
     }
     
+    /**
+     * 上层入口见 {@link #addDescriptorRelatedResources}.
+     *
+     * @param snapshot 快照
+     * @return {@code String} 类型的结果
+     */
     private String resolveWorkflowKind(final WorkflowContextSnapshot snapshot) {
         WorkflowKind workflowKind = snapshot.getWorkflowKind();
         return null == workflowKind ? "" : workflowKind.getValue();

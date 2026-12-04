@@ -22,6 +22,7 @@ import org.apache.shardingsphere.sql.parser.api.visitor.statement.type.DALStatem
 import org.apache.shardingsphere.sql.parser.engine.firebird.visitor.statement.FirebirdStatementVisitor;
 
 /**
+ * 扩展 {@link FirebirdStatementVisitor}，提供 {@code FirebirdDALStatementVisitor} 的专用实现。
  * DAL statement visitor for Firebird.
  */
 public final class FirebirdDALStatementVisitor extends FirebirdStatementVisitor implements DALStatementVisitor {

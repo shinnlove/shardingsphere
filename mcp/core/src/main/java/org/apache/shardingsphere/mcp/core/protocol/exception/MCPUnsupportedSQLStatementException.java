@@ -20,6 +20,7 @@ package org.apache.shardingsphere.mcp.core.protocol.exception;
 import org.apache.shardingsphere.mcp.api.exception.MCPUnsupportedException;
 
 /**
+ * 在 MCP 服务 路径上报告 {@code MCPUnsupportedSQLStatement} 错误。可从 {@link org.apache.shardingsphere.mcp.core.tool.handler.execute.SQLStatementScanner#extractLeadingKeyword} 的构造位置查看触发条件。
  * Exception for unsupported SQL statements.
  */
 public final class MCPUnsupportedSQLStatementException extends MCPUnsupportedException {

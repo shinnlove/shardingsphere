@@ -24,6 +24,7 @@ import org.apache.shardingsphere.sql.parser.engine.api.SQLStatementVisitorEngine
 import org.apache.shardingsphere.sql.parser.statement.core.statement.SQLStatement;
 
 /**
+ * 在缓存未命中或显式跳过语句缓存时完成解析。方言解析引擎先产生解析树，再由访问器把树转换成框架统一使用的 SQLStatement。
  * SQL statement parser executor.
  */
 public final class SQLStatementParserExecutor {
@@ -32,12 +33,19 @@ public final class SQLStatementParserExecutor {
     
     private final SQLStatementVisitorEngine visitorEngine;
     
+    /**
+     * 初始化 {@code parserEngine}，由 {@code SQLParserEngine} 承担该对象内的相应职责.
+     *
+     * @param databaseType 数据库方言类型
+     * @param parseTreeCacheOption parse tree cache option
+     */
     public SQLStatementParserExecutor(final DatabaseType databaseType, final CacheOption parseTreeCacheOption) {
         parserEngine = new SQLParserEngine(databaseType, parseTreeCacheOption);
         visitorEngine = new SQLStatementVisitorEngine(databaseType);
     }
     
     /**
+     * 将调用交给 {@code parserEngine.updateCacheOption}。
      * Update cache option.
      *
      * @param parseTreeCacheOption parse tree cache option

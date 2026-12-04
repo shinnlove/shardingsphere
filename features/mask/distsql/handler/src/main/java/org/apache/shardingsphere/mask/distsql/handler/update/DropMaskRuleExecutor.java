@@ -40,6 +40,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link DropMaskRuleStatement} 对应的 DistSQL 更新操作。通过 {@link org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor} 的 SPI 描述文件注册。
  * Drop mask rule statement executor.
  */
 @DistSQLExecutorCurrentRuleRequired(MaskRule.class)
@@ -50,6 +51,11 @@ public final class DropMaskRuleExecutor implements DatabaseRuleDropExecutor<Drop
     
     private MaskRule rule;
     
+    /**
+     * 执行更新前的规则约束检查.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#checkBeforeUpdate
+     */
     @Override
     public void checkBeforeUpdate(final DropMaskRuleStatement sqlStatement) {
         if (!sqlStatement.isIfExists()) {
@@ -57,18 +63,31 @@ public final class DropMaskRuleExecutor implements DatabaseRuleDropExecutor<Drop
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code MissingRequiredRuleException} 说明失败原因.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private void checkToBeDroppedMaskTableNames(final DropMaskRuleStatement sqlStatement) {
         Collection<String> currentMaskTableNames = rule.getConfiguration().getTables().stream().map(MaskTableRuleConfiguration::getName).collect(Collectors.toCollection(CaseInsensitiveSet::new));
         Collection<String> notExistedTableNames = sqlStatement.getTables().stream().filter(each -> !currentMaskTableNames.contains(each)).collect(Collectors.toList());
         ShardingSpherePreconditions.checkMustEmpty(notExistedTableNames, () -> new MissingRequiredRuleException("Mask", database.getName(), notExistedTableNames));
     }
     
+    /**
+     * 此方法实现 {@link DatabaseRuleDropExecutor#hasAnyOneToBeDropped} 定义的契约.
+     */
     @Override
     public boolean hasAnyOneToBeDropped(final DropMaskRuleStatement sqlStatement) {
         return !Collections.disjoint(
                 rule.getConfiguration().getTables().stream().map(MaskTableRuleConfiguration::getName).collect(Collectors.toCollection(CaseInsensitiveSet::new)), sqlStatement.getTables());
     }
     
+    /**
+     * 计算该管理语句要求移除的规则配置.
+     *
+     * @see DatabaseRuleDropExecutor#buildToBeDroppedRuleConfiguration
+     */
     @Override
     public MaskRuleConfiguration buildToBeDroppedRuleConfiguration(final DropMaskRuleStatement sqlStatement) {
         Collection<MaskTableRuleConfiguration> toBeDroppedTables = new LinkedList<>();
@@ -86,17 +105,33 @@ public final class DropMaskRuleExecutor implements DatabaseRuleDropExecutor<Drop
         maskTableRuleConfig.ifPresent(optional -> rule.getConfiguration().getTables().remove(maskTableRuleConfig.get()));
     }
     
+    /**
+     * 上层入口见 {@link #buildToBeDroppedRuleConfiguration}.
+     *
+     * @param currentRuleConfig 当前规则配置
+     * @return 结果集合，元素类型为 {@code String}
+     */
     private Collection<String> findUnusedAlgorithms(final MaskRuleConfiguration currentRuleConfig) {
         Collection<String> inUsedAlgorithms = currentRuleConfig.getTables().stream().flatMap(each -> each.getColumns().stream()).map(MaskColumnRuleConfiguration::getMaskAlgorithm)
                 .collect(Collectors.toSet());
         return currentRuleConfig.getMaskAlgorithms().keySet().stream().filter(each -> !inUsedAlgorithms.contains(each)).collect(Collectors.toSet());
     }
     
+    /**
+     * 适用的规则类型为 {@code MaskRule.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.aware.DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<MaskRule> getRuleClass() {
         return MaskRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code DropMaskRuleStatement.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#getType
+     */
     @Override
     public Class<DropMaskRuleStatement> getType() {
         return DropMaskRuleStatement.class;

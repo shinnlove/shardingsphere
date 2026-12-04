@@ -27,11 +27,21 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * MCP 服务中的{@code MCPDescriptorCatalogPayloadBuilder}，保存{@code catalog}.
+ */
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 final class MCPDescriptorCatalogPayloadBuilder {
     
     private final MCPDescriptorCatalog catalog;
     
+    /**
+     * 由 {@link MCPDescriptorCatalogPayloadBuilder} 发起调用，最终取 {@code build} 的结果，返回类型为 {@code Map<String,Object>}.
+     *
+     * @param catalog catalog
+     * @param supportedStatements supported statements
+     * @return 按键组织的结果映射
+     */
     static Map<String, Object> build(final MCPDescriptorCatalog catalog, final Collection<?> supportedStatements) {
         return new MCPDescriptorCatalogPayloadBuilder(catalog).build(supportedStatements);
     }
@@ -71,6 +81,12 @@ final class MCPDescriptorCatalogPayloadBuilder {
         return result;
     }
     
+    /**
+     * 为 {@link #toResourceNavigationPayload} 计算所需结果，返回路径使用 {@code "unknown"}.
+     *
+     * @param reference 引用
+     * @return {@code String} 类型的结果
+     */
     private String resolveReferenceType(final String reference) {
         if (catalog.getProtocolDescriptors().getAllResourceDescriptors().stream().anyMatch(each -> each.getUriTemplate().equals(reference))) {
             return reference.contains("{") ? "resource_template" : "resource";

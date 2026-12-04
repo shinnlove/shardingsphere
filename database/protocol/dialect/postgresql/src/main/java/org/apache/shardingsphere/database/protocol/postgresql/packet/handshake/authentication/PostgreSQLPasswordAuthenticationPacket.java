@@ -23,17 +23,28 @@ import org.apache.shardingsphere.database.protocol.postgresql.packet.identifier.
 import org.apache.shardingsphere.database.protocol.postgresql.payload.PostgreSQLPacketPayload;
 
 /**
+ * 表示 {@code PostgreSQLPasswordAuthentication} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * Password authentication (backend) packet for PostgreSQL.
  */
 public final class PostgreSQLPasswordAuthenticationPacket extends PostgreSQLIdentifierPacket {
     
     private static final int AUTH_REQ_PASSWORD = 3;
     
+    /**
+     * 将调用交给 {@code payload.writeInt4}.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final PostgreSQLPacketPayload payload) {
         payload.writeInt4(AUTH_REQ_PASSWORD);
     }
     
+    /**
+     * 取得标识符.
+     *
+     * @see PostgreSQLIdentifierPacket#getIdentifier
+     */
     @Override
     public PostgreSQLIdentifierTag getIdentifier() {
         return PostgreSQLMessagePacketType.AUTHENTICATION_REQUEST;

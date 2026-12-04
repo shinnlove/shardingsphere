@@ -41,6 +41,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.tcl.Se
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.tcl.xa.XABeginStatement;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitSetTransaction} 处理 {@code SetTransaction} 语法分支。
  * TCL statement visitor for SQLServer.
  */
 public final class SQLServerTCLStatementVisitor extends SQLServerStatementVisitor implements TCLStatementVisitor {
@@ -49,11 +50,20 @@ public final class SQLServerTCLStatementVisitor extends SQLServerStatementVisito
         super(databaseType);
     }
     
+    /**
+     * 访问 {@code SetTransaction} 语法节点，构造 {@code SetTransactionStatement}.
+     */
     @Override
     public ASTNode visitSetTransaction(final SetTransactionContext ctx) {
         return new SetTransactionStatement(getDatabaseType(), null, getTransactionIsolationLevel(ctx.isolationLevel()), null);
     }
     
+    /**
+     * 满足 {@code null != ctx.UNCOMMITTED()}时返回 {@code TransactionIsolationLevel.READ_UNCOMMITTED}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code TransactionIsolationLevel} 类型的结果
+     */
     private TransactionIsolationLevel getTransactionIsolationLevel(final IsolationLevelContext ctx) {
         if (null != ctx.UNCOMMITTED()) {
             return TransactionIsolationLevel.READ_UNCOMMITTED;
@@ -70,41 +80,65 @@ public final class SQLServerTCLStatementVisitor extends SQLServerStatementVisito
         return TransactionIsolationLevel.SERIALIZABLE;
     }
     
+    /**
+     * 访问 {@code SetImplicitTransactions} 语法节点，构造 {@code SetAutoCommitStatement}.
+     */
     @Override
     public ASTNode visitSetImplicitTransactions(final SetImplicitTransactionsContext ctx) {
         return new SetAutoCommitStatement(getDatabaseType(), "ON".equalsIgnoreCase(ctx.implicitTransactionsValue().getText()));
     }
     
+    /**
+     * 访问 {@code BeginTransaction} 语法节点，构造 {@code BeginTransactionStatement}.
+     */
     @Override
     public ASTNode visitBeginTransaction(final BeginTransactionContext ctx) {
         return new BeginTransactionStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code Commit} 语法节点，构造 {@code CommitStatement}.
+     */
     @Override
     public ASTNode visitCommit(final CommitContext ctx) {
         return new CommitStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CommitWork} 语法节点，构造 {@code CommitStatement}.
+     */
     @Override
     public ASTNode visitCommitWork(final CommitWorkContext ctx) {
         return new CommitStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code Rollback} 语法节点，构造 {@code RollbackStatement}.
+     */
     @Override
     public ASTNode visitRollback(final RollbackContext ctx) {
         return new RollbackStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code RollbackWork} 语法节点，构造 {@code RollbackStatement}.
+     */
     @Override
     public ASTNode visitRollbackWork(final RollbackWorkContext ctx) {
         return new RollbackStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code Savepoint} 语法节点，构造 {@code SavepointStatement}.
+     */
     @Override
     public ASTNode visitSavepoint(final SavepointContext ctx) {
         return new SavepointStatement(getDatabaseType(), null);
     }
     
+    /**
+     * 访问 {@code BeginDistributedTransaction} 语法节点，构造 {@code XABeginStatement}.
+     */
     @Override
     public ASTNode visitBeginDistributedTransaction(final BeginDistributedTransactionContext ctx) {
         String xid = null;

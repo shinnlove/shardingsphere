@@ -27,6 +27,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 枚举 数据库线协议中的{@code MySQLBinaryColumnType} 取值。
  * Binary column type for MySQL.
  * 
  * @see <a href="https://github.com/apache/shardingsphere/issues/4355"></a>

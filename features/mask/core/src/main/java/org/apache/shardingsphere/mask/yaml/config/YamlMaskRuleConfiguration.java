@@ -31,6 +31,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
+ * 保存 {@code MaskRule} 的 YAML 配置形态。可在 {@link org.apache.shardingsphere.mask.yaml.swapper.YamlMaskRuleConfigurationSwapper#swapToYamlConfiguration} 查看构造位置。
  * Mask rule configuration for YAML.
  */
 @RuleNodeTupleEntity("mask")
@@ -44,6 +45,11 @@ public final class YamlMaskRuleConfiguration implements YamlRuleConfiguration {
     @RuleNodeTupleField(type = Type.ALGORITHM)
     private Map<String, YamlAlgorithmConfiguration> maskAlgorithms = new LinkedHashMap<>();
     
+    /**
+     * 返回固定值 {@code MaskRuleConfiguration.class}.
+     *
+     * @see YamlRuleConfiguration#getRuleConfigurationType
+     */
     @Override
     public Class<MaskRuleConfiguration> getRuleConfigurationType() {
         return MaskRuleConfiguration.class;

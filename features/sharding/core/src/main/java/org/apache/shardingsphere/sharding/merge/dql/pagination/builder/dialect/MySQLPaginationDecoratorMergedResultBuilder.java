@@ -26,15 +26,26 @@ import org.apache.shardingsphere.sharding.merge.dql.pagination.builder.Paginatio
 import java.sql.SQLException;
 
 /**
+ * 通过 {@link PaginationDecoratorMergedResultBuilder} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "MySQL"}。
  * Pagination decorator merged result builder for MySQL.
  */
 public final class MySQLPaginationDecoratorMergedResultBuilder implements PaginationDecoratorMergedResultBuilder {
     
+    /**
+     * 创建 {@link LimitDecoratorMergedResult} 作为返回值.
+     *
+     * @see PaginationDecoratorMergedResultBuilder#build
+     */
     @Override
     public DecoratorMergedResult build(final MergedResult mergedResult, final PaginationContext paginationContext) throws SQLException {
         return new LimitDecoratorMergedResult(mergedResult, paginationContext);
     }
     
+    /**
+     * 适用的数据库方言为 {@code "MySQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "MySQL";

@@ -21,6 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.mode.repository.cluster.ClusterPersistRepository;
 
 /**
+ * 数据管道中的{@code PipelineJobItemFacade}，保存{@code process}、{@code errorMessage}。
  * Pipeline job item facade.
  */
 @Getter
@@ -30,6 +31,11 @@ public final class PipelineJobItemFacade {
     
     private final PipelineJobItemErrorMessageGovernanceRepository errorMessage;
     
+    /**
+     * 初始化 {@code process}，由 {@code PipelineJobItemProcessGovernanceRepository} 承担该对象内的相应职责.
+     *
+     * @param repository 持久化仓库
+     */
     public PipelineJobItemFacade(final ClusterPersistRepository repository) {
         process = new PipelineJobItemProcessGovernanceRepository(repository);
         errorMessage = new PipelineJobItemErrorMessageGovernanceRepository(repository);

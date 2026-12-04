@@ -50,10 +50,16 @@ import java.util.Arrays;
 import java.util.Optional;
 
 /**
+ * 由 {@link WithConverter#convertWithItem} 构造。调用方可通过 {@link SQLStatementConverter} 的契约使用该实现。
  * Select statement converter.
  */
 public final class SelectStatementConverter implements SQLStatementConverter<SelectStatement, SqlNode> {
     
+    /**
+     * 在处理过程中构造 {@link UnsupportedSQLOperationException}.
+     *
+     * @see SQLStatementConverter#convert
+     */
     @Override
     public SqlNode convert(final SelectStatement selectStatement) {
         checkUnsupportedOpenGaussFeatures(selectStatement);
@@ -71,6 +77,11 @@ public final class SelectStatementConverter implements SQLStatementConverter<Sel
         return orderBy.isEmpty() ? sqlCombine : new SqlOrderBy(SqlParserPos.ZERO, sqlCombine, orderBy, null, null);
     }
     
+    /**
+     * 满足 {@code !"openGauss".equals(selectStatement.getDatabaseType().getType())}时提前结束本次处理.
+     *
+     * @param selectStatement 选择语句
+     */
     private void checkUnsupportedOpenGaussFeatures(final SelectStatement selectStatement) {
         if (!"openGauss".equals(selectStatement.getDatabaseType().getType())) {
             return;
@@ -81,6 +92,12 @@ public final class SelectStatementConverter implements SQLStatementConverter<Sel
                 () -> new UnsupportedSQLOperationException("openGauss aggregate query with a named window in SQL Federation"));
     }
     
+    /**
+     * 上层入口见 {@link #checkUnsupportedOpenGaussFeatures}.
+     *
+     * @param selectStatement 选择语句
+     * @return 条件满足时返回 true
+     */
     private boolean containsCube(final SelectStatement selectStatement) {
         if (!selectStatement.getGroupBy().isPresent() || !selectStatement.getGroupBy().get().isContainsGroupingExtension()) {
             return false;
@@ -94,11 +111,23 @@ public final class SelectStatementConverter implements SQLStatementConverter<Sel
         return false;
     }
     
+    /**
+     * 上层入口见 {@link #containsCube}.
+     *
+     * @param expression 表达式
+     * @return 条件满足时返回 true
+     */
     private boolean isCubeExpression(final String expression) {
         int leftParenthesisIndex = expression.indexOf('(');
         return leftParenthesisIndex > 0 && "CUBE".equalsIgnoreCase(expression.substring(0, leftParenthesisIndex).trim());
     }
     
+    /**
+     * 上层入口见 {@link #checkUnsupportedOpenGaussFeatures}.
+     *
+     * @param selectStatement 选择语句
+     * @return 条件满足时返回 true
+     */
     private boolean containsAggregationWithNamedWindow(final SelectStatement selectStatement) {
         for (ProjectionSegment each : selectStatement.getProjections().getProjections()) {
             if (each instanceof AggregationProjectionSegment && ((AggregationProjectionSegment) each).getWindow().isPresent()
@@ -109,10 +138,23 @@ public final class SelectStatementConverter implements SQLStatementConverter<Sel
         return false;
     }
     
+    /**
+     * 转换包含.
+     *
+     * @param sqlSelect SQL查询
+     * @param selectStatement 选择语句
+     * @return {@code SqlNode} 类型的结果
+     */
     private SqlNode convertWith(final SqlNode sqlSelect, final SelectStatement selectStatement) {
         return selectStatement.getWith().flatMap(segment -> WithConverter.convert(segment, sqlSelect)).orElse(null);
     }
     
+    /**
+     * 转换查询.
+     *
+     * @param selectStatement 选择语句
+     * @return {@code SqlSelect} 类型的结果
+     */
     private SqlSelect convertSelect(final SelectStatement selectStatement) {
         SqlNodeList distinct = DistinctConverter.convert(selectStatement.getProjections()).orElse(null);
         SqlNodeList projection = ProjectionsConverter.convert(selectStatement.getProjections()).orElseThrow(IllegalStateException::new);
@@ -124,6 +166,13 @@ public final class SelectStatementConverter implements SQLStatementConverter<Sel
         return new SqlSelect(SqlParserPos.ZERO, distinct, projection, from, where, groupBy, having, window, null, null, null, null, SqlNodeList.EMPTY);
     }
     
+    /**
+     * 为 {@link #convert} 计算所需结果，返回路径使用 {@code sqlNode}.
+     *
+     * @param sqlNode SQL节点
+     * @param selectStatement 选择语句
+     * @return {@code SqlNode} 类型的结果
+     */
     private SqlNode convertCombine(final SqlNode sqlNode, final SelectStatement selectStatement) {
         if (selectStatement.getCombine().isPresent()) {
             CombineSegment combineSegment = selectStatement.getCombine().get();

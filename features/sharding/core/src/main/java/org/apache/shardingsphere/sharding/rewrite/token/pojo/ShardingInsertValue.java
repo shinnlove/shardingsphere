@@ -26,6 +26,7 @@ import java.util.Collection;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.rewrite.token.generator.impl.ShardingInsertValuesTokenGenerator#generateSQLToken} 构造。调用方可通过 {@link InsertValue} 的契约使用该实现。
  * Insert value for sharding.
  */
 @Getter

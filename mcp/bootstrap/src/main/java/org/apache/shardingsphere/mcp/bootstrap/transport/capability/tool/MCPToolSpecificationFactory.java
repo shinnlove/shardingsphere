@@ -40,6 +40,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * MCP 服务中的{@code MCPToolSpecificationFactory}，保存{@code descriptors}、{@code controller}、{@code elicitationHandler}。
  * MCP tool specification factory.
  */
 public final class MCPToolSpecificationFactory {
@@ -52,6 +53,11 @@ public final class MCPToolSpecificationFactory {
     
     private final MCPCallToolResultFactory callToolResultFactory;
     
+    /**
+     * 初始化 {@code controller}，由 {@code MCPToolController} 承担该对象内的相应职责.
+     *
+     * @param runtimeContext runtime context
+     */
     public MCPToolSpecificationFactory(final MCPRuntimeContext runtimeContext) {
         descriptors = ToolDefinitionRegistry.getSupportedToolDescriptors();
         controller = new MCPToolController(runtimeContext);
@@ -68,6 +74,12 @@ public final class MCPToolSpecificationFactory {
         return descriptors.stream().map(each -> new SyncToolSpecification(createTool(each), this::handle)).toList();
     }
     
+    /**
+     * 创建工具.
+     *
+     * @param descriptor 描述符
+     * @return {@code McpSchema.Tool} 类型的结果
+     */
     private McpSchema.Tool createTool(final MCPToolDescriptor descriptor) {
         McpSchema.Tool.Builder result = McpSchema.Tool.builder().name(descriptor.getName()).title(descriptor.getTitle()).description(descriptor.getDescription())
                 .inputSchema(createInputSchema(descriptor.getInputSchema()));
@@ -83,6 +95,12 @@ public final class MCPToolSpecificationFactory {
         return result.build();
     }
     
+    /**
+     * 上层入口见 {@link #createTool}.
+     *
+     * @param inputSchema input schema
+     * @return {@code McpSchema.JsonSchema} 类型的结果
+     */
     @SuppressWarnings("unchecked")
     private McpSchema.JsonSchema createInputSchema(final Map<String, Object> inputSchema) {
         String type = String.valueOf(inputSchema.get("type"));
@@ -107,6 +125,15 @@ public final class MCPToolSpecificationFactory {
         }
     }
     
+    /**
+     * 上层入口见 {@link #handle}.
+     *
+     * @param exchange exchange
+     * @param successPayload success payload
+     * @param definition 定义
+     * @param arguments 参数列表
+     * @return {@code MCPSuccessPayload} 类型的结果
+     */
     private MCPSuccessPayload getEffectivePayload(final McpSyncServerExchange exchange, final MCPSuccessPayload successPayload, final MCPToolDefinition definition,
                                                   final Map<String, Object> arguments) {
         Map<String, Object> payload = successPayload.toPayload();

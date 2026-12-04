@@ -51,6 +51,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * Proxy 后端执行中的{@code DatabaseMetaDataExecutor}，保存{@code queryResultMetaData}、归并后的结果游标、SQL。
  * Database meta data executor.
  */
 @RequiredArgsConstructor
@@ -59,16 +60,21 @@ public class DatabaseMetaDataExecutor implements DatabaseAdminQueryExecutor {
     
     private QueryResultMetaData queryResultMetaData;
     
+    /** 归并后的结果游标.  */
     private MergedResult mergedResult;
     
     private final String sql;
     
+    /** 参数列表.  */
     private final List<Object> parameters;
     
     private final List<Map<String, Object>> rows = new LinkedList<>();
     
     private final Collection<String> labels = new LinkedList<>();
     
+    /**
+     * 此方法实现 {@link DatabaseAdminExecutor#execute} 定义的契约.
+     */
     @Override
     public final void execute(final ConnectionSession connectionSession, final ShardingSphereMetaData metaData) throws SQLException {
         Collection<ShardingSphereDatabase> databases = getDatabases(connectionSession, metaData);
@@ -80,6 +86,13 @@ public class DatabaseMetaDataExecutor implements DatabaseAdminQueryExecutor {
         mergedResult = createMergedResult();
     }
     
+    /**
+     * 取得数据库集合.
+     *
+     * @param connectionSession 客户端连接会话
+     * @param metaData 元数据
+     * @return 数据库集合
+     */
     protected Collection<ShardingSphereDatabase> getDatabases(final ConnectionSession connectionSession, final ShardingSphereMetaData metaData) {
         AuthorityChecker authorityChecker = new AuthorityChecker(metaData.getGlobalRuleMetaData().getSingleRule(AuthorityRule.class), connectionSession.getConnectionContext().getGrantee());
         String databaseName = connectionSession.getCurrentDatabaseName();
@@ -92,6 +105,12 @@ public class DatabaseMetaDataExecutor implements DatabaseAdminQueryExecutor {
         return databases.isEmpty() ? Collections.emptyList() : Collections.singleton(databases.iterator().next());
     }
     
+    /**
+     * 满足 {@code !storageUnit.isPresent()}时提前结束本次处理.
+     *
+     * @param database 数据库
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void loadMetaData(final ShardingSphereDatabase database) throws SQLException {
         ResourceMetaData resourceMetaData = database.getResourceMetaData();
         Optional<StorageUnit> storageUnit = resourceMetaData.getStorageUnits().values().stream().findFirst();
@@ -110,6 +129,13 @@ public class DatabaseMetaDataExecutor implements DatabaseAdminQueryExecutor {
         }
     }
     
+    /**
+     * 上层入口见 {@link #loadMetaData}.
+     *
+     * @param database 数据库
+     * @param resultSet JDBC 结果集
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void handleResultSet(final ShardingSphereDatabase database, final ResultSet resultSet) throws SQLException {
         ResultSetMetaData resultSetMetaData = resultSet.getMetaData();
         while (resultSet.next()) {
@@ -138,6 +164,11 @@ public class DatabaseMetaDataExecutor implements DatabaseAdminQueryExecutor {
     protected void postProcess() {
     }
     
+    /**
+     * 创建单个查询结果元数据.构造过程使用 {@link RawQueryResultColumnMetaData}.
+     *
+     * @return {@code RawQueryResultMetaData} 类型的结果
+     */
     private RawQueryResultMetaData createQueryResultMetaData() {
         Collection<String> columnLabels = rows.isEmpty() && !labels.isEmpty()
                 ? labels
@@ -147,6 +178,11 @@ public class DatabaseMetaDataExecutor implements DatabaseAdminQueryExecutor {
         return new RawQueryResultMetaData(columns);
     }
     
+    /**
+     * 创建归并后的结果游标.构造过程使用 {@link MemoryQueryResultDataRow}.
+     *
+     * @return 归并结果游标
+     */
     private MergedResult createMergedResult() {
         Collection<String> columnLabels = rows.isEmpty() && !labels.isEmpty()
                 ? labels

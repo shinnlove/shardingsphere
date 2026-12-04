@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * MCP 服务中的{@code MCPPromptArgumentDescriptor}，保存名称、{@code title}、{@code description}。
  * MCP prompt argument descriptor.
  */
 @RequiredArgsConstructor

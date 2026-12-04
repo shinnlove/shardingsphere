@@ -24,6 +24,7 @@ import org.apache.shardingsphere.proxy.frontend.postgresql.authentication.authen
 import org.apache.shardingsphere.proxy.frontend.postgresql.authentication.authenticator.impl.PostgreSQLPasswordAuthenticator;
 
 /**
+ * 枚举 Proxy 前端协议中的{@code PostgreSQLAuthenticatorType} 取值。
  * Authenticator type for PostgreSQL.
  */
 @RequiredArgsConstructor

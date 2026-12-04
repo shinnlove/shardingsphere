@@ -35,6 +35,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 为需要替换的表标识建立基于原 SQL 位置的 token。实际表名随 RouteUnit 确定，同一 token 可参与不同目标的改写。
  * Sharding table token generator.
  */
 @HighFrequencyInvocation
@@ -42,20 +43,40 @@ import java.util.LinkedList;
 @Setter
 public final class ShardingTableTokenGenerator implements CollectionSQLTokenGenerator<SQLStatementContext>, RouteContextAware {
     
+    /** 当前规则.  */
     private final ShardingRule rule;
     
+    /** 本次请求的路由映射.  */
     private RouteContext routeContext;
     
+    /**
+     * 判定当前语句片段是否需要生成本类负责的改写标记.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @see org.apache.shardingsphere.infra.rewrite.sql.token.common.generator.SQLTokenGenerator#isGenerateSQLToken
+     */
     @Override
     public boolean isGenerateSQLToken(final SQLStatementContext sqlStatementContext) {
         return !(sqlStatementContext instanceof CursorHeldSQLStatementContext) && (isAllBindingTables(sqlStatementContext) || routeContext.containsTableSharding());
     }
     
+    /**
+     * 上层入口见 {@link #isGenerateSQLToken}.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @return 条件满足时返回 true
+     */
     private boolean isAllBindingTables(final SQLStatementContext sqlStatementContext) {
         Collection<String> shardingLogicTableNames = rule.getShardingLogicTableNames(sqlStatementContext.getTablesContext().getTableNames());
         return shardingLogicTableNames.size() > 1 && rule.isAllConfigBindingTables(shardingLogicTableNames);
     }
     
+    /**
+     * 处理 {@code generateSQLTokens} 时使用 {@link ShardingTableToken}.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @see CollectionSQLTokenGenerator#generateSQLTokens
+     */
     @Override
     public Collection<SQLToken> generateSQLTokens(final SQLStatementContext sqlStatementContext) {
         Collection<SQLToken> result = new LinkedList<>();

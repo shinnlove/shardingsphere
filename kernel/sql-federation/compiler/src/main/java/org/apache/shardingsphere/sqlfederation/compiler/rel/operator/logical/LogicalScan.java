@@ -29,6 +29,7 @@ import java.util.Collections;
 import java.util.Objects;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sqlfederation.compiler.rel.rewriter.LogicalScanRelRewriter#visit} 构造。
  * Logical scan.
  */
 @Getter
@@ -38,6 +39,12 @@ public final class LogicalScan extends TableScan {
     
     private final LogicalScanPushDownRelBuilder pushDownRelBuilder;
     
+    /**
+     * 由 {@code LogicalScanPushDownRelBuilder.create(tableScan)} 初始化 {@code pushDownRelBuilder}.
+     *
+     * @param tableScan table scan
+     * @param databaseType 数据库方言类型
+     */
     public LogicalScan(final TableScan tableScan, final String databaseType) {
         super(tableScan.getCluster(), tableScan.getTraitSet(), Collections.emptyList(), tableScan.getTable());
         this.databaseType = databaseType;
@@ -71,6 +78,7 @@ public final class LogicalScan extends TableScan {
     }
     
     /**
+     * 取 {@code pushDownRelBuilder.peek} 的返回值作为本次调用结果。
      * Peek rel node.
      *
      * @return rel node
@@ -79,6 +87,9 @@ public final class LogicalScan extends TableScan {
         return pushDownRelBuilder.peek();
     }
     
+    /**
+     * 满足 {@code this == other}时返回 {@code true}.
+     */
     @Override
     public boolean deepEquals(final Object other) {
         if (this == other) {
@@ -93,11 +104,17 @@ public final class LogicalScan extends TableScan {
                 && hints.equals(otherLogicalScan.hints) && getRowType().equalsSansFieldNames(otherLogicalScan.getRowType());
     }
     
+    /**
+     * 实现中调用 {@code hash}.
+     */
     @Override
     public int deepHashCode() {
         return Objects.hash(traitSet, databaseType, pushDownRelBuilder, hints, getRowType());
     }
     
+    /**
+     * 实现中调用 {@code item}.
+     */
     @Override
     public RelWriter explainTerms(final RelWriter relWriter) {
         return super.explainTerms(relWriter).item("pushDownRelBuilder", pushDownRelBuilder);

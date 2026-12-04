@@ -21,6 +21,8 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
+ * 保存 {@code TransmissionJobItemProgress} 的 YAML 配置形态。可在
+ * {@link org.apache.shardingsphere.data.pipeline.core.job.progress.yaml.swapper.YamlTransmissionJobItemProgressSwapper#swapToYamlConfiguration} 查看构造位置。
  * YAML transmission job item progress.
  */
 @Getter
@@ -31,6 +33,7 @@ public final class YamlTransmissionJobItemProgress implements YamlPipelineJobIte
     
     private String sourceDatabaseType;
     
+    /** 数据源名称.  */
     private String dataSourceName;
     
     private YamlJobItemInventoryTasksProgress inventory;

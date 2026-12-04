@@ -24,6 +24,7 @@ import org.apache.shardingsphere.infra.config.rule.scope.GlobalRuleConfiguration
 import java.util.Properties;
 
 /**
+ * {@code GlobalClockRuleConfiguration}，保存类型、{@code provider}、{@code enabled}。
  * Global clock rule configuration.
  */
 @RequiredArgsConstructor
@@ -36,5 +37,6 @@ public final class GlobalClockRuleConfiguration implements GlobalRuleConfigurati
     
     private final boolean enabled;
     
+    /** 配置属性.  */
     private final Properties props;
 }

@@ -24,15 +24,17 @@ import org.apache.calcite.sql.parser.SqlParserPos;
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dal.VariableSegment;
 
 /**
+ * 从 {@link #convert} 可进入联邦查询的处理逻辑。
  * Variable segment converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class VariableSegmentConverter {
     
     /**
+     * 创建 {@code SqlIdentifier} 作为返回值。
      * Convert variable segment to SQL node.
      *
-     * @param segment variable segment
+     * @param segment 语句片段 (variable segment)
      * @return SQL node
      */
     public static SqlIdentifier convert(final VariableSegment segment) {

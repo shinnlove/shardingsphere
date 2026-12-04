@@ -24,10 +24,17 @@ import org.apache.shardingsphere.shadow.yaml.config.table.YamlShadowTableConfigu
 import java.util.LinkedList;
 
 /**
+ * 将 YAML 节点转换为 {@code ShadowTableConfiguration}，供规则或配置的 Java API 使用。可在 {@link org.apache.shardingsphere.shadow.rule.changed.ShadowTableChangedProcessor#swapRuleItemConfiguration}
+ * 查看构造位置。
  * YAML shadow table configuration swapper.
  */
 public final class YamlShadowTableConfigurationSwapper implements YamlConfigurationSwapper<YamlShadowTableConfiguration, ShadowTableConfiguration> {
     
+    /**
+     * 将 Java 配置写成对应的 YAML 配置节点.
+     *
+     * @see YamlConfigurationSwapper#swapToYamlConfiguration
+     */
     @Override
     public YamlShadowTableConfiguration swapToYamlConfiguration(final ShadowTableConfiguration data) {
         YamlShadowTableConfiguration result = new YamlShadowTableConfiguration();
@@ -36,6 +43,11 @@ public final class YamlShadowTableConfigurationSwapper implements YamlConfigurat
         return result;
     }
     
+    /**
+     * 从 YAML 节点还原对应的 Java 配置对象.
+     *
+     * @see YamlConfigurationSwapper#swapToObject
+     */
     @Override
     public ShadowTableConfiguration swapToObject(final YamlShadowTableConfiguration yamlConfig) {
         return new ShadowTableConfiguration(yamlConfig.getDataSourceNames(), new LinkedList<>(yamlConfig.getShadowAlgorithmNames()));

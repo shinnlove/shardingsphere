@@ -25,6 +25,7 @@ import org.apache.calcite.rel.core.TableScan;
 import org.apache.calcite.tools.RelBuilder;
 
 /**
+ * 从 {@link #create} 可进入联邦查询的处理逻辑。
  * Logical scan push down rel builder.
  */
 public final class LogicalScanPushDownRelBuilder extends RelBuilder {
@@ -34,6 +35,7 @@ public final class LogicalScanPushDownRelBuilder extends RelBuilder {
     }
     
     /**
+     * 创建 {@link LogicalScanPushDownRelBuilder} 作为此分支的返回值。
      * Create logical scan push down rel builder.
      *
      * @param tableScan table scan

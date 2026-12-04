@@ -56,6 +56,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.frontend.firebird.command.FirebirdCommandExecutorFactory#newInstance} 构造。调用方可通过 {@link CommandExecutor} 的契约使用该实现。
  * Firebird execute statement command executor.
  */
 @RequiredArgsConstructor
@@ -63,6 +64,7 @@ public final class FirebirdExecuteStatementCommandExecutor implements CommandExe
     
     private final FirebirdExecuteStatementPacket packet;
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
     private ProxyBackendHandler proxyBackendHandler;
@@ -70,6 +72,11 @@ public final class FirebirdExecuteStatementCommandExecutor implements CommandExe
     @Getter
     private ResponseType responseType;
     
+    /**
+     * 本方法包含 {@link InvalidStatementHandleException}、{@link FirebirdGenericResponsePacket} 的构造逻辑.
+     *
+     * @see CommandExecutor#execute
+     */
     @Override
     public Collection<DatabasePacket> execute() throws SQLException {
         connectionSession.beginPreparedStatementCache(FirebirdStatementResourceCleaner.createPreparedStatementCacheKey(packet.getStatementId()));
@@ -97,11 +104,22 @@ public final class FirebirdExecuteStatementCommandExecutor implements CommandExe
         }
     }
     
+    /**
+     * 将调用交给 {@code ShardingSpherePreconditions.checkState}.
+     */
     private void validateTransactionHandle() {
         ShardingSpherePreconditions.checkState(FirebirdTransactionIdGenerator.getInstance().isTransactionActive(connectionSession.getConnectionId(), packet.getTransactionId()),
                 () -> new InvalidTransactionHandleException(packet.getTransactionId()));
     }
     
+    /**
+     * 处理 {@code executePreparedStatement} 时使用 {@link QueryContext}.
+     *
+     * @param preparedStatement 预编译语句
+     * @param params 当前调用的参数列表
+     * @return {@code ResponseHeader} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private ResponseHeader executePreparedStatement(final FirebirdServerPreparedStatement preparedStatement, final List<Object> params) throws SQLException {
         Collection<Long> blobIdsToRemove = bindBlobParameters(params);
         try {
@@ -118,6 +136,12 @@ public final class FirebirdExecuteStatementCommandExecutor implements CommandExe
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code InvalidSegstrIdException} 说明失败原因.
+     *
+     * @param params 当前调用的参数列表
+     * @return 结果
+     */
     private Collection<Long> bindBlobParameters(final List<Object> params) {
         List<FirebirdBinaryColumnType> parameterTypes = packet.getParameterTypes();
         Collection<Long> result = new LinkedList<>();
@@ -155,6 +179,12 @@ public final class FirebirdExecuteStatementCommandExecutor implements CommandExe
         }
     }
     
+    /**
+     * 创建 {@link FirebirdSQLResponsePacket} 作为返回值.
+     *
+     * @return SQL响应
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private FirebirdSQLResponsePacket getSQLResponse() throws SQLException {
         return new FirebirdSQLResponsePacket(FirebirdBinaryRowBuilder.build(proxyBackendHandler.getRowData()));
     }

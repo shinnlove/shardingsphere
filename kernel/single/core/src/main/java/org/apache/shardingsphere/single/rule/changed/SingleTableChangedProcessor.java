@@ -27,32 +27,56 @@ import org.apache.shardingsphere.single.rule.SingleRule;
 import java.util.LinkedHashSet;
 
 /**
+ * 通过 {@link RuleItemConfigurationChangedProcessor} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code new RuleChangedItemType("single", "tables")}。
  * Single table changed processor.
  */
 public final class SingleTableChangedProcessor implements RuleItemConfigurationChangedProcessor<SingleRuleConfiguration, SingleRuleConfiguration> {
     
+    /**
+     * 创建 {@link SingleRuleConfiguration} 作为返回值.
+     *
+     * @see RuleItemConfigurationChangedProcessor#swapRuleItemConfiguration
+     */
     @SuppressWarnings("unchecked")
     @Override
     public SingleRuleConfiguration swapRuleItemConfiguration(final String itemName, final String yamlContent) {
         return new SingleRuleConfiguration(YamlEngine.unmarshal(yamlContent, LinkedHashSet.class), null);
     }
     
+    /**
+     * 查找规则配置.
+     *
+     * @see RuleItemConfigurationChangedProcessor#findRuleConfiguration
+     */
     @Override
     public SingleRuleConfiguration findRuleConfiguration(final ShardingSphereDatabase database) {
         return database.getRuleMetaData().getSingleRule(SingleRule.class).getConfiguration();
     }
     
+    /**
+     * 此方法实现 {@link RuleItemConfigurationChangedProcessor#changeRuleItemConfiguration} 定义的契约.
+     */
     @Override
     public void changeRuleItemConfiguration(final String itemName, final SingleRuleConfiguration currentRuleConfig, final SingleRuleConfiguration toBeChangedItemConfig) {
         currentRuleConfig.getTables().clear();
         currentRuleConfig.getTables().addAll(toBeChangedItemConfig.getTables());
     }
     
+    /**
+     * 在此实现中调用 {@code clear}.
+     *
+     * @see RuleItemConfigurationChangedProcessor#dropRuleItemConfiguration
+     */
     @Override
     public void dropRuleItemConfiguration(final String itemName, final SingleRuleConfiguration currentRuleConfig) {
         currentRuleConfig.getTables().clear();
     }
     
+    /**
+     * 创建 {@link RuleChangedItemType} 作为返回值.
+     *
+     * @see RuleItemConfigurationChangedProcessor#getType
+     */
     @Override
     public RuleChangedItemType getType() {
         return new RuleChangedItemType("single", "tables");

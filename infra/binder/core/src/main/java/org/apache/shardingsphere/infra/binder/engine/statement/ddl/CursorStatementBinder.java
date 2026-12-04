@@ -25,15 +25,28 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.Cu
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.SelectStatement;
 
 /**
+ * 为 {@code CURSOR} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.engine.type.DDLStatementBindEngine#bind} 查看构造位置。
  * Cursor statement binder.
  */
 public final class CursorStatementBinder implements SQLStatementBinder<CursorStatement> {
     
+    /**
+     * 结合绑定上下文处理 {@code CURSOR}，为下游补齐能够从元数据取得的语义信息.
+     *
+     * @see SQLStatementBinder#bind
+     */
     @Override
     public CursorStatement bind(final CursorStatement sqlStatement, final SQLStatementBinderContext binderContext) {
         return copy(sqlStatement, new SelectStatementBinder().bind(sqlStatement.getSelect(), binderContext));
     }
     
+    /**
+     * 在处理过程中构造 {@link CursorStatement}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param boundSelectStatement 绑定后的查询语句
+     * @return 结果
+     */
     private CursorStatement copy(final CursorStatement sqlStatement, final SelectStatement boundSelectStatement) {
         CursorStatement result = new CursorStatement(sqlStatement.getDatabaseType(), sqlStatement.getCursorName(), boundSelectStatement);
         SQLStatementCopyUtils.copyAttributes(sqlStatement, result);

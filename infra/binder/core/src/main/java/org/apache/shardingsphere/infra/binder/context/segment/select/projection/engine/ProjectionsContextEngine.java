@@ -41,22 +41,29 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * SQL 绑定中的{@code ProjectionsContextEngine}，保存{@code projectionEngine}。
  * Projections context engine.
  */
 public final class ProjectionsContextEngine {
     
     private final ProjectionEngine projectionEngine;
     
+    /**
+     * 初始化 {@code projectionEngine}，由 {@code ProjectionEngine} 承担该对象内的相应职责.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public ProjectionsContextEngine(final DatabaseType databaseType) {
         projectionEngine = new ProjectionEngine(databaseType);
     }
     
     /**
+     * 处理 {@code createProjectionsContext} 时使用 {@link ProjectionsContext}。
      * Create projections context.
      *
      * @param projectionsSegment projection segments
-     * @param groupByContext group by context
-     * @param orderByContext order by context
+     * @param groupByContext 分组依据上下文 (group by context)
+     * @param orderByContext 顺序依据上下文 (order by context)
      * @return projections context
      */
     public ProjectionsContext createProjectionsContext(final ProjectionsSegment projectionsSegment, final GroupByContext groupByContext, final OrderByContext orderByContext) {
@@ -67,6 +74,12 @@ public final class ProjectionsContextEngine {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #createProjectionsContext}.
+     *
+     * @param projectionsSegment projections segment
+     * @return 结果
+     */
     private Collection<Projection> getProjections(final ProjectionsSegment projectionsSegment) {
         Collection<Projection> result = new LinkedList<>();
         for (ProjectionSegment each : projectionsSegment.getProjections()) {
@@ -83,6 +96,14 @@ public final class ProjectionsContextEngine {
         return getDerivedOrderColumns(orderByContext.getItems(), DerivedColumn.ORDER_BY_ALIAS, projections);
     }
     
+    /**
+     * 处理 {@code getDerivedOrderColumns} 时使用 {@link DerivedProjection}、{@link IdentifierValue}.
+     *
+     * @param orderItems 顺序条目集合
+     * @param derivedColumn derived column
+     * @param projections projections
+     * @return 结果
+     */
     private Collection<Projection> getDerivedOrderColumns(final Collection<OrderByItem> orderItems, final DerivedColumn derivedColumn, final Collection<Projection> projections) {
         Collection<Projection> result = new LinkedList<>();
         int derivedColumnOffset = 0;
@@ -99,6 +120,13 @@ public final class ProjectionsContextEngine {
         return result;
     }
     
+    /**
+     * {@code orderByItem} 属于 {@code IndexOrderByItemSegment}时返回 {@code true}.
+     *
+     * @param orderByItem 顺序依据条目
+     * @param projections projections
+     * @return 条件满足时返回 true
+     */
     private boolean containsProjection(final OrderByItemSegment orderByItem, final Collection<Projection> projections) {
         if (orderByItem instanceof IndexOrderByItemSegment) {
             return true;
@@ -118,6 +146,14 @@ public final class ProjectionsContextEngine {
         return false;
     }
     
+    /**
+     * 列集合为空时返回 {@code false}.
+     *
+     * @param projection 投影
+     * @param columnSegment 列片段
+     * @param normalizedText normalized text
+     * @return 条件满足时返回 true
+     */
     private boolean isSameColumn(final Projection projection, final ColumnSegment columnSegment, final String normalizedText) {
         Collection<ColumnProjection> columns = getColumnProjections(projection);
         if (columns.isEmpty()) {
@@ -132,6 +168,12 @@ public final class ProjectionsContextEngine {
         return false;
     }
     
+    /**
+     * 上层入口见 {@link #isSameColumn}.
+     *
+     * @param projection 投影
+     * @return 结果
+     */
     private Collection<ColumnProjection> getColumnProjections(final Projection projection) {
         Collection<ColumnProjection> result = new LinkedList<>();
         if (projection instanceof ColumnProjection) {
@@ -151,6 +193,13 @@ public final class ProjectionsContextEngine {
         return projection.getAlias().isPresent() && normalizedText.equalsIgnoreCase(SQLUtils.getExactlyValue(projection.getAlias().get().getValue()));
     }
     
+    /**
+     * 由 {@link #containsProjection} 和 {@link #isSameColumn} 复用该处理步骤.
+     *
+     * @param projection 投影
+     * @param normalizedText normalized text
+     * @return 条件满足时返回 true
+     */
     private boolean isSameQualifiedName(final Projection projection, final String normalizedText) {
         return normalizedText.equalsIgnoreCase(SQLUtils.getExactlyValue(projection.getExpression()));
     }

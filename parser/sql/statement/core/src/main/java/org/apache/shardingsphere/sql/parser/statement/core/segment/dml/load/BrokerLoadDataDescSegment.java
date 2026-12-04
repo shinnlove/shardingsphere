@@ -33,6 +33,7 @@ import java.util.LinkedList;
 import java.util.Optional;
 
 /**
+ * 在语法树中表示 {@code BROKER LOAD DATA DESC} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Broker load data desc segment.
  */
 @RequiredArgsConstructor
@@ -40,8 +41,10 @@ import java.util.Optional;
 @Setter
 public final class BrokerLoadDataDescSegment implements SQLSegment {
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     private String mergeType;
@@ -79,6 +82,7 @@ public final class BrokerLoadDataDescSegment implements SQLSegment {
     private PropertiesSegment dataProperties;
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get merge type.
      *
      * @return merge type
@@ -88,6 +92,7 @@ public final class BrokerLoadDataDescSegment implements SQLSegment {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get column separator.
      *
      * @return column separator
@@ -97,6 +102,7 @@ public final class BrokerLoadDataDescSegment implements SQLSegment {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get line delimiter.
      *
      * @return line delimiter
@@ -106,6 +112,7 @@ public final class BrokerLoadDataDescSegment implements SQLSegment {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get format type.
      *
      * @return format type
@@ -115,6 +122,7 @@ public final class BrokerLoadDataDescSegment implements SQLSegment {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get compress type.
      *
      * @return compress type
@@ -124,6 +132,7 @@ public final class BrokerLoadDataDescSegment implements SQLSegment {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get preceding filter.
      *
      * @return preceding filter expression
@@ -133,6 +142,7 @@ public final class BrokerLoadDataDescSegment implements SQLSegment {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get where expression.
      *
      * @return where expression
@@ -142,6 +152,7 @@ public final class BrokerLoadDataDescSegment implements SQLSegment {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get delete on expression.
      *
      * @return delete on expression
@@ -151,6 +162,7 @@ public final class BrokerLoadDataDescSegment implements SQLSegment {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get order by column.
      *
      * @return order by column
@@ -160,6 +172,7 @@ public final class BrokerLoadDataDescSegment implements SQLSegment {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get data properties.
      *
      * @return data properties segment

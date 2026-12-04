@@ -29,6 +29,7 @@ import org.apache.shardingsphere.infra.metadata.database.schema.model.ShardingSp
 import org.apache.shardingsphere.infra.metadata.database.schema.model.ShardingSphereTable;
 
 /**
+ * 从 {@link #build} 可进入联邦查询的处理逻辑。
  * SQL federation data type builder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -50,6 +51,14 @@ public final class SQLFederationDataTypeBuilder {
         return fieldInfoBuilder.build();
     }
     
+    /**
+     * 为 {@link #build} 计算所需结果，返回路径使用 {@code typeFactory.createTypeWithNullability(javaType, true)}.
+     *
+     * @param protocolType 对外使用的数据库协议类型
+     * @param column 列
+     * @param typeFactory type factory
+     * @return {@code RelDataType} 类型的结果
+     */
     private static RelDataType getRelDataType(final DatabaseType protocolType, final ShardingSphereColumn column, final RelDataTypeFactory typeFactory) {
         Class<?> sqlTypeClass = getSqlTypeClass(protocolType, column);
         RelDataType javaType = typeFactory.createJavaType(sqlTypeClass);
@@ -57,10 +66,11 @@ public final class SQLFederationDataTypeBuilder {
     }
     
     /**
+     * 取得SQL类型类型。
      * Get SQL type class.
      *
-     * @param protocolType protocol type
-     * @param column ShardingSphere column
+     * @param protocolType 对外使用的数据库协议类型 (protocol type)
+     * @param column 列 (ShardingSphere column)
      * @return SQL type class
      */
     public static Class<?> getSqlTypeClass(final DatabaseType protocolType, final ShardingSphereColumn column) {

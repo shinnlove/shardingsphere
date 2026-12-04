@@ -23,6 +23,7 @@ import org.apache.shardingsphere.infra.rule.ShardingSphereRule;
 import java.util.Collection;
 
 /**
+ * 继承 {@link ShardingSphereRule}，声明更具体的接口契约。
  * Global rule.
  */
 public interface GlobalRule extends ShardingSphereRule {
@@ -37,6 +38,7 @@ public interface GlobalRule extends ShardingSphereRule {
     }
     
     /**
+     * 枚举 {@code GlobalRuleChangedType} 取值。
      * Global rule changed type.
      */
     enum GlobalRuleChangedType {

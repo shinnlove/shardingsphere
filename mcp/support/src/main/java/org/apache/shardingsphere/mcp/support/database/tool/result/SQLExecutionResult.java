@@ -25,6 +25,7 @@ import org.apache.shardingsphere.mcp.support.database.capability.SupportedMCPSta
 import java.util.List;
 
 /**
+ * MCP 服务中的{@code SQLExecutionResult}，保存{@code resultKind}、{@code statementClass}、{@code statementType}。
  * SQL execution result.
  */
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
@@ -52,12 +53,13 @@ public final class SQLExecutionResult {
     private final String normalizedSql;
     
     /**
+     * 创建 {@link SQLExecutionResult} 作为返回值。
      * Create a result-set result.
      *
-     * @param statementClass statement class
-     * @param statementType statement type
-     * @param columns column definitions
-     * @param rows result rows
+     * @param statementClass 语句类型 (statement class)
+     * @param statementType 语句类型 (statement type)
+     * @param columns 列集合 (column definitions)
+     * @param rows 数据行 (result rows)
      * @param truncated truncation flag
      * @param appliedMaxRows applied max rows argument
      * @param appliedTimeoutMs applied timeout milliseconds argument
@@ -72,10 +74,11 @@ public final class SQLExecutionResult {
     }
     
     /**
+     * 创建 {@link SQLExecutionResult} 作为返回值。
      * Create an update-count result.
      *
-     * @param statementClass statement class
-     * @param statementType statement type
+     * @param statementClass 语句类型 (statement class)
+     * @param statementType 语句类型 (statement type)
      * @param affectedRows affected row count
      * @param appliedMaxRows applied max rows argument
      * @param appliedTimeoutMs applied timeout milliseconds argument
@@ -89,10 +92,11 @@ public final class SQLExecutionResult {
     }
     
     /**
+     * 创建 {@link SQLExecutionResult} 作为返回值。
      * Create a statement-acknowledgement result.
      *
-     * @param statementClass statement class
-     * @param statementType statement type
+     * @param statementClass 语句类型 (statement class)
+     * @param statementType 语句类型 (statement type)
      * @param appliedMaxRows applied max rows argument
      * @param appliedTimeoutMs applied timeout milliseconds argument
      * @param normalizedSql normalized SQL

@@ -20,12 +20,14 @@ package org.apache.shardingsphere.infra.session.connection.datasource;
 import java.util.Collection;
 
 /**
+ * 定义 {@code UsedDataSourceProvider} 契约。
  * Used data source provider.
  */
 @FunctionalInterface
 public interface UsedDataSourceProvider {
     
     /**
+     * 取得名称集合。
      * Get used data source names.
      *
      * @return used data source names

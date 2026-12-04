@@ -27,10 +27,16 @@ import org.firebirdsql.jdbc.FBDriver;
 import java.util.Properties;
 
 /**
+ * 通过 {@link ConnectionPropertiesParser} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "Firebird"}。
  * Connection properties parser of Firebird.
  */
 public final class FirebirdConnectionPropertiesParser implements ConnectionPropertiesParser {
     
+    /**
+     * 在处理过程中构造 {@link ConnectionProperties}.
+     *
+     * @see ConnectionPropertiesParser#parse
+     */
     @SneakyThrows(Exception.class)
     @Override
     public ConnectionProperties parse(final String url, final String username, final String catalog) {
@@ -42,6 +48,11 @@ public final class FirebirdConnectionPropertiesParser implements ConnectionPrope
         return new ConnectionProperties(dbAttachInfo.getServerName(), dbAttachInfo.getPortNumber(), databaseName, null, queryProps);
     }
     
+    /**
+     * 适用的数据库方言为 {@code "Firebird"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "Firebird";

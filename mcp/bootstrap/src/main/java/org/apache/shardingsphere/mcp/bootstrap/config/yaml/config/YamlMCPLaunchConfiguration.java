@@ -28,6 +28,7 @@ import javax.validation.constraints.NotNull;
 import java.util.Map;
 
 /**
+ * 保存 {@code MCPLaunch} 的 YAML 配置形态。可在 {@link org.apache.shardingsphere.mcp.bootstrap.config.yaml.swapper.YamlMCPLaunchConfigurationSwapper#swapToYamlConfiguration} 查看构造位置。
  * YAML MCP launch configuration.
  */
 @Getter

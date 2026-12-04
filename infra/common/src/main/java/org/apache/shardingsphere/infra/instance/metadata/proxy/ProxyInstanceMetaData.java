@@ -25,6 +25,7 @@ import org.apache.shardingsphere.infra.instance.util.IpUtils;
 import org.apache.shardingsphere.infra.version.ShardingSphereVersion;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.instance.metadata.InstanceMetaDataFactory#create} 构造。调用方可通过 {@link InstanceMetaData} 的契约使用该实现。
  * Proxy instance meta data.
  */
 @Getter
@@ -40,6 +41,12 @@ public final class ProxyInstanceMetaData implements InstanceMetaData {
     
     private final String version;
     
+    /**
+     * 由 {@code IpUtils.getIp()} 初始化 {@code ip}.
+     *
+     * @param id 标识
+     * @param port 端口号
+     */
     public ProxyInstanceMetaData(final String id, final int port) {
         this.id = id;
         ip = IpUtils.getIp();
@@ -47,6 +54,13 @@ public final class ProxyInstanceMetaData implements InstanceMetaData {
         version = ShardingSphereVersion.VERSION;
     }
     
+    /**
+     * 由 {@code Integer.parseInt(attributesList[1])} 初始化 {@code port}.
+     *
+     * @param id 标识
+     * @param attributes 属性集合
+     * @param version 版本
+     */
     public ProxyInstanceMetaData(final String id, final String attributes, final String version) {
         this.id = id;
         String[] attributesList = attributes.split(DELIMITER);
@@ -55,11 +69,21 @@ public final class ProxyInstanceMetaData implements InstanceMetaData {
         this.version = version;
     }
     
+    /**
+     * 此实现的类型标识为 {@code InstanceType.PROXY}.
+     *
+     * @see InstanceMetaData#getType
+     */
     @Override
     public InstanceType getType() {
         return InstanceType.PROXY;
     }
     
+    /**
+     * 取得属性集合.
+     *
+     * @see InstanceMetaData#getAttributes
+     */
     @Override
     public String getAttributes() {
         return Joiner.on(DELIMITER).join(ip, port);

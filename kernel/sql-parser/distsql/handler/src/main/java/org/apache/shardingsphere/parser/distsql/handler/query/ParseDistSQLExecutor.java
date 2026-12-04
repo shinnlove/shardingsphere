@@ -34,29 +34,53 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 执行与 {@link ParseStatement} 对应的 DistSQL 查询操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Parse DistSQL executor.
  */
 @Setter
 public final class ParseDistSQLExecutor implements DistSQLQueryExecutor<ParseStatement>, DistSQLExecutorConnectionContextAware {
     
+    /** 连接级上下文.  */
     private DistSQLConnectionContext connectionContext;
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ParseStatement sqlStatement) {
         return Arrays.asList("parsed_statement", "parsed_statement_detail");
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ParseStatement sqlStatement, final ContextManager contextManager) {
         SQLStatement parsedSqlStatement = parseSQL(contextManager.getMetaDataContexts().getMetaData(), sqlStatement);
         return Collections.singleton(new LocalDataQueryResultRow(parsedSqlStatement.getClass().getSimpleName(), JsonEngine.marshal(parsedSqlStatement)));
     }
     
+    /**
+     * 解析SQL.
+     *
+     * @param metaData 元数据
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 已解析的 SQL 语句
+     */
     private SQLStatement parseSQL(final ShardingSphereMetaData metaData, final ParseStatement sqlStatement) {
         SQLParserRule sqlParserRule = metaData.getGlobalRuleMetaData().getSingleRule(SQLParserRule.class);
         return sqlParserRule.getSQLParserEngine(connectionContext.getProtocolType()).parse(sqlStatement.getSql(), false);
     }
     
+    /**
+     * 此实现的类型标识为 {@code ParseStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ParseStatement> getType() {
         return ParseStatement.class;

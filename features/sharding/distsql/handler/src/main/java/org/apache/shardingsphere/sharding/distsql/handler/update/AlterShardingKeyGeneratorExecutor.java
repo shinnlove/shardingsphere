@@ -31,6 +31,7 @@ import org.apache.shardingsphere.sharding.distsql.statement.AlterShardingKeyGene
 import org.apache.shardingsphere.sharding.rule.ShardingRule;
 
 /**
+ * 执行与 {@link AlterShardingKeyGeneratorStatement} 对应的 DistSQL 更新操作。通过 {@link org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor} 的 SPI 描述文件注册。
  * Alter sharding key generator executor.
  */
 @DistSQLExecutorCurrentRuleRequired(ShardingRule.class)
@@ -41,6 +42,11 @@ public final class AlterShardingKeyGeneratorExecutor implements DatabaseRuleAlte
     
     private ShardingRule rule;
     
+    /**
+     * 执行更新前的规则约束检查.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#checkBeforeUpdate
+     */
     @Override
     public void checkBeforeUpdate(final AlterShardingKeyGeneratorStatement sqlStatement) {
         TypedSPILoader.checkService(KeyGenerateAlgorithm.class, sqlStatement.getAlgorithmSegment().getName(), sqlStatement.getAlgorithmSegment().getProps());
@@ -48,6 +54,11 @@ public final class AlterShardingKeyGeneratorExecutor implements DatabaseRuleAlte
                 () -> new MissingRequiredRuleException("sharding key generator", database.getName(), sqlStatement.getName()));
     }
     
+    /**
+     * 收集这条管理语句要求变更的规则配置.
+     *
+     * @see DatabaseRuleAlterExecutor#buildToBeAlteredRuleConfiguration
+     */
     @Override
     public ShardingRuleConfiguration buildToBeAlteredRuleConfiguration(final AlterShardingKeyGeneratorStatement sqlStatement) {
         ShardingRuleConfiguration result = new ShardingRuleConfiguration();
@@ -55,16 +66,31 @@ public final class AlterShardingKeyGeneratorExecutor implements DatabaseRuleAlte
         return result;
     }
     
+    /**
+     * 创建 {@link ShardingRuleConfiguration} 作为返回值.
+     *
+     * @see DatabaseRuleAlterExecutor#buildToBeDroppedRuleConfiguration
+     */
     @Override
     public ShardingRuleConfiguration buildToBeDroppedRuleConfiguration(final ShardingRuleConfiguration toBeAlteredRuleConfig) {
         return new ShardingRuleConfiguration();
     }
     
+    /**
+     * 适用的规则类型为 {@code ShardingRule.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.aware.DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<ShardingRule> getRuleClass() {
         return ShardingRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code AlterShardingKeyGeneratorStatement.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#getType
+     */
     @Override
     public Class<AlterShardingKeyGeneratorStatement> getType() {
         return AlterShardingKeyGeneratorStatement.class;

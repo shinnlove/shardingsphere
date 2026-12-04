@@ -35,6 +35,7 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 
 /**
+ * {@code DataSourceProvidedDatabaseConfiguration}，保存{@code ruleConfigurations}、存储单元集合、数据源集合。
  * Data source provided database configuration.
  */
 @Getter
@@ -63,6 +64,14 @@ public final class DataSourceProvidedDatabaseConfiguration implements DatabaseCo
         dataSources = storageNodeDataSources;
     }
     
+    /**
+     * 取得存储单元集合.
+     *
+     * @param storageUnitNodeMap 存储单元节点映射
+     * @param storageNodeDataSources 存储节点数据源集合
+     * @param dataSourcePoolPropsMap 按名称索引的连接池属性
+     * @return 存储单元集合
+     */
     private Map<String, StorageUnit> getStorageUnits(final Map<String, StorageNode> storageUnitNodeMap,
                                                      final Map<StorageNode, DataSource> storageNodeDataSources, final Map<String, DataSourcePoolProperties> dataSourcePoolPropsMap) {
         Map<String, StorageUnit> result = new LinkedHashMap<>(dataSourcePoolPropsMap.size(), 1F);
@@ -75,6 +84,12 @@ public final class DataSourceProvidedDatabaseConfiguration implements DatabaseCo
         return result;
     }
     
+    /**
+     * 创建数据源连接池属性集合映射.
+     *
+     * @param dataSources 数据源集合
+     * @return 按键组织的结果映射
+     */
     private Map<String, DataSourcePoolProperties> createDataSourcePoolPropertiesMap(final Map<String, DataSource> dataSources) {
         return dataSources.entrySet().stream()
                 .collect(Collectors.toMap(Entry::getKey, entry -> DataSourcePoolPropertiesCreator.create(entry.getValue()), (oldValue, currentValue) -> oldValue, LinkedHashMap::new));

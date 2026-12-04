@@ -24,15 +24,17 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.subq
 import org.apache.shardingsphere.sqlfederation.compiler.sql.ast.converter.statement.type.SelectStatementConverter;
 
 /**
+ * 从 {@link #convert} 可进入联邦查询的处理逻辑。
  * Subquery expression converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class SubqueryExpressionConverter {
     
     /**
+     * 由 {@link SelectStatementConverter} 发起调用，最终取 {@code convert} 的结果，返回类型为 {@code SqlNode}.
      * Convert subquery expression segment to SQL node.
      *
-     * @param expression subquery expression segment
+     * @param expression 表达式 (subquery expression segment)
      * @return SQL node
      */
     public static SqlNode convert(final SubqueryExpressionSegment expression) {

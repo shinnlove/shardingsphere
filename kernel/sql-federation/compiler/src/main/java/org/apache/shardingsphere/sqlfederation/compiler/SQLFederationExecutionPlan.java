@@ -30,6 +30,7 @@ import org.apache.calcite.runtime.Bindable;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sqlfederation.compiler.compiler.SQLStatementCompiler#compile} 构造。
  * SQL federation execution plan.
  */
 @RequiredArgsConstructor

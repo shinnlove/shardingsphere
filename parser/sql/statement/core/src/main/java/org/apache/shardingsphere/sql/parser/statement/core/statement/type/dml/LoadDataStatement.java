@@ -38,6 +38,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 表示 {@code LOAD DATA} 的语句模型。解析结果中的{@code table}、{@code attributes}、{@code stopIndex} 由这个节点保存。
  * Load data statement.
  */
 @Getter
@@ -48,6 +49,7 @@ public abstract class LoadDataStatement extends DMLStatement {
     
     private final SQLStatementAttributes attributes;
     
+    /** 片段结束位置.  */
     private int stopIndex = -1;
     
     private int columnListStartIndex = -1;
@@ -78,6 +80,12 @@ public abstract class LoadDataStatement extends DMLStatement {
     
     private PropertiesSegment properties;
     
+    /**
+     * 将数据库方言传给 {@code DMLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param table 表
+     */
     protected LoadDataStatement(final DatabaseType databaseType, final SimpleTableSegment table) {
         super(databaseType);
         this.table = table;
@@ -85,6 +93,7 @@ public abstract class LoadDataStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get partition definition.
      *
      * @return partition definition, or empty when no partition selection is specified
@@ -94,6 +103,7 @@ public abstract class LoadDataStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get column separator.
      *
      * @return column separator segment
@@ -103,6 +113,7 @@ public abstract class LoadDataStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get line delimiter.
      *
      * @return line delimiter segment
@@ -112,6 +123,7 @@ public abstract class LoadDataStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get ignore lines.
      *
      * @return ignore lines segment
@@ -121,6 +133,7 @@ public abstract class LoadDataStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get set assignments.
      *
      * @return set assignment segment
@@ -130,6 +143,7 @@ public abstract class LoadDataStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get properties.
      *
      * @return properties segment

@@ -32,16 +32,26 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 识别 {@code ShardingAggregationDistinct} 对应的改写位置，向 SQL 改写上下文提供替换或插入所需的标记。可在
+ * {@link org.apache.shardingsphere.sharding.rewrite.token.ShardingTokenGenerateBuilder#getSQLTokenGenerators} 查看构造位置。
  * Sharding aggregation distinct token generator.
  */
 @HighFrequencyInvocation
 public final class ShardingAggregationDistinctTokenGenerator implements CollectionSQLTokenGenerator<SelectStatementContext>, IgnoreForSingleRoute {
     
+    /**
+     * 判定当前语句片段是否需要生成本类负责的改写标记.
+     *
+     * @see org.apache.shardingsphere.infra.rewrite.sql.token.common.generator.SQLTokenGenerator#isGenerateSQLToken
+     */
     @Override
     public boolean isGenerateSQLToken(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext instanceof SelectStatementContext && !((SelectStatementContext) sqlStatementContext).getProjectionsContext().getAggregationDistinctProjections().isEmpty();
     }
     
+    /**
+     * 此方法实现 {@link CollectionSQLTokenGenerator#generateSQLTokens} 定义的契约.
+     */
     @Override
     public Collection<SQLToken> generateSQLTokens(final SelectStatementContext sqlStatementContext) {
         Collection<SQLToken> result = new LinkedList<>();
@@ -51,6 +61,12 @@ public final class ShardingAggregationDistinctTokenGenerator implements Collecti
         return result;
     }
     
+    /**
+     * 生成改写标记.
+     *
+     * @param projection 投影
+     * @return {@code AggregationDistinctToken} 类型的结果
+     */
     private AggregationDistinctToken generateSQLToken(final AggregationDistinctProjection projection) {
         Preconditions.checkArgument(projection.getAlias().isPresent());
         String derivedAlias = DerivedColumn.isDerivedColumnName(projection.getAlias().get().getValue()) ? projection.getAlias().get().getValue() : null;

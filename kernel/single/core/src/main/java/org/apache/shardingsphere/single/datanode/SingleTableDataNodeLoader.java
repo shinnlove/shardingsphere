@@ -51,6 +51,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #warnIfSingleTableLoadedFromMultipleDataSources} 可进入单表规则的处理逻辑。
  * Single table data node loader.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -125,6 +126,17 @@ public final class SingleTableDataNodeLoader {
         return result;
     }
     
+    /**
+     * 在处理过程中构造 {@link DataNode}.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param storageType 存储类型
+     * @param dataSourceName 数据源名称
+     * @param dataSource 数据源
+     * @param includedTables included tables
+     * @param excludedTables excluded tables
+     * @return 结果
+     */
     private static Map<String, Collection<DataNode>> load(final String databaseName, final DatabaseType storageType, final String dataSourceName,
                                                           final DataSource dataSource, final Collection<String> includedTables, final Collection<String> excludedTables) {
         Map<String, Collection<String>> schemaTableNames = loadSchemaTableNames(databaseName, storageType, dataSource, dataSourceName, includedTables, excludedTables);
@@ -157,16 +169,34 @@ public final class SingleTableDataNodeLoader {
         return result;
     }
     
+    /**
+     * 校验失败的分支使用 {@code InvalidDataNodeFormatException} 说明失败原因.
+     *
+     * @param dataNode 实际数据节点
+     */
     private static void checkConfiguredDataNodeFormat(final String dataNode) {
         Collection<String> segments = Splitter.on(DELIMITER).splitToList(dataNode);
         ShardingSpherePreconditions.checkState(segments.size() >= 2 && segments.stream().noneMatch(each -> each.trim().isEmpty())
                 && !dataNode.contains(" " + DELIMITER) && !dataNode.contains(DELIMITER + " "), () -> new InvalidDataNodeFormatException(dataNode));
     }
     
+    /**
+     * 由 {@link #getConfiguredDataSources} 和 {@link #checkConfiguredDataNodeTiers} 复用该处理步骤.
+     *
+     * @param dataNode 实际数据节点
+     * @return {@code String} 类型的结果
+     */
     private static String getConfiguredDataSourceName(final String dataNode) {
         return dataNode.substring(0, dataNode.indexOf(DELIMITER));
     }
     
+    /**
+     * 校验失败的分支使用 {@code InvalidDataNodeFormatException} 说明失败原因.
+     *
+     * @param configuredTables configured tables
+     * @param storageTypes 存储类型集合
+     * @param schemaAvailability schema availability
+     */
     private static void checkConfiguredDataNodeTiers(final Collection<String> configuredTables, final Map<String, DatabaseType> storageTypes,
                                                      final Map<DatabaseType, Boolean> schemaAvailability) {
         for (String each : configuredTables) {
@@ -176,6 +206,14 @@ public final class SingleTableDataNodeLoader {
         }
     }
     
+    /**
+     * 最终按 {@code null != storageType && !isSchemaAvailable(storageType, schemaAvailability)} 判断.
+     *
+     * @param storageTypes 存储类型集合
+     * @param schemaAvailability schema availability
+     * @param dataSourceName 数据源名称
+     * @return 条件满足时返回 true
+     */
     private static boolean isDottedTableNameSupported(final Map<String, DatabaseType> storageTypes, final Map<DatabaseType, Boolean> schemaAvailability,
                                                       final String dataSourceName) {
         DatabaseType storageType = storageTypes.get(dataSourceName);
@@ -193,6 +231,14 @@ public final class SingleTableDataNodeLoader {
         return configuredTables.stream().map(each -> getConfiguredDataNode(databaseName, protocolType, validStorageTypes, defaultSchemaNames, each)).collect(Collectors.toList());
     }
     
+    /**
+     * 取得默认Schema名称集合.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param dataSources 数据源集合
+     * @param storageTypes 存储类型集合
+     * @return 默认Schema名称集合
+     */
     private static Map<String, String> getDefaultSchemaNames(final String databaseName, final Map<String, DataSource> dataSources, final Map<String, DatabaseType> storageTypes) {
         Map<String, String> result = new LinkedHashMap<>(dataSources.size(), 1F);
         for (Entry<String, DataSource> entry : dataSources.entrySet()) {
@@ -202,6 +248,16 @@ public final class SingleTableDataNodeLoader {
         return result;
     }
     
+    /**
+     * 处理 {@code getConfiguredDataNode} 时使用 {@link DataNode}.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param protocolType 对外使用的数据库协议类型
+     * @param storageTypes 存储类型集合
+     * @param defaultSchemaNames 默认Schema名称集合
+     * @param dataNode 实际数据节点
+     * @return 实际数据节点
+     */
     private static DataNode getConfiguredDataNode(final String databaseName, final DatabaseType protocolType, final Map<String, DatabaseType> storageTypes,
                                                   final Map<String, String> defaultSchemaNames, final String dataNode) {
         String dataSourceName = getConfiguredDataSourceName(dataNode);
@@ -226,6 +282,14 @@ public final class SingleTableDataNodeLoader {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #getIncludedTables}.
+     *
+     * @param storageTypes 存储类型集合
+     * @param schemaAvailability schema availability
+     * @param configuredTables configured tables
+     * @return 条件满足时返回 true
+     */
     private static boolean isSafeToFilterBeforeLoad(final Map<String, DatabaseType> storageTypes, final Map<DatabaseType, Boolean> schemaAvailability,
                                                     final Collection<String> configuredTables) {
         for (String each : configuredTables) {
@@ -238,6 +302,12 @@ public final class SingleTableDataNodeLoader {
         return true;
     }
     
+    /**
+     * 最终按 {@code 1 == dataSourceMap.size()} 判断.
+     *
+     * @param dataSourceMap 按名称索引的数据源
+     * @return 条件满足时返回 true
+     */
     private static boolean isSingleDataSource(final Map<String, DataSource> dataSourceMap) {
         return 1 == dataSourceMap.size();
     }
@@ -254,6 +324,14 @@ public final class SingleTableDataNodeLoader {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #loadSpecifiedDataNodes}.
+     *
+     * @param dataNodes 实际数据节点集合
+     * @param featureRequiredSingleTables feature required single tables
+     * @param configuredTableMap configured table map
+     * @return 结果
+     */
     private static Collection<DataNode> loadSpecifiedDataNode(final Collection<DataNode> dataNodes, final Collection<String> featureRequiredSingleTables,
                                                               final Map<String, Map<String, Collection<String>>> configuredTableMap) {
         Collection<DataNode> result = new LinkedList<>();
@@ -283,6 +361,12 @@ public final class SingleTableDataNodeLoader {
         return result;
     }
     
+    /**
+     * {@code configuredDataNodes}为空时返回 {@code Collections.emptyMap()}.
+     *
+     * @param configuredDataNodes configured data nodes
+     * @return 结果
+     */
     private static Map<String, Map<String, Collection<String>>> getConfiguredTableMap(final Collection<DataNode> configuredDataNodes) {
         if (configuredDataNodes.isEmpty()) {
             return Collections.emptyMap();
@@ -299,12 +383,13 @@ public final class SingleTableDataNodeLoader {
     }
     
     /**
+     * 加载Schema参与语句的表名集合。
      * Load schema table names.
      *
-     * @param databaseName database name
-     * @param storageType storage type
-     * @param dataSource data source
-     * @param dataSourceName data source name
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param storageType 存储类型 (storage type)
+     * @param dataSource 数据源 (data source)
+     * @param dataSourceName 数据源名称 (data source name)
      * @param includedTables included tables
      * @param excludedTables excluded tables
      * @return schema table names

@@ -43,6 +43,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.feature.shadow.ShadowMCPHandlerProvider#getWorkflowDefinitions} 构造。调用方可通过 {@link MCPWorkflowRuntimeHandler} 的契约使用该实现。
  * Shadow workflow validation service.
  */
 public final class ShadowWorkflowValidationService implements MCPWorkflowRuntimeHandler, MCPWorkflowApplyArtifactValidator {
@@ -51,6 +52,11 @@ public final class ShadowWorkflowValidationService implements MCPWorkflowRuntime
     
     private final ShadowInspectionService inspectionService = new ShadowInspectionService();
     
+    /**
+     * 处理 {@code validate} 时使用 {@link ValidationReport}.
+     *
+     * @see MCPWorkflowRuntimeHandler#validate
+     */
     @Override
     public ValidationReport validate(final WorkflowContextSnapshot snapshot, final MCPFeatureQueryFacade queryFacade) {
         ValidationReport result = new ValidationReport();
@@ -60,6 +66,9 @@ public final class ShadowWorkflowValidationService implements MCPWorkflowRuntime
         return result;
     }
     
+    /**
+     * 此方法实现 {@link MCPWorkflowRuntimeHandler#validate} 定义的契约.
+     */
     @Override
     public List<Map<String, Object>> validate(final WorkflowContextSnapshot snapshot, final Collection<ExecutableWorkflowArtifact> artifacts) {
         List<Map<String, Object>> result = new LinkedList<>();
@@ -69,6 +78,14 @@ public final class ShadowWorkflowValidationService implements MCPWorkflowRuntime
         return result;
     }
     
+    /**
+     * 满足 {@code !isCreateOrAlterShadowDistSQL(sql)}时提前结束本次处理.
+     *
+     * @param issues issues
+     * @param snapshot 快照
+     * @param sql SQL
+     * @param displaySql display sql
+     */
     private void addRuleDistSQLIssues(final List<Map<String, Object>> issues, final WorkflowContextSnapshot snapshot, final String sql, final String displaySql) {
         if (!isCreateOrAlterShadowDistSQL(sql)) {
             return;
@@ -81,12 +98,26 @@ public final class ShadowWorkflowValidationService implements MCPWorkflowRuntime
         }
     }
     
+    /**
+     * 上层入口见 {@link #addRuleDistSQLIssues}.
+     *
+     * @param sql SQL
+     * @return 条件满足时返回 true
+     */
     private boolean isCreateOrAlterShadowDistSQL(final String sql) {
         String actualSQL = sql.trim().toUpperCase(Locale.ENGLISH);
         return actualSQL.startsWith("CREATE SHADOW RULE") || actualSQL.startsWith("ALTER SHADOW RULE")
                 || actualSQL.startsWith("CREATE DEFAULT SHADOW ALGORITHM") || actualSQL.startsWith("ALTER DEFAULT SHADOW ALGORITHM");
     }
     
+    /**
+     * {@code algorithmType}为空时提前结束本次处理.
+     *
+     * @param issues issues
+     * @param algorithmType 算法类型
+     * @param properties 属性集合
+     * @param displaySql display sql
+     */
     private void addShadowAlgorithmIssue(final List<Map<String, Object>> issues, final String algorithmType, final Map<String, String> properties, final String displaySql) {
         if (algorithmType.isEmpty()) {
             return;
@@ -108,6 +139,14 @@ public final class ShadowWorkflowValidationService implements MCPWorkflowRuntime
         return validateAlgorithmCleanup(snapshot, queryFacade, validationReport);
     }
     
+    /**
+     * 校验规则.
+     *
+     * @param snapshot 快照
+     * @param queryFacade query facade
+     * @param validationReport validation report
+     * @return {@code ValidationSection} 类型的结果
+     */
     private ValidationSection validateRule(final WorkflowContextSnapshot snapshot, final MCPFeatureQueryFacade queryFacade,
                                            final ValidationReport validationReport) {
         ShadowRuleWorkflowRequest request = (ShadowRuleWorkflowRequest) snapshot.getRequest();
@@ -124,6 +163,14 @@ public final class ShadowWorkflowValidationService implements MCPWorkflowRuntime
         return new ValidationSection(WorkflowLifecycle.STATUS_PASSED, rules, "Shadow rule state matches the planned DistSQL artifact.");
     }
     
+    /**
+     * 校验默认算法.
+     *
+     * @param snapshot 快照
+     * @param queryFacade query facade
+     * @param validationReport validation report
+     * @return {@code ValidationSection} 类型的结果
+     */
     private ValidationSection validateDefaultAlgorithm(final WorkflowContextSnapshot snapshot, final MCPFeatureQueryFacade queryFacade,
                                                        final ValidationReport validationReport) {
         ShadowDefaultAlgorithmWorkflowRequest request = (ShadowDefaultAlgorithmWorkflowRequest) snapshot.getRequest();
@@ -141,6 +188,14 @@ public final class ShadowWorkflowValidationService implements MCPWorkflowRuntime
         return new ValidationSection(WorkflowLifecycle.STATUS_PASSED, defaultAlgorithm, "Default shadow algorithm state matches the planned DistSQL artifact.");
     }
     
+    /**
+     * 处理 {@code validateAlgorithmCleanup} 时使用 {@link ValidationSection}.
+     *
+     * @param snapshot 快照
+     * @param queryFacade query facade
+     * @param validationReport validation report
+     * @return {@code ValidationSection} 类型的结果
+     */
     private ValidationSection validateAlgorithmCleanup(final WorkflowContextSnapshot snapshot, final MCPFeatureQueryFacade queryFacade,
                                                        final ValidationReport validationReport) {
         ShadowAlgorithmCleanupWorkflowRequest request = (ShadowAlgorithmCleanupWorkflowRequest) snapshot.getRequest();
@@ -152,11 +207,29 @@ public final class ShadowWorkflowValidationService implements MCPWorkflowRuntime
         return new ValidationSection(WorkflowLifecycle.STATUS_PASSED, algorithms, "Shadow algorithm cleanup state matches the planned DistSQL artifact.");
     }
     
+    /**
+     * 检查是否包含规则.
+     *
+     * @param rules 已启用的规则
+     * @param queryFacade query facade
+     * @param databaseName 逻辑数据库名称
+     * @param ruleName 规则名称
+     * @return 条件满足时返回 true
+     */
     private boolean containsRule(final List<Map<String, Object>> rules, final MCPFeatureQueryFacade queryFacade, final String databaseName, final String ruleName) {
         return rules.stream().anyMatch(each -> queryFacade.isSameIdentifier(
                 databaseName, IdentifierScope.TABLE, ruleName, WorkflowRuleValueUtils.getRuleValue(each, "rule_name")));
     }
     
+    /**
+     * 上层入口见 {@link #validateRule}.
+     *
+     * @param rules 已启用的规则
+     * @param queryFacade query facade
+     * @param request 请求
+     * @param validationReport validation report
+     * @return 条件满足时返回 true
+     */
     private boolean validateRuleShape(final List<Map<String, Object>> rules, final MCPFeatureQueryFacade queryFacade,
                                       final ShadowRuleWorkflowRequest request, final ValidationReport validationReport) {
         List<Map<String, Object>> matchingRules = rules.stream().filter(each -> queryFacade.isSameIdentifier(
@@ -205,16 +278,42 @@ public final class ShadowWorkflowValidationService implements MCPWorkflowRuntime
                 && WorkflowAlgorithmUtils.createPropertyMap(rows.getFirst().get("props")).equals(request.getAlgorithmProperties());
     }
     
+    /**
+     * 检查是否包含算法.
+     *
+     * @param algorithms 算法集合
+     * @param queryFacade query facade
+     * @param databaseName 逻辑数据库名称
+     * @param algorithmName 配置中引用的算法名
+     * @return 条件满足时返回 true
+     */
     private boolean containsAlgorithm(final List<Map<String, Object>> algorithms, final MCPFeatureQueryFacade queryFacade,
                                       final String databaseName, final String algorithmName) {
         return algorithms.stream().anyMatch(each -> queryFacade.isSameIdentifier(databaseName, IdentifierScope.TABLE, algorithmName,
                 WorkflowRuleValueUtils.getRuleValue(each, "shadow_algorithm_name")));
     }
     
+    /**
+     * 由 {@link #validateRule} 和 {@link #validateDefaultAlgorithm} 复用该处理步骤.
+     *
+     * @param validationReport validation report
+     * @param field 字段
+     * @param expected expected
+     * @param impact impact
+     */
     private void addMismatch(final ValidationReport validationReport, final String field, final String expected, final String impact) {
         addMismatch(validationReport, field, expected, "", impact);
     }
     
+    /**
+     * 可从本类的 {@link #validateRuleShape} 跟入此方法.
+     *
+     * @param validationReport validation report
+     * @param field 字段
+     * @param expected expected
+     * @param actual 实际
+     * @param impact impact
+     */
     private void addMismatch(final ValidationReport validationReport, final String field, final String expected, final String actual, final String impact) {
         validationReport.getMismatches().add(validationSupport.createMismatch(WorkflowIssueCode.RULE_STATE_MISMATCH, field, expected, actual,
                 impact, "Inspect current shadow DistSQL-visible state and re-apply or re-plan the workflow."));

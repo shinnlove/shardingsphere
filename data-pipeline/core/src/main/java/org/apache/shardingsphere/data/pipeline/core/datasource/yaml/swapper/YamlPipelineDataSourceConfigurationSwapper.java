@@ -23,10 +23,16 @@ import org.apache.shardingsphere.data.pipeline.core.datasource.yaml.config.YamlP
 import org.apache.shardingsphere.infra.util.yaml.swapper.YamlConfigurationSwapper;
 
 /**
+ * 将 YAML 节点转换为 {@code PipelineDataSourceConfiguration}，供规则或配置的 Java API 使用。
  * YAML pipeline data source configuration swapper.
  */
 public final class YamlPipelineDataSourceConfigurationSwapper implements YamlConfigurationSwapper<YamlPipelineDataSourceConfiguration, PipelineDataSourceConfiguration> {
     
+    /**
+     * 将 Java 配置写成对应的 YAML 配置节点.
+     *
+     * @see YamlConfigurationSwapper#swapToYamlConfiguration
+     */
     @Override
     public YamlPipelineDataSourceConfiguration swapToYamlConfiguration(final PipelineDataSourceConfiguration data) {
         if (null == data) {
@@ -38,6 +44,11 @@ public final class YamlPipelineDataSourceConfigurationSwapper implements YamlCon
         return result;
     }
     
+    /**
+     * 从 YAML 节点还原对应的 Java 配置对象.
+     *
+     * @see YamlConfigurationSwapper#swapToObject
+     */
     @Override
     public PipelineDataSourceConfiguration swapToObject(final YamlPipelineDataSourceConfiguration yamlConfig) {
         return null == yamlConfig ? null : PipelineDataSourceConfigurationFactory.newInstance(yamlConfig.getType(), yamlConfig.getParameter());

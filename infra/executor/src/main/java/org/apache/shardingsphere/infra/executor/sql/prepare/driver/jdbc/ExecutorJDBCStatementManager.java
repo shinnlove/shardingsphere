@@ -23,6 +23,7 @@ import java.sql.Connection;
 import java.sql.Statement;
 
 /**
+ * 继承 {@link ExecutorStatementManager}，声明更具体的接口契约。
  * Executor JDBC statement manager.
  */
 public interface ExecutorJDBCStatementManager extends ExecutorStatementManager<Connection, Statement, StatementOption> {

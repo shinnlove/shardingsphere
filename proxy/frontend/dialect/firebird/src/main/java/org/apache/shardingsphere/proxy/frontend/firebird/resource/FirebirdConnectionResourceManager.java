@@ -31,6 +31,7 @@ import org.apache.shardingsphere.proxy.frontend.firebird.command.query.statement
 import org.apache.shardingsphere.proxy.frontend.firebird.command.query.transaction.FirebirdTransactionIdGenerator;
 
 /**
+ * 从 {@link #getInstance} 可进入Proxy 前端协议的处理逻辑。
  * Connection resource manager for Firebird.
  */
 @NoArgsConstructor(access = AccessLevel.NONE)
@@ -39,6 +40,7 @@ public final class FirebirdConnectionResourceManager {
     private static final FirebirdConnectionResourceManager INSTANCE = new FirebirdConnectionResourceManager();
     
     /**
+     * 返回当前保存的 {@code INSTANCE}。
      * Get connection resource manager instance.
      *
      * @return connection resource manager instance
@@ -48,9 +50,10 @@ public final class FirebirdConnectionResourceManager {
     }
     
     /**
+     * 注册连接。
      * Register connection resources.
      *
-     * @param connectionId connection ID
+     * @param connectionId 连接标识 (connection ID)
      */
     public void registerConnection(final int connectionId) {
         FirebirdTransactionIdGenerator.getInstance().registerConnection(connectionId);

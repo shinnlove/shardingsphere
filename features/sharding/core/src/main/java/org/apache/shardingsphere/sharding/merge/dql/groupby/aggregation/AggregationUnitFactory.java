@@ -23,15 +23,17 @@ import org.apache.shardingsphere.infra.exception.generic.UnsupportedSQLOperation
 import org.apache.shardingsphere.sql.parser.statement.core.enums.AggregationType;
 
 /**
+ * 从 {@link #create} 可进入数据分片的处理逻辑。
  * Aggregation unit factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class AggregationUnitFactory {
     
     /**
+     * 异常分支抛出 {@code UnsupportedSQLOperationException}。
      * Create aggregation unit instance.
      *
-     * @param type aggregation function type
+     * @param type 类型 (aggregation function type)
      * @param isDistinct is distinct
      * @param separator is separator for group_concat
      * @return aggregation unit instance

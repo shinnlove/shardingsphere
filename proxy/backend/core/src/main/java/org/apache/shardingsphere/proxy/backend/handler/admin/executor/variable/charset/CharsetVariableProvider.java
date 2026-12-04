@@ -24,6 +24,7 @@ import java.nio.charset.Charset;
 import java.util.Collection;
 
 /**
+ * 继承 {@link DatabaseTypedSPI}，声明更具体的接口契约。
  * Charset variable provider.
  */
 @SingletonSPI
@@ -48,6 +49,7 @@ public interface CharsetVariableProvider extends DatabaseTypedSPI {
     }
     
     /**
+     * 解析字符集。
      * Parse charset from variable.
      *
      * @param variableValue variable value

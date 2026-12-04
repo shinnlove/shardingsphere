@@ -25,6 +25,7 @@ import org.apache.shardingsphere.agent.plugin.metrics.core.config.MetricConfigur
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.agent.plugin.metrics.prometheus.collector.PrometheusMetricsCollectorFactory#create} 构造。调用方可通过 {@link HistogramMetricsCollector} 的契约使用该实现。
  * Metrics histogram collector of Prometheus.
  */
 public final class PrometheusMetricsHistogramCollector implements HistogramMetricsCollector {
@@ -47,12 +48,23 @@ public final class PrometheusMetricsHistogramCollector implements HistogramMetri
     
     private final Histogram histogram;
     
+    /**
+     * 由 {@code builder.register()} 初始化 {@code histogram}.
+     *
+     * @param config 配置对象
+     */
     public PrometheusMetricsHistogramCollector(final MetricConfiguration config) {
         Builder builder = Histogram.build().name(config.getId()).help(config.getHelp()).labelNames(config.getLabels().toArray(new String[0]));
         appendProperties(builder, config.getProps());
         histogram = builder.register();
     }
     
+    /**
+     * {@code buckets}为空时提前结束本次处理.
+     *
+     * @param builder 构建器
+     * @param props 配置属性
+     */
     @SuppressWarnings("unchecked")
     private void appendProperties(final Builder builder, final Map<String, Object> props) {
         Map<String, Object> buckets = (Map<String, Object>) props.get(BUCKETS_KEY);
@@ -72,6 +84,11 @@ public final class PrometheusMetricsHistogramCollector implements HistogramMetri
         }
     }
     
+    /**
+     * 将调用交给 {@code histogram.observe}.
+     *
+     * @see HistogramMetricsCollector#observe
+     */
     @Override
     public void observe(final double value) {
         histogram.observe(value);

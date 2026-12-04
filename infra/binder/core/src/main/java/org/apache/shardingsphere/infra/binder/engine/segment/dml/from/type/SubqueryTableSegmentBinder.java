@@ -51,19 +51,21 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * 为 {@code SUBQUERY TABLE} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Subquery table segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class SubqueryTableSegmentBinder {
     
     /**
+     * 结合绑定上下文处理 {@code SUBQUERY TABLE}，为下游补齐能够从元数据取得的语义信息。
      * Bind subquery table segment.
      *
-     * @param segment join table segment
-     * @param binderContext SQL statement binder context
+     * @param segment 语句片段 (join table segment)
+     * @param binderContext 名称绑定上下文 (SQL statement binder context)
      * @param tableBinderContexts table binder contexts
      * @param outerTableBinderContexts outer table binder contexts
-     * @param fromWithSegment is from with segment
+     * @param fromWithSegment 来源于包含片段 (is from with segment)
      * @return bound subquery table segment
      */
     public static SubqueryTableSegment bind(final SubqueryTableSegment segment, final SQLStatementBinderContext binderContext,
@@ -97,6 +99,12 @@ public final class SubqueryTableSegmentBinder {
         return result;
     }
     
+    /**
+     * 取得子查询各列.
+     *
+     * @param segment 语句片段
+     * @return 子查询各列
+     */
     private static Collection<ColumnSegment> getSubqueryColumns(final SubqueryTableSegment segment) {
         if (!segment.getColumns().isEmpty()) {
             return segment.getColumns();
@@ -112,6 +120,13 @@ public final class SubqueryTableSegmentBinder {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #bind}.
+     *
+     * @param subqueryTableName 子查询表名
+     * @param tableBinderContext 表名称绑定上下文
+     * @return 结果
+     */
     private static Multimap<CaseInsensitiveString, TableSegmentBinderContext> createTableBinderContexts(final IdentifierValue subqueryTableName,
                                                                                                         final TableSegmentBinderContext tableBinderContext) {
         Multimap<CaseInsensitiveString, TableSegmentBinderContext> result = LinkedHashMultimap.create();
@@ -119,6 +134,13 @@ public final class SubqueryTableSegmentBinder {
         return result;
     }
     
+    /**
+     * 处理 {@code createBoundSubqueryColumnProjections} 时使用 {@link OwnerSegment}、{@link ColumnProjectionSegment}.
+     *
+     * @param columns 列集合
+     * @param subqueryTableName 子查询表名
+     * @return 结果
+     */
     private static Collection<ProjectionSegment> createBoundSubqueryColumnProjections(final Collection<ColumnSegment> columns, final IdentifierValue subqueryTableName) {
         Collection<ProjectionSegment> result = new LinkedList<>();
         for (ColumnSegment each : columns) {
@@ -131,6 +153,13 @@ public final class SubqueryTableSegmentBinder {
         return result;
     }
     
+    /**
+     * 列集合为空时返回 {@code Collections.emptyList()}.
+     *
+     * @param columns 列集合
+     * @param projectionSegments 投影片段集合
+     * @return 结果
+     */
     private static Collection<ColumnSegment> bindSubqueryColumns(final Collection<ColumnSegment> columns, final List<ProjectionSegment> projectionSegments) {
         if (columns.isEmpty()) {
             return Collections.emptyList();
@@ -151,6 +180,12 @@ public final class SubqueryTableSegmentBinder {
         return result;
     }
     
+    /**
+     * 在处理过程中构造 {@link ColumnSegment}.
+     *
+     * @param segment 语句片段
+     * @return 结果
+     */
     private static ColumnSegment copy(final ColumnSegment segment) {
         ColumnSegment result = new ColumnSegment(segment.getStartIndex(), segment.getStopIndex(), segment.getIdentifier());
         result.setNestedObjectAttributes(segment.getNestedObjectAttributes());
@@ -163,6 +198,12 @@ public final class SubqueryTableSegmentBinder {
         return result;
     }
     
+    /**
+     * {@code columnBoundInfo}为空时返回 {@code null}.
+     *
+     * @param columnBoundInfo 列绑定后的信息
+     * @return 结果
+     */
     private static ColumnSegmentBoundInfo copyColumnSegmentBoundInfo(final ColumnSegmentBoundInfo columnBoundInfo) {
         if (null == columnBoundInfo) {
             return null;

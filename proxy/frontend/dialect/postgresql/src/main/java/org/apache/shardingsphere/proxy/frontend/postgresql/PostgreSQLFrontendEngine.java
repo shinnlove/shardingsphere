@@ -29,6 +29,7 @@ import org.apache.shardingsphere.proxy.frontend.postgresql.command.PostgreSQLPor
 import org.apache.shardingsphere.proxy.frontend.spi.DatabaseProtocolFrontendEngine;
 
 /**
+ * 通过 {@link DatabaseProtocolFrontendEngine} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "PostgreSQL"}。
  * Frontend engine for PostgreSQL.
  */
 @Getter
@@ -40,11 +41,21 @@ public final class PostgreSQLFrontendEngine implements DatabaseProtocolFrontendE
     
     private final DatabasePacketCodecEngine codecEngine = new PostgreSQLPacketCodecEngine();
     
+    /**
+     * 在此实现中调用 {@code remove}.
+     *
+     * @see DatabaseProtocolFrontendEngine#release
+     */
     @Override
     public void release(final ConnectionSession connectionSession) {
         PostgreSQLPortalContextRegistry.getInstance().remove(connectionSession.getConnectionId());
     }
     
+    /**
+     * 在此实现中调用 {@code isInTransaction}.
+     *
+     * @see DatabaseProtocolFrontendEngine#handleException
+     */
     @Override
     public void handleException(final ConnectionSession connectionSession, final Exception exception) {
         if (connectionSession.getTransactionStatus().isInTransaction() && !connectionSession.getConnectionContext().getTransactionContext().isExceptionOccur()
@@ -53,6 +64,11 @@ public final class PostgreSQLFrontendEngine implements DatabaseProtocolFrontendE
         }
     }
     
+    /**
+     * 适用的数据库方言为 {@code "PostgreSQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "PostgreSQL";

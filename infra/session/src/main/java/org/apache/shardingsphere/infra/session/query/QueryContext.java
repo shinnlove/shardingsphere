@@ -39,26 +39,34 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 一次 SQL 请求的输入边界，把语句上下文、文本、实参、Hint 和连接上下文放在一起。路由和改写从这里读取同一次执行的输入。
  * Query context.
  */
 @HighFrequencyInvocation
 @Getter
 public final class QueryContext {
     
+    /** 已绑定的语句上下文.  */
     private final SQLStatementContext sqlStatementContext;
     
+    /** SQL.  */
     private final String sql;
     
+    /** 参数列表.  */
     private final List<Object> parameters;
     
+    /** 从 SQL 提取的 Hint 信息.  */
     private final HintValueContext hintValueContext;
     
+    /** 连接级上下文.  */
     private final ConnectionContext connectionContext;
     
+    /** 元数据.  */
     private final ShardingSphereMetaData metaData;
     
     private final Collection<String> usedDatabaseNames;
     
+    /** 是否启用缓存.  */
     private final boolean useCache;
     
     public QueryContext(final SQLStatementContext sqlStatementContext, final String sql, final List<Object> params, final HintValueContext hintValueContext, final ConnectionContext connectionContext,
@@ -66,6 +74,17 @@ public final class QueryContext {
         this(sqlStatementContext, sql, params, hintValueContext, connectionContext, metaData, false);
     }
     
+    /**
+     * 构造时同时保存已绑定的语句上下文与SQL.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param sql SQL
+     * @param params 当前调用的参数列表
+     * @param hintValueContext 从 SQL 提取的 Hint 信息
+     * @param connectionContext 连接级上下文
+     * @param metaData 元数据
+     * @param useCache 是否启用缓存
+     */
     public QueryContext(final SQLStatementContext sqlStatementContext, final String sql, final List<Object> params, final HintValueContext hintValueContext, final ConnectionContext connectionContext,
                         final ShardingSphereMetaData metaData, final boolean useCache) {
         this.sqlStatementContext = sqlStatementContext;
@@ -78,6 +97,14 @@ public final class QueryContext {
         this.useCache = useCache;
     }
     
+    /**
+     * 取得本次语句实际使用的逻辑数据库名称集合.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param connectionContext 连接级上下文
+     * @param metaData 元数据
+     * @return 本次语句实际使用的逻辑数据库名称集合
+     */
     private Collection<String> getUsedDatabaseNames(final SQLStatementContext sqlStatementContext, final ConnectionContext connectionContext, final ShardingSphereMetaData metaData) {
         Collection<String> databaseNamesFromSQL = sqlStatementContext.getTablesContext().getDatabaseNames();
         return databaseNamesFromSQL.isEmpty()
@@ -86,6 +113,13 @@ public final class QueryContext {
                 : databaseNamesFromSQL;
     }
     
+    /**
+     * 为 {@link #getUsedDatabaseNames} 计算所需结果，返回路径使用 {@code Collections.emptyList()}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param metaData 元数据
+     * @return 结果集合，元素类型为 {@code String}
+     */
     private List<String> getUsedDatabaseNamesFromSQLStatementAttribute(final SQLStatement sqlStatement, final ShardingSphereMetaData metaData) {
         Optional<AllowNotUseDatabaseSQLStatementAttribute> attribute = sqlStatement.getAttributes().findAttribute(AllowNotUseDatabaseSQLStatementAttribute.class);
         if (attribute.isPresent() && attribute.get().isAllowNotUseDatabase()) {
@@ -94,6 +128,12 @@ public final class QueryContext {
         return Collections.emptyList();
     }
     
+    /**
+     * 为 {@link #getUsedDatabaseNamesFromSQLStatementAttribute} 计算所需结果，返回路径使用 {@code Optional.empty()}.
+     *
+     * @param metaData 元数据
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<String> findAnyDatabaseName(final ShardingSphereMetaData metaData) {
         for (ShardingSphereDatabase each : metaData.getAllDatabases()) {
             if (each.isComplete()) {
@@ -104,9 +144,10 @@ public final class QueryContext {
     }
     
     /**
+     * 取得本次语句实际使用的逻辑数据库。
      * Get used database.
      *
-     * @return used database
+     * @return 逻辑数据库 (used database)
      */
     public ShardingSphereDatabase getUsedDatabase() {
         ShardingSpherePreconditions.checkState(usedDatabaseNames.size() <= 1,
@@ -131,6 +172,12 @@ public final class QueryContext {
         return result;
     }
     
+    /**
+     * 取得数据库.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @return 逻辑数据库
+     */
     private ShardingSphereDatabase getDatabase(final String databaseName) {
         ShardingSpherePreconditions.checkNotNull(databaseName, NoDatabaseSelectedException::new);
         ShardingSphereDatabase result = metaData.getDatabase(databaseName);

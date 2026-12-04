@@ -22,10 +22,14 @@ import org.apache.shardingsphere.sharding.rule.ShardingRule;
 import org.apache.shardingsphere.sharding.rule.ShardingTable;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.metadata.reviser.ShardingMetaDataReviseEntry#getTableNameReviser} 构造。调用方可通过 {@link TableNameReviser} 的契约使用该实现。
  * Sharding table name reviser.
  */
 public final class ShardingTableNameReviser implements TableNameReviser<ShardingRule> {
     
+    /**
+     * 实现中调用 {@code orElse}.
+     */
     @Override
     public String revise(final String originalName, final ShardingRule rule) {
         return rule.findShardingTableByActualTable(originalName).map(ShardingTable::getLogicTable).orElse(originalName);

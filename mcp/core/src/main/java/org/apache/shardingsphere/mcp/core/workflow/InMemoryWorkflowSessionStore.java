@@ -34,6 +34,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * MCP 服务中的{@code InMemoryWorkflowSessionStore}，保存{@code clock}、{@code sessionSnapshots}。
  * In-memory workflow session store.
  */
 public final class InMemoryWorkflowSessionStore {
@@ -43,9 +44,10 @@ public final class InMemoryWorkflowSessionStore {
     private final Map<String, Map<String, WorkflowContextSnapshot>> sessionSnapshots = new ConcurrentHashMap<>();
     
     /**
+     * 创建 {@code SessionContext} 作为返回值。
      * Get a workflow context bound to one MCP session.
      *
-     * @param sessionId session identifier
+     * @param sessionId 会话标识 (session identifier)
      * @return session-bound workflow context
      */
     public WorkflowSessionContext getSessionContext(final String sessionId) {
@@ -53,19 +55,28 @@ public final class InMemoryWorkflowSessionStore {
     }
     
     /**
+     * 将调用交给 {@code sessionSnapshots.remove}。
      * Remove all workflow snapshots owned by one MCP session.
      *
-     * @param sessionId session identifier
+     * @param sessionId 会话标识 (session identifier)
      */
     public void removeSession(final String sessionId) {
         sessionSnapshots.remove(sessionId);
     }
     
+    /**
+     * MCP 服务中的{@code SessionContext}，保存{@code sessionId}.
+     */
     @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
     private final class SessionContext implements WorkflowSessionContext {
         
         private final String sessionId;
         
+        /**
+         * 取得或创建.
+         *
+         * @see WorkflowSessionContext#getOrCreate
+         */
         @Override
         public WorkflowContextSnapshot getOrCreate(final String planId) {
             String actualPlanId = null == planId ? "" : planId.trim();
@@ -79,6 +90,9 @@ public final class InMemoryWorkflowSessionStore {
             return result;
         }
         
+        /**
+         * 此方法实现 {@link WorkflowSessionContext#save} 定义的契约.
+         */
         @Override
         public void save(final WorkflowContextSnapshot snapshot) {
             snapshot.setSessionId(sessionId);
@@ -86,6 +100,9 @@ public final class InMemoryWorkflowSessionStore {
             getSnapshots().put(snapshot.getPlanId(), snapshot.copy());
         }
         
+        /**
+         * 此方法实现 {@link WorkflowSessionContext#list} 定义的契约.
+         */
         @Override
         public List<WorkflowContextSnapshot> list() {
             return findSnapshots().values().stream().map(WorkflowContextSnapshot::copy)
@@ -94,6 +111,9 @@ public final class InMemoryWorkflowSessionStore {
                     .toList();
         }
         
+        /**
+         * 此方法实现 {@link WorkflowSessionContext#persist} 定义的契约.
+         */
         @Override
         public WorkflowContextSnapshot persist(final WorkflowContextSnapshot snapshot, final String currentStep, final String status) {
             if (null != snapshot.getInteractionPlan()) {
@@ -104,6 +124,11 @@ public final class InMemoryWorkflowSessionStore {
             return snapshot;
         }
         
+        /**
+         * 取得必需.
+         *
+         * @see WorkflowSessionContext#getRequired
+         */
         @Override
         public WorkflowContextSnapshot getRequired(final String planId) {
             return Optional.ofNullable(findSnapshots().get(planId)).map(WorkflowContextSnapshot::copy).orElseThrow(() -> new MCPWorkflowStateException(
@@ -114,6 +139,11 @@ public final class InMemoryWorkflowSessionStore {
             return sessionSnapshots.computeIfAbsent(sessionId, ignored -> new ConcurrentHashMap<>());
         }
         
+        /**
+         * 由 {@link #list} 和 {@link #getRequired} 复用该处理步骤.
+         *
+         * @return 按键组织的结果映射
+         */
         private Map<String, WorkflowContextSnapshot> findSnapshots() {
             return sessionSnapshots.getOrDefault(sessionId, Collections.emptyMap());
         }

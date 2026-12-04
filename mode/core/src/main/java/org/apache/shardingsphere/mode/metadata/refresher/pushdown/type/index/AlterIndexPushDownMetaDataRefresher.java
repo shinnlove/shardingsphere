@@ -41,10 +41,16 @@ import java.util.LinkedList;
 import java.util.Optional;
 
 /**
+ * 通过 {@link PushDownMetaDataRefresher} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code AlterIndexStatement.class}。
  * Alter index push down meta data refresher.
  */
 public final class AlterIndexPushDownMetaDataRefresher implements PushDownMetaDataRefresher<AlterIndexStatement> {
     
+    /**
+     * 满足 {@code !sqlStatement.getIndex().isPresent() || !renameIndex.isPresent()}时提前结束本次处理.
+     *
+     * @see PushDownMetaDataRefresher#refresh
+     */
     @Override
     public void refresh(final MetaDataManagerPersistService metaDataManagerPersistService, final ShardingSphereDatabase database, final String logicDataSourceName,
                         final String schemaName, final DatabaseType databaseType, final AlterIndexStatement sqlStatement, final ConfigurationProperties props) {
@@ -69,6 +75,11 @@ public final class AlterIndexPushDownMetaDataRefresher implements PushDownMetaDa
         metaDataManagerPersistService.alterTables(database, actualSchemaName, Collections.singleton(newTable));
     }
     
+    /**
+     * 此实现的类型标识为 {@code AlterIndexStatement.class}.
+     *
+     * @see PushDownMetaDataRefresher#getType
+     */
     @Override
     public Class<AlterIndexStatement> getType() {
         return AlterIndexStatement.class;

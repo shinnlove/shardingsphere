@@ -29,6 +29,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * 表示 {@code REVOKE} 的语句模型。解析结果中的{@code tables}、{@code privilegeObjects}、{@code attributes} 由这个节点保存。
  * Revoke statement.
  */
 @Getter
@@ -40,6 +41,12 @@ public class RevokeStatement extends DCLStatement {
     
     private final SQLStatementAttributes attributes;
     
+    /**
+     * 初始化 {@code attributes}，由 {@code SQLStatementAttributes} 承担该对象内的相应职责.
+     *
+     * @param databaseType 数据库方言类型
+     * @param tables 表集合
+     */
     public RevokeStatement(final DatabaseType databaseType, final Collection<SimpleTableSegment> tables) {
         super(databaseType);
         this.tables = tables;

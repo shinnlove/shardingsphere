@@ -18,15 +18,26 @@
 package org.apache.shardingsphere.sharding.api.config.strategy.sharding;
 
 /**
+ * 扩展 {@link ShardingStrategyConfiguration}，提供 {@code NoneShardingStrategyConfiguration} 的专用实现。
  * None sharding strategy configuration.
  */
 public final class NoneShardingStrategyConfiguration implements ShardingStrategyConfiguration {
     
+    /**
+     * 返回固定值 {@code ""}.
+     *
+     * @see ShardingStrategyConfiguration#getShardingAlgorithmName
+     */
     @Override
     public String getShardingAlgorithmName() {
         return "";
     }
     
+    /**
+     * 此实现的类型标识为 {@code ""}.
+     *
+     * @see ShardingStrategyConfiguration#getType
+     */
     @Override
     public String getType() {
         return "";

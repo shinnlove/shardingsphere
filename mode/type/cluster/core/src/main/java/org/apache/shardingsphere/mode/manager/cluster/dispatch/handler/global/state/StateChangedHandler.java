@@ -29,20 +29,36 @@ import java.util.Arrays;
 import java.util.Collection;
 
 /**
+ * 通过 {@link GlobalDataChangedEventHandler} 服务描述文件注册的提供者。
  * State changed handler.
  */
 public final class StateChangedHandler implements GlobalDataChangedEventHandler {
     
+    /**
+     * 创建 {@link StateNodePath} 作为返回值.
+     *
+     * @see GlobalDataChangedEventHandler#getSubscribedNodePath
+     */
     @Override
     public NodePath getSubscribedNodePath() {
         return new StateNodePath();
     }
     
+    /**
+     * 取 {@code Arrays.asList} 的返回值作为本次调用结果.
+     *
+     * @see GlobalDataChangedEventHandler#getSubscribedTypes
+     */
     @Override
     public Collection<Type> getSubscribedTypes() {
         return Arrays.asList(Type.ADDED, Type.UPDATED);
     }
     
+    /**
+     * 在此实现中调用 {@code switchState}.
+     *
+     * @see GlobalDataChangedEventHandler#handle
+     */
     @Override
     public void handle(final ContextManager contextManager, final DataChangedEvent event) {
         contextManager.getStateContext().switchState(ShardingSphereState.valueFrom(event.getValue()));

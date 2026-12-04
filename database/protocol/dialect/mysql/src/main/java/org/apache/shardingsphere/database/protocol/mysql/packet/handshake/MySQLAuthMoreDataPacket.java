@@ -25,6 +25,7 @@ import org.apache.shardingsphere.database.protocol.mysql.payload.MySQLPacketPayl
 import org.apache.shardingsphere.infra.exception.generic.UnsupportedSQLOperationException;
 
 /**
+ * 表示 {@code MySQLAuthMoreData} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * MySQL authentication more data packet.
  *
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/page_protocol_connection_phase_packets_protocol_auth_more_data.html">AuthMoreData</a>
@@ -40,11 +41,21 @@ public final class MySQLAuthMoreDataPacket extends MySQLPacket {
     
     private final byte[] pluginData;
     
+    /**
+     * 由 {@code payload.readStringEOFByBytes()} 初始化 {@code pluginData}.
+     *
+     * @param payload 协议负载
+     */
     public MySQLAuthMoreDataPacket(final MySQLPacketPayload payload) {
         Preconditions.checkArgument(HEADER == payload.readInt1(), "Header of MySQL auth more data packet must be `0x01`.");
         pluginData = payload.readStringEOFByBytes();
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final MySQLPacketPayload payload) {
         throw new UnsupportedSQLOperationException("MySQLAuthMoreDataPacket.write()");

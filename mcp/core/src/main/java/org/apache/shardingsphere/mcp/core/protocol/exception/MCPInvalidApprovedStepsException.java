@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 在 MCP 服务 路径上报告 {@code MCPInvalidApprovedSteps} 错误。可从 {@link org.apache.shardingsphere.mcp.core.tool.handler.MCPToolArgumentContract#createInvalidEnumException} 的构造位置查看触发条件。
  * Exception for invalid workflow approval steps.
  */
 @Getter

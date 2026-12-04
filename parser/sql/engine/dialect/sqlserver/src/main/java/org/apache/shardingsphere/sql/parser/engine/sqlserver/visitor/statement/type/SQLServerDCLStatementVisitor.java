@@ -75,6 +75,7 @@ import java.util.LinkedList;
 import java.util.Optional;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitGrant} 处理 {@code Grant} 语法分支。
  * DCL statement visitor for SQLServer.
  */
 public final class SQLServerDCLStatementVisitor extends SQLServerStatementVisitor implements DCLStatementVisitor {
@@ -83,6 +84,9 @@ public final class SQLServerDCLStatementVisitor extends SQLServerStatementVisito
         super(databaseType);
     }
     
+    /**
+     * 访问 {@code Grant} 语法节点，构造 {@code SQLServerGrantStatement}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitGrant(final GrantContext ctx) {
@@ -102,6 +106,9 @@ public final class SQLServerDCLStatementVisitor extends SQLServerStatementVisito
         return new SQLServerGrantStatement(getDatabaseType(), tables, columns);
     }
     
+    /**
+     * 访问 {@code Revoke} 语法节点，构造 {@code SQLServerRevokeStatement}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitRevoke(final RevokeContext ctx) {
@@ -114,6 +121,12 @@ public final class SQLServerDCLStatementVisitor extends SQLServerStatementVisito
         return result;
     }
     
+    /**
+     * 取得表片段集合.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 表片段集合
+     */
     private Collection<SimpleTableSegment> getTableSegments(final RevokeContext ctx) {
         Collection<SimpleTableSegment> result = new LinkedList<>();
         if (null != ctx.revokeClassPrivilegesClause()) {
@@ -125,6 +138,9 @@ public final class SQLServerDCLStatementVisitor extends SQLServerStatementVisito
         return result;
     }
     
+    /**
+     * 访问 {@code Securable} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     */
     @Override
     public ASTNode visitSecurable(final SecurableContext ctx) {
         SimpleTableSegment result = new SimpleTableSegment(new TableNameSegment(ctx.name().getStart().getStartIndex(), ctx.name().getStop().getStopIndex(), (IdentifierValue) visit(ctx.name())));
@@ -135,6 +151,9 @@ public final class SQLServerDCLStatementVisitor extends SQLServerStatementVisito
         return result;
     }
     
+    /**
+     * 访问 {@code CreateUser} 语法节点，构造 {@code CreateUserStatement}.
+     */
     @Override
     public ASTNode visitCreateUser(final CreateUserContext ctx) {
         CreateUserStatement result = new CreateUserStatement(getDatabaseType());
@@ -158,6 +177,9 @@ public final class SQLServerDCLStatementVisitor extends SQLServerStatementVisito
         return result;
     }
     
+    /**
+     * 访问 {@code UserName} 语法节点，构造 {@code UserSegment}.
+     */
     @Override
     public ASTNode visitUserName(final UserNameContext ctx) {
         UserSegment result = new UserSegment();
@@ -166,12 +188,18 @@ public final class SQLServerDCLStatementVisitor extends SQLServerStatementVisito
         return result;
     }
     
+    /**
+     * 访问 {@code IgnoredNameIdentifier} 语法节点，构造 {@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitIgnoredNameIdentifier(final IgnoredNameIdentifierContext ctx) {
         int identifierCount = ctx.identifier().size();
         return 1 == identifierCount ? (IdentifierValue) visit(ctx.identifier(0)) : new IdentifierValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code CreateUserWindowsPrincipalClause} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitCreateUserWindowsPrincipalClause(final CreateUserWindowsPrincipalClauseContext ctx) {
         if (null != ctx.windowsPrincipal()) {
@@ -183,16 +211,25 @@ public final class SQLServerDCLStatementVisitor extends SQLServerStatementVisito
         return visit(ctx.userName());
     }
     
+    /**
+     * 访问 {@code CreateUserLoginWindowsPrincipalClause} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitCreateUserLoginWindowsPrincipalClause(final CreateUserLoginWindowsPrincipalClauseContext ctx) {
         return null == ctx.userName() ? (UserSegment) visit(ctx.windowsPrincipal(0)) : (UserSegment) visit(ctx.userName());
     }
     
+    /**
+     * 访问 {@code AlterUser} 语法节点，构造 {@code AlterUserStatement}.
+     */
     @Override
     public ASTNode visitAlterUser(final AlterUserContext ctx) {
         return new AlterUserStatement(getDatabaseType(), (UserSegment) visit(ctx.userName()));
     }
     
+    /**
+     * 访问 {@code Deny} 语法节点，构造 {@code SQLServerDenyUserStatement}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitDeny(final DenyContext ctx) {
@@ -218,6 +255,13 @@ public final class SQLServerDCLStatementVisitor extends SQLServerStatementVisito
         return new SQLServerDenyUserStatement(getDatabaseType(), table, columns);
     }
     
+    /**
+     * {@code onClassClauseCtx}为空时返回 {@code Optional.empty()}.
+     *
+     * @param onClassClauseCtx on class clause ctx
+     * @param classPrivilegesCtx class privileges ctx
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<SimpleTableSegment> findTableSegment(final OnClassClauseContext onClassClauseCtx, final ClassPrivilegesContext classPrivilegesCtx) {
         if (null == onClassClauseCtx) {
             return Optional.empty();
@@ -229,30 +273,51 @@ public final class SQLServerDCLStatementVisitor extends SQLServerStatementVisito
         return Optional.empty();
     }
     
+    /**
+     * 查找表片段.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<SimpleTableSegment> findTableSegment(final OnClassTypeClauseContext ctx) {
         return null == ctx || null == ctx.classType() || null == ctx.classType().OBJECT() ? Optional.empty() : Optional.of((SimpleTableSegment) visit(ctx.securable()));
     }
     
+    /**
+     * 访问 {@code DropUser} 语法节点，构造 {@code DropUserStatement}.
+     */
     @Override
     public ASTNode visitDropUser(final DropUserContext ctx) {
         return new DropUserStatement(getDatabaseType(), Collections.singleton(((UserSegment) visit(ctx.userName())).getUser()));
     }
     
+    /**
+     * 访问 {@code CreateRole} 语法节点，构造 {@code CreateRoleStatement}.
+     */
     @Override
     public ASTNode visitCreateRole(final CreateRoleContext ctx) {
         return new CreateRoleStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterRole} 语法节点，构造 {@code AlterRoleStatement}.
+     */
     @Override
     public ASTNode visitAlterRole(final AlterRoleContext ctx) {
         return new AlterRoleStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropRole} 语法节点，构造 {@code DropRoleStatement}.
+     */
     @Override
     public ASTNode visitDropRole(final DropRoleContext ctx) {
         return new DropRoleStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateLogin} 语法节点，构造 {@code SQLServerCreateLoginStatement}、{@code LoginSegment}.
+     */
     @Override
     public ASTNode visitCreateLogin(final CreateLoginContext ctx) {
         return new SQLServerCreateLoginStatement(getDatabaseType(),
@@ -262,6 +327,9 @@ public final class SQLServerDCLStatementVisitor extends SQLServerStatementVisito
                                 ctx.ignoredNameIdentifier().getStart().getStartIndex(), ctx.ignoredNameIdentifier().getStop().getStopIndex(), (IdentifierValue) visit(ctx.ignoredNameIdentifier())));
     }
     
+    /**
+     * 访问 {@code AlterLogin} 语法节点，构造 {@code SQLServerAlterLoginStatement}、{@code LoginSegment}.
+     */
     @Override
     public ASTNode visitAlterLogin(final AlterLoginContext ctx) {
         return new SQLServerAlterLoginStatement(getDatabaseType(), null == ctx.ignoredNameIdentifier()
@@ -270,17 +338,29 @@ public final class SQLServerDCLStatementVisitor extends SQLServerStatementVisito
                         ctx.ignoredNameIdentifier().getStart().getStartIndex(), ctx.ignoredNameIdentifier().getStop().getStopIndex(), (IdentifierValue) visit(ctx.ignoredNameIdentifier())));
     }
     
+    /**
+     * 访问 {@code DropLogin} 语法节点，构造 {@code SQLServerDropLoginStatement}、{@code LoginSegment}.
+     */
     @Override
     public ASTNode visitDropLogin(final DropLoginContext ctx) {
         return new SQLServerDropLoginStatement(getDatabaseType(), new LoginSegment(
                 ctx.ignoredNameIdentifier().getStart().getStartIndex(), ctx.ignoredNameIdentifier().getStop().getStopIndex(), (IdentifierValue) visit(ctx.ignoredNameIdentifier())));
     }
     
+    /**
+     * 访问 {@code SetUser} 语法节点，构造 {@code SQLServerSetUserStatement}.
+     */
     @Override
     public ASTNode visitSetUser(final SetUserContext ctx) {
         return new SQLServerSetUserStatement(getDatabaseType(), null == ctx.stringLiterals() ? null : getUserSegment(ctx));
     }
     
+    /**
+     * 取得用户片段.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 用户片段
+     */
     private UserSegment getUserSegment(final SetUserContext ctx) {
         UserSegment result = new UserSegment();
         result.setUser(((StringLiteralValue) visit(ctx.stringLiterals())).getValue());
@@ -289,6 +369,9 @@ public final class SQLServerDCLStatementVisitor extends SQLServerStatementVisito
         return result;
     }
     
+    /**
+     * 访问 {@code Revert} 语法节点，构造 {@code SQLServerRevertStatement}.
+     */
     @Override
     public ASTNode visitRevert(final RevertContext ctx) {
         return new SQLServerRevertStatement(getDatabaseType());

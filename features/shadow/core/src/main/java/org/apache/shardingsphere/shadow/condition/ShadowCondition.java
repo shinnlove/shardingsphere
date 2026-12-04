@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.shadow.spi.ShadowOperationType;
 
 /**
+ * 由 {@link org.apache.shardingsphere.shadow.route.retriever.hint.ShadowHintDataSourceMappingsRetriever#retrieve} 构造。
  * Shadow condition.
  */
 @RequiredArgsConstructor

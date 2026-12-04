@@ -23,6 +23,7 @@ import org.apache.shardingsphere.distsql.statement.type.rdl.rule.global.GlobalRu
 import org.apache.shardingsphere.mode.manager.ContextManager;
 
 /**
+ * 由 {@link org.apache.shardingsphere.distsql.handler.engine.update.DistSQLUpdateExecuteEngine#executeRuleDefinitionUpdate} 构造。
  * Global rule definition execute engine.
  */
 @RequiredArgsConstructor

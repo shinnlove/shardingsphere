@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.infra.metadata.database.schema.reviser.column;
 
 /**
+ * 定义 {@code ColumnNameReviser} 契约。
  * Column name reviser.
  */
 public interface ColumnNameReviser {

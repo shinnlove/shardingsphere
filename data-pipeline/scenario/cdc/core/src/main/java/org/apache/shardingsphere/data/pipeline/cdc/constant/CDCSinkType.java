@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.data.pipeline.cdc.constant;
 
 /**
+ * 枚举 数据管道中的{@code CDCSinkType} 取值。
  * CDC sink type.
  */
 public enum CDCSinkType {

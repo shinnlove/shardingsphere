@@ -21,12 +21,16 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.sharding.exception.ShardingSQLException;
 
 /**
+ * 在 数据分片 路径上报告 {@code InsertSelectTableViolation} 错误。可从 {@link org.apache.shardingsphere.sharding.checker.sql.dml.ShardingInsertSupportedChecker#check} 的构造位置查看触发条件。
  * Insert select table violation exception.
  */
 public final class InsertSelectTableViolationException extends ShardingSQLException {
     
     private static final long serialVersionUID = 1221612068163533037L;
     
+    /**
+     * 以 {@code XOpenSQLState.CHECK_OPTION_VIOLATION} 标记该异常所属的 SQL 错误类别.
+     */
     public InsertSelectTableViolationException() {
         super(XOpenSQLState.CHECK_OPTION_VIOLATION, 34, "The table inserted and the table selected must be the same or bind tables.");
     }

@@ -26,6 +26,7 @@ import org.apache.shardingsphere.database.protocol.postgresql.packet.command.que
 import java.sql.Types;
 
 /**
+ * 数据库线协议中的{@code PostgreSQLColumnDescription}，保存列名、{@code tableOID}、列下标。
  * Column description for PostgreSQL.
  */
 @RequiredArgsConstructor
@@ -50,6 +51,16 @@ public final class PostgreSQLColumnDescription {
         this(columnName, columnIndex, columnType, columnLength, columnTypeName, PostgreSQLValueFormat.TEXT.getCode());
     }
     
+    /**
+     * 构造时同时保存列名与列下标.
+     *
+     * @param columnName 列名
+     * @param columnIndex 列下标
+     * @param columnType 列类型
+     * @param columnLength 列长度
+     * @param columnTypeName 列类型名称
+     * @param dataFormat 数据格式
+     */
     public PostgreSQLColumnDescription(final String columnName, final int columnIndex, final int columnType, final int columnLength, final String columnTypeName, final int dataFormat) {
         this.columnName = columnName;
         this.columnIndex = columnIndex;

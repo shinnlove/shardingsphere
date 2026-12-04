@@ -41,6 +41,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code EncryptWorkflowPlanningService}，保存{@code planningSupport}、{@code ruleInspectionService}、{@code algorithmRecommendationService}。
  * Encrypt workflow planning service.
  */
 public final class EncryptWorkflowPlanningService {
@@ -108,6 +109,13 @@ public final class EncryptWorkflowPlanningService {
         return workflowSessionContext.persist(result, WorkflowLifecycle.STEP_REVIEW, WorkflowLifecycle.STATUS_PLANNED);
     }
     
+    /**
+     * 上层入口见 {@link #plan}.
+     *
+     * @param snapshot 快照
+     * @param request 请求
+     * @return {@code EncryptWorkflowRequest} 类型的结果
+     */
     private EncryptWorkflowRequest prepareSnapshot(final WorkflowContextSnapshot snapshot, final EncryptWorkflowRequest request) {
         EncryptWorkflowRequest result = EncryptWorkflowRequest.merge(snapshot.getRequest(), request);
         RuleWorkflowFeatureData workflowState = getWorkflowState(snapshot);
@@ -115,6 +123,12 @@ public final class EncryptWorkflowPlanningService {
                 resolveIntent(result), "Encrypt workflow plan.", INTERACTION_STEPS, VALIDATION_LAYERS);
     }
     
+    /**
+     * 上层入口见 {@link #prepareSnapshot}.
+     *
+     * @param request 请求
+     * @return 结果
+     */
     private ClarifiedIntent resolveIntent(final EncryptWorkflowRequest request) {
         ClarifiedIntent result = planningSupport.createOperationIntent(request, WorkflowLifecycle.OPERATION_CREATE);
         if (WorkflowLifecycle.OPERATION_CREATE.equalsIgnoreCase(result.getOperationType())) {
@@ -136,6 +150,16 @@ public final class EncryptWorkflowPlanningService {
         return null == snapshot.getFeatureData() ? new RuleWorkflowFeatureData() : snapshot.getFeatureData();
     }
     
+    /**
+     * 上层入口见 {@link #plan}.
+     *
+     * @param clarifiedIntent clarified intent
+     * @param request 请求
+     * @param encryptRules 加密规则集合
+     * @param snapshot 快照
+     * @param queryFacade query facade
+     * @return 条件满足时返回 true
+     */
     private boolean ensureLifecycleState(final ClarifiedIntent clarifiedIntent, final EncryptWorkflowRequest request,
                                          final List<Map<String, Object>> encryptRules, final WorkflowContextSnapshot snapshot, final MCPFeatureQueryFacade queryFacade) {
         boolean ruleExists = encryptRules.stream().anyMatch(each -> queryFacade.isSameIdentifier(
@@ -147,12 +171,28 @@ public final class EncryptWorkflowPlanningService {
         return WorkflowLifecycle.OPERATION_DROP.equalsIgnoreCase(clarifiedIntent.getOperationType());
     }
     
+    /**
+     * 处理 {@code planDrop} 时使用 {@link RuleWorkflowFeatureData}.
+     *
+     * @param request 请求
+     * @param snapshot 快照
+     */
     private void planDrop(final EncryptWorkflowRequest request, final WorkflowContextSnapshot snapshot) {
         addDropLifecycleWarnings(snapshot);
         snapshot.getRuleArtifacts().addAll(ruleDistSQLPlanningService.planEncryptDropRule(request));
         snapshot.setFeatureData(new RuleWorkflowFeatureData(List.of()));
     }
     
+    /**
+     * 满足 {@code !ensureRequiredRuleInputs(request, clarifiedIntent, snapshot)}时返回 {@code false}.
+     *
+     * @param queryFacade query facade
+     * @param clarifiedIntent clarified intent
+     * @param request 请求
+     * @param existingRules existing rules
+     * @param snapshot 快照
+     * @return 条件满足时返回 true
+     */
     private boolean planNonDrop(final MCPFeatureQueryFacade queryFacade, final ClarifiedIntent clarifiedIntent, final EncryptWorkflowRequest request,
                                 final List<Map<String, Object>> existingRules, final WorkflowContextSnapshot snapshot) {
         planAlgorithms(queryFacade, request, snapshot);
@@ -171,6 +211,15 @@ public final class EncryptWorkflowPlanningService {
         return true;
     }
     
+    /**
+     * 满足 {@code 0L == remainingRuleCount}时返回 {@code true}.
+     *
+     * @param queryFacade query facade
+     * @param request 请求
+     * @param encryptRules 加密规则集合
+     * @param snapshot 快照
+     * @return 条件满足时返回 true
+     */
     private boolean ensureSupportedRuleRewrite(final MCPFeatureQueryFacade queryFacade, final EncryptWorkflowRequest request,
                                                final List<Map<String, Object>> encryptRules, final WorkflowContextSnapshot snapshot) {
         long remainingRuleCount = encryptRules.stream()
@@ -198,6 +247,12 @@ public final class EncryptWorkflowPlanningService {
                 "Encrypt drop only removes the rule. MCP will not restore historical plaintext data.", "Review business impact before execution.", true, Map.of()));
     }
     
+    /**
+     * 上层入口见 {@link #planNonDrop}.
+     *
+     * @param request 请求
+     * @return 结果
+     */
     private Map<String, Object> createExpectedTargetRule(final EncryptWorkflowRequest request) {
         Map<String, Object> result = new LinkedHashMap<>(10, 1F);
         result.put("logic_column", request.getColumn());
@@ -240,6 +295,14 @@ public final class EncryptWorkflowPlanningService {
         }
     }
     
+    /**
+     * {@code missingInputs}为空时返回 {@code true}.
+     *
+     * @param request 请求
+     * @param clarifiedIntent clarified intent
+     * @param snapshot 快照
+     * @return 条件满足时返回 true
+     */
     private boolean ensureRequiredRuleInputs(final EncryptWorkflowRequest request, final ClarifiedIntent clarifiedIntent, final WorkflowContextSnapshot snapshot) {
         List<String> missingInputs = new LinkedList<>();
         addMissingInput(missingInputs, WorkflowFieldNames.CIPHER_COLUMN_NAME, request.getOptions().getCipherColumnName());

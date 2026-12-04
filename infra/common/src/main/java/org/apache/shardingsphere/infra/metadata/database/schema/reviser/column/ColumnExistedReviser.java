@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.infra.metadata.database.schema.reviser.column;
 
 /**
+ * 定义 {@code ColumnExistedReviser} 契约。
  * Column existed reviser.
  */
 public interface ColumnExistedReviser {

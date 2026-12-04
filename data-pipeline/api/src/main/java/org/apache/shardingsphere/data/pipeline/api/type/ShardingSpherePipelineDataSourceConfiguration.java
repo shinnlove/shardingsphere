@@ -50,6 +50,7 @@ import java.util.Optional;
 import java.util.Properties;
 
 /**
+ * 数据管道中的{@code ShardingSpherePipelineDataSourceConfiguration}，保存{@code parameter}、逻辑数据库名称、{@code dataSourcePoolPropertiesMap}。
  * Pipeline data source configuration for ShardingSphere-JDBC.
  */
 @Getter
@@ -74,6 +75,11 @@ public final class ShardingSpherePipelineDataSourceConfiguration implements Pipe
     
     private final DatabaseType databaseType;
     
+    /**
+     * 由 {@code YamlEngine.marshal(rootConfig)} 初始化 {@code parameter}.
+     *
+     * @param param param
+     */
     public ShardingSpherePipelineDataSourceConfiguration(final String param) {
         YamlRootConfiguration rootConfig = YamlEngine.unmarshal(param, YamlRootConfiguration.class, true);
         // Need remove dataSourceProperties, because if the parameter at dataSourceProperties will override parameter at jdbcUrl
@@ -115,6 +121,12 @@ public final class ShardingSpherePipelineDataSourceConfiguration implements Pipe
         return result.toString();
     }
     
+    /**
+     * 处理 {@code appendJdbcQueryProperties} 时使用 {@link StandardJdbcUrlParser}、{@link JdbcUrlAppender}.
+     *
+     * @param dataSourceProps data source props
+     * @param extension extension
+     */
     private void appendJdbcQueryProperties(final Map<String, Object> dataSourceProps, final JdbcQueryPropertiesExtension extension) {
         String jdbcUrlKey = dataSourceProps.containsKey("url") ? "url" : "jdbcUrl";
         String jdbcUrl = dataSourceProps.get(jdbcUrlKey).toString();
@@ -123,6 +135,14 @@ public final class ShardingSpherePipelineDataSourceConfiguration implements Pipe
         dataSourceProps.put(jdbcUrlKey, new JdbcUrlAppender().appendQueryProperties(jdbcUrl, queryProps));
     }
     
+    /**
+     * 处理 {@code adjustDataSourcePoolProperties} 时使用 {@link DataSourcePoolProperties}.
+     *
+     * @param dataSourcePoolProps data source pool props
+     * @param extension extension
+     * @param customPoolProps custom pool props
+     * @return {@code DataSourcePoolProperties} 类型的结果
+     */
     private DataSourcePoolProperties adjustDataSourcePoolProperties(final DataSourcePoolProperties dataSourcePoolProps, final Optional<JdbcQueryPropertiesExtension> extension,
                                                                     final Map<String, Object> customPoolProps) {
         Map<String, Object> localProps = dataSourcePoolProps.getAllLocalProperties();
@@ -134,6 +154,12 @@ public final class ShardingSpherePipelineDataSourceConfiguration implements Pipe
         return new DataSourcePoolProperties(dataSourcePoolProps.getPoolClassName(), localProps);
     }
     
+    /**
+     * 创建数据源连接池属性集合映射.构造过程使用 {@link YamlDataSourceConfigurationSwapper}.
+     *
+     * @param dataSources 数据源集合
+     * @return 结果
+     */
     @SuppressWarnings("unchecked")
     private Map<String, DataSourcePoolProperties> createDataSourcePoolPropertiesMap(final Map<String, Map<String, Object>> dataSources) {
         Map<String, DataSourcePoolProperties> result = new LinkedHashMap<>(dataSources.size(), 1F);
@@ -146,20 +172,31 @@ public final class ShardingSpherePipelineDataSourceConfiguration implements Pipe
         return result;
     }
     
+    /**
+     * 取得数据源配置.
+     *
+     * @see PipelineDataSourceConfiguration#getDataSourceConfiguration
+     */
     @Override
     public Object getDataSourceConfiguration() {
         return this;
     }
     
+    /**
+     * 此实现的类型标识为 {@code TYPE}.
+     *
+     * @see PipelineDataSourceConfiguration#getType
+     */
     @Override
     public String getType() {
         return TYPE;
     }
     
     /**
+     * 取得实际数据源配置。
      * Get actual data source configuration.
      *
-     * @param actualDataSourceName actual data source name
+     * @param actualDataSourceName 实际数据源名称 (actual data source name)
      * @return actual data source configuration
      */
     public StandardPipelineDataSourceConfiguration getActualDataSourceConfiguration(final String actualDataSourceName) {
@@ -190,6 +227,7 @@ public final class ShardingSpherePipelineDataSourceConfiguration implements Pipe
     }
     
     /**
+     * 保存 {@code Parameter} 的 YAML 配置形态。
      * YAML parameter configuration.
      */
     @Getter
@@ -202,6 +240,7 @@ public final class ShardingSpherePipelineDataSourceConfiguration implements Pipe
         
         private Collection<YamlRuleConfiguration> rules = new LinkedList<>();
         
+        /** 配置属性.  */
         private Properties props = new Properties();
     }
 }

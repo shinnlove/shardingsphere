@@ -29,6 +29,7 @@ import java.util.Collections;
 import java.util.Optional;
 
 /**
+ * Agent 插件中的{@code BuildInfoExporter}，保存配置对象。
  * Build information exporter.
  */
 public final class BuildInfoExporter implements MetricsExporter {
@@ -36,6 +37,11 @@ public final class BuildInfoExporter implements MetricsExporter {
     private final MetricConfiguration config = new MetricConfiguration("build_info",
             MetricCollectorType.GAUGE_METRIC_FAMILY, "Build information", Arrays.asList("name", "version"), Collections.emptyMap());
     
+    /**
+     * 将 {@code result} 包装为有值的 Optional 返回.
+     *
+     * @see MetricsExporter#export
+     */
     @Override
     public Optional<GaugeMetricFamilyMetricsCollector> export(final String pluginType) {
         GaugeMetricFamilyMetricsCollector result = MetricsCollectorRegistry.get(config, pluginType);

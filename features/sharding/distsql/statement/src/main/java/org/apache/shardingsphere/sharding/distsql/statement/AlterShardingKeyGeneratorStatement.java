@@ -23,6 +23,7 @@ import org.apache.shardingsphere.distsql.segment.AlgorithmSegment;
 import org.apache.shardingsphere.distsql.statement.type.rdl.rule.database.type.AlterRuleStatement;
 
 /**
+ * 数据分片中的{@code AlterShardingKeyGeneratorStatement}，保存名称、{@code algorithmSegment}。
  * Alter sharding key generator statement.
  */
 @RequiredArgsConstructor

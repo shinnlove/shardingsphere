@@ -26,6 +26,7 @@ import org.apache.shardingsphere.infra.executor.sql.prepare.driver.ExecutorState
 import org.apache.shardingsphere.infra.session.query.QueryContext;
 
 /**
+ * DistSQL 执行中的{@code DistSQLConnectionContext}，保存本次查询的语句、实参及连接上下文、{@code connectionSize}、对外使用的数据库协议类型。
  * DistSQL connection context.
  */
 @RequiredArgsConstructor
@@ -33,6 +34,7 @@ import org.apache.shardingsphere.infra.session.query.QueryContext;
 @Setter
 public final class DistSQLConnectionContext {
     
+    /** 本次查询的语句、实参及连接上下文.  */
     private final QueryContext queryContext;
     
     private final int connectionSize;
@@ -45,5 +47,6 @@ public final class DistSQLConnectionContext {
     @SuppressWarnings("rawtypes")
     private final ExecutorStatementManager executorStatementManager;
     
+    /** 本次执行的过程标识.  */
     private String processId;
 }

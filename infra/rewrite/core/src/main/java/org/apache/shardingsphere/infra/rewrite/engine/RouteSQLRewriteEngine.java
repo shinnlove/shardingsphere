@@ -53,6 +53,7 @@ import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
+ * 同库的多个路由单元可以合成一条 UNION ALL。先按实际数据源分组，再根据语句形态和每库合并上限决定物理 SQL 的条数，参数按各子查询的顺序拼接。
  * Route SQL rewrite engine.
  */
 @HighFrequencyInvocation
@@ -61,16 +62,19 @@ public final class RouteSQLRewriteEngine {
     
     private final SQLTranslatorRule translatorRule;
     
+    /** 数据库.  */
     private final ShardingSphereDatabase database;
     
+    /** 全局规则元数据.  */
     private final RuleMetaData globalRuleMetaData;
     
     /**
+     * 按实际库分组生成改写单元，并结合存储方言进行转换。ExecutionUnit 的数量可能少于 RouteUnit 的数量。
      * Rewrite SQL and parameters.
      *
-     * @param sqlRewriteContext SQL rewrite context
-     * @param routeContext route context
-     * @param queryContext query context
+     * @param sqlRewriteContext 本次 SQL 的改写上下文 (SQL rewrite context)
+     * @param routeContext 本次请求的路由映射 (route context)
+     * @param queryContext 本次查询的语句、实参及连接上下文 (query context)
      * @return SQL rewrite result
      */
     public RouteSQLRewriteResult rewrite(final SQLRewriteContext sqlRewriteContext, final RouteContext routeContext, final QueryContext queryContext) {
@@ -78,10 +82,19 @@ public final class RouteSQLRewriteEngine {
         return new RouteSQLRewriteResult(translate(queryContext, createSQLRewriteUnits(sqlRewriteContext, routeContext, maxUnionSizePerDataSource)));
     }
     
+    /**
+     * 对每个实际数据源分别判断.可合并时生成聚合后的单元，否则让每个 RouteUnit 各自生成 SQL 与参数.
+     *
+     * @param sqlRewriteContext 本次 SQL 的改写上下文
+     * @param routeContext 本次请求的路由映射
+     * @param maxUnionSizePerDataSource max union size per data source
+     * @return 结果
+     */
     private Map<RouteUnit, SQLRewriteUnit> createSQLRewriteUnits(final SQLRewriteContext sqlRewriteContext, final RouteContext routeContext, final int maxUnionSizePerDataSource) {
         Map<RouteUnit, SQLRewriteUnit> result = new LinkedHashMap<>(routeContext.getRouteUnits().size(), 1F);
         for (Entry<String, List<RouteUnit>> entry : aggregateRouteUnitGroups(routeContext.getRouteUnits()).entrySet()) {
             List<RouteUnit> routeUnits = entry.getValue();
+            // 保留各表的路由信息，在同一数据源内部决定发送一条 UNION ALL 还是多条 SQL。
             if (isNeedAggregateRewrite(sqlRewriteContext.getSqlStatementContext(), routeUnits, maxUnionSizePerDataSource)) {
                 createAggregatedRewriteUnits(sqlRewriteContext, routeContext, routeUnits, maxUnionSizePerDataSource, result);
             } else {
@@ -101,6 +114,14 @@ public final class RouteSQLRewriteEngine {
         return result;
     }
     
+    /**
+     * 检查同库多路的 SELECT 是否可合并.DISTINCT、子查询、关联、排序、分页或锁子句会排除当前优化. 上限为 1 同样关闭合并.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param routeUnits 路由单元集合
+     * @param maxUnionSizePerDataSource max union size per data source
+     * @return 布尔值
+     */
     private boolean isNeedAggregateRewrite(final SQLStatementContext sqlStatementContext, final Collection<RouteUnit> routeUnits, final int maxUnionSizePerDataSource) {
         if (!(sqlStatementContext instanceof SelectStatementContext) || 1 == routeUnits.size() || 1 == maxUnionSizePerDataSource) {
             return false;
@@ -137,6 +158,14 @@ public final class RouteSQLRewriteEngine {
         return result;
     }
     
+    /**
+     * 创建SQL改写单元.构造过程使用 {@link SQLBuilderEngine}.
+     *
+     * @param sqlRewriteContext 本次 SQL 的改写上下文
+     * @param routeContext 本次请求的路由映射
+     * @param routeUnits 路由单元集合
+     * @return {@code SQLRewriteUnit} 类型的结果
+     */
     private SQLRewriteUnit createSQLRewriteUnit(final SQLRewriteContext sqlRewriteContext, final RouteContext routeContext, final Collection<RouteUnit> routeUnits) {
         Collection<String> sql = new LinkedList<>();
         List<Object> params = new LinkedList<>();
@@ -152,14 +181,37 @@ public final class RouteSQLRewriteEngine {
         return new SQLRewriteUnit(String.join(" UNION ALL ", sql), params);
     }
     
+    /**
+     * 创建 {@link SQLRewriteUnit} 作为返回值.
+     *
+     * @param sqlRewriteContext 本次 SQL 的改写上下文
+     * @param routeContext 本次请求的路由映射
+     * @param routeUnit 一个目标数据源及其表映射
+     * @return {@code SQLRewriteUnit} 类型的结果
+     */
     private SQLRewriteUnit createSQLRewriteUnit(final SQLRewriteContext sqlRewriteContext, final RouteContext routeContext, final RouteUnit routeUnit) {
         return new SQLRewriteUnit(getActualSQL(sqlRewriteContext, routeUnit), getParameters(sqlRewriteContext, routeContext, routeUnit));
     }
     
+    /**
+     * 由 {@link SQLBuilderEngine} 发起调用，最终取 {@code buildSQL} 的结果，返回类型为 {@code String}.
+     *
+     * @param sqlRewriteContext 本次 SQL 的改写上下文
+     * @param routeUnit 一个目标数据源及其表映射
+     * @return 实际SQL
+     */
     private String getActualSQL(final SQLRewriteContext sqlRewriteContext, final RouteUnit routeUnit) {
         return new SQLBuilderEngine(sqlRewriteContext, routeUnit).buildSQL();
     }
     
+    /**
+     * 满足 {@code sqlRewriteContext.getParameters().isEmpty()}时返回 {@code Collections.emptyList()}.
+     *
+     * @param sqlRewriteContext 本次 SQL 的改写上下文
+     * @param routeContext 本次请求的路由映射
+     * @param routeUnit 一个目标数据源及其表映射
+     * @return 参数列表
+     */
     private List<Object> getParameters(final SQLRewriteContext sqlRewriteContext, final RouteContext routeContext, final RouteUnit routeUnit) {
         if (sqlRewriteContext.getParameters().isEmpty()) {
             return Collections.emptyList();
@@ -173,6 +225,14 @@ public final class RouteSQLRewriteEngine {
                 : buildRouteParameters((GroupedParameterBuilder) parameterBuilder, routeContext, routeUnit);
     }
     
+    /**
+     * 构建路由参数列表.
+     *
+     * @param paramBuilder 保存参数改写结果的构建器
+     * @param routeContext 本次请求的路由映射
+     * @param routeUnit 一个目标数据源及其表映射
+     * @return 结果
+     */
     private List<Object> buildRouteParameters(final GroupedParameterBuilder paramBuilder, final RouteContext routeContext, final RouteUnit routeUnit) {
         List<Object> result = new LinkedList<>(paramBuilder.getBeforeGenericParameterBuilder().getParameters());
         int count = 0;
@@ -186,6 +246,13 @@ public final class RouteSQLRewriteEngine {
         return result;
     }
     
+    /**
+     * 实际数据节点集合为空时返回 {@code true}.
+     *
+     * @param dataNodes 实际数据节点集合
+     * @param routeUnit 一个目标数据源及其表映射
+     * @return 条件满足时返回 true
+     */
     private boolean isInSameDataNode(final Collection<DataNode> dataNodes, final RouteUnit routeUnit) {
         if (dataNodes.isEmpty()) {
             return true;
@@ -198,6 +265,13 @@ public final class RouteSQLRewriteEngine {
         return false;
     }
     
+    /**
+     * 处理 {@code translate} 时使用 {@link SQLRewriteUnit}.
+     *
+     * @param queryContext 本次查询的语句、实参及连接上下文
+     * @param sqlRewriteUnits SQL改写单元集合
+     * @return 结果
+     */
     private Map<RouteUnit, SQLRewriteUnit> translate(final QueryContext queryContext, final Map<RouteUnit, SQLRewriteUnit> sqlRewriteUnits) {
         Map<RouteUnit, SQLRewriteUnit> result = new LinkedHashMap<>(sqlRewriteUnits.size(), 1F);
         Map<String, StorageUnit> storageUnits = database.getResourceMetaData().getStorageUnits();

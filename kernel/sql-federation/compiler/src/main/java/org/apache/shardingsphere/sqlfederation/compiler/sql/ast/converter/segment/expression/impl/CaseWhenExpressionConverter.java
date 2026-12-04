@@ -36,15 +36,17 @@ import java.util.LinkedList;
 import java.util.Optional;
 
 /**
+ * 从 {@link #convert} 可进入联邦查询的处理逻辑。
  * Case when expression converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class CaseWhenExpressionConverter {
     
     /**
+     * 本方法调用 {@code segment.getThenExprs().forEach} 处理当前请求.
      * Convert case when expression to SQL node.
      *
-     * @param segment case when expression
+     * @param segment 语句片段 (case when expression)
      * @return SQL node
      */
     public static SqlCase convert(final CaseWhenExpression segment) {
@@ -56,6 +58,13 @@ public final class CaseWhenExpressionConverter {
                 elseExpr.orElseGet(() -> SqlLiteral.createCharString("NULL", SqlParserPos.ZERO)));
     }
     
+    /**
+     * 上层入口见 {@link #convert}.
+     *
+     * @param caseExpr case expr
+     * @param whenExprs when exprs
+     * @return 结果
+     */
     private static Collection<SqlNode> convertWhenExprs(final ExpressionSegment caseExpr, final Collection<ExpressionSegment> whenExprs) {
         Collection<SqlNode> result = new LinkedList<>();
         for (ExpressionSegment each : whenExprs) {
@@ -68,6 +77,13 @@ public final class CaseWhenExpressionConverter {
         return result;
     }
     
+    /**
+     * 为 {@link #convertWhenExprs} 计算所需结果，返回路径使用 {@code Optional.empty()}.
+     *
+     * @param caseExpr case expr
+     * @param whenExpr when expr
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<SqlNode> convertCaseExpr(final ExpressionSegment caseExpr, final ExpressionSegment whenExpr) {
         Optional<SqlNode> leftExpr = ExpressionConverter.convert(caseExpr);
         Optional<SqlNode> rightExpr = ExpressionConverter.convert(whenExpr);

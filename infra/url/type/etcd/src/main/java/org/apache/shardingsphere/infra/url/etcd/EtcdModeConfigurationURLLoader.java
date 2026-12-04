@@ -25,16 +25,27 @@ import org.apache.shardingsphere.mode.repository.cluster.ClusterPersistRepositor
 import java.util.Properties;
 
 /**
+ * 通过 {@link ShardingSphereModeConfigurationURLLoader} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "etcd:"}。
  * Etcd mode configuration URL loader.
  */
 public final class EtcdModeConfigurationURLLoader implements ShardingSphereModeConfigurationURLLoader {
     
+    /**
+     * 本方法包含 {@link ModeConfiguration}、{@link ClusterPersistRepositoryConfiguration} 的构造逻辑.
+     *
+     * @see ShardingSphereModeConfigurationURLLoader#load
+     */
     @Override
     public ModeConfiguration load(final String serverLists, final Properties queryProps) {
         ShardingSpherePreconditions.checkState(queryProps.containsKey("namespace"), () -> new RuntimeException("Missing required property 'namespace' for ETCD URL loader."));
         return new ModeConfiguration("Cluster", new ClusterPersistRepositoryConfiguration("etcd", queryProps.getProperty("namespace"), serverLists, queryProps));
     }
     
+    /**
+     * 此实现的类型标识为 {@code "etcd:"}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#getType
+     */
     @Override
     public String getType() {
         return "etcd:";

@@ -26,6 +26,7 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
+ * 数据分片中的{@code TableReferenceRuleSegment}，保存名称、{@code reference}。
  * Table reference rule segment.
  */
 @RequiredArgsConstructor
@@ -37,6 +38,7 @@ public final class TableReferenceRuleSegment implements DistSQLSegment {
     private final String reference;
     
     /**
+     * 取得参与语句的表名集合。
      * Get table names.
      *
      * @return table names

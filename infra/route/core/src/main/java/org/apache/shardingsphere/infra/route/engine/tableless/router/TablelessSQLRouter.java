@@ -31,6 +31,7 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 从 {@link #route} 可进入SQL 路由的处理逻辑。
  * Tableless sql router.
  */
 public final class TablelessSQLRouter {
@@ -57,12 +58,24 @@ public final class TablelessSQLRouter {
         return routeContext;
     }
     
+    /**
+     * 处理 {@code createSingleRouteContext} 时使用 {@link RouteContext}、{@link RouteUnit}.
+     *
+     * @param aggregatedDataSource aggregated data source
+     * @return 本次请求的路由映射
+     */
     private RouteContext createSingleRouteContext(final String aggregatedDataSource) {
         RouteContext result = new RouteContext();
         result.getRouteUnits().add(new RouteUnit(new RouteMapper(aggregatedDataSource, aggregatedDataSource), Collections.emptyList()));
         return result;
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnsupportedOperationException} 说明失败原因.
+     *
+     * @param database 数据库
+     * @return 结果集合，元素类型为 {@code String}
+     */
     private Collection<String> getAggregatedDataSources(final ShardingSphereDatabase database) {
         Collection<AggregatedDataSourceRuleAttribute> attributes = database.getRuleMetaData().getAttributes(AggregatedDataSourceRuleAttribute.class);
         ShardingSpherePreconditions.checkNotEmpty(attributes, () -> new UnsupportedOperationException("Can not find aggregated data source"));

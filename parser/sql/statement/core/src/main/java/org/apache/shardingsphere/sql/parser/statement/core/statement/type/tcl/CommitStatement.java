@@ -20,10 +20,16 @@ package org.apache.shardingsphere.sql.parser.statement.core.statement.type.tcl;
 import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 
 /**
+ * 表示 {@code COMMIT} 的语句模型。
  * Commit statement.
  */
 public final class CommitStatement extends TCLStatement {
     
+    /**
+     * 将数据库方言传给 {@code TCLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public CommitStatement(final DatabaseType databaseType) {
         super(databaseType);
     }

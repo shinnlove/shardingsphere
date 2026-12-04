@@ -20,6 +20,7 @@ package org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.
 import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.SQLStatementAttribute;
 
 /**
+ * 扩展 {@link SQLStatementAttribute}，提供 {@code TablelessDataSourceBroadcastRouteSQLStatementAttribute} 的专用实现。
  * Tableless data source broadcast route SQL statement attribute.
  */
 public final class TablelessDataSourceBroadcastRouteSQLStatementAttribute implements SQLStatementAttribute {

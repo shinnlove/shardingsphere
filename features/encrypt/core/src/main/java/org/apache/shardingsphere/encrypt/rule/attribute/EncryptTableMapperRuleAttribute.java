@@ -24,26 +24,47 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 由 {@link org.apache.shardingsphere.encrypt.rule.EncryptRule#buildRuleAttributes} 构造。调用方可通过 {@link TableMapperRuleAttribute} 的契约使用该实现。
  * Encrypt table mapper rule attribute.
  */
 public final class EncryptTableMapperRuleAttribute implements TableMapperRuleAttribute {
     
     private final Collection<String> logicalTableNames;
     
+    /**
+     * 初始化 {@code logicalTableNames}，由 {@code CaseInsensitiveSet<>} 承担该对象内的相应职责.
+     *
+     * @param encryptTableNames 加密参与语句的表名集合
+     */
     public EncryptTableMapperRuleAttribute(final Collection<String> encryptTableNames) {
         logicalTableNames = new CaseInsensitiveSet<>(encryptTableNames);
     }
     
+    /**
+     * 返回逻辑参与语句的表名集合.
+     *
+     * @see TableMapperRuleAttribute#getLogicTableNames
+     */
     @Override
     public Collection<String> getLogicTableNames() {
         return logicalTableNames;
     }
     
+    /**
+     * 取 {@code Collections.emptySet} 的返回值作为本次调用结果.
+     *
+     * @see TableMapperRuleAttribute#getDistributedTableNames
+     */
     @Override
     public Collection<String> getDistributedTableNames() {
         return Collections.emptySet();
     }
     
+    /**
+     * 返回逻辑参与语句的表名集合.
+     *
+     * @see TableMapperRuleAttribute#getEnhancedTableNames
+     */
     @Override
     public Collection<String> getEnhancedTableNames() {
         return logicalTableNames;

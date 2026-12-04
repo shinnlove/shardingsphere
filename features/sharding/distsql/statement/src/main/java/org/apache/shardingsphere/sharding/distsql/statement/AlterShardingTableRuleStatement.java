@@ -25,6 +25,7 @@ import org.apache.shardingsphere.sharding.distsql.segment.table.AbstractTableRul
 import java.util.Collection;
 
 /**
+ * 数据分片中的{@code AlterShardingTableRuleStatement}，保存已启用的规则。
  * Alter sharding table rule statement.
  */
 @RequiredArgsConstructor

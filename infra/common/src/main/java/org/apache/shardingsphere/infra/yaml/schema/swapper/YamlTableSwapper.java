@@ -34,6 +34,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
+ * 将 YAML 节点转换为 {@code ShardingSphereTable}，供规则或配置的 Java API 使用。
  * YAML table swapper.
  */
 public final class YamlTableSwapper implements YamlConfigurationSwapper<YamlShardingSphereTable, ShardingSphereTable> {
@@ -44,6 +45,11 @@ public final class YamlTableSwapper implements YamlConfigurationSwapper<YamlShar
     
     private final YamlConstraintSwapper constraintSwapper = new YamlConstraintSwapper();
     
+    /**
+     * 将 Java 配置写成对应的 YAML 配置节点.
+     *
+     * @see YamlConfigurationSwapper#swapToYamlConfiguration
+     */
     @Override
     public YamlShardingSphereTable swapToYamlConfiguration(final ShardingSphereTable table) {
         YamlShardingSphereTable result = new YamlShardingSphereTable();
@@ -67,6 +73,11 @@ public final class YamlTableSwapper implements YamlConfigurationSwapper<YamlShar
         return constrains.stream().collect(Collectors.toMap(ShardingSphereConstraint::getName, constraintSwapper::swapToYamlConfiguration, (oldValue, currentValue) -> oldValue, LinkedHashMap::new));
     }
     
+    /**
+     * 创建 {@link ShardingSphereTable} 作为返回值.
+     *
+     * @see YamlConfigurationSwapper#swapToObject
+     */
     @Override
     public ShardingSphereTable swapToObject(final YamlShardingSphereTable yamlConfig) {
         return new ShardingSphereTable(yamlConfig.getName(),

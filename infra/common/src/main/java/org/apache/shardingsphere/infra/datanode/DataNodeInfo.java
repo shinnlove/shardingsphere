@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * {@code DataNodeInfo}，保存{@code prefix}、{@code suffixMinLength}、{@code paddingChar}。
  * Data node info.
  */
 @RequiredArgsConstructor

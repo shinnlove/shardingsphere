@@ -28,15 +28,26 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 识别 {@code GeneratedKeyForUseDefaultInsertColumns} 对应的改写位置，向 SQL 改写上下文提供替换或插入所需的标记。
  * Generated key for use default insert columns token generator.
  */
 public final class GeneratedKeyForUseDefaultInsertColumnsTokenGenerator extends BaseGeneratedKeyTokenGenerator {
     
+    /**
+     * 判定当前语句片段是否需要生成本类负责的改写标记.
+     *
+     * @see org.apache.shardingsphere.infra.rewrite.sql.token.common.generator.SQLTokenGenerator#isGenerateSQLToken
+     */
     @Override
     protected boolean isGenerateSQLToken(final InsertStatementContext insertStatementContext) {
         return !insertStatementContext.containsInsertColumns();
     }
     
+    /**
+     * 生成改写标记.
+     *
+     * @see org.apache.shardingsphere.infra.rewrite.sql.token.common.generator.OptionalSQLTokenGenerator#generateSQLToken
+     */
     @Override
     public UseDefaultInsertColumnsToken generateSQLToken(final InsertStatementContext insertStatementContext) {
         Optional<InsertColumnsSegment> insertColumnsSegment = insertStatementContext.getSqlStatement().getInsertColumns();
@@ -44,6 +55,12 @@ public final class GeneratedKeyForUseDefaultInsertColumnsTokenGenerator extends 
         return new UseDefaultInsertColumnsToken(insertColumnsSegment.get().getStopIndex(), getColumnNames(insertStatementContext));
     }
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @param insertStatementContext 插入语句上下文
+     * @return 列名集合
+     */
     private List<String> getColumnNames(final InsertStatementContext insertStatementContext) {
         Optional<GeneratedKeyContext> generatedKey = insertStatementContext.getGeneratedKeyContext();
         Preconditions.checkState(generatedKey.isPresent());

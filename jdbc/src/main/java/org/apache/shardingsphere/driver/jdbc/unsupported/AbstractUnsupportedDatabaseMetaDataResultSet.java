@@ -32,125 +32,198 @@ import java.sql.Timestamp;
 import java.util.Calendar;
 
 /**
+ * 扩展 {@link AbstractUnsupportedOperationResultSet}，提供 {@code AbstractUnsupportedDatabaseMetaDataResultSet} 的专用实现。
  * Unsupported Database meta data result set.
  */
 public abstract class AbstractUnsupportedDatabaseMetaDataResultSet extends AbstractUnsupportedOperationResultSet {
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final InputStream getAsciiStream(final int columnIndex) throws SQLException {
         throw new SQLFeatureNotSupportedException("getAsciiStream");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final InputStream getAsciiStream(final String columnLabel) throws SQLException {
         throw new SQLFeatureNotSupportedException("getAsciiStream");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final InputStream getUnicodeStream(final int columnIndex) throws SQLException {
         throw new SQLFeatureNotSupportedException("getUnicodeStream");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final InputStream getUnicodeStream(final String columnLabel) throws SQLException {
         throw new SQLFeatureNotSupportedException("getUnicodeStream");
     }
     
+    /**
+     * 取得二进制流.
+     */
     @Override
     public final InputStream getBinaryStream(final int columnIndex) throws SQLException {
         throw new SQLFeatureNotSupportedException("getBinaryStream");
     }
     
+    /**
+     * 取得二进制流.
+     */
     @Override
     public final InputStream getBinaryStream(final String columnLabel) throws SQLException {
         throw new SQLFeatureNotSupportedException("getBinaryStream");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final SQLWarning getWarnings() throws SQLException {
         throw new SQLFeatureNotSupportedException("getWarnings");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void clearWarnings() throws SQLException {
         throw new SQLFeatureNotSupportedException("clearWarnings");
     }
     
+    /**
+     * 取得字符流.
+     */
     @Override
     public final Reader getCharacterStream(final int columnIndex) throws SQLException {
         throw new SQLFeatureNotSupportedException("getCharacterStream");
     }
     
+    /**
+     * 取得字符流.
+     */
     @Override
     public final Reader getCharacterStream(final String columnLabel) throws SQLException {
         throw new SQLFeatureNotSupportedException("getCharacterStream");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final Array getArray(final int columnIndex) throws SQLException {
         throw new SQLFeatureNotSupportedException("getArray");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final Array getArray(final String columnLabel) throws SQLException {
         throw new SQLFeatureNotSupportedException("getArray");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final Blob getBlob(final int columnIndex) throws SQLException {
         throw new SQLFeatureNotSupportedException("getBlob");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final Blob getBlob(final String columnLabel) throws SQLException {
         throw new SQLFeatureNotSupportedException("getBlob");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final Clob getClob(final int columnIndex) throws SQLException {
         throw new SQLFeatureNotSupportedException("getClob");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final Clob getClob(final String columnLabel) throws SQLException {
         throw new SQLFeatureNotSupportedException("getClob");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final Date getDate(final int columnIndex, final Calendar cal) throws SQLException {
         throw new SQLFeatureNotSupportedException("getDate(int columnIndex, Calendar cal)");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final Date getDate(final String columnLabel, final Calendar cal) throws SQLException {
         throw new SQLFeatureNotSupportedException("getDate(String columnLabel, Calendar cal)");
     }
     
+    /**
+     * 取得时间.
+     */
     @Override
     public final Time getTime(final int columnIndex, final Calendar cal) throws SQLException {
         throw new SQLFeatureNotSupportedException("getTime(int columnIndex, Calendar cal)");
     }
     
+    /**
+     * 取得时间.
+     */
     @Override
     public final Time getTime(final String columnLabel, final Calendar cal) throws SQLException {
         throw new SQLFeatureNotSupportedException("getTime(String columnLabel, Calendar cal)");
     }
     
+    /**
+     * 取得时间戳.
+     */
     @Override
     public final Timestamp getTimestamp(final int columnIndex, final Calendar cal) throws SQLException {
         throw new SQLFeatureNotSupportedException("getTime(int columnIndex, Calendar cal)");
     }
     
+    /**
+     * 取得时间戳.
+     */
     @Override
     public final Timestamp getTimestamp(final String columnLabel, final Calendar cal) throws SQLException {
         throw new SQLFeatureNotSupportedException("getTime(String columnLabel, Calendar cal)");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final SQLXML getSQLXML(final int columnIndex) throws SQLException {
         throw new SQLFeatureNotSupportedException("getSQLXML");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final SQLXML getSQLXML(final String columnLabel) throws SQLException {
         throw new SQLFeatureNotSupportedException("getSQLXML");

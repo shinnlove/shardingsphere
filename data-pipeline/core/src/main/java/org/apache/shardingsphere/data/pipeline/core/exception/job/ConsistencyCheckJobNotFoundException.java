@@ -20,12 +20,19 @@ package org.apache.shardingsphere.data.pipeline.core.exception.job;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 在 数据管道 路径上报告 {@code ConsistencyCheckJobNotFound} 错误。可从
+ * {@link org.apache.shardingsphere.data.pipeline.core.registrycenter.repository.job.PipelineJobCheckGovernanceRepository#getLatestCheckJobId} 的构造位置查看触发条件。
  * Can not find consistency check job exception.
  */
 public final class ConsistencyCheckJobNotFoundException extends PipelineJobException {
     
     private static final long serialVersionUID = 6881217592831423520L;
     
+    /**
+     * 以 {@code XOpenSQLState.GENERAL_ERROR} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param jobId 作业标识
+     */
     public ConsistencyCheckJobNotFoundException(final String jobId) {
         super(XOpenSQLState.GENERAL_ERROR, 12, String.format("Can not find consistency check job of '%s'.", jobId));
     }

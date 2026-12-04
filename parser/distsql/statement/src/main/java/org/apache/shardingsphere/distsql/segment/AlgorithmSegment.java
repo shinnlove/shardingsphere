@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import java.util.Properties;
 
 /**
+ * DistSQL中的{@code AlgorithmSegment}，保存名称、配置属性。
  * Algorithm segment.
  */
 @RequiredArgsConstructor
@@ -31,5 +32,6 @@ public final class AlgorithmSegment implements DistSQLSegment {
     
     private final String name;
     
+    /** 配置属性.  */
     private final Properties props;
 }

@@ -26,16 +26,20 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 在语法树中表示 {@code XML TABLE OPTIONS} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Xml table options segment.
  */
 @RequiredArgsConstructor
 @Getter
 public final class XmlTableOptionsSegment implements ComplexExpressionSegment {
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
+    /** 参数列表.  */
     private final Collection<ExpressionSegment> parameters = new LinkedList<>();
     
     private final Collection<XmlTableColumnSegment> xmlTableColumnSegments = new LinkedList<>();

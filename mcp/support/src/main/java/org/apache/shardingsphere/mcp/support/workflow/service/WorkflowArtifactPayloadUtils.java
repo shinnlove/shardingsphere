@@ -25,6 +25,7 @@ import org.apache.shardingsphere.mcp.support.workflow.model.WorkflowRequest;
 import java.util.Map;
 
 /**
+ * 从 {@link #createArtifactPayload} 可进入MCP 服务的处理逻辑。
  * Workflow artifact payload utility methods.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

@@ -29,6 +29,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.yaml.data.swapper.YamlRowStatisticsSwapper#swapToObject} 构造。
  * Row statistics.
  */
 @RequiredArgsConstructor
@@ -41,11 +42,22 @@ public final class RowStatistics {
     
     private final List<Object> rows;
     
+    /**
+     * 由 {@code generateUniqueKey(rows)} 初始化 {@code uniqueKey}.
+     *
+     * @param rows 数据行
+     */
     public RowStatistics(final List<Object> rows) {
         uniqueKey = generateUniqueKey(rows);
         this.rows = rows;
     }
     
+    /**
+     * 生成唯一键.
+     *
+     * @param rows 数据行
+     * @return {@code String} 类型的结果
+     */
     private String generateUniqueKey(final List<Object> rows) {
         StringBuilder uniqueKeyText = new StringBuilder();
         for (Object each : rows) {

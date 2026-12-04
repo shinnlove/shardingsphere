@@ -25,18 +25,33 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.item.Aggr
 import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.IdentifierValue;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.binder.context.segment.select.projection.engine.ProjectionEngine#appendAverageDistinctDerivedProjection} 构造。调用方可通过
+ * {@link AggregationProjection} 的契约使用该实现。
  * Aggregation distinct projection.
  */
 @Getter
 @EqualsAndHashCode(callSuper = true)
 public final class AggregationDistinctProjection extends AggregationProjection {
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     private final String distinctInnerExpression;
     
+    /**
+     * 构造时同时保存片段起始位置与片段结束位置.
+     *
+     * @param startIndex 片段起始位置
+     * @param stopIndex 片段结束位置
+     * @param type 类型
+     * @param aggregationSegment aggregation segment
+     * @param alias 别名
+     * @param distinctInnerExpression distinct inner expression
+     * @param databaseType 数据库方言类型
+     */
     public AggregationDistinctProjection(final int startIndex, final int stopIndex, final AggregationType type, final AggregationProjectionSegment aggregationSegment,
                                          final IdentifierValue alias, final String distinctInnerExpression, final DatabaseType databaseType) {
         super(type, aggregationSegment, alias, databaseType);
@@ -45,6 +60,18 @@ public final class AggregationDistinctProjection extends AggregationProjection {
         this.distinctInnerExpression = distinctInnerExpression;
     }
     
+    /**
+     * 构造时同时保存片段起始位置与片段结束位置.
+     *
+     * @param startIndex 片段起始位置
+     * @param stopIndex 片段结束位置
+     * @param type 类型
+     * @param aggregationSegment aggregation segment
+     * @param alias 别名
+     * @param distinctInnerExpression distinct inner expression
+     * @param databaseType 数据库方言类型
+     * @param separator separator
+     */
     public AggregationDistinctProjection(final int startIndex, final int stopIndex, final AggregationType type, final AggregationProjectionSegment aggregationSegment,
                                          final IdentifierValue alias, final String distinctInnerExpression, final DatabaseType databaseType, final String separator) {
         super(type, aggregationSegment, alias, databaseType, separator);

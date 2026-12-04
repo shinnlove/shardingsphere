@@ -26,6 +26,7 @@ import org.apache.shardingsphere.infra.exception.external.sql.vendor.VendorError
 import java.sql.SQLException;
 
 /**
+ * 表示 {@code MySQLErr} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * ERR packet protocol for MySQL.
  * 
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/page_protocol_basic_err_packet.html">ERR Packet</a>
@@ -46,18 +47,34 @@ public final class MySQLErrPacket extends MySQLPacket {
     
     private final String errorMessage;
     
+    /**
+     * 由 {@code exception.getErrorCode()} 初始化 {@code errorCode}.
+     *
+     * @param exception 异常
+     */
     public MySQLErrPacket(final SQLException exception) {
         errorCode = exception.getErrorCode();
         sqlState = exception.getSQLState();
         errorMessage = exception.getMessage();
     }
     
+    /**
+     * 由 {@code vendorError.getVendorCode()} 初始化 {@code errorCode}.
+     *
+     * @param vendorError vendor error
+     * @param errorMessageArgs error message args
+     */
     public MySQLErrPacket(final VendorError vendorError, final Object... errorMessageArgs) {
         errorCode = vendorError.getVendorCode();
         sqlState = vendorError.getSqlState().getValue();
         errorMessage = String.format(vendorError.getReason(), errorMessageArgs);
     }
     
+    /**
+     * 由 {@code payload.readInt2()} 初始化 {@code errorCode}.
+     *
+     * @param payload 协议负载
+     */
     public MySQLErrPacket(final MySQLPacketPayload payload) {
         Preconditions.checkArgument(HEADER == payload.readInt1(), "Header of MySQL ERR packet must be `0xff`.");
         errorCode = payload.readInt2();
@@ -66,6 +83,11 @@ public final class MySQLErrPacket extends MySQLPacket {
         errorMessage = payload.readStringEOF();
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final MySQLPacketPayload payload) {
         payload.writeInt1(HEADER);

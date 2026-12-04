@@ -31,6 +31,7 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
+ * 通过 {@link IdentifierCasePolicyProvider} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "H2"}。
  * H2 provider of identifier case policies.
  */
 public final class H2IdentifierCasePolicyProvider implements IdentifierCasePolicyProvider {
@@ -45,6 +46,11 @@ public final class H2IdentifierCasePolicyProvider implements IdentifierCasePolic
     
     private static final IdentifierCasePolicySet DEFAULT_POLICY_SET = IdentifierCasePolicyFactory.newInsensitivePolicySet();
     
+    /**
+     * 满足 {@code null == context.getDataSource()}时返回 {@code DEFAULT_POLICY_SET}.
+     *
+     * @see IdentifierCasePolicyProvider#provide
+     */
     @Override
     public IdentifierCasePolicySet provide(final IdentifierCasePolicyProviderContext context) {
         if (null == context.getDataSource()) {
@@ -57,6 +63,13 @@ public final class H2IdentifierCasePolicyProvider implements IdentifierCasePolic
         }
     }
     
+    /**
+     * 处理 {@code createPolicySet} 时使用 {@link IdentifierCasePolicySet}.
+     *
+     * @param metaData 元数据
+     * @return {@code IdentifierCasePolicySet} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private IdentifierCasePolicySet createPolicySet(final DatabaseMetaData metaData) throws SQLException {
         IdentifierCasePolicySet schemaPolicySet = getSchemaPolicySet(metaData);
         Map<IdentifierScope, IdentifierCasePolicy> scopedPolicies = new EnumMap<>(IdentifierScope.class);
@@ -64,6 +77,13 @@ public final class H2IdentifierCasePolicyProvider implements IdentifierCasePolic
         return new IdentifierCasePolicySet(DEFAULT_POLICY_SET.getPolicy(IdentifierScope.TABLE), scopedPolicies);
     }
     
+    /**
+     * 满足 {@code metaData.storesUpperCaseIdentifiers()}时返回 {@code UPPER_CASE_POLICY_SET}.
+     *
+     * @param metaData 元数据
+     * @return {@code IdentifierCasePolicySet} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private IdentifierCasePolicySet getSchemaPolicySet(final DatabaseMetaData metaData) throws SQLException {
         if (metaData.storesUpperCaseIdentifiers()) {
             return UPPER_CASE_POLICY_SET;
@@ -77,6 +97,11 @@ public final class H2IdentifierCasePolicyProvider implements IdentifierCasePolic
         return metaData.storesMixedCaseIdentifiers() ? CASE_PRESERVING_INSENSITIVE_POLICY_SET : DEFAULT_POLICY_SET;
     }
     
+    /**
+     * 适用的数据库方言为 {@code "H2"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "H2";

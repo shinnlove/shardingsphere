@@ -48,6 +48,7 @@ import java.util.Collections;
 import java.util.Optional;
 
 /**
+ * 定义 数据库方言适配中的扩展契约。可从实现 {@link AbstractDelegatingDialectDatabaseMetaData} 进入具体处理。
  * Dialect database meta data.
  */
 @SingletonSPI
@@ -61,6 +62,7 @@ public interface DialectDatabaseMetaData extends DatabaseTypedSPI {
     QuoteCharacter getQuoteCharacter();
     
     /**
+     * 取得标识符匹配模式类型。
      * Get identifier pattern type.
      *
      * @return identifier pattern type
@@ -76,6 +78,7 @@ public interface DialectDatabaseMetaData extends DatabaseTypedSPI {
     NullsOrderType getDefaultNullsOrderType();
     
     /**
+     * 创建 {@link DefaultDataTypeOption} 作为返回值。
      * Get data type option.
      *
      * @return data type option
@@ -85,6 +88,7 @@ public interface DialectDatabaseMetaData extends DatabaseTypedSPI {
     }
     
     /**
+     * 取 {@code Optional.empty} 的返回值作为本次调用结果。
      * Get driver query system catalog option.
      *
      * @return driver query system catalog option
@@ -94,6 +98,7 @@ public interface DialectDatabaseMetaData extends DatabaseTypedSPI {
     }
     
     /**
+     * 创建 {@link DefaultSchemaOption} 作为返回值。
      * Get schema option.
      *
      * @return schema option
@@ -103,6 +108,7 @@ public interface DialectDatabaseMetaData extends DatabaseTypedSPI {
     }
     
     /**
+     * 创建 {@link DialectColumnOption} 作为返回值。
      * Get column option.
      *
      * @return column option
@@ -112,6 +118,7 @@ public interface DialectDatabaseMetaData extends DatabaseTypedSPI {
     }
     
     /**
+     * 创建 {@link DialectIndexOption} 作为返回值。
      * Get index option.
      *
      * @return index option
@@ -121,6 +128,7 @@ public interface DialectDatabaseMetaData extends DatabaseTypedSPI {
     }
     
     /**
+     * 创建 {@link DialectConnectionOption} 作为返回值。
      * Get connection option.
      *
      * @return connection option
@@ -130,6 +138,7 @@ public interface DialectDatabaseMetaData extends DatabaseTypedSPI {
     }
     
     /**
+     * 创建 {@link DialectTransactionOption} 作为返回值。
      * Get transaction option.
      *
      * @return transaction option
@@ -139,6 +148,7 @@ public interface DialectDatabaseMetaData extends DatabaseTypedSPI {
     }
     
     /**
+     * 创建 {@link DialectJoinOption} 作为返回值。
      * Get join option.
      *
      * @return join option
@@ -148,6 +158,7 @@ public interface DialectDatabaseMetaData extends DatabaseTypedSPI {
     }
     
     /**
+     * 创建 {@link DialectPaginationOption} 作为返回值。
      * Get pagination option.
      *
      * @return pagination option
@@ -157,6 +168,7 @@ public interface DialectDatabaseMetaData extends DatabaseTypedSPI {
     }
     
     /**
+     * 取 {@code Optional.empty} 的返回值作为本次调用结果。
      * Get generated key option.
      *
      * @return generated key option
@@ -166,6 +178,7 @@ public interface DialectDatabaseMetaData extends DatabaseTypedSPI {
     }
     
     /**
+     * 取 {@code Optional.empty} 的返回值作为本次调用结果。
      * Get alter table option.
      *
      * @return alter table option
@@ -175,6 +188,7 @@ public interface DialectDatabaseMetaData extends DatabaseTypedSPI {
     }
     
     /**
+     * 创建 {@link DialectSQLBatchOption} 作为返回值。
      * Get SQL batch option.
      *
      * @return SQL batch option
@@ -184,6 +198,7 @@ public interface DialectDatabaseMetaData extends DatabaseTypedSPI {
     }
     
     /**
+     * 创建 {@link DefaultSQLOption} 作为返回值。
      * Get SQL option.
      *
      * @return SQL option
@@ -193,6 +208,7 @@ public interface DialectDatabaseMetaData extends DatabaseTypedSPI {
     }
     
     /**
+     * 创建 {@link DialectProtocolVersionOption} 作为返回值。
      * Get protocol version option.
      *
      * @return protocol version option
@@ -202,6 +218,7 @@ public interface DialectDatabaseMetaData extends DatabaseTypedSPI {
     }
     
     /**
+     * 创建 {@link DefaultFunctionOption} 作为返回值。
      * Get function option.
      *
      * @return function option

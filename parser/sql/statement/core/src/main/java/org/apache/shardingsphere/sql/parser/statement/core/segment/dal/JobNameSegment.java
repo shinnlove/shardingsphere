@@ -26,14 +26,17 @@ import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.Iden
 import java.util.Optional;
 
 /**
+ * 在语法树中表示 {@code JOB NAME} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Job name segment.
  */
 @RequiredArgsConstructor
 @Getter
 public final class JobNameSegment implements SQLSegment {
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     private final IdentifierValue identifier;
@@ -41,6 +44,7 @@ public final class JobNameSegment implements SQLSegment {
     private final DatabaseSegment database;
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get database.
      *
      * @return database segment

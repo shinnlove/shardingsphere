@@ -44,6 +44,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link ShowStorageUnitsStatement} 对应的 DistSQL 管理操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Show storage unit executor.
  */
 @Setter
@@ -51,17 +52,34 @@ public final class ShowStorageUnitExecutor implements DistSQLQueryExecutor<ShowS
     
     private ShardingSphereDatabase database;
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ShowStorageUnitsStatement sqlStatement) {
         return Arrays.asList("name", "type", "host", "port", "db", "connection_timeout_milliseconds", "idle_timeout_milliseconds",
                 "max_lifetime_milliseconds", "max_pool_size", "min_pool_size", "read_only", "other_attributes");
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ShowStorageUnitsStatement sqlStatement, final ContextManager contextManager) {
         return getStorageUnits(sqlStatement).entrySet().stream().map(entry -> getRow(entry.getKey(), entry.getValue())).collect(Collectors.toList());
     }
     
+    /**
+     * 取得行.
+     *
+     * @param name 名称
+     * @param storageUnit 存储单元
+     * @return 行
+     */
     private LocalDataQueryResultRow getRow(final String name, final StorageUnit storageUnit) {
         ConnectionProperties connectionProps = storageUnit.getConnectionProperties();
         DataSourcePoolProperties dataSourcePoolProps = getDataSourcePoolProperties(storageUnit);
@@ -73,6 +91,12 @@ public final class ShowStorageUnitExecutor implements DistSQLQueryExecutor<ShowS
                 getStandardProperty(poolProps, "readOnly"), customProps);
     }
     
+    /**
+     * 取得存储单元集合.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 存储单元集合
+     */
     private Map<String, StorageUnit> getStorageUnits(final ShowStorageUnitsStatement sqlStatement) {
         return getLikePattern(sqlStatement).map(optional -> database.getResourceMetaData().getStorageUnits().entrySet().stream().filter(entry -> optional.matcher(entry.getKey()).matches())
                 .collect(Collectors.toMap(Entry::getKey, Entry::getValue))).orElseGet(() -> database.getResourceMetaData().getStorageUnits());
@@ -82,6 +106,12 @@ public final class ShowStorageUnitExecutor implements DistSQLQueryExecutor<ShowS
         return sqlStatement.getLikePattern().map(optional -> Pattern.compile(RegexUtils.convertLikePatternToRegex(optional), Pattern.CASE_INSENSITIVE));
     }
     
+    /**
+     * 取得数据源连接池属性集合.
+     *
+     * @param storageUnit 存储单元
+     * @return 数据源连接池属性集合
+     */
     private DataSourcePoolProperties getDataSourcePoolProperties(final StorageUnit storageUnit) {
         DataSource dataSource = storageUnit.getDataSource();
         DataSourcePoolProperties result = DataSourcePoolPropertiesCreator.create(
@@ -96,6 +126,13 @@ public final class ShowStorageUnitExecutor implements DistSQLQueryExecutor<ShowS
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #getRow}.
+     *
+     * @param customProps custom props
+     * @param queryProps 配置属性
+     * @return 结果
+     */
     private Map<String, Object> getCustomProperties(final Map<String, Object> customProps, final Properties queryProps) {
         Map<String, Object> result = new LinkedHashMap<>(customProps);
         result.remove("dataSourceProperties");
@@ -109,6 +146,11 @@ public final class ShowStorageUnitExecutor implements DistSQLQueryExecutor<ShowS
         return standardProps.containsKey(key) && null != standardProps.get(key) ? standardProps.get(key).toString() : "";
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShowStorageUnitsStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ShowStorageUnitsStatement> getType() {
         return ShowStorageUnitsStatement.class;

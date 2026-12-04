@@ -23,6 +23,7 @@ import org.apache.shardingsphere.database.connector.core.metadata.database.enums
 import org.apache.shardingsphere.sql.parser.statement.core.enums.OrderDirection;
 
 /**
+ * 从 {@link #compareTo} 可进入数据分片的处理逻辑。
  * Compare utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

@@ -25,14 +25,16 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #planCreateRule} 可进入MCP 服务的处理逻辑。
  * Broadcast rule DistSQL planning service.
  */
 public final class BroadcastRuleDistSQLPlanningService {
     
     /**
+     * 创建 {@link RuleArtifact} 作为返回值。
      * Plan create broadcast rule artifact.
      *
-     * @param tableNames broadcast table names
+     * @param tableNames 参与语句的表名集合 (broadcast table names)
      * @return rule artifact
      */
     public RuleArtifact planCreateRule(final List<String> tableNames) {
@@ -40,15 +42,22 @@ public final class BroadcastRuleDistSQLPlanningService {
     }
     
     /**
+     * 创建 {@link RuleArtifact} 作为返回值。
      * Plan drop broadcast rule artifact.
      *
-     * @param tableNames broadcast table names
+     * @param tableNames 参与语句的表名集合 (broadcast table names)
      * @return rule artifact
      */
     public RuleArtifact planDropRule(final List<String> tableNames) {
         return new RuleArtifact(WorkflowLifecycle.OPERATION_DROP, String.format("DROP BROADCAST TABLE RULE %s", formatTableNames(tableNames)));
     }
     
+    /**
+     * 由 {@link #planCreateRule} 和 {@link #planDropRule} 复用该处理步骤.
+     *
+     * @param tableNames 参与语句的表名集合
+     * @return {@code String} 类型的结果
+     */
     private String formatTableNames(final List<String> tableNames) {
         return tableNames.stream().map(each -> {
             WorkflowSQLUtils.checkSupportedIdentifier("table", each);

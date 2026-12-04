@@ -26,6 +26,7 @@ import java.sql.Types;
 import java.util.Optional;
 
 /**
+ * 通过 {@link DialectInventoryColumnValueReader} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "openGauss"}。
  * Inventory column value reader for openGauss.
  */
 public final class OpenGaussInventoryColumnValueReader implements DialectInventoryColumnValueReader {
@@ -36,6 +37,9 @@ public final class OpenGaussInventoryColumnValueReader implements DialectInvento
     
     private static final String BOOL_DATA_TYPE = "bool";
     
+    /**
+     * 此方法实现 {@link DialectInventoryColumnValueReader#read} 定义的契约.
+     */
     @Override
     public Optional<Object> read(final ResultSet resultSet, final ResultSetMetaData metaData, final int columnIndex) throws SQLException {
         if (isMoneyType(metaData, columnIndex)) {
@@ -63,6 +67,11 @@ public final class OpenGaussInventoryColumnValueReader implements DialectInvento
         return BOOL_DATA_TYPE.equalsIgnoreCase(metaData.getColumnTypeName(columnIndex));
     }
     
+    /**
+     * 适用的数据库方言为 {@code "openGauss"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "openGauss";

@@ -21,12 +21,19 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.sharding.exception.ShardingSQLException;
 
 /**
+ * 在 数据分片 路径上报告 {@code SelectMultipleDataSourcesWithCombine} 错误。可从 {@link org.apache.shardingsphere.sharding.route.engine.checker.dml.ShardingSelectRouteContextChecker#check}
+ * 的构造位置查看触发条件。
  * Select multiple data sources with combine Exception.
  */
 public final class SelectMultipleDataSourcesWithCombineException extends ShardingSQLException {
     
     private static final long serialVersionUID = 6817787033278995625L;
     
+    /**
+     * 以 {@code XOpenSQLState.SYNTAX_ERROR} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param operation operation
+     */
     public SelectMultipleDataSourcesWithCombineException(final String operation) {
         super(XOpenSQLState.SYNTAX_ERROR, 43, "SELECT ... %s can not support route to multiple data sources.", operation);
     }

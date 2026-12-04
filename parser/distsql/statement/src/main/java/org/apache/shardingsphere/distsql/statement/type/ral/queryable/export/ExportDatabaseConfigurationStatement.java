@@ -26,6 +26,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.t
 import java.util.Optional;
 
 /**
+ * 解析后的 DistSQL 语句节点 {@code ExportDatabaseConfigurationStatement}。解析结果中的{@code filePath}、{@code attributes} 由这个节点保存。
  * Export database configuration statement.
  */
 @Getter
@@ -42,6 +43,7 @@ public final class ExportDatabaseConfigurationStatement extends QueryableRALStat
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get file path.
      *
      * @return file path

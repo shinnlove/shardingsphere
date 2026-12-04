@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.database.exception.core.exception.SQLDialectException;
 
 /**
+ * 报告 {@code InvalidPassword} 错误。
  * Invalid password exception.
  */
 @RequiredArgsConstructor

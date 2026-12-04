@@ -30,6 +30,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 
 /**
+ * MCP 服务中的{@code WorkflowSynchronizationSupport}，保存{@code validationSupport}、{@code synchronizationWindowNanos}、{@code pollIntervalNanos}。
  * Workflow synchronization support.
  */
 public final class WorkflowSynchronizationSupport {
@@ -51,6 +52,7 @@ public final class WorkflowSynchronizationSupport {
     private final long pollIntervalNanos;
     
     /**
+     * 由 {@code synchronizationWindow.toNanos()} 初始化 {@code synchronizationWindowNanos}。
      * Constructs workflow synchronization support.
      *
      * @param synchronizationWindow synchronization window spent waiting between validation attempts
@@ -89,6 +91,12 @@ public final class WorkflowSynchronizationSupport {
         throw createSynchronizationException(validationReport);
     }
     
+    /**
+     * 异常分支抛出 {@code WorkflowSynchronizationException}.
+     *
+     * @param waitNanos wait nanos
+     * @throws WorkflowSynchronizationException 命中方法体中的异常分支
+     */
     private void waitForNextValidation(final long waitNanos) {
         try {
             TimeUnit.NANOSECONDS.sleep(waitNanos);
@@ -98,11 +106,23 @@ public final class WorkflowSynchronizationSupport {
         }
     }
     
+    /**
+     * 创建 {@link WorkflowSynchronizationException} 作为返回值.
+     *
+     * @param validationReport validation report
+     * @return {@code WorkflowSynchronizationException} 类型的结果
+     */
     private WorkflowSynchronizationException createSynchronizationException(final ValidationReport validationReport) {
         return new WorkflowSynchronizationException(validationSupport.resolveValidationIssueCode(validationReport),
                 resolveFailureMessage(validationReport), validationReport.getMismatches());
     }
     
+    /**
+     * 上层入口见 {@link #createSynchronizationException}.
+     *
+     * @param validationReport validation report
+     * @return {@code String} 类型的结果
+     */
     private String resolveFailureMessage(final ValidationReport validationReport) {
         for (Map<String, Object> each : validationReport.getMismatches()) {
             String impact = Objects.toString(each.get("impact"), "").trim();

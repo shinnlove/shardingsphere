@@ -27,6 +27,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
+ * 从 {@link #findRequirements} 可进入MCP 服务的处理逻辑。
  * Mask algorithm property template service.
  */
 public final class MaskAlgorithmPropertyTemplateService {
@@ -34,9 +35,10 @@ public final class MaskAlgorithmPropertyTemplateService {
     private static final Map<String, List<AlgorithmPropertyRequirement>> MASK_TEMPLATES = createMaskTemplates();
     
     /**
+     * {@code actualAlgorithmType}为空时返回 {@code result}。
      * Find property requirements.
      *
-     * @param algorithmType primary algorithm type
+     * @param algorithmType 算法类型 (primary algorithm type)
      * @return property requirements
      */
     public List<AlgorithmPropertyRequirement> findRequirements(final String algorithmType) {
@@ -51,6 +53,11 @@ public final class MaskAlgorithmPropertyTemplateService {
         return result;
     }
     
+    /**
+     * 处理 {@code createMaskTemplates} 时使用 {@link AlgorithmPropertyRequirement}.
+     *
+     * @return 结果
+     */
     private static Map<String, List<AlgorithmPropertyRequirement>> createMaskTemplates() {
         Map<String, List<AlgorithmPropertyRequirement>> result = new LinkedHashMap<>(8, 1F);
         result.put("KEEP_FIRST_N_LAST_M", List.of(

@@ -24,6 +24,7 @@ import lombok.RequiredArgsConstructor;
 import java.util.List;
 
 /**
+ * MCP 服务中的{@code RuntimeDatabaseValidationResult}，保存{@code status}、数据库、{@code checks}。
  * Runtime database validation result.
  */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
@@ -39,9 +40,10 @@ public final class RuntimeDatabaseValidationResult {
     private final String category;
     
     /**
+     * 创建 {@link RuntimeDatabaseValidationResult} 作为返回值。
      * Create a ready validation result.
      *
-     * @param database database name
+     * @param database 数据库 (database name)
      * @param checks check results
      * @return validation result
      */
@@ -50,9 +52,10 @@ public final class RuntimeDatabaseValidationResult {
     }
     
     /**
+     * 创建 {@link RuntimeDatabaseValidationResult} 作为返回值。
      * Create a failed validation result.
      *
-     * @param database database name
+     * @param database 数据库 (database name)
      * @param checks check results
      * @param category failure category
      * @return validation result

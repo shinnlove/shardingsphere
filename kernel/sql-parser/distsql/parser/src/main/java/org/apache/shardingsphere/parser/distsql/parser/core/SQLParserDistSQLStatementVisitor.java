@@ -30,20 +30,30 @@ import org.apache.shardingsphere.sql.parser.api.visitor.SQLVisitor;
 import org.apache.shardingsphere.sql.parser.statement.core.util.IdentifierValueUtils;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitShowSQLParserRule} 处理 {@code ShowSQLParserRule} 语法分支。
  * SQL statement visitor for SQL parser DistSQL.
  */
 public final class SQLParserDistSQLStatementVisitor extends SQLParserDistSQLStatementBaseVisitor<ASTNode> implements SQLVisitor<ASTNode> {
     
+    /**
+     * 访问 {@code ShowSQLParserRule} 语法节点，构造 {@code ShowSQLParserRuleStatement}.
+     */
     @Override
     public ASTNode visitShowSQLParserRule(final ShowSQLParserRuleContext ctx) {
         return new ShowSQLParserRuleStatement();
     }
     
+    /**
+     * 将 {@code AlterSQLParserRule} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitAlterSQLParserRule(final AlterSQLParserRuleContext ctx) {
         return visit(ctx.sqlParserRuleDefinition());
     }
     
+    /**
+     * 访问 {@code SqlParserRuleDefinition} 语法节点，构造 {@code AlterSQLParserRuleStatement}.
+     */
     @Override
     public ASTNode visitSqlParserRuleDefinition(final SqlParserRuleDefinitionContext ctx) {
         CacheOptionSegment parseTreeCache = null == ctx.parseTreeCacheDefinition() ? null : visitCacheOption(ctx.parseTreeCacheDefinition().cacheOption());
@@ -51,6 +61,9 @@ public final class SQLParserDistSQLStatementVisitor extends SQLParserDistSQLStat
         return new AlterSQLParserRuleStatement(parseTreeCache, sqlStatementCache);
     }
     
+    /**
+     * 访问 {@code CacheOption} 语法节点，构造 {@code CacheOptionSegment}.
+     */
     @Override
     public CacheOptionSegment visitCacheOption(final CacheOptionContext ctx) {
         return new CacheOptionSegment(

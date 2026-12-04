@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import java.util.Arrays;
 
 /**
+ * 枚举 SQL 解析中的{@code Paren} 取值。
  * Paren of SQL.
  */
 @RequiredArgsConstructor
@@ -36,9 +37,10 @@ public enum Paren {
     private final char rightParen;
     
     /**
+     * 最终按 {@code Arrays.stream(values()).anyMatch(each -> each.leftParen == token)} 判断。
      * Judge passed token is left paren or not.
      *
-     * @param token token
+     * @param token 改写标记 (token)
      * @return is left paren or not
      */
     public static boolean isLeftParen(final char token) {

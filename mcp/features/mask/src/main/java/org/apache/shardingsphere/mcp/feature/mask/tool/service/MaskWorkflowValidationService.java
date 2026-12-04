@@ -46,6 +46,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.feature.mask.MaskMCPHandlerProvider#getWorkflowDefinitions} 构造。调用方可通过 {@link MCPWorkflowRuntimeHandler} 的契约使用该实现。
  * Mask workflow validation service.
  */
 public final class MaskWorkflowValidationService implements MCPWorkflowRuntimeHandler, MCPWorkflowApplyArtifactValidator {
@@ -54,6 +55,11 @@ public final class MaskWorkflowValidationService implements MCPWorkflowRuntimeHa
     
     private final MaskRuleInspectionService ruleInspectionService = new MaskRuleInspectionService();
     
+    /**
+     * 处理 {@code validate} 时使用 {@link ValidationReport}.
+     *
+     * @see MCPWorkflowRuntimeHandler#validate
+     */
     @Override
     public ValidationReport validate(final WorkflowContextSnapshot snapshot, final MCPFeatureQueryFacade queryFacade) {
         ValidationReport result = new ValidationReport();
@@ -64,6 +70,9 @@ public final class MaskWorkflowValidationService implements MCPWorkflowRuntimeHa
         return result;
     }
     
+    /**
+     * 此方法实现 {@link MCPWorkflowRuntimeHandler#validate} 定义的契约.
+     */
     @Override
     public List<Map<String, Object>> validate(final WorkflowContextSnapshot snapshot, final Collection<ExecutableWorkflowArtifact> artifacts) {
         List<Map<String, Object>> result = new LinkedList<>();
@@ -73,6 +82,14 @@ public final class MaskWorkflowValidationService implements MCPWorkflowRuntimeHa
         return result;
     }
     
+    /**
+     * 满足 {@code !isMaskRuleDistSQL(sql)}时提前结束本次处理.
+     *
+     * @param issues issues
+     * @param snapshot 快照
+     * @param sql SQL
+     * @param displaySql display sql
+     */
     private void addRuleDistSQLIssues(final List<Map<String, Object>> issues, final WorkflowContextSnapshot snapshot, final String sql, final String displaySql) {
         if (!isMaskRuleDistSQL(sql)) {
             return;
@@ -87,11 +104,26 @@ public final class MaskWorkflowValidationService implements MCPWorkflowRuntimeHa
         }
     }
     
+    /**
+     * 为 {@link #addRuleDistSQLIssues} 计算所需结果，返回路径使用 {@code actualSQL.startsWith("CREATE MASK RULE")}.
+     *
+     * @param sql SQL
+     * @return 条件满足时返回 true
+     */
     private boolean isMaskRuleDistSQL(final String sql) {
         String actualSQL = sql.trim().toUpperCase(Locale.ENGLISH);
         return actualSQL.startsWith("CREATE MASK RULE");
     }
     
+    /**
+     * 校验规则集合.
+     *
+     * @param snapshot 快照
+     * @param maskRules 脱敏规则集合
+     * @param validationReport validation report
+     * @param queryFacade query facade
+     * @return {@code ValidationSection} 类型的结果
+     */
     private ValidationSection validateRules(final WorkflowContextSnapshot snapshot, final List<Map<String, Object>> maskRules,
                                             final ValidationReport validationReport, final MCPFeatureQueryFacade queryFacade) {
         Optional<RuleWorkflowFeatureData> ruleFeatureData = getRuleFeatureData(snapshot);
@@ -128,10 +160,26 @@ public final class MaskWorkflowValidationService implements MCPWorkflowRuntimeHa
         return new ValidationSection(WorkflowLifecycle.STATUS_PASSED, maskedActualRule, createPassedRuleMessage(snapshot));
     }
     
+    /**
+     * 使用 Optional 表示查找结果.底层值为空时返回 Optional.empty().
+     *
+     * @param snapshot 快照
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<RuleWorkflowFeatureData> getRuleFeatureData(final WorkflowContextSnapshot snapshot) {
         return Optional.ofNullable(snapshot.getFeatureData());
     }
     
+    /**
+     * 处理 {@code validateExpectedRules} 时使用 {@link ValidationSection}.
+     *
+     * @param snapshot 快照
+     * @param expectedRules expected rules
+     * @param actualRules 实际规则集合
+     * @param validationReport validation report
+     * @param queryFacade query facade
+     * @return {@code ValidationSection} 类型的结果
+     */
     private ValidationSection validateExpectedRules(final WorkflowContextSnapshot snapshot, final List<Map<String, Object>> expectedRules, final List<Map<String, Object>> actualRules,
                                                     final ValidationReport validationReport, final MCPFeatureQueryFacade queryFacade) {
         List<Map<String, Object>> mismatches = createExpectedRuleMismatches(snapshot, expectedRules, actualRules, queryFacade);
@@ -154,6 +202,15 @@ public final class MaskWorkflowValidationService implements MCPWorkflowRuntimeHa
                 : "Mask table rule state matches the planned state.";
     }
     
+    /**
+     * 上层入口见 {@link #validateExpectedRules}.
+     *
+     * @param snapshot 快照
+     * @param expectedRules expected rules
+     * @param actualRules 实际规则集合
+     * @param queryFacade query facade
+     * @return 结果
+     */
     private List<Map<String, Object>> createExpectedRuleMismatches(final WorkflowContextSnapshot snapshot, final List<Map<String, Object>> expectedRules,
                                                                    final List<Map<String, Object>> actualRules, final MCPFeatureQueryFacade queryFacade) {
         List<Map<String, Object>> result = new LinkedList<>();
@@ -184,6 +241,14 @@ public final class MaskWorkflowValidationService implements MCPWorkflowRuntimeHa
                 .filter(each -> queryFacade.isSameIdentifier(databaseName, IdentifierScope.COLUMN, column, WorkflowRuleValueUtils.getRuleValue(each, "column"))).findFirst();
     }
     
+    /**
+     * 上层入口见 {@link #createExpectedRuleMismatches}.
+     *
+     * @param mismatches mismatches
+     * @param snapshot 快照
+     * @param expectedRule expected rule
+     * @param actualRule 实际规则
+     */
     private void addExpectedRuleValueMismatches(final List<Map<String, Object>> mismatches, final WorkflowContextSnapshot snapshot, final Map<String, Object> expectedRule,
                                                 final Map<String, Object> actualRule) {
         String expectedAlgorithmType = WorkflowRuleValueUtils.getRuleValue(expectedRule, "algorithm_type");
@@ -196,6 +261,14 @@ public final class MaskWorkflowValidationService implements MCPWorkflowRuntimeHa
         addPropertyMismatch(mismatches, snapshot, expectedRule.get("algorithm_props"), actualRule.get("algorithm_props"));
     }
     
+    /**
+     * 上层入口见 {@link #addExpectedRuleValueMismatches}.
+     *
+     * @param mismatches mismatches
+     * @param snapshot 快照
+     * @param expected expected
+     * @param actual 实际
+     */
     private void addPropertyMismatch(final List<Map<String, Object>> mismatches, final WorkflowContextSnapshot snapshot, final Object expected, final Object actual) {
         Map<String, String> expectedProperties = WorkflowAlgorithmUtils.createPropertyMap(expected);
         Map<String, String> actualProperties = WorkflowAlgorithmUtils.createPropertyMap(actual);
@@ -208,6 +281,13 @@ public final class MaskWorkflowValidationService implements MCPWorkflowRuntimeHa
                 "Mask algorithm properties do not match.", "Re-apply the intended mask rule."));
     }
     
+    /**
+     * 由 {@link #validateRules} 和 {@link #validateExpectedRules} 复用该处理步骤.
+     *
+     * @param snapshot 快照
+     * @param rules 已启用的规则
+     * @return 结果
+     */
     private List<Map<String, Object>> createMaskedRules(final WorkflowContextSnapshot snapshot, final List<Map<String, Object>> rules) {
         List<Map<String, Object>> result = new LinkedList<>();
         for (Map<String, Object> each : rules) {
@@ -219,6 +299,13 @@ public final class MaskWorkflowValidationService implements MCPWorkflowRuntimeHa
         return result;
     }
     
+    /**
+     * 取 {@code String.format} 的返回值作为本次调用结果.
+     *
+     * @param fieldName 字段名称
+     * @param value 值
+     * @return {@code String} 类型的结果
+     */
     private String formatFieldValue(final String fieldName, final Object value) {
         return String.format("%s=%s", fieldName, value);
     }

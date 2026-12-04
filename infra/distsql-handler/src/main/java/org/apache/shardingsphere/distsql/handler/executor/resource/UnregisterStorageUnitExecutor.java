@@ -40,6 +40,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link UnregisterStorageUnitStatement} 对应的 DistSQL 管理操作。通过 {@link DistSQLUpdateExecutor} 的 SPI 描述文件注册。
  * Unregister storage unit executor.
  */
 @Setter
@@ -47,6 +48,11 @@ public final class UnregisterStorageUnitExecutor implements DistSQLUpdateExecuto
     
     private ShardingSphereDatabase database;
     
+    /**
+     * 在处理过程中构造 {@link StorageUnitsOperateException}.
+     *
+     * @see DistSQLUpdateExecutor#executeUpdate
+     */
     @Override
     public void executeUpdate(final UnregisterStorageUnitStatement sqlStatement, final ContextManager contextManager) {
         if (!sqlStatement.isIfExists()) {
@@ -60,12 +66,22 @@ public final class UnregisterStorageUnitExecutor implements DistSQLUpdateExecuto
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code MissingRequiredStorageUnitsException} 说明失败原因.
+     *
+     * @param storageUnitNames 存储单元名称集合
+     */
     private void checkExisted(final Collection<String> storageUnitNames) {
         Map<String, StorageUnit> storageUnits = database.getResourceMetaData().getStorageUnits();
         Collection<String> notExistedStorageUnits = storageUnitNames.stream().filter(each -> !storageUnits.containsKey(each)).collect(Collectors.toList());
         ShardingSpherePreconditions.checkMustEmpty(notExistedStorageUnits, () -> new MissingRequiredStorageUnitsException(database.getName(), notExistedStorageUnits));
     }
     
+    /**
+     * {@code inUsedStorageUnitNames}为空时提前结束本次处理.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private void checkInUsed(final UnregisterStorageUnitStatement sqlStatement) {
         Map<String, Collection<Class<? extends ShardingSphereRule>>> inUsedStorageUnits = database.getRuleMetaData().getInUsedStorageUnitNameAndRulesMap();
         Collection<String> inUsedStorageUnitNames = inUsedStorageUnits.keySet();
@@ -79,6 +95,12 @@ public final class UnregisterStorageUnitExecutor implements DistSQLUpdateExecuto
         checkInUsedIgnoreTables(new HashSet<>(inUsedStorageUnitNames), inUsedStorageUnits, ignoreUsageCheckRules);
     }
     
+    /**
+     * 上层入口见 {@link #checkInUsed}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 结果
+     */
     private Collection<Class<? extends ShardingSphereRule>> getIgnoreUsageCheckRules(final UnregisterStorageUnitStatement sqlStatement) {
         Collection<Class<? extends ShardingSphereRule>> result = new LinkedList<>();
         for (ShardingSphereRule each : database.getRuleMetaData().getRules()) {
@@ -90,6 +112,13 @@ public final class UnregisterStorageUnitExecutor implements DistSQLUpdateExecuto
         return result;
     }
     
+    /**
+     * 校验失败的分支使用 {@code InUsedStorageUnitException} 说明失败原因.
+     *
+     * @param inUsedResourceNames in used resource names
+     * @param inUsedStorageUnits in used storage units
+     * @param ignoreShardingSphereRules ignore sharding sphere rules
+     */
     private void checkInUsedIgnoreTables(final Collection<String> inUsedResourceNames, final Map<String, Collection<Class<? extends ShardingSphereRule>>> inUsedStorageUnits,
                                          final Collection<Class<? extends ShardingSphereRule>> ignoreShardingSphereRules) {
         for (String each : inUsedResourceNames) {
@@ -99,6 +128,11 @@ public final class UnregisterStorageUnitExecutor implements DistSQLUpdateExecuto
         }
     }
     
+    /**
+     * 此实现的类型标识为 {@code UnregisterStorageUnitStatement.class}.
+     *
+     * @see DistSQLUpdateExecutor#getType
+     */
     @Override
     public Class<UnregisterStorageUnitStatement> getType() {
         return UnregisterStorageUnitStatement.class;

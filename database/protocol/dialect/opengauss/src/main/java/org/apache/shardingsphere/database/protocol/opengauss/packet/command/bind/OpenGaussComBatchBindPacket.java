@@ -31,6 +31,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 表示 {@code OpenGaussComBatchBind} 协议包。本类型的 {@link #write} 为空实现。
  * Batch bind packet for openGauss.
  */
 @Getter
@@ -48,6 +49,11 @@ public final class OpenGaussComBatchBindPacket extends OpenGaussCommandPacket {
     
     private final int eachGroupParametersCount;
     
+    /**
+     * 由 {@code payload.readInt4()} 初始化 {@code batchNum}.
+     *
+     * @param payload 协议负载
+     */
     public OpenGaussComBatchBindPacket(final PostgreSQLPacketPayload payload) {
         this.payload = payload;
         payload.readInt4();
@@ -82,6 +88,12 @@ public final class OpenGaussComBatchBindPacket extends OpenGaussCommandPacket {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #readParameterSets}.
+     *
+     * @param parameterTypes 参数类型集合
+     * @return 结果
+     */
     private List<Object> readOneGroupOfParameters(final List<PostgreSQLBinaryColumnType> parameterTypes) {
         List<Object> result = new ArrayList<>(eachGroupParametersCount);
         for (int paramIndex = 0; paramIndex < eachGroupParametersCount; paramIndex++) {
@@ -102,20 +114,44 @@ public final class OpenGaussComBatchBindPacket extends OpenGaussCommandPacket {
         return parameterFormats.isEmpty() || 0 == parameterFormats.get(paramIndex % parameterFormats.size());
     }
     
+    /**
+     * 取得文本参数列表.
+     *
+     * @param paramValueLength param value length
+     * @param paramType param type
+     * @return 文本参数列表
+     */
     private Object getTextParameters(final int paramValueLength, final PostgreSQLBinaryColumnType paramType) {
         String value = payload.getByteBuf().readCharSequence(paramValueLength, payload.getCharset()).toString();
         return paramType.getTextValueParser().parse(value);
     }
     
+    /**
+     * 取得二进制参数列表.
+     *
+     * @param paramValueLength param value length
+     * @param columnType 列类型
+     * @return 二进制参数列表
+     */
     private Object getBinaryParameters(final int paramValueLength, final PostgreSQLBinaryColumnType columnType) {
         PostgreSQLBinaryProtocolValue binaryProtocolValue = PostgreSQLBinaryProtocolValueFactory.getBinaryProtocolValue(columnType);
         return binaryProtocolValue.read(payload, paramValueLength);
     }
     
+    /**
+     * 此包的写方法为空，调用时不向协议负载追加字段.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final PostgreSQLPacketPayload payload) {
     }
     
+    /**
+     * 取得标识符.
+     *
+     * @see org.apache.shardingsphere.database.protocol.postgresql.packet.identifier.PostgreSQLIdentifierPacket#getIdentifier
+     */
     @Override
     public OpenGaussIdentifierTag getIdentifier() {
         return OpenGaussCommandPacketType.BATCH_BIND_COMMAND;

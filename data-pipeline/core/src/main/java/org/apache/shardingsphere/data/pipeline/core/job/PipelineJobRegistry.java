@@ -29,6 +29,7 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 从 {@link #add} 可进入数据管道的处理逻辑。
  * Pipeline job registry.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -37,19 +38,21 @@ public final class PipelineJobRegistry {
     private static final Map<String, PipelineJob> JOBS = new ConcurrentHashMap<>();
     
     /**
+     * 将调用交给 {@code JOBS.put}。
      * Add pipeline job.
      *
-     * @param jobId pipeline job id
-     * @param job pipeline job
+     * @param jobId 作业标识 (pipeline job id)
+     * @param job 作业 (pipeline job)
      */
     public static void add(final String jobId, final PipelineJob job) {
         JOBS.put(jobId, job);
     }
     
     /**
+     * 取 {@code JOBS.containsKey} 的返回值作为本次调用结果。
      * Judge whether pipeline job existing.
      *
-     * @param jobId pipeline job id
+     * @param jobId 作业标识 (pipeline job id)
      * @return pipeline job exists or not
      */
     public static boolean isExisting(final String jobId) {
@@ -57,9 +60,10 @@ public final class PipelineJobRegistry {
     }
     
     /**
+     * 取 {@code JOBS.get} 的返回值作为本次调用结果。
      * Get pipeline job.
      *
-     * @param jobId pipeline job id
+     * @param jobId 作业标识 (pipeline job id)
      * @return pipeline job
      */
     public static PipelineJob get(final String jobId) {
@@ -67,9 +71,10 @@ public final class PipelineJobRegistry {
     }
     
     /**
+     * {@code job}为空时提前结束本次处理。
      * Stop pipeline job.
      *
-     * @param jobId pipeline job id
+     * @param jobId 作业标识 (pipeline job id)
      */
     public static void stop(final String jobId) {
         PipelineJob job = JOBS.get(jobId);
@@ -81,10 +86,11 @@ public final class PipelineJobRegistry {
     }
     
     /**
+     * 取得条目上下文。
      * Get pipeline job item context.
      *
-     * @param jobId pipeline job id
-     * @param shardingItem sharding item
+     * @param jobId 作业标识 (pipeline job id)
+     * @param shardingItem 分片条目 (sharding item)
      * @return pipeline job item context
      */
     public static Optional<PipelineJobItemContext> getItemContext(final String jobId, final int shardingItem) {
@@ -92,9 +98,10 @@ public final class PipelineJobRegistry {
     }
     
     /**
+     * 取得分片条目集合。
      * Get sharding items.
      *
-     * @param jobId pipeline job id
+     * @param jobId 作业标识 (pipeline job id)
      * @return sharding items
      */
     public static Collection<Integer> getShardingItems(final String jobId) {

@@ -24,6 +24,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * MCP 服务中的{@code MCPClientElicitationCapabilities}，保存{@code formModeSupported}、{@code urlModeSupported}。
  * MCP client elicitation capabilities.
  */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)

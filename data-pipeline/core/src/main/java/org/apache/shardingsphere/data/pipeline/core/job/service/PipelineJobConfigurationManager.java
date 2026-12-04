@@ -32,6 +32,7 @@ import java.time.LocalDateTime;
 import java.util.Collections;
 
 /**
+ * 由 {@link PipelineJobManager#start} 构造。
  * Pipeline job configuration manager.
  */
 @RequiredArgsConstructor
@@ -40,9 +41,10 @@ public final class PipelineJobConfigurationManager {
     private final PipelineJobOption jobOption;
     
     /**
+     * 取得作业配置。
      * Get job configuration.
      *
-     * @param jobId job ID
+     * @param jobId 作业标识 (job ID)
      * @param <T> type of pipeline job configuration
      * @return pipeline job configuration
      */

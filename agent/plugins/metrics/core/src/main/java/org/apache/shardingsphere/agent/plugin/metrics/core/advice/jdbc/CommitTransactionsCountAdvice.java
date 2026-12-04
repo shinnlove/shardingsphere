@@ -18,10 +18,16 @@
 package org.apache.shardingsphere.agent.plugin.metrics.core.advice.jdbc;
 
 /**
+ * 扩展 {@link AbstractTransactionsCountAdvice}，提供 {@code CommitTransactionsCountAdvice} 的专用实现。
  * Commit transactions count advice for ShardingSphere-JDBC.
  */
 public final class CommitTransactionsCountAdvice extends AbstractTransactionsCountAdvice {
     
+    /**
+     * 返回固定值 {@code "commit"}.
+     *
+     * @see AbstractTransactionsCountAdvice#getTransactionType
+     */
     @Override
     protected String getTransactionType() {
         return "commit";

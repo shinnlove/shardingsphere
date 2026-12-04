@@ -22,6 +22,7 @@ import org.apache.shardingsphere.database.protocol.postgresql.packet.identifier.
 import org.apache.shardingsphere.database.protocol.postgresql.payload.PostgreSQLPacketPayload;
 
 /**
+ * 表示 {@code PostgreSQLCloseComplete} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * Close complete packet for PostgreSQL.
  */
 public final class PostgreSQLCloseCompletePacket extends PostgreSQLPacket {
@@ -31,6 +32,7 @@ public final class PostgreSQLCloseCompletePacket extends PostgreSQLPacket {
     private static final PostgreSQLCloseCompletePacket INSTANCE = new PostgreSQLCloseCompletePacket();
     
     /**
+     * 返回当前保存的 {@code INSTANCE}。
      * Get instance of PostgreSQL close complete packet.
      *
      * @return got instance
@@ -39,6 +41,11 @@ public final class PostgreSQLCloseCompletePacket extends PostgreSQLPacket {
         return INSTANCE;
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final PostgreSQLPacketPayload payload) {
         payload.getByteBuf().writeBytes(VALUE);

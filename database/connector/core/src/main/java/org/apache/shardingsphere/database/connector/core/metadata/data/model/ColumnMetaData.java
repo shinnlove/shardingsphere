@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.ToString;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.connector.core.metadata.data.loader.type.ColumnMetaDataLoader#load} 构造。
  * Column meta data.
  */
 @RequiredArgsConstructor

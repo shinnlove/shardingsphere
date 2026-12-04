@@ -21,6 +21,7 @@ import org.apache.shardingsphere.infra.metadata.statistics.collector.DialectTabl
 import org.apache.shardingsphere.infra.spi.annotation.SingletonSPI;
 
 /**
+ * 继承 {@link DialectTableStatisticsCollector}，声明更具体的接口契约。
  * Statistics collector for shardingsphere table.
  */
 @SingletonSPI

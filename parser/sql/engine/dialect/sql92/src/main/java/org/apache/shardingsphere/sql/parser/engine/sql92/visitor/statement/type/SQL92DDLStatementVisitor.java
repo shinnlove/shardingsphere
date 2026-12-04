@@ -63,6 +63,7 @@ import java.util.Collections;
 import java.util.LinkedList;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitCreateTable} 处理 {@code CreateTable} 语法分支。
  * DDL statement visitor for SQL92.
  */
 public final class SQL92DDLStatementVisitor extends SQL92StatementVisitor implements DDLStatementVisitor {
@@ -71,6 +72,9 @@ public final class SQL92DDLStatementVisitor extends SQL92StatementVisitor implem
         super(databaseType);
     }
     
+    /**
+     * 访问 {@code CreateTable} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitCreateTable(final CreateTableContext ctx) {
@@ -94,6 +98,9 @@ public final class SQL92DDLStatementVisitor extends SQL92StatementVisitor implem
                 .build();
     }
     
+    /**
+     * 访问 {@code CreateDefinitionClause} 语法节点，构造 {@code CollectionValue}.
+     */
     @Override
     public ASTNode visitCreateDefinitionClause(final CreateDefinitionClauseContext ctx) {
         CollectionValue<CreateDefinitionSegment> result = new CollectionValue<>();
@@ -111,6 +118,9 @@ public final class SQL92DDLStatementVisitor extends SQL92StatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code ColumnDefinition} 语法节点，构造 {@code ColumnDefinitionSegment}.
+     */
     @Override
     public ASTNode visitColumnDefinition(final ColumnDefinitionContext ctx) {
         ColumnSegment column = (ColumnSegment) visit(ctx.columnName());
@@ -126,25 +136,43 @@ public final class SQL92DDLStatementVisitor extends SQL92StatementVisitor implem
         return result;
     }
     
+    /**
+     * 取得文本.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 文本
+     */
     private String getText(final ParserRuleContext ctx) {
         return ctx.start.getInputStream().getText(new Interval(ctx.start.getStartIndex(), ctx.stop.getStopIndex()));
     }
     
+    /**
+     * 访问 {@code CheckConstraintDefinition} 语法节点，构造 {@code ConstraintDefinitionSegment}.
+     */
     @Override
     public ASTNode visitCheckConstraintDefinition(final CheckConstraintDefinitionContext ctx) {
         return new ConstraintDefinitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex());
     }
     
+    /**
+     * 访问 {@code AddConstraintSpecification} 语法节点，构造 {@code AddConstraintDefinitionSegment}.
+     */
     @Override
     public ASTNode visitAddConstraintSpecification(final AddConstraintSpecificationContext ctx) {
         return new AddConstraintDefinitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (ConstraintDefinitionSegment) visit(ctx.constraintDefinition()));
     }
     
+    /**
+     * 访问 {@code DropConstraintSpecification} 语法节点，构造 {@code DropConstraintDefinitionSegment}.
+     */
     @Override
     public ASTNode visitDropConstraintSpecification(final DropConstraintSpecificationContext ctx) {
         return new DropConstraintDefinitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (ConstraintSegment) visit(ctx.constraintDefinition().constraintName()));
     }
     
+    /**
+     * 访问 {@code ConstraintDefinition} 语法节点，构造 {@code ConstraintDefinitionSegment}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitConstraintDefinition(final ConstraintDefinitionContext ctx) {
@@ -161,11 +189,17 @@ public final class SQL92DDLStatementVisitor extends SQL92StatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code ConstraintName} 语法节点，构造 {@code ConstraintSegment}.
+     */
     @Override
     public ASTNode visitConstraintName(final ConstraintNameContext ctx) {
         return new ConstraintSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (IdentifierValue) visit(ctx.identifier()));
     }
     
+    /**
+     * 访问 {@code AlterTable} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitAlterTable(final AlterTableContext ctx) {
@@ -188,6 +222,9 @@ public final class SQL92DDLStatementVisitor extends SQL92StatementVisitor implem
         return result.build();
     }
     
+    /**
+     * 访问 {@code AlterDefinitionClause} 语法节点，构造 {@code CollectionValue}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitAlterDefinitionClause(final AlterDefinitionClauseContext ctx) {
@@ -204,6 +241,9 @@ public final class SQL92DDLStatementVisitor extends SQL92StatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code AddColumnSpecification} 语法节点，构造 {@code CollectionValue}、{@code AddColumnDefinitionSegment}.
+     */
     @Override
     public ASTNode visitAddColumnSpecification(final AddColumnSpecificationContext ctx) {
         CollectionValue<AddColumnDefinitionSegment> result = new CollectionValue<>();
@@ -214,17 +254,26 @@ public final class SQL92DDLStatementVisitor extends SQL92StatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code ModifyColumnSpecification} 语法节点，构造 {@code ModifyColumnDefinitionSegment}.
+     */
     @Override
     public ASTNode visitModifyColumnSpecification(final ModifyColumnSpecificationContext ctx) {
         // TODO visit pk and table ref
         return new ModifyColumnDefinitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (ColumnDefinitionSegment) visit(ctx.columnDefinition()));
     }
     
+    /**
+     * 访问 {@code DropColumnSpecification} 语法节点，构造 {@code DropColumnDefinitionSegment}.
+     */
     @Override
     public ASTNode visitDropColumnSpecification(final DropColumnSpecificationContext ctx) {
         return new DropColumnDefinitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), Collections.singleton((ColumnSegment) visit(ctx.columnName())));
     }
     
+    /**
+     * 访问 {@code DropTable} 语法节点，构造 {@code DropTableStatement}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitDropTable(final DropTableContext ctx) {

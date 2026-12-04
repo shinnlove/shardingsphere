@@ -28,6 +28,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 从 {@link #getTypeAndBranchTypes} 可进入数据管道的处理逻辑。
  * Database type utility.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -35,9 +36,10 @@ import java.util.LinkedList;
 public final class DatabaseTypeUtils {
     
     /**
+     * 处理 {@code getTypeAndBranchTypes} 时使用 {@link DatabaseTypeRegistry}。
      * Get type and branch types.
      *
-     * @param databaseType database type
+     * @param databaseType 数据库方言类型 (database type)
      * @return type and branch types
      */
     public static Collection<DatabaseType> getTypeAndBranchTypes(final String databaseType) {

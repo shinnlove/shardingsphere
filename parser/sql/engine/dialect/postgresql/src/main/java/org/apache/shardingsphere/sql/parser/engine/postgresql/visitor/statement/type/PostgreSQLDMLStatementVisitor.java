@@ -51,6 +51,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitCall} 处理 {@code Call} 语法分支。
  * DML statement visitor for PostgreSQL.
  */
 public final class PostgreSQLDMLStatementVisitor extends PostgreSQLStatementVisitor implements DMLStatementVisitor {
@@ -59,6 +60,9 @@ public final class PostgreSQLDMLStatementVisitor extends PostgreSQLStatementVisi
         super(databaseType);
     }
     
+    /**
+     * 访问 {@code Call} 语法节点，构造 {@code CallStatement}.
+     */
     @Override
     public ASTNode visitCall(final CallContext ctx) {
         String procedureName = ((IdentifierValue) visit(ctx.identifier())).getValue();
@@ -68,6 +72,9 @@ public final class PostgreSQLDMLStatementVisitor extends PostgreSQLStatementVisi
         return new CallStatement(getDatabaseType(), procedureName, params);
     }
     
+    /**
+     * 访问 {@code CallArgument} 语法节点，构造 {@code CommonExpressionSegment}.
+     */
     @Override
     public ASTNode visitCallArgument(final CallArgumentContext ctx) {
         if (null == ctx.positionalNotation()) {
@@ -77,11 +84,17 @@ public final class PostgreSQLDMLStatementVisitor extends PostgreSQLStatementVisi
         return visit(ctx.positionalNotation().aExpr());
     }
     
+    /**
+     * 访问 {@code DoStatement} 语法节点，构造 {@code DoStatement}.
+     */
     @Override
     public ASTNode visitDoStatement(final DoStatementContext ctx) {
         return new DoStatement(getDatabaseType(), Collections.emptyList());
     }
     
+    /**
+     * 访问 {@code Copy} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitCopy(final CopyContext ctx) {
         if (null != ctx.copyWithTableOrQuery()) {
@@ -93,6 +106,9 @@ public final class PostgreSQLDMLStatementVisitor extends PostgreSQLStatementVisi
         return visit(ctx.copyWithTableBinary());
     }
     
+    /**
+     * 访问 {@code CopyWithTableOrQuery} 语法节点，构造 {@code PostgreSQLCopyStatement}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitCopyWithTableOrQuery(final CopyWithTableOrQueryContext ctx) {
@@ -101,6 +117,12 @@ public final class PostgreSQLDMLStatementVisitor extends PostgreSQLStatementVisi
                 null == ctx.preparableStmt() ? null : extractPrepareStatementQuerySegmentFromPreparableStmt(ctx.preparableStmt()));
     }
     
+    /**
+     * 处理 {@code extractPrepareStatementQuerySegmentFromPreparableStmt} 时使用 {@link PrepareStatementQuerySegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private PrepareStatementQuerySegment extractPrepareStatementQuerySegmentFromPreparableStmt(final PreparableStmtContext ctx) {
         PrepareStatementQuerySegment result = new PrepareStatementQuerySegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex());
         if (null != ctx.select()) {
@@ -117,6 +139,9 @@ public final class PostgreSQLDMLStatementVisitor extends PostgreSQLStatementVisi
         return result;
     }
     
+    /**
+     * 访问 {@code CopyWithTableOrQueryBinaryCsv} 语法节点，构造 {@code PostgreSQLCopyStatement}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitCopyWithTableOrQueryBinaryCsv(final CopyWithTableOrQueryBinaryCsvContext ctx) {
@@ -125,6 +150,9 @@ public final class PostgreSQLDMLStatementVisitor extends PostgreSQLStatementVisi
                 null == ctx.preparableStmt() ? null : extractPrepareStatementQuerySegmentFromPreparableStmt(ctx.preparableStmt()));
     }
     
+    /**
+     * 访问 {@code CopyWithTableBinary} 语法节点，构造 {@code PostgreSQLCopyStatement}.
+     */
     @Override
     public ASTNode visitCopyWithTableBinary(final CopyWithTableBinaryContext ctx) {
         return new PostgreSQLCopyStatement(getDatabaseType(), null == ctx.qualifiedName() ? null : (SimpleTableSegment) visit(ctx.qualifiedName()), Collections.emptyList(), null);

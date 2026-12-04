@@ -32,17 +32,19 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
+ * 从 {@link #containsSystemSchema} 可进入该类型的处理逻辑。
  * System schema utility.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class SystemSchemaUtils {
     
     /**
+     * 检查是否包含系统Schema。
      * Judge whether SQL statement contains system schema.
      *
-     * @param databaseType database type
-     * @param schemaNames schema names
-     * @param database database
+     * @param databaseType 数据库方言类型 (database type)
+     * @param schemaNames Schema名称集合 (schema names)
+     * @param database 数据库 (database)
      * @return contains system schema or not
      */
     public static boolean containsSystemSchema(final DatabaseType databaseType, final Collection<String> schemaNames, final ShardingSphereDatabase database) {
@@ -60,9 +62,10 @@ public final class SystemSchemaUtils {
     }
     
     /**
+     * 处理 {@code isSystemSchema} 时使用 {@link DatabaseTypeRegistry}、{@link SystemDatabase}。
      * Judge whether schema is system schema.
      *
-     * @param database database
+     * @param database 数据库 (database)
      * @return is system schema or not
      */
     public static boolean isSystemSchema(final ShardingSphereDatabase database) {
@@ -71,9 +74,10 @@ public final class SystemSchemaUtils {
     }
     
     /**
+     * 满足 {@code 1 != projections.size()}时返回 {@code false}。
      * Judge whether query system catalog from driver or not.
      *
-     * @param databaseType database type
+     * @param databaseType 数据库方言类型 (database type)
      * @param projections projections
      * @return whether query or not
      */

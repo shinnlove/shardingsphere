@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 通过 {@link MCPDialectSQLExceptionClassifier} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "MySQL"}。
  * MCP SQL exception classifier for MySQL protocol databases.
  */
 public final class MySQLMCPDialectSQLExceptionClassifier implements MCPDialectSQLExceptionClassifier {
@@ -48,6 +49,11 @@ public final class MySQLMCPDialectSQLExceptionClassifier implements MCPDialectSQ
     
     private static final int ER_PROCACCESS_DENIED_ERROR = 1370;
     
+    /**
+     * 满足 {@code !"42000".equals(cause.getSQLState())}时返回 {@code Optional.empty()}.
+     *
+     * @see MCPDialectSQLExceptionClassifier#classify
+     */
     @Override
     public Optional<MCPJDBCErrorCategory> classify(final SQLException cause) {
         if (!"42000".equals(cause.getSQLState())) {
@@ -65,11 +71,21 @@ public final class MySQLMCPDialectSQLExceptionClassifier implements MCPDialectSQ
         }
     }
     
+    /**
+     * 此实现的类型标识为 {@code "MySQL"}.
+     *
+     * @see MCPDialectSQLExceptionClassifier#getType
+     */
     @Override
     public String getType() {
         return "MySQL";
     }
     
+    /**
+     * 取 {@code List.of} 的返回值作为本次调用结果.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#getTypeAliases
+     */
     @Override
     public Collection<Object> getTypeAliases() {
         return List.of("MariaDB");

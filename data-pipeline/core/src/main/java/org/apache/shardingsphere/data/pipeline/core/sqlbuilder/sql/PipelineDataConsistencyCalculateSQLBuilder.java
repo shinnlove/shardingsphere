@@ -28,6 +28,7 @@ import org.apache.shardingsphere.infra.metadata.identifier.DatabaseIdentifierCon
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.consistencycheck.table.calculator.CRC32TableInventoryCheckCalculator#calculate} 构造。
  * Pipeline data consistency calculate SQL builder.
  */
 public final class PipelineDataConsistencyCalculateSQLBuilder {
@@ -36,6 +37,12 @@ public final class PipelineDataConsistencyCalculateSQLBuilder {
     
     private final PipelineSQLSegmentBuilder sqlSegmentBuilder;
     
+    /**
+     * 初始化 {@code sqlSegmentBuilder}，由 {@code PipelineSQLSegmentBuilder} 承担该对象内的相应职责.
+     *
+     * @param databaseType 数据库方言类型
+     * @param identifierContext 标识符上下文
+     */
     public PipelineDataConsistencyCalculateSQLBuilder(final DatabaseType databaseType, final DatabaseIdentifierContext identifierContext) {
         dialectSQLBuilder = DatabaseTypedSPILoader.getService(DialectPipelineSQLBuilder.class, databaseType);
         sqlSegmentBuilder = new PipelineSQLSegmentBuilder(databaseType, identifierContext);

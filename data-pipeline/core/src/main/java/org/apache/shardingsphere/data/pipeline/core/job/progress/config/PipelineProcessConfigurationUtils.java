@@ -24,15 +24,17 @@ import org.apache.shardingsphere.infra.util.props.PropertiesBuilder;
 import org.apache.shardingsphere.infra.util.props.PropertiesBuilder.Property;
 
 /**
+ * 从 {@link #fillInDefaultValue} 可进入数据管道的处理逻辑。
  * Pipeline process configuration utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class PipelineProcessConfigurationUtils {
     
     /**
+     * 处理 {@code fillInDefaultValue} 时使用 {@link PipelineProcessConfiguration}、{@link PipelineReadConfiguration}。
      * Fill default value for pipeline process configuration.
      *
-     * @param originalConfig original process configuration
+     * @param originalConfig 原始配置 (original process configuration)
      * @return process configuration
      */
     public static PipelineProcessConfiguration fillInDefaultValue(final PipelineProcessConfiguration originalConfig) {

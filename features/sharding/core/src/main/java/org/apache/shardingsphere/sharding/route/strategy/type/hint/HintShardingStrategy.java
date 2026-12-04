@@ -32,6 +32,7 @@ import org.apache.shardingsphere.sharding.route.strategy.ShardingStrategy;
 import java.util.Collection;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.route.strategy.ShardingStrategyFactory#newInstance} 构造。调用方可通过 {@link ShardingStrategy} 的契约使用该实现。
  * Hint sharding strategy.
  */
 @Getter
@@ -41,12 +42,22 @@ public final class HintShardingStrategy implements ShardingStrategy {
     
     private final HintShardingAlgorithm<?> shardingAlgorithm;
     
+    /**
+     * 初始化 {@code shardingColumns}，由 {@code CaseInsensitiveSet<>} 承担该对象内的相应职责.
+     *
+     * @param shardingAlgorithm 执行分片计算的算法
+     */
     public HintShardingStrategy(final HintShardingAlgorithm<?> shardingAlgorithm) {
         ShardingSpherePreconditions.checkNotNull(shardingAlgorithm, () -> new MissingRequiredShardingConfigurationException("Hint sharding algorithm"));
         shardingColumns = new CaseInsensitiveSet<>();
         this.shardingAlgorithm = shardingAlgorithm;
     }
     
+    /**
+     * 处理 {@code doSharding} 时使用 {@link HintShardingValue}.
+     *
+     * @see ShardingStrategy#doSharding
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     @Override
     public Collection<String> doSharding(final Collection<String> availableTargetNames, final Collection<ShardingConditionValue> shardingConditionValues,

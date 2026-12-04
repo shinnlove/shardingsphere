@@ -24,6 +24,7 @@ import org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI;
 import java.util.Collection;
 
 /**
+ * 继承 {@link OrderedSPI}，声明更具体的接口契约。
  * Supported SQL checkers builder.
  * 
  * @param <T> type of rule

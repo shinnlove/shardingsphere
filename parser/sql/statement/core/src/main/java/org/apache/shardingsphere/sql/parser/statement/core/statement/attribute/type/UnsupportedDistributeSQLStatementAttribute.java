@@ -20,6 +20,7 @@ package org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.
 import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.SQLStatementAttribute;
 
 /**
+ * 扩展 {@link SQLStatementAttribute}，提供 {@code UnsupportedDistributeSQLStatementAttribute} 的专用实现。
  * Unsupported distribute SQL statement attribute.
  */
 public final class UnsupportedDistributeSQLStatementAttribute implements SQLStatementAttribute {

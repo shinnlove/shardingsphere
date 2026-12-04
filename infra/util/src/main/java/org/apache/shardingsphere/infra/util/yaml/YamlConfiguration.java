@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.infra.util.yaml;
 
 /**
+ * 保存 {@code YAML} 的 YAML 配置形态。
  * YAML configuration.
  */
 public interface YamlConfiguration {

@@ -32,6 +32,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * JDBC 驱动中的{@code VisibleColumnMapping}，保存{@code columnCount}、结果列标签与下标的映射、{@code expandProjections}。
  * Visible column mapping that resolves the authoritative result shape for a query.
  *
  * <p>This class is the single resolution point for visible column count, label-to-index mapping,
@@ -60,10 +61,11 @@ public final class VisibleColumnMapping {
     private final List<Projection> expandProjections;
     
     /**
+     * 在处理过程中构造 {@link VisibleColumnMapping}。
      * Resolve visible column mapping for a SELECT statement with derived projections.
      *
-     * @param selectStatementContext select statement context
-     * @param physicalMetaData physical result set meta data from the underlying database
+     * @param selectStatementContext 选择语句上下文 (select statement context)
+     * @param physicalMetaData 物理元数据 (physical result set meta data from the underlying database)
      * @return visible column mapping
      * @throws SQLException SQL exception
      */
@@ -82,12 +84,13 @@ public final class VisibleColumnMapping {
     }
     
     /**
+     * 满足 {@code projectionsContext.containsUnexpandedShorthandProjection()}时返回 {@code null}。
      * Resolve visible column mapping when projections are known to be fully expanded.
      *
      * <p>Returns {@code null} when the shorthand projection is unexpanded, so callers that lack
      * physical {@link ResultSetMetaData} can fall back to metadata-based resolution.</p>
      *
-     * @param selectStatementContext select statement context
+     * @param selectStatementContext 选择语句上下文 (select statement context)
      * @return visible column mapping, or {@code null} when shorthand is unexpanded
      */
     public static VisibleColumnMapping resolveIfExpanded(final SelectStatementContext selectStatementContext) {
@@ -100,9 +103,10 @@ public final class VisibleColumnMapping {
     }
     
     /**
+     * 查找投影。
      * Find the projection at the given visible column index.
      *
-     * @param columnIndex 1-based visible column index
+     * @param columnIndex 列下标 (1-based visible column index)
      * @return projection, or {@code null} when physical metadata is authoritative
      */
     public Projection findProjection(final int columnIndex) {

@@ -20,6 +20,7 @@ package org.apache.shardingsphere.mcp.core.protocol.exception;
 import org.apache.shardingsphere.mcp.api.exception.MCPInvalidRequestException;
 
 /**
+ * 在 MCP 服务 路径上报告 {@code MCPMultipleSQLStatements} 错误。可从 {@link org.apache.shardingsphere.mcp.core.tool.handler.execute.SQLStatementScanner#findStatementEndIndex} 的构造位置查看触发条件。
  * Exception for multiple SQL statements in one MCP SQL request.
  */
 public final class MCPMultipleSQLStatementsException extends MCPInvalidRequestException {

@@ -25,6 +25,7 @@ import org.apache.shardingsphere.infra.instance.util.IpUtils;
 import org.apache.shardingsphere.infra.version.ShardingSphereVersion;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.instance.metadata.InstanceMetaDataFactory#create} 构造。调用方可通过 {@link InstanceMetaData} 的契约使用该实现。
  * JDBC instance meta data.
  */
 @RequiredArgsConstructor
@@ -43,11 +44,21 @@ public final class JDBCInstanceMetaData implements InstanceMetaData {
         this(id, IpUtils.getIp(), ShardingSphereVersion.VERSION, databaseName);
     }
     
+    /**
+     * 此实现的类型标识为 {@code InstanceType.JDBC}.
+     *
+     * @see InstanceMetaData#getType
+     */
     @Override
     public InstanceType getType() {
         return InstanceType.JDBC;
     }
     
+    /**
+     * 返回当前保存的 {@code ip}.
+     *
+     * @see InstanceMetaData#getAttributes
+     */
     @Override
     public String getAttributes() {
         return ip;

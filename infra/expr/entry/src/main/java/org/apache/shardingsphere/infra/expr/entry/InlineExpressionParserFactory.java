@@ -25,6 +25,7 @@ import org.apache.shardingsphere.infra.spi.type.typed.TypedSPILoader;
 import java.util.Properties;
 
 /**
+ * 从 {@link #newInstance} 可进入该类型的处理逻辑。
  * Inline expression parser factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -62,6 +63,14 @@ public final class InlineExpressionParserFactory {
         return TypedSPILoader.getService(InlineExpressionParser.class, getTypeName(inlineExpression, typeBeginIndex, typeEndIndex), props);
     }
     
+    /**
+     * 取得类型名称.
+     *
+     * @param inlineExpression inline expression
+     * @param beginIndex begin index
+     * @param endIndex 结束索引
+     * @return 类型名称
+     */
     private static String getTypeName(final String inlineExpression, final Integer beginIndex, final Integer endIndex) {
         return beginIndex.equals(-1) || endIndex.equals(-1) ? DEFAULT_TYPE_NAME : inlineExpression.substring(beginIndex + 1, endIndex);
     }

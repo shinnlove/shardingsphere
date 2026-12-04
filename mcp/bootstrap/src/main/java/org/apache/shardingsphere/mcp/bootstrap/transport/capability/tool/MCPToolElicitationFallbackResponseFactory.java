@@ -28,6 +28,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
+ * MCP 服务中的{@code MCPToolElicitationFallbackResponseFactory}，保存{@code clarificationPolicy}。
  * MCP tool elicitation fallback response factory.
  */
 public final class MCPToolElicitationFallbackResponseFactory {
@@ -45,9 +46,10 @@ public final class MCPToolElicitationFallbackResponseFactory {
     private final MCPToolClarificationPolicy clarificationPolicy = new MCPToolClarificationPolicy();
     
     /**
+     * 在处理过程中构造 {@link MCPMapPayload}。
      * Create fallback response.
      *
-     * @param payload original payload
+     * @param payload 协议负载 (original payload)
      * @param fallbackReason fallback reason
      * @param clientCapabilities client elicitation capabilities
      * @return fallback payload
@@ -63,6 +65,12 @@ public final class MCPToolElicitationFallbackResponseFactory {
         return new MCPMapPayload(result);
     }
     
+    /**
+     * 上层入口见 {@link #create}.
+     *
+     * @param payload 协议负载
+     * @return 结果
+     */
     private List<Map<String, Object>> createSanitizedClarificationQuestions(final Map<String, Object> payload) {
         Object clarificationQuestions = payload.get(MCPPayloadFieldNames.CLARIFICATION_QUESTIONS);
         if (!(clarificationQuestions instanceof List<?> questions)) {
@@ -77,6 +85,12 @@ public final class MCPToolElicitationFallbackResponseFactory {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #createSanitizedClarificationQuestions}.
+     *
+     * @param question question
+     * @return 结果
+     */
     private Map<String, Object> createSanitizedClarificationQuestion(final Map<?, ?> question) {
         Map<String, Object> result = new LinkedHashMap<>(4, 1F);
         result.put(MCPPayloadFieldNames.FIELD, Objects.toString(question.get(MCPPayloadFieldNames.FIELD), ""));
@@ -86,6 +100,11 @@ public final class MCPToolElicitationFallbackResponseFactory {
         return result;
     }
     
+    /**
+     * 为 {@link #create} 计算所需结果，返回路径使用 {@code List.of(result)}.
+     *
+     * @return 结果集合，元素类型为 {@code Map<String,Object>}
+     */
     private List<Map<String, Object>> createSensitiveNextActions() {
         Map<String, Object> result = new LinkedHashMap<>(4, 1F);
         result.put("order", 1);
@@ -95,6 +114,13 @@ public final class MCPToolElicitationFallbackResponseFactory {
         return List.of(result);
     }
     
+    /**
+     * 上层入口见 {@link #create}.
+     *
+     * @param clientCapabilities client capabilities
+     * @param selectedInteraction selected interaction
+     * @return 结果
+     */
     private Map<String, Object> createElicitationSupportPayload(final MCPClientElicitationCapabilities clientCapabilities, final String selectedInteraction) {
         Map<String, Object> result = new LinkedHashMap<>(3, 1F);
         result.put(FORM_MODE_FIELD, clientCapabilities.isFormModeSupported());

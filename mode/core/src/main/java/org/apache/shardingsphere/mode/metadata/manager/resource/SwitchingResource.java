@@ -29,6 +29,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
+ * 由 {@link ResourceSwitchManager#createByUnregisterStorageUnit} 构造。
  * Switching resource.
  */
 @RequiredArgsConstructor

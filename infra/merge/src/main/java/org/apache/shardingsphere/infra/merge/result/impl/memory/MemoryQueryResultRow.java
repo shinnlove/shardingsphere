@@ -24,6 +24,7 @@ import org.apache.shardingsphere.infra.executor.sql.execute.result.query.QueryRe
 import java.sql.SQLException;
 
 /**
+ * 结果归并中的{@code MemoryQueryResultRow}，保存待转换的数据。
  * Memory query result row.
  */
 @RequiredArgsConstructor
@@ -31,6 +32,12 @@ public final class MemoryQueryResultRow {
     
     private final Object[] data;
     
+    /**
+     * 由 {@code load(queryResult)} 初始化 {@code data}.
+     *
+     * @param queryResult 单个查询结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     public MemoryQueryResultRow(final QueryResult queryResult) throws SQLException {
         data = load(queryResult);
     }

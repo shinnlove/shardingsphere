@@ -31,6 +31,7 @@ import java.util.Collections;
 import java.util.Optional;
 
 /**
+ * Agent 插件中的{@code SQLParseCountAdvice}，保存配置对象。
  * SQL parse count advice.
  */
 public final class SQLParseCountAdvice extends AbstractInstanceMethodAdvice {
@@ -38,11 +39,22 @@ public final class SQLParseCountAdvice extends AbstractInstanceMethodAdvice {
     private final MetricConfiguration config = new MetricConfiguration("parsed_sql_total",
             MetricCollectorType.COUNTER, "Total count of parsed SQL", Collections.singletonList("type"), Collections.emptyMap());
     
+    /**
+     * 在此实现中调用 {@code ifPresent}.
+     *
+     * @see org.apache.shardingsphere.agent.api.advice.type.InstanceMethodAdvice#afterMethod
+     */
     @Override
     public void afterMethod(final TargetAdviceObject target, final TargetAdviceMethod method, final Object[] args, final Object result, final String pluginType) {
         getSQLType((SQLStatement) result).ifPresent(optional -> MetricsCollectorRegistry.<CounterMetricsCollector>get(config, pluginType).inc(optional));
     }
     
+    /**
+     * 取得SQL类型.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<String> getSQLType(final SQLStatement sqlStatement) {
         return Optional.of(SQLStatementUtils.getType(sqlStatement).name());
     }

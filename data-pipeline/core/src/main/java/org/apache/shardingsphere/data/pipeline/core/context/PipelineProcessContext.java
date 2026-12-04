@@ -20,6 +20,7 @@ package org.apache.shardingsphere.data.pipeline.core.context;
 import org.apache.shardingsphere.data.pipeline.core.job.progress.config.PipelineProcessConfiguration;
 
 /**
+ * 定义 数据管道中的扩展契约。可从实现 {@link TransmissionProcessContext} 进入具体处理。
  * Pipeline process context.
  */
 public interface PipelineProcessContext extends AutoCloseable {

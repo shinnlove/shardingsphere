@@ -24,6 +24,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.generic.table
 import java.util.Collection;
 
 /**
+ * 数据分片中的{@code DropShardingTableRuleStatement}，保存参与语句的表名集合。
  * Drop sharding table rule statement.
  */
 @Getter

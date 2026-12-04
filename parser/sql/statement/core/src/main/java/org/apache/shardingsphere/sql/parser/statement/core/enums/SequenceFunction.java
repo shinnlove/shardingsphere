@@ -23,6 +23,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 枚举 SQL 解析中的{@code SequenceFunction} 取值。
  * Sequence function.
  */
 public enum SequenceFunction {
@@ -37,9 +38,10 @@ public enum SequenceFunction {
     }
     
     /**
+     * 使用 Optional 表示查找结果。底层值为空时返回 Optional.empty()。
      * Get sequence function value from text.
      *
-     * @param text text
+     * @param text 文本 (text)
      * @return sequence function value
      */
     public static Optional<SequenceFunction> valueFrom(final String text) {

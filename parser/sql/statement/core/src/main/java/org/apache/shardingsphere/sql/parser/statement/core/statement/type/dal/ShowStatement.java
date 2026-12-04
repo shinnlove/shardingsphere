@@ -21,6 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 
 /**
+ * 表示 {@code SHOW} 的语句模型。解析结果中的{@code name} 由这个节点保存。
  * Show statement.
  */
 @Getter
@@ -28,6 +29,12 @@ public final class ShowStatement extends DALStatement {
     
     private final String name;
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param name 名称
+     */
     public ShowStatement(final DatabaseType databaseType, final String name) {
         super(databaseType);
         this.name = name;

@@ -26,17 +26,19 @@ import org.apache.shardingsphere.mask.spi.MaskAlgorithm;
 import java.util.Properties;
 
 /**
+ * 从 {@link #checkSingleChar} 可进入数据脱敏的处理逻辑。
  * Mask algorithm properties checker.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class MaskAlgorithmPropertiesChecker {
     
     /**
+     * 校验失败的分支使用 {@code AlgorithmInitializationException} 说明失败原因。
      * Check single char.
      *
-     * @param props properties to be checked
+     * @param props 配置属性 (properties to be checked)
      * @param propKey properties key to be checked
-     * @param algorithm mask algorithm
+     * @param algorithm 算法 (mask algorithm)
      */
     public static void checkSingleChar(final Properties props, final String propKey, final MaskAlgorithm<?, ?> algorithm) {
         checkRequired(props, propKey, algorithm);
@@ -44,11 +46,12 @@ public final class MaskAlgorithmPropertiesChecker {
     }
     
     /**
+     * 校验失败的分支使用 {@code AlgorithmInitializationException} 说明失败原因。
      * Check at least one char.
      *
-     * @param props properties to be checked
+     * @param props 配置属性 (properties to be checked)
      * @param propKey properties key to be checked
-     * @param algorithm mask algorithm
+     * @param algorithm 算法 (mask algorithm)
      */
     public static void checkAtLeastOneChar(final Properties props, final String propKey, final MaskAlgorithm<?, ?> algorithm) {
         checkRequired(props, propKey, algorithm);
@@ -56,11 +59,12 @@ public final class MaskAlgorithmPropertiesChecker {
     }
     
     /**
+     * 校验失败的分支使用 {@code AlgorithmInitializationException} 说明失败原因。
      * check positive integer.
      *
-     * @param props properties to be checked
+     * @param props 配置属性 (properties to be checked)
      * @param propKey properties key to be checked
-     * @param algorithm mask algorithm
+     * @param algorithm 算法 (mask algorithm)
      * @throws AlgorithmInitializationException algorithm initialization exception
      */
     public static void checkPositiveInteger(final Properties props, final String propKey, final MaskAlgorithm<?, ?> algorithm) {
@@ -74,11 +78,12 @@ public final class MaskAlgorithmPropertiesChecker {
     }
     
     /**
+     * 校验失败的分支使用 {@code AlgorithmInitializationException} 说明失败原因。
      * check not negative integer.
      *
-     * @param props properties to be checked
+     * @param props 配置属性 (properties to be checked)
      * @param propKey properties key to be checked
-     * @param algorithm mask algorithm
+     * @param algorithm 算法 (mask algorithm)
      * @throws AlgorithmInitializationException algorithm initialization exception
      */
     public static void checkNotNegativeInteger(final Properties props, final String propKey, final MaskAlgorithm<?, ?> algorithm) {
@@ -91,6 +96,13 @@ public final class MaskAlgorithmPropertiesChecker {
         }
     }
     
+    /**
+     * 将调用交给 {@code ShardingSpherePreconditions.checkContainsKey}.
+     *
+     * @param props 配置属性
+     * @param requiredPropKey required prop key
+     * @param algorithm 算法
+     */
     private static void checkRequired(final Properties props, final String requiredPropKey, final MaskAlgorithm<?, ?> algorithm) {
         ShardingSpherePreconditions.checkContainsKey(props, requiredPropKey, () -> new AlgorithmInitializationException(algorithm, "%s is required", requiredPropKey));
     }

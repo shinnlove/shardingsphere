@@ -37,6 +37,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 同时保留用户请求的窗口和下推分片时需要读取的范围。归并阶段仍要按原始 offset、rowCount 输出最终页。
  * Pagination context.
  */
 public final class PaginationContext {
@@ -44,14 +45,25 @@ public final class PaginationContext {
     @Getter
     private final boolean hasPagination;
     
+    /** 分页偏移的语法片段.  */
     private final PaginationValueSegment offsetSegment;
     
+    /** 分页条数的语法片段.  */
     private final PaginationValueSegment rowCountSegment;
     
+    /** 请求指定的原始偏移.  */
     private final Long actualOffset;
     
+    /** 请求指定的原始行数.  */
     private final Long actualRowCount;
     
+    /**
+     * 构造时同时保存分页偏移的语法片段与分页条数的语法片段.
+     *
+     * @param offsetSegment 分页偏移的语法片段
+     * @param rowCountSegment 分页条数的语法片段
+     * @param params 当前调用的参数列表
+     */
     public PaginationContext(final PaginationValueSegment offsetSegment, final PaginationValueSegment rowCountSegment, final List<Object> params) {
         hasPagination = null != offsetSegment || null != rowCountSegment;
         this.offsetSegment = offsetSegment;
@@ -60,6 +72,13 @@ public final class PaginationContext {
         actualRowCount = null == rowCountSegment ? null : getValue(rowCountSegment, params);
     }
     
+    /**
+     * 取得值.
+     *
+     * @param paginationValueSegment 分页值片段
+     * @param params 当前调用的参数列表
+     * @return 值
+     */
     private Long getValue(final PaginationValueSegment paginationValueSegment, final List<Object> params) {
         if (paginationValueSegment instanceof ParameterMarkerPaginationValueSegment) {
             Object obj = null == params || params.isEmpty() ? 0L : params.get(((ParameterMarkerPaginationValueSegment) paginationValueSegment).getParameterIndex());
@@ -77,6 +96,12 @@ public final class PaginationContext {
         return ((NumberLiteralPaginationValueSegment) paginationValueSegment).getValue();
     }
     
+    /**
+     * 取得长整数值.
+     *
+     * @param value 值
+     * @return 长整数值
+     */
     private Long getLongValue(final Object value) {
         if (value instanceof Number) {
             return ((Number) value).longValue();
@@ -87,6 +112,13 @@ public final class PaginationContext {
         return Long.parseLong(value.toString());
     }
     
+    /**
+     * 由 {@link #getValue} 和 {@link #getValueFromBinaryOperationExpression} 复用该处理步骤.
+     *
+     * @param expressionSegment 表达式片段
+     * @param params 当前调用的参数列表
+     * @return 值来源于表达式
+     */
     private Long getValueFromExpression(final ExpressionSegment expressionSegment, final List<Object> params) {
         if (expressionSegment instanceof BinaryOperationExpression) {
             return getValueFromBinaryOperationExpression((BinaryOperationExpression) expressionSegment, params);
@@ -97,6 +129,13 @@ public final class PaginationContext {
         return null;
     }
     
+    /**
+     * 满足 {@code null == left || null == right}时返回 {@code null}.
+     *
+     * @param binaryOperationExpression binary operation expression
+     * @param params 当前调用的参数列表
+     * @return {@code Long} 类型的结果
+     */
     private Long getValueFromBinaryOperationExpression(final BinaryOperationExpression binaryOperationExpression, final List<Object> params) {
         Long left = getValueFromExpression(binaryOperationExpression.getLeft(), params);
         Long right = getValueFromExpression(binaryOperationExpression.getRight(), params);
@@ -117,6 +156,13 @@ public final class PaginationContext {
         }
     }
     
+    /**
+     * 满足 {@code null != caseWhenExpression.getCaseExpr()}时返回 {@code null}.
+     *
+     * @param caseWhenExpression case when expression
+     * @param params 当前调用的参数列表
+     * @return {@code Long} 类型的结果
+     */
     private Long getValueFromCaseWhenExpression(final CaseWhenExpression caseWhenExpression, final List<Object> params) {
         if (null != caseWhenExpression.getCaseExpr()) {
             return null;
@@ -133,6 +179,13 @@ public final class PaginationContext {
         return null == caseWhenExpression.getElseExpr() ? null : getValueFromExpression(caseWhenExpression.getElseExpr(), params);
     }
     
+    /**
+     * 上层入口见 {@link #getValueFromCaseWhenExpression}.
+     *
+     * @param expressionSegment 表达式片段
+     * @param params 当前调用的参数列表
+     * @return 布尔值值来源于表达式
+     */
     private Boolean getBooleanValueFromExpression(final ExpressionSegment expressionSegment, final List<Object> params) {
         if (expressionSegment instanceof LiteralExpressionSegment) {
             Object literals = ((LiteralExpressionSegment) expressionSegment).getLiterals();
@@ -149,6 +202,7 @@ public final class PaginationContext {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get offset segment.
      *
      * @return offset segment
@@ -158,6 +212,7 @@ public final class PaginationContext {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get row count segment.
      *
      * @return row count segment
@@ -167,6 +222,7 @@ public final class PaginationContext {
     }
     
     /**
+     * 取得请求指定的原始偏移。
      * Get actual offset.
      *
      * @return actual offset
@@ -179,6 +235,7 @@ public final class PaginationContext {
     }
     
     /**
+     * 分页条数的语法片段为空时返回 {@code Optional.empty()}。
      * Get actual row count.
      *
      * @return actual row count
@@ -191,6 +248,7 @@ public final class PaginationContext {
     }
     
     /**
+     * 取得偏移量参数位置。
      * Get offset parameter index.
      *
      * @return offset parameter index
@@ -201,6 +259,7 @@ public final class PaginationContext {
     }
     
     /**
+     * 取得行数参数位置。
      * Get row count parameter index.
      *
      * @return row count parameter index
@@ -213,6 +272,7 @@ public final class PaginationContext {
     }
     
     /**
+     * 返回固定值 {@code 0L}。
      * Get revised offset.
      *
      * @return revised offset
@@ -222,9 +282,10 @@ public final class PaginationContext {
     }
     
     /**
+     * 满足 {@code isMaxRowCount(selectStatementContext)}时返回 {@code Integer.MAX_VALUE}。
      * Get revised row count.
      *
-     * @param selectStatementContext select statement context
+     * @param selectStatementContext 选择语句上下文 (select statement context)
      * @return revised row count
      */
     public long getRevisedRowCount(final SelectStatementContext selectStatementContext) {

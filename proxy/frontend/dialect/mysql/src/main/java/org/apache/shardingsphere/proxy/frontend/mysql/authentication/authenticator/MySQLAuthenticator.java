@@ -20,6 +20,7 @@ package org.apache.shardingsphere.proxy.frontend.mysql.authentication.authentica
 import org.apache.shardingsphere.authentication.Authenticator;
 
 /**
+ * 定义 Proxy 前端协议中的扩展契约。可从实现 {@link org.apache.shardingsphere.proxy.frontend.mysql.authentication.authenticator.impl.MySQLClearPasswordAuthenticator} 进入具体处理。
  * MySQL authenticator.
  */
 public interface MySQLAuthenticator extends Authenticator {

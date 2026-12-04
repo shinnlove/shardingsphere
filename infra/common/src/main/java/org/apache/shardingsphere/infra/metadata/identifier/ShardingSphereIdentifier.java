@@ -23,6 +23,7 @@ import lombok.Getter;
 import java.util.Objects;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.metadata.database.schema.model.ShardingSphereTable#createColumns} 构造。
  * ShardingSphere identifier.
  */
 public final class ShardingSphereIdentifier {
@@ -41,6 +42,7 @@ public final class ShardingSphereIdentifier {
     }
     
     /**
+     * 取得值。
      * Get identifier value.
      *
      * @return identifier value
@@ -49,6 +51,9 @@ public final class ShardingSphereIdentifier {
         return null == value ? null : value.toString();
     }
     
+    /**
+     * 满足 {@code !(obj instanceof ShardingSphereIdentifier)}时返回 {@code false}.
+     */
     @Override
     public boolean equals(final Object obj) {
         if (!(obj instanceof ShardingSphereIdentifier)) {
@@ -75,6 +80,9 @@ public final class ShardingSphereIdentifier {
         return null == value ? 0 : value.hashCode();
     }
     
+    /**
+     * 取 {@code getValue} 的返回值作为本次调用结果.
+     */
     @Override
     public String toString() {
         return getValue();

@@ -27,6 +27,8 @@ import java.util.Collection;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.rewrite.sql.token.keygen.generator.GeneratedKeyForUseDefaultInsertColumnsTokenGenerator#generateSQLToken} 构造。调用方可通过 {@link SQLToken}
+ * 的契约使用该实现。
  * Default insert columns token.
  */
 @Getter
@@ -53,6 +55,11 @@ public final class UseDefaultInsertColumnsToken extends SQLToken implements Atta
         return columns.isEmpty() ? "" : "(" + String.join(", ", getColumnNames()) + ")";
     }
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @return 列名集合
+     */
     private Collection<String> getColumnNames() {
         Collection<String> result = new ArrayList<>(columns.size());
         for (String each : columns) {
@@ -61,6 +68,11 @@ public final class UseDefaultInsertColumnsToken extends SQLToken implements Atta
         return result;
     }
     
+    /**
+     * 取得片段结束位置.
+     *
+     * @see SQLToken#getStopIndex
+     */
     @Override
     public int getStopIndex() {
         return getStartIndex();

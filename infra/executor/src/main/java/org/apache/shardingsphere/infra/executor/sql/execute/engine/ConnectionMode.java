@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.infra.executor.sql.execute.engine;
 
 /**
+ * 枚举 物理 SQL 执行中的{@code ConnectionMode} 取值。
  * Connection Mode.
  */
 public enum ConnectionMode {

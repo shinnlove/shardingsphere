@@ -21,11 +21,13 @@ import org.apache.shardingsphere.infra.config.rule.RuleConfiguration;
 import org.apache.shardingsphere.infra.rule.attribute.RuleAttributes;
 
 /**
+ * 定义 扩展契约。可从实现 {@link org.apache.shardingsphere.infra.rule.scope.GlobalRule} 进入具体处理。
  * ShardingSphere rule.
  */
 public interface ShardingSphereRule {
     
     /**
+     * 取得配置。
      * Get rule configuration.
      *
      * @return rule configuration
@@ -33,6 +35,7 @@ public interface ShardingSphereRule {
     RuleConfiguration getConfiguration();
     
     /**
+     * 创建 {@link RuleAttributes} 作为返回值。
      * Get rule attributes.
      *
      * @return rule attributes
@@ -42,6 +45,7 @@ public interface ShardingSphereRule {
     }
     
     /**
+     * 取得顺序。
      * Get rule order.
      *
      * @return rule order

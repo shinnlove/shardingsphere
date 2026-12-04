@@ -30,15 +30,17 @@ import org.apache.shardingsphere.data.pipeline.cdc.protocol.response.StreamDataR
 import org.apache.shardingsphere.data.pipeline.core.exception.param.PipelineInvalidParameterException;
 
 /**
+ * 从 {@link #failed} 可进入数据管道的处理逻辑。
  * CDC response utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class CDCResponseUtils {
     
     /**
+     * 取 {@code succeed} 的返回值作为本次调用结果。
      * Succeed response.
      *
-     * @param requestId request ID
+     * @param requestId 请求标识 (request ID)
      * @return CDC response
      */
     public static CDCResponse succeed(final String requestId) {
@@ -46,11 +48,12 @@ public final class CDCResponseUtils {
     }
     
     /**
+     * 校验失败的分支使用 {@code PipelineInvalidParameterException} 说明失败原因。
      * Succeed response.
      *
-     * @param requestId request ID
-     * @param responseCase response case
-     * @param response response
+     * @param requestId 请求标识 (request ID)
+     * @param responseCase 响应大小写 (response case)
+     * @param response 响应 (response)
      * @return succeed response builder
      * @throws PipelineInvalidParameterException pipeline invalid parameter exception
      */

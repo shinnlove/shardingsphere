@@ -32,6 +32,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 表示 {@code PostgreSQLComParse} 协议包。本类型的 {@link #write} 为空实现。
  * Command parse packet for PostgreSQL.
  */
 @Getter
@@ -46,6 +47,11 @@ public final class PostgreSQLComParsePacket extends PostgreSQLCommandPacket impl
     
     private final HintValueContext hintValueContext;
     
+    /**
+     * 由 {@code payload.readStringNul()} 初始化 {@code statementId}.
+     *
+     * @param payload 协议负载
+     */
     public PostgreSQLComParsePacket(final PostgreSQLPacketPayload payload) {
         this.payload = payload;
         payload.readInt4();
@@ -56,6 +62,7 @@ public final class PostgreSQLComParsePacket extends PostgreSQLCommandPacket impl
     }
     
     /**
+     * 读取参数类型集合。
      * Read parameter types from Parse message.
      *
      * @return types of parameters
@@ -69,15 +76,30 @@ public final class PostgreSQLComParsePacket extends PostgreSQLCommandPacket impl
         return result;
     }
     
+    /**
+     * 此包的写方法为空，调用时不向协议负载追加字段.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final PostgreSQLPacketPayload payload) {
     }
     
+    /**
+     * 返回SQL.
+     *
+     * @see SQLReceivedPacket#getSQL
+     */
     @Override
     public String getSQL() {
         return sql;
     }
     
+    /**
+     * 取得标识符.
+     *
+     * @see org.apache.shardingsphere.database.protocol.postgresql.packet.identifier.PostgreSQLIdentifierPacket#getIdentifier
+     */
     @Override
     public PostgreSQLIdentifierTag getIdentifier() {
         return PostgreSQLCommandPacketType.PARSE_COMMAND;

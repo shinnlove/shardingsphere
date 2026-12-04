@@ -24,6 +24,7 @@ import org.apache.shardingsphere.distsql.statement.type.rdl.rule.database.type.A
 import java.util.Collection;
 
 /**
+ * 单表规则中的{@code UnloadSingleTableStatement}，保存{@code isUnloadAllTables}、{@code tables}。
  * Unload single table statement.
  */
 @RequiredArgsConstructor

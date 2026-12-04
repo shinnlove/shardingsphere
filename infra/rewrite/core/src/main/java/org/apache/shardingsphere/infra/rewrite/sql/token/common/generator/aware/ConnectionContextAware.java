@@ -20,14 +20,16 @@ package org.apache.shardingsphere.infra.rewrite.sql.token.common.generator.aware
 import org.apache.shardingsphere.infra.session.connection.ConnectionContext;
 
 /**
+ * 定义 SQL 改写中的{@code ConnectionContextAware} 契约。
  * Connection context aware.
  */
 public interface ConnectionContextAware {
     
     /**
+     * 设置连接上下文。
      * Set connection context.
      *
-     * @param connectionContext connection context
+     * @param connectionContext 连接级上下文 (connection context)
      */
     void setConnectionContext(ConnectionContext connectionContext);
 }

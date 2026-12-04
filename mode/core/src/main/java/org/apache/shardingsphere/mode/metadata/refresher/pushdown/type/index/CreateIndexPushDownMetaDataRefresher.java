@@ -41,10 +41,16 @@ import java.util.Collections;
 import java.util.stream.Collectors;
 
 /**
+ * 通过 {@link PushDownMetaDataRefresher} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code CreateIndexStatement.class}。
  * Create index push down meta data refresher.
  */
 public final class CreateIndexPushDownMetaDataRefresher implements PushDownMetaDataRefresher<CreateIndexStatement> {
     
+    /**
+     * 处理 {@code refresh} 时使用 {@link ShardingSphereTable}、{@link ShardingSphereIndex}.
+     *
+     * @see PushDownMetaDataRefresher#refresh
+     */
     @Override
     public void refresh(final MetaDataManagerPersistService metaDataManagerPersistService, final ShardingSphereDatabase database, final String logicDataSourceName,
                         final String schemaName, final DatabaseType databaseType, final CreateIndexStatement sqlStatement, final ConfigurationProperties props) {
@@ -65,6 +71,11 @@ public final class CreateIndexPushDownMetaDataRefresher implements PushDownMetaD
         metaDataManagerPersistService.alterTables(database, schemaName, Collections.singleton(newTable));
     }
     
+    /**
+     * 此实现的类型标识为 {@code CreateIndexStatement.class}.
+     *
+     * @see PushDownMetaDataRefresher#getType
+     */
     @Override
     public Class<CreateIndexStatement> getType() {
         return CreateIndexStatement.class;

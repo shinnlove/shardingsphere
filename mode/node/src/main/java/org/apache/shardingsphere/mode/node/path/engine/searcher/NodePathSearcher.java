@@ -27,6 +27,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
+ * 从 {@link #find} 可进入运行模式与元数据治理的处理逻辑。
  * Node path searcher.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -35,9 +36,10 @@ public final class NodePathSearcher {
     private static final String START_PATTERN = "^";
     
     /**
+     * 可从本类的 {@link #get} 跟入此方法.
      * Find node segment.
      *
-     * @param path to be searched path
+     * @param path 路径 (to be searched path)
      * @param criteria node path search criteria
      * @return found node segment
      */
@@ -68,6 +70,13 @@ public final class NodePathSearcher {
         return createPattern(criteria.getSearchExample(), criteria.isContainsChildPath()).matcher(path).find();
     }
     
+    /**
+     * 创建匹配模式.
+     *
+     * @param searchExample search example
+     * @param containsChildPath contains child path
+     * @return {@code Pattern} 类型的结果
+     */
     private static Pattern createPattern(final NodePath searchExample, final boolean containsChildPath) {
         String endPattern = containsChildPath ? "?" : "$";
         return Pattern.compile(START_PATTERN + NodePathGenerator.toPath(searchExample) + endPattern, Pattern.CASE_INSENSITIVE);

@@ -41,6 +41,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 联邦查询中的{@code SQLFederationResultSetMetaData}，保存{@code sqlFederationSchema}、{@code typeFactory}、{@code expandProjections}。
  * SQL federation result set meta data.
  */
 public final class SQLFederationResultSetMetaData extends SQLFederationWrapperAdapter implements ResultSetMetaData {
@@ -70,26 +71,41 @@ public final class SQLFederationResultSetMetaData extends SQLFederationWrapperAd
         this.columnTypeConverter = columnTypeConverter;
     }
     
+    /**
+     * 委托给 {@code indexAndColumnLabels.size} 并返回其结果.
+     */
     @Override
     public int getColumnCount() {
         return indexAndColumnLabels.size();
     }
     
+    /**
+     * 此实现对 {@code isAutoIncrement} 的判断固定为 {@code false}.
+     */
     @Override
     public boolean isAutoIncrement(final int column) {
         return false;
     }
     
+    /**
+     * 此实现对 {@code isCaseSensitive} 的判断固定为 {@code false}.
+     */
     @Override
     public boolean isCaseSensitive(final int column) {
         return false;
     }
     
+    /**
+     * 此实现对 {@code isSearchable} 的判断固定为 {@code false}.
+     */
     @Override
     public boolean isSearchable(final int column) {
         return false;
     }
     
+    /**
+     * 此实现对 {@code isCurrency} 的判断固定为 {@code false}.
+     */
     @Override
     public boolean isCurrency(final int column) {
         return false;
@@ -101,31 +117,49 @@ public final class SQLFederationResultSetMetaData extends SQLFederationWrapperAd
         return !table.isPresent() || table.get().getRowType(typeFactory).isNullable() ? columnNullable : columnNoNulls;
     }
     
+    /**
+     * 此实现对 {@code isSigned} 的判断固定为 {@code true}.
+     */
     @Override
     public boolean isSigned(final int column) {
         return true;
     }
     
+    /**
+     * 实现中调用 {@code orElse}.
+     */
     @Override
     public int getColumnDisplaySize(final int column) {
         return findTableName(column).flatMap(optional -> Optional.ofNullable(sqlFederationSchema.tables().get(optional))).map(optional -> optional.getRowType(typeFactory).getPrecision()).orElse(0);
     }
     
+    /**
+     * 取得结果列标签.
+     */
     @Override
     public String getColumnLabel(final int column) {
         return indexAndColumnLabels.size() < column ? resultColumnType.getFieldList().get(column - 1).getName() : indexAndColumnLabels.get(column);
     }
     
+    /**
+     * 取得列名.
+     */
     @Override
     public String getColumnName(final int column) {
         return expandProjections.size() < column ? resultColumnType.getFieldList().get(column - 1).getName() : expandProjections.get(column - 1).getColumnName();
     }
     
+    /**
+     * 取得Schema名.
+     */
     @Override
     public String getSchemaName(final int column) {
         return DefaultDatabase.LOGIC_NAME;
     }
     
+    /**
+     * 处理 {@code getPrecision}，将结果作为 {@code int} 交还调用方.
+     */
     @Override
     public int getPrecision(final int column) {
         Optional<Table> table = findTableName(column).flatMap(optional -> Optional.ofNullable(sqlFederationSchema.tables().get(optional)));
@@ -138,16 +172,25 @@ public final class SQLFederationResultSetMetaData extends SQLFederationWrapperAd
         return !table.isPresent() || RelDataType.SCALE_NOT_SPECIFIED == table.get().getRowType(typeFactory).getScale() ? 0 : table.get().getRowType(typeFactory).getScale();
     }
     
+    /**
+     * 取得表名.
+     */
     @Override
     public String getTableName(final int column) {
         return findTableName(column).orElse("");
     }
     
+    /**
+     * 从 {@code DefaultDatabase.LOGIC_NAME} 取得结果.
+     */
     @Override
     public String getCatalogName(final int column) {
         return DefaultDatabase.LOGIC_NAME;
     }
     
+    /**
+     * 取得列类型.
+     */
     @Override
     public int getColumnType(final int column) {
         RelDataType relDataType = resultColumnType.getFieldList().get(column - 1).getType();
@@ -158,6 +201,9 @@ public final class SQLFederationResultSetMetaData extends SQLFederationWrapperAd
         return null == columnTypeConverter ? relDataType.getSqlTypeName().getJdbcOrdinal() : columnTypeConverter.convertColumnType(relDataType.getSqlTypeName());
     }
     
+    /**
+     * 取得列类型名称.
+     */
     @Override
     public String getColumnTypeName(final int column) {
         SqlTypeName originalSqlTypeName = resultColumnType.getFieldList().get(column - 1).getType().getSqlTypeName();
@@ -166,21 +212,33 @@ public final class SQLFederationResultSetMetaData extends SQLFederationWrapperAd
         return null == convertSqlTypeName ? originalSqlTypeName.getName() : convertSqlTypeName.getName();
     }
     
+    /**
+     * 此实现对 {@code isReadOnly} 的判断固定为 {@code false}.
+     */
     @Override
     public boolean isReadOnly(final int column) {
         return false;
     }
     
+    /**
+     * 此实现对 {@code isWritable} 的判断固定为 {@code false}.
+     */
     @Override
     public boolean isWritable(final int column) {
         return false;
     }
     
+    /**
+     * 此实现对 {@code isDefinitelyWritable} 的判断固定为 {@code false}.
+     */
     @Override
     public boolean isDefinitelyWritable(final int column) {
         return false;
     }
     
+    /**
+     * 取得列类型名称.
+     */
     @Override
     public String getColumnClassName(final int column) {
         RelDataType relDataType = resultColumnType.getFieldList().get(column - 1).getType();
@@ -194,6 +252,12 @@ public final class SQLFederationResultSetMetaData extends SQLFederationWrapperAd
         return javaType instanceof Class ? ((Class<?>) javaType).getName() : Object.class.getName();
     }
     
+    /**
+     * 查找表名.
+     *
+     * @param column 列
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<String> findTableName(final int column) {
         Projection projection = expandProjections.size() < column
                 ? new ColumnProjection(null, resultColumnType.getFieldList().get(column - 1).getName(), null, databaseType)

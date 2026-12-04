@@ -41,6 +41,7 @@ import java.util.LinkedList;
 import java.util.Optional;
 
 /**
+ * 识别 {@code EncryptIndexColumn} 对应的改写位置，向 SQL 改写上下文提供替换或插入所需的标记。可在 {@link org.apache.shardingsphere.encrypt.rewrite.token.EncryptTokenGenerateBuilder#getSQLTokenGenerators} 查看构造位置。
  * Index column token generator for encrypt.
  */
 @HighFrequencyInvocation
@@ -50,12 +51,20 @@ public final class EncryptIndexColumnTokenGenerator implements CollectionSQLToke
     
     private final EncryptRule rule;
     
+    /**
+     * 判定当前语句片段是否需要生成本类负责的改写标记.
+     *
+     * @see org.apache.shardingsphere.infra.rewrite.sql.token.common.generator.SQLTokenGenerator#isGenerateSQLToken
+     */
     @Override
     public boolean isGenerateSQLToken(final SQLStatementContext sqlStatementContext) {
         return !sqlStatementContext.getTablesContext().getTableNames().isEmpty()
                 && sqlStatementContext.getSqlStatement().getAttributes().findAttribute(IndexSQLStatementAttribute.class).map(optional -> !optional.getIndexes().isEmpty()).orElse(false);
     }
     
+    /**
+     * 此方法实现 {@link CollectionSQLTokenGenerator#generateSQLTokens} 定义的契约.
+     */
     @Override
     public Collection<SQLToken> generateSQLTokens(final SQLStatementContext sqlStatementContext) {
         String tableName = sqlStatementContext.getTablesContext().getTableNames().iterator().next();
@@ -70,6 +79,14 @@ public final class EncryptIndexColumnTokenGenerator implements CollectionSQLToke
         return result;
     }
     
+    /**
+     * 生成改写标记.
+     *
+     * @param encryptTable 加密表
+     * @param columnSegment 列片段
+     * @param databaseType 数据库方言类型
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<SQLToken> generateSQLToken(final EncryptTable encryptTable, final ColumnSegment columnSegment, final DatabaseType databaseType) {
         QuoteCharacter quoteCharacter = columnSegment.getIdentifier().getQuoteCharacter();
         int startIndex = columnSegment.getStartIndex();
@@ -80,6 +97,16 @@ public final class EncryptIndexColumnTokenGenerator implements CollectionSQLToke
         return getQueryColumnToken(startIndex, stopIndex, queryColumnName, quoteCharacter, databaseType);
     }
     
+    /**
+     * 取得查询列改写标记.
+     *
+     * @param startIndex 片段起始位置
+     * @param stopIndex 片段结束位置
+     * @param queryColumnName 查询列名
+     * @param quoteCharacter quote character
+     * @param databaseType 数据库方言类型
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<SQLToken> getQueryColumnToken(final int startIndex, final int stopIndex, final String queryColumnName, final QuoteCharacter quoteCharacter, final DatabaseType databaseType) {
         Collection<Projection> columnProjections = getColumnProjections(queryColumnName, quoteCharacter, databaseType);
         return Optional.of(new SubstitutableColumnNameToken(startIndex, stopIndex, columnProjections, databaseType));

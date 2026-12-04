@@ -30,6 +30,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 表示 {@code REVOKE} 的语句模型。解析结果中的{@code roleOrPrivileges}、{@code allPrivileges}、{@code onUser} 由这个节点保存。
  * Revoke statement for MySQL.
  */
 @Getter
@@ -48,6 +49,12 @@ public final class MySQLRevokeStatement extends RevokeStatement {
     
     private GrantLevelSegment level;
     
+    /**
+     * 将数据库方言传给 {@code RevokeStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param tables 表集合
+     */
     public MySQLRevokeStatement(final DatabaseType databaseType, final Collection<SimpleTableSegment> tables) {
         super(databaseType, tables);
     }

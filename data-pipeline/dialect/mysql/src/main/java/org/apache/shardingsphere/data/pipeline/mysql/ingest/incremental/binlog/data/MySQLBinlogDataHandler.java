@@ -28,16 +28,18 @@ import java.io.Serializable;
 import java.util.Optional;
 
 /**
+ * 从 {@link #handle} 可进入数据管道的处理逻辑。
  * MySQL binlog data handler.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class MySQLBinlogDataHandler {
     
     /**
+     * 值为空时返回 {@code null}。
      * Handle data value.
      *
-     * @param columnMetaData column meta data
-     * @param value to be handled value
+     * @param columnMetaData 列元数据 (column meta data)
+     * @param value 值 (to be handled value)
      * @return handled value
      */
     public static Serializable handle(final PipelineColumnMetaData columnMetaData, final Serializable value) {

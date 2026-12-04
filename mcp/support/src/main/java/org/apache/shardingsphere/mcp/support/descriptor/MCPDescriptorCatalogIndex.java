@@ -36,6 +36,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #createResourceDescriptors} 可进入MCP 服务的处理逻辑。
  * MCP descriptor catalog index.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -77,6 +78,11 @@ public final class MCPDescriptorCatalogIndex {
         return result;
     }
     
+    /**
+     * 创建ShardingSphere资源元数据.
+     *
+     * @return 按键组织的结果映射
+     */
     private static Map<String, ShardingSphereMCPResourceMetadata> createShardingSphereResourceMetadata() {
         return CATALOG.getShardingSphereDescriptors().getResourceMetadata().stream()
                 .collect(Collectors.toMap(ShardingSphereMCPResourceMetadata::getUriTemplate, each -> each));
@@ -132,6 +138,12 @@ public final class MCPDescriptorCatalogIndex {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #createWorkflowKindsByPromptName}.
+     *
+     * @param prompt prompt
+     * @return 结果集合，元素类型为 {@code String}
+     */
     private static Collection<String> findPromptPlanningWorkflowKinds(final MCPPromptDescriptor prompt) {
         Object relatedTools = prompt.getMeta().get(MCPShardingSphereMetadataKeys.RELATED_TOOLS);
         if (!(relatedTools instanceof Collection<?>)) {
@@ -164,6 +176,7 @@ public final class MCPDescriptorCatalogIndex {
     }
     
     /**
+     * 从 {@code RESOURCE_DESCRIPTORS.values().stream().toList()} 取得结果。
      * Get resource descriptors.
      *
      * @return resource descriptors
@@ -173,6 +186,7 @@ public final class MCPDescriptorCatalogIndex {
     }
     
     /**
+     * 取得必需资源描述符。
      * Get required resource descriptor.
      *
      * @param uriTemplate resource URI template
@@ -183,6 +197,7 @@ public final class MCPDescriptorCatalogIndex {
     }
     
     /**
+     * 取得必需ShardingSphere资源元数据。
      * Get required ShardingSphere MCP resource metadata descriptor.
      *
      * @param uriTemplate resource URI template
@@ -212,6 +227,7 @@ public final class MCPDescriptorCatalogIndex {
     }
     
     /**
+     * 从 {@code TOOL_DESCRIPTORS.values().stream().toList()} 取得结果。
      * Get tool descriptors.
      *
      * @return tool descriptors
@@ -221,9 +237,10 @@ public final class MCPDescriptorCatalogIndex {
     }
     
     /**
+     * 取得必需工具描述符。
      * Get required tool descriptor.
      *
-     * @param toolName tool name
+     * @param toolName 工具名称 (tool name)
      * @return tool descriptor
      */
     public static MCPToolDescriptor getRequiredToolDescriptor(final String toolName) {
@@ -231,6 +248,7 @@ public final class MCPDescriptorCatalogIndex {
     }
     
     /**
+     * 从 {@code PROMPT_DESCRIPTORS.stream().toList()} 取得结果。
      * Get prompt descriptors.
      *
      * @return prompt descriptors
@@ -251,9 +269,10 @@ public final class MCPDescriptorCatalogIndex {
     }
     
     /**
+     * 使用 Optional 表示查找结果。底层值为空时返回 Optional.empty()。
      * Find tool runtime descriptor.
      *
-     * @param toolName tool name
+     * @param toolName 工具名称 (tool name)
      * @return found tool runtime descriptor
      */
     public static Optional<MCPToolRuntimeDescriptor> findToolRuntimeDescriptor(final String toolName) {
@@ -261,6 +280,7 @@ public final class MCPDescriptorCatalogIndex {
     }
     
     /**
+     * 使用 Optional 表示查找结果。底层值为空时返回 Optional.empty()。
      * Find planning tool name by workflow kind.
      *
      * @param workflowKind workflow kind
@@ -284,6 +304,7 @@ public final class MCPDescriptorCatalogIndex {
     }
     
     /**
+     * 从 {@code COMPLETION_TARGET_DESCRIPTORS.stream().toList()} 取得结果。
      * Get completion target descriptors.
      *
      * @return completion target descriptors
@@ -312,6 +333,7 @@ public final class MCPDescriptorCatalogIndex {
     }
     
     /**
+     * 取 {@code MCPDescriptorCatalogPayloadBuilder.build} 的返回值作为本次调用结果。
      * Create capability catalog payload.
      *
      * @param supportedStatements supported statement classes
@@ -322,6 +344,7 @@ public final class MCPDescriptorCatalogIndex {
     }
     
     /**
+     * 取 {@code MCPGuidancePayloadBuilder.build} 的返回值作为本次调用结果。
      * Create model-facing guidance payload.
      *
      * @return guidance payload

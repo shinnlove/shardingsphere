@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.SQLState;
 
 /**
+ * 枚举 {@code PostgreSQLState} 取值。
  * PostgreSQL SQL state.
  */
 @RequiredArgsConstructor

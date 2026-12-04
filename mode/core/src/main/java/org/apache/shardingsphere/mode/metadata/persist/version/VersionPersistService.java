@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
+ * 运行模式与元数据治理中的{@code VersionPersistService}，保存持久化仓库。
  * Version persist service.
  */
 @RequiredArgsConstructor
@@ -59,9 +60,10 @@ public final class VersionPersistService {
     }
     
     /**
+     * 上层入口见 {@link #persist}。
      * Get next version.
      *
-     * @param path path
+     * @param path 路径 (path)
      * @return next version
      */
     public int getNextVersion(final String path) {
@@ -69,6 +71,12 @@ public final class VersionPersistService {
         return versions.isEmpty() ? MetaDataVersion.INIT_VERSION : versions.get(0) + 1;
     }
     
+    /**
+     * 由 {@link #switchActiveVersion} 和 {@link #getNextVersion} 复用该处理步骤.
+     *
+     * @param path 路径
+     * @return 结果
+     */
     private List<Integer> getVersions(final String path) {
         List<Integer> result = repository.getChildrenKeys(path).stream().map(Integer::parseInt).collect(Collectors.toList());
         if (result.size() > 2) {

@@ -25,6 +25,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * MCP 服务中的{@code YamlShardingSphereMCPResourceMetadata}，保存{@code uriVariables}、{@code resourceKind}、{@code objectScope}。
  * YAML ShardingSphere MCP resource metadata descriptor.
  */
 @Getter

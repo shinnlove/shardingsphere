@@ -32,6 +32,7 @@ import org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI;
 import java.util.Optional;
 
 /**
+ * 继承 {@link OrderedSPI}，声明更具体的接口契约。
  * Meta data revise entry.
  * 
  * @param <T> type of rule
@@ -40,9 +41,10 @@ import java.util.Optional;
 public interface MetaDataReviseEntry<T extends ShardingSphereRule> extends OrderedSPI<T> {
     
     /**
+     * 取 {@code Optional.empty} 的返回值作为本次调用结果。
      * Get schema table aggregation reviser.
      *
-     * @param props configuration properties
+     * @param props 配置属性 (configuration properties)
      * @return schema table aggregation reviser
      */
     default Optional<? extends SchemaTableAggregationReviser<T>> getSchemaTableAggregationReviser(final ConfigurationProperties props) {
@@ -50,6 +52,7 @@ public interface MetaDataReviseEntry<T extends ShardingSphereRule> extends Order
     }
     
     /**
+     * 取 {@code Optional.empty} 的返回值作为本次调用结果。
      * Get table name reviser.
      *
      * @return table name reviser
@@ -59,10 +62,11 @@ public interface MetaDataReviseEntry<T extends ShardingSphereRule> extends Order
     }
     
     /**
+     * 取 {@code Optional.empty} 的返回值作为本次调用结果。
      * Get column existed reviser.
      *
-     * @param rule rule
-     * @param tableName table name
+     * @param rule 当前规则 (rule)
+     * @param tableName 表名 (table name)
      * @return column existed reviser
      */
     default Optional<? extends ColumnExistedReviser> getColumnExistedReviser(final T rule, final String tableName) {
@@ -70,10 +74,11 @@ public interface MetaDataReviseEntry<T extends ShardingSphereRule> extends Order
     }
     
     /**
+     * 取 {@code Optional.empty} 的返回值作为本次调用结果。
      * Get column name reviser.
      *
-     * @param rule rule
-     * @param tableName table name
+     * @param rule 当前规则 (rule)
+     * @param tableName 表名 (table name)
      * @return column name reviser
      */
     default Optional<? extends ColumnNameReviser> getColumnNameReviser(final T rule, final String tableName) {
@@ -81,10 +86,11 @@ public interface MetaDataReviseEntry<T extends ShardingSphereRule> extends Order
     }
     
     /**
+     * 取 {@code Optional.empty} 的返回值作为本次调用结果。
      * Get column generated reviser.
      *
-     * @param rule rule
-     * @param tableName table name
+     * @param rule 当前规则 (rule)
+     * @param tableName 表名 (table name)
      * @return column generated reviser
      */
     default Optional<? extends ColumnGeneratedReviser> getColumnGeneratedReviser(final T rule, final String tableName) {
@@ -92,10 +98,11 @@ public interface MetaDataReviseEntry<T extends ShardingSphereRule> extends Order
     }
     
     /**
+     * 取 {@code Optional.empty} 的返回值作为本次调用结果。
      * Get index reviser.
      *
-     * @param rule rule
-     * @param tableName table name
+     * @param rule 当前规则 (rule)
+     * @param tableName 表名 (table name)
      * @return index reviser
      */
     default Optional<? extends IndexReviser<T>> getIndexReviser(final T rule, final String tableName) {
@@ -103,10 +110,11 @@ public interface MetaDataReviseEntry<T extends ShardingSphereRule> extends Order
     }
     
     /**
+     * 取 {@code Optional.empty} 的返回值作为本次调用结果。
      * Get constraint reviser.
      *
-     * @param rule rule
-     * @param tableName table name
+     * @param rule 当前规则 (rule)
+     * @param tableName 表名 (table name)
      * @return constraint reviser
      */
     default Optional<? extends ConstraintReviser<T>> getConstraintReviser(final T rule, final String tableName) {

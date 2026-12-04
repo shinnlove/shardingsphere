@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.distsql.segment.DistSQLSegment;
 
 /**
+ * 列加密中的{@code EncryptColumnSegment}，保存名称、{@code cipher}、{@code assistedQuery}。
  * Encrypt column segment.
  */
 @RequiredArgsConstructor

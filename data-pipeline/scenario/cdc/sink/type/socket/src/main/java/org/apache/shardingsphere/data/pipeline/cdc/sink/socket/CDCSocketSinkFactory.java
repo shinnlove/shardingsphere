@@ -23,10 +23,16 @@ import org.apache.shardingsphere.data.pipeline.cdc.sink.spi.CDCSinkFactory;
 import org.apache.shardingsphere.infra.exception.ShardingSpherePreconditions;
 
 /**
+ * 通过 {@link CDCSinkFactory} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "SOCKET"}。
  * CDC socket sink factory.
  */
 public final class CDCSocketSinkFactory implements CDCSinkFactory {
     
+    /**
+     * 在处理过程中构造 {@link PipelineCDCSocketSink}.
+     *
+     * @see CDCSinkFactory#create
+     */
     @Override
     public CDCSink create(final CDCSinkCreationContext context) {
         ShardingSpherePreconditions.checkState(context instanceof CDCSocketSinkCreationContext, () -> new IllegalArgumentException("Socket sink requires a socket session creation context."));
@@ -35,6 +41,11 @@ public final class CDCSocketSinkFactory implements CDCSinkFactory {
         return new PipelineCDCSocketSink(socketContext.getChannel(), socketContext.getDatabase(), socketContext.getSchemaTableNames());
     }
     
+    /**
+     * 此实现的类型标识为 {@code "SOCKET"}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#getType
+     */
     @Override
     public String getType() {
         return "SOCKET";

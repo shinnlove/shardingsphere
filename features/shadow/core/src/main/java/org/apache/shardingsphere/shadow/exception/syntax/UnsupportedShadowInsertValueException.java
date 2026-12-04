@@ -21,12 +21,19 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.shadow.exception.ShadowSQLException;
 
 /**
+ * 在 影子库 路径上报告 {@code UnsupportedShadowInsertValue} 错误。可从
+ * {@link org.apache.shardingsphere.shadow.route.retriever.dml.table.column.impl.ShadowInsertStatementDataSourceMappingsRetriever#getColumnValues} 的构造位置查看触发条件。
  * Unsupported shadow insert value exception.
  */
 public final class UnsupportedShadowInsertValueException extends ShadowSQLException {
     
     private static final long serialVersionUID = -5987403907441367171L;
     
+    /**
+     * 以 {@code XOpenSQLState.SYNTAX_ERROR} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param columnIndex 列下标
+     */
     public UnsupportedShadowInsertValueException(final int columnIndex) {
         super(XOpenSQLState.SYNTAX_ERROR, 20, "Insert value of index '%d' can not support for shadow.", columnIndex);
     }

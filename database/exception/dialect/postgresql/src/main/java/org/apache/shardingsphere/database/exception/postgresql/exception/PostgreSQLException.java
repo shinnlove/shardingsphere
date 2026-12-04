@@ -25,6 +25,7 @@ import java.sql.SQLException;
 import java.text.MessageFormat;
 
 /**
+ * 报告 {@code PostgreSQL} 错误。可从 {@link org.apache.shardingsphere.database.exception.postgresql.mapper.PostgreSQLDialectExceptionMapper#convert} 的构造位置查看触发条件。
  * PostgreSQL exception.
  */
 @Getter
@@ -44,6 +45,9 @@ public final class PostgreSQLException extends SQLException {
         this.serverErrorMessage = serverErrorMessage;
     }
     
+    /**
+     * 由 {@link org.apache.shardingsphere.database.exception.postgresql.mapper.PostgreSQLDialectExceptionMapper#convert} 构造.
+     */
     @Getter
     public static class ServerErrorMessage implements Serializable {
         
@@ -55,6 +59,13 @@ public final class PostgreSQLException extends SQLException {
         
         private final String message;
         
+        /**
+         * 由 {@code vendorError.getSqlState().getValue()} 初始化 {@code sqlState}.
+         *
+         * @param severity severity
+         * @param vendorError vendor error
+         * @param reasonArgs reason args
+         */
         public ServerErrorMessage(final String severity, final VendorError vendorError, final Object... reasonArgs) {
             this.severity = severity;
             sqlState = vendorError.getSqlState().getValue();

@@ -77,6 +77,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link CDCJobAPI#start} 构造。调用方可通过 {@link PipelineJob} 的契约使用该实现。
  * CDC job.
  */
 @Slf4j
@@ -90,11 +91,19 @@ public final class CDCJob implements PipelineJob {
     @Getter
     private final PipelineSink sink;
     
+    /**
+     * 初始化 {@code jobRunnerManager}，由 {@code PipelineJobRunnerManager} 承担该对象内的相应职责.
+     *
+     * @param sink sink
+     */
     public CDCJob(final PipelineSink sink) {
         jobRunnerManager = new PipelineJobRunnerManager(new CDCJobRunnerCleaner(sink));
         this.sink = sink;
     }
     
+    /**
+     * 处理 {@code execute} 时使用 {@link PipelineJobItemManager}、{@link TransmissionProcessContext}.
+     */
     @Override
     public void execute(final ShardingContext shardingContext) {
         String jobId = shardingContext.getJobName();
@@ -131,6 +140,14 @@ public final class CDCJob implements PipelineJob {
         executeIncrementalTasks(jobItemContexts, jobItemManager);
     }
     
+    /**
+     * 构建任务配置.构造过程使用 {@link TableAndSchemaNameMapper}.
+     *
+     * @param jobConfig 作业配置
+     * @param jobShardingItem 作业分片条目
+     * @param processConfig 处理配置
+     * @return {@code CDCTaskConfiguration} 类型的结果
+     */
     private CDCTaskConfiguration buildTaskConfiguration(final CDCJobConfiguration jobConfig, final int jobShardingItem, final PipelineProcessConfiguration processConfig) {
         TableAndSchemaNameMapper mapper = new TableAndSchemaNameMapper(jobConfig.getSchemaTableNames());
         IncrementalDumperContext dumperContext = buildDumperContext(jobConfig, jobShardingItem, mapper);
@@ -138,6 +155,14 @@ public final class CDCJob implements PipelineJob {
         return new CDCTaskConfiguration(dumperContext, importerConfig);
     }
     
+    /**
+     * 处理 {@code buildDumperContext} 时使用 {@link DumperCommonContext}、{@link IncrementalDumperContext}.
+     *
+     * @param jobConfig 作业配置
+     * @param jobShardingItem 作业分片条目
+     * @param mapper mapper
+     * @return {@code IncrementalDumperContext} 类型的结果
+     */
     private IncrementalDumperContext buildDumperContext(final CDCJobConfiguration jobConfig, final int jobShardingItem, final TableAndSchemaNameMapper mapper) {
         JobDataNodeLine dataNodeLine = jobConfig.getJobShardingDataNodes().get(jobShardingItem);
         String dataSourceName = dataNodeLine.getEntries().iterator().next().getDataNodes().iterator().next().getDataSourceName();
@@ -146,6 +171,14 @@ public final class CDCJob implements PipelineJob {
         return new IncrementalDumperContext(dumperCommonContext, jobConfig.getJobId(), jobConfig.isDecodeWithTX());
     }
     
+    /**
+     * 处理 {@code buildImporterConfiguration} 时使用 {@link ImporterConfiguration}.
+     *
+     * @param jobConfig 作业配置
+     * @param pipelineProcessConfig pipeline process config
+     * @param mapper mapper
+     * @return {@code ImporterConfiguration} 类型的结果
+     */
     private ImporterConfiguration buildImporterConfiguration(final CDCJobConfiguration jobConfig, final PipelineProcessConfiguration pipelineProcessConfig,
                                                              final TableAndSchemaNameMapper mapper) {
         PipelineDataSourceConfiguration dataSourceConfig = PipelineDataSourceConfigurationFactory.newInstance(
@@ -158,6 +191,12 @@ public final class CDCJob implements PipelineJob {
         return new ImporterConfiguration(dataSourceConfig, tableAndRequiredColumnsMap, mapper, write.getBatchSize(), writeRateLimitAlgorithm, 0, 1);
     }
     
+    /**
+     * 取得表和必需各列映射.
+     *
+     * @param jobConfig 作业配置
+     * @return 表和必需各列映射
+     */
     @SuppressWarnings({"rawtypes", "unchecked"})
     private Map<ShardingSphereIdentifier, Collection<String>> getTableAndRequiredColumnsMap(final CDCJobConfiguration jobConfig) {
         Map<ShardingSphereIdentifier, Collection<String>> result = new HashMap<>();
@@ -190,6 +229,12 @@ public final class CDCJob implements PipelineJob {
         jobAPI.disable(jobId);
     }
     
+    /**
+     * {@code futures}为空时提前结束本次处理.
+     *
+     * @param jobItemContexts 作业条目上下文集合
+     * @param jobItemManager job item manager
+     */
     private void executeInventoryTasks(final Collection<CDCJobItemContext> jobItemContexts, final PipelineJobItemManager<TransmissionJobItemProgress> jobItemManager) {
         Collection<CompletableFuture<?>> futures = new LinkedList<>();
         for (CDCJobItemContext each : jobItemContexts) {
@@ -207,6 +252,12 @@ public final class CDCJob implements PipelineJob {
         PipelineExecuteEngine.trigger(futures, new CDCExecuteCallback("inventory", jobItemContexts.iterator().next()));
     }
     
+    /**
+     * 上层入口见 {@link #execute}.
+     *
+     * @param jobItemContexts 作业条目上下文集合
+     * @param jobItemManager job item manager
+     */
     private void executeIncrementalTasks(final Collection<CDCJobItemContext> jobItemContexts, final PipelineJobItemManager<TransmissionJobItemProgress> jobItemManager) {
         Collection<CompletableFuture<?>> futures = new LinkedList<>();
         for (CDCJobItemContext each : jobItemContexts) {
@@ -221,11 +272,21 @@ public final class CDCJob implements PipelineJob {
         PipelineExecuteEngine.trigger(futures, new CDCExecuteCallback("incremental", jobItemContexts.iterator().next()));
     }
     
+    /**
+     * 更新作业条目状态.
+     *
+     * @param jobItemContext 作业分片上下文
+     * @param jobStatus 作业状态
+     * @param jobItemManager job item manager
+     */
     private void updateJobItemStatus(final CDCJobItemContext jobItemContext, final JobStatus jobStatus, final PipelineJobItemManager<TransmissionJobItemProgress> jobItemManager) {
         jobItemContext.setStatus(jobStatus);
         jobItemManager.updateStatus(jobItemContext.getJobId(), jobItemContext.getShardingItem(), jobStatus);
     }
     
+    /**
+     * 数据管道中的{@code CDCExecuteCallback}，保存标识符、作业分片上下文.
+     */
     @RequiredArgsConstructor
     private class CDCExecuteCallback implements ExecuteCallback {
         
@@ -233,6 +294,9 @@ public final class CDCJob implements PipelineJob {
         
         private final CDCJobItemContext jobItemContext;
         
+        /**
+         * 此方法实现 {@link ExecuteCallback#onSuccess} 定义的契约.
+         */
         @Override
         public void onSuccess() {
             if (jobItemContext.isStopping()) {
@@ -242,6 +306,9 @@ public final class CDCJob implements PipelineJob {
             log.info("All {} tasks finished successful.", identifier);
         }
         
+        /**
+         * 此方法实现 {@link ExecuteCallback#onFailure} 定义的契约.
+         */
         @Override
         public void onFailure(final Throwable throwable) {
             log.error("Task {} execute failed.", identifier, throwable);

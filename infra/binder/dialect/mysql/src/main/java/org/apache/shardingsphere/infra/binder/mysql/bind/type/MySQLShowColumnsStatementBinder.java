@@ -33,10 +33,16 @@ import org.apache.shardingsphere.sql.parser.statement.mysql.dal.show.column.MySQ
 import java.util.Optional;
 
 /**
+ * 为 {@code SHOW COLUMNS} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.mysql.bind.MySQLSQLBindEngine#bind} 查看构造位置。
  * Show columns statement binder for MySQL.
  */
 public final class MySQLShowColumnsStatementBinder implements SQLStatementBinder<MySQLShowColumnsStatement> {
     
+    /**
+     * 结合绑定上下文处理 {@code SHOW COLUMNS}，为下游补齐能够从元数据取得的语义信息.
+     *
+     * @see SQLStatementBinder#bind
+     */
     @Override
     public MySQLShowColumnsStatement bind(final MySQLShowColumnsStatement sqlStatement, final SQLStatementBinderContext binderContext) {
         Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts = LinkedHashMultimap.create();
@@ -45,6 +51,14 @@ public final class MySQLShowColumnsStatementBinder implements SQLStatementBinder
         return copy(sqlStatement, boundTable, boundFilter.orElse(null));
     }
     
+    /**
+     * 在处理过程中构造 {@link MySQLShowColumnsStatement}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param boundTable 绑定后的表
+     * @param boundFilter 绑定后的过滤条件
+     * @return 结果
+     */
     private MySQLShowColumnsStatement copy(final MySQLShowColumnsStatement sqlStatement, final SimpleTableSegment boundTable, final ShowFilterSegment boundFilter) {
         MySQLShowColumnsStatement result = new MySQLShowColumnsStatement(sqlStatement.getDatabaseType(), boundTable, sqlStatement.getFromDatabase().orElse(null), boundFilter);
         SQLStatementCopyUtils.copyAttributes(sqlStatement, result);

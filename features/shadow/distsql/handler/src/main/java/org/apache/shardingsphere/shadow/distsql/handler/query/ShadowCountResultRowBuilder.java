@@ -26,20 +26,36 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 通过 {@link CountResultRowBuilder} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "SHADOW"}。
  * Shadow count result row builder.
  */
 public final class ShadowCountResultRowBuilder implements CountResultRowBuilder<ShadowRule> {
     
+    /**
+     * 生成数据行.
+     *
+     * @see CountResultRowBuilder#generateRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> generateRows(final ShadowRule rule, final String databaseName) {
         return Collections.singleton(new LocalDataQueryResultRow("shadow", databaseName, rule.getAttributes().getAttribute(DataSourceMapperRuleAttribute.class).getDataSourceMapper().size()));
     }
     
+    /**
+     * 适用的规则类型为 {@code ShadowRule.class}.
+     *
+     * @see CountResultRowBuilder#getRuleClass
+     */
     @Override
     public Class<ShadowRule> getRuleClass() {
         return ShadowRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code "SHADOW"}.
+     *
+     * @see CountResultRowBuilder#getType
+     */
     @Override
     public String getType() {
         return "SHADOW";

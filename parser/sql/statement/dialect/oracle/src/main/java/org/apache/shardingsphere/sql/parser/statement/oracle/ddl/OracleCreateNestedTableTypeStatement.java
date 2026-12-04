@@ -24,6 +24,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.generic.DataT
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.type.CreateTypeStatement;
 
 /****
+ * 表示 {@code CREATE NESTED TABLE TYPE} 的语句模型。解析结果中的{@code isReplace}、{@code isEditionable}、{@code isNotNull} 由这个节点保存。
  * Create nested table type statement for Oracle.
  */
 @Getter
@@ -41,6 +42,17 @@ public final class OracleCreateNestedTableTypeStatement extends CreateTypeStatem
     
     private final DataTypeSegment dataType;
     
+    /**
+     * 将数据库方言传给 {@code CreateTypeStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param isReplace is replace
+     * @param isEditionable is editionable
+     * @param isNotNull is not null
+     * @param isPersistable is persistable
+     * @param typeSegment 类型片段
+     * @param dataType 数据类型
+     */
     public OracleCreateNestedTableTypeStatement(final DatabaseType databaseType,
                                                 final boolean isReplace, final boolean isEditionable, final boolean isNotNull,
                                                 final boolean isPersistable, final TypeSegment typeSegment, final DataTypeSegment dataType) {

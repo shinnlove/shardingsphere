@@ -26,6 +26,7 @@ import javax.validation.constraints.NotBlank;
 import java.util.Properties;
 
 /**
+ * {@code TimestampServiceRuleConfiguration}，保存类型、配置属性。
  * Timestamp service rule configuration.
  */
 @RequiredArgsConstructor
@@ -36,5 +37,6 @@ public final class TimestampServiceRuleConfiguration implements GlobalRuleConfig
     @SPITypeExists(spiClassName = "org.apache.shardingsphere.timeservice.spi.TimestampService")
     private final String type;
     
+    /** 配置属性.  */
     private final Properties props;
 }

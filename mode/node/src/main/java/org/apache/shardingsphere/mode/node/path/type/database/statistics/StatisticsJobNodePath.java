@@ -21,6 +21,7 @@ import org.apache.shardingsphere.mode.node.path.NodePath;
 import org.apache.shardingsphere.mode.node.path.NodePathEntity;
 
 /**
+ * 扩展 {@link NodePath}，提供 {@code StatisticsJobNodePath} 的专用实现。
  * Statistics job node path.
  */
 @NodePathEntity("/statistics/job")

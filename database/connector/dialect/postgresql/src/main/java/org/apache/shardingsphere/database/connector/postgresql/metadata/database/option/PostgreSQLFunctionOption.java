@@ -24,6 +24,7 @@ import java.util.Arrays;
 import java.util.Collection;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.connector.postgresql.metadata.database.PostgreSQLDatabaseMetaData#getFunctionOption} 构造。调用方可通过 {@link DialectFunctionOption} 的契约使用该实现。
  * PostgreSQL function option.
  */
 public final class PostgreSQLFunctionOption implements DialectFunctionOption {
@@ -32,6 +33,11 @@ public final class PostgreSQLFunctionOption implements DialectFunctionOption {
             "CURRENT_CATALOG", "CURRENT_DATE", "CURRENT_ROLE", "CURRENT_SCHEMA", "CURRENT_TIME",
             "CURRENT_TIMESTAMP", "CURRENT_USER", "LOCALTIME", "LOCALTIMESTAMP", "SESSION_USER", "SYSTEM_USER", "USER"));
     
+    /**
+     * 返回当前保存的 {@code UNPARENTHESIZED_FUNCTION_NAMES}.
+     *
+     * @see DialectFunctionOption#getUnparenthesizedFunctionNames
+     */
     @Override
     public Collection<String> getUnparenthesizedFunctionNames() {
         return UNPARENTHESIZED_FUNCTION_NAMES;

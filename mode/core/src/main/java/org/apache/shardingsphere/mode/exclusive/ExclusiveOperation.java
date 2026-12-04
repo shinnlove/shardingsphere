@@ -18,11 +18,13 @@
 package org.apache.shardingsphere.mode.exclusive;
 
 /**
+ * 定义 运行模式与元数据治理中的{@code ExclusiveOperation} 契约。
  * Exclusive operation.
  */
 public interface ExclusiveOperation {
     
     /**
+     * 取得名称。
      * Get operation name.
      *
      * @return operation name

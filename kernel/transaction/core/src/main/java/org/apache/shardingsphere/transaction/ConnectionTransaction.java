@@ -29,6 +29,7 @@ import java.sql.SQLException;
 import java.util.Optional;
 
 /**
+ * 事务管理中的{@code ConnectionTransaction}，保存{@code transactionType}、{@code distributedTransactionManager}、{@code transactionContext}。
  * Connection transaction.
  */
 public final class ConnectionTransaction {
@@ -52,9 +53,10 @@ public final class ConnectionTransaction {
     }
     
     /**
+     * 最终按 {@code transactionContext.isTransactionStarted() && isInDistributedTransaction()} 判断。
      * Whether in distributed transaction.
      *
-     * @param transactionContext transaction connection context
+     * @param transactionContext 事务上下文 (transaction connection context)
      * @return in distributed transaction or not
      */
     public boolean isInDistributedTransaction(final TransactionConnectionContext transactionContext) {
@@ -62,6 +64,7 @@ public final class ConnectionTransaction {
     }
     
     /**
+     * 可从本类的 {@link #isHoldTransaction} 跟入此方法.
      * Whether in distributed transaction.
      *
      * @return in distributed transaction or not
@@ -71,6 +74,7 @@ public final class ConnectionTransaction {
     }
     
     /**
+     * 最终按 {@code TransactionType.LOCAL == transactionType} 判断。
      * Judge is local transaction or not.
      *
      * @return is local transaction or not
@@ -90,12 +94,13 @@ public final class ConnectionTransaction {
     }
     
     /**
+     * 取得连接。
      * Get connection in transaction.
      *
-     * @param databaseName database name
-     * @param dataSourceName data source name
-     * @param transactionConnectionContext transaction connection context
-     * @param transactionOptionReplayCallback transaction option replay callback
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param dataSourceName 数据源名称 (data source name)
+     * @param transactionConnectionContext 事务连接级上下文 (transaction connection context)
+     * @param transactionOptionReplayCallback 事务选项重放语句设置及参数的回调 (transaction option replay callback)
      * @return connection in transaction
      * @throws SQLException SQL exception
      */
@@ -107,6 +112,7 @@ public final class ConnectionTransaction {
     }
     
     /**
+     * 将调用交给 {@code distributedTransactionManager.begin}。
      * Begin transaction.
      */
     public void begin() {
@@ -114,6 +120,7 @@ public final class ConnectionTransaction {
     }
     
     /**
+     * 将调用交给 {@code distributedTransactionManager.commit}。
      * Commit transaction.
      */
     public void commit() {
@@ -121,6 +128,7 @@ public final class ConnectionTransaction {
     }
     
     /**
+     * 将调用交给 {@code distributedTransactionManager.rollback}。
      * Rollback transaction.
      */
     public void rollback() {
@@ -143,6 +151,9 @@ public final class ConnectionTransaction {
         return Optional.empty();
     }
     
+    /**
+     * 枚举 事务管理中的{@code DistributedTransactionOperationType} 取值.
+     */
     public enum DistributedTransactionOperationType {
         
         BEGIN, COMMIT

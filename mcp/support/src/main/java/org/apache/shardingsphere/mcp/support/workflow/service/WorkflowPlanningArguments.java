@@ -29,6 +29,7 @@ import java.util.Objects;
 import java.util.function.Consumer;
 
 /**
+ * MCP 服务中的{@code WorkflowPlanningArguments}，保存{@code arguments}。
  * Workflow-scoped planning arguments.
  */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
@@ -37,9 +38,10 @@ public final class WorkflowPlanningArguments {
     private final Map<String, Object> arguments;
     
     /**
+     * 取得字符串参数。
      * Get string argument.
      *
-     * @param name argument name
+     * @param name 名称 (argument name)
      * @return argument value
      */
     public String getStringArgument(final String name) {
@@ -47,9 +49,10 @@ public final class WorkflowPlanningArguments {
     }
     
     /**
+     * 取得布尔值参数。
      * Get boolean argument.
      *
-     * @param name argument name
+     * @param name 名称 (argument name)
      * @return argument value, or {@code null} when absent
      */
     public Boolean getBooleanArgument(final String name) {
@@ -71,9 +74,10 @@ public final class WorkflowPlanningArguments {
     }
     
     /**
+     * 取得映射参数。
      * Get string map argument.
      *
-     * @param name argument name
+     * @param name 名称 (argument name)
      * @return string map
      */
     public Map<String, String> getMapArgument(final String name) {
@@ -85,9 +89,10 @@ public final class WorkflowPlanningArguments {
     }
     
     /**
+     * 取得算法属性映射参数。
      * Get algorithm property map argument.
      *
-     * @param name argument name
+     * @param name 名称 (argument name)
      * @param algorithmRole algorithm role
      * @return algorithm property map
      */
@@ -105,6 +110,12 @@ public final class WorkflowPlanningArguments {
         return WorkflowSecretReferenceUtils.createSecretReferences(arguments.get(name));
     }
     
+    /**
+     * 创建映射参数.
+     *
+     * @param rawValue raw value
+     * @return 结果
+     */
     private Map<String, String> createMapArgument(final Map<?, ?> rawValue) {
         Map<String, String> result = new LinkedHashMap<>(rawValue.size(), 1F);
         for (Entry<?, ?> entry : rawValue.entrySet()) {

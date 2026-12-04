@@ -23,6 +23,7 @@ import lombok.Setter;
 import org.apache.shardingsphere.infra.util.yaml.YamlConfiguration;
 
 /**
+ * 保存 {@code TableCheckRangePosition} 的 YAML 配置形态。可在 {@link YamlTableCheckRangePositionSwapper#swapToYamlConfiguration} 查看构造位置。
  * Yaml table check range position.
  */
 @Getter
@@ -34,6 +35,7 @@ public final class YamlTableCheckRangePosition implements YamlConfiguration {
     
     private String sourceDataNode;
     
+    /** SQL 中使用的逻辑表名.  */
     private String logicTableName;
     
     private String sourceRange;

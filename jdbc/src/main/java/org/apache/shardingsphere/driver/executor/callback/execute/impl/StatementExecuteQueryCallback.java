@@ -27,6 +27,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 
 /**
+ * 由 {@link org.apache.shardingsphere.driver.executor.callback.execute.ExecuteQueryCallbackFactory#newInstance} 构造。调用方可通过 {@link ExecuteQueryCallback} 的契约使用该实现。
  * Statement execute query callback.
  */
 public final class StatementExecuteQueryCallback extends ExecuteQueryCallback {
@@ -35,6 +36,11 @@ public final class StatementExecuteQueryCallback extends ExecuteQueryCallback {
         super(protocolType, resourceMetaData, sqlStatement, isExceptionThrown);
     }
     
+    /**
+     * 取 {@code statement.executeQuery} 的返回值作为本次调用结果.
+     *
+     * @see ExecuteQueryCallback#executeQuery
+     */
     @Override
     protected ResultSet executeQuery(final String sql, final Statement statement) throws SQLException {
         return statement.executeQuery(sql);

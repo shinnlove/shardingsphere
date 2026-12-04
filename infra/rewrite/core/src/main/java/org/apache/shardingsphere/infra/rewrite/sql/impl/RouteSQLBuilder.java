@@ -24,6 +24,7 @@ import org.apache.shardingsphere.infra.route.context.RouteUnit;
 import java.util.List;
 
 /**
+ * SQL 改写中的{@code RouteSQLBuilder}，保存一个目标数据源及其表映射。
  * SQL builder with route.
  */
 public final class RouteSQLBuilder extends AbstractSQLBuilder {
@@ -35,6 +36,11 @@ public final class RouteSQLBuilder extends AbstractSQLBuilder {
         this.routeUnit = routeUnit;
     }
     
+    /**
+     * 取得改写标记文本.
+     *
+     * @see AbstractSQLBuilder#getSQLTokenText
+     */
     @Override
     protected String getSQLTokenText(final SQLToken sqlToken) {
         return sqlToken instanceof RouteUnitAware ? ((RouteUnitAware) sqlToken).toString(routeUnit) : sqlToken.toString();

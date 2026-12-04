@@ -27,6 +27,7 @@ import java.util.Map;
 import java.util.Properties;
 
 /**
+ * Proxy 后端执行中的{@code ProxyGlobalConfiguration}，保存数据源集合、已启用的规则、属性集合。
  * Proxy global configuration.
  */
 @RequiredArgsConstructor

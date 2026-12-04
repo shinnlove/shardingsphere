@@ -45,17 +45,19 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 从 {@link #load} 可进入Proxy 前端协议的处理逻辑。
  * Metadata factory for PostgreSQL prepared statements.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class PostgreSQLPreparedStatementMetadataFactory {
     
     /**
+     * 本方法包含 {@link SQLBindEngine}、{@link QueryContext}、{@link KernelProcessor} 的构造逻辑。
      * Load actual prepared statement for metadata access.
      *
-     * @param connectionSession connection session
-     * @param preparedStatement prepared statement
-     * @param parameters parameters
+     * @param connectionSession 客户端连接会话 (connection session)
+     * @param preparedStatement 预编译语句 (prepared statement)
+     * @param parameters 参数列表 (parameters)
      * @return actual prepared statement
      * @throws SQLException SQL exception
      */

@@ -44,6 +44,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
+ * 数据管道中的{@code MatchingTableInventoryChecker}，保存{@code param}、{@code canceling}、{@code sourceCalculator}。
  * Matching table inventory checker.
  */
 @RequiredArgsConstructor
@@ -59,6 +60,9 @@ public abstract class MatchingTableInventoryChecker implements TableInventoryChe
     
     private volatile TableInventoryCalculator<TableInventoryCheckCalculatedResult> targetCalculator;
     
+    /**
+     * 此方法实现 {@link TableInventoryChecker#checkSingleTableInventoryData} 定义的契约.
+     */
     @Override
     public TableDataConsistencyCheckResult checkSingleTableInventoryData() {
         ThreadFactory threadFactory = ExecutorThreadFactoryBuilder.build(param.getJobId() + "-matching-check-%d");
@@ -71,6 +75,13 @@ public abstract class MatchingTableInventoryChecker implements TableInventoryChe
         }
     }
     
+    /**
+     * 处理 {@code checkSingleTableInventoryData} 时使用 {@link TableInventoryCalculateParameter}.
+     *
+     * @param param param
+     * @param executor 执行器
+     * @return {@code TableDataConsistencyCheckResult} 类型的结果
+     */
     private TableDataConsistencyCheckResult checkSingleTableInventoryData(final TableInventoryCheckParameter param, final ThreadPoolExecutor executor) {
         TableInventoryCalculateParameter sourceParam = new TableInventoryCalculateParameter(param.getSourceDataSource(), param.getSourceTable(),
                 param.getColumnNames(), param.getUniqueKeys(), QueryType.RANGE_QUERY, param.getQueryCondition());
@@ -94,6 +105,15 @@ public abstract class MatchingTableInventoryChecker implements TableInventoryChe
         }
     }
     
+    /**
+     * 处理 {@code checkSingleTableInventoryData} 时使用 {@link PipelineJobUpdateProgress}、{@link TableDataConsistencyCheckResult}.
+     *
+     * @param sourceCalculatedResults source calculated results
+     * @param targetCalculatedResults target calculated results
+     * @param param param
+     * @param executor 执行器
+     * @return {@code TableDataConsistencyCheckResult} 类型的结果
+     */
     private TableDataConsistencyCheckResult checkSingleTableInventoryData(final Iterator<TableInventoryCheckCalculatedResult> sourceCalculatedResults,
                                                                           final Iterator<TableInventoryCheckCalculatedResult> targetCalculatedResults,
                                                                           final TableInventoryCheckParameter param, final ThreadPoolExecutor executor) {
@@ -127,6 +147,13 @@ public abstract class MatchingTableInventoryChecker implements TableInventoryChe
         return new TableDataConsistencyCheckResult(matched);
     }
     
+    /**
+     * 处理 {@code getTableInventoryCalculateParameter} 时使用 {@link TableInventoryCalculateParameter}.
+     *
+     * @param param param
+     * @param checkRangePosition 检查范围位置
+     * @return 结果
+     */
     private TableInventoryCalculateParameter getTableInventoryCalculateParameter(final TableInventoryCheckParameter param, final TableCheckRangePosition checkRangePosition) {
         TableInventoryCalculateParameter result = new TableInventoryCalculateParameter(param.getTargetDataSource(), param.getTargetTable(),
                 param.getTargetColumnNames(), param.getTargetUniqueKeys(), QueryType.RANGE_QUERY, param.getQueryCondition());
@@ -137,6 +164,11 @@ public abstract class MatchingTableInventoryChecker implements TableInventoryChe
     
     protected abstract TableInventoryCalculator<TableInventoryCheckCalculatedResult> buildSingleTableInventoryCalculator();
     
+    /**
+     * 对 {@code canceling} 执行更新取值操作.
+     *
+     * @see org.apache.shardingsphere.data.pipeline.core.consistencycheck.PipelineCancellable#cancel
+     */
     @Override
     public void cancel() {
         canceling.set(true);
@@ -144,6 +176,11 @@ public abstract class MatchingTableInventoryChecker implements TableInventoryChe
         Optional.ofNullable(targetCalculator).ifPresent(TableInventoryCalculator::cancel);
     }
     
+    /**
+     * 取 {@code canceling.get} 的返回值作为本次调用结果.
+     *
+     * @see org.apache.shardingsphere.data.pipeline.core.consistencycheck.PipelineCancellable#isCanceling
+     */
     @Override
     public boolean isCanceling() {
         return canceling.get();

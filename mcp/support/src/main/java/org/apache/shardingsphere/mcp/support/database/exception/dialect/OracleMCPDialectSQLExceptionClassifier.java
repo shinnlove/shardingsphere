@@ -24,6 +24,7 @@ import java.sql.SQLException;
 import java.util.Optional;
 
 /**
+ * 通过 {@link MCPDialectSQLExceptionClassifier} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "Oracle"}。
  * MCP SQL exception classifier for Oracle.
  */
 public final class OracleMCPDialectSQLExceptionClassifier implements MCPDialectSQLExceptionClassifier {
@@ -38,6 +39,9 @@ public final class OracleMCPDialectSQLExceptionClassifier implements MCPDialectS
     
     private static final int OBJECT_DOES_NOT_EXIST = 4043;
     
+    /**
+     * 此方法实现 {@link MCPDialectSQLExceptionClassifier#classify} 定义的契约.
+     */
     @Override
     public Optional<MCPJDBCErrorCategory> classify(final SQLException cause) {
         return switch (cause.getErrorCode()) {
@@ -48,6 +52,11 @@ public final class OracleMCPDialectSQLExceptionClassifier implements MCPDialectS
         };
     }
     
+    /**
+     * 此实现的类型标识为 {@code "Oracle"}.
+     *
+     * @see MCPDialectSQLExceptionClassifier#getType
+     */
     @Override
     public String getType() {
         return "Oracle";

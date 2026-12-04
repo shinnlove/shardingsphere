@@ -22,6 +22,7 @@ import org.apache.shardingsphere.mcp.api.exception.ShardingSphereMCPException;
 import org.apache.shardingsphere.mcp.api.payload.MCPSuccessPayload;
 
 /**
+ * 定义 MCP 服务中的{@code MCPResourceHandler} 契约。
  * MCP resource handler.
  *
  * <p>Implementations must support concurrent invocations and must not retain request context or URI variables after {@link #handle} returns.</p>
@@ -31,6 +32,7 @@ import org.apache.shardingsphere.mcp.api.payload.MCPSuccessPayload;
 public interface MCPResourceHandler<T extends MCPRequestContext> {
     
     /**
+     * 给出本实现处理的上下文类型。
      * Get required request context type.
      *
      * @return required request context type
@@ -38,6 +40,7 @@ public interface MCPResourceHandler<T extends MCPRequestContext> {
     Class<T> getContextType();
     
     /**
+     * 给出资源定位使用的 URI 模板。
      * Get canonical resource URI template.
      *
      * <p>A fixed resource URI is represented as a URI template without variables.</p>

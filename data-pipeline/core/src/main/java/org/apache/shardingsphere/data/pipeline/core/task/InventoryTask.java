@@ -32,6 +32,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.preparer.inventory.splitter.InventoryTaskSplitter#split} 构造。调用方可通过 {@link PipelineTask} 的契约使用该实现。
  * Inventory task.
  */
 @RequiredArgsConstructor
@@ -51,6 +52,11 @@ public final class InventoryTask implements PipelineTask {
     
     private final AtomicReference<IngestPosition> position;
     
+    /**
+     * 处理 {@code start} 时使用 {@link TaskExecuteCallback}.
+     *
+     * @see PipelineTask#start
+     */
     @Override
     public Collection<CompletableFuture<?>> start() {
         Collection<CompletableFuture<?>> result = new LinkedList<>();
@@ -61,12 +67,20 @@ public final class InventoryTask implements PipelineTask {
         return result;
     }
     
+    /**
+     * 此方法实现 {@link PipelineTask#stop} 定义的契约.
+     */
     @Override
     public void stop() {
         dumper.stop();
         importer.stop();
     }
     
+    /**
+     * 创建 {@link InventoryTaskProgress} 作为返回值.
+     *
+     * @see PipelineTask#getTaskProgress
+     */
     @Override
     public InventoryTaskProgress getTaskProgress() {
         return new InventoryTaskProgress(position.get());

@@ -20,6 +20,7 @@ package org.apache.shardingsphere.distsql.statement;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.SQLStatement;
 
 /**
+ * 解析后的 DistSQL 语句节点 {@code DistSQLStatement}。
  * DistSQL statement.
  */
 public abstract class DistSQLStatement extends SQLStatement {

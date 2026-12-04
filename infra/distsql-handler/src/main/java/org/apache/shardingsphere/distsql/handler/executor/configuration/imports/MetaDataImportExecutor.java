@@ -35,6 +35,7 @@ import java.util.Map;
 import java.util.Properties;
 
 /**
+ * 在 DistSQL 管理阶段由 {@code MetaDataImportExecutor} 执行请求。可在 {@link ImportMetaDataExecutor#executeUpdate} 查看构造位置。
  * Metadata import executor.
  */
 public final class MetaDataImportExecutor {
@@ -47,6 +48,11 @@ public final class MetaDataImportExecutor {
     
     private final ContextManager contextManager;
     
+    /**
+     * 初始化 {@code databaseConfigImportExecutor}，由 {@code YamlDatabaseConfigurationImportExecutor} 承担该对象内的相应职责.
+     *
+     * @param contextManager 管理当前实例元数据和运行状态的上下文
+     */
     public MetaDataImportExecutor(final ContextManager contextManager) {
         this.contextManager = contextManager;
         databaseConfigImportExecutor = new YamlDatabaseConfigurationImportExecutor(contextManager);
@@ -69,6 +75,12 @@ public final class MetaDataImportExecutor {
         }
     }
     
+    /**
+     * 取得数据库配置集合.
+     *
+     * @param exportedMetaData exported meta data
+     * @return 数据库配置集合
+     */
     private Collection<DatabaseConfiguration> getDatabaseConfigurations(final ExportedMetaData exportedMetaData) {
         Collection<DatabaseConfiguration> result = new ArrayList<>(exportedMetaData.getDatabases().size());
         for (String each : exportedMetaData.getDatabases().values()) {
@@ -90,6 +102,9 @@ public final class MetaDataImportExecutor {
         contextManager.getPersistServiceFacade().getModeFacade().getMetaDataManagerService().alterProperties(props);
     }
     
+    /**
+     * DistSQL 执行中的{@code DatabaseConfiguration}，保存逻辑数据库名称、{@code dataSourceProps}、规则配置集合.
+     */
     @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
     private static final class DatabaseConfiguration {
         

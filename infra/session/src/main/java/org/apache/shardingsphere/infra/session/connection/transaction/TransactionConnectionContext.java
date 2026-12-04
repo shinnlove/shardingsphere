@@ -24,6 +24,7 @@ import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
+ * {@code TransactionConnectionContext}，保存{@code transactionType}、{@code inTransaction}、{@code beginMillis}。
  * Transaction connection context.
  */
 @Getter
@@ -66,6 +67,7 @@ public final class TransactionConnectionContext implements AutoCloseable {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get transaction type. 
      *
      * @return transaction type
@@ -75,6 +77,7 @@ public final class TransactionConnectionContext implements AutoCloseable {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get read write split replica route. 
      *
      * @return read write split replica route
@@ -93,6 +96,7 @@ public final class TransactionConnectionContext implements AutoCloseable {
     }
     
     /**
+     * 返回中事务。
      * Judge transaction is started or not.
      *
      * @return whether transaction is started or not

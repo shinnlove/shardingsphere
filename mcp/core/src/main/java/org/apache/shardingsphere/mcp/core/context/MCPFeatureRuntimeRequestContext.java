@@ -39,6 +39,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.core.completion.MCPCompletionService#complete} 创建，用于在该次处理过程中传递上下文。
  * MCP feature runtime request context.
  */
 @Getter
@@ -62,6 +63,12 @@ public final class MCPFeatureRuntimeRequestContext implements MCPFeatureRequestC
     
     private final MCPFeatureQueryFacade queryFacade;
     
+    /**
+     * 初始化 {@code executionFacade}，由 {@code MCPSQLExecutionFacade} 承担该对象内的相应职责.
+     *
+     * @param runtimeContext runtime context
+     * @param sessionIdentity session identity
+     */
     public MCPFeatureRuntimeRequestContext(final MCPRuntimeContext runtimeContext, final MCPSessionIdentity sessionIdentity) {
         this.sessionIdentity = sessionIdentity;
         activeTransport = runtimeContext.getActiveTransport();
@@ -74,11 +81,21 @@ public final class MCPFeatureRuntimeRequestContext implements MCPFeatureRequestC
         queryFacade = new WorkflowProxyQueryService(sessionManager, databaseCapabilityProvider);
     }
     
+    /**
+     * 返回当前保存的 {@code databaseCapabilityProvider}.
+     *
+     * @see MCPFeatureRequestContext#getCapabilityFacade
+     */
     @Override
     public MCPFeatureCapabilityFacade getCapabilityFacade() {
         return databaseCapabilityProvider;
     }
     
+    /**
+     * 使用 Optional 表示查找结果.底层值为空时返回 Optional.empty().
+     *
+     * @see MCPFeatureRequestContext#findRuntimeDatabaseConfiguration
+     */
     @Override
     public Optional<RuntimeDatabaseConfiguration> findRuntimeDatabaseConfiguration(final String databaseName) {
         return Optional.ofNullable(runtimeDatabases.get(databaseName));

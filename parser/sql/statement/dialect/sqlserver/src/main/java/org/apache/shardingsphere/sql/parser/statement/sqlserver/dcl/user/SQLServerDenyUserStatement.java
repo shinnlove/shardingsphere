@@ -28,6 +28,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dcl.DC
 import java.util.Collection;
 
 /**
+ * 表示 {@code DENY USER} 的语句模型。解析结果中的{@code table}、{@code columns}、{@code attributes} 由这个节点保存。
  * Deny user statement for SQLServer.
  */
 @Getter
@@ -39,6 +40,13 @@ public final class SQLServerDenyUserStatement extends DCLStatement {
     
     private final SQLStatementAttributes attributes;
     
+    /**
+     * 初始化 {@code attributes}，由 {@code SQLStatementAttributes} 承担该对象内的相应职责.
+     *
+     * @param databaseType 数据库方言类型
+     * @param table 表
+     * @param columns 列集合
+     */
     public SQLServerDenyUserStatement(final DatabaseType databaseType, final SimpleTableSegment table, final Collection<ColumnSegment> columns) {
         super(databaseType);
         this.table = table;

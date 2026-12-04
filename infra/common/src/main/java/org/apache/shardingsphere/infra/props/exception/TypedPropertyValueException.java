@@ -21,6 +21,7 @@ import org.apache.shardingsphere.infra.exception.internal.ShardingSphereInternal
 import org.apache.shardingsphere.infra.props.TypedPropertyKey;
 
 /**
+ * 报告 {@code TypedPropertyValue} 错误。可从 {@link org.apache.shardingsphere.infra.props.TypedPropertyValue#createTypedValue} 的构造位置查看触发条件。
  * Typed property value exception.
  */
 public final class TypedPropertyValueException extends ShardingSphereInternalException {

@@ -35,21 +35,33 @@ import java.util.LinkedList;
 import java.util.Optional;
 
 /**
+ * 为多张分片表分别计算候选路由，再按需要组合成可在同一数据源执行的表映射。独立表的候选组合可能显著增加实际 SQL 数。
  * Sharding complex route engine.
  */
 @RequiredArgsConstructor
 public final class ShardingComplexRouteEngine implements ShardingRouteEngine {
     
+    /** 从 SQL 和参数提取的分片条件.  */
     private final ShardingConditions shardingConditions;
     
+    /** 已绑定的语句上下文.  */
     private final SQLStatementContext sqlStatementContext;
     
+    /** 从 SQL 提取的 Hint 信息.  */
     private final HintValueContext hintValueContext;
     
+    /** 配置属性.  */
     private final ConfigurationProperties props;
     
     private final Collection<String> logicTables;
     
+    /**
+     * {@code routeContexts}为空时抛出 {@code ShardingTableRuleNotFoundException}.
+     *
+     * @param shardingRule 运行时分片规则
+     * @return 本次请求的路由映射
+     * @see ShardingRouteEngine#route
+     */
     @Override
     public RouteContext route(final ShardingRule shardingRule) {
         Collection<String> bindingTableNames = new CaseInsensitiveSet<>();

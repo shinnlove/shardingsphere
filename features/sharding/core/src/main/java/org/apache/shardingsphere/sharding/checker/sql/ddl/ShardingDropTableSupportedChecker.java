@@ -28,15 +28,26 @@ import org.apache.shardingsphere.sharding.rule.ShardingRule;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.table.DropTableStatement;
 
 /**
+ * 扩展 {@link SupportedSQLChecker}，提供 {@code ShardingDropTableSupportedChecker} 的专用实现。
  * Drop table supported checker for sharding.
  */
 public final class ShardingDropTableSupportedChecker implements SupportedSQLChecker<SQLStatementContext, ShardingRule> {
     
+    /**
+     * 最终按 {@code sqlStatementContext.getSqlStatement() instanceof DropTableStatement} 判断.
+     *
+     * @see SupportedSQLChecker#isCheck
+     */
     @Override
     public boolean isCheck(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext.getSqlStatement() instanceof DropTableStatement;
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnsupportedShardingOperationException} 说明失败原因.
+     *
+     * @see SupportedSQLChecker#check
+     */
     @Override
     public void check(final ShardingRule rule, final ShardingSphereDatabase database, final ShardingSphereSchema currentSchema, final SQLStatementContext sqlStatementContext) {
         DropTableStatement dropTableStatement = (DropTableStatement) sqlStatementContext.getSqlStatement();

@@ -24,6 +24,7 @@ import java.util.HashSet;
 import java.util.List;
 
 /**
+ * 由 {@link AggregationUnitFactory#create} 构造。调用方可通过 {@link AggregationUnit} 的契约使用该实现。
  * Distinct count aggregation unit.
  */
 @RequiredArgsConstructor
@@ -31,6 +32,11 @@ public final class DistinctCountAggregationUnit implements AggregationUnit {
     
     private final Collection<Comparable<?>> values = new HashSet<>();
     
+    /**
+     * 满足 {@code null == values || null == values.get(0)}时提前结束本次处理.
+     *
+     * @see AggregationUnit#merge
+     */
     @Override
     public void merge(final List<Comparable<?>> values) {
         if (null == values || null == values.get(0)) {
@@ -39,6 +45,11 @@ public final class DistinctCountAggregationUnit implements AggregationUnit {
         this.values.add(values.get(0));
     }
     
+    /**
+     * 取 {@code values.size} 的返回值作为本次调用结果.
+     *
+     * @see AggregationUnit#getResult
+     */
     @Override
     public Comparable<?> getResult() {
         return values.size();

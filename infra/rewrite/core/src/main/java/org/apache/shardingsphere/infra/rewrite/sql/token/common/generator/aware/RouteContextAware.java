@@ -20,14 +20,16 @@ package org.apache.shardingsphere.infra.rewrite.sql.token.common.generator.aware
 import org.apache.shardingsphere.infra.route.context.RouteContext;
 
 /**
+ * 定义 SQL 改写中的{@code RouteContextAware} 契约。
  * Route context aware.
  */
 public interface RouteContextAware {
     
     /**
+     * 设置本次请求的路由映射。
      * Set route context.
      *
-     * @param routeContext route context
+     * @param routeContext 本次请求的路由映射 (route context)
      */
     void setRouteContext(RouteContext routeContext);
 }

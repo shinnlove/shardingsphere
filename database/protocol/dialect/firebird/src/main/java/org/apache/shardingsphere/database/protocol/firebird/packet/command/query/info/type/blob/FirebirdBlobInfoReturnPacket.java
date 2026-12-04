@@ -28,6 +28,7 @@ import org.apache.shardingsphere.database.protocol.firebird.payload.FirebirdPack
 import java.util.List;
 
 /**
+ * 表示 {@code FirebirdBlobInfoReturn} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * Blob info return data packet for Firebird.
  */
 @RequiredArgsConstructor
@@ -44,6 +45,11 @@ public final class FirebirdBlobInfoReturnPacket extends FirebirdPacket {
     
     private final boolean streamBlob;
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final FirebirdPacketPayload payload) {
         for (FirebirdInfoPacketType type : infoItems) {
@@ -59,6 +65,13 @@ public final class FirebirdBlobInfoReturnPacket extends FirebirdPacket {
         FirebirdCommonInfoPacketType.parseCommonInfo(payload, FirebirdCommonInfoPacketType.END);
     }
     
+    /**
+     * 异常分支抛出 {@code DatabaseProtocolException}.
+     *
+     * @param payload 协议负载
+     * @param type 类型
+     * @throws DatabaseProtocolException 命中方法体中的异常分支
+     */
     private void parseBlobInfo(final FirebirdPacketPayload payload, final FirebirdBlobInfoPacketType type) {
         switch (type) {
             case NUM_SEGMENTS:
@@ -76,12 +89,24 @@ public final class FirebirdBlobInfoReturnPacket extends FirebirdPacket {
         }
     }
     
+    /**
+     * 上层入口见 {@link #parseBlobInfo}.
+     *
+     * @param payload 协议负载
+     * @param type 类型
+     * @param value 值
+     */
     private void writeIntValue(final FirebirdPacketPayload payload, final FirebirdBlobInfoPacketType type, final int value) {
         payload.writeInt1(type.getCode());
         payload.writeInt2LE(4);
         payload.writeInt4LE(value);
     }
     
+    /**
+     * 取得片段数量.
+     *
+     * @return 片段数量
+     */
     private int getSegmentCount() {
         return 0 == blobLength ? 0 : 1;
     }

@@ -26,6 +26,7 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
+ * 定义 SQL 绑定中的扩展契约。可从实现 {@link org.apache.shardingsphere.infra.binder.engine.segment.dml.from.context.type.SimpleTableSegmentBinderContext} 进入具体处理。
  * Table segment binder context.
  */
 public interface TableSegmentBinderContext {
@@ -39,6 +40,7 @@ public interface TableSegmentBinderContext {
     Optional<ProjectionSegment> findProjectionSegmentByColumnLabel(String columnLabel);
     
     /**
+     * 取得投影片段集合。
      * Get projection segments.
      *
      * @return projection segments
@@ -46,6 +48,7 @@ public interface TableSegmentBinderContext {
     Collection<ProjectionSegment> getProjectionSegments();
     
     /**
+     * 取得表来源类型。
      * Get table source type.
      *
      * @return table source type
@@ -53,6 +56,7 @@ public interface TableSegmentBinderContext {
     TableSourceType getTableSourceType();
     
     /**
+     * 取 {@code Optional.empty} 的返回值作为本次调用结果。
      * Get original table name.
      *
      * @return original table name
@@ -62,6 +66,7 @@ public interface TableSegmentBinderContext {
     }
     
     /**
+     * 取 {@code Optional.empty} 的返回值作为本次调用结果。
      * Get original owner.
      *
      * @return original owner segment

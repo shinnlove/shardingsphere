@@ -35,6 +35,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
+ * 由 {@link SearchMetadataToolHandler#handle} 构造。
  * Search metadata tool service.
  */
 public final class SearchMetadataToolService {
@@ -53,9 +54,10 @@ public final class SearchMetadataToolService {
     }
     
     /**
+     * 在处理过程中构造 {@link MCPInvalidRequestException}。
      * Search metadata.
      *
-     * @param request search request
+     * @param request 请求 (search request)
      * @return search result
      */
     public MetadataSearchResult execute(final MetadataSearchRequest request) {
@@ -71,11 +73,26 @@ public final class SearchMetadataToolService {
         return request.getDatabase().isEmpty() && request.getQuery().isEmpty() && request.getObjectTypes().isEmpty();
     }
     
+    /**
+     * 上层入口见 {@link #execute}.
+     *
+     * @param request 请求
+     * @return {@code MetadataSearchResult} 类型的结果
+     */
     private MetadataSearchResult executeBlankAllDatabaseSearch(final MetadataSearchRequest request) {
         Set<SupportedMCPMetadataObjectType> searchObjectTypes = Set.of(SupportedMCPMetadataObjectType.DATABASE);
         return createSearchResult(collector.collectDatabases(), request, searchObjectTypes, true);
     }
     
+    /**
+     * 处理 {@code createSearchResult} 时使用 {@link MetadataSearchResult}.
+     *
+     * @param metadataItems 元数据条目集合
+     * @param request 请求
+     * @param searchObjectTypes search object types
+     * @param broadSearchGuarded broad search guarded
+     * @return {@code MetadataSearchResult} 类型的结果
+     */
     private MetadataSearchResult createSearchResult(final List<MetadataSearchHit> metadataItems, final MetadataSearchRequest request,
                                                     final Set<SupportedMCPMetadataObjectType> searchObjectTypes, final boolean broadSearchGuarded) {
         List<MetadataSearchHit> filteredItems = matcher.filterByQuery(metadataItems, request.getQuery());
@@ -91,6 +108,14 @@ public final class SearchMetadataToolService {
         return items.subList(fromIndex, toIndex);
     }
     
+    /**
+     * 上层入口见 {@link #createSearchResult}.
+     *
+     * @param request 请求
+     * @param searchObjectTypes search object types
+     * @param broadSearchGuarded broad search guarded
+     * @return 结果
+     */
     private Map<String, Object> createSearchContext(final MetadataSearchRequest request, final Set<SupportedMCPMetadataObjectType> searchObjectTypes, final boolean broadSearchGuarded) {
         Map<String, Object> result = new LinkedHashMap<>(8, 1F);
         result.put("query", request.getQuery());
@@ -108,6 +133,12 @@ public final class SearchMetadataToolService {
         return result;
     }
     
+    /**
+     * 创建对象类型名称集合.
+     *
+     * @param searchObjectTypes search object types
+     * @return 结果集合，元素类型为 {@code String}
+     */
     private List<String> createObjectTypeNames(final Set<SupportedMCPMetadataObjectType> searchObjectTypes) {
         return searchObjectTypes.stream().map(each -> each.name().toLowerCase(Locale.ENGLISH)).sorted(this::compareObjectTypeNames).toList();
     }
@@ -116,6 +147,13 @@ public final class SearchMetadataToolService {
         return Integer.compare(getObjectTypeOrder(left), getObjectTypeOrder(right));
     }
     
+    /**
+     * 满足 {@code 0 != result}时返回 {@code result}.
+     *
+     * @param left left
+     * @param right right
+     * @return {@code int} 类型的结果
+     */
     private int compareSearchHits(final MetadataSearchHit left, final MetadataSearchHit right) {
         int result = left.getDatabase().compareTo(right.getDatabase());
         if (0 != result) {
@@ -140,10 +178,22 @@ public final class SearchMetadataToolService {
         return left.getName().compareTo(right.getName());
     }
     
+    /**
+     * 取 {@code OBJECT_TYPE_ORDERS.getOrDefault} 的返回值作为本次调用结果.
+     *
+     * @param objectType 对象类型
+     * @return 对象类型顺序
+     */
     private int getObjectTypeOrder(final String objectType) {
         return OBJECT_TYPE_ORDERS.getOrDefault(objectType, Integer.MAX_VALUE);
     }
     
+    /**
+     * {@code objectTypes}非空时返回 {@code objectTypes}.
+     *
+     * @param objectTypes 对象类型集合
+     * @return 结果集合，元素类型为 {@code SupportedMCPMetadataObjectType}
+     */
     private Set<SupportedMCPMetadataObjectType> getSearchObjectTypes(final Set<SupportedMCPMetadataObjectType> objectTypes) {
         if (!objectTypes.isEmpty()) {
             return objectTypes;

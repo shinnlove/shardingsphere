@@ -24,6 +24,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.ddl.workloadg
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
+ * 表示 {@code ALTER WORKLOAD GROUP} 的语句模型。解析结果中的{@code workloadGroupName}、{@code properties} 由这个节点保存。
  * Alter workload group statement for Doris.
  */
 @Getter
@@ -33,6 +34,13 @@ public final class DorisAlterWorkloadGroupStatement extends DDLStatement {
     
     private final PropertiesSegment properties;
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param workloadGroupName workload group name
+     * @param properties 属性集合
+     */
     public DorisAlterWorkloadGroupStatement(final DatabaseType databaseType, final WorkloadGroupNameSegment workloadGroupName, final PropertiesSegment properties) {
         super(databaseType);
         this.workloadGroupName = workloadGroupName;

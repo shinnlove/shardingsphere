@@ -20,15 +20,26 @@ package org.apache.shardingsphere.database.connector.mysql.metadata.database.opt
 import org.apache.shardingsphere.database.connector.core.metadata.database.metadata.option.keygen.DialectGeneratedKeyOption;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.connector.mysql.metadata.database.MySQLDatabaseMetaData#getGeneratedKeyOption} 构造。调用方可通过 {@link DialectGeneratedKeyOption} 的契约使用该实现。
  * Generated key option of MySQL.
  */
 public final class MySQLGeneratedKeyOption implements DialectGeneratedKeyOption {
     
+    /**
+     * 返回固定值 {@code "GENERATED_KEY"}.
+     *
+     * @see DialectGeneratedKeyOption#getColumnName
+     */
     @Override
     public String getColumnName() {
         return "GENERATED_KEY";
     }
     
+    /**
+     * 值为空时返回 {@code true}.
+     *
+     * @see DialectGeneratedKeyOption#isGeneratedKeyTriggerValue
+     */
     @Override
     public boolean isGeneratedKeyTriggerValue(final Object value) {
         if (null == value) {

@@ -30,6 +30,7 @@ import java.util.Map.Entry;
 import java.util.Optional;
 
 /**
+ * Agent 插件中的{@code JDBCStateExporter}，保存配置对象。
  * JDBC state exporter.
  */
 public final class JDBCStateExporter implements MetricsExporter {
@@ -37,6 +38,11 @@ public final class JDBCStateExporter implements MetricsExporter {
     private final MetricConfiguration config = new MetricConfiguration("jdbc_state", MetricCollectorType.GAUGE_METRIC_FAMILY,
             "State of ShardingSphere-JDBC. 0 is OK; 1 is CIRCUIT BREAK", Arrays.asList("driver_instance", "database"));
     
+    /**
+     * 将 {@code result} 包装为有值的 Optional 返回.
+     *
+     * @see MetricsExporter#export
+     */
     @Override
     public Optional<GaugeMetricFamilyMetricsCollector> export(final String pluginType) {
         GaugeMetricFamilyMetricsCollector result = MetricsCollectorRegistry.get(config, pluginType);

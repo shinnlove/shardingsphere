@@ -24,10 +24,14 @@ import org.apache.shardingsphere.sql.parser.api.ASTNode;
 import org.apache.shardingsphere.sql.parser.api.visitor.SQLVisitor;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitShowAuthorityRule} 处理 {@code ShowAuthorityRule} 语法分支。
  * SQL statement visitor for authority DistSQL.
  */
 public final class AuthorityDistSQLStatementVisitor extends AuthorityDistSQLStatementBaseVisitor<ASTNode> implements SQLVisitor<ASTNode> {
     
+    /**
+     * 访问 {@code ShowAuthorityRule} 语法节点，构造 {@code ShowAuthorityRuleStatement}.
+     */
     @Override
     public ASTNode visitShowAuthorityRule(final ShowAuthorityRuleContext ctx) {
         return new ShowAuthorityRuleStatement();

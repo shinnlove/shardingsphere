@@ -22,6 +22,7 @@ import org.apache.shardingsphere.encrypt.rule.table.EncryptTable;
 import org.apache.shardingsphere.infra.metadata.database.schema.reviser.column.ColumnNameReviser;
 
 /**
+ * 列加密中的{@code EncryptColumnNameReviser}，保存{@code encryptTable}。
  * Encrypt column name reviser.
  */
 @RequiredArgsConstructor
@@ -29,6 +30,9 @@ public final class EncryptColumnNameReviser implements ColumnNameReviser {
     
     private final EncryptTable encryptTable;
     
+    /**
+     * 此方法实现 {@link ColumnNameReviser#revise} 定义的契约.
+     */
     @Override
     public String revise(final String originalName) {
         if (encryptTable.isCipherColumn(originalName)) {

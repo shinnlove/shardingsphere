@@ -22,6 +22,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.enums.AggregationType
 import org.apache.shardingsphere.sql.parser.statement.core.util.SQLUtils;
 
 /**
+ * SQL 解析中的{@code AggregationDistinctProjectionSegment}，保存{@code distinctInnerExpression}。
  * Aggregation distinct projection segment.
  */
 @Getter

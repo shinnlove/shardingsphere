@@ -38,10 +38,16 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 为 {@code COPY} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.postgresql.bind.PostgreSQLSQLBindEngine#bind} 查看构造位置。
  * Copy statement binder for PostgreSQL.
  */
 public final class PostgreSQLCopyStatementBinder implements SQLStatementBinder<PostgreSQLCopyStatement> {
     
+    /**
+     * 结合绑定上下文处理 {@code COPY}，为下游补齐能够从元数据取得的语义信息.
+     *
+     * @see SQLStatementBinder#bind
+     */
     @Override
     public PostgreSQLCopyStatement bind(final PostgreSQLCopyStatement sqlStatement, final SQLStatementBinderContext binderContext) {
         Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts = LinkedHashMultimap.create();
@@ -52,6 +58,15 @@ public final class PostgreSQLCopyStatementBinder implements SQLStatementBinder<P
         return copy(sqlStatement, boundTable.orElse(null), boundColumns, boundPrepareStatementQuery.orElse(null));
     }
     
+    /**
+     * 在处理过程中构造 {@link PostgreSQLCopyStatement}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param boundTable 绑定后的表
+     * @param boundColumns 绑定后的各列
+     * @param boundPrepareStatementQuery bound prepare statement query
+     * @return 结果
+     */
     private PostgreSQLCopyStatement copy(final PostgreSQLCopyStatement sqlStatement,
                                          final SimpleTableSegment boundTable, final Collection<ColumnSegment> boundColumns, final PrepareStatementQuerySegment boundPrepareStatementQuery) {
         PostgreSQLCopyStatement result = new PostgreSQLCopyStatement(sqlStatement.getDatabaseType(), boundTable, boundColumns, boundPrepareStatementQuery);

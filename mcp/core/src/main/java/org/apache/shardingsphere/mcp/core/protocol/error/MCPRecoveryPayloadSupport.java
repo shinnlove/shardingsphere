@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 从 {@link #createBaseRecovery} 可进入MCP 服务的处理逻辑。
  * MCP recovery payload support.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -48,10 +49,24 @@ final class MCPRecoveryPayloadSupport {
         return suggestedArguments.isEmpty() ? defaultArguments : suggestedArguments;
     }
     
+    /**
+     * 创建资源Hint列表.
+     *
+     * @param uri uri
+     * @param resourceKind resource kind
+     * @param reason reason
+     * @return 结果集合，元素类型为 {@code Map<String,Object>}
+     */
     static List<Map<String, Object>> createResourceHintList(final String uri, final String resourceKind, final String reason) {
         return List.of(MCPResourceHintUtils.create(uri, resourceKind, "read_first", reason, MCPPayloadFieldNames.RESOURCES_TO_READ));
     }
     
+    /**
+     * 为 {@link #createBaseRecovery} 计算所需结果，返回路径使用 {@code "validation"}.
+     *
+     * @param category category
+     * @return {@code String} 类型的结果
+     */
     private static String normalizeRecoveryCategory(final String category) {
         if (isRuntimeRecoveryCategory(category)) {
             return "unavailable_runtime";

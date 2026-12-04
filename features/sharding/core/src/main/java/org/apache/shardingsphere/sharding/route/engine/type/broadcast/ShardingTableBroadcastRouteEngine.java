@@ -39,6 +39,7 @@ import java.util.LinkedList;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.route.engine.type.ShardingRouteEngineFactory#getDALRouteEngine} 构造。调用方可通过 {@link ShardingRouteEngine} 的契约使用该实现。
  * Sharding broadcast route engine for tables.
  */
 @RequiredArgsConstructor
@@ -50,6 +51,11 @@ public final class ShardingTableBroadcastRouteEngine implements ShardingRouteEng
     
     private final Collection<String> shardingRuleTableNames;
     
+    /**
+     * 处理 {@code route} 时使用 {@link RouteContext}、{@link ShardingCartesianRouteEngine}.
+     *
+     * @see ShardingRouteEngine#route
+     */
     @Override
     public RouteContext route(final ShardingRule shardingRule) {
         RouteContext result = new RouteContext();
@@ -69,6 +75,13 @@ public final class ShardingTableBroadcastRouteEngine implements ShardingRouteEng
         return result;
     }
     
+    /**
+     * 取得路由上下文集合.
+     *
+     * @param shardingRule 运行时分片规则
+     * @param logicTableNames 逻辑表名集合
+     * @return 路由上下文集合
+     */
     private Collection<RouteContext> getRouteContexts(final ShardingRule shardingRule, final Collection<String> logicTableNames) {
         Collection<RouteContext> result = new LinkedList<>();
         for (String each : logicTableNames) {
@@ -83,6 +96,13 @@ public final class ShardingTableBroadcastRouteEngine implements ShardingRouteEng
         return result;
     }
     
+    /**
+     * 取得绑定表路由单元集合.
+     *
+     * @param shardingRule 运行时分片规则
+     * @param tableNames 参与语句的表名集合
+     * @return 绑定表路由单元集合
+     */
     private Collection<RouteUnit> getBindingTableRouteUnits(final ShardingRule shardingRule, final Collection<String> tableNames) {
         String primaryTableName = tableNames.iterator().next();
         Collection<RouteUnit> result = new LinkedList<>();
@@ -93,6 +113,15 @@ public final class ShardingTableBroadcastRouteEngine implements ShardingRouteEng
         return result;
     }
     
+    /**
+     * 处理 {@code getBindingTableMappers} 时使用 {@link RouteMapper}.
+     *
+     * @param shardingRule 运行时分片规则
+     * @param dataNode 实际数据节点
+     * @param primaryTableName 主键表名
+     * @param tableNames 参与语句的表名集合
+     * @return 结果
+     */
     private Collection<RouteMapper> getBindingTableMappers(final ShardingRule shardingRule, final DataNode dataNode, final String primaryTableName, final Collection<String> tableNames) {
         Collection<RouteMapper> result = new LinkedList<>();
         result.add(new RouteMapper(primaryTableName, dataNode.getTableName()));
@@ -101,6 +130,11 @@ public final class ShardingTableBroadcastRouteEngine implements ShardingRouteEng
         return result;
     }
     
+    /**
+     * {@code shardingRuleTableNames}非空时返回 {@code shardingRuleTableNames}.
+     *
+     * @return 逻辑表名集合
+     */
     private Collection<String> getLogicTableNames() {
         if (!shardingRuleTableNames.isEmpty()) {
             return shardingRuleTableNames;
@@ -109,6 +143,13 @@ public final class ShardingTableBroadcastRouteEngine implements ShardingRouteEng
                 .map(optional -> getTableNames(database, optional.getIndexes())).orElse(Collections.emptyList());
     }
     
+    /**
+     * 取得参与语句的表名集合.
+     *
+     * @param database 数据库
+     * @param indexes 索引集合
+     * @return 参与语句的表名集合
+     */
     private Collection<String> getTableNames(final ShardingSphereDatabase database, final Collection<IndexSegment> indexes) {
         Collection<String> result = new LinkedList<>();
         for (QualifiedTable each : IndexMetaDataUtils.getTableNames(database, indexes)) {
@@ -117,6 +158,13 @@ public final class ShardingTableBroadcastRouteEngine implements ShardingRouteEng
         return result;
     }
     
+    /**
+     * 处理 {@code getBroadcastTableRouteUnits} 时使用 {@link RouteUnit}、{@link RouteMapper}.
+     *
+     * @param shardingRule 运行时分片规则
+     * @param broadcastTableName broadcast table name
+     * @return 结果
+     */
     private Collection<RouteUnit> getBroadcastTableRouteUnits(final ShardingRule shardingRule, final String broadcastTableName) {
         Collection<RouteUnit> result = new LinkedList<>();
         for (String each : shardingRule.getDataSourceNames()) {
@@ -125,6 +173,13 @@ public final class ShardingTableBroadcastRouteEngine implements ShardingRouteEng
         return result;
     }
     
+    /**
+     * 处理 {@code getAllRouteUnits} 时使用 {@link RouteUnit}、{@link RouteMapper}.
+     *
+     * @param shardingRule 运行时分片规则
+     * @param logicTableName SQL 中使用的逻辑表名
+     * @return 结果
+     */
     private Collection<RouteUnit> getAllRouteUnits(final ShardingRule shardingRule, final String logicTableName) {
         Collection<RouteUnit> result = new LinkedList<>();
         ShardingTable shardingTable = shardingRule.getShardingTable(logicTableName);

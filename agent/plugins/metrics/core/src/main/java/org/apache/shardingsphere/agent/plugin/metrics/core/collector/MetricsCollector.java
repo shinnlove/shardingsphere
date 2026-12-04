@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.agent.plugin.metrics.core.collector;
 
 /**
+ * 定义 Agent 插件中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.agent.plugin.metrics.core.collector.type.GaugeMetricsCollector}。
  * Metrics collector.
  */
 public interface MetricsCollector {

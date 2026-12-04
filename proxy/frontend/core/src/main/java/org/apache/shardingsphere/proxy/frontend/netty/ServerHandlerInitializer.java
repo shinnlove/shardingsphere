@@ -32,6 +32,7 @@ import org.apache.shardingsphere.proxy.frontend.spi.DatabaseProtocolFrontendEngi
 import java.util.concurrent.TimeUnit;
 
 /**
+ * Proxy 前端协议中的{@code ServerHandlerInitializer}，保存数据库方言类型。
  * Server handler initializer.
  */
 @RequiredArgsConstructor
@@ -39,6 +40,9 @@ public final class ServerHandlerInitializer extends ChannelInitializer<Channel> 
     
     private final DatabaseType databaseType;
     
+    /**
+     * 初始化通信通道.
+     */
     @Override
     protected void initChannel(final Channel socketChannel) {
         DatabaseProtocolFrontendEngine databaseProtocolFrontendEngine = DatabaseTypedSPILoader.getService(DatabaseProtocolFrontendEngine.class, databaseType);
@@ -52,6 +56,11 @@ public final class ServerHandlerInitializer extends ChannelInitializer<Channel> 
         databaseProtocolFrontendEngine.initChannel(socketChannel);
     }
     
+    /**
+     * 上层入口见 {@link #initChannel}.
+     *
+     * @param pipeline pipeline
+     */
     private void addIdleStateHandlerIfNeeded(final ChannelPipeline pipeline) {
         long idleTimeout = ProxyContext.getInstance().getContextManager().getMetaDataContexts().getMetaData().getProps().getValue(ConfigurationPropertyKey.PROXY_FRONTEND_CONNECTION_IDLE_TIMEOUT);
         if (0 < idleTimeout) {

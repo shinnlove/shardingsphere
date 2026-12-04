@@ -29,6 +29,7 @@ import org.apache.shardingsphere.sqlfederation.spi.SQLFederationProvider;
 import java.util.Collection;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sqlfederation.rule.builder.SQLFederationRuleBuilder#build} 构造。调用方可通过 {@link GlobalRule} 的契约使用该实现。
  * SQL federation rule.
  */
 @Getter
@@ -40,6 +41,12 @@ public final class SQLFederationRule implements GlobalRule {
     
     private final boolean sqlFederationEnabled;
     
+    /**
+     * 由 {@code createProvider(databases)} 初始化 {@code provider}.
+     *
+     * @param ruleConfig 规则配置
+     * @param databases 数据库集合
+     */
     public SQLFederationRule(final SQLFederationRuleConfiguration ruleConfig, final Collection<ShardingSphereDatabase> databases) {
         configuration = ruleConfig;
         provider = createProvider(databases);
@@ -53,11 +60,21 @@ public final class SQLFederationRule implements GlobalRule {
         return result;
     }
     
+    /**
+     * 将调用交给 {@code provider.refresh}.
+     *
+     * @see GlobalRule#refresh
+     */
     @Override
     public void refresh(final Collection<ShardingSphereDatabase> databases, final GlobalRuleChangedType changedType) {
         provider.refresh(databases);
     }
     
+    /**
+     * 排序值为 {@code SQLFederationOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.rule.ShardingSphereRule#getOrder
+     */
     @Override
     public int getOrder() {
         return SQLFederationOrder.ORDER;

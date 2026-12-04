@@ -25,6 +25,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 运行模式与元数据治理中的{@code AlteredDatabaseStatistics}，保存逻辑数据库名称、Schema 名称、表名。
  * Altered database statistics.
  */
 @RequiredArgsConstructor

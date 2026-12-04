@@ -18,10 +18,16 @@
 package org.apache.shardingsphere.agent.plugin.metrics.core.advice.jdbc;
 
 /**
+ * 扩展 {@link AbstractExecuteCountAdvice}，提供 {@code StatementExecuteCountAdvice} 的专用实现。
  * Execute count advice for ShardingSphereStatement.
  */
 public final class StatementExecuteCountAdvice extends AbstractExecuteCountAdvice {
     
+    /**
+     * 返回固定值 {@code "statement"}.
+     *
+     * @see AbstractExecuteCountAdvice#getStatementType
+     */
     @Override
     protected String getStatementType() {
         return "statement";

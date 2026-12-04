@@ -36,15 +36,26 @@ import java.util.Collection;
 import java.util.List;
 
 /**
+ * 通过 {@link MCPHandlerProvider} 服务描述文件注册的提供者。
  * Core MCP handler provider.
  */
 public final class CoreHandlerProvider implements MCPHandlerProvider {
     
+    /**
+     * 取 {@code CoreResourceHandlers.createHandlers} 的返回值作为本次调用结果.
+     *
+     * @see MCPHandlerProvider#getResourceHandlers
+     */
     @Override
     public Collection<MCPResourceHandler<?>> getResourceHandlers() {
         return CoreResourceHandlers.createHandlers();
     }
     
+    /**
+     * 处理 {@code getToolHandlers} 时使用 {@link SearchMetadataToolHandler}、{@link ValidateRuntimeDatabaseToolHandler}.
+     *
+     * @see MCPHandlerProvider#getToolHandlers
+     */
     @Override
     public Collection<MCPToolHandler<?>> getToolHandlers() {
         WorkflowRuntimeDefinitionRegistry workflowRuntimeDefinitionRegistry = WorkflowRuntimeDefinitionRegistry.load();
@@ -58,6 +69,9 @@ public final class CoreHandlerProvider implements MCPHandlerProvider {
                 new WorkflowValidationToolHandler(workflowRuntimeDefinitionRegistry));
     }
     
+    /**
+     * 此方法实现 {@link MCPHandlerProvider#getCompletionHandlers} 定义的契约.
+     */
     @Override
     public Collection<MCPCompletionHandler<?>> getCompletionHandlers() {
         return List.of(new MetadataCompletionHandler(), new WorkflowPlanIdCompletionHandler());

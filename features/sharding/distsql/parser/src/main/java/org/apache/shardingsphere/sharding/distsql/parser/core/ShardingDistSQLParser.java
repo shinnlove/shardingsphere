@@ -25,6 +25,7 @@ import org.apache.shardingsphere.sql.parser.api.parser.SQLParser;
 import org.apache.shardingsphere.sql.parser.engine.core.ParseASTNode;
 
 /**
+ * 从 {@link #parse} 可进入数据分片的处理逻辑。
  * SQL parser for sharding DistSQL.
  */
 public final class ShardingDistSQLParser extends ShardingDistSQLStatementParser implements SQLParser {
@@ -33,6 +34,11 @@ public final class ShardingDistSQLParser extends ShardingDistSQLStatementParser 
         super(input);
     }
     
+    /**
+     * 创建 {@link ParseASTNode} 作为返回值.
+     *
+     * @see SQLParser#parse
+     */
     @Override
     public ASTNode parse() {
         return new ParseASTNode(execute(), (CommonTokenStream) getTokenStream());

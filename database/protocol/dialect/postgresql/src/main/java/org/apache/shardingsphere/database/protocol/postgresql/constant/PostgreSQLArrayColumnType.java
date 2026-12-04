@@ -25,6 +25,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 从 {@link #getTypeOid} 可进入数据库线协议的处理逻辑。
  * Array column types for PostgreSQL.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

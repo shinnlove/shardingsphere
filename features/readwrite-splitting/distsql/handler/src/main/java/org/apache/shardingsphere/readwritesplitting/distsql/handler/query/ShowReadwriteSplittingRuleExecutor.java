@@ -40,6 +40,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 执行与 {@link ShowReadwriteSplittingRulesStatement} 对应的 DistSQL 查询操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Show readwrite-splitting rule executor.
  */
 @Setter
@@ -47,11 +48,21 @@ public final class ShowReadwriteSplittingRuleExecutor implements DistSQLQueryExe
     
     private ReadwriteSplittingRule rule;
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ShowReadwriteSplittingRulesStatement sqlStatement) {
         return Arrays.asList("name", "write_storage_unit_name", "read_storage_unit_names", "transactional_read_query_strategy", "load_balancer_type", "load_balancer_props");
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ShowReadwriteSplittingRulesStatement sqlStatement, final ContextManager contextManager) {
         Collection<LocalDataQueryResultRow> result = new LinkedList<>();
@@ -71,6 +82,14 @@ public final class ShowReadwriteSplittingRuleExecutor implements DistSQLQueryExe
         return (Map<String, Map<String, String>>) rule.getAttributes().getAttribute(ExportableRuleAttribute.class).getExportData().get(ExportableConstants.EXPORT_STATIC_READWRITE_SPLITTING_RULE);
     }
     
+    /**
+     * 构建数据条目.构造过程使用 {@link LocalDataQueryResultRow}.
+     *
+     * @param exportableDataSourceMap exportable data source map
+     * @param dataSourceGroupRuleConfig 数据源分组规则配置
+     * @param loadBalancers load balancers
+     * @return {@code LocalDataQueryResultRow} 类型的结果
+     */
     private LocalDataQueryResultRow buildDataItem(final Map<String, Map<String, String>> exportableDataSourceMap,
                                                   final ReadwriteSplittingDataSourceGroupRuleConfiguration dataSourceGroupRuleConfig, final Map<String, AlgorithmConfiguration> loadBalancers) {
         String name = dataSourceGroupRuleConfig.getName();
@@ -84,6 +103,12 @@ public final class ShowReadwriteSplittingRuleExecutor implements DistSQLQueryExe
                 loadBalancer.map(AlgorithmConfiguration::getProps).orElse(null));
     }
     
+    /**
+     * 上层入口见 {@link #getRows}.
+     *
+     * @param ruleConfig 规则配置
+     * @return 按键组织的结果映射
+     */
     private Map<String, AlgorithmConfiguration> getLoadBalancers(final ReadwriteSplittingRuleConfiguration ruleConfig) {
         Map<String, AlgorithmConfiguration> loadBalancers = ruleConfig.getLoadBalancers();
         return null == loadBalancers ? Collections.emptyMap() : loadBalancers;
@@ -97,11 +122,21 @@ public final class ShowReadwriteSplittingRuleExecutor implements DistSQLQueryExe
         return null == exportDataSources ? Joiner.on(",").join(dataSourceGroupRuleConfig.getReadDataSourceNames()) : exportDataSources.get(ExportableItemConstants.REPLICA_DATA_SOURCE_NAMES);
     }
     
+    /**
+     * 适用的规则类型为 {@code ReadwriteSplittingRule.class}.
+     *
+     * @see DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<ReadwriteSplittingRule> getRuleClass() {
         return ReadwriteSplittingRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShowReadwriteSplittingRulesStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ShowReadwriteSplittingRulesStatement> getType() {
         return ShowReadwriteSplittingRulesStatement.class;

@@ -20,6 +20,7 @@ package org.apache.shardingsphere.distsql.segment;
 import org.apache.shardingsphere.sql.parser.api.ASTNode;
 
 /**
+ * 定义 DistSQL中的扩展契约。可从实现 {@link AlgorithmSegment} 进入具体处理。
  * DistSQL segment.
  */
 public interface DistSQLSegment extends ASTNode {

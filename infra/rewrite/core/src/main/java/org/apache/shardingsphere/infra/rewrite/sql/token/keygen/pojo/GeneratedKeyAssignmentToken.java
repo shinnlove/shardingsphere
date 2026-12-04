@@ -21,6 +21,7 @@ import org.apache.shardingsphere.infra.rewrite.sql.token.common.pojo.Attachable;
 import org.apache.shardingsphere.infra.rewrite.sql.token.common.pojo.SQLToken;
 
 /**
+ * SQL 改写中的{@code GeneratedKeyAssignmentToken}，保存列名。
  * Generated key assignment token.
  */
 public abstract class GeneratedKeyAssignmentToken extends SQLToken implements Attachable {
@@ -39,6 +40,11 @@ public abstract class GeneratedKeyAssignmentToken extends SQLToken implements At
     
     protected abstract String getRightValue();
     
+    /**
+     * 取得片段结束位置.
+     *
+     * @see SQLToken#getStopIndex
+     */
     @Override
     public int getStopIndex() {
         return getStartIndex();

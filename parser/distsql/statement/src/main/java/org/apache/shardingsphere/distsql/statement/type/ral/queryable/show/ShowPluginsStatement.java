@@ -24,6 +24,7 @@ import org.apache.shardingsphere.distsql.statement.type.ral.queryable.QueryableR
 import java.util.Optional;
 
 /**
+ * 解析后的 DistSQL 语句节点 {@code ShowPluginsStatement}。解析结果中的{@code type}、{@code pluginClass} 由这个节点保存。
  * Show plugins statement.
  */
 @RequiredArgsConstructor
@@ -39,6 +40,7 @@ public final class ShowPluginsStatement extends QueryableRALStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get plugin class.
      *
      * @return plugin class

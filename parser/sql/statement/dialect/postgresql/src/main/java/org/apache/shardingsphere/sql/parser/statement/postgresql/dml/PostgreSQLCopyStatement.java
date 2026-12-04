@@ -32,6 +32,7 @@ import java.util.Collections;
 import java.util.Optional;
 
 /**
+ * 表示 {@code COPY} 的语句模型。解析结果中的{@code table}、{@code columns}、{@code prepareStatementQuery} 由这个节点保存。
  * Copy statement for PostgreSQL.
  */
 @Getter
@@ -45,6 +46,14 @@ public final class PostgreSQLCopyStatement extends DMLStatement {
     
     private final SQLStatementAttributes attributes;
     
+    /**
+     * 将数据库方言传给 {@code DMLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param table 表
+     * @param columns 列集合
+     * @param prepareStatementQuery 准备语句查询
+     */
     public PostgreSQLCopyStatement(final DatabaseType databaseType,
                                    final SimpleTableSegment table, final Collection<ColumnSegment> columns, final PrepareStatementQuerySegment prepareStatementQuery) {
         super(databaseType);
@@ -56,6 +65,7 @@ public final class PostgreSQLCopyStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get table.
      *
      * @return table
@@ -65,6 +75,7 @@ public final class PostgreSQLCopyStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get prepare statement query segment.
      *
      * @return prepare statement query segment

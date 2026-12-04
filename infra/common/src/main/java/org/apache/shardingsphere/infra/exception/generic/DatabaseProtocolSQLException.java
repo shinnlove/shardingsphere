@@ -21,12 +21,18 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.type.generic.GenericSQLException;
 
 /**
+ * 报告 {@code DatabaseProtocolSQL} 错误。
  * Database protocol SQL exception.
  */
 public final class DatabaseProtocolSQLException extends GenericSQLException {
     
     private static final long serialVersionUID = -6035033415978907492L;
     
+    /**
+     * 以 {@code XOpenSQLState.GENERAL_ERROR} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param reason reason
+     */
     public DatabaseProtocolSQLException(final String reason) {
         super(XOpenSQLState.GENERAL_ERROR, 2, "Database protocol exception: %s", reason);
     }

@@ -59,6 +59,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
+ * 由 {@link OpenGaussIncrementalDumperCreator#create} 构造。调用方可通过 {@link AbstractPipelineLifecycleRunnable} 的契约使用该实现。
  * Incremental dumper of openGauss.
  */
 @Slf4j
@@ -84,6 +85,14 @@ public final class OpenGaussIncrementalDumper extends AbstractPipelineLifecycleR
     
     private final AtomicReference<Long> currentCsn = new AtomicReference<>();
     
+    /**
+     * 初始化 {@code walPosition}，由 {@code AtomicReference<>} 承担该对象内的相应职责.
+     *
+     * @param dumperContext dumper context
+     * @param position 位置
+     * @param channel 通信通道
+     * @param metaDataLoader meta data loader
+     */
     public OpenGaussIncrementalDumper(final IncrementalDumperContext dumperContext, final IngestPosition position,
                                       final PipelineChannel channel, final PipelineTableMetaDataLoader metaDataLoader) {
         this.dumperContext = dumperContext;
@@ -94,6 +103,11 @@ public final class OpenGaussIncrementalDumper extends AbstractPipelineLifecycleR
         decodeWithTX = dumperContext.isDecodeWithTX();
     }
     
+    /**
+     * 校验失败的分支使用 {@code IngestException} 说明失败原因.
+     *
+     * @see AbstractPipelineLifecycleRunnable#runBlocking
+     */
     @SneakyThrows(InterruptedException.class)
     @Override
     protected void runBlocking() {
@@ -115,6 +129,11 @@ public final class OpenGaussIncrementalDumper extends AbstractPipelineLifecycleR
         }
     }
     
+    /**
+     * 处理 {@code dump} 时使用 {@link MppdbDecodingPlugin}、{@link OpenGaussTimestampUtils}.
+     *
+     * @throws SQLException 处理过程中抛出此异常
+     */
     @SneakyThrows(InterruptedException.class)
     private void dump() throws SQLException {
         PGReplicationStream stream = null;
@@ -134,6 +153,12 @@ public final class OpenGaussIncrementalDumper extends AbstractPipelineLifecycleR
         }
     }
     
+    /**
+     * 上层入口见 {@link #dump}.
+     *
+     * @return {@code int} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private int getMajorVersion() throws SQLException {
         StandardPipelineDataSourceConfiguration dataSourceConfig = (StandardPipelineDataSourceConfiguration) dumperContext.getCommonContext().getDataSourceConfig();
         try (
@@ -146,6 +171,12 @@ public final class OpenGaussIncrementalDumper extends AbstractPipelineLifecycleR
         }
     }
     
+    /**
+     * 上层入口见 {@link #getMajorVersion}.
+     *
+     * @param versionText 版本文本
+     * @return {@code int} 类型的结果
+     */
     private int parseMajorVersion(final String versionText) {
         Matcher matcher = VERSION_PATTERN.matcher(versionText);
         boolean isFind = matcher.find();
@@ -175,6 +206,12 @@ public final class OpenGaussIncrementalDumper extends AbstractPipelineLifecycleR
         }
     }
     
+    /**
+     * 上层入口见 {@link #consumeWALEvents}.
+     *
+     * @param event 事件
+     * @param majorVersion major version
+     */
     private void processEventWithTransaction(final AbstractWALEvent event, final int majorVersion) {
         if (event instanceof BeginTXEvent) {
             if (majorVersion < 3) {
@@ -213,6 +250,9 @@ public final class OpenGaussIncrementalDumper extends AbstractPipelineLifecycleR
         }
     }
     
+    /**
+     * 此实现保留空方法体，调用后直接返回.
+     */
     @Override
     protected void doStop() {
     }

@@ -41,6 +41,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
+ * 数据管道中的{@code PipelineJobRunnerManager}，保存{@code cleaner}、{@code stopping}、{@code jobBootstrap}。
  * Pipeline job runner manager.
  */
 @RequiredArgsConstructor
@@ -65,6 +66,7 @@ public final class PipelineJobRunnerManager {
     }
     
     /**
+     * 取 {@code stopping.get} 的返回值作为本次调用结果。
      * Is stopping.
      *
      * @return whether job is stopping
@@ -83,9 +85,10 @@ public final class PipelineJobRunnerManager {
     }
     
     /**
+     * 使用 Optional 表示查找结果。底层值为空时返回 Optional.empty()。
      * Get tasks runner.
      *
-     * @param shardingItem sharding item
+     * @param shardingItem 分片条目 (sharding item)
      * @return tasks runner
      */
     public Optional<PipelineTasksRunner> getTasksRunner(final int shardingItem) {
@@ -93,6 +96,7 @@ public final class PipelineJobRunnerManager {
     }
     
     /**
+     * 取 {@code tasksRunners.keySet} 的返回值作为本次调用结果。
      * Get sharding items.
      *
      * @return sharding items
@@ -142,6 +146,11 @@ public final class PipelineJobRunnerManager {
         }
     }
     
+    /**
+     * 满足 {@code !jobListener.isPresent()}时提前结束本次处理.
+     *
+     * @param jobId 作业标识
+     */
     private void awaitJobStopped(final String jobId) {
         Optional<ElasticJobListener> jobListener = ElasticJobServiceLoader.getCachedTypedServiceInstance(ElasticJobListener.class, PipelineElasticJobListener.class.getName());
         if (!jobListener.isPresent()) {

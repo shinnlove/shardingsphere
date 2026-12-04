@@ -21,12 +21,14 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * SQL 改写中的{@code SQLToken}，保存片段起始位置。
  * SQL Token.
  */
 @RequiredArgsConstructor
 @Getter
 public abstract class SQLToken implements Comparable<SQLToken> {
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
     @Override
@@ -35,6 +37,7 @@ public abstract class SQLToken implements Comparable<SQLToken> {
     }
     
     /**
+     * 取得片段结束位置。
      * Get stop index.
      *
      * @return stop index

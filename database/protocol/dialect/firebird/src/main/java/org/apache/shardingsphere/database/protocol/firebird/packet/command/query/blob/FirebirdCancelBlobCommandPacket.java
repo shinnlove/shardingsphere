@@ -22,6 +22,7 @@ import org.apache.shardingsphere.database.protocol.firebird.packet.command.Fireb
 import org.apache.shardingsphere.database.protocol.firebird.payload.FirebirdPacketPayload;
 
 /**
+ * 表示 {@code FirebirdCancelBlobCommand} 协议包。本类型的 {@link #write} 为空实现。
  * Firebird cancel blob command packet.
  */
 @Getter
@@ -29,16 +30,27 @@ public final class FirebirdCancelBlobCommandPacket extends FirebirdCommandPacket
     
     private final int blobHandle;
     
+    /**
+     * 由 {@code payload.readBlobHandle()} 初始化 {@code blobHandle}.
+     *
+     * @param payload 协议负载
+     */
     public FirebirdCancelBlobCommandPacket(final FirebirdPacketPayload payload) {
         payload.skipReserved(4);
         blobHandle = payload.readBlobHandle();
     }
     
+    /**
+     * 此包的写方法为空，调用时不向协议负载追加字段.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final FirebirdPacketPayload payload) {
     }
     
     /**
+     * 返回固定值 {@code 8}。
      * Get length of packet.
      *
      * @return length of packet

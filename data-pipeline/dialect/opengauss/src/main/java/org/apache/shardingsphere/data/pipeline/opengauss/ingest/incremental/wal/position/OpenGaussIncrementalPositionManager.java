@@ -30,17 +30,24 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 /**
+ * 通过 {@link DialectIncrementalPositionManager} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "openGauss"}。
  * Incremental position manager for openGauss.
  */
 public final class OpenGaussIncrementalPositionManager implements DialectIncrementalPositionManager {
     
     private final PostgreSQLSlotManager slotManager = new PostgreSQLSlotManager("mppdb_decoding");
     
+    /**
+     * 此方法实现 {@link org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#init} 定义的契约.
+     */
     @Override
     public WALPosition init(final String data) {
         return new WALPosition(new OpenGaussLogSequenceNumber(LogSequenceNumber.valueOf(data)));
     }
     
+    /**
+     * 实现中调用 {@code getConnection}.
+     */
     @Override
     public WALPosition init(final DataSource dataSource, final String slotNameSuffix) throws SQLException {
         try (Connection connection = dataSource.getConnection()) {
@@ -58,6 +65,11 @@ public final class OpenGaussIncrementalPositionManager implements DialectIncreme
         }
     }
     
+    /**
+     * 在此实现中调用 {@code getConnection}.
+     *
+     * @see DialectIncrementalPositionManager#destroy
+     */
     @Override
     public void destroy(final DataSource dataSource, final String slotNameSuffix) throws SQLException {
         try (Connection connection = dataSource.getConnection()) {
@@ -65,6 +77,11 @@ public final class OpenGaussIncrementalPositionManager implements DialectIncreme
         }
     }
     
+    /**
+     * 适用的数据库方言为 {@code "openGauss"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "openGauss";

@@ -26,10 +26,14 @@ import java.net.URI;
 import java.util.Objects;
 
 /**
+ * 从 {@link #isValid} 可进入MCP 服务的处理逻辑。
  * HTTP transport configuration validator.
  */
 public final class HttpTransportConfigurationValidator implements ConstraintValidator<ValidHttpTransportConfiguration, YamlHttpTransportConfiguration> {
     
+    /**
+     * 值为空时返回 {@code true}.
+     */
     @Override
     public boolean isValid(final YamlHttpTransportConfiguration value, final ConstraintValidatorContext context) {
         if (null == value) {
@@ -50,6 +54,12 @@ public final class HttpTransportConfigurationValidator implements ConstraintVali
         return isValidSessionAttributionSource(value.getSessionAttributionSource(), context);
     }
     
+    /**
+     * 值为空时返回 {@code true}.
+     *
+     * @param value 值
+     * @return 条件满足时返回 true
+     */
     private boolean isValidBindHost(final String value) {
         if (null == value) {
             return true;
@@ -61,10 +71,22 @@ public final class HttpTransportConfigurationValidator implements ConstraintVali
         return !actualValue.contains("://");
     }
     
+    /**
+     * 最终按 {@code null == value || value >= 0 && value <= 65535} 判断.
+     *
+     * @param value 值
+     * @return 条件满足时返回 true
+     */
     private boolean isValidPort(final Integer value) {
         return null == value || value >= 0 && value <= 65535;
     }
     
+    /**
+     * 值为空时返回 {@code true}.
+     *
+     * @param value 值
+     * @return 条件满足时返回 true
+     */
     private boolean isValidEndpointPath(final String value) {
         if (null == value) {
             return true;
@@ -81,6 +103,13 @@ public final class HttpTransportConfigurationValidator implements ConstraintVali
         }
     }
     
+    /**
+     * 值为空时返回 {@code true}.
+     *
+     * @param value 值
+     * @param context 上下文
+     * @return 条件满足时返回 true
+     */
     private boolean isValidSessionAttributionSource(final YamlSessionAttributionSourceConfiguration value, final ConstraintValidatorContext context) {
         if (null == value) {
             return true;
@@ -100,6 +129,12 @@ public final class HttpTransportConfigurationValidator implements ConstraintVali
         return true;
     }
     
+    /**
+     * 值为空时返回 {@code true}.
+     *
+     * @param value 值
+     * @return 条件满足时返回 true
+     */
     private boolean isValidHeaderName(final String value) {
         if (null == value) {
             return true;
@@ -127,6 +162,13 @@ public final class HttpTransportConfigurationValidator implements ConstraintVali
         };
     }
     
+    /**
+     * 由 {@link #isValid} 和 {@link #isValidSessionAttributionSource} 复用该处理步骤.
+     *
+     * @param context 上下文
+     * @param propertyName 属性名称
+     * @param message 消息
+     */
     private void addViolation(final ConstraintValidatorContext context, final String propertyName, final String message) {
         context.disableDefaultConstraintViolation();
         context.buildConstraintViolationWithTemplate(message).addPropertyNode(propertyName).addConstraintViolation();

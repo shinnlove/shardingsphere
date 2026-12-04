@@ -38,6 +38,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
+ * 由 {@link org.apache.shardingsphere.agent.core.advisor.executor.AdviceExecutorFactory#findMatchedAdviceExecutor} 构造。调用方可通过 {@link AdviceExecutor} 的契约使用该实现。
  * Constructor advice executor.
  */
 @RequiredArgsConstructor
@@ -70,10 +71,19 @@ public final class ConstructorAdviceExecutor implements AdviceExecutor {
         }
     }
     
+    /**
+     * 以 {@code !(advice instanceof AgentPluginEnable) || ((AgentPluginEnable) advice).isPluginEnabled()} 的结果判断当前条件.
+     *
+     * @param advice advice
+     * @return 条件满足时返回 true
+     */
     private boolean isPluginEnabled(final ConstructorAdvice advice) {
         return !(advice instanceof AgentPluginEnable) || ((AgentPluginEnable) advice).isPluginEnabled();
     }
     
+    /**
+     * 此方法实现 {@link AdviceExecutor#intercept} 定义的契约.
+     */
     @Override
     public Builder<?> intercept(final Builder<?> builder, final MethodDescription pointcut) {
         return builder.constructor(ElementMatchers.is(pointcut)).intercept(SuperMethodCall.INSTANCE.andThen(MethodDelegation.withDefaultConfiguration().to(this)));

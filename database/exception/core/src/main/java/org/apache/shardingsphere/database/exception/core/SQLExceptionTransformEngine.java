@@ -34,6 +34,7 @@ import java.sql.SQLException;
 import java.util.Optional;
 
 /**
+ * 从 {@link #toSQLException} 可进入该类型的处理逻辑。
  * SQL Exception transform engine.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

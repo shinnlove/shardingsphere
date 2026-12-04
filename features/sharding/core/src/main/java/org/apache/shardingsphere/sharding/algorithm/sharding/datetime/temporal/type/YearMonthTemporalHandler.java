@@ -25,25 +25,46 @@ import java.time.temporal.TemporalAccessor;
 import java.time.temporal.TemporalUnit;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.algorithm.sharding.datetime.temporal.TemporalHandlerFactory#newInstance} 构造。调用方可通过 {@link TemporalHandler} 的契约使用该实现。
  * Year month temporal handler.
  */
 public final class YearMonthTemporalHandler implements TemporalHandler<YearMonth> {
     
+    /**
+     * 取 {@code YearMonth.parse} 的返回值作为本次调用结果.
+     *
+     * @see TemporalHandler#parse
+     */
     @Override
     public YearMonth parse(final CharSequence text, final DateTimeFormatter formatter) {
         return YearMonth.parse(text, formatter);
     }
     
+    /**
+     * 取 {@code temporal.query} 的返回值作为本次调用结果.
+     *
+     * @see TemporalHandler#convertTo
+     */
     @Override
     public YearMonth convertTo(final TemporalAccessor temporal) {
         return temporal.query(YearMonth::from);
     }
     
+    /**
+     * 取 {@code temporal1.isAfter} 的返回值作为本次调用结果.
+     *
+     * @see TemporalHandler#isAfter
+     */
     @Override
     public boolean isAfter(final YearMonth temporal1, final YearMonth temporal2, final int stepAmount) {
         return temporal1.isAfter(temporal2);
     }
     
+    /**
+     * 取 {@code temporal.plus} 的返回值作为本次调用结果.
+     *
+     * @see TemporalHandler#add
+     */
     @Override
     public YearMonth add(final YearMonth temporal, final long stepAmount, final TemporalUnit unit) {
         return temporal.plus(stepAmount, unit);

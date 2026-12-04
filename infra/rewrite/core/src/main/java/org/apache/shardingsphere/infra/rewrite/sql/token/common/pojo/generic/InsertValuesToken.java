@@ -25,15 +25,23 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * SQL 改写中的{@code InsertValuesToken}，保存片段结束位置、{@code insertValues}。
  * Insert values token.
  */
 @Getter
 public abstract class InsertValuesToken extends SQLToken implements Substitutable {
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     private final List<InsertValue> insertValues;
     
+    /**
+     * 由 {@code new LinkedList<>()} 初始化 {@code insertValues}.
+     *
+     * @param startIndex 片段起始位置
+     * @param stopIndex 片段结束位置
+     */
     protected InsertValuesToken(final int startIndex, final int stopIndex) {
         super(startIndex);
         this.stopIndex = stopIndex;

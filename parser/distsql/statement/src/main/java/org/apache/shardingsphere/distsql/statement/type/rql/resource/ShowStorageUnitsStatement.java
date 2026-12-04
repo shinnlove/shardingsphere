@@ -25,6 +25,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.t
 import java.util.Optional;
 
 /**
+ * 解析后的 DistSQL 语句节点 {@code ShowStorageUnitsStatement}。解析结果中的{@code fromDatabase}、{@code likePattern}、{@code attributes} 由这个节点保存。
  * Show storage unit statement.
  */
 @Getter
@@ -43,6 +44,7 @@ public final class ShowStorageUnitsStatement extends ResourceQueryStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get like pattern.
      *
      * @return like pattern

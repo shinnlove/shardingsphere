@@ -42,6 +42,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 将逻辑执行分组落实为底层驱动资源，向连接管理器申请连接，再把 SQL 单元与可实际执行的 Statement 关联起来。
  * Driver execution prepare engine.
  * 
  * @param <T> type of driver execution unit
@@ -53,9 +54,11 @@ public final class DriverExecutionPrepareEngine<T extends DriverExecutionUnit<?>
     @SuppressWarnings("rawtypes")
     private static final Map<JDBCDriverType, SQLExecutionUnitBuilder> TYPE_TO_BUILDER_MAP = new ConcurrentHashMap<>(8, 1F);
     
+    /** 类型.  */
     @Getter
     private final JDBCDriverType type;
     
+    /** 后端连接管理器.  */
     private final DatabaseConnectionManager<C> databaseConnectionManager;
     
     private final ExecutorStatementManager<C, ?, ?> statementManager;
@@ -65,8 +68,20 @@ public final class DriverExecutionPrepareEngine<T extends DriverExecutionUnit<?>
     @SuppressWarnings("rawtypes")
     private final SQLExecutionUnitBuilder sqlExecutionUnitBuilder;
     
+    /** 元数据.  */
     private final ShardingSphereMetaData metaData;
     
+    /**
+     * 由 {@code getCachedSQLExecutionUnitBuilder(type)} 初始化 {@code sqlExecutionUnitBuilder}.
+     *
+     * @param type 类型
+     * @param maxConnectionsSizePerQuery max connections size per query
+     * @param databaseConnectionManager 后端连接管理器
+     * @param statementManager statement manager
+     * @param option 选项
+     * @param rules 已启用的规则
+     * @param metaData 元数据
+     */
     public DriverExecutionPrepareEngine(final JDBCDriverType type, final int maxConnectionsSizePerQuery, final DatabaseConnectionManager<C> databaseConnectionManager,
                                         final ExecutorStatementManager<C, ?, ?> statementManager, final StorageResourceOption option, final Collection<ShardingSphereRule> rules,
                                         final ShardingSphereMetaData metaData) {
@@ -103,6 +118,18 @@ public final class DriverExecutionPrepareEngine<T extends DriverExecutionUnit<?>
         return result;
     }
     
+    /**
+     * 为当前执行单元准备物理语句，并将它们封装进 ExecutionGroup。逻辑数据库不存在时终止准备.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param dataSourceName 数据源名称
+     * @param executionUnits 待执行的物理 SQL 单元
+     * @param connection 数据库连接
+     * @param connectionOffset 连接偏移量
+     * @param connectionMode 连接模式
+     * @return {@code ExecutionGroup<T>} 类型的结果
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     @SuppressWarnings("unchecked")
     private ExecutionGroup<T> createExecutionGroup(final String databaseName, final String dataSourceName, final List<ExecutionUnit> executionUnits, final C connection, final int connectionOffset,
                                                    final ConnectionMode connectionMode) throws SQLException {

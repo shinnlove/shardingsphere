@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code MCPCompletionHandlerResult}，保存{@code candidates}、{@code inferredContextArguments}、{@code missingContextArguments}。
  * MCP completion handler result.
  */
 @RequiredArgsConstructor
@@ -44,6 +45,7 @@ public final class MCPCompletionHandlerResult {
     }
     
     /**
+     * 创建 {@link MCPCompletionHandlerResult} 作为返回值。
      * Create empty completion handler result.
      *
      * @return empty completion handler result

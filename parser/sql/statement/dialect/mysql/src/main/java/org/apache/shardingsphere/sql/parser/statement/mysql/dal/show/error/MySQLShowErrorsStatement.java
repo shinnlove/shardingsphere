@@ -25,6 +25,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.t
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DALStatement;
 
 /**
+ * 表示 {@code SHOW ERRORS} 的语句模型。解析结果中的{@code limit}、{@code attributes} 由这个节点保存。
  * Show errors statement for MySQL.
  */
 @Getter
@@ -34,6 +35,12 @@ public final class MySQLShowErrorsStatement extends DALStatement {
     
     private final SQLStatementAttributes attributes;
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param limit 数量上限
+     */
     public MySQLShowErrorsStatement(final DatabaseType databaseType, final LimitSegment limit) {
         super(databaseType);
         this.limit = limit;

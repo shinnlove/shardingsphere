@@ -228,6 +228,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitParameterMarker} 处理 {@code ParameterMarker} 语法分支。
  * Statement visitor for openGauss.
  */
 @RequiredArgsConstructor
@@ -246,6 +247,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
     
     private final Collection<ParameterMarkerSegment> parameterMarkerSegments = new LinkedList<>();
     
+    /**
+     * 访问 {@code ParameterMarker} 语法节点，构造 {@code ParameterMarkerValue}、{@code NumberLiteralValue}.
+     */
     @Override
     public final ASTNode visitParameterMarker(final ParameterMarkerContext ctx) {
         return null == ctx.DOLLAR_()
@@ -253,11 +257,17 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
                 : new ParameterMarkerValue(new NumberLiteralValue(ctx.NUMBER_().getText()).getValue().intValue() - 1, ParameterMarkerType.DOLLAR);
     }
     
+    /**
+     * 访问 {@code NumberLiterals} 语法节点，构造 {@code NumberLiteralValue}.
+     */
     @Override
     public final ASTNode visitNumberLiterals(final NumberLiteralsContext ctx) {
         return new NumberLiteralValue(ctx.NUMBER_().getText());
     }
     
+    /**
+     * 访问 {@code Identifier} 语法节点，构造 {@code IdentifierValue}.
+     */
     @Override
     public final ASTNode visitIdentifier(final IdentifierContext ctx) {
         if (null != ctx.UNICODE_ESCAPE()) {
@@ -267,6 +277,12 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return null == unreservedWord ? new IdentifierValue(ctx.getText()) : visit(unreservedWord);
     }
     
+    /**
+     * 访问 {@code UnicodeIdentifier} 语法节点，返回 {@code IdentifierValue} 供上层访问器组合.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code IdentifierValue} 类型的结果
+     */
     private IdentifierValue visitUnicodeIdentifier(final IdentifierContext ctx) {
         String quoted = ctx.IDENTIFIER_().getText();
         ShardingSpherePreconditions.checkState('"' == quoted.charAt(0), () -> new SQLParsingException("Unicode identifiers must be quoted"));
@@ -276,6 +292,12 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return IdentifierValue.fromDecodedQuotedName(decodeUnicodeIdentifier(quoted.substring(1, quoted.length() - 1), escape));
     }
     
+    /**
+     * 校验失败的分支使用 {@code SQLParsingException} 说明失败原因.
+     *
+     * @param literal 字面量
+     * @return 结果
+     */
     private char getUnicodeEscapeCharacter(final String literal) {
         ShardingSpherePreconditions.checkState(3 == literal.length(), () -> new SQLParsingException("UESCAPE requires a single character"));
         char result = literal.charAt(1);
@@ -283,6 +305,13 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 校验失败的分支使用 {@code SQLParsingException} 说明失败原因.
+     *
+     * @param value 值
+     * @param escape escape
+     * @return {@code String} 类型的结果
+     */
     private String decodeUnicodeIdentifier(final String value, final char escape) {
         StringBuilder result = new StringBuilder(value.length());
         Matcher matcher = UNICODE_ESCAPE_PATTERN.matcher(value);
@@ -306,16 +335,25 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result.toString();
     }
     
+    /**
+     * 访问 {@code UnreservedWord} 语法节点，构造 {@code IdentifierValue}.
+     */
     @Override
     public final ASTNode visitUnreservedWord(final UnreservedWordContext ctx) {
         return new IdentifierValue(ctx.getText());
     }
     
+    /**
+     * 将 {@code SchemaName} 分支交给 {@code visit} 处理.
+     */
     @Override
     public final ASTNode visitSchemaName(final SchemaNameContext ctx) {
         return visit(ctx.identifier());
     }
     
+    /**
+     * 访问 {@code TableName} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     */
     @Override
     public final ASTNode visitTableName(final TableNameContext ctx) {
         SimpleTableSegment result = new SimpleTableSegment(new TableNameSegment(ctx.name().getStart().getStartIndex(), ctx.name().getStop().getStopIndex(), (IdentifierValue) visit(ctx.name())));
@@ -326,6 +364,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 访问 {@code ColumnName} 语法节点，构造 {@code ColumnSegment}、{@code OwnerSegment}.
+     */
     @Override
     public final ASTNode visitColumnName(final ColumnNameContext ctx) {
         ColumnSegment result = new ColumnSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (IdentifierValue) visit(ctx.name()));
@@ -336,17 +377,26 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 访问 {@code IndexName} 语法节点，构造 {@code IndexNameSegment}、{@code IndexSegment}.
+     */
     @Override
     public final ASTNode visitIndexName(final IndexNameContext ctx) {
         IndexNameSegment indexName = new IndexNameSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), (IdentifierValue) visit(ctx.identifier()));
         return new IndexSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), indexName);
     }
     
+    /**
+     * 访问 {@code ConstraintName} 语法节点，构造 {@code ConstraintSegment}.
+     */
     @Override
     public final ASTNode visitConstraintName(final ConstraintNameContext ctx) {
         return new ConstraintSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (IdentifierValue) visit(ctx.identifier()));
     }
     
+    /**
+     * 访问 {@code TableNames} 语法节点，构造 {@code CollectionValue}.
+     */
     @Override
     public final ASTNode visitTableNames(final TableNamesContext ctx) {
         CollectionValue<SimpleTableSegment> result = new CollectionValue<>();
@@ -356,6 +406,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 访问 {@code ColumnNames} 语法节点，构造 {@code CollectionValue}.
+     */
     @Override
     public final ASTNode visitColumnNames(final ColumnNamesContext ctx) {
         CollectionValue<ColumnSegment> result = new CollectionValue<>();
@@ -365,6 +418,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 访问 {@code AExpr} 语法节点，构造 {@code TypeCastExpression}、{@code CommonExpressionSegment}.
+     */
     @Override
     public ASTNode visitAExpr(final AExprContext ctx) {
         if (null != ctx.cExpr()) {
@@ -391,6 +447,12 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return new CommonExpressionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), text, Collections.emptyList());
     }
     
+    /**
+     * 满足 {@code 1 == ctx.aExpr().size()}时返回 {@code Optional.empty()}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<String> findBinaryOperator(final AExprContext ctx) {
         if (null != ctx.IS()) {
             return Optional.of(ctx.IS().getText());
@@ -432,6 +494,12 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return Optional.empty();
     }
     
+    /**
+     * 处理 {@code createPatternMatchingOperationSegment} 时使用 {@link ListExpression}、{@link BinaryOperationExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code BinaryOperationExpression} 类型的结果
+     */
     private BinaryOperationExpression createPatternMatchingOperationSegment(final AExprContext ctx) {
         String operator = getOriginalText(ctx.patternMatchingOperator()).toUpperCase();
         ExpressionSegment left = (ExpressionSegment) visit(ctx.aExpr(0));
@@ -443,6 +511,13 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return new BinaryOperationExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, operator, text);
     }
     
+    /**
+     * 处理 {@code createBinaryOperationSegment} 时使用 {@link LiteralExpressionSegment}、{@link BinaryOperationExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param operator 运算符
+     * @return {@code BinaryOperationExpression} 类型的结果
+     */
     private BinaryOperationExpression createBinaryOperationSegment(final AExprContext ctx, final String operator) {
         if ("IS".equalsIgnoreCase(operator)) {
             ExpressionSegment left = (ExpressionSegment) visit(ctx.aExpr(0));
@@ -464,6 +539,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return new BinaryOperationExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, operator, text);
     }
     
+    /**
+     * 访问 {@code CExpr} 语法节点，构造 {@code ParameterMarkerExpressionSegment}、{@code ParenthesesSegment}.
+     */
     @Override
     public ASTNode visitCExpr(final CExprContext ctx) {
         if (null != ctx.columnref()) {
@@ -500,6 +578,12 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return new CommonExpressionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), text, Collections.emptyList());
     }
     
+    /**
+     * 创建子查询表达式片段.构造过程使用 {@link SubquerySegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code ExpressionSegment} 类型的结果
+     */
     private ExpressionSegment createSubqueryExpressionSegment(final CExprContext ctx) {
         SubquerySegment subquerySegment = new SubquerySegment(ctx.selectWithParens().getStart().getStartIndex(),
                 ctx.selectWithParens().getStop().getStopIndex(), (SelectStatement) visit(ctx.selectWithParens()), getOriginalText(ctx.selectWithParens()));
@@ -510,6 +594,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return new SubqueryExpressionSegment(subquerySegment);
     }
     
+    /**
+     * 访问 {@code CaseExpr} 语法节点，构造 {@code CaseWhenExpression}.
+     */
     @Override
     public ASTNode visitCaseExpr(final CaseExprContext ctx) {
         Collection<ExpressionSegment> whenExprs = new LinkedList<>();
@@ -523,6 +610,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return new CaseWhenExpression(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), caseExpr, whenExprs, thenExprs, elseExpr, getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code FuncExpr} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitFuncExpr(final FuncExprContext ctx) {
         if (null != ctx.functionExprCommonSubexpr()) {
@@ -532,6 +622,13 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return null == ctx.overClause() ? result : appendWindow(ctx, result);
     }
     
+    /**
+     * 为 {@link #visitFuncExpr} 计算所需结果，返回路径使用 {@code node}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param node 节点
+     * @return {@code ASTNode} 类型的结果
+     */
     private ASTNode appendWindow(final FuncExprContext ctx, final ASTNode node) {
         WindowItemSegment window = (WindowItemSegment) visit(ctx.overClause());
         if (node instanceof AggregationDistinctProjectionSegment) {
@@ -546,6 +643,14 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return node;
     }
     
+    /**
+     * 处理 {@code createAggregationDistinctSegmentWithWindow} 时使用 {@link AggregationDistinctProjectionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param segment 语句片段
+     * @param window window
+     * @return 结果
+     */
     private AggregationDistinctProjectionSegment createAggregationDistinctSegmentWithWindow(final FuncExprContext ctx, final AggregationDistinctProjectionSegment segment,
                                                                                             final WindowItemSegment window) {
         AggregationDistinctProjectionSegment result = new AggregationDistinctProjectionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), segment.getType(), getOriginalText(ctx),
@@ -555,6 +660,14 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 处理 {@code createAggregationSegmentWithWindow} 时使用 {@link AggregationProjectionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param segment 语句片段
+     * @param window window
+     * @return 结果
+     */
     private AggregationProjectionSegment createAggregationSegmentWithWindow(final FuncExprContext ctx, final AggregationProjectionSegment segment, final WindowItemSegment window) {
         AggregationProjectionSegment result = new AggregationProjectionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), segment.getType(), getOriginalText(ctx),
                 segment.getSeparator().orElse(null));
@@ -563,6 +676,14 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 处理 {@code createFunctionSegmentWithWindow} 时使用 {@link FunctionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param segment 语句片段
+     * @param window window
+     * @return 结果
+     */
     private FunctionSegment createFunctionSegmentWithWindow(final FuncExprContext ctx, final FunctionSegment segment, final WindowItemSegment window) {
         FunctionSegment result = new FunctionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), segment.getFunctionName(), getOriginalText(ctx));
         result.setOwner(segment.getOwner());
@@ -571,6 +692,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 访问 {@code OverClause} 语法节点，构造 {@code WindowItemSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitOverClause(final OverClauseContext ctx) {
         if (null != ctx.windowSpecification()) {
@@ -581,6 +705,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 访问 {@code FunctionExprCommonSubexpr} 语法节点，构造 {@code TypeCastExpression}、{@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitFunctionExprCommonSubexpr(final FunctionExprCommonSubexprContext ctx) {
         if (null != ctx.CAST()) {
@@ -595,11 +722,22 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 访问 {@code ExtractArg} 语法节点，构造 {@code ExtractArgExpression}.
+     */
     @Override
     public ASTNode visitExtractArg(final ExtractArgContext ctx) {
         return new ExtractArgExpression(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.getChild(0).getText());
     }
     
+    /**
+     * 由 {@link #visitFunctionExprCommonSubexpr} 和 {@link #visitFuncApplication} 复用该处理步骤.
+     *
+     * @param parseTree parse tree
+     * @param clazz clazz
+     * @param <T> 此调用使用的类型参数
+     * @return 结果
+     */
     private <T extends ParseTree> Collection<T> getTargetRuleContextFromParseTree(final ParseTree parseTree, final Class<? extends T> clazz) {
         Collection<T> result = new LinkedList<>();
         for (int index = 0; index < parseTree.getChildCount(); index++) {
@@ -613,6 +751,12 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 取得表达式片段集合.
+     *
+     * @param aExprContexts a expr contexts
+     * @return 表达式片段集合
+     */
     private Collection<ExpressionSegment> getExpressionSegments(final Collection<AExprContext> aExprContexts) {
         Collection<ExpressionSegment> result = new LinkedList<>();
         for (AExprContext each : aExprContexts) {
@@ -621,6 +765,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 访问 {@code AexprConst} 语法节点，构造 {@code NumberLiteralValue}、{@code StringLiteralValue}.
+     */
     @Override
     public ASTNode visitAexprConst(final AexprConstContext ctx) {
         LiteralValue<?> value;
@@ -645,6 +792,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return SQLUtils.createLiteralExpression(value, ctx.start.getStartIndex(), ctx.stop.getStopIndex(), ctx.getText());
     }
     
+    /**
+     * 访问 {@code Columnref} 语法节点，构造 {@code ColumnSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitColumnref(final ColumnrefContext ctx) {
         if (null != ctx.indirection()) {
@@ -657,6 +807,12 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return new ColumnSegment(ctx.colId().start.getStartIndex(), ctx.colId().stop.getStopIndex(), new IdentifierValue(ctx.colId().getText()));
     }
     
+    /**
+     * 创建中片段.构造过程使用 {@link InExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code InExpression} 类型的结果
+     */
     private InExpression createInSegment(final AExprContext ctx) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.aExpr(0));
         ExpressionSegment right = createInExpressionSegment(ctx.inExpr());
@@ -664,6 +820,12 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return new InExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, not);
     }
     
+    /**
+     * 创建中表达式片段.构造过程使用 {@link SubquerySegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     @SuppressWarnings("unchecked")
     private ExpressionSegment createInExpressionSegment(final InExprContext ctx) {
         if (null != ctx.selectWithParens()) {
@@ -676,6 +838,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 访问 {@code ExprList} 语法节点，构造 {@code CollectionValue}.
+     */
     @Override
     public ASTNode visitExprList(final ExprListContext ctx) {
         CollectionValue<ExpressionSegment> result = new CollectionValue<>();
@@ -685,6 +850,12 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 处理 {@code createBetweenSegment} 时使用 {@link BetweenExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code BetweenExpression} 类型的结果
+     */
     private BetweenExpression createBetweenSegment(final AExprContext ctx) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.aExpr(0));
         ExpressionSegment between = (ExpressionSegment) visit(ctx.bExpr());
@@ -693,6 +864,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return new BetweenExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, between, and, not);
     }
     
+    /**
+     * 访问 {@code BExpr} 语法节点，构造 {@code TypeCastExpression}、{@code BinaryOperationExpression}.
+     */
     @Override
     public ASTNode visitBExpr(final BExprContext ctx) {
         if (null != ctx.cExpr()) {
@@ -714,6 +888,14 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return new LiteralExpressionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), ctx.getText());
     }
     
+    /**
+     * 处理 {@code createAggregationSegment} 时使用 {@link StringLiteralValue}、{@link AggregationProjectionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param aggregationType aggregation type
+     * @param expressionSegments 表达式片段集合
+     * @return 结果
+     */
     private ProjectionSegment createAggregationSegment(final FuncApplicationContext ctx, final String aggregationType, final Collection<ExpressionSegment> expressionSegments) {
         AggregationType type = AggregationType.valueOf(aggregationType.toUpperCase());
         String separator = null;
@@ -731,6 +913,12 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 为 {@link #createAggregationSegment} 计算所需结果，返回路径使用 {@code result.toString()}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code String} 类型的结果
+     */
     private String getDistinctExpression(final FuncApplicationContext ctx) {
         StringBuilder result = new StringBuilder();
         result.append(ctx.funcArgList().getText());
@@ -740,6 +928,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result.toString();
     }
     
+    /**
+     * 访问 {@code DataTypeName} 语法节点，构造 {@code KeywordValue}.
+     */
     @Override
     public final ASTNode visitDataTypeName(final DataTypeNameContext ctx) {
         return new KeywordValue(null != ctx.numericTypeName() && null != ctx.numericTypeName().DOUBLE()
@@ -747,12 +938,18 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
                 : ctx.getChild(0).getText());
     }
     
+    /**
+     * 访问 {@code SortClause} 语法节点，构造 {@code OrderBySegment}.
+     */
     @Override
     public final ASTNode visitSortClause(final SortClauseContext ctx) {
         return new OrderBySegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(),
                 ctx.sortbyList().sortby().stream().map(each -> (OrderByItemSegment) visit(each)).collect(Collectors.toList()));
     }
     
+    /**
+     * 访问 {@code Sortby} 语法节点，构造 {@code ColumnOrderByItemSegment}、{@code IndexOrderByItemSegment}.
+     */
     @Override
     public final ASTNode visitSortby(final SortbyContext ctx) {
         OrderDirection orderDirection = null == ctx.ascDesc() ? OrderDirection.ASC : generateOrderDirection(ctx.ascDesc());
@@ -773,6 +970,12 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return new ExpressionOrderByItemSegment(ctx.aExpr().getStart().getStartIndex(), ctx.aExpr().getStop().getStopIndex(), getOriginalText(ctx.aExpr()), orderDirection, nullsOrderType);
     }
     
+    /**
+     * 当前语法规则的解析上下文为空时返回 {@code null}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code NullsOrderType} 类型的结果
+     */
     private NullsOrderType generateNullsOrderType(final NullsOrderContext ctx) {
         if (null == ctx) {
             return null;
@@ -784,6 +987,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return null == ctx.DESC() ? OrderDirection.ASC : OrderDirection.DESC;
     }
     
+    /**
+     * 访问 {@code DataType} 语法节点，构造 {@code DataTypeSegment}.
+     */
     @Override
     public final ASTNode visitDataType(final DataTypeContext ctx) {
         DataTypeSegment result = new DataTypeSegment();
@@ -796,6 +1002,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 访问 {@code DataTypeLength} 语法节点，构造 {@code DataTypeLengthSegment}.
+     */
     @Override
     public final ASTNode visitDataTypeLength(final DataTypeLengthContext ctx) {
         DataTypeLengthSegment result = new DataTypeLengthSegment();
@@ -812,6 +1021,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 访问 {@code Insert} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitInsert(final InsertContext ctx) {
         // TODO :FIXME, since there is no segment for insertValuesClause, InsertStatement is created by sub rule.
@@ -836,6 +1048,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 访问 {@code InsertTarget} 语法节点，构造 {@code AliasSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitInsertTarget(final InsertTargetContext ctx) {
         SimpleTableSegment result = (SimpleTableSegment) visit(ctx.qualifiedName());
@@ -846,6 +1061,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 访问 {@code QualifiedNameList} 语法节点，构造 {@code CollectionValue}.
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     @Override
     public ASTNode visitQualifiedNameList(final QualifiedNameListContext ctx) {
@@ -859,6 +1077,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 访问 {@code QualifiedName} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     */
     @Override
     public ASTNode visitQualifiedName(final QualifiedNameContext ctx) {
         if (null == ctx.indirection()) {
@@ -878,6 +1099,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 访问 {@code InsertRest} 语法节点，构造 {@code SubquerySegment}、{@code InsertColumnsSegment}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitInsertRest(final InsertRestContext ctx) {
@@ -901,6 +1125,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return InsertStatement.builder().databaseType(databaseType).insertColumns(insertColumns).insertSelect(insertSelect).values(values).build();
     }
     
+    /**
+     * 访问 {@code OptOnDuplicateKey} 语法节点，构造 {@code OnDuplicateKeyColumnsSegment}.
+     */
     @Override
     public ASTNode visitOptOnDuplicateKey(final OptOnDuplicateKeyContext ctx) {
         if (null != ctx.NOTHING()) {
@@ -913,6 +1140,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return new OnDuplicateKeyColumnsSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), columns);
     }
     
+    /**
+     * 访问 {@code Assignment} 语法节点，构造 {@code FunctionSegment}、{@code ColumnSegment}.
+     */
     @Override
     public ASTNode visitAssignment(final AssignmentContext ctx) {
         List<ColumnSegment> columnSegments = Collections.singletonList((ColumnSegment) visit(ctx.setTarget()));
@@ -928,6 +1158,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return new ColumnAssignmentSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), columnSegments, expressionSegment);
     }
     
+    /**
+     * 访问 {@code InsertColumnList} 语法节点，构造 {@code CollectionValue}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitInsertColumnList(final InsertColumnListContext ctx) {
@@ -939,6 +1172,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 访问 {@code InsertColumnItem} 语法节点，构造 {@code ColumnSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitInsertColumnItem(final InsertColumnItemContext ctx) {
         if (null == ctx.optIndirection().indirectionEl()) {
@@ -950,6 +1186,12 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 创建插入值集合片段集合.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private Collection<InsertValuesSegment> createInsertValuesSegments(final ValuesClauseContext ctx) {
         Collection<InsertValuesSegment> result = new LinkedList<>();
         if (null != ctx.valuesClause()) {
@@ -962,6 +1204,12 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 创建插入值集合片段集合.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private Collection<ExpressionSegment> createInsertValuesSegments(final ExprListContext ctx) {
         Collection<ExpressionSegment> result = new LinkedList<>();
         for (AExprContext each : ctx.aExpr()) {
@@ -970,6 +1218,12 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #visitSetClauseList}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private Collection<ColumnAssignmentSegment> generateAssignmentSegments(final SetClauseListContext ctx) {
         Collection<ColumnAssignmentSegment> result = new LinkedList<>();
         if (null != ctx.setClauseList()) {
@@ -981,6 +1235,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 访问 {@code SetClause} 语法节点，构造 {@code ColumnAssignmentSegment}.
+     */
     @Override
     public ASTNode visitSetClause(final SetClauseContext ctx) {
         ColumnSegment columnSegment = (ColumnSegment) visit(ctx.setTarget());
@@ -990,6 +1247,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return new ColumnAssignmentSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), columnSegments, expressionSegment);
     }
     
+    /**
+     * 访问 {@code SetTarget} 语法节点，构造 {@code ColumnSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitSetTarget(final SetTargetContext ctx) {
         List<ColIdContext> colIdContexts = ctx.colId();
@@ -1003,6 +1263,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return new ColumnSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), new IdentifierValue(ctx.getText()));
     }
     
+    /**
+     * 访问 {@code RelationExprOptAlias} 语法节点，构造 {@code AliasSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitRelationExprOptAlias(final RelationExprOptAliasContext ctx) {
         SimpleTableSegment result = (SimpleTableSegment) visit(ctx.relationExpr().qualifiedName());
@@ -1012,6 +1275,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 访问 {@code Update} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitUpdate(final UpdateContext ctx) {
         SimpleTableSegment tableSegment = (SimpleTableSegment) visit(ctx.relationExprOptAlias());
@@ -1030,12 +1296,18 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return updateStatement;
     }
     
+    /**
+     * 访问 {@code SetClauseList} 语法节点，构造 {@code SetAssignmentSegment}.
+     */
     @Override
     public ASTNode visitSetClauseList(final SetClauseListContext ctx) {
         Collection<ColumnAssignmentSegment> assignments = generateAssignmentSegments(ctx);
         return new SetAssignmentSegment(ctx.start.getStartIndex() - 4, ctx.stop.getStopIndex(), assignments);
     }
     
+    /**
+     * 访问 {@code Delete} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitDelete(final DeleteContext ctx) {
         SimpleTableSegment tableSegment = (SimpleTableSegment) visit(ctx.relationExprOptAlias());
@@ -1048,11 +1320,17 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return deleteStatement;
     }
     
+    /**
+     * 将 {@code WhereOrCurrentClause} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitWhereOrCurrentClause(final WhereOrCurrentClauseContext ctx) {
         return visit(ctx.whereClause());
     }
     
+    /**
+     * 访问 {@code Select} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitSelect(final SelectContext ctx) {
         // TODO :Unsupported for withClause.
@@ -1061,6 +1339,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 访问 {@code SelectNoParens} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitSelectNoParens(final SelectNoParensContext ctx) {
         SelectStatement result = (SelectStatement) visit(ctx.selectClauseN());
@@ -1080,6 +1361,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return selectStatementBuilder.build();
     }
     
+    /**
+     * 访问 {@code WithClause} 语法节点，构造 {@code WithSegment}.
+     */
     @Override
     public ASTNode visitWithClause(final WithClauseContext ctx) {
         Collection<CommonTableExpressionSegment> commonTableExpressions = new LinkedList<>();
@@ -1089,6 +1373,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return new WithSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), commonTableExpressions, null != ctx.RECURSIVE());
     }
     
+    /**
+     * 访问 {@code CommonTableExpr} 语法节点，构造 {@code CommonTableExpressionSegment}、{@code SubquerySegment}.
+     */
     @Override
     public ASTNode visitCommonTableExpr(final CommonTableExprContext ctx) {
         CommonTableExpressionSegment result = new CommonTableExpressionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (AliasSegment) visit(ctx.alias()),
@@ -1101,16 +1388,25 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 访问 {@code Alias} 语法节点，构造 {@code AliasSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitAlias(final AliasContext ctx) {
         return new AliasSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), new IdentifierValue(ctx.identifier().getText()));
     }
     
+    /**
+     * 访问 {@code ForLockingClause} 语法节点，构造 {@code LockSegment}.
+     */
     @Override
     public ASTNode visitForLockingClause(final ForLockingClauseContext ctx) {
         return new LockSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex());
     }
     
+    /**
+     * 访问 {@code SelectWithParens} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitSelectWithParens(final SelectWithParensContext ctx) {
         if (null != ctx.selectWithParens()) {
@@ -1119,6 +1415,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return visit(ctx.selectNoParens());
     }
     
+    /**
+     * 访问 {@code SelectClauseN} 语法节点，构造 {@code CombineSegment}.
+     */
     @Override
     public ASTNode visitSelectClauseN(final SelectClauseNContext ctx) {
         if (null != ctx.simpleSelect()) {
@@ -1133,10 +1432,23 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return visit(ctx.selectWithParens());
     }
     
+    /**
+     * 创建 {@link SubquerySegment} 作为返回值.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param selectStatement 选择语句
+     * @return {@code SubquerySegment} 类型的结果
+     */
     private SubquerySegment createSubquerySegment(final SelectClauseNContext ctx, final SelectStatement selectStatement) {
         return new SubquerySegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), selectStatement, getOriginalText(ctx));
     }
     
+    /**
+     * 上层入口见 {@link #visitSelectClauseN}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code CombineType} 类型的结果
+     */
     private CombineType getCombineType(final SelectClauseNContext ctx) {
         boolean isDistinct = null == ctx.allOrDistinct() || null != ctx.allOrDistinct().DISTINCT();
         if (null != ctx.UNION()) {
@@ -1151,6 +1463,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return isDistinct ? CombineType.EXCEPT : CombineType.EXCEPT_ALL;
     }
     
+    /**
+     * 访问 {@code SimpleSelect} 语法节点，构造 {@code ProjectionsSegment}.
+     */
     @Override
     public ASTNode visitSimpleSelect(final SimpleSelectContext ctx) {
         SelectStatement.SelectStatementBuilder selectStatementBuilder = SelectStatement.builder().databaseType(databaseType);
@@ -1184,17 +1499,26 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return selectStatementBuilder.build();
     }
     
+    /**
+     * 将 {@code IntoClause} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitIntoClause(final IntoClauseContext ctx) {
         return visit(ctx.optTempTableName().qualifiedName());
     }
     
+    /**
+     * 访问 {@code HavingClause} 语法节点，构造 {@code HavingSegment}.
+     */
     @Override
     public ASTNode visitHavingClause(final HavingClauseContext ctx) {
         ExpressionSegment expr = (ExpressionSegment) visit(ctx.aExpr());
         return new HavingSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), expr);
     }
     
+    /**
+     * 访问 {@code WindowClause} 语法节点，构造 {@code WindowSegment}.
+     */
     @Override
     public ASTNode visitWindowClause(final WindowClauseContext ctx) {
         WindowSegment result = new WindowSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex());
@@ -1202,6 +1526,12 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #visitWindowClause}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param windowItems window items
+     */
     private void appendWindowItems(final WindowDefinitionListContext ctx, final Collection<WindowItemSegment> windowItems) {
         if (null != ctx.windowDefinitionList()) {
             appendWindowItems(ctx.windowDefinitionList(), windowItems);
@@ -1211,6 +1541,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         windowItems.add((WindowItemSegment) visit(ctx.windowDefinition()));
     }
     
+    /**
+     * 访问 {@code WindowDefinition} 语法节点，构造 {@code WindowItemSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitWindowDefinition(final WindowDefinitionContext ctx) {
         WindowItemSegment result = new WindowItemSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex());
@@ -1219,6 +1552,12 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 处理 {@code createWindowItem} 时使用 {@link WindowItemSegment}、{@link IdentifierValue}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private WindowItemSegment createWindowItem(final WindowSpecificationContext ctx) {
         WindowItemSegment result = new WindowItemSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex());
         if (null != ctx.existingWindowName()) {
@@ -1228,6 +1567,12 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 处理 {@code setWindowSpecification} 时使用 {@link CommonExpressionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param result 结果
+     */
     @SuppressWarnings("unchecked")
     private void setWindowSpecification(final WindowSpecificationContext ctx, final WindowItemSegment result) {
         if (null != ctx.partitionClause()) {
@@ -1243,6 +1588,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         }
     }
     
+    /**
+     * 访问 {@code GroupClause} 语法节点，构造 {@code GroupBySegment}.
+     */
     @Override
     public ASTNode visitGroupClause(final GroupClauseContext ctx) {
         Collection<OrderByItemSegment> items = new LinkedList<>();
@@ -1252,6 +1600,12 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return new GroupBySegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), items, false, containsGroupingExtension(ctx.groupByList().groupByItem()));
     }
     
+    /**
+     * 上层入口见 {@link #visitGroupClause}.
+     *
+     * @param groupByItems 分组依据条目集合
+     * @return 条件满足时返回 true
+     */
     private boolean containsGroupingExtension(final Collection<GroupByItemContext> groupByItems) {
         for (GroupByItemContext each : groupByItems) {
             if (null != each.emptyGroupingSet() || null != each.cubeClause() || null != each.rollupClause() || null != each.groupingSetsClause() || isRollupCubeExpression(each)) {
@@ -1261,6 +1615,12 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return false;
     }
     
+    /**
+     * 满足 {@code null == groupByItem.aExpr()}时返回 {@code false}.
+     *
+     * @param groupByItem 分组依据条目
+     * @return 条件满足时返回 true
+     */
     private boolean isRollupCubeExpression(final GroupByItemContext groupByItem) {
         if (null == groupByItem.aExpr()) {
             return false;
@@ -1269,6 +1629,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return (expression.startsWith("CUBE(") || expression.startsWith("ROLLUP(")) && expression.endsWith(")");
     }
     
+    /**
+     * 访问 {@code GroupByItem} 语法节点，构造 {@code ColumnOrderByItemSegment}、{@code IndexOrderByItemSegment}.
+     */
     @Override
     public ASTNode visitGroupByItem(final GroupByItemContext ctx) {
         if (null != ctx.aExpr()) {
@@ -1286,6 +1649,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return new ExpressionOrderByItemSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), getOriginalText(ctx), OrderDirection.ASC, null);
     }
     
+    /**
+     * 访问 {@code TargetList} 语法节点，构造 {@code ProjectionsSegment}.
+     */
     @Override
     public ASTNode visitTargetList(final TargetListContext ctx) {
         ProjectionsSegment result = new ProjectionsSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex());
@@ -1298,6 +1664,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 访问 {@code TargetEl} 语法节点，构造 {@code AliasSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitTargetEl(final TargetElContext ctx) {
         ProjectionSegment result = createProjectionSegment(ctx, ctx.aExpr());
@@ -1307,6 +1676,13 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 创建投影片段.构造过程使用 {@link ShorthandProjectionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param expr expr
+     * @return {@code ProjectionSegment} 类型的结果
+     */
     private ProjectionSegment createProjectionSegment(final TargetElContext ctx, final AExprContext expr) {
         if (null != ctx.ASTERISK_()) {
             return new ShorthandProjectionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex());
@@ -1323,6 +1699,14 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return new ExpressionProjectionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), getOriginalText(expr), null);
     }
     
+    /**
+     * 创建投影片段.构造过程使用 {@link ColumnProjectionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param expr expr
+     * @param projection 投影
+     * @return {@code ProjectionSegment} 类型的结果
+     */
     private ProjectionSegment createProjectionSegment(final TargetElContext ctx, final AExprContext expr, final ASTNode projection) {
         if (projection instanceof ColumnSegment) {
             return new ColumnProjectionSegment((ColumnSegment) projection);
@@ -1341,11 +1725,17 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return new ExpressionProjectionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), getOriginalText(expr), null);
     }
     
+    /**
+     * 将 {@code FromClause} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitFromClause(final FromClauseContext ctx) {
         return visit(ctx.fromList());
     }
     
+    /**
+     * 访问 {@code FromList} 语法节点，构造 {@code JoinTableSegment}.
+     */
     @Override
     public ASTNode visitFromList(final FromListContext ctx) {
         if (null != ctx.fromList()) {
@@ -1360,6 +1750,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return visit(ctx.tableReference());
     }
     
+    /**
+     * 访问 {@code TableReference} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     */
     @Override
     public ASTNode visitTableReference(final TableReferenceContext ctx) {
         if (null != ctx.relationExpr()) {
@@ -1378,6 +1771,12 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return new SimpleTableSegment(new TableNameSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), new IdentifierValue("not support")));
     }
     
+    /**
+     * 上层入口见 {@link #visitTableReference}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private SimpleTableSegment getSimpleTableSegment(final TableReferenceContext ctx) {
         SimpleTableSegment result = (SimpleTableSegment) visit(ctx.relationExpr().qualifiedName());
         if (null != ctx.aliasClause()) {
@@ -1386,6 +1785,12 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 取得子查询表片段.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 子查询表片段
+     */
     private SubqueryTableSegment getSubqueryTableSegment(final TableReferenceContext ctx) {
         SelectStatement select = (SelectStatement) visit(ctx.selectWithParens());
         SubquerySegment subquery = new SubquerySegment(ctx.selectWithParens().start.getStartIndex(), ctx.selectWithParens().stop.getStopIndex(), select, getOriginalText(ctx.selectWithParens()));
@@ -1396,6 +1801,12 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 处理 {@code getJoinTableSegment} 时使用 {@link JoinTableSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private JoinTableSegment getJoinTableSegment(final TableReferenceContext ctx) {
         JoinTableSegment result = new JoinTableSegment();
         result.setLeft((TableSegment) visit(ctx.tableReference()));
@@ -1415,6 +1826,12 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 取得函数表片段.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 函数表片段
+     */
     private FunctionTableSegment getFunctionTableSegment(final TableReferenceContext ctx) {
         FunctionSegment functionSegment = (FunctionSegment) visit(ctx.functionTable().functionExprWindowless().funcApplication());
         FunctionTableSegment result = new FunctionTableSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), functionSegment);
@@ -1428,6 +1845,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 访问 {@code FuncApplication} 语法节点，构造 {@code FunctionSegment}、{@code OwnerSegment}.
+     */
     @Override
     public ASTNode visitFuncApplication(final FuncApplicationContext ctx) {
         Collection<ExpressionSegment> expressionSegments = getExpressionSegments(getTargetRuleContextFromParseTree(ctx, AExprContext.class));
@@ -1454,6 +1874,12 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         }
     }
     
+    /**
+     * 为 {@link #visitJoinedTable} 计算所需结果，返回路径使用 {@code JoinType.COMMA.name()}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code String} 类型的结果
+     */
     private String getJoinType(final JoinedTableContext ctx) {
         if (null != ctx.crossJoinType()) {
             return JoinType.CROSS.name();
@@ -1470,6 +1896,12 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return JoinType.COMMA.name();
     }
     
+    /**
+     * 上层入口见 {@link #getJoinType}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code String} 类型的结果
+     */
     private String getOutJoinType(final OuterJoinTypeContext ctx) {
         if (null != ctx.FULL()) {
             return JoinType.FULL.name();
@@ -1477,6 +1909,12 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return null == ctx.LEFT() ? JoinType.RIGHT.name() : JoinType.LEFT.name();
     }
     
+    /**
+     * 为 {@link #getJoinType} 计算所需结果，返回路径使用 {@code JoinType.INNER.name()}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code String} 类型的结果
+     */
     private String getNaturalJoinType(final NaturalJoinTypeContext ctx) {
         if (null != ctx.INNER()) {
             return JoinType.INNER.name();
@@ -1503,6 +1941,12 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         }
     }
     
+    /**
+     * 处理 {@code generateUsingColumn} 时使用 {@link ColumnSegment}、{@link IdentifierValue}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private List<ColumnSegment> generateUsingColumn(final NameListContext ctx) {
         List<ColumnSegment> result = new ArrayList<>();
         if (null != ctx.nameList()) {
@@ -1514,6 +1958,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 访问 {@code AliasClause} 语法节点，构造 {@code AliasSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitAliasClause(final AliasClauseContext ctx) {
         StringBuilder aliasName = new StringBuilder(ctx.colId().getText());
@@ -1525,17 +1972,29 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return new AliasSegment(ctx.colId().start.getStartIndex(), ctx.stop.getStopIndex(), new IdentifierValue(aliasName.toString()));
     }
     
+    /**
+     * 创建表归属对象.构造过程使用 {@link OwnerSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code OwnerSegment} 类型的结果
+     */
     private OwnerSegment createTableOwner(final IndirectionContext ctx) {
         AttrNameContext attrName = ctx.indirectionEl().attrName();
         return new OwnerSegment(attrName.start.getStartIndex(), attrName.stop.getStopIndex(), new IdentifierValue(attrName.getText()));
     }
     
+    /**
+     * 访问 {@code WhereClause} 语法节点，构造 {@code WhereSegment}.
+     */
     @Override
     public ASTNode visitWhereClause(final WhereClauseContext ctx) {
         ExpressionSegment expr = (ExpressionSegment) visit(ctx.aExpr());
         return new WhereSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), expr);
     }
     
+    /**
+     * 访问 {@code SelectLimit} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitSelectLimit(final SelectLimitContext ctx) {
         if (null != ctx.limitClause() && null != ctx.offsetClause()) {
@@ -1544,6 +2003,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return createLimitSegmentWhenRowCountOrOffsetAbsent(ctx);
     }
     
+    /**
+     * 访问 {@code SelectLimitValue} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitSelectLimitValue(final SelectLimitValueContext ctx) {
         if (null != ctx.ALL()) {
@@ -1552,16 +2014,29 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return createLimitValueSegment(ctx, (ExpressionSegment) visit(ctx.aExpr()));
     }
     
+    /**
+     * 访问 {@code SelectOffsetValue} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitSelectOffsetValue(final SelectOffsetValueContext ctx) {
         return createLimitValueSegment(ctx, (ExpressionSegment) visit(ctx.aExpr()));
     }
     
+    /**
+     * 访问 {@code SelectFetchValue} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitSelectFetchValue(final SelectFetchValueContext ctx) {
         return createLimitValueSegment(ctx, (ExpressionSegment) visit(ctx.aExpr()));
     }
     
+    /**
+     * 创建上限值片段.构造过程使用 {@link ParameterMarkerLimitValueSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param segment 语句片段
+     * @return {@code LimitValueSegment} 类型的结果
+     */
     private LimitValueSegment createLimitValueSegment(final ParserRuleContext ctx, final ExpressionSegment segment) {
         if (segment instanceof ParameterMarkerExpressionSegment) {
             return new ParameterMarkerLimitValueSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(),
@@ -1582,6 +2057,12 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return new ExpressionLimitValueSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), segment);
     }
     
+    /**
+     * 处理 {@code createLimitSegmentWhenLimitAndOffset} 时使用 {@link LimitSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code LimitSegment} 类型的结果
+     */
     private LimitSegment createLimitSegmentWhenLimitAndOffset(final SelectLimitContext ctx) {
         ParseTree astNode0 = ctx.getChild(0);
         LimitValueSegment rowCount = null;
@@ -1600,6 +2081,12 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return new LimitSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), offset, rowCount);
     }
     
+    /**
+     * 创建行数值片段.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code LimitValueSegment} 类型的结果
+     */
     private LimitValueSegment createRowCountValueSegment(final LimitClauseContext ctx) {
         if (null != ctx.selectFetchValue()) {
             return (LimitValueSegment) visit(ctx.selectFetchValue());
@@ -1610,6 +2097,12 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return null;
     }
     
+    /**
+     * 处理 {@code createLimitSegmentWhenRowCountOrOffsetAbsent} 时使用 {@link LimitSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code LimitSegment} 类型的结果
+     */
     private LimitSegment createLimitSegmentWhenRowCountOrOffsetAbsent(final SelectLimitContext ctx) {
         if (null != ctx.limitClause()) {
             if (null != ctx.limitClause().selectOffsetValue()) {
@@ -1628,6 +2121,12 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return new LimitSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), offset, null);
     }
     
+    /**
+     * 创建查询语句构建器.
+     *
+     * @param selectStatement 选择语句
+     * @return {@code SelectStatement.SelectStatementBuilder} 类型的结果
+     */
     private SelectStatement.SelectStatementBuilder createSelectStatementBuilder(final SelectStatement selectStatement) {
         return SelectStatement.builder().databaseType(selectStatement.getDatabaseType()).projections(selectStatement.getProjections())
                 .from(selectStatement.getFrom().orElse(null)).where(selectStatement.getWhere().orElse(null))
@@ -1640,21 +2139,28 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
                 .outfile(selectStatement.getOutfile().orElse(null)).withTableHint(selectStatement.getWithTableHint().orElse(null));
     }
     
+    /**
+     * 访问 {@code ExecuteStmt} 语法节点，构造 {@code ExecuteStatement}.
+     */
     @Override
     public ASTNode visitExecuteStmt(final ExecuteStmtContext ctx) {
         return new ExecuteStatement(databaseType);
     }
     
     /**
+     * 取得原始文本。
      * Get original text.
      *
-     * @param ctx context
+     * @param ctx 当前语法规则的解析上下文 (context)
      * @return original text
      */
     protected String getOriginalText(final ParserRuleContext ctx) {
         return ctx.start.getInputStream().getText(new Interval(ctx.start.getStartIndex(), ctx.stop.getStopIndex()));
     }
     
+    /**
+     * 访问 {@code AnyName} 语法节点，构造 {@code CollectionValue}、{@code NameSegment}.
+     */
     @Override
     @SuppressWarnings("unchecked")
     public ASTNode visitAnyName(final AnyNameContext ctx) {
@@ -1666,6 +2172,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 访问 {@code Attrs} 语法节点，构造 {@code CollectionValue}、{@code NameSegment}.
+     */
     @Override
     @SuppressWarnings("unchecked")
     public ASTNode visitAttrs(final AttrsContext ctx) {
@@ -1677,6 +2186,9 @@ public abstract class OpenGaussStatementVisitor extends OpenGaussStatementParser
         return result;
     }
     
+    /**
+     * 访问 {@code SignedIconst} 语法节点，构造 {@code NumberLiteralValue}.
+     */
     @Override
     public ASTNode visitSignedIconst(final SignedIconstContext ctx) {
         return new NumberLiteralValue(ctx.getText());

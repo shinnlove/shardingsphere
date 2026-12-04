@@ -21,6 +21,7 @@ import org.apache.shardingsphere.distsql.statement.type.rql.resource.ShowTablesS
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dal.FromDatabaseSegment;
 
 /**
+ * 扩展 {@link ShowTablesStatement}，提供 {@code ShowSingleTablesStatement} 的专用实现。
  * Show single tables statement.
  */
 public final class ShowSingleTablesStatement extends ShowTablesStatement {

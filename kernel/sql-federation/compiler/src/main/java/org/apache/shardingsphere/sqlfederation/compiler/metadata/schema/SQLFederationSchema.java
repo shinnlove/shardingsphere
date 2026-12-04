@@ -36,6 +36,7 @@ import java.util.Collections;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sqlfederation.compiler.context.schema.CalciteSchemaBuilder#buildSchema} 构造。
  * SQL federation schema.
  */
 @Getter
@@ -45,11 +46,25 @@ public final class SQLFederationSchema extends AbstractSchema {
     
     private final Map<String, Table> tableMap;
     
+    /**
+     * 由 {@code createTableMap(schema, protocolType)} 初始化 {@code tableMap}.
+     *
+     * @param schemaName Schema 名称
+     * @param schema Schema
+     * @param protocolType 对外使用的数据库协议类型
+     */
     public SQLFederationSchema(final String schemaName, final ShardingSphereSchema schema, final DatabaseType protocolType) {
         name = schemaName;
         tableMap = createTableMap(schema, protocolType);
     }
     
+    /**
+     * 创建表映射.构造过程使用 {@link SQLFederationTable}.
+     *
+     * @param schema Schema
+     * @param protocolType 对外使用的数据库协议类型
+     * @return 结果
+     */
     private Map<String, Table> createTableMap(final ShardingSphereSchema schema, final DatabaseType protocolType) {
         Map<String, Table> result = new CaseInsensitiveMap<>(schema.getAllTables().size(), 1F);
         for (ShardingSphereTable each : schema.getAllTables()) {
@@ -62,6 +77,14 @@ public final class SQLFederationSchema extends AbstractSchema {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #createTableMap}.
+     *
+     * @param schema Schema
+     * @param table 表
+     * @param protocolType 对外使用的数据库协议类型
+     * @return {@code ViewTable} 类型的结果
+     */
     private ViewTable getViewTable(final ShardingSphereSchema schema, final ShardingSphereTable table, final DatabaseType protocolType) {
         RelDataType relDataType = SQLFederationDataTypeBuilder.build(table, protocolType, SQLFederationDataTypeFactory.getInstance());
         ShardingSphereView view = schema.getView(table.getName());

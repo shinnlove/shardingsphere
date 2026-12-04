@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.importer.sink.type.PipelineDataSourceSink#write} 构造。
  * Pipeline job update progress.
  */
 @RequiredArgsConstructor

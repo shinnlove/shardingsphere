@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 枚举 数据库线协议中的{@code OpenGaussProtocolVersion} 取值。
  * Protocol version of openGauss.
  */
 @RequiredArgsConstructor

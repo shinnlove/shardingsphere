@@ -20,11 +20,13 @@ package org.apache.shardingsphere.globalclock.provider;
 import org.apache.shardingsphere.infra.spi.type.typed.TypedSPI;
 
 /**
+ * 继承 {@link TypedSPI}，声明更具体的接口契约。
  * Global clock provider.
  */
 public interface GlobalClockProvider extends TypedSPI {
     
     /**
+     * 取得当前时间戳。
      * Get current timestamp.
      *
      * @return current timestamp

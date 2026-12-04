@@ -26,6 +26,7 @@ import org.apache.shardingsphere.sqlfederation.distsql.statement.updatable.Alter
 import org.apache.shardingsphere.sqlfederation.rule.SQLFederationRule;
 
 /**
+ * 执行与 {@link AlterSQLFederationRuleStatement} 对应的 DistSQL 更新操作。通过 {@link GlobalRuleDefinitionExecutor} 的 SPI 描述文件注册。
  * Alter SQL federation rule executor.
  */
 @Setter
@@ -33,6 +34,11 @@ public final class AlterSQLFederationRuleExecutor implements GlobalRuleDefinitio
     
     private SQLFederationRule rule;
     
+    /**
+     * 收集这条管理语句要求变更的规则配置.
+     *
+     * @see GlobalRuleDefinitionExecutor#buildToBeAlteredRuleConfiguration
+     */
     @Override
     public SQLFederationRuleConfiguration buildToBeAlteredRuleConfiguration(final AlterSQLFederationRuleStatement sqlStatement) {
         boolean allQueryUseSQLFederation = null == sqlStatement.getAllQueryUseSQLFederation() ? rule.getConfiguration().isAllQueryUseSQLFederation() : sqlStatement.getAllQueryUseSQLFederation();
@@ -43,17 +49,34 @@ public final class AlterSQLFederationRuleExecutor implements GlobalRuleDefinitio
         return new SQLFederationRuleConfiguration(allQueryUseSQLFederation, executionPlanCache, providerType);
     }
     
+    /**
+     * 创建缓存选项.构造过程使用 {@link SQLFederationCacheOption}.
+     *
+     * @param cacheOption 缓存选项
+     * @param segment 语句片段
+     * @return {@code SQLFederationCacheOption} 类型的结果
+     */
     private SQLFederationCacheOption createCacheOption(final SQLFederationCacheOption cacheOption, final CacheOptionSegment segment) {
         int initialCapacity = null == segment.getInitialCapacity() ? cacheOption.getInitialCapacity() : segment.getInitialCapacity();
         long maximumSize = null == segment.getMaximumSize() ? cacheOption.getMaximumSize() : segment.getMaximumSize();
         return new SQLFederationCacheOption(initialCapacity, maximumSize);
     }
     
+    /**
+     * 此实现的类型标识为 {@code AlterSQLFederationRuleStatement.class}.
+     *
+     * @see GlobalRuleDefinitionExecutor#getType
+     */
     @Override
     public Class<AlterSQLFederationRuleStatement> getType() {
         return AlterSQLFederationRuleStatement.class;
     }
     
+    /**
+     * 适用的规则类型为 {@code SQLFederationRule.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.aware.DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<SQLFederationRule> getRuleClass() {
         return SQLFederationRule.class;

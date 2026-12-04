@@ -32,6 +32,7 @@ import java.util.Collection;
 import java.util.Map;
 
 /**
+ * 由 {@link ReadwriteSplittingRuleConfigurationChecker#checkDataSources} 构造。
  * Readwrite-splitting data source rule configuration checker.
  */
 public final class ReadwriteSplittingDataSourceRuleConfigurationChecker {
@@ -42,6 +43,13 @@ public final class ReadwriteSplittingDataSourceRuleConfigurationChecker {
     
     private final ReadwriteSplittingRuleExceptionIdentifier exceptionIdentifier;
     
+    /**
+     * 构造时同时保存配置对象与按名称索引的数据源.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param config 配置对象
+     * @param dataSourceMap 按名称索引的数据源
+     */
     public ReadwriteSplittingDataSourceRuleConfigurationChecker(final String databaseName,
                                                                 final ReadwriteSplittingDataSourceGroupRuleConfiguration config, final Map<String, DataSource> dataSourceMap) {
         this.config = config;
@@ -61,6 +69,14 @@ public final class ReadwriteSplittingDataSourceRuleConfigurationChecker {
         config.getReadDataSourceNames().forEach(each -> checkActualSourceNames(ReadwriteSplittingDataSourceType.READ, each, builtReadDataSourceNames, builtRules));
     }
     
+    /**
+     * 检查实际来源名称集合.
+     *
+     * @param type 类型
+     * @param actualDataSourceName 实际数据源名称
+     * @param builtActualDataSourceNames built actual data source names
+     * @param builtRules built rules
+     */
     private void checkActualSourceNames(final ReadwriteSplittingDataSourceType type, final String actualDataSourceName,
                                         final Collection<String> builtActualDataSourceNames, final Collection<ShardingSphereRule> builtRules) {
         for (String each : InlineExpressionParserFactory.newInstance(actualDataSourceName).splitAndEvaluate()) {

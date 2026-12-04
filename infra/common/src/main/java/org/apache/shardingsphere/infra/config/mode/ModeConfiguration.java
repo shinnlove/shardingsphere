@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.yaml.config.swapper.mode.YamlModeConfigurationSwapper#swapToObject} 构造。
  * Mode configuration.
  */
 @RequiredArgsConstructor
@@ -32,6 +33,7 @@ public final class ModeConfiguration {
     private final PersistRepositoryConfiguration repository;
     
     /**
+     * 取 {@code type.contains} 的返回值作为本次调用结果。
      * Is cluster mode or not.
      *
      * @return true if is cluster, else false

@@ -22,6 +22,8 @@ import lombok.Setter;
 import org.apache.shardingsphere.infra.util.yaml.YamlConfiguration;
 
 /**
+ * 保存 {@code KeyGenerateStrategy} 的 YAML 配置形态。可在 {@link org.apache.shardingsphere.sharding.yaml.swapper.strategy.YamlKeyGenerateStrategyConfigurationSwapper#swapToYamlConfiguration}
+ *  查看构造位置。
  * Key generate strategy configuration for YAML.
  */
 @Getter

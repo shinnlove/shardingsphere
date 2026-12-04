@@ -20,6 +20,7 @@ package org.apache.shardingsphere.authority.distsql.statement;
 import org.apache.shardingsphere.distsql.statement.type.rql.rule.global.ShowGlobalRulesStatement;
 
 /**
+ * 扩展 {@link ShowGlobalRulesStatement}，提供 {@code ShowAuthorityRuleStatement} 的专用实现。
  * Show authority rule statement.
  */
 public final class ShowAuthorityRuleStatement extends ShowGlobalRulesStatement {

@@ -58,6 +58,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.tcl.xa
 import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.IdentifierValue;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitSetTransaction} 处理 {@code SetTransaction} 语法分支。
  * TCL statement visitor for MySQL.
  */
 public final class MySQLTCLStatementVisitor extends MySQLStatementVisitor implements TCLStatementVisitor {
@@ -66,6 +67,9 @@ public final class MySQLTCLStatementVisitor extends MySQLStatementVisitor implem
         super(databaseType);
     }
     
+    /**
+     * 访问 {@code SetTransaction} 语法节点，构造 {@code SetTransactionStatement}.
+     */
     @Override
     public ASTNode visitSetTransaction(final SetTransactionContext ctx) {
         return new SetTransactionStatement(getDatabaseType(), getOperationScope(ctx.optionType()),
@@ -73,6 +77,12 @@ public final class MySQLTCLStatementVisitor extends MySQLStatementVisitor implem
                 getTransactionAccessType(ctx.transactionCharacteristics().transactionAccessMode()));
     }
     
+    /**
+     * 当前语法规则的解析上下文为空时返回 {@code null}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code OperationScope} 类型的结果
+     */
     private OperationScope getOperationScope(final OptionTypeContext ctx) {
         if (null == ctx) {
             return null;
@@ -86,6 +96,12 @@ public final class MySQLTCLStatementVisitor extends MySQLStatementVisitor implem
         return null;
     }
     
+    /**
+     * 当前语法规则的解析上下文为空时返回 {@code null}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code TransactionIsolationLevel} 类型的结果
+     */
     private TransactionIsolationLevel getTransactionIsolationLevel(final IsolationTypesContext ctx) {
         if (null == ctx) {
             return null;
@@ -105,6 +121,12 @@ public final class MySQLTCLStatementVisitor extends MySQLStatementVisitor implem
         return null;
     }
     
+    /**
+     * 当前语法规则的解析上下文为空时返回 {@code null}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 事务访问类型
+     */
     private TransactionAccessType getTransactionAccessType(final TransactionAccessModeContext ctx) {
         if (null == ctx) {
             return null;
@@ -118,66 +140,108 @@ public final class MySQLTCLStatementVisitor extends MySQLStatementVisitor implem
         return null;
     }
     
+    /**
+     * 访问 {@code SetAutoCommit} 语法节点，构造 {@code SetAutoCommitStatement}.
+     */
     @Override
     public ASTNode visitSetAutoCommit(final SetAutoCommitContext ctx) {
         return new SetAutoCommitStatement(getDatabaseType(), generateAutoCommitSegment(ctx.autoCommitValue).isAutoCommit());
     }
     
+    /**
+     * 处理 {@code generateAutoCommitSegment} 时使用 {@link AutoCommitSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code AutoCommitSegment} 类型的结果
+     */
     private AutoCommitSegment generateAutoCommitSegment(final Token ctx) {
         boolean autoCommit = "1".equals(ctx.getText()) || "ON".equals(ctx.getText());
         return new AutoCommitSegment(ctx.getStartIndex(), ctx.getStopIndex(), autoCommit);
     }
     
+    /**
+     * 访问 {@code BeginTransaction} 语法节点，构造 {@code BeginTransactionStatement}.
+     */
     @Override
     public ASTNode visitBeginTransaction(final BeginTransactionContext ctx) {
         return new BeginTransactionStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code Commit} 语法节点，构造 {@code CommitStatement}.
+     */
     @Override
     public ASTNode visitCommit(final CommitContext ctx) {
         return new CommitStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code Rollback} 语法节点，构造 {@code RollbackStatement}.
+     */
     @Override
     public ASTNode visitRollback(final RollbackContext ctx) {
         return null == ctx.identifier() ? new RollbackStatement(getDatabaseType()) : new RollbackStatement(getDatabaseType(), ((IdentifierValue) visit(ctx.identifier())).getValue());
     }
     
+    /**
+     * 访问 {@code Savepoint} 语法节点，构造 {@code SavepointStatement}.
+     */
     @Override
     public ASTNode visitSavepoint(final SavepointContext ctx) {
         return new SavepointStatement(getDatabaseType(), ((IdentifierValue) visit(ctx.identifier())).getValue());
     }
     
+    /**
+     * 访问 {@code ReleaseSavepoint} 语法节点，构造 {@code ReleaseSavepointStatement}.
+     */
     @Override
     public ASTNode visitReleaseSavepoint(final ReleaseSavepointContext ctx) {
         return new ReleaseSavepointStatement(getDatabaseType(), ((IdentifierValue) visit(ctx.identifier())).getValue());
     }
     
+    /**
+     * 访问 {@code XaBegin} 语法节点，构造 {@code XABeginStatement}.
+     */
     @Override
     public ASTNode visitXaBegin(final XaBeginContext ctx) {
         return new XABeginStatement(getDatabaseType(), ctx.xid().getText());
     }
     
+    /**
+     * 访问 {@code XaPrepare} 语法节点，构造 {@code XAPrepareStatement}.
+     */
     @Override
     public ASTNode visitXaPrepare(final XaPrepareContext ctx) {
         return new XAPrepareStatement(getDatabaseType(), ctx.xid().getText());
     }
     
+    /**
+     * 访问 {@code XaCommit} 语法节点，构造 {@code XACommitStatement}.
+     */
     @Override
     public ASTNode visitXaCommit(final XaCommitContext ctx) {
         return new XACommitStatement(getDatabaseType(), ctx.xid().getText());
     }
     
+    /**
+     * 访问 {@code XaRollback} 语法节点，构造 {@code XARollbackStatement}.
+     */
     @Override
     public ASTNode visitXaRollback(final XaRollbackContext ctx) {
         return new XARollbackStatement(getDatabaseType(), ctx.xid().getText());
     }
     
+    /**
+     * 访问 {@code XaEnd} 语法节点，构造 {@code XAEndStatement}.
+     */
     @Override
     public ASTNode visitXaEnd(final XaEndContext ctx) {
         return new XAEndStatement(getDatabaseType(), ctx.xid().getText());
     }
     
+    /**
+     * 访问 {@code XaRecovery} 语法节点，构造 {@code XARecoveryStatement}.
+     */
     @Override
     public ASTNode visitXaRecovery(final XaRecoveryContext ctx) {
         return new XARecoveryStatement(getDatabaseType());

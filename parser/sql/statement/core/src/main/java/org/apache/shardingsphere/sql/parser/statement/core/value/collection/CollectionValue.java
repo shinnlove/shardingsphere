@@ -24,6 +24,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * SQL 解析中的{@code CollectionValue}，保存值。
  * Collection value.
  * 
  * @param <T> type of collection value 
@@ -35,6 +36,7 @@ public final class CollectionValue<T> implements ValueASTNode<Collection> {
     private final Collection<T> value = new LinkedList<>();
     
     /**
+     * 将调用交给 {@code value.addAll}。
      * Put all values from another collection value into this one.
      *
      * @param collectionValue collection value

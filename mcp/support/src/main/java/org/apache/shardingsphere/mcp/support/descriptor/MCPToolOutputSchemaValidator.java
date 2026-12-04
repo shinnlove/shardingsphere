@@ -31,6 +31,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 
 /**
+ * 从 {@link #validate} 可进入MCP 服务的处理逻辑。
  * Validator for model-facing MCP tool output schema contracts.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -42,9 +43,10 @@ public final class MCPToolOutputSchemaValidator {
             "unsupported_target", "invalid_enum", "unsafe_sql", "invalid_explain_sql", "stale_workflow", "unavailable_runtime", "terminal_operator_action");
     
     /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因。
      * Validate one tool output schema.
      *
-     * @param descriptor tool descriptor
+     * @param descriptor 描述符 (tool descriptor)
      */
     public static void validate(final MCPToolDescriptor descriptor) {
         Map<String, Object> outputSchema = descriptor.getOutputSchema();
@@ -59,11 +61,23 @@ public final class MCPToolOutputSchemaValidator {
         validateModelCriticalOutputHints(descriptor, (Map<?, ?>) properties);
     }
     
+    /**
+     * 将调用交给 {@code ShardingSpherePreconditions.checkState}.
+     *
+     * @param descriptor 描述符
+     * @param outputSchema output schema
+     */
     private static void validateOutputExamples(final MCPToolDescriptor descriptor, final Map<String, Object> outputSchema) {
         ShardingSpherePreconditions.checkState(isNonEmptyCollection(outputSchema.get("examples")),
                 () -> new IllegalStateException(String.format("Tool `%s` outputSchema must declare examples.", descriptor.getName())));
     }
     
+    /**
+     * 满足 {@code !(examples instanceof Collection)}时提前结束本次处理.
+     *
+     * @param descriptor 描述符
+     * @param outputSchema output schema
+     */
     private static void validateOutputExampleContractValues(final MCPToolDescriptor descriptor, final Map<String, Object> outputSchema) {
         Object examples = outputSchema.get("examples");
         if (!(examples instanceof Collection)) {
@@ -74,6 +88,12 @@ public final class MCPToolOutputSchemaValidator {
         }
     }
     
+    /**
+     * 由 {@link #validateOutputExampleContractValues} 和 {@link #validateExampleContractMap} 复用该处理步骤.
+     *
+     * @param descriptor 描述符
+     * @param value 值
+     */
     private static void validateExampleContractValue(final MCPToolDescriptor descriptor, final Object value) {
         if (value instanceof Map) {
             validateExampleContractMap(descriptor, (Map<?, ?>) value);
@@ -84,6 +104,12 @@ public final class MCPToolOutputSchemaValidator {
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因.
+     *
+     * @param descriptor 描述符
+     * @param value 值
+     */
     private static void validateExampleContractMap(final MCPToolDescriptor descriptor, final Map<?, ?> value) {
         Object responseMode = value.get("response_mode");
         if (null != responseMode) {
@@ -109,6 +135,12 @@ public final class MCPToolOutputSchemaValidator {
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因.
+     *
+     * @param descriptor 描述符
+     * @param value 值
+     */
     private static void validateConcreteNextActions(final MCPToolDescriptor descriptor, final Object value) {
         ShardingSpherePreconditions.checkState(value instanceof Collection,
                 () -> new IllegalStateException(String.format("Tool `%s` next_actions example must be an array.", descriptor.getName())));
@@ -119,6 +151,12 @@ public final class MCPToolOutputSchemaValidator {
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因.
+     *
+     * @param descriptor 描述符
+     * @param action action
+     */
     private static void validateConcreteNextAction(final MCPToolDescriptor descriptor, final Map<?, ?> action) {
         String type = String.valueOf(action.get("type"));
         Collection<String> allowedFields = MCPModelFacingPayloadContract.getNextActionAllowedFields(type);
@@ -135,6 +173,12 @@ public final class MCPToolOutputSchemaValidator {
         }
     }
     
+    /**
+     * 由 {@link #validate} 和 {@link #validateNestedModelCriticalOutputHints} 复用该处理步骤.
+     *
+     * @param descriptor 描述符
+     * @param properties 属性集合
+     */
     private static void validateModelCriticalOutputHints(final MCPToolDescriptor descriptor, final Map<?, ?> properties) {
         for (Entry<?, ?> entry : properties.entrySet()) {
             String fieldName = String.valueOf(entry.getKey());
@@ -145,6 +189,12 @@ public final class MCPToolOutputSchemaValidator {
         }
     }
     
+    /**
+     * 满足 {@code !(value instanceof Map)}时提前结束本次处理.
+     *
+     * @param descriptor 描述符
+     * @param value 值
+     */
     private static void validateNestedModelCriticalOutputHints(final MCPToolDescriptor descriptor, final Object value) {
         if (!(value instanceof Map)) {
             return;
@@ -159,6 +209,13 @@ public final class MCPToolOutputSchemaValidator {
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因.
+     *
+     * @param descriptor 描述符
+     * @param fieldName 字段名称
+     * @param property 属性
+     */
     private static void validateModelCriticalOutputHint(final MCPToolDescriptor descriptor, final String fieldName, final Object property) {
         ShardingSpherePreconditions.checkState(property instanceof Map,
                 () -> new IllegalStateException(String.format("Tool `%s` model-critical output field `%s` must be an object.", descriptor.getName(), fieldName)));
@@ -169,6 +226,12 @@ public final class MCPToolOutputSchemaValidator {
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因.
+     *
+     * @param descriptor 描述符
+     * @param property 属性
+     */
     private static void validateNextActionsSchema(final MCPToolDescriptor descriptor, final Map<?, ?> property) {
         ShardingSpherePreconditions.checkState("array".equals(property.get("type")), () -> new IllegalStateException(String.format("Tool `%s` next_actions must be an array.", descriptor.getName())));
         Object items = property.get("items");
@@ -192,10 +255,22 @@ public final class MCPToolOutputSchemaValidator {
         }
     }
     
+    /**
+     * 最终按 {@code value instanceof Collection && !((Collection<?>) value).isEmpty()} 判断.
+     *
+     * @param value 值
+     * @return 条件满足时返回 true
+     */
     private static boolean isNonEmptyCollection(final Object value) {
         return value instanceof Collection && !((Collection<?>) value).isEmpty();
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因.
+     *
+     * @param value 值
+     * @param label 标签
+     */
     private static void checkDescription(final String value, final String label) {
         checkNotBlank(value, label);
         ShardingSpherePreconditions.checkState(!value.startsWith(createPlaceholderPrefix("resource:")),
@@ -208,6 +283,12 @@ public final class MCPToolOutputSchemaValidator {
         return "ShardingSphere MCP " + suffix;
     }
     
+    /**
+     * 将调用交给 {@code ShardingSpherePreconditions.checkState}.
+     *
+     * @param value 值
+     * @param label 标签
+     */
     private static void checkNotBlank(final String value, final String label) {
         ShardingSpherePreconditions.checkState(null != value && !value.isBlank(), () -> new IllegalStateException(String.format("%s is required.", label)));
     }

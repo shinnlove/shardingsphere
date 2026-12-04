@@ -24,6 +24,7 @@ import org.apache.shardingsphere.mode.node.path.NodePath;
 import java.util.Optional;
 
 /**
+ * 由 {@link NodePathGenerator#toPath} 构造。
  * Node path segment.
  */
 @RequiredArgsConstructor
@@ -32,9 +33,10 @@ public final class NodePathSegment {
     private final String input;
     
     /**
+     * 取得字面量。
      * Get segment literal.
      *
-     * @param nodePath node path
+     * @param nodePath 节点路径 (node path)
      * @return segment literal
      */
     public Optional<String> getLiteral(final NodePath nodePath) {

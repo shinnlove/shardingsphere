@@ -28,6 +28,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.postgresql.sqlbuilder.PostgreSQLPipelineSQLBuilder#loadMaterials} 构造。
  * Table properties loader for PostgreSQL.
  */
 public final class PostgreSQLTablePropertiesLoader {
@@ -38,6 +39,15 @@ public final class PostgreSQLTablePropertiesLoader {
     
     private final PostgreSQLDDLTemplateExecutor templateExecutor;
     
+    /**
+     * 构造时同时保存表名与Schema 名称.
+     *
+     * @param connection 数据库连接
+     * @param tableName 表名
+     * @param schemaName Schema 名称
+     * @param majorVersion major version
+     * @param minorVersion minor version
+     */
     public PostgreSQLTablePropertiesLoader(final Connection connection, final String tableName, final String schemaName, final int majorVersion, final int minorVersion) {
         this.tableName = tableName;
         this.schemaName = schemaName;
@@ -107,6 +117,12 @@ public final class PostgreSQLTablePropertiesLoader {
                 context.get("toast_autovacuum_freeze_table_age"))) || "t".equals(context.get("toast_autovacuum_enabled")) || "f".equals(context.get("toast_autovacuum_enabled")));
     }
     
+    /**
+     * 为 {@link #updateAutoVacuumProperties} 计算所需结果，返回路径使用 {@code "f"}.
+     *
+     * @param autoVacuumEnabled auto vacuum enabled
+     * @return {@code String} 类型的结果
+     */
     private String getAutoVacuumEnabled(final Object autoVacuumEnabled) {
         if (null == autoVacuumEnabled) {
             return "x";
@@ -117,6 +133,12 @@ public final class PostgreSQLTablePropertiesLoader {
         return "f";
     }
     
+    /**
+     * 以 {@code collection.stream().anyMatch(each -> each instanceof Boolean value && value)} 的结果判断当前条件.
+     *
+     * @param collection collection
+     * @return 条件满足时返回 true
+     */
     private boolean anyIsTrue(final Collection<Object> collection) {
         return collection.stream().anyMatch(each -> each instanceof Boolean value && value);
     }

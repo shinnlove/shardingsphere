@@ -24,6 +24,7 @@ import lombok.RequiredArgsConstructor;
 import java.util.List;
 
 /**
+ * {@code QualifiedDataSource}，保存逻辑数据库名称、{@code groupName}、数据源名称。
  * Qualified data source.
  */
 @RequiredArgsConstructor
@@ -36,8 +37,14 @@ public final class QualifiedDataSource {
     
     private final String groupName;
     
+    /** 数据源名称.  */
     private final String dataSourceName;
     
+    /**
+     * 由 {@code values.get(0)} 初始化 {@code databaseName}.
+     *
+     * @param value 值
+     */
     public QualifiedDataSource(final String value) {
         List<String> values = Splitter.on(DELIMITER).splitToList(value);
         databaseName = values.get(0);
@@ -45,6 +52,9 @@ public final class QualifiedDataSource {
         dataSourceName = values.get(2);
     }
     
+    /**
+     * 取 {@code String.join} 的返回值作为本次调用结果.
+     */
     @Override
     public String toString() {
         return String.join(DELIMITER, databaseName, groupName, dataSourceName);

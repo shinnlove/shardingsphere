@@ -22,6 +22,7 @@ import org.apache.shardingsphere.sql.parser.api.parser.SQLLexer;
 import org.apache.shardingsphere.sql.parser.autogen.ClickHouseStatementLexer;
 
 /**
+ * 声明该方言的词法分析器类型，供解析门面取得对应的词法规则实现。
  * ClickHouse lexer.
  */
 public final class ClickHouseLexer extends ClickHouseStatementLexer implements SQLLexer {

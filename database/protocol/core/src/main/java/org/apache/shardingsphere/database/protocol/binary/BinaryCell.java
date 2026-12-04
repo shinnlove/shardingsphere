@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 数据库线协议中的{@code BinaryCell}，保存{@code columnType}、待转换的数据。
  * Binary cell.
  */
 @RequiredArgsConstructor

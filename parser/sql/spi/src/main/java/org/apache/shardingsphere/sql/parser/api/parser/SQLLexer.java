@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.sql.parser.api.parser;
 
 /**
+ * 定义 SQL 解析中的{@code SQLLexer} 契约。
  * SQL lexer.
  */
 public interface SQLLexer {

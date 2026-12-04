@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 枚举 SQL 解析中的{@code OperationScope} 取值。
  * Operation scope.
  */
 @RequiredArgsConstructor

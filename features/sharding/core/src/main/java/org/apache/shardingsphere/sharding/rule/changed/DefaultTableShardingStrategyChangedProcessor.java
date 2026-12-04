@@ -28,30 +28,56 @@ import org.apache.shardingsphere.sharding.yaml.config.strategy.sharding.YamlShar
 import org.apache.shardingsphere.sharding.yaml.swapper.strategy.YamlShardingStrategyConfigurationSwapper;
 
 /**
+ * 通过 {@link RuleItemConfigurationChangedProcessor} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code new RuleChangedItemType("sharding", "default_table_strategy")}。
  * Default table sharding strategy changed processor.
  */
 public final class DefaultTableShardingStrategyChangedProcessor implements RuleItemConfigurationChangedProcessor<ShardingRuleConfiguration, ShardingStrategyConfiguration> {
     
+    /**
+     * 由 {@link YamlShardingStrategyConfigurationSwapper} 发起调用，最终取 {@code swapToObject} 的结果，返回类型为 {@code ShardingStrategyConfiguration}.
+     *
+     * @see RuleItemConfigurationChangedProcessor#swapRuleItemConfiguration
+     */
     @Override
     public ShardingStrategyConfiguration swapRuleItemConfiguration(final String itemName, final String yamlContent) {
         return new YamlShardingStrategyConfigurationSwapper().swapToObject(YamlEngine.unmarshal(yamlContent, YamlShardingStrategyConfiguration.class));
     }
     
+    /**
+     * 查找规则配置.
+     *
+     * @see RuleItemConfigurationChangedProcessor#findRuleConfiguration
+     */
     @Override
     public ShardingRuleConfiguration findRuleConfiguration(final ShardingSphereDatabase database) {
         return database.getRuleMetaData().findSingleRule(ShardingRule.class).map(ShardingRule::getConfiguration).orElseGet(ShardingRuleConfiguration::new);
     }
     
+    /**
+     * 将调用交给 {@code currentRuleConfig.setDefaultTableShardingStrategy}.
+     *
+     * @see RuleItemConfigurationChangedProcessor#changeRuleItemConfiguration
+     */
     @Override
     public void changeRuleItemConfiguration(final String itemName, final ShardingRuleConfiguration currentRuleConfig, final ShardingStrategyConfiguration toBeChangedItemConfig) {
         currentRuleConfig.setDefaultTableShardingStrategy(toBeChangedItemConfig);
     }
     
+    /**
+     * 将调用交给 {@code currentRuleConfig.setDefaultTableShardingStrategy}.
+     *
+     * @see RuleItemConfigurationChangedProcessor#dropRuleItemConfiguration
+     */
     @Override
     public void dropRuleItemConfiguration(final String itemName, final ShardingRuleConfiguration currentRuleConfig) {
         currentRuleConfig.setDefaultTableShardingStrategy(null);
     }
     
+    /**
+     * 创建 {@link RuleChangedItemType} 作为返回值.
+     *
+     * @see RuleItemConfigurationChangedProcessor#getType
+     */
     @Override
     public RuleChangedItemType getType() {
         return new RuleChangedItemType("sharding", "default_table_strategy");

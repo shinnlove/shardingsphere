@@ -22,6 +22,7 @@ import org.apache.shardingsphere.database.protocol.firebird.packet.command.Fireb
 import org.apache.shardingsphere.database.protocol.firebird.payload.FirebirdPacketPayload;
 
 /**
+ * 表示 {@code FirebirdSeekBlobCommand} 协议包。本类型的 {@link #write} 为空实现。
  * Firebird seek blob command packet.
  */
 @Getter
@@ -33,6 +34,11 @@ public final class FirebirdSeekBlobCommandPacket extends FirebirdCommandPacket {
     
     private final int offset;
     
+    /**
+     * 由 {@code payload.readBlobHandle()} 初始化 {@code blobHandle}.
+     *
+     * @param payload 协议负载
+     */
     public FirebirdSeekBlobCommandPacket(final FirebirdPacketPayload payload) {
         payload.skipReserved(4);
         blobHandle = payload.readBlobHandle();
@@ -40,11 +46,17 @@ public final class FirebirdSeekBlobCommandPacket extends FirebirdCommandPacket {
         offset = payload.readInt4();
     }
     
+    /**
+     * 此包的写方法为空，调用时不向协议负载追加字段.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final FirebirdPacketPayload payload) {
     }
     
     /**
+     * 返回固定值 {@code 16}。
      * Get length of packet.
      *
      * @return length of packet

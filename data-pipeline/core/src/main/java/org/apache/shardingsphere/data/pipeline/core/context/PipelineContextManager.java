@@ -26,6 +26,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 从 {@link #getContext} 可进入数据管道的处理逻辑。
  * Pipeline context manager.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -34,9 +35,10 @@ public final class PipelineContextManager {
     private static final Map<PipelineContextKey, ContextManager> CONTEXT_MAP = new ConcurrentHashMap<>();
     
     /**
+     * 取 {@code CONTEXT_MAP.get} 的返回值作为本次调用结果。
      * Get context.
      *
-     * @param key key
+     * @param key 键 (key)
      * @return context
      */
     public static ContextManager getContext(final PipelineContextKey key) {
@@ -53,20 +55,22 @@ public final class PipelineContextManager {
     }
     
     /**
+     * 将调用交给 {@code CONTEXT_MAP.put}。
      * Put context.
      *
-     * @param key key
-     * @param context context
+     * @param key 键 (key)
+     * @param context 上下文 (context)
      */
     public static void putContext(final PipelineContextKey key, final ContextManager context) {
         CONTEXT_MAP.put(key, context);
     }
     
     /**
+     * 将调用交给 {@code CONTEXT_MAP.remove}。
      * Remove ContextManager.
      * It's invoked on <code>ContextManager.close</code>, so removed context is not necessary to close.
      *
-     * @param key key
+     * @param key 键 (key)
      */
     public static void removeContext(final PipelineContextKey key) {
         CONTEXT_MAP.remove(key);

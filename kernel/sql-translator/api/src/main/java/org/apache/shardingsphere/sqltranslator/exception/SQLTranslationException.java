@@ -21,6 +21,7 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.SQLState;
 import org.apache.shardingsphere.infra.exception.external.sql.type.feature.FeatureSQLException;
 
 /**
+ * 报告 {@code SQLTranslation} 错误。
  * SQL translation exception.
  */
 public abstract class SQLTranslationException extends FeatureSQLException {
@@ -29,6 +30,14 @@ public abstract class SQLTranslationException extends FeatureSQLException {
     
     private static final int FEATURE_CODE = 4;
     
+    /**
+     * 把SQL 状态码传给 {@code FeatureSQLException}，使捕获方可读取这次失败的信息.
+     *
+     * @param sqlState SQL状态
+     * @param errorCode 错误编码
+     * @param reason reason
+     * @param messageArgs message args
+     */
     protected SQLTranslationException(final SQLState sqlState, final int errorCode, final String reason, final Object... messageArgs) {
         super(sqlState, FEATURE_CODE, errorCode, reason, messageArgs);
     }

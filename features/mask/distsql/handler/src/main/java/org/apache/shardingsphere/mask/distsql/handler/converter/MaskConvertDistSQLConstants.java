@@ -21,6 +21,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
+ * 集中定义数据脱敏使用的常量，例如 {@code CREATE_MASK_RULE}。
  * Mask convert DistSQL constants.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

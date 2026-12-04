@@ -28,6 +28,7 @@ import org.apache.shardingsphere.database.protocol.firebird.payload.FirebirdPack
 import org.firebirdsql.gds.ISCConstants;
 
 /**
+ * 表示 {@code FirebirdFetchResponse} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * SQL fetch packet for Firebird.
  */
 @RequiredArgsConstructor
@@ -40,6 +41,11 @@ public final class FirebirdFetchResponsePacket extends FirebirdPacket {
     
     private final BinaryRow row;
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final FirebirdPacketPayload payload) {
         payload.writeInt4(FirebirdCommandPacketType.FETCH_RESPONSE.getValue());
@@ -48,6 +54,12 @@ public final class FirebirdFetchResponsePacket extends FirebirdPacket {
         writeRowData(payload, row);
     }
     
+    /**
+     * 数据行为空时提前结束本次处理.
+     *
+     * @param payload 协议负载
+     * @param row 数据行
+     */
     static void writeRowData(final FirebirdPacketPayload payload, final BinaryRow row) {
         if (null == row) {
             return;
@@ -69,9 +81,10 @@ public final class FirebirdFetchResponsePacket extends FirebirdPacket {
     }
     
     /**
+     * 创建 {@link FirebirdFetchResponsePacket} 作为返回值。
      * Get fetch row response packet.
      *
-     * @param row binary row
+     * @param row 数据行 (binary row)
      * @return fetch response packet
      */
     public static FirebirdFetchResponsePacket getFetchRowPacket(final BinaryRow row) {
@@ -79,6 +92,7 @@ public final class FirebirdFetchResponsePacket extends FirebirdPacket {
     }
     
     /**
+     * 创建 {@link FirebirdFetchResponsePacket} 作为返回值。
      * Get fetch no more rows response packet.
      *
      * @return fetch response packet
@@ -88,6 +102,7 @@ public final class FirebirdFetchResponsePacket extends FirebirdPacket {
     }
     
     /**
+     * 创建 {@link FirebirdFetchResponsePacket} 作为返回值。
      * Get fetch end response packet.
      *
      * @return fetch response packet

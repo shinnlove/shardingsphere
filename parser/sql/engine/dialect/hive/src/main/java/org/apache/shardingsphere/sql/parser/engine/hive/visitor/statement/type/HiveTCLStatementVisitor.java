@@ -25,6 +25,7 @@ import org.apache.shardingsphere.sql.parser.engine.hive.visitor.statement.HiveSt
 import org.apache.shardingsphere.sql.parser.statement.hive.tcl.HiveAbortStatement;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitAbort} 处理 {@code Abort} 语法分支。
  * TCL statement visitor for Hive.
  */
 public final class HiveTCLStatementVisitor extends HiveStatementVisitor implements TCLStatementVisitor {
@@ -33,6 +34,9 @@ public final class HiveTCLStatementVisitor extends HiveStatementVisitor implemen
         super(databaseType);
     }
     
+    /**
+     * 访问 {@code Abort} 语法节点，构造 {@code HiveAbortStatement}.
+     */
     @Override
     public ASTNode visitAbort(final AbortContext ctx) {
         return new HiveAbortStatement(getDatabaseType());

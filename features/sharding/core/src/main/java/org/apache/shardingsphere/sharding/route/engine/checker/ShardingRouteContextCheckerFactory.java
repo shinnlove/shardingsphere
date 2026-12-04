@@ -49,6 +49,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.Up
 import java.util.Optional;
 
 /**
+ * 从 {@link #newInstance} 可进入数据分片的处理逻辑。
  * Sharding route context checker factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -71,6 +72,12 @@ public final class ShardingRouteContextCheckerFactory {
         return Optional.empty();
     }
     
+    /**
+     * 处理 {@code getDDLRouteContextChecker} 时使用 {@link ShardingCreateTableRouteContextChecker}、{@link ShardingCreateViewRouteContextChecker}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<ShardingRouteContextChecker> getDDLRouteContextChecker(final SQLStatement sqlStatement) {
         if (sqlStatement instanceof CreateTableStatement) {
             return Optional.of(new ShardingCreateTableRouteContextChecker());
@@ -96,6 +103,13 @@ public final class ShardingRouteContextCheckerFactory {
         return Optional.empty();
     }
     
+    /**
+     * 处理 {@code getDMLRouteContextChecker} 时使用 {@link ShardingInsertRouteContextChecker}、{@link ShardingUpdateRouteContextChecker}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param shardingConditions 从 SQL 和参数提取的分片条件
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<ShardingRouteContextChecker> getDMLRouteContextChecker(final SQLStatement sqlStatement, final ShardingConditions shardingConditions) {
         if (sqlStatement instanceof InsertStatement) {
             return Optional.of(new ShardingInsertRouteContextChecker(shardingConditions));

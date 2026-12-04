@@ -32,6 +32,7 @@ import org.apache.shardingsphere.sharding.rule.ShardingRule;
 import java.util.Collections;
 
 /**
+ * 执行与 {@link CreateShardingKeyGeneratorStatement} 对应的 DistSQL 更新操作。通过 {@link org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor} 的 SPI 描述文件注册。
  * Create sharding key generator executor.
  */
 @Setter
@@ -41,6 +42,11 @@ public final class CreateShardingKeyGeneratorExecutor implements DatabaseRuleCre
     
     private ShardingRule rule;
     
+    /**
+     * 执行更新前的规则约束检查.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#checkBeforeUpdate
+     */
     @Override
     public void checkBeforeUpdate(final CreateShardingKeyGeneratorStatement sqlStatement) {
         TypedSPILoader.checkService(KeyGenerateAlgorithm.class, sqlStatement.getAlgorithmSegment().getName(), sqlStatement.getAlgorithmSegment().getProps());
@@ -49,6 +55,11 @@ public final class CreateShardingKeyGeneratorExecutor implements DatabaseRuleCre
         }
     }
     
+    /**
+     * 当前规则为空时提前结束本次处理.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private void checkExist(final CreateShardingKeyGeneratorStatement sqlStatement) {
         if (null == rule) {
             return;
@@ -57,6 +68,11 @@ public final class CreateShardingKeyGeneratorExecutor implements DatabaseRuleCre
                 () -> new DuplicateRuleException("sharding key generator", database.getName(), Collections.singleton(sqlStatement.getName())));
     }
     
+    /**
+     * 处理 {@code buildToBeCreatedRuleConfiguration} 时使用 {@link ShardingRuleConfiguration}、{@link AlgorithmConfiguration}.
+     *
+     * @see DatabaseRuleCreateExecutor#buildToBeCreatedRuleConfiguration
+     */
     @Override
     public ShardingRuleConfiguration buildToBeCreatedRuleConfiguration(final CreateShardingKeyGeneratorStatement sqlStatement) {
         ShardingRuleConfiguration result = new ShardingRuleConfiguration();
@@ -67,11 +83,21 @@ public final class CreateShardingKeyGeneratorExecutor implements DatabaseRuleCre
         return result;
     }
     
+    /**
+     * 适用的规则类型为 {@code ShardingRule.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.aware.DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<ShardingRule> getRuleClass() {
         return ShardingRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code CreateShardingKeyGeneratorStatement.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#getType
+     */
     @Override
     public Class<CreateShardingKeyGeneratorStatement> getType() {
         return CreateShardingKeyGeneratorStatement.class;

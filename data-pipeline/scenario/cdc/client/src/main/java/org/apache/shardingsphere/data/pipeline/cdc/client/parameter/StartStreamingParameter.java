@@ -25,6 +25,7 @@ import org.apache.shardingsphere.data.pipeline.cdc.protocol.request.StreamDataRe
 import java.util.Set;
 
 /**
+ * 数据管道中的{@code StartStreamingParameter}，保存数据库、{@code schemaTables}、{@code full}。
  * Start streaming parameter.
  */
 @RequiredArgsConstructor

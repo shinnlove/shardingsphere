@@ -18,11 +18,13 @@
 package org.apache.shardingsphere.agent.plugin.core.spi;
 
 /**
+ * 定义 Agent 插件中的{@code PluginTypedSPI} 契约。
  * Plugin typed SPI.
  */
 public interface PluginTypedSPI {
     
     /**
+     * 取得类型。
      * Get type.
      *
      * @return type

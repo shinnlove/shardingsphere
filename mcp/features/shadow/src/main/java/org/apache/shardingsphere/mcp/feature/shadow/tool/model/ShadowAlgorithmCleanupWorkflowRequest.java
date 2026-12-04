@@ -21,6 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.mcp.support.workflow.model.WorkflowRequest;
 
 /**
+ * MCP 服务中的{@code ShadowAlgorithmCleanupWorkflowRequest}，保存配置中引用的算法名。
  * Shadow algorithm cleanup workflow request.
  */
 @Getter
@@ -29,14 +30,20 @@ public final class ShadowAlgorithmCleanupWorkflowRequest extends WorkflowRequest
     private String algorithmName = "";
     
     /**
+     * 设置配置中引用的算法名。
      * Set algorithm name.
      *
-     * @param algorithmName algorithm name
+     * @param algorithmName 配置中引用的算法名 (algorithm name)
      */
     public void setAlgorithmName(final String algorithmName) {
         this.algorithmName = null == algorithmName ? "" : algorithmName.trim();
     }
     
+    /**
+     * 在处理过程中构造 {@link ShadowAlgorithmCleanupWorkflowRequest}.
+     *
+     * @see WorkflowRequest#copy
+     */
     @Override
     public ShadowAlgorithmCleanupWorkflowRequest copy() {
         ShadowAlgorithmCleanupWorkflowRequest result = copyTo(new ShadowAlgorithmCleanupWorkflowRequest());

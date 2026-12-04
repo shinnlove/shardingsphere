@@ -22,6 +22,7 @@ import org.apache.shardingsphere.infra.props.TypedProperties;
 import java.util.Properties;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.metadata.ShardingSphereMetaData#getProps} 构造。调用方可通过 {@link TypedProperties} 的契约使用该实现。
  * Typed properties of configuration.
  */
 public final class ConfigurationProperties extends TypedProperties<ConfigurationPropertyKey> {

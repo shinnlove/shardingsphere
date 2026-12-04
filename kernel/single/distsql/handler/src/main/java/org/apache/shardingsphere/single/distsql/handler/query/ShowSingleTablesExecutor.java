@@ -42,6 +42,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link ShowSingleTablesStatement} 对应的 DistSQL 查询操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Show single tables executor.
  */
 @Setter
@@ -51,6 +52,11 @@ public final class ShowSingleTablesExecutor implements DistSQLQueryExecutor<Show
     
     private SingleRule rule;
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ShowSingleTablesStatement sqlStatement) {
         return new DatabaseTypeRegistry(database.getProtocolType()).getDialectDatabaseMetaData().getSchemaOption().isSchemaAvailable()
@@ -58,6 +64,11 @@ public final class ShowSingleTablesExecutor implements DistSQLQueryExecutor<Show
                 : Arrays.asList("table_name", "storage_unit_name");
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ShowSingleTablesStatement sqlStatement, final ContextManager contextManager) {
         Collection<DataNode> resultDataNodes = getPattern(sqlStatement)
@@ -70,12 +81,25 @@ public final class ShowSingleTablesExecutor implements DistSQLQueryExecutor<Show
                 : new LocalDataQueryResultRow(each.getTableName(), each.getDataSourceName())).collect(Collectors.toList());
     }
     
+    /**
+     * 取得匹配模式.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<Pattern> getPattern(final ShowSingleTablesStatement sqlStatement) {
         return sqlStatement.getLikePattern().isPresent()
                 ? Optional.of(Pattern.compile(RegexUtils.convertLikePatternToRegex(sqlStatement.getLikePattern().get()), Pattern.CASE_INSENSITIVE))
                 : Optional.empty();
     }
     
+    /**
+     * 上层入口见 {@link #getRows}.
+     *
+     * @param singleTableNodes single table nodes
+     * @param pattern 匹配模式
+     * @return 结果
+     */
     private Collection<DataNode> getDataNodesWithLikePattern(final Map<String, Collection<DataNode>> singleTableNodes, final Pattern pattern) {
         Collection<DataNode> result = new LinkedList<>();
         for (Entry<String, Collection<DataNode>> entry : singleTableNodes.entrySet()) {
@@ -86,6 +110,12 @@ public final class ShowSingleTablesExecutor implements DistSQLQueryExecutor<Show
         return result;
     }
     
+    /**
+     * 取得数据节点集合.
+     *
+     * @param singleTableNodes single table nodes
+     * @return 数据节点集合
+     */
     private Collection<DataNode> getDataNodes(final Map<String, Collection<DataNode>> singleTableNodes) {
         Collection<DataNode> result = new LinkedList<>();
         for (Collection<DataNode> each : singleTableNodes.values()) {
@@ -94,11 +124,21 @@ public final class ShowSingleTablesExecutor implements DistSQLQueryExecutor<Show
         return result;
     }
     
+    /**
+     * 适用的规则类型为 {@code SingleRule.class}.
+     *
+     * @see DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<SingleRule> getRuleClass() {
         return SingleRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShowSingleTablesStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ShowSingleTablesStatement> getType() {
         return ShowSingleTablesStatement.class;

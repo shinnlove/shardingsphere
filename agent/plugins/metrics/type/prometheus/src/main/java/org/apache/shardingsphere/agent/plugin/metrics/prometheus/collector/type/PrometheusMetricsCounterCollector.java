@@ -22,6 +22,7 @@ import org.apache.shardingsphere.agent.plugin.metrics.core.collector.type.Counte
 import org.apache.shardingsphere.agent.plugin.metrics.core.config.MetricConfiguration;
 
 /**
+ * 由 {@link org.apache.shardingsphere.agent.plugin.metrics.prometheus.collector.PrometheusMetricsCollectorFactory#create} 构造。调用方可通过 {@link CounterMetricsCollector} 的契约使用该实现。
  * Metrics counter collector of Prometheus.
  */
 public final class PrometheusMetricsCounterCollector implements CounterMetricsCollector {
@@ -32,11 +33,17 @@ public final class PrometheusMetricsCounterCollector implements CounterMetricsCo
         counter = Counter.build().name(config.getId()).help(config.getHelp()).labelNames(config.getLabels().toArray(new String[0])).register();
     }
     
+    /**
+     * 将调用交给 {@code counter.inc}.
+     */
     @Override
     public void inc() {
         counter.inc(1D);
     }
     
+    /**
+     * 实现中调用 {@code inc}.
+     */
     @Override
     public void inc(final String... labels) {
         counter.labels(labels).inc(1D);

@@ -23,6 +23,7 @@ import org.apache.shardingsphere.mcp.api.exception.MCPUnsupportedException;
 import java.util.Map;
 
 /**
+ * 在 MCP 服务 路径上报告 {@code SQLToolMismatch} 错误。可从 {@link ExecuteQueryToolHandler#checkReadOnlyQuery} 的构造位置查看触发条件。
  * Exception for SQL sent to the wrong MCP execution tool.
  */
 @Getter
@@ -38,6 +39,15 @@ public final class SQLToolMismatchException extends MCPUnsupportedException {
     
     private final Map<String, Object> suggestedArguments;
     
+    /**
+     * 把错误信息传给 {@code MCPUnsupportedException}，使捕获方可读取这次失败的信息.
+     *
+     * @param message 消息
+     * @param sourceTool 来源工具
+     * @param targetTool 目标工具
+     * @param classificationResult classification result
+     * @param suggestedArguments suggested arguments
+     */
     public SQLToolMismatchException(final String message, final String sourceTool, final String targetTool,
                                     final ClassificationResult classificationResult, final Map<String, Object> suggestedArguments) {
         super(message);

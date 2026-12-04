@@ -27,6 +27,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DD
 import java.util.Collection;
 
 /**
+ * 表示 {@code DROP TABLE} 的语句模型。解析结果中的{@code tables}、{@code ifExists}、{@code temporary} 由这个节点保存。
  * Drop table statement.
  */
 @Getter
@@ -46,6 +47,15 @@ public final class DropTableStatement extends DDLStatement {
         this(databaseType, tables, ifExists, false, containsCascade);
     }
     
+    /**
+     * 初始化 {@code attributes}，由 {@code SQLStatementAttributes} 承担该对象内的相应职责.
+     *
+     * @param databaseType 数据库方言类型
+     * @param tables 表集合
+     * @param ifExists if exists
+     * @param temporary temporary
+     * @param containsCascade contains cascade
+     */
     public DropTableStatement(final DatabaseType databaseType, final Collection<SimpleTableSegment> tables, final boolean ifExists, final boolean temporary, final boolean containsCascade) {
         super(databaseType);
         this.tables = tables;

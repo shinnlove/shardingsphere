@@ -34,6 +34,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sqltranslator.rule.builder.SQLTranslatorRuleBuilder#build} 构造。调用方可通过 {@link GlobalRule} 的契约使用该实现。
  * SQL translator rule.
  */
 public final class SQLTranslatorRule implements GlobalRule {
@@ -45,6 +46,11 @@ public final class SQLTranslatorRule implements GlobalRule {
     
     private final boolean useOriginalSQLWhenTranslatingFailed;
     
+    /**
+     * 由 {@code ruleConfig.isUseOriginalSQLWhenTranslatingFailed()} 初始化 {@code useOriginalSQLWhenTranslatingFailed}.
+     *
+     * @param ruleConfig 规则配置
+     */
     public SQLTranslatorRule(final SQLTranslatorRuleConfiguration ruleConfig) {
         configuration = ruleConfig;
         translator = TypedSPILoader.findService(SQLTranslator.class, ruleConfig.getType(), ruleConfig.getProps()).orElse(null);
@@ -52,14 +58,15 @@ public final class SQLTranslatorRule implements GlobalRule {
     }
     
     /**
+     * {@code translator}为空时返回 {@code Optional.empty()}。
      * Translate SQL.
      *
-     * @param sql to be translated SQL
-     * @param parameters to be translated parameters
-     * @param queryContext query context
-     * @param storageType storage type
-     * @param database database
-     * @param globalRuleMetaData global rule meta data
+     * @param sql SQL (to be translated SQL)
+     * @param parameters 参数列表 (to be translated parameters)
+     * @param queryContext 本次查询的语句、实参及连接上下文 (query context)
+     * @param storageType 存储类型 (storage type)
+     * @param database 数据库 (database)
+     * @param globalRuleMetaData 全局规则元数据 (global rule meta data)
      * @return translated SQL context
      */
     public Optional<SQLTranslatorContext> translate(final String sql, final List<Object> parameters, final QueryContext queryContext,
@@ -81,6 +88,11 @@ public final class SQLTranslatorRule implements GlobalRule {
         }
     }
     
+    /**
+     * 排序值为 {@code SQLTranslatorOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.rule.ShardingSphereRule#getOrder
+     */
     @Override
     public int getOrder() {
         return SQLTranslatorOrder.ORDER;

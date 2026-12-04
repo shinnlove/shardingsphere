@@ -25,20 +25,32 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.item.Subq
 import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.IdentifierValue;
 
 /**
+ * 通过 {@link DialectProjectionIdentifierExtractor} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "Oracle"}。
  * Projection identifier extractor or Oracle.
  */
 public final class OracleProjectionIdentifierExtractor implements DialectProjectionIdentifierExtractor {
     
+    /**
+     * 取得标识符值.
+     *
+     * @see DialectProjectionIdentifierExtractor#getIdentifierValue
+     */
     @Override
     public String getIdentifierValue(final IdentifierValue identifierValue) {
         return identifierValue.getValue().toUpperCase();
     }
     
+    /**
+     * 此方法实现 {@link DialectProjectionIdentifierExtractor#getColumnNameFromFunction} 定义的契约.
+     */
     @Override
     public String getColumnNameFromFunction(final String functionName, final String functionExpression) {
         return functionExpression.replace(" ", "").toUpperCase();
     }
     
+    /**
+     * 此方法实现 {@link DialectProjectionIdentifierExtractor#getColumnNameFromExpression} 定义的契约.
+     */
     @Override
     public String getColumnNameFromExpression(final ExpressionSegment expressionSegment) {
         if (expressionSegment instanceof ExpressionProjectionSegment && ((ExpressionProjectionSegment) expressionSegment).getExpr() instanceof LiteralExpressionSegment) {
@@ -55,11 +67,19 @@ public final class OracleProjectionIdentifierExtractor implements DialectProject
         return null == text ? "" : text.replace(" ", "").toUpperCase();
     }
     
+    /**
+     * 此方法实现 {@link DialectProjectionIdentifierExtractor#getColumnNameFromSubquery} 定义的契约.
+     */
     @Override
     public String getColumnNameFromSubquery(final SubqueryProjectionSegment subquerySegment) {
         return subquerySegment.getText().replace(" ", "").toUpperCase();
     }
     
+    /**
+     * 适用的数据库方言为 {@code "Oracle"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "Oracle";

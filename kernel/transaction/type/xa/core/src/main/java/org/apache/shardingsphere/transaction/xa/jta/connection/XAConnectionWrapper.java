@@ -26,6 +26,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 
 /**
+ * 定义 事务管理中的扩展契约。可从实现 {@link org.apache.shardingsphere.transaction.xa.jta.connection.dialect.H2XAConnectionWrapper} 进入具体处理。
  * XA connection wrapper.
  */
 @SingletonSPI

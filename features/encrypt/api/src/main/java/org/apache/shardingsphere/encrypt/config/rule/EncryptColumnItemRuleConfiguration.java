@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import javax.validation.constraints.NotBlank;
 
 /**
+ * 列加密中的{@code EncryptColumnItemRuleConfiguration}，保存名称、{@code encryptorName}。
  * Encrypt column item rule configuration.
  */
 @RequiredArgsConstructor

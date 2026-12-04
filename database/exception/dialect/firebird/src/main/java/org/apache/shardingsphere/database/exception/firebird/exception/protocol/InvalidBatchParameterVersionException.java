@@ -21,6 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.database.exception.core.exception.SQLDialectException;
 
 /**
+ * 报告 {@code InvalidBatchParameterVersion} 错误。
  * Invalid batch parameter version exception for Firebird.
  */
 @Getter

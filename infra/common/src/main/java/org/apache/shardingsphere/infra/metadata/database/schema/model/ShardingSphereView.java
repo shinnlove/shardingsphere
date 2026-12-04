@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.ToString;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.yaml.schema.swapper.YamlViewSwapper#swapToObject} 构造。
  * ShardingSphere view.
  */
 @RequiredArgsConstructor

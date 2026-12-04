@@ -21,6 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.database.exception.core.exception.SQLDialectException;
 
 /**
+ * 报告 {@code InvalidBatchMessageFormat} 错误。
  * Invalid batch message format exception for Firebird.
  */
 @Getter

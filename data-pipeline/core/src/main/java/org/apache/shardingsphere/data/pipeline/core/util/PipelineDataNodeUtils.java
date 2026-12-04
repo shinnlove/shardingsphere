@@ -36,16 +36,18 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #buildTableAndDataNodesMap} 可进入数据管道的处理逻辑。
  * Pipeline data node utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class PipelineDataNodeUtils {
     
     /**
+     * 从逻辑库元数据收集请求中各表的实际数据节点，校验表名集合、重复键和找不到节点的情况.
      * Build table and data nodes map.
      *
-     * @param database database
-     * @param schemaTableNames resolved schema table names, empty schema name means schema unavailable
+     * @param database 数据库 (database)
+     * @param schemaTableNames Schema参与语句的表名集合 (resolved schema table names, empty schema name means schema unavailable)
      * @return table and data nodes map
      * @throws PipelineInvalidParameterException thrown invalid parameter exception when can't get data nodes.
      */
@@ -67,6 +69,14 @@ public final class PipelineDataNodeUtils {
         return result;
     }
     
+    /**
+     * 查找数据节点集合.
+     *
+     * @param schemaName Schema 名称
+     * @param tableName 表名
+     * @param attributes 属性集合
+     * @return 结果集合，元素类型为 {@code DataNode}
+     */
     private static Collection<DataNode> findDataNodes(final String schemaName, final String tableName, final Collection<DataNodeRuleAttribute> attributes) {
         for (DataNodeRuleAttribute each : attributes) {
             Collection<DataNode> dataNodes = each.getDataNodesByTableName(tableName);

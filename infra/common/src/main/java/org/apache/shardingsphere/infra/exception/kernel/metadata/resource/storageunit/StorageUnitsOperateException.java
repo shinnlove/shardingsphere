@@ -23,12 +23,20 @@ import org.apache.shardingsphere.infra.exception.kernel.metadata.resource.Resour
 import java.util.Collection;
 
 /**
+ * 报告 {@code StorageUnitsOperate} 错误。
  * Storage units operate exception.
  */
 public final class StorageUnitsOperateException extends ResourceDefinitionException {
     
     private static final long serialVersionUID = 7029641448948791509L;
     
+    /**
+     * 以 {@code XOpenSQLState.GENERAL_ERROR} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param operationType operation type
+     * @param storageUnitNames 存储单元名称集合
+     * @param cause cause
+     */
     public StorageUnitsOperateException(final String operationType, final Collection<String> storageUnitNames, final Exception cause) {
         super(XOpenSQLState.GENERAL_ERROR, 0, cause, "Can not %s storage units '%s'.", operationType, storageUnitNames);
     }

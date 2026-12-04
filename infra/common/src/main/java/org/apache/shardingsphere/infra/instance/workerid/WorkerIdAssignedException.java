@@ -21,12 +21,16 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.ClusterSQLException;
 
 /**
+ * 报告 {@code WorkerIdAssigned} 错误。
  * Worker ID assigned exception.
  */
 public final class WorkerIdAssignedException extends ClusterSQLException {
     
     private static final long serialVersionUID = 4782736481041926266L;
     
+    /**
+     * 以 {@code XOpenSQLState.GENERAL_ERROR} 标记该异常所属的 SQL 错误类别.
+     */
     public WorkerIdAssignedException() {
         super(XOpenSQLState.GENERAL_ERROR, 1, "Worker ID assigned failed, which should be in [0, %s).", WorkerIdGenerator.MAX_WORKER_ID + 1);
     }

@@ -42,6 +42,7 @@ import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
 /**
+ * 从 {@link #loadByDefault} 可进入数据库方言适配的处理逻辑。
  * Meta data loader.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -52,6 +53,7 @@ public final class MetaDataLoader {
             0L, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<>(), new ThreadFactoryBuilder().setDaemon(true).setNameFormat("ShardingSphere-SchemaMetaDataLoaderEngine-%d").build());
     
     /**
+     * 校验失败的分支使用 {@code SQLException} 说明失败原因。
      * Load meta data.
      *
      * @param materials meta data loader materials
@@ -101,6 +103,13 @@ public final class MetaDataLoader {
         return result;
     }
     
+    /**
+     * 处理 {@code loadByDefault} 时使用 {@link SchemaMetaData}.
+     *
+     * @param material material
+     * @return 结果集合，元素类型为 {@code SchemaMetaData}
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private static Collection<SchemaMetaData> loadByDefault(final MetaDataLoaderMaterial material) throws SQLException {
         Collection<TableMetaData> tableMetaData = new LinkedList<>();
         for (String each : material.getActualTableNames()) {
@@ -109,6 +118,12 @@ public final class MetaDataLoader {
         return Collections.singleton(new SchemaMetaData(material.getDefaultSchemaName(), tableMetaData));
     }
     
+    /**
+     * 在处理过程中构造 {@link SchemaMetaData}.
+     *
+     * @param schemaMetaDataMap Schema元数据映射
+     * @param addedSchemaMetaDataList added schema meta data list
+     */
     private static void merge(final Map<String, SchemaMetaData> schemaMetaDataMap, final Collection<SchemaMetaData> addedSchemaMetaDataList) {
         for (SchemaMetaData each : addedSchemaMetaDataList) {
             SchemaMetaData schemaMetaData = schemaMetaDataMap.computeIfAbsent(each.getName(), key -> new SchemaMetaData(each.getName(), new LinkedList<>()));

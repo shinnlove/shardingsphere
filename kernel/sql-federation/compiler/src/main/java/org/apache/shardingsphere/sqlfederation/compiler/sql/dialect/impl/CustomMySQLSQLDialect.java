@@ -32,6 +32,7 @@ import org.apache.calcite.util.Util;
 import org.apache.shardingsphere.infra.exception.ShardingSpherePreconditions;
 
 /**
+ * 从 {@link #quoteStringLiteral} 可进入联邦查询的处理逻辑。
  * Custom MySQL SQL dialect.
  */
 public final class CustomMySQLSQLDialect extends MysqlSqlDialect {
@@ -71,6 +72,9 @@ public final class CustomMySQLSQLDialect extends MysqlSqlDialect {
         writer.endList(writer.startList(FrameTypeEnum.FUN_CALL, "(", ")"));
     }
     
+    /**
+     * 实现中调用 {@code getTypeName}.
+     */
     @Override
     public void unparseDateTimeLiteral(final SqlWriter writer, final SqlAbstractDateTimeLiteral literal, final int leftPrec, final int rightPrec) {
         if (SqlTypeName.TIMESTAMP_TZ == literal.getTypeName()) {
@@ -80,6 +84,12 @@ public final class CustomMySQLSQLDialect extends MysqlSqlDialect {
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalArgumentException} 说明失败原因.
+     *
+     * @param literal 字面量
+     * @return {@code String} 类型的结果
+     */
     private String toFormattedString(final SqlAbstractDateTimeLiteral literal) {
         TimestampWithTimeZoneString timestampWithTimeZone = (TimestampWithTimeZoneString) literal.getValue();
         int precision = literal.getPrec();

@@ -38,6 +38,7 @@ import java.util.Map.Entry;
 import java.util.Objects;
 
 /**
+ * 从 {@link #recordsEquals} 可进入数据管道的处理逻辑。
  * Data consistency check utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -70,11 +71,12 @@ public final class DataConsistencyCheckUtils {
     }
     
     /**
+     * 满足 {@code thisRecord.isEmpty() || thatRecord.isEmpty()}时返回 {@code false}。
      * Is first unique key value matched.
      *
      * @param thisRecord this record
      * @param thatRecord that record
-     * @param uniqueKey unique key
+     * @param uniqueKey 唯一键 (unique key)
      * @param equalsBuilder equals builder
      * @return true if matched, otherwise false
      */
@@ -86,6 +88,7 @@ public final class DataConsistencyCheckUtils {
     }
     
     /**
+     * 由 {@link #recordsEquals} 和 {@link #isFirstUniqueKeyValueMatched} 复用该处理步骤。
      * Whether column values are matched or not.
      *
      * @param equalsBuilder equals builder
@@ -119,6 +122,13 @@ public final class DataConsistencyCheckUtils {
         return Math.floorDiv(timestamp.getTime(), 1000L);
     }
     
+    /**
+     * 上层入口见 {@link #isMatched}.
+     *
+     * @param one one
+     * @param another another
+     * @return 条件满足时返回 true
+     */
     private static boolean isNumberEquals(final Number one, final Number another) {
         if (isInteger(one) && isInteger(another)) {
             return one.longValue() == another.longValue();
@@ -126,14 +136,21 @@ public final class DataConsistencyCheckUtils {
         return isBigDecimalEquals(convertToBigDecimal(one), convertToBigDecimal(another));
     }
     
+    /**
+     * 由 {@link #isNumberEquals} 和 {@link #convertToBigDecimal} 复用该处理步骤.
+     *
+     * @param value 值
+     * @return 条件满足时返回 true
+     */
     private static boolean isInteger(final Number value) {
         return value instanceof Long || value instanceof Integer || value instanceof Short || value instanceof Byte;
     }
     
     /**
+     * 为 {@link #isNumberEquals} 计算所需结果，返回路径使用 {@code new BigDecimal(value.toString())}。
      * Convert number to BigDecimal.
      *
-     * @param value number
+     * @param value 值 (number)
      * @return BigDecimal
      */
     public static BigDecimal convertToBigDecimal(final Number value) {
@@ -153,6 +170,7 @@ public final class DataConsistencyCheckUtils {
     }
     
     /**
+     * 最终按 {@code 0 == decimalOne.compareTo(decimalTwo)} 判断。
      * Check two BigDecimal whether equals or not.
      *
      * <p>Scale will be ignored, so ${@code 332.2} is equals to {@code 332.20}.</p>
@@ -180,6 +198,7 @@ public final class DataConsistencyCheckUtils {
     }
     
     /**
+     * 满足 {@code null == thisList && null == thatList}时返回 {@code true}。
      * Compare lists.
      *
      * @param thisList this list

@@ -30,16 +30,18 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.generic.bound
 import java.util.Collection;
 
 /**
+ * 从 {@link #checkIsSame} 可进入列加密的处理逻辑。
  * Join conditions encryptor comparator.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class JoinConditionsEncryptorChecker {
     
     /**
+     * 校验失败的分支使用 {@code UnsupportedSQLOperationException} 说明失败原因。
      * Check whether same encryptor.
      *
      * @param joinConditions join conditions
-     * @param encryptRule encrypt rule
+     * @param encryptRule 加密规则 (encrypt rule)
      * @param scenario scenario
      */
     public static void checkIsSame(final Collection<BinaryOperationExpression> joinConditions, final EncryptRule encryptRule, final String scenario) {

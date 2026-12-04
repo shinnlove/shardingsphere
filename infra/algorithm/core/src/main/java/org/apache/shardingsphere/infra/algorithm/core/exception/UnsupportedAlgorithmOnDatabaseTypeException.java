@@ -21,12 +21,20 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 报告 {@code UnsupportedAlgorithmOnDatabaseType} 错误。
  * Unsupported algorithm on database type exception.
  */
 public final class UnsupportedAlgorithmOnDatabaseTypeException extends AlgorithmDefinitionException {
     
     private static final long serialVersionUID = 9046024072116200648L;
     
+    /**
+     * 以 {@code XOpenSQLState.FEATURE_NOT_SUPPORTED} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param algorithmType 算法类型
+     * @param algorithmDetailType 算法明细类型
+     * @param databaseType 数据库方言类型
+     */
     public UnsupportedAlgorithmOnDatabaseTypeException(final String algorithmType, final String algorithmDetailType, final DatabaseType databaseType) {
         super(XOpenSQLState.FEATURE_NOT_SUPPORTED, 10, "Unsupported %s.%s with database type '%s'.", algorithmType, algorithmDetailType, databaseType.getType());
     }

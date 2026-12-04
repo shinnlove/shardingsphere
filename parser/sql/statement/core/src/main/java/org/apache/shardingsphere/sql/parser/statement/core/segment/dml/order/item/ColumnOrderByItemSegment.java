@@ -23,6 +23,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.enums.OrderDirection;
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.column.ColumnSegment;
 
 /**
+ * SQL 解析中的{@code ColumnOrderByItemSegment}，保存列。
  * Order by item segment for column.
  */
 @Getter
@@ -35,6 +36,11 @@ public final class ColumnOrderByItemSegment extends TextOrderByItemSegment {
         this.column = column;
     }
     
+    /**
+     * 取 {@code column.getQualifiedName} 的返回值作为本次调用结果.
+     *
+     * @see TextOrderByItemSegment#getText
+     */
     @Override
     public String getText() {
         return column.getQualifiedName();

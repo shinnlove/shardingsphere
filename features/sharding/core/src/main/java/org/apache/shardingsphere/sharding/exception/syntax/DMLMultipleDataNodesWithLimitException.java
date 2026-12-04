@@ -21,12 +21,18 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.sharding.exception.ShardingSQLException;
 
 /**
+ * 在 数据分片 路径上报告 {@code DMLMultipleDataNodesWithLimit} 错误。可从 {@link org.apache.shardingsphere.sharding.route.engine.checker.dml.ShardingDeleteRouteContextChecker#check} 的构造位置查看触发条件。
  * DML multiple data nodes with limit Exception.
  */
 public final class DMLMultipleDataNodesWithLimitException extends ShardingSQLException {
     
     private static final long serialVersionUID = -203240151021113065L;
     
+    /**
+     * 以 {@code XOpenSQLState.SYNTAX_ERROR} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param operation operation
+     */
     public DMLMultipleDataNodesWithLimitException(final String operation) {
         super(XOpenSQLState.SYNTAX_ERROR, 36, "%s ... LIMIT can not support route to multiple data nodes.", operation);
     }

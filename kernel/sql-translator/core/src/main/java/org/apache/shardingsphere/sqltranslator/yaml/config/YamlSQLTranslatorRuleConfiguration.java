@@ -26,6 +26,7 @@ import org.apache.shardingsphere.sqltranslator.config.SQLTranslatorRuleConfigura
 import java.util.Properties;
 
 /**
+ * 保存 {@code SQLTranslatorRule} 的 YAML 配置形态。可在 {@link org.apache.shardingsphere.sqltranslator.yaml.swapper.YamlSQLTranslatorRuleConfigurationSwapper#swapToYamlConfiguration} 查看构造位置。
  * SQL translator configuration for YAML.
  */
 @RuleNodeTupleEntity(value = "sql_translator", leaf = true)
@@ -35,10 +36,16 @@ public final class YamlSQLTranslatorRuleConfiguration implements YamlGlobalRuleC
     
     private String type;
     
+    /** 配置属性.  */
     private Properties props;
     
     private boolean useOriginalSQLWhenTranslatingFailed = true;
     
+    /**
+     * 返回固定值 {@code SQLTranslatorRuleConfiguration.class}.
+     *
+     * @see org.apache.shardingsphere.infra.yaml.config.pojo.rule.YamlRuleConfiguration#getRuleConfigurationType
+     */
     @Override
     public Class<SQLTranslatorRuleConfiguration> getRuleConfigurationType() {
         return SQLTranslatorRuleConfiguration.class;

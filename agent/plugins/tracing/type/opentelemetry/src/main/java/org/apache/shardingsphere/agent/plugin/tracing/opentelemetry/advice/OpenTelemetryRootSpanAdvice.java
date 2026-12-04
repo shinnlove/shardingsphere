@@ -28,10 +28,14 @@ import org.apache.shardingsphere.agent.plugin.tracing.core.constant.AttributeCon
 import org.apache.shardingsphere.agent.plugin.tracing.opentelemetry.constant.OpenTelemetryConstants;
 
 /**
+ * 扩展 {@link TracingRootSpanAdvice}，提供 {@code OpenTelemetryRootSpanAdvice} 的专用实现。
  * OpenTelemetry root span advice.
  */
 public final class OpenTelemetryRootSpanAdvice extends TracingRootSpanAdvice<Span> {
     
+    /**
+     * 此方法实现 {@link TracingRootSpanAdvice#createRootSpan} 定义的契约.
+     */
     @Override
     protected Span createRootSpan(final TargetAdviceObject target, final TargetAdviceMethod method, final Object[] args) {
         SpanBuilder spanBuilder = GlobalOpenTelemetry.getTracer(OpenTelemetryConstants.TRACER_NAME)
@@ -41,12 +45,18 @@ public final class OpenTelemetryRootSpanAdvice extends TracingRootSpanAdvice<Spa
         return spanBuilder.startSpan();
     }
     
+    /**
+     * 此方法实现 {@link TracingRootSpanAdvice#finishRootSpan} 定义的契约.
+     */
     @Override
     protected void finishRootSpan(final Span rootSpan, final TargetAdviceObject target) {
         rootSpan.setStatus(StatusCode.OK);
         rootSpan.end();
     }
     
+    /**
+     * 此方法实现 {@link TracingRootSpanAdvice#recordException} 定义的契约.
+     */
     @Override
     protected void recordException(final Span rootSpan, final TargetAdviceObject target, final Throwable throwable) {
         rootSpan.setStatus(StatusCode.ERROR).recordException(throwable);

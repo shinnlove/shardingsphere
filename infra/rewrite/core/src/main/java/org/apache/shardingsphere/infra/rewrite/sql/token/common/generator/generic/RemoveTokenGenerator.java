@@ -36,10 +36,17 @@ import java.util.LinkedList;
 import java.util.stream.Collectors;
 
 /**
+ * 识别 {@code Remove} 对应的改写位置，向 SQL 改写上下文提供替换或插入所需的标记。可在
+ * {@link org.apache.shardingsphere.infra.rewrite.sql.token.common.generator.builder.DefaultTokenGeneratorBuilder#getSQLTokenGenerators} 查看构造位置。
  * Remove token generator.
  */
 public final class RemoveTokenGenerator implements CollectionSQLTokenGenerator<SQLStatementContext> {
     
+    /**
+     * 判定当前语句片段是否需要生成本类负责的改写标记.
+     *
+     * @see org.apache.shardingsphere.infra.rewrite.sql.token.common.generator.SQLTokenGenerator#isGenerateSQLToken
+     */
     @Override
     public boolean isGenerateSQLToken(final SQLStatementContext sqlStatementContext) {
         if (DatabaseTypedSPILoader.findService(DialectToBeRemovedSegmentsProvider.class, sqlStatementContext.getSqlStatement().getDatabaseType())
@@ -52,6 +59,9 @@ public final class RemoveTokenGenerator implements CollectionSQLTokenGenerator<S
         return sqlStatementContext.getSqlStatement().getAttributes().findAttribute(IndexSQLStatementAttribute.class).map(optional -> !optional.getIndexes().isEmpty()).orElse(false);
     }
     
+    /**
+     * 此方法实现 {@link CollectionSQLTokenGenerator#generateSQLTokens} 定义的契约.
+     */
     @Override
     public Collection<SQLToken> generateSQLTokens(final SQLStatementContext sqlStatementContext) {
         Collection<SQLToken> result = new LinkedList<>();
@@ -73,6 +83,12 @@ public final class RemoveTokenGenerator implements CollectionSQLTokenGenerator<S
         return removeSegments.stream().map(each -> new RemoveToken(each.getStartIndex(), each.getStopIndex())).collect(Collectors.toList());
     }
     
+    /**
+     * 处理 {@code generateTableAvailableSQLTokens} 时使用 {@link DatabaseTypeRegistry}、{@link RemoveToken}.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @return 结果
+     */
     private Collection<RemoveToken> generateTableAvailableSQLTokens(final SQLStatementContext sqlStatementContext) {
         Collection<RemoveToken> result = new LinkedList<>();
         for (SimpleTableSegment each : sqlStatementContext.getTablesContext().getSimpleTables()) {
@@ -91,6 +107,12 @@ public final class RemoveTokenGenerator implements CollectionSQLTokenGenerator<S
         return result;
     }
     
+    /**
+     * 处理 {@code generateIndexContextAvailableSQLTokens} 时使用 {@link RemoveToken}.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @return 结果
+     */
     private Collection<RemoveToken> generateIndexContextAvailableSQLTokens(final SQLStatementContext sqlStatementContext) {
         Collection<RemoveToken> result = new LinkedList<>();
         for (IndexSegment each : sqlStatementContext.getSqlStatement().getAttributes()

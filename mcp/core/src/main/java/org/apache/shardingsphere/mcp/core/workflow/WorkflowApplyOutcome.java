@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 由 {@link WorkflowExecutionService#apply} 构造。
  * Mutable outcome collected while applying workflow artifacts.
  */
 final class WorkflowApplyOutcome {
@@ -38,10 +39,21 @@ final class WorkflowApplyOutcome {
     
     private final List<Map<String, Object>> issues = new LinkedList<>();
     
+    /**
+     * 将调用交给 {@code stepResults.add}.
+     *
+     * @param artifact artifact
+     */
     void addExecutedArtifact(final WorkflowArtifactBundle.ExecutableWorkflowArtifact artifact) {
         stepResults.add(createStepResult(WorkflowArtifactPayloadUtils.ARTIFACT_TYPE_RULE_DISTSQL, WorkflowLifecycle.STATUS_PASSED, artifact.displaySql()));
     }
     
+    /**
+     * 对 {@code stepResults} 执行追加条目操作.
+     *
+     * @param artifactSql artifact sql
+     * @param errorMessage 错误消息
+     */
     void addFailedArtifact(final String artifactSql, final String errorMessage) {
         stepResults.add(createStepResult(WorkflowArtifactPayloadUtils.ARTIFACT_TYPE_RULE_DISTSQL, WorkflowLifecycle.STATUS_FAILED, artifactSql));
         issues.add(new WorkflowIssue(WorkflowIssueCode.RULE_EXECUTION_FAILED, "error", WorkflowLifecycle.STEP_EXECUTING, errorMessage,
@@ -49,26 +61,58 @@ final class WorkflowApplyOutcome {
                 Map.of("artifact_type", WorkflowArtifactPayloadUtils.ARTIFACT_TYPE_RULE_DISTSQL, "sql", artifactSql)).toMap());
     }
     
+    /**
+     * 将调用交给 {@code issues.add}.
+     *
+     * @param issue issue
+     */
     void addIssue(final Map<String, Object> issue) {
         issues.add(issue);
     }
     
+    /**
+     * 将调用交给 {@code issues.add}.
+     *
+     * @param issueCode issue code
+     * @param errorMessage 错误消息
+     * @param mismatches mismatches
+     */
     void addSynchronizationFailure(final String issueCode, final String errorMessage, final List<Map<String, Object>> mismatches) {
         issues.add(new WorkflowIssue(issueCode, "error", WorkflowLifecycle.STEP_EXECUTED, errorMessage,
                 "Inspect mismatches and re-run validation after the Proxy state converges.", true, Map.of("mismatches", mismatches)).toMap());
     }
     
+    /**
+     * 将调用交给 {@code issues.add}.
+     */
     void addSecretReferenceManualExecutionRequired() {
         issues.add(new WorkflowIssue(WorkflowIssueCode.SECRET_REFERENCE_MANUAL_EXECUTION_REQUIRED, "error", WorkflowLifecycle.STEP_REVIEW,
                 "Sensitive placeholders require manual execution outside MCP.",
                 "Review manual artifacts, replace neutral placeholders outside MCP, and execute them through the normal operational channel.", true, Map.of()).toMap());
     }
     
+    /**
+     * 由 {@link WorkflowApplyResponseBuilder} 发起调用，最终取 {@code build} 的结果，返回类型为 {@code Map<String,Object>}.
+     *
+     * @param status 状态
+     * @param snapshot 快照
+     * @param executionMode 执行模式
+     * @param manualArtifactPackage manual artifact package
+     * @return 按键组织的结果映射
+     */
     Map<String, Object> createResponse(final String status, final WorkflowContextSnapshot snapshot, final String executionMode, final Map<String, Object> manualArtifactPackage) {
         return new WorkflowApplyResponseBuilder().build(snapshot, status, executionMode,
                 issues, stepResults, manualArtifactPackage);
     }
     
+    /**
+     * 由 {@link #addExecutedArtifact} 和 {@link #addFailedArtifact} 复用该处理步骤.
+     *
+     * @param artifactType artifact type
+     * @param status 状态
+     * @param sql SQL
+     * @return 结果
+     */
     private static Map<String, Object> createStepResult(final String artifactType, final String status, final String sql) {
         Map<String, Object> result = new LinkedHashMap<>(4, 1F);
         result.put("artifact_type", artifactType);

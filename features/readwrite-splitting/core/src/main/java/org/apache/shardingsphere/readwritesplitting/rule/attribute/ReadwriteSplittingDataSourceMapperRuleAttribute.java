@@ -27,6 +27,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
+ * 读写分离中的{@code ReadwriteSplittingDataSourceMapperRuleAttribute}，保存{@code dataSourceGroupRules}。
  * Readwrite-splitting data source mapper rule attribute.
  */
 @RequiredArgsConstructor
@@ -34,6 +35,9 @@ public final class ReadwriteSplittingDataSourceMapperRuleAttribute implements Da
     
     private final Collection<ReadwriteSplittingDataSourceGroupRule> dataSourceGroupRules;
     
+    /**
+     * 此方法实现 {@link DataSourceMapperRuleAttribute#getDataSourceMapper} 定义的契约.
+     */
     @HighFrequencyInvocation
     @Override
     public Map<String, Collection<String>> getDataSourceMapper() {

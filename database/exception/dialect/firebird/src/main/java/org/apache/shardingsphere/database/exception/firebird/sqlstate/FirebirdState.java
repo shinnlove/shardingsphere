@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.SQLState;
 
 /**
+ * 枚举 {@code FirebirdState} 取值。
  * Firebird SQL state.
  *
  * <p>Holds SQL states that Jaybird derives from a GDSCODE but that are not defined in {@code XOpenSQLState}.</p>

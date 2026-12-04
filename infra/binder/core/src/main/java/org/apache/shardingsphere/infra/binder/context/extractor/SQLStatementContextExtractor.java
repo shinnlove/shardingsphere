@@ -49,6 +49,7 @@ import java.util.LinkedList;
 import java.util.Map;
 
 /**
+ * 从 {@link #createDataModificationBaseContexts} 可进入SQL 绑定的处理逻辑。
  * SQL statement context extractor.
  */
 @HighFrequencyInvocation
@@ -99,10 +100,11 @@ public final class SQLStatementContextExtractor {
     }
     
     /**
+     * 参与语句的表名集合非空时返回 {@code tableNames}。
      * Get table names.
      *
-     * @param database database
-     * @param sqlStatementContext SQL statement context
+     * @param database 数据库 (database)
+     * @param sqlStatementContext 已绑定的语句上下文 (SQL statement context)
      * @return table names
      */
     public static Collection<String> getTableNames(final ShardingSphereDatabase database, final SQLStatementContext sqlStatementContext) {
@@ -114,6 +116,13 @@ public final class SQLStatementContextExtractor {
                 .map(optional -> getTableNames(database, optional.getIndexes())).orElse(Collections.emptyList());
     }
     
+    /**
+     * 取得参与语句的表名集合.
+     *
+     * @param database 数据库
+     * @param indexes 索引集合
+     * @return 参与语句的表名集合
+     */
     private static Collection<String> getTableNames(final ShardingSphereDatabase database, final Collection<IndexSegment> indexes) {
         Collection<String> result = new LinkedList<>();
         for (QualifiedTable each : IndexMetaDataUtils.getTableNames(database, indexes)) {
@@ -123,9 +132,10 @@ public final class SQLStatementContextExtractor {
     }
     
     /**
+     * 上层入口见 {@link #getAllWhereSegments}。
      * Get all subquery contexts.
      *
-     * @param sqlStatementContext SQL statement context
+     * @param sqlStatementContext 已绑定的语句上下文 (SQL statement context)
      * @return all subquery contexts
      */
     public static Collection<SelectStatementContext> getAllSubqueryContexts(final SQLStatementContext sqlStatementContext) {
@@ -165,9 +175,10 @@ public final class SQLStatementContextExtractor {
     }
     
     /**
+     * 满足 {@code !(sqlStatementContext instanceof WhereContextAvailable)}时返回 {@code Collections.emptySet()}。
      * Get all where segments.
      *
-     * @param sqlStatementContext SQL statement context
+     * @param sqlStatementContext 已绑定的语句上下文 (SQL statement context)
      * @return all where segments
      */
     public static Collection<WhereSegment> getAllWhereSegments(final SQLStatementContext sqlStatementContext) {
@@ -179,6 +190,7 @@ public final class SQLStatementContextExtractor {
     }
     
     /**
+     * 为 {@link #getAllWhereSegments} 计算所需结果，返回路径使用 {@code new ArrayList<>(uniqueWhereSegments.values())}。
      * Get all where segments.
      *
      * @param whereContextAvailable where available
@@ -193,6 +205,7 @@ public final class SQLStatementContextExtractor {
     }
     
     /**
+     * 取得列片段集合。
      * Get all column segments.
      *
      * @param whereContextAvailable where available

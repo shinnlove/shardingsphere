@@ -27,6 +27,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.Fl
 import java.util.Collection;
 
 /**
+ * 表示 {@code FLUSH} 的语句模型。解析结果中的{@code tables}、{@code flushTable}、{@code attributes} 由这个节点保存。
  * Flush statement for MySQL.
  */
 @Getter
@@ -38,6 +39,13 @@ public final class MySQLFlushStatement extends FlushStatement {
     
     private final SQLStatementAttributes attributes;
     
+    /**
+     * 初始化 {@code attributes}，由 {@code SQLStatementAttributes} 承担该对象内的相应职责.
+     *
+     * @param databaseType 数据库方言类型
+     * @param tables 表集合
+     * @param flushTable flush table
+     */
     public MySQLFlushStatement(final DatabaseType databaseType, final Collection<SimpleTableSegment> tables, final boolean flushTable) {
         super(databaseType);
         this.tables = tables;

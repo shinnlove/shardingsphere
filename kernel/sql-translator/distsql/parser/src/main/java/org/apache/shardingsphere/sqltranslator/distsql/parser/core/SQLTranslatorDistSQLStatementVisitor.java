@@ -35,26 +35,42 @@ import org.apache.shardingsphere.sqltranslator.distsql.statement.updateable.Alte
 import java.util.Properties;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitShowSQLTranslatorRule} 处理 {@code ShowSQLTranslatorRule} 语法分支。
  * SQL statement visitor for SQL translator DistSQL.
  */
 public final class SQLTranslatorDistSQLStatementVisitor extends SQLTranslatorDistSQLStatementBaseVisitor<ASTNode> implements SQLVisitor<ASTNode> {
     
+    /**
+     * 访问 {@code ShowSQLTranslatorRule} 语法节点，构造 {@code ShowSQLTranslatorRuleStatement}.
+     */
     @Override
     public ASTNode visitShowSQLTranslatorRule(final ShowSQLTranslatorRuleContext ctx) {
         return new ShowSQLTranslatorRuleStatement();
     }
     
+    /**
+     * 访问 {@code AlterSQLTranslatorRule} 语法节点，构造 {@code AlterSQLTranslatorRuleStatement}.
+     */
     @Override
     public ASTNode visitAlterSQLTranslatorRule(final AlterSQLTranslatorRuleContext ctx) {
         return new AlterSQLTranslatorRuleStatement((AlgorithmSegment) visit(ctx.sqlTranslatorRuleDefinition().algorithmDefinition()),
                 isUseOriginalSQLWhenTranslatingFailed(ctx.sqlTranslatorRuleDefinition().useOriginalSQLDefinition()));
     }
     
+    /**
+     * 访问 {@code AlgorithmDefinition} 语法节点，构造 {@code AlgorithmSegment}.
+     */
     @Override
     public ASTNode visitAlgorithmDefinition(final AlgorithmDefinitionContext ctx) {
         return new AlgorithmSegment(IdentifierValueUtils.getValue(ctx.algorithmTypeName()), getProperties(ctx.propertiesDefinition()));
     }
     
+    /**
+     * 满足 {@code null == ctx || null == ctx.properties()}时返回 {@code result}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 配置属性
+     */
     private Properties getProperties(final PropertiesDefinitionContext ctx) {
         Properties result = new Properties();
         if (null == ctx || null == ctx.properties()) {

@@ -24,6 +24,7 @@ import org.apache.shardingsphere.database.protocol.postgresql.packet.identifier.
 import org.apache.shardingsphere.database.protocol.postgresql.payload.PostgreSQLPacketPayload;
 
 /**
+ * 表示 {@code PostgreSQLMD5PasswordAuthentication} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * MD5 password authentication (backend) packet for PostgreSQL.
  */
 @RequiredArgsConstructor
@@ -33,12 +34,22 @@ public final class PostgreSQLMD5PasswordAuthenticationPacket extends PostgreSQLI
     
     private final byte[] md5Salt;
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final PostgreSQLPacketPayload payload) {
         payload.writeInt4(AUTH_REQ_MD5);
         payload.writeBytes(md5Salt);
     }
     
+    /**
+     * 取得标识符.
+     *
+     * @see PostgreSQLIdentifierPacket#getIdentifier
+     */
     @Override
     public PostgreSQLIdentifierTag getIdentifier() {
         return PostgreSQLMessagePacketType.AUTHENTICATION_REQUEST;

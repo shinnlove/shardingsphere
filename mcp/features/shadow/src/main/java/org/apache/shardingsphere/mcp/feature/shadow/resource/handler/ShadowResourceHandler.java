@@ -33,6 +33,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code ShadowResourceHandler}，保存{@code resourceUriTemplate}、{@code resourceKind}、{@code inspectionService}。
  * Shadow resource handler.
  */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
@@ -45,6 +46,7 @@ public final class ShadowResourceHandler implements MCPResourceHandler<MCPFeatur
     private final ShadowInspectionService inspectionService = new ShadowInspectionService();
     
     /**
+     * 创建 {@link ShadowResourceHandler} 作为返回值。
      * Create rules resource handler.
      *
      * @return resource handler
@@ -54,6 +56,7 @@ public final class ShadowResourceHandler implements MCPResourceHandler<MCPFeatur
     }
     
     /**
+     * 创建 {@link ShadowResourceHandler} 作为返回值。
      * Create single rule resource handler.
      *
      * @return resource handler
@@ -63,6 +66,7 @@ public final class ShadowResourceHandler implements MCPResourceHandler<MCPFeatur
     }
     
     /**
+     * 创建 {@link ShadowResourceHandler} 作为返回值。
      * Create table rules resource handler.
      *
      * @return resource handler
@@ -72,6 +76,7 @@ public final class ShadowResourceHandler implements MCPResourceHandler<MCPFeatur
     }
     
     /**
+     * 创建 {@link ShadowResourceHandler} 作为返回值。
      * Create table-specific rules resource handler.
      *
      * @return resource handler
@@ -81,6 +86,7 @@ public final class ShadowResourceHandler implements MCPResourceHandler<MCPFeatur
     }
     
     /**
+     * 创建 {@link ShadowResourceHandler} 作为返回值。
      * Create algorithms resource handler.
      *
      * @return resource handler
@@ -90,6 +96,7 @@ public final class ShadowResourceHandler implements MCPResourceHandler<MCPFeatur
     }
     
     /**
+     * 创建 {@link ShadowResourceHandler} 作为返回值。
      * Create default algorithm resource handler.
      *
      * @return resource handler
@@ -99,6 +106,7 @@ public final class ShadowResourceHandler implements MCPResourceHandler<MCPFeatur
     }
     
     /**
+     * 创建 {@link ShadowResourceHandler} 作为返回值。
      * Create rule count resource handler.
      *
      * @return resource handler
@@ -108,6 +116,7 @@ public final class ShadowResourceHandler implements MCPResourceHandler<MCPFeatur
     }
     
     /**
+     * 创建 {@link ShadowResourceHandler} 作为返回值。
      * Create algorithm plugins resource handler.
      *
      * @return resource handler
@@ -116,16 +125,31 @@ public final class ShadowResourceHandler implements MCPResourceHandler<MCPFeatur
         return new ShadowResourceHandler(ShadowFeatureDefinition.ALGORITHM_PLUGINS_RESOURCE_URI, ResourceKind.ALGORITHM_PLUGINS);
     }
     
+    /**
+     * 匹配的上下文类型为 {@code MCPFeatureRequestContext.class}.
+     *
+     * @see MCPResourceHandler#getContextType
+     */
     @Override
     public Class<MCPFeatureRequestContext> getContextType() {
         return MCPFeatureRequestContext.class;
     }
     
+    /**
+     * 资源的 URI 模板为 {@code resourceUriTemplate}.
+     *
+     * @see MCPResourceHandler#getResourceUriTemplate
+     */
     @Override
     public String getResourceUriTemplate() {
         return resourceUriTemplate;
     }
     
+    /**
+     * 创建 {@link MCPItemsPayload} 作为返回值.
+     *
+     * @see MCPResourceHandler#handle
+     */
     @Override
     public MCPSuccessPayload handle(final MCPFeatureRequestContext requestContext, final MCPResourceURIVariables uriVariables) {
         return new MCPItemsPayload(query(requestContext, uriVariables),
@@ -145,6 +169,9 @@ public final class ShadowResourceHandler implements MCPResourceHandler<MCPFeatur
         };
     }
     
+    /**
+     * 枚举 MCP 服务中的{@code ResourceKind} 取值.
+     */
     enum ResourceKind {
         
         RULES, RULE, TABLE_RULES, TABLE_RULE, ALGORITHMS, DEFAULT_ALGORITHM, RULE_COUNT, ALGORITHM_PLUGINS

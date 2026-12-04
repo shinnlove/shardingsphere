@@ -21,12 +21,19 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.readwritesplitting.exception.ReadwriteSplittingSQLException;
 
 /**
+ * 在 读写分离 路径上报告 {@code NoAvailableReadwriteSplittingReadDataSource} 错误。可从
+ * {@link org.apache.shardingsphere.readwritesplitting.route.standard.StandardReadwriteSplittingDataSourceRouter#route} 的构造位置查看触发条件。
  * No available readwrite-splitting read data source exception.
  */
 public final class NoAvailableReadwriteSplittingReadDataSourceException extends ReadwriteSplittingSQLException {
     
     private static final long serialVersionUID = 5132658319931046280L;
     
+    /**
+     * 以 {@code XOpenSQLState.NOT_FOUND} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param dataSourceRuleName 数据源规则名称
+     */
     public NoAvailableReadwriteSplittingReadDataSourceException(final String dataSourceRuleName) {
         super(XOpenSQLState.NOT_FOUND, 6, "No available read data source in readwrite-splitting data source rule '%s'.", dataSourceRuleName);
     }

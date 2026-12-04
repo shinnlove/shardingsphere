@@ -34,6 +34,7 @@ import java.util.Collections;
 import java.util.OptionalInt;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.frontend.firebird.command.FirebirdCommandExecutorFactory#newInstance} 构造。调用方可通过 {@link CommandExecutor} 的契约使用该实现。
  * Blob info command executor for Firebird.
  */
 @RequiredArgsConstructor
@@ -41,8 +42,14 @@ public final class FirebirdBlobInfoExecutor implements CommandExecutor {
     
     private final FirebirdInfoPacket packet;
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
+    /**
+     * 本方法包含 {@link FirebirdBlobInfoReturnPacket}、{@link FirebirdGenericResponsePacket} 的构造逻辑.
+     *
+     * @see CommandExecutor#execute
+     */
     @Override
     public Collection<DatabasePacket> execute() {
         int connectionId = connectionSession.getConnectionId();
@@ -51,6 +58,13 @@ public final class FirebirdBlobInfoExecutor implements CommandExecutor {
         return Collections.singleton(new FirebirdGenericResponsePacket().setData(returnPacket));
     }
     
+    /**
+     * 上层入口见 {@link #execute}.
+     *
+     * @param connectionId 连接标识
+     * @param blobHandle blob handle
+     * @return {@code int} 类型的结果
+     */
     private int getBlobLength(final int connectionId, final int blobHandle) {
         OptionalInt totalSize = FirebirdBlobReadCache.getInstance().getTotalSize(connectionId, blobHandle);
         return totalSize.isPresent() ? totalSize.getAsInt() : FirebirdBlobWriteCache.getInstance().getBlobSizeByHandle(connectionId, blobHandle).orElse(0);

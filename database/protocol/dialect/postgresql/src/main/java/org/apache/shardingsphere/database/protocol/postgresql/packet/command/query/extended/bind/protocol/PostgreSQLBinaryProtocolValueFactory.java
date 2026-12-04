@@ -27,6 +27,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 从 {@link #setUnspecifiedBinaryProtocolValue} 可进入数据库线协议的处理逻辑。
  * Binary protocol value factory for PostgreSQL.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -57,103 +58,164 @@ public final class PostgreSQLBinaryProtocolValueFactory {
         setBoolBinaryProtocolValue();
     }
     
+    /**
+     * 对 {@code BINARY_PROTOCOL_VALUES} 执行写入键值映射操作.
+     */
     private static void setUnspecifiedBinaryProtocolValue() {
         PostgreSQLUnspecifiedBinaryProtocolValue binaryProtocolValue = new PostgreSQLUnspecifiedBinaryProtocolValue();
         BINARY_PROTOCOL_VALUES.put(PostgreSQLBinaryColumnType.UNSPECIFIED, binaryProtocolValue);
     }
     
+    /**
+     * 对 {@code BINARY_PROTOCOL_VALUES} 执行写入键值映射操作.
+     */
     private static void setStringLenencBinaryProtocolValue() {
         PostgreSQLStringBinaryProtocolValue binaryProtocolValue = new PostgreSQLStringBinaryProtocolValue();
         BINARY_PROTOCOL_VALUES.put(PostgreSQLBinaryColumnType.VARCHAR, binaryProtocolValue);
         BINARY_PROTOCOL_VALUES.put(PostgreSQLBinaryColumnType.CHAR, binaryProtocolValue);
     }
     
+    /**
+     * 对 {@code BINARY_PROTOCOL_VALUES} 执行写入键值映射操作.
+     */
     private static void setInt8BinaryProtocolValue() {
         PostgreSQLInt8BinaryProtocolValue binaryProtocolValue = new PostgreSQLInt8BinaryProtocolValue();
         BINARY_PROTOCOL_VALUES.put(PostgreSQLBinaryColumnType.INT8, binaryProtocolValue);
     }
     
+    /**
+     * 对 {@code BINARY_PROTOCOL_VALUES} 执行写入键值映射操作.
+     */
     private static void setInt4BinaryProtocolValue() {
         PostgreSQLInt4BinaryProtocolValue binaryProtocolValue = new PostgreSQLInt4BinaryProtocolValue();
         BINARY_PROTOCOL_VALUES.put(PostgreSQLBinaryColumnType.INT4, binaryProtocolValue);
     }
     
+    /**
+     * 对 {@code BINARY_PROTOCOL_VALUES} 执行写入键值映射操作.
+     */
     private static void setInt2BinaryProtocolValue() {
         PostgreSQLInt2BinaryProtocolValue binaryProtocolValue = new PostgreSQLInt2BinaryProtocolValue();
         BINARY_PROTOCOL_VALUES.put(PostgreSQLBinaryColumnType.INT2, binaryProtocolValue);
     }
     
+    /**
+     * 对 {@code BINARY_PROTOCOL_VALUES} 执行写入键值映射操作.
+     */
     private static void setDoubleBinaryProtocolValue() {
         PostgreSQLDoubleBinaryProtocolValue binaryProtocolValue = new PostgreSQLDoubleBinaryProtocolValue();
         BINARY_PROTOCOL_VALUES.put(PostgreSQLBinaryColumnType.FLOAT8, binaryProtocolValue);
     }
     
+    /**
+     * 对 {@code BINARY_PROTOCOL_VALUES} 执行写入键值映射操作.
+     */
     private static void setFloatBinaryProtocolValue() {
         PostgreSQLFloatBinaryProtocolValue binaryProtocolValue = new PostgreSQLFloatBinaryProtocolValue();
         BINARY_PROTOCOL_VALUES.put(PostgreSQLBinaryColumnType.FLOAT4, binaryProtocolValue);
     }
     
+    /**
+     * 对 {@code BINARY_PROTOCOL_VALUES} 执行写入键值映射操作.
+     */
     private static void setNumericBinaryProtocolValue() {
         PostgreSQLNumericBinaryProtocolValue binaryProtocolValue = new PostgreSQLNumericBinaryProtocolValue();
         BINARY_PROTOCOL_VALUES.put(PostgreSQLBinaryColumnType.NUMERIC, binaryProtocolValue);
     }
     
+    /**
+     * 对 {@code BINARY_PROTOCOL_VALUES} 执行写入键值映射操作.
+     */
     private static void setDateBinaryProtocolValue() {
         PostgreSQLDateBinaryProtocolValue binaryProtocolValue = new PostgreSQLDateBinaryProtocolValue();
         BINARY_PROTOCOL_VALUES.put(PostgreSQLBinaryColumnType.DATE, binaryProtocolValue);
     }
     
+    /**
+     * 对 {@code BINARY_PROTOCOL_VALUES} 执行写入键值映射操作.
+     */
     private static void setTimeBinaryProtocolValue() {
         PostgreSQLTimeBinaryProtocolValue binaryProtocolValue = new PostgreSQLTimeBinaryProtocolValue();
         BINARY_PROTOCOL_VALUES.put(PostgreSQLBinaryColumnType.TIMESTAMP, binaryProtocolValue);
     }
     
+    /**
+     * 将调用交给 {@code BINARY_PROTOCOL_VALUES.put}.
+     */
     private static void setInt2ArrayBinaryProtocolValue() {
         BINARY_PROTOCOL_VALUES.put(PostgreSQLBinaryColumnType.INT2_ARRAY, new PostgreSQLInt2ArrayBinaryProtocolValue());
     }
     
+    /**
+     * 将调用交给 {@code BINARY_PROTOCOL_VALUES.put}.
+     */
     private static void setInt4ArrayBinaryProtocolValue() {
         BINARY_PROTOCOL_VALUES.put(PostgreSQLBinaryColumnType.INT4_ARRAY, new PostgreSQLInt4ArrayBinaryProtocolValue());
     }
     
+    /**
+     * 将调用交给 {@code BINARY_PROTOCOL_VALUES.put}.
+     */
     private static void setInt8ArrayBinaryProtocolValue() {
         BINARY_PROTOCOL_VALUES.put(PostgreSQLBinaryColumnType.INT8_ARRAY, new PostgreSQLInt8ArrayBinaryProtocolValue());
     }
     
+    /**
+     * 将调用交给 {@code BINARY_PROTOCOL_VALUES.put}.
+     */
     private static void setFloat4ArrayBinaryProtocolValue() {
         BINARY_PROTOCOL_VALUES.put(PostgreSQLBinaryColumnType.FLOAT4_ARRAY, new PostgreSQLFloat4ArrayBinaryProtocolValue());
     }
     
+    /**
+     * 将调用交给 {@code BINARY_PROTOCOL_VALUES.put}.
+     */
     private static void setFloat8ArrayBinaryProtocolValue() {
         BINARY_PROTOCOL_VALUES.put(PostgreSQLBinaryColumnType.FLOAT8_ARRAY, new PostgreSQLFloat8ArrayBinaryProtocolValue());
     }
     
+    /**
+     * 将调用交给 {@code BINARY_PROTOCOL_VALUES.put}.
+     */
     private static void setBoolArrayBinaryProtocolValue() {
         BINARY_PROTOCOL_VALUES.put(PostgreSQLBinaryColumnType.BOOL_ARRAY, new PostgreSQLBoolArrayBinaryProtocolValue());
     }
     
+    /**
+     * 对 {@code BINARY_PROTOCOL_VALUES} 执行写入键值映射操作.
+     */
     private static void setStringArrayBinaryProtocolValue() {
         BINARY_PROTOCOL_VALUES.put(PostgreSQLBinaryColumnType.VARCHAR_ARRAY, new PostgreSQLStringArrayBinaryProtocolValue());
         BINARY_PROTOCOL_VALUES.put(PostgreSQLBinaryColumnType.CHAR_ARRAY, new PostgreSQLStringArrayBinaryProtocolValue());
         BINARY_PROTOCOL_VALUES.put(PostgreSQLBinaryColumnType.TEXT_ARRAY, new PostgreSQLTextArrayBinaryProtocolValue());
     }
     
+    /**
+     * 将调用交给 {@code BINARY_PROTOCOL_VALUES.put}.
+     */
     private static void setByteaBinaryProtocolValue() {
         BINARY_PROTOCOL_VALUES.put(PostgreSQLBinaryColumnType.BYTEA, new PostgreSQLByteaBinaryProtocolValue());
     }
     
+    /**
+     * 将调用交给 {@code BINARY_PROTOCOL_VALUES.put}.
+     */
     private static void setUUIDBinaryProtocolValue() {
         BINARY_PROTOCOL_VALUES.put(PostgreSQLBinaryColumnType.UUID, new PostgreSQLUUIDBinaryProtocolValue());
     }
     
+    /**
+     * 将调用交给 {@code BINARY_PROTOCOL_VALUES.put}.
+     */
     private static void setBoolBinaryProtocolValue() {
         BINARY_PROTOCOL_VALUES.put(PostgreSQLBinaryColumnType.BOOL, new PostgreSQLBoolBinaryProtocolValue());
     }
     
     /**
+     * 取得二进制协议值。
      * Get binary protocol value.
      *
-     * @param binaryColumnType binary column type
+     * @param binaryColumnType 二进制列类型 (binary column type)
      * @return binary protocol value
      */
     public static PostgreSQLBinaryProtocolValue getBinaryProtocolValue(final BinaryColumnType binaryColumnType) {

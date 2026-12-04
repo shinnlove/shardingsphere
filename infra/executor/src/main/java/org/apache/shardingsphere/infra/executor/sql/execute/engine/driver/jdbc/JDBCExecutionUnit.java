@@ -26,6 +26,7 @@ import org.apache.shardingsphere.infra.executor.sql.execute.engine.driver.Driver
 import java.sql.Statement;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.executor.sql.prepare.driver.jdbc.builder.StatementExecutionUnitBuilder#build} 构造。调用方可通过 {@link DriverExecutionUnit} 的契约使用该实现。
  * JDBC execution unit.
  */
 @RequiredArgsConstructor

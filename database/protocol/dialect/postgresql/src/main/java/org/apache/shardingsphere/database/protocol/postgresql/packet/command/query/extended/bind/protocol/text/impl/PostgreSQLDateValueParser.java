@@ -28,6 +28,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 
 /**
+ * 扩展 {@link PostgreSQLTextValueParser}，提供 {@code PostgreSQLDateValueParser} 的专用实现。
  * Date value parser of PostgreSQL.
  */
 public final class PostgreSQLDateValueParser implements PostgreSQLTextValueParser<Date> {
@@ -35,6 +36,9 @@ public final class PostgreSQLDateValueParser implements PostgreSQLTextValueParse
     private static final DateTimeFormatter POSTGRESQL_DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern(
             "yyyy-MM-dd[ ][G][ ][XXXXX][XXX][X]");
     
+    /**
+     * 此方法实现 {@link PostgreSQLTextValueParser#parse} 定义的契约.
+     */
     @Override
     public Date parse(final String value) {
         try {
@@ -44,6 +48,13 @@ public final class PostgreSQLDateValueParser implements PostgreSQLTextValueParse
         }
     }
     
+    /**
+     * 异常分支抛出 {@code SQLWrapperException}.
+     *
+     * @param value 值
+     * @return {@code Date} 类型的结果
+     * @throws SQLWrapperException 命中方法体中的异常分支
+     */
     private static Date fallbackToPostgreSQLTimestampUtils(final String value) {
         try {
             return new TimestampUtils(false, null).toDate(null, value);

@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.infra.session.connection.transaction;
 
 /**
+ * 定义 {@code TransactionManager} 契约。
  * Transaction manager.
  */
 public interface TransactionManager {

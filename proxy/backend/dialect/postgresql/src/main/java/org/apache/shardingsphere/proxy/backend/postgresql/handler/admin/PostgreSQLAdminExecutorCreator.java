@@ -34,10 +34,16 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 通过 {@link DatabaseAdminExecutorCreator} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "PostgreSQL"}。
  * Database admin executor creator for PostgreSQL.
  */
 public final class PostgreSQLAdminExecutorCreator implements DatabaseAdminExecutorCreator {
     
+    /**
+     * 本方法包含 {@link PostgreSQLSetVariableAdminExecutor}、{@link PostgreSQLShowVariableExecutor}、{@link PostgreSQLResetVariableAdminExecutor} 的构造逻辑.
+     *
+     * @see DatabaseAdminExecutorCreator#create
+     */
     @Override
     public Optional<DatabaseAdminExecutor> create(final SQLStatementContext sqlStatementContext, final String sql, final String databaseName, final List<Object> parameters) {
         if (sqlStatementContext instanceof SelectStatementContext) {
@@ -56,6 +62,11 @@ public final class PostgreSQLAdminExecutorCreator implements DatabaseAdminExecut
         return Optional.empty();
     }
     
+    /**
+     * 适用的数据库方言为 {@code "PostgreSQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "PostgreSQL";

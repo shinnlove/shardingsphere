@@ -24,6 +24,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
+ * 从 {@link #create} 可进入MCP 服务的处理逻辑。
  * MCP resource hint utility.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

@@ -29,6 +29,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 枚举 数据库线协议中的{@code FirebirdCommonInfoPacketType} 取值。
  * Firebird common info packet type.
  */
 @RequiredArgsConstructor
@@ -65,10 +66,11 @@ public enum FirebirdCommonInfoPacketType implements FirebirdInfoPacketType {
     }
     
     /**
+     * 校验失败的分支使用 {@code DatabaseProtocolException} 说明失败原因。
      * Parse and write Firebird common information packet based on the given type.
      *
-     * @param data payload to write data to
-     * @param type type of common info packet
+     * @param data 待转换的数据 (payload to write data to)
+     * @param type 类型 (type of common info packet)
      * @throws DatabaseProtocolException if the common info packet type is unknown
      */
     public static void parseCommonInfo(final FirebirdPacketPayload data, final FirebirdCommonInfoPacketType type) {
@@ -77,6 +79,11 @@ public enum FirebirdCommonInfoPacketType implements FirebirdInfoPacketType {
         data.writeInt1(END.getCode());
     }
     
+    /**
+     * 此实现对 {@code isCommon} 的判断固定为 {@code true}.
+     *
+     * @see FirebirdInfoPacketType#isCommon
+     */
     @Override
     public boolean isCommon() {
         return true;

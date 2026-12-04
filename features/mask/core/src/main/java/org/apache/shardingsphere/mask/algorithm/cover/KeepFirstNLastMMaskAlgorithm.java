@@ -25,6 +25,7 @@ import org.apache.shardingsphere.mask.spi.MaskAlgorithm;
 import java.util.Properties;
 
 /**
+ * 通过 {@link MaskAlgorithm} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "KEEP_FIRST_N_LAST_M"}。
  * Keep first n last m algorithm.
  */
 public final class KeepFirstNLastMMaskAlgorithm implements MaskAlgorithm<Object, String> {
@@ -41,6 +42,11 @@ public final class KeepFirstNLastMMaskAlgorithm implements MaskAlgorithm<Object,
     
     private Character replaceChar;
     
+    /**
+     * 从配置属性初始化本实现需要的运行参数.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#init
+     */
     @Override
     public void init(final Properties props) {
         firstN = createFirstN(props);
@@ -48,21 +54,44 @@ public final class KeepFirstNLastMMaskAlgorithm implements MaskAlgorithm<Object,
         replaceChar = createReplaceChar(props);
     }
     
+    /**
+     * 为 {@link #init} 计算所需结果，返回路径使用 {@code Integer.parseInt(props.getProperty(FIRST_N))}.
+     *
+     * @param props 配置属性
+     * @return {@code Integer} 类型的结果
+     */
     private Integer createFirstN(final Properties props) {
         MaskAlgorithmPropertiesChecker.checkPositiveInteger(props, FIRST_N, this);
         return Integer.parseInt(props.getProperty(FIRST_N));
     }
     
+    /**
+     * 为 {@link #init} 计算所需结果，返回路径使用 {@code Integer.parseInt(props.getProperty(LAST_M))}.
+     *
+     * @param props 配置属性
+     * @return {@code Integer} 类型的结果
+     */
     private Integer createLastM(final Properties props) {
         MaskAlgorithmPropertiesChecker.checkPositiveInteger(props, LAST_M, this);
         return Integer.parseInt(props.getProperty(LAST_M));
     }
     
+    /**
+     * 为 {@link #init} 计算所需结果，返回路径使用 {@code props.getProperty(REPLACE_CHAR).charAt(0)}.
+     *
+     * @param props 配置属性
+     * @return {@code Character} 类型的结果
+     */
     private Character createReplaceChar(final Properties props) {
         MaskAlgorithmPropertiesChecker.checkSingleChar(props, REPLACE_CHAR, this);
         return props.getProperty(REPLACE_CHAR).charAt(0);
     }
     
+    /**
+     * 满足 {@code Strings.isNullOrEmpty(result)}时返回 {@code result}.
+     *
+     * @see MaskAlgorithm#mask
+     */
     @HighFrequencyInvocation
     @Override
     public String mask(final Object plainValue) {
@@ -80,6 +109,11 @@ public final class KeepFirstNLastMMaskAlgorithm implements MaskAlgorithm<Object,
         return new String(chars);
     }
     
+    /**
+     * 此实现的类型标识为 {@code "KEEP_FIRST_N_LAST_M"}.
+     *
+     * @see org.apache.shardingsphere.infra.algorithm.core.ShardingSphereAlgorithm#getType
+     */
     @Override
     public String getType() {
         return "KEEP_FIRST_N_LAST_M";

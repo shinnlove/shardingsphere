@@ -23,15 +23,22 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.generic.table
 import java.util.Collection;
 
 /**
+ * 表示 {@code FLUSH} 的语句模型。
  * Flush statement.
  */
 public abstract class FlushStatement extends DALStatement {
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public FlushStatement(final DatabaseType databaseType) {
         super(databaseType);
     }
     
     /**
+     * 取得表集合。
      * Get tables.
      *
      * @return tables

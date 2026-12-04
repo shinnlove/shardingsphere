@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
+ * 报告 {@code FirebirdSQL} 错误。可从 {@link org.apache.shardingsphere.database.exception.firebird.mapper.FirebirdDialectExceptionMapper#toSQLException} 的构造位置查看触发条件。
  * Firebird SQL exception keeping the typed message arguments of the vendor error.
  */
 @Getter
@@ -35,6 +36,12 @@ public final class FirebirdSQLException extends SQLException {
     
     private final List<Object> messageArguments;
     
+    /**
+     * 由 {@code Arrays.asList(messageArgs)} 初始化 {@code messageArguments}.
+     *
+     * @param vendorError vendor error
+     * @param messageArgs message args
+     */
     public FirebirdSQLException(final VendorError vendorError, final Object... messageArgs) {
         super(String.format(Locale.ROOT, vendorError.getReason(), messageArgs), vendorError.getSqlState().getValue(), vendorError.getVendorCode());
         messageArguments = Arrays.asList(messageArgs);

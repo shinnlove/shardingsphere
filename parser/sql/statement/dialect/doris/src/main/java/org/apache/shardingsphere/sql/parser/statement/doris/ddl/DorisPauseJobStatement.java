@@ -22,6 +22,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
+ * 表示 {@code PAUSE JOB} 的语句模型。解析结果中的{@code jobName} 由这个节点保存。
  * Pause job statement for Doris.
  */
 @Getter
@@ -29,6 +30,12 @@ public final class DorisPauseJobStatement extends DDLStatement {
     
     private final String jobName;
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param jobName 作业名称
+     */
     public DorisPauseJobStatement(final DatabaseType databaseType, final String jobName) {
         super(databaseType);
         this.jobName = jobName;

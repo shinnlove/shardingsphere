@@ -26,16 +26,18 @@ import org.apache.shardingsphere.infra.binder.engine.statement.SQLStatementBinde
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.QuantifySubqueryExpression;
 
 /**
+ * 为 {@code QUANTIFY SUBQUERY EXPRESSION} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Quantify subquery expression binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class QuantifySubqueryExpressionBinder {
     
     /**
+     * 创建 {@link QuantifySubqueryExpression} 作为返回值。
      * Bind quantify subquery expression.
      *
-     * @param segment quantify subquery expression
-     * @param binderContext SQL statement binder context
+     * @param segment 语句片段 (quantify subquery expression)
+     * @param binderContext 名称绑定上下文 (SQL statement binder context)
      * @param tableBinderContexts table binder contexts
      * @return bound quantify subquery expression
      */

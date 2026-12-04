@@ -21,6 +21,7 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.SQLState;
 import org.apache.shardingsphere.infra.exception.external.sql.type.feature.FeatureSQLException;
 
 /**
+ * 在 联邦查询 路径上报告 {@code SQLFederationSQL} 错误。
  * SQL federation SQL exception.
  */
 public abstract class SQLFederationSQLException extends FeatureSQLException {
@@ -29,10 +30,27 @@ public abstract class SQLFederationSQLException extends FeatureSQLException {
     
     private static final int FEATURE_CODE = 1;
     
+    /**
+     * 把SQL 状态码传给 {@code FeatureSQLException}，使捕获方可读取这次失败的信息.
+     *
+     * @param sqlState SQL状态
+     * @param errorCode 错误编码
+     * @param reason reason
+     * @param messageArgs message args
+     */
     protected SQLFederationSQLException(final SQLState sqlState, final int errorCode, final String reason, final Object... messageArgs) {
         super(sqlState, FEATURE_CODE, errorCode, reason, messageArgs);
     }
     
+    /**
+     * 把SQL 状态码传给 {@code FeatureSQLException}，使捕获方可读取这次失败的信息.
+     *
+     * @param sqlState SQL状态
+     * @param errorCode 错误编码
+     * @param cause cause
+     * @param reason reason
+     * @param messageArgs message args
+     */
     protected SQLFederationSQLException(final SQLState sqlState, final int errorCode, final Exception cause, final String reason, final Object... messageArgs) {
         super(sqlState, FEATURE_CODE, errorCode, cause, reason, messageArgs);
     }

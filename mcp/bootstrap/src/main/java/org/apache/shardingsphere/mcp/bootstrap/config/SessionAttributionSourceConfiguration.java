@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * MCP 服务中的{@code SessionAttributionSourceConfiguration}，保存{@code subjectHeader}、{@code sourceHeader}、{@code attributeHeaderPrefix}。
  * Session attribution source configuration.
  */
 @RequiredArgsConstructor

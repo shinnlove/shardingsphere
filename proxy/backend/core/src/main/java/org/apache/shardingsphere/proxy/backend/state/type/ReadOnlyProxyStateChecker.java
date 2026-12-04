@@ -37,6 +37,7 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 通过 {@link ProxyClusterStateChecker} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code ShardingSphereState.READ_ONLY}。
  * ReadOnly proxy state.
  */
 public final class ReadOnlyProxyStateChecker implements ProxyClusterStateChecker {
@@ -49,11 +50,21 @@ public final class ReadOnlyProxyStateChecker implements ProxyClusterStateChecker
     private final ProxySQLSupportedJudgeEngine judgeEngine = new ProxySQLSupportedJudgeEngine(
             SUPPORTED_SQL_STATEMENT_TYPES, Collections.emptyList(), UNSUPPORTED_SQL_STATEMENT_TYPES, Collections.emptyList());
     
+    /**
+     * 将调用交给 {@code ShardingSpherePreconditions.checkState}.
+     *
+     * @see ProxyClusterStateChecker#check
+     */
     @Override
     public void check(final SQLStatement sqlStatement, final DatabaseType databaseType) {
         ShardingSpherePreconditions.checkState(judgeEngine.isSupported(sqlStatement), () -> new ShardingSphereStateException(getType(), sqlStatement));
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShardingSphereState.READ_ONLY}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#getType
+     */
     @Override
     public ShardingSphereState getType() {
         return ShardingSphereState.READ_ONLY;

@@ -21,6 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.database.exception.core.exception.SQLDialectException;
 
 /**
+ * 报告 {@code InvalidTransactionHandle} 错误。
  * Invalid transaction handle exception for Firebird.
  */
 @Getter

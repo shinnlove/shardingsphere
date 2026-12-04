@@ -25,14 +25,16 @@ import org.apache.shardingsphere.proxy.frontend.authentication.AuthenticationEng
 import org.apache.shardingsphere.proxy.frontend.command.CommandExecuteEngine;
 
 /**
+ * 继承 {@link DatabaseTypedSPI}，声明更具体的接口契约。
  * Database protocol frontend engine.
  */
 public interface DatabaseProtocolFrontendEngine extends DatabaseTypedSPI {
     
     /**
+     * 此实现保留空方法体，调用后直接返回.
      * Initialize channel.
      *
-     * @param channel channel
+     * @param channel 通信通道 (channel)
      */
     default void initChannel(final Channel channel) {
     }

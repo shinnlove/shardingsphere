@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code WorkflowArtifactBundle}，保存{@code ruleArtifacts}。
  * Workflow artifact bundle.
  */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
@@ -37,9 +38,10 @@ public final class WorkflowArtifactBundle {
     private final Collection<RuleArtifact> ruleArtifacts;
     
     /**
+     * 创建 {@link WorkflowArtifactBundle} 作为返回值。
      * Create artifact bundle from workflow snapshot.
      *
-     * @param snapshot workflow snapshot
+     * @param snapshot 快照 (workflow snapshot)
      * @return artifact bundle
      */
     public static WorkflowArtifactBundle from(final WorkflowContextSnapshot snapshot) {
@@ -57,6 +59,14 @@ public final class WorkflowArtifactBundle {
         return ruleArtifacts.stream().map(each -> createExecutableArtifact(each, request, propertyRequirements)).toList();
     }
     
+    /**
+     * 创建 {@code ExecutableWorkflowArtifact} 作为返回值.
+     *
+     * @param ruleArtifact rule artifact
+     * @param request 请求
+     * @param propertyRequirements property requirements
+     * @return {@code ExecutableWorkflowArtifact} 类型的结果
+     */
     private ExecutableWorkflowArtifact createExecutableArtifact(final RuleArtifact ruleArtifact, final WorkflowRequest request,
                                                                 final List<AlgorithmPropertyRequirement> propertyRequirements) {
         return new ExecutableWorkflowArtifact(ruleArtifact.getSql(), WorkflowArtifactMaskUtils.maskSensitiveSql(ruleArtifact.getSql(), request, propertyRequirements));

@@ -34,15 +34,17 @@ import java.util.Comparator;
 import java.util.stream.Collectors;
 
 /**
+ * 保存 {@code RuleReflectionEngine} 的 YAML 配置形态。
  * YAML rule configuration reflection engine.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class YamlRuleConfigurationReflectionEngine {
     
     /**
+     * 查找类型。
      * Find YAML rule configuration class.
      *
-     * @param ruleType rule type
+     * @param ruleType 规则类型 (rule type)
      * @return found class
      * @throws IllegalArgumentException throw if YAML rule configuration class not found
      */
@@ -64,6 +66,7 @@ public final class YamlRuleConfigurationReflectionEngine {
     }
     
     /**
+     * 取得字段集合。
      * Get YAML rule configuration fields.
      *
      * @param yamlRuleConfigClass YAML rule configuration class
@@ -76,9 +79,10 @@ public final class YamlRuleConfigurationReflectionEngine {
     }
     
     /**
+     * 取得规则节点条目名称。
      * Get rule node item name.
      *
-     * @param field YAML rule configuration field
+     * @param field 字段 (YAML rule configuration field)
      * @return got name
      */
     public static String getRuleNodeItemName(final Field field) {

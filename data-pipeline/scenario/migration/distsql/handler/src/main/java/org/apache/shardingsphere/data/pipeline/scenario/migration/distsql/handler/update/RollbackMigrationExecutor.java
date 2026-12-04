@@ -26,15 +26,26 @@ import org.apache.shardingsphere.mode.manager.ContextManager;
 import java.sql.SQLException;
 
 /**
+ * 执行与 {@link RollbackMigrationStatement} 对应的 DistSQL 更新操作。通过 {@link DistSQLUpdateExecutor} 的 SPI 描述文件注册。
  * Rollback migration executor.
  */
 public final class RollbackMigrationExecutor implements DistSQLUpdateExecutor<RollbackMigrationStatement> {
     
+    /**
+     * 在此实现中调用 {@code rollback}.
+     *
+     * @see DistSQLUpdateExecutor#executeUpdate
+     */
     @Override
     public void executeUpdate(final RollbackMigrationStatement sqlStatement, final ContextManager contextManager) throws SQLException {
         TypedSPILoader.getService(TransmissionJobAPI.class, "MIGRATION").rollback(sqlStatement.getJobId());
     }
     
+    /**
+     * 此实现的类型标识为 {@code RollbackMigrationStatement.class}.
+     *
+     * @see DistSQLUpdateExecutor#getType
+     */
     @Override
     public Class<RollbackMigrationStatement> getType() {
         return RollbackMigrationStatement.class;

@@ -32,6 +32,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
+ * 表示 {@code PostgreSQLComBind} 协议包。本类型的 {@link #write} 为空实现。
  * Command bind packet for PostgreSQL.
  */
 public final class PostgreSQLComBindPacket extends PostgreSQLCommandPacket {
@@ -44,6 +45,11 @@ public final class PostgreSQLComBindPacket extends PostgreSQLCommandPacket {
     @Getter
     private final String statementId;
     
+    /**
+     * 由 {@code payload.readStringNul()} 初始化 {@code portal}.
+     *
+     * @param payload 协议负载
+     */
     public PostgreSQLComBindPacket(final PostgreSQLPacketPayload payload) {
         this.payload = payload;
         payload.readInt4();
@@ -52,6 +58,7 @@ public final class PostgreSQLComBindPacket extends PostgreSQLCommandPacket {
     }
     
     /**
+     * 读取参数列表。
      * Read parameters from bind message.
      *
      * @param paramTypes parameter types
@@ -75,6 +82,11 @@ public final class PostgreSQLComBindPacket extends PostgreSQLCommandPacket {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #readParameters}.
+     *
+     * @return 结果
+     */
     private List<Integer> getParameterFormats() {
         int parameterFormatCount = payload.readInt2();
         List<Integer> result = new ArrayList<>(parameterFormatCount);
@@ -84,6 +96,13 @@ public final class PostgreSQLComBindPacket extends PostgreSQLCommandPacket {
         return result;
     }
     
+    /**
+     * {@code paramFormats}为空时返回 {@code true}.
+     *
+     * @param paramFormats param formats
+     * @param paramIndex param index
+     * @return 条件满足时返回 true
+     */
     private boolean isTextParameterValue(final List<Integer> paramFormats, final int paramIndex) {
         if (paramFormats.isEmpty()) {
             return true;
@@ -91,17 +110,34 @@ public final class PostgreSQLComBindPacket extends PostgreSQLCommandPacket {
         return PostgreSQLValueFormat.TEXT.getCode() == paramFormats.get(1 == paramFormats.size() ? 0 : paramIndex);
     }
     
+    /**
+     * 取得文本参数值.
+     *
+     * @param payload 协议负载
+     * @param paramValueLength param value length
+     * @param paramType param type
+     * @return 文本参数值
+     */
     private Object getTextParameterValue(final PostgreSQLPacketPayload payload, final int paramValueLength, final PostgreSQLBinaryColumnType paramType) {
         String value = payload.getByteBuf().readCharSequence(paramValueLength, payload.getCharset()).toString();
         return paramType.getTextValueParser().parse(value);
     }
     
+    /**
+     * 取得二进制参数值.
+     *
+     * @param payload 协议负载
+     * @param paramValueLength param value length
+     * @param paramType param type
+     * @return 二进制参数值
+     */
     private Object getBinaryParameterValue(final PostgreSQLPacketPayload payload, final int paramValueLength, final PostgreSQLBinaryColumnType paramType) {
         PostgreSQLBinaryProtocolValue binaryProtocolValue = PostgreSQLBinaryProtocolValueFactory.getBinaryProtocolValue(paramType);
         return binaryProtocolValue.read(payload, paramValueLength);
     }
     
     /**
+     * 满足 {@code 0 == resultFormatsLength}时返回 {@code Collections.emptyList()}。
      * Read result formats from bind message.
      *
      * @return formats of value
@@ -121,10 +157,20 @@ public final class PostgreSQLComBindPacket extends PostgreSQLCommandPacket {
         return result;
     }
     
+    /**
+     * 此包的写方法为空，调用时不向协议负载追加字段.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final PostgreSQLPacketPayload payload) {
     }
     
+    /**
+     * 取得标识符.
+     *
+     * @see org.apache.shardingsphere.database.protocol.postgresql.packet.identifier.PostgreSQLIdentifierPacket#getIdentifier
+     */
     @Override
     public PostgreSQLIdentifierTag getIdentifier() {
         return PostgreSQLCommandPacketType.BIND_COMMAND;

@@ -36,16 +36,27 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
+ * 扩展 {@link SupportedSQLChecker}，提供 {@code ShardingInsertSupportedChecker} 的专用实现。
  * Insert supported checker for sharding.
  */
 @HighFrequencyInvocation
 public final class ShardingInsertSupportedChecker implements SupportedSQLChecker<InsertStatementContext, ShardingRule> {
     
+    /**
+     * 最终按 {@code sqlStatementContext instanceof InsertStatementContext} 判断.
+     *
+     * @see SupportedSQLChecker#isCheck
+     */
     @Override
     public boolean isCheck(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext instanceof InsertStatementContext;
     }
     
+    /**
+     * 满足 {@code !insertSelectSegment.isPresent()}时提前结束本次处理.
+     *
+     * @see SupportedSQLChecker#check
+     */
     @Override
     public void check(final ShardingRule rule, final ShardingSphereDatabase database, final ShardingSphereSchema currentSchema, final InsertStatementContext sqlStatementContext) {
         if (null == sqlStatementContext.getInsertSelectContext()) {
@@ -66,6 +77,13 @@ public final class ShardingInsertSupportedChecker implements SupportedSQLChecker
         }
     }
     
+    /**
+     * 最终按 {@code shardingRule.findGenerateKeyColumnName(tableName).isPresent()} 判断.
+     *
+     * @param shardingRule 运行时分片规则
+     * @param tableName 表名
+     * @return 条件满足时返回 true
+     */
     private boolean isContainsKeyGenerateStrategy(final ShardingRule shardingRule, final String tableName) {
         return shardingRule.findGenerateKeyColumnName(tableName).isPresent();
     }
@@ -74,6 +92,12 @@ public final class ShardingInsertSupportedChecker implements SupportedSQLChecker
         return columns.isEmpty() || columns.stream().anyMatch(each -> shardingRule.isGenerateKeyColumn(each.getIdentifier().getValue(), tableName));
     }
     
+    /**
+     * 最终按 {@code 1L == tableNames.stream().distinct().count()} 判断.
+     *
+     * @param tableNames 参与语句的表名集合
+     * @return 条件满足时返回 true
+     */
     private boolean isAllSameTables(final Collection<String> tableNames) {
         return 1L == tableNames.stream().distinct().count();
     }

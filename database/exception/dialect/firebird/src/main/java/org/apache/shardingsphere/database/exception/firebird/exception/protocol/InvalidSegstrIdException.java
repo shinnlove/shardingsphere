@@ -21,6 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.database.exception.core.exception.SQLDialectException;
 
 /**
+ * 报告 {@code InvalidSegstrId} 错误。
  * Invalid BLOB id exception for Firebird.
  */
 @Getter

@@ -23,12 +23,18 @@ import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.catego
 import java.sql.SQLException;
 
 /**
+ * 在 数据库方言适配 路径上报告 {@code CheckDatabaseEnvironmentFailed} 错误。
  * Check database environment failed exception.
  */
 public final class CheckDatabaseEnvironmentFailedException extends MetaDataSQLException {
     
     private static final long serialVersionUID = 3913140870320566898L;
     
+    /**
+     * 以 {@code XOpenSQLState.CONNECTION_EXCEPTION} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param cause cause
+     */
     public CheckDatabaseEnvironmentFailedException(final SQLException cause) {
         super(XOpenSQLState.CONNECTION_EXCEPTION, 5, "Check database environment failed", cause);
     }

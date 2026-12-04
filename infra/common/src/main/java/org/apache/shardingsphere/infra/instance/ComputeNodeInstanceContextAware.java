@@ -18,14 +18,16 @@
 package org.apache.shardingsphere.infra.instance;
 
 /**
+ * 定义 {@code ComputeNodeInstanceContextAware} 契约。
  * Compute node instance context aware.
  */
 public interface ComputeNodeInstanceContextAware {
     
     /**
+     * 设置计算节点实例上下文。
      * Set compute node instance context.
      *
-     * @param computeNodeInstanceContext compute node instance context
+     * @param computeNodeInstanceContext 计算节点实例上下文 (compute node instance context)
      */
     void setComputeNodeInstanceContext(ComputeNodeInstanceContext computeNodeInstanceContext);
 }

@@ -42,6 +42,7 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.frontend.firebird.command.FirebirdCommandExecutorFactory#newInstance} 构造。调用方可通过 {@link CommandExecutor} 的契约使用该实现。
  * Create Batch command executor for Firebird.
  */
 @RequiredArgsConstructor
@@ -67,8 +68,14 @@ public final class FirebirdBatchCreateCommandExecutor implements CommandExecutor
     
     private final FirebirdBatchCreateCommandPacket packet;
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
+    /**
+     * 处理 {@code execute} 时使用 {@link FirebirdGenericResponsePacket}.
+     *
+     * @see CommandExecutor#execute
+     */
     @Override
     public Collection<DatabasePacket> execute() {
         int statementId = packet.getStatementHandle();
@@ -93,11 +100,19 @@ public final class FirebirdBatchCreateCommandExecutor implements CommandExecutor
         return Collections.singleton(new FirebirdGenericResponsePacket().setHandle(statementId));
     }
     
+    /**
+     * 将调用交给 {@code ShardingSpherePreconditions.checkState}.
+     *
+     * @param expectedMessageLength expected message length
+     */
     private void validateMessageLength(final int expectedMessageLength) {
         ShardingSpherePreconditions.checkState(expectedMessageLength == packet.getBatchMessageLength(),
                 () -> new InvalidBatchMessageFormatException(String.format("invalid message length: computed %d from BLR but client sent %d", expectedMessageLength, packet.getBatchMessageLength())));
     }
     
+    /**
+     * Proxy 前端协议中的{@code BatchParameters}，保存{@code version}、{@code bufferSize}、{@code recordCounts}.
+     */
     @RequiredArgsConstructor
     @Getter
     static final class BatchParameters {
@@ -110,6 +125,13 @@ public final class FirebirdBatchCreateCommandExecutor implements CommandExecutor
         
         private final boolean multiError;
         
+        /**
+         * 在处理过程中构造 {@link DatabaseProtocolException}.
+         *
+         * @param batchParametersBuffer 批量参数列表缓冲区
+         * @return {@code BatchParameters} 类型的结果
+         * @throws DatabaseProtocolException 命中方法体中的异常分支
+         */
         static BatchParameters parse(final ByteBuf batchParametersBuffer) {
             int version = validateVersion(batchParametersBuffer);
             if (!batchParametersBuffer.isReadable()) {
@@ -141,26 +163,58 @@ public final class FirebirdBatchCreateCommandExecutor implements CommandExecutor
             return new BatchParameters(version, bufferSize, recordCounts, multiError);
         }
         
+        /**
+         * 校验版本.
+         *
+         * @param batchParamsBuffer batch params buffer
+         * @return 结果
+         */
         private static int validateVersion(final ByteBuf batchParamsBuffer) {
             int result = batchParamsBuffer.isReadable() ? batchParamsBuffer.getUnsignedByte(batchParamsBuffer.readerIndex()) : BATCH_VERSION_1;
             ShardingSpherePreconditions.checkState(BATCH_VERSION_1 == result, () -> new InvalidBatchParameterVersionException(result, BATCH_VERSION_1));
             return result;
         }
         
+        /**
+         * 取得缓冲区大小.
+         *
+         * @param requestedBufferSize requested buffer size
+         * @return 缓冲区大小
+         */
         private static long getBufferSize(final int requestedBufferSize) {
             long result = Integer.toUnsignedLong(requestedBufferSize);
             return 0L == result ? MAX_BUFFER_SIZE : Math.min(result, MAX_BUFFER_SIZE);
         }
         
+        /**
+         * 将调用交给 {@code ShardingSpherePreconditions.checkState}.
+         *
+         * @param reader reader
+         */
         private static void ensureClumpletHeaderReadable(final ByteBuf reader) {
             ShardingSpherePreconditions.checkState(reader.readableBytes() >= 1 + WIDE_CLUMPLET_LENGTH_SIZE, () -> new DatabaseProtocolException("Invalid batch parameters buffer"));
         }
         
+        /**
+         * 将调用交给 {@code ShardingSpherePreconditions.checkState}.
+         *
+         * @param reader reader
+         * @param tag tag
+         * @param valueLength 值长度
+         */
         private static void ensureClumpletValueReadable(final ByteBuf reader, final int tag, final int valueLength) {
             ShardingSpherePreconditions.checkState(valueLength >= 0 && valueLength <= reader.readableBytes(), () -> new DatabaseProtocolException("Invalid batch parameter length for tag %d: %d", tag,
                     valueLength));
         }
         
+        /**
+         * 读取整数值.
+         *
+         * @param reader reader
+         * @param tag tag
+         * @param valueLength 值长度
+         * @return {@code int} 类型的结果
+         */
         private static int readIntegerValue(final ByteBuf reader, final int tag, final int valueLength) {
             ShardingSpherePreconditions.checkState(INTEGER_VALUE_LENGTH == valueLength, () -> new DatabaseProtocolException("Invalid batch parameter integer length for tag %d: %d", tag, valueLength));
             return reader.readIntLE();
@@ -172,6 +226,12 @@ public final class FirebirdBatchCreateCommandExecutor implements CommandExecutor
             validateWireParameter(batchParamsBuffer, TAG_BLOB_POLICY);
         }
         
+        /**
+         * 满足 {@code !batchParamsBuffer.isReadable()}时提前结束本次处理.
+         *
+         * @param batchParamsBuffer batch params buffer
+         * @param expectedTag expected tag
+         */
         private static void validateWireParameter(final ByteBuf batchParamsBuffer, final int expectedTag) {
             if (!batchParamsBuffer.isReadable()) {
                 return;

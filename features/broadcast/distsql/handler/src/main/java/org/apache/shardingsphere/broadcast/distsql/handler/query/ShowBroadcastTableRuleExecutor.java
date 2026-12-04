@@ -30,6 +30,7 @@ import java.util.Collections;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link ShowBroadcastTableRulesStatement} 对应的 DistSQL 查询操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Show broadcast table rule executor.
  */
 @Setter
@@ -37,21 +38,41 @@ public final class ShowBroadcastTableRuleExecutor implements DistSQLQueryExecuto
     
     private BroadcastRule rule;
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ShowBroadcastTableRulesStatement sqlStatement) {
         return Collections.singleton("broadcast_table");
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ShowBroadcastTableRulesStatement sqlStatement, final ContextManager contextManager) {
         return rule.getConfiguration().getTables().stream().map(LocalDataQueryResultRow::new).collect(Collectors.toList());
     }
     
+    /**
+     * 适用的规则类型为 {@code BroadcastRule.class}.
+     *
+     * @see DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<BroadcastRule> getRuleClass() {
         return BroadcastRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShowBroadcastTableRulesStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ShowBroadcastTableRulesStatement> getType() {
         return ShowBroadcastTableRulesStatement.class;

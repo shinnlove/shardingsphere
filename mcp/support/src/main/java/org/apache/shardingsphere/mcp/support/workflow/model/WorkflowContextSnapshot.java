@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code WorkflowContextSnapshot}，保存{@code planId}、{@code workflowKind}、{@code sessionId}。
  * Workflow context snapshot.
  */
 @Getter
@@ -66,6 +67,7 @@ public final class WorkflowContextSnapshot {
     private final List<RuleArtifact> ruleArtifacts = new LinkedList<>();
     
     /**
+     * 对 {@code issues} 执行清空已有条目操作。
      * Clear planning artifacts before rebuilding them.
      */
     public void clearPlanningState() {
@@ -78,6 +80,7 @@ public final class WorkflowContextSnapshot {
     }
     
     /**
+     * 在处理过程中构造 {@link WorkflowContextSnapshot}。
      * Create a defensive copy of the workflow snapshot.
      *
      * @return copied workflow snapshot
@@ -102,6 +105,12 @@ public final class WorkflowContextSnapshot {
         return result;
     }
     
+    /**
+     * {@code original}为空时返回 {@code null}.
+     *
+     * @param original 原始
+     * @return 结果
+     */
     private static ClarifiedIntent copyClarifiedIntent(final ClarifiedIntent original) {
         if (null == original) {
             return null;
@@ -114,6 +123,12 @@ public final class WorkflowContextSnapshot {
         return result;
     }
     
+    /**
+     * {@code original}为空时返回 {@code null}.
+     *
+     * @param original 原始
+     * @return 结果
+     */
     private static InteractionPlan copyInteractionPlan(final InteractionPlan original) {
         if (null == original) {
             return null;
@@ -129,11 +144,23 @@ public final class WorkflowContextSnapshot {
         return result;
     }
     
+    /**
+     * 创建 {@link WorkflowIssue} 作为返回值.
+     *
+     * @param original 原始
+     * @return {@code WorkflowIssue} 类型的结果
+     */
     private static WorkflowIssue copyWorkflowIssue(final WorkflowIssue original) {
         return new WorkflowIssue(original.getCode(), original.getSeverity(), original.getStage(), original.getMessage(),
                 original.getUserAction(), original.isRetryable(), copyMap(original.getDetails()));
     }
     
+    /**
+     * {@code original}为空时返回 {@code null}.
+     *
+     * @param original 原始
+     * @return 结果
+     */
     private static ValidationReport copyValidationReport(final ValidationReport original) {
         if (null == original) {
             return null;
@@ -147,6 +174,12 @@ public final class WorkflowContextSnapshot {
         return result;
     }
     
+    /**
+     * {@code original}为空时返回 {@code null}.
+     *
+     * @param original 原始
+     * @return {@code ValidationSection} 类型的结果
+     */
     private static ValidationSection copyValidationSection(final ValidationSection original) {
         if (null == original) {
             return null;

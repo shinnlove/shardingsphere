@@ -37,6 +37,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
+ * 从 {@link #build} 可进入MCP 服务的处理逻辑。
  * Builder for search metadata model-facing payload metadata.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -86,6 +87,12 @@ public final class SearchMetadataPayloadBuilder {
         return String.format("Metadata search returned %d of %d matches.", searchResult.getReturnedCount(), searchResult.getTotalMatchCount());
     }
     
+    /**
+     * 上层入口见 {@link #build}.
+     *
+     * @param searchResult search result
+     * @return 结果
+     */
     private static Map<String, Object> createLargeResultGuidance(final MetadataSearchResult searchResult) {
         Map<String, Object> result = new LinkedHashMap<>(4, 1F);
         result.put("state", "metadata_search_result_truncated");
@@ -95,6 +102,15 @@ public final class SearchMetadataPayloadBuilder {
         return result;
     }
     
+    /**
+     * 为 {@link #build} 计算所需结果，返回路径使用 {@code MCPNextActionUtils.ordered(result)}.
+     *
+     * @param request 请求
+     * @param searchResult search result
+     * @param duplicatedNames duplicated names
+     * @param toolName 工具名称
+     * @return 结果集合，元素类型为 {@code Map<String,Object>}
+     */
     private static List<Map<String, Object>> createResultNextActions(final MetadataSearchRequest request, final MetadataSearchResult searchResult,
                                                                      final List<String> duplicatedNames, final String toolName) {
         List<Map<String, Object>> result = new LinkedList<>();
@@ -112,6 +128,13 @@ public final class SearchMetadataPayloadBuilder {
         return MCPNextActionUtils.ordered(result);
     }
     
+    /**
+     * 上层入口见 {@link #createResultNextActions}.
+     *
+     * @param request 请求
+     * @param searchResult search result
+     * @return 结果
+     */
     private static Map<String, Object> createNextPageArguments(final MetadataSearchRequest request, final MetadataSearchResult searchResult) {
         Map<String, Object> result = new LinkedHashMap<>(6, 1F);
         putIfNotEmpty(result, "database", request.getDatabase());
@@ -135,6 +158,13 @@ public final class SearchMetadataPayloadBuilder {
         return Boolean.TRUE.equals(searchResult.getSearchContext().get("broad_search_guarded"));
     }
     
+    /**
+     * 为 {@link #build} 计算所需结果，返回路径使用 {@code new LinkedList<>(duplicatedNames)}.
+     *
+     * @param items 条目集合
+     * @param query 查询
+     * @return 结果集合，元素类型为 {@code String}
+     */
     private static List<String> findDuplicatedNames(final List<MetadataSearchHit> items, final String query) {
         Set<String> observedNames = new LinkedHashSet<>();
         Set<String> duplicatedNames = new LinkedHashSet<>();
@@ -149,10 +179,24 @@ public final class SearchMetadataPayloadBuilder {
         return new LinkedList<>(duplicatedNames);
     }
     
+    /**
+     * 最终按 {@code query.isEmpty() || searchHit.getMatchedFields().contains("name")} 判断.
+     *
+     * @param searchHit search hit
+     * @param query 查询
+     * @return 条件满足时返回 true
+     */
     private static boolean isAmbiguityCandidate(final MetadataSearchHit searchHit, final String query) {
         return query.isEmpty() || searchHit.getMatchedFields().contains("name");
     }
     
+    /**
+     * 上层入口见 {@link #build}.
+     *
+     * @param items 条目集合
+     * @param duplicatedNames duplicated names
+     * @return 结果
+     */
     private static Map<String, Object> createAmbiguityState(final List<MetadataSearchHit> items, final List<String> duplicatedNames) {
         Map<String, Object> result = new LinkedHashMap<>(8, 1F);
         result.put("state", "duplicate_names");
@@ -165,6 +209,13 @@ public final class SearchMetadataPayloadBuilder {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #createAmbiguityState}.
+     *
+     * @param items 条目集合
+     * @param duplicatedNames duplicated names
+     * @return 结果
+     */
     private static List<String> createAmbiguousDimensions(final List<MetadataSearchHit> items, final List<String> duplicatedNames) {
         Set<String> databases = new LinkedHashSet<>();
         Set<String> schemas = new LinkedHashSet<>();
@@ -206,6 +257,13 @@ public final class SearchMetadataPayloadBuilder {
         return result;
     }
     
+    /**
+     * 创建空状态.
+     *
+     * @param requestContext 请求上下文
+     * @param request 请求
+     * @return 结果
+     */
     private static Map<String, Object> createEmptyState(final MCPFeatureRequestContext requestContext, final MetadataSearchRequest request) {
         String category = resolveEmptyStateCategory(requestContext, request);
         Map<String, Object> result = new LinkedHashMap<>(3, 1F);
@@ -215,6 +273,13 @@ public final class SearchMetadataPayloadBuilder {
         return result;
     }
     
+    /**
+     * 满足 {@code !hasRuntimeDatabase(requestContext)}时返回 {@code MCPDiagnosticCategory.NO_RUNTIME_DATABASE}.
+     *
+     * @param requestContext 请求上下文
+     * @param request 请求
+     * @return {@code String} 类型的结果
+     */
     private static String resolveEmptyStateCategory(final MCPFeatureRequestContext requestContext, final MetadataSearchRequest request) {
         if (!hasRuntimeDatabase(requestContext)) {
             return MCPDiagnosticCategory.NO_RUNTIME_DATABASE;
@@ -236,6 +301,12 @@ public final class SearchMetadataPayloadBuilder {
         return requestContext.getMetadataQueryFacade().querySchema(databaseName, schemaName).isPresent();
     }
     
+    /**
+     * 最终按 {@code !requestContext.getMetadataQueryFacade().queryDatabases().isEmpty()} 判断.
+     *
+     * @param requestContext 请求上下文
+     * @return 条件满足时返回 true
+     */
     private static boolean hasRuntimeDatabase(final MCPFeatureRequestContext requestContext) {
         return !requestContext.getMetadataQueryFacade().queryDatabases().isEmpty();
     }
@@ -255,6 +326,13 @@ public final class SearchMetadataPayloadBuilder {
         }
     }
     
+    /**
+     * 上层入口见 {@link #build}.
+     *
+     * @param request 请求
+     * @param toolName 工具名称
+     * @return 按键组织的结果映射
+     */
     private static Map<String, Object> createEmptySearchNextAction(final MetadataSearchRequest request, final String toolName) {
         if (!request.getQuery().isEmpty() || !request.getSchema().isEmpty()) {
             return MCPNextActionUtils.callTool(toolName, "Retry database_gateway_search_metadata with a broader scope.", createBroadenedSearchArguments(request));
@@ -262,6 +340,12 @@ public final class SearchMetadataPayloadBuilder {
         return MCPNextActionUtils.readResource("shardingsphere://databases", "Read configured databases before choosing a narrower metadata search.");
     }
     
+    /**
+     * 上层入口见 {@link #createEmptySearchNextAction}.
+     *
+     * @param request 请求
+     * @return 结果
+     */
     private static Map<String, Object> createBroadenedSearchArguments(final MetadataSearchRequest request) {
         Map<String, Object> result = new LinkedHashMap<>(2, 1F);
         if (!request.getQuery().isEmpty()) {

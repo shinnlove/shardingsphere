@@ -33,6 +33,7 @@ import java.util.LinkedList;
 import java.util.concurrent.CompletableFuture;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.cdc.core.prepare.CDCJobPreparer#initIncrementalTask} 构造。调用方可通过 {@link PipelineTask} 的契约使用该实现。
  * CDC incremental task.
  */
 @RequiredArgsConstructor
@@ -52,6 +53,11 @@ public final class CDCIncrementalTask implements PipelineTask {
     @Getter
     private final IncrementalTaskProgress taskProgress;
     
+    /**
+     * 处理 {@code start} 时使用 {@link TaskExecuteCallback}.
+     *
+     * @see PipelineTask#start
+     */
     @Override
     public Collection<CompletableFuture<?>> start() {
         taskProgress.getIncrementalTaskDelay().setLatestActiveTimeMillis(System.currentTimeMillis());
@@ -63,6 +69,9 @@ public final class CDCIncrementalTask implements PipelineTask {
         return result;
     }
     
+    /**
+     * 此方法实现 {@link PipelineTask#stop} 定义的契约.
+     */
     @Override
     public void stop() {
         dumper.stop();

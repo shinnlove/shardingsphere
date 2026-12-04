@@ -27,6 +27,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.t
 import java.util.Collection;
 
 /**
+ * 表示 {@code ANALYZE TABLE} 的语句模型。解析结果中的{@code tables}、{@code attributes} 由这个节点保存。
  * Analyze table statement.
  */
 @Getter
@@ -36,6 +37,12 @@ public final class AnalyzeTableStatement extends DALStatement {
     
     private final SQLStatementAttributes attributes;
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param tables 表集合
+     */
     public AnalyzeTableStatement(final DatabaseType databaseType, final Collection<SimpleTableSegment> tables) {
         super(databaseType);
         this.tables = tables;

@@ -31,11 +31,17 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.DM
 import java.util.List;
 
 /**
+ * 通过 {@link ShardingAuditAlgorithm} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "DML_SHARDING_CONDITIONS"}。
  * DML sharding conditions sharding audit algorithm.
  */
 @HighFrequencyInvocation
 public final class DMLShardingConditionsShardingAuditAlgorithm implements ShardingAuditAlgorithm {
     
+    /**
+     * 在此实现中调用 {@code getSqlStatement}.
+     *
+     * @see ShardingAuditAlgorithm#check
+     */
     @Override
     public void check(final SQLStatementContext sqlStatementContext, final List<Object> params, final RuleMetaData globalRuleMetaData, final ShardingSphereDatabase database) {
         if (sqlStatementContext.getSqlStatement() instanceof DMLStatement) {
@@ -47,6 +53,11 @@ public final class DMLShardingConditionsShardingAuditAlgorithm implements Shardi
         }
     }
     
+    /**
+     * 此实现的类型标识为 {@code "DML_SHARDING_CONDITIONS"}.
+     *
+     * @see org.apache.shardingsphere.infra.algorithm.core.ShardingSphereAlgorithm#getType
+     */
     @Override
     public String getType() {
         return "DML_SHARDING_CONDITIONS";

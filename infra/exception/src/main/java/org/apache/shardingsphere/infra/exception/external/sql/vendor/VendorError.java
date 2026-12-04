@@ -20,11 +20,13 @@ package org.apache.shardingsphere.infra.exception.external.sql.vendor;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.SQLState;
 
 /**
+ * 定义 {@code VendorError} 契约。
  * Vendor error.
  */
 public interface VendorError {
     
     /**
+     * 取得SQL状态。
      * Get SQL state.
      *
      * @return SQL state

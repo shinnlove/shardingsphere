@@ -20,11 +20,13 @@ package org.apache.shardingsphere.sql.parser.statement.core.segment.dml.item;
 import org.apache.shardingsphere.sql.parser.statement.core.segment.SQLSegment;
 
 /**
+ * 语法树中的 {@code PROJECTION} 节点。
  * Projection segment.
  */
 public interface ProjectionSegment extends SQLSegment {
     
     /**
+     * 取得结果列标签。
      * Get column label.
      *
      * @return column label
@@ -32,6 +34,7 @@ public interface ProjectionSegment extends SQLSegment {
     String getColumnLabel();
     
     /**
+     * 此实现对 {@code isVisible} 的判断固定为 {@code true}。
      * Judge whether column is visible or not.
      *
      * @return whether column is visible or not

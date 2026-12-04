@@ -61,6 +61,7 @@ import java.sql.SQLException;
 import java.util.Objects;
 
 /**
+ * 由 {@link CDCServerHandlerInitializer#initChannel} 构造。
  * CDC channel inbound handler.
  */
 @Slf4j
@@ -106,6 +107,9 @@ public final class CDCChannelInboundHandler extends ChannelInboundHandlerAdapter
         }
     }
     
+    /**
+     * 处理 {@code channelRead} 时使用 {@link CDCExceptionWrapper}.
+     */
     @Override
     public void channelRead(final ChannelHandlerContext ctx, final Object msg) {
         CDCConnectionContext connectionContext = ctx.channel().attr(CONNECTION_CONTEXT_KEY).get();
@@ -145,6 +149,12 @@ public final class CDCChannelInboundHandler extends ChannelInboundHandlerAdapter
         }
     }
     
+    /**
+     * 处理 {@code processLogin} 时使用 {@link CDCExceptionWrapper}、{@link Grantee}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param request 请求
+     */
     private void processLogin(final ChannelHandlerContext ctx, final CDCRequest request) {
         ShardingSpherePreconditions.checkState(request.hasLoginRequestBody() && request.getLoginRequestBody().hasBasicBody(),
                 () -> new CDCExceptionWrapper(request.getRequestId(), new EmptyCDCLoginRequestBodyException()));
@@ -159,6 +169,13 @@ public final class CDCChannelInboundHandler extends ChannelInboundHandlerAdapter
         log.info("Process login success, request id: {}", request.getRequestId());
     }
     
+    /**
+     * 处理 {@code checkPrivileges} 时使用 {@link CDCExceptionWrapper}.
+     *
+     * @param requestId 请求标识
+     * @param grantee 访问主体
+     * @param currentDatabase 会话当前使用的数据库
+     */
     private void checkPrivileges(final String requestId, final Grantee grantee, final String currentDatabase) {
         AuthorityRule authorityRule = ProxyContext.getInstance().getContextManager().getMetaDataContexts().getMetaData().getGlobalRuleMetaData().findSingleRule(AuthorityRule.class)
                 .orElseThrow(() -> new CDCExceptionWrapper(requestId, new MissingRequiredRuleException("authority")));
@@ -168,11 +185,25 @@ public final class CDCChannelInboundHandler extends ChannelInboundHandlerAdapter
                 () -> new CDCExceptionWrapper(requestId, new UnknownDatabaseException(currentDatabase)));
     }
     
+    /**
+     * 上层入口见 {@link #processLogin}.
+     *
+     * @param context 上下文
+     * @return {@code String} 类型的结果
+     */
     private String getHostAddress(final ChannelHandlerContext context) {
         SocketAddress socketAddress = context.channel().remoteAddress();
         return socketAddress instanceof InetSocketAddress ? ((InetSocketAddress) socketAddress).getAddress().getHostAddress() : socketAddress.toString();
     }
     
+    /**
+     * 满足 {@code !request.hasStreamDataRequestBody()}时抛出 {@code CDCExceptionWrapper}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param request 请求
+     * @param connectionContext 连接级上下文
+     * @throws CDCExceptionWrapper 命中方法体中的异常分支
+     */
     private void processStreamDataRequest(final ChannelHandlerContext ctx, final CDCRequest request, final CDCConnectionContext connectionContext) {
         if (!request.hasStreamDataRequestBody()) {
             throw new CDCExceptionWrapper(request.getRequestId(), new PipelineInvalidParameterException("Stream data request body is empty"));
@@ -189,6 +220,12 @@ public final class CDCChannelInboundHandler extends ChannelInboundHandlerAdapter
         ctx.writeAndFlush(response);
     }
     
+    /**
+     * 满足 {@code !request.hasAckStreamingRequestBody()}时抛出 {@code CDCExceptionWrapper}.
+     *
+     * @param request 请求
+     * @throws CDCExceptionWrapper 命中方法体中的异常分支
+     */
     private void processAckStreamingRequest(final CDCRequest request) {
         if (!request.hasAckStreamingRequestBody()) {
             throw new CDCExceptionWrapper(request.getRequestId(), new PipelineInvalidParameterException("Ack request body is empty"));
@@ -200,6 +237,14 @@ public final class CDCChannelInboundHandler extends ChannelInboundHandlerAdapter
         backendHandler.processAck(requestBody);
     }
     
+    /**
+     * 满足 {@code !request.hasStartStreamingRequestBody()}时抛出 {@code CDCExceptionWrapper}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param request 请求
+     * @param connectionContext 连接级上下文
+     * @throws CDCExceptionWrapper 命中方法体中的异常分支
+     */
     private void processStartStreamingRequest(final ChannelHandlerContext ctx, final CDCRequest request, final CDCConnectionContext connectionContext) {
         if (!request.hasStartStreamingRequestBody()) {
             throw new CDCExceptionWrapper(request.getRequestId(), new PipelineInvalidParameterException("Start streaming request body is empty"));
@@ -214,6 +259,13 @@ public final class CDCChannelInboundHandler extends ChannelInboundHandlerAdapter
         ctx.writeAndFlush(CDCResponseUtils.succeed(request.getRequestId()));
     }
     
+    /**
+     * 上层入口见 {@link #channelRead}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param request 请求
+     * @param connectionContext 连接级上下文
+     */
     private void processStopStreamingRequest(final ChannelHandlerContext ctx, final CDCRequest request, final CDCConnectionContext connectionContext) {
         StopStreamingRequestBody requestBody = request.getStopStreamingRequestBody();
         String database = backendHandler.getDatabaseNameByJobId(requestBody.getStreamingId());
@@ -225,6 +277,13 @@ public final class CDCChannelInboundHandler extends ChannelInboundHandlerAdapter
         ctx.writeAndFlush(CDCResponseUtils.succeed(request.getRequestId()));
     }
     
+    /**
+     * 上层入口见 {@link #channelRead}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param request 请求
+     * @param connectionContext 连接级上下文
+     */
     private void processDropStreamingRequest(final ChannelHandlerContext ctx, final CDCRequest request, final CDCConnectionContext connectionContext) {
         DropStreamingRequestBody requestBody = request.getDropStreamingRequestBody();
         checkPrivileges(request.getRequestId(), connectionContext.getCurrentUser().getGrantee(), backendHandler.getDatabaseNameByJobId(requestBody.getStreamingId()));

@@ -26,10 +26,16 @@ import org.apache.shardingsphere.infra.metadata.user.Grantee;
 import org.apache.shardingsphere.infra.session.query.QueryContext;
 
 /**
+ * 通过 {@link SQLExecutionChecker} 服务描述文件注册的提供者。
  * Authority SQL execution checker.
  */
 public final class AuthoritySQLExecutionChecker implements SQLExecutionChecker {
     
+    /**
+     * 校验失败的分支使用 {@code UnknownDatabaseException} 说明失败原因.
+     *
+     * @see SQLExecutionChecker#check
+     */
     @Override
     public void check(final Grantee grantee, final QueryContext queryContext, final ShardingSphereDatabase database) {
         AuthorityRule authorityRule = queryContext.getMetaData().getGlobalRuleMetaData().getSingleRule(AuthorityRule.class);

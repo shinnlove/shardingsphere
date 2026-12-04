@@ -30,6 +30,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.Up
 import java.util.Optional;
 
 /**
+ * 在语法树中表示 {@code PREPARE STATEMENT QUERY} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Prepare statement query segment.
  */
 @RequiredArgsConstructor
@@ -37,8 +38,10 @@ import java.util.Optional;
 @Setter
 public final class PrepareStatementQuerySegment implements SQLSegment {
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     private SelectStatement select;
@@ -52,6 +55,7 @@ public final class PrepareStatementQuerySegment implements SQLSegment {
     private MergeStatement merge;
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get select statement.
      *
      * @return select statement
@@ -61,6 +65,7 @@ public final class PrepareStatementQuerySegment implements SQLSegment {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get insert statement.
      *
      * @return insert statement
@@ -70,6 +75,7 @@ public final class PrepareStatementQuerySegment implements SQLSegment {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get update statement.
      *
      * @return update statement
@@ -79,6 +85,7 @@ public final class PrepareStatementQuerySegment implements SQLSegment {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get delete statement.
      *
      * @return delete statement
@@ -88,6 +95,7 @@ public final class PrepareStatementQuerySegment implements SQLSegment {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get merge statement.
      *
      * @return merge statement

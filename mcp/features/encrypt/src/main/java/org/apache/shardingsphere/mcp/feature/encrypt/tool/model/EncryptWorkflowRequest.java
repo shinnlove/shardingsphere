@@ -26,6 +26,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code EncryptWorkflowRequest}，保存{@code options}。
  * Encrypt workflow request.
  */
 @Getter
@@ -33,6 +34,11 @@ public final class EncryptWorkflowRequest extends WorkflowRequest {
     
     private final EncryptWorkflowOptions options = new EncryptWorkflowOptions();
     
+    /**
+     * 在处理过程中构造 {@link EncryptWorkflowRequest}.
+     *
+     * @see WorkflowRequest#copy
+     */
     @Override
     public EncryptWorkflowRequest copy() {
         EncryptWorkflowRequest result = copyTo(new EncryptWorkflowRequest());
@@ -41,10 +47,11 @@ public final class EncryptWorkflowRequest extends WorkflowRequest {
     }
     
     /**
+     * 满足 {@code null == previousRequest && null == currentRequest}时返回 {@code null}。
      * Merge the current request with the previous request.
      *
      * @param previousRequest previous workflow request
-     * @param currentRequest current encrypt workflow request
+     * @param currentRequest 当前请求 (current encrypt workflow request)
      * @return merged encrypt workflow request
      */
     public static EncryptWorkflowRequest merge(final WorkflowRequest previousRequest, final EncryptWorkflowRequest currentRequest) {
@@ -59,6 +66,11 @@ public final class EncryptWorkflowRequest extends WorkflowRequest {
         return result;
     }
     
+    /**
+     * 取得算法属性集合.
+     *
+     * @see WorkflowRequest#getAlgorithmProperties
+     */
     @Override
     public Map<String, String> getAlgorithmProperties(final String algorithmRole) {
         Map<String, String> result = options.getAlgorithmProperties(algorithmRole);

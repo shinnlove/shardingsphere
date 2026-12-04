@@ -35,15 +35,17 @@ import java.util.Objects;
 import java.util.function.Supplier;
 
 /**
+ * 从 {@link #checkValidatePreconditions} 可进入MCP 服务的处理逻辑。
  * Workflow validation support.
  */
 public final class WorkflowValidationSupport {
     
     /**
+     * 为 {@link #validateAndFinalize} 计算所需结果，返回路径使用 {@code Map.of()}。
      * Check whether workflow validation can proceed.
      *
-     * @param sessionId session identifier
-     * @param snapshot workflow snapshot
+     * @param sessionId 会话标识 (session identifier)
+     * @param snapshot 快照 (workflow snapshot)
      * @return rejection response or empty map
      */
     public Map<String, Object> checkValidatePreconditions(final String sessionId, final WorkflowContextSnapshot snapshot) {
@@ -60,11 +62,12 @@ public final class WorkflowValidationSupport {
     }
     
     /**
+     * {@code rejectedResponse}非空时返回 {@code rejectedResponse}。
      * Validate workflow snapshot and persist validation response.
      *
      * @param workflowSessionContext workflow session context
-     * @param sessionId session identifier
-     * @param snapshot workflow snapshot
+     * @param sessionId 会话标识 (session identifier)
+     * @param snapshot 快照 (workflow snapshot)
      * @param validationReportSupplier validation report supplier
      * @return validation response
      */
@@ -152,6 +155,12 @@ public final class WorkflowValidationSupport {
                 message, "Regenerate the workflow artifact through the feature planner before approval.", true, Map.of("sql", sql)).toMap();
     }
     
+    /**
+     * 处理 {@code createValidationIssues} 时使用 {@link WorkflowIssue}.
+     *
+     * @param validationReport validation report
+     * @return 结果集合，元素类型为 {@code Map<String,Object>}
+     */
     private List<Map<String, Object>> createValidationIssues(final ValidationReport validationReport) {
         if (!WorkflowLifecycle.STATUS_FAILED.equals(validationReport.getOverallStatus())) {
             return List.of();
@@ -164,6 +173,13 @@ public final class WorkflowValidationSupport {
         return WorkflowLifecycle.STATUS_FAILED.equals(validationReport.getOverallStatus()) ? WorkflowLifecycle.STATUS_FAILED : WorkflowLifecycle.STATUS_VALIDATED;
     }
     
+    /**
+     * 上层入口见 {@link #finalizeValidation}.
+     *
+     * @param snapshot 快照
+     * @param validationReport validation report
+     * @return {@code String} 类型的结果
+     */
     private String createValidationSummary(final WorkflowContextSnapshot snapshot, final ValidationReport validationReport) {
         if (WorkflowLifecycle.STATUS_FAILED.equals(validationReport.getOverallStatus())) {
             return String.format("Workflow validation failed for plan `%s` with %d mismatch(es).", snapshot.getPlanId(), validationReport.getMismatches().size());
@@ -171,6 +187,12 @@ public final class WorkflowValidationSupport {
         return String.format("Workflow validation passed for plan `%s`.", snapshot.getPlanId());
     }
     
+    /**
+     * 满足 {@code !WorkflowLifecycle.STATUS_FAILED.equalsIgnoreCase(actualStatus)}时返回 {@code false}.
+     *
+     * @param snapshot 快照
+     * @return 条件满足时返回 true
+     */
     private boolean isValidatableStatus(final WorkflowContextSnapshot snapshot) {
         String actualStatus = null == snapshot.getStatus() ? "" : snapshot.getStatus();
         if (WorkflowLifecycle.STATUS_VALIDATED.equalsIgnoreCase(actualStatus)
@@ -187,6 +209,15 @@ public final class WorkflowValidationSupport {
                 || WorkflowLifecycle.STEP_EXECUTED.equalsIgnoreCase(currentStep);
     }
     
+    /**
+     * 处理 {@code createRejectedResponse} 时使用 {@link WorkflowIssue}.
+     *
+     * @param snapshot 快照
+     * @param issueCode issue code
+     * @param message 消息
+     * @param userAction user action
+     * @return 结果
+     */
     private Map<String, Object> createRejectedResponse(final WorkflowContextSnapshot snapshot, final String issueCode, final String message, final String userAction) {
         Map<String, Object> result = new LinkedHashMap<>(10, 1F);
         result.put("response_mode", "terminal");
@@ -210,6 +241,7 @@ public final class WorkflowValidationSupport {
     }
     
     /**
+     * 为 {@link #createValidationIssues} 计算所需结果，返回路径使用 {@code WorkflowIssueCode.RULE_STATE_MISMATCH}。
      * Resolve validation issue code from mismatches.
      *
      * @param validationReport validation report

@@ -33,6 +33,7 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
+ * 从 {@link #getDatabaseType} 可进入Proxy 前端协议的处理逻辑。
  * Front database protocol type factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -41,6 +42,7 @@ public final class FrontDatabaseProtocolTypeFactory {
     private static final String DEFAULT_FRONTEND_DATABASE_PROTOCOL_TYPE = "MySQL";
     
     /**
+     * 给出此实现适用的数据库方言。
      * Get front database protocol type.
      *
      * @return front database protocol type
@@ -64,10 +66,21 @@ public final class FrontDatabaseProtocolTypeFactory {
         return database.isPresent() ? getProtocolType(database.get()) : defaultDatabaseType;
     }
     
+    /**
+     * 取得对外使用的数据库协议类型.
+     *
+     * @param database 数据库
+     * @return 数据库类型
+     */
     private static DatabaseType getProtocolType(final ShardingSphereDatabase database) {
         return database.getResourceMetaData().getStorageUnits().values().iterator().next().getStorageType();
     }
     
+    /**
+     * 为 {@link #getDatabaseType} 计算所需结果，返回路径使用 {@code Optional.ofNullable(configuredDatabaseType)}.
+     *
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<DatabaseType> findConfiguredDatabaseType() {
         DatabaseType configuredDatabaseType = ProxyContext.getInstance()
                 .getContextManager().getMetaDataContexts().getMetaData().getProps().getValue(ConfigurationPropertyKey.PROXY_FRONTEND_DATABASE_PROTOCOL_TYPE);

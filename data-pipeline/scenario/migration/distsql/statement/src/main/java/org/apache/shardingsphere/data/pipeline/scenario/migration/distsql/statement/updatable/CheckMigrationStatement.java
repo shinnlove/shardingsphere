@@ -23,12 +23,14 @@ import org.apache.shardingsphere.data.pipeline.distsql.statement.updatable.Updat
 import org.apache.shardingsphere.distsql.segment.AlgorithmSegment;
 
 /**
+ * 数据管道中的{@code CheckMigrationStatement}，保存作业标识、{@code typeStrategy}。
  * Check migration statement.
  */
 @RequiredArgsConstructor
 @Getter
 public final class CheckMigrationStatement extends UpdatablePipelineRALStatement {
     
+    /** 作业标识.  */
     private final String jobId;
     
     private final AlgorithmSegment typeStrategy;

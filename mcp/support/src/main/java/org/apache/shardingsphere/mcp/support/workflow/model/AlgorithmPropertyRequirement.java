@@ -25,6 +25,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code AlgorithmPropertyRequirement}，保存{@code algorithmRole}、{@code propertyKey}、{@code required}。
  * Algorithm property requirement.
  */
 @RequiredArgsConstructor

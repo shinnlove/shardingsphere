@@ -21,12 +21,16 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.TransactionSQLException;
 
 /**
+ * 在 事务管理 路径上报告 {@code SwitchTypeInTransaction} 错误。
  * Switch type in transaction exception.
  */
 public final class SwitchTypeInTransactionException extends TransactionSQLException {
     
     private static final long serialVersionUID = 5333976223578960845L;
     
+    /**
+     * 以 {@code XOpenSQLState.INVALID_TRANSACTION_STATE} 标记该异常所属的 SQL 错误类别.
+     */
     public SwitchTypeInTransactionException() {
         super(XOpenSQLState.INVALID_TRANSACTION_STATE, 0, "Switch transaction type failed, please terminate the current transaction.");
     }

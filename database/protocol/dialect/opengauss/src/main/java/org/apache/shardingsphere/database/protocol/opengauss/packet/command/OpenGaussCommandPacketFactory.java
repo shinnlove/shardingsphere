@@ -41,16 +41,18 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 从 {@link #newInstance} 可进入数据库线协议的处理逻辑。
  * Command packet factory for openGauss.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class OpenGaussCommandPacketFactory {
     
     /**
+     * 本方法包含 {@link PostgreSQLPacketPayload}、{@link PostgreSQLAggregatedCommandPacket} 的构造逻辑。
      * Create new instance of command packet.
      *
      * @param commandPacketType command packet type for PostgreSQL/openGauss
-     * @param payload packet payload for PostgreSQL
+     * @param payload 协议负载 (packet payload for PostgreSQL)
      * @return created instance
      */
     public static PostgreSQLCommandPacket newInstance(final CommandPacketType commandPacketType, final PostgreSQLPacketPayload payload) {
@@ -68,6 +70,13 @@ public final class OpenGaussCommandPacketFactory {
         return new PostgreSQLAggregatedCommandPacket(result);
     }
     
+    /**
+     * 处理 {@code getCommandPacket} 时使用 {@link OpenGaussComBatchBindPacket}、{@link PostgreSQLComQueryPacket}.
+     *
+     * @param commandPacketType command packet type
+     * @param payload 协议负载
+     * @return {@code PostgreSQLCommandPacket} 类型的结果
+     */
     private static PostgreSQLCommandPacket getCommandPacket(final CommandPacketType commandPacketType, final PostgreSQLPacketPayload payload) {
         if (OpenGaussCommandPacketType.BATCH_BIND_COMMAND == commandPacketType) {
             return new OpenGaussComBatchBindPacket(payload);

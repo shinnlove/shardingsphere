@@ -27,6 +27,7 @@ import java.util.Collection;
 import java.util.Properties;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.cdc.sink.socket.handler.CDCBackendHandler#startStreaming} 创建，用于在该次处理过程中传递上下文。
  * CDC socket sink creation context for an existing connection.
  */
 @RequiredArgsConstructor

@@ -28,6 +28,7 @@ import java.math.BigInteger;
 import java.nio.charset.Charset;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.protocol.firebird.codec.FirebirdPacketCodecEngine#createPacketPayload} 构造。调用方可通过 {@link PacketPayload} 的契约使用该实现。
  * Operations on Firebird protocol packet data.
  *
  * <p>The {@code LE} suffix means little-endian byte order: the least significant byte is written or read first.</p>
@@ -46,6 +47,7 @@ public final class FirebirdPacketPayload implements PacketPayload {
     private int connectionId = -1;
     
     /**
+     * 取 {@code byteBuf.readUnsignedByte} 的返回值作为本次调用结果。
      * Read a 1-byte unsigned integer from the buffer.
      *
      * <p>Reads the 8-bit representation of Firebird {@code UCHAR} and returns a Java {@code int} value.</p>
@@ -58,6 +60,7 @@ public final class FirebirdPacketPayload implements PacketPayload {
     }
     
     /**
+     * 取 {@code byteBuf.readByte} 的返回值作为本次调用结果。
      * Read a 1-byte signed integer from the buffer.
      *
      * <p>Reads the 8-bit representation of Firebird {@code SCHAR} and returns a Java {@code int} value.
@@ -71,11 +74,12 @@ public final class FirebirdPacketPayload implements PacketPayload {
     }
     
     /**
+     * 将调用交给 {@code byteBuf.writeByte}。
      * Write a 1-byte integer to the buffer.
      *
      * <p>Writes the low 8 bits of a Firebird {@code SCHAR} or {@code UCHAR} value.</p>
      *
-     * @param value integer whose low 8 bits are written to the buffer
+     * @param value 值 (integer whose low 8 bits are written to the buffer)
      * @see <a href="https://github.com/FirebirdSQL/firebird/blob/master/src/include/fb_types.h#L55-L57">Firebird SCHAR and UCHAR</a>
      */
     public void writeInt1(final int value) {
@@ -83,6 +87,7 @@ public final class FirebirdPacketPayload implements PacketPayload {
     }
     
     /**
+     * 取 {@code byteBuf.readUnsignedShort} 的返回值作为本次调用结果。
      * Read a 2-byte unsigned integer from the buffer.
      *
      * <p>Reads the 16-bit representation of Firebird {@code USHORT} in big-endian order and returns a Java {@code int} value.</p>
@@ -95,6 +100,7 @@ public final class FirebirdPacketPayload implements PacketPayload {
     }
     
     /**
+     * 取 {@code byteBuf.readShort} 的返回值作为本次调用结果。
      * Read a 2-byte signed integer from the buffer.
      *
      * <p>Reads the 16-bit representation of Firebird {@code SSHORT} in big-endian order and returns a Java {@code int} value.</p>
@@ -107,11 +113,12 @@ public final class FirebirdPacketPayload implements PacketPayload {
     }
     
     /**
+     * 将调用交给 {@code byteBuf.writeShort}。
      * Write a 2-byte integer to the buffer.
      *
      * <p>Writes the low 16 bits of a Firebird {@code SSHORT} or {@code USHORT} value in big-endian order.</p>
      *
-     * @param value integer whose low 16 bits are written to the buffer
+     * @param value 值 (integer whose low 16 bits are written to the buffer)
      * @see <a href="https://github.com/FirebirdSQL/firebird/blob/master/src/include/fb_types.h#L58-L59">Firebird SSHORT and USHORT</a>
      */
     public void writeInt2(final int value) {
@@ -119,6 +126,7 @@ public final class FirebirdPacketPayload implements PacketPayload {
     }
     
     /**
+     * 取 {@code byteBuf.readUnsignedShortLE} 的返回值作为本次调用结果。
      * Read a 2-byte unsigned integer from the buffer.
      *
      * <p>Reads the 16-bit representation of Firebird {@code USHORT} in little-endian order and returns a Java {@code int} value.</p>
@@ -131,6 +139,7 @@ public final class FirebirdPacketPayload implements PacketPayload {
     }
     
     /**
+     * 取 {@code byteBuf.readShortLE} 的返回值作为本次调用结果。
      * Read a 2-byte signed integer from the buffer.
      *
      * <p>Reads the 16-bit representation of Firebird {@code SSHORT} in little-endian order and returns a Java {@code int} value.</p>
@@ -143,11 +152,12 @@ public final class FirebirdPacketPayload implements PacketPayload {
     }
     
     /**
+     * 将调用交给 {@code byteBuf.writeShortLE}。
      * Write a 2-byte integer to the buffer.
      *
      * <p>Writes the low 16 bits of a Firebird {@code SSHORT} or {@code USHORT} value in little-endian order.</p>
      *
-     * @param value integer whose low 16 bits are written to the buffer
+     * @param value 值 (integer whose low 16 bits are written to the buffer)
      * @see <a href="https://github.com/FirebirdSQL/firebird/blob/master/src/include/fb_types.h#L58-L59">Firebird SSHORT and USHORT</a>
      */
     public void writeInt2LE(final int value) {
@@ -155,6 +165,7 @@ public final class FirebirdPacketPayload implements PacketPayload {
     }
     
     /**
+     * 取 {@code byteBuf.readInt} 的返回值作为本次调用结果。
      * Read a 4-byte signed integer from the buffer.
      *
      * <p>Reads the 32-bit representation of Firebird {@code SLONG} in big-endian order and returns a Java {@code int} value.</p>
@@ -167,6 +178,7 @@ public final class FirebirdPacketPayload implements PacketPayload {
     }
     
     /**
+     * 取 {@code byteBuf.readIntLE} 的返回值作为本次调用结果。
      * Read a 4-byte signed integer from the buffer.
      *
      * <p>Reads the 32-bit representation of Firebird {@code SLONG} in little-endian order and returns a Java {@code int} value.</p>
@@ -193,6 +205,7 @@ public final class FirebirdPacketPayload implements PacketPayload {
     }
     
     /**
+     * 取 {@code byteBuf.readUnsignedInt} 的返回值作为本次调用结果。
      * Read a 4-byte unsigned integer from the buffer.
      *
      * <p>Reads the 32-bit representation of Firebird {@code ULONG} in big-endian order and returns a Java {@code long} value.</p>
@@ -205,6 +218,7 @@ public final class FirebirdPacketPayload implements PacketPayload {
     }
     
     /**
+     * 取 {@code byteBuf.readUnsignedIntLE} 的返回值作为本次调用结果。
      * Read a 4-byte unsigned integer from the buffer.
      *
      * <p>Reads the 32-bit representation of Firebird {@code ULONG} in little-endian order and returns a Java {@code long} value.</p>
@@ -217,11 +231,12 @@ public final class FirebirdPacketPayload implements PacketPayload {
     }
     
     /**
+     * 将调用交给 {@code byteBuf.writeInt}。
      * Write a 4-byte integer to the buffer.
      *
      * <p>Writes the low 32 bits of a Firebird {@code SLONG} or {@code ULONG} value in big-endian order.</p>
      *
-     * @param value integer whose low 32 bits are written to the buffer
+     * @param value 值 (integer whose low 32 bits are written to the buffer)
      * @see <a href="https://github.com/FirebirdSQL/firebird/blob/master/src/include/fb_types.h#L38-L49">Firebird SLONG and ULONG</a>
      */
     public void writeInt4(final int value) {
@@ -229,11 +244,12 @@ public final class FirebirdPacketPayload implements PacketPayload {
     }
     
     /**
+     * 将调用交给 {@code byteBuf.writeIntLE}。
      * Write a 4-byte integer to the buffer.
      *
      * <p>Writes the low 32 bits of a Firebird {@code SLONG} or {@code ULONG} value in little-endian order.</p>
      *
-     * @param value integer whose low 32 bits are written to the buffer
+     * @param value 值 (integer whose low 32 bits are written to the buffer)
      * @see <a href="https://github.com/FirebirdSQL/firebird/blob/master/src/include/fb_types.h#L38-L49">Firebird SLONG and ULONG</a>
      */
     public void writeInt4LE(final int value) {
@@ -241,6 +257,7 @@ public final class FirebirdPacketPayload implements PacketPayload {
     }
     
     /**
+     * 取 {@code byteBuf.readLong} 的返回值作为本次调用结果。
      * Read a 8-byte signed integer from the buffer.
      *
      * <p>Reads the 64-bit representation of Firebird {@code SINT64} in big-endian order and returns a Java {@code long} value.</p>
@@ -253,6 +270,7 @@ public final class FirebirdPacketPayload implements PacketPayload {
     }
     
     /**
+     * 取 {@code byteBuf.readLongLE} 的返回值作为本次调用结果。
      * Read a 8-byte signed integer from the buffer.
      *
      * <p>Reads the 64-bit representation of Firebird {@code SINT64} in little-endian order and returns a Java {@code long} value.</p>
@@ -291,11 +309,12 @@ public final class FirebirdPacketPayload implements PacketPayload {
     }
     
     /**
+     * 将调用交给 {@code byteBuf.writeLong}。
      * Write a 8-byte integer to the buffer.
      *
      * <p>Writes the low 64 bits of a Firebird {@code SINT64} or {@code FB_UINT64} value in big-endian order.</p>
      *
-     * @param value integer whose low 64 bits are written to the buffer
+     * @param value 值 (integer whose low 64 bits are written to the buffer)
      * @see <a href="https://github.com/FirebirdSQL/firebird/blob/master/src/include/fb_types.h#L61-L67">Firebird SINT64 and FB_UINT64</a>
      */
     public void writeInt8(final long value) {
@@ -303,11 +322,12 @@ public final class FirebirdPacketPayload implements PacketPayload {
     }
     
     /**
+     * 将调用交给 {@code byteBuf.writeLongLE}。
      * Write a 8-byte integer to the buffer.
      *
      * <p>Writes the low 64 bits of a Firebird {@code SINT64} or {@code FB_UINT64} value in little-endian order.</p>
      *
-     * @param value integer whose low 64 bits are written to the buffer
+     * @param value 值 (integer whose low 64 bits are written to the buffer)
      * @see <a href="https://github.com/FirebirdSQL/firebird/blob/master/src/include/fb_types.h#L61-L67">Firebird SINT64 and FB_UINT64</a>
      */
     public void writeInt8LE(final long value) {
@@ -315,11 +335,12 @@ public final class FirebirdPacketPayload implements PacketPayload {
     }
     
     /**
+     * 取 {@code byteBuf.readSlice} 的返回值作为本次调用结果。
      * Read the specified number of bytes from the buffer.
      *
      * <p>Reads raw Firebird {@code UCHAR} bytes without a length prefix or padding.</p>
      *
-     * @param count number of bytes to read
+     * @param count 数量 (number of bytes to read)
      * @return {@link ByteBuf} containing the specified number of bytes
      * @see <a href="https://github.com/FirebirdSQL/firebird/blob/master/src/include/fb_types.h#L57">Firebird UCHAR</a>
      */
@@ -328,11 +349,12 @@ public final class FirebirdPacketPayload implements PacketPayload {
     }
     
     /**
+     * 将调用交给 {@code byteBuf.writeBytes}。
      * Write a byte array to the buffer.
      *
      * <p>Writes raw Firebird {@code UCHAR} bytes without a length prefix or padding.</p>
      *
-     * @param value byte array to write
+     * @param value 值 (byte array to write)
      * @see <a href="https://github.com/FirebirdSQL/firebird/blob/master/src/include/fb_types.h#L57">Firebird UCHAR</a>
      */
     public void writeBytes(final byte[] value) {
@@ -340,6 +362,7 @@ public final class FirebirdPacketPayload implements PacketPayload {
     }
     
     /**
+     * 读取缓冲区。
      * Read variable-length data from the buffer.
      *
      * <p>Reads the Firebird {@code CSTRING} wire representation: a 32-bit big-endian length, data bytes and padding to a multiple of 4 bytes.</p>
@@ -355,11 +378,12 @@ public final class FirebirdPacketPayload implements PacketPayload {
     }
     
     /**
+     * 写入缓冲区。
      * Write variable-length data to the buffer.
      *
      * <p>Writes the Firebird {@code CSTRING} wire representation: a 32-bit big-endian length, data bytes and padding to a multiple of 4 bytes.</p>
      *
-     * @param value byte array to write
+     * @param value 值 (byte array to write)
      * @see <a href="https://github.com/FirebirdSQL/firebird/blob/master/src/remote/protocol.cpp#L1395-L1450">Firebird CSTRING encoding</a>
      */
     public void writeBuffer(final byte[] value) {
@@ -369,11 +393,12 @@ public final class FirebirdPacketPayload implements PacketPayload {
     }
     
     /**
+     * 写入缓冲区。
      * Write variable-length data to the buffer.
      *
      * <p>Writes the Firebird {@code CSTRING} wire representation: a 32-bit big-endian length, data bytes and padding to a multiple of 4 bytes.</p>
      *
-     * @param buffer buffer containing the data to write
+     * @param buffer 缓冲区 (buffer containing the data to write)
      * @see <a href="https://github.com/FirebirdSQL/firebird/blob/master/src/remote/protocol.cpp#L1395-L1450">Firebird CSTRING encoding</a>
      */
     public void writeBuffer(final ByteBuf buffer) {
@@ -383,6 +408,7 @@ public final class FirebirdPacketPayload implements PacketPayload {
     }
     
     /**
+     * 读取字符串。
      * Read a string from the buffer.
      *
      * <p>Reads a Firebird protocol {@code String}, encoded as a {@code Buffer}, using the payload character set.</p>
@@ -395,11 +421,12 @@ public final class FirebirdPacketPayload implements PacketPayload {
     }
     
     /**
+     * 写入字符串。
      * Write a string to the buffer.
      *
      * <p>Writes a Firebird protocol {@code String}, encoded as a {@code Buffer}, using the payload character set.</p>
      *
-     * @param value string to write using the payload character set
+     * @param value 值 (string to write using the payload character set)
      * @see <a href="https://github.com/FirebirdSQL/firebird/blob/master/src/remote/protocol.cpp#L1395-L1450">Firebird counted string encoding</a>
      */
     public void writeString(final String value) {
@@ -407,11 +434,12 @@ public final class FirebirdPacketPayload implements PacketPayload {
     }
     
     /**
+     * 将调用交给 {@code byteBuf.skipBytes}。
      * Skip reserved bytes in the buffer.
      *
      * <p>Skips raw reserved Firebird {@code UCHAR} bytes without interpreting them as a numeric value.</p>
      *
-     * @param length number of bytes to skip
+     * @param length 长度 (number of bytes to skip)
      * @see <a href="https://github.com/FirebirdSQL/firebird/blob/master/src/include/fb_types.h#L57">Firebird UCHAR</a>
      */
     public void skipReserved(final int length) {
@@ -419,12 +447,13 @@ public final class FirebirdPacketPayload implements PacketPayload {
     }
     
     /**
+     * 将调用交给 {@code byteBuf.skipBytes}。
      * Skip padding bytes in the buffer.
      *
      * <p>Skips the 0 to 3 padding bytes used for Firebird XDR opaque data.
      * Padding is not a separate scalar type.</p>
      *
-     * @param length length of the data preceding the padding
+     * @param length 长度 (length of the data preceding the padding)
      * @see <a href="https://github.com/FirebirdSQL/firebird/blob/master/src/common/xdr.cpp#L547-L587">Firebird XDR padding</a>
      */
     public void skipPadding(final int length) {
@@ -432,12 +461,13 @@ public final class FirebirdPacketPayload implements PacketPayload {
     }
     
     /**
+     * 将调用交给 {@code byteBuf.writeZero}。
      * Write padding bytes to the buffer.
      *
      * <p>Writes 0 to 3 zero bytes to align Firebird XDR opaque data.
      * Padding is not a separate scalar type.</p>
      *
-     * @param length length of the data preceding the padding
+     * @param length 长度 (length of the data preceding the padding)
      * @see <a href="https://github.com/FirebirdSQL/firebird/blob/master/src/common/xdr.cpp#L547-L587">Firebird XDR padding</a>
      */
     @HighFrequencyInvocation
@@ -446,12 +476,13 @@ public final class FirebirdPacketPayload implements PacketPayload {
     }
     
     /**
+     * 由 {@link #skipPadding} 和 {@link #writePadding} 复用该处理步骤。
      * Calculate the number of padding bytes.
      *
      * <p>Calculates the 0 to 3 padding bytes used for Firebird XDR opaque data.
      * The result is a byte count, not a serialized value.</p>
      *
-     * @param length length of the data preceding the padding
+     * @param length 长度 (length of the data preceding the padding)
      * @return number of bytes needed to align the data to a multiple of 4 bytes
      * @see <a href="https://github.com/FirebirdSQL/firebird/blob/master/src/common/xdr.cpp#L547-L587">Firebird XDR padding calculation</a>
      */
@@ -460,11 +491,12 @@ public final class FirebirdPacketPayload implements PacketPayload {
     }
     
     /**
+     * 取得缓冲区长度。
      * Calculate the total buffer length including padding.
      *
      * <p>Calculates the length of a Firebird {@code CSTRING} wire representation, including its 32-bit length prefix and padding.</p>
      *
-     * @param index index of the length prefix in the buffer
+     * @param index 下标 (index of the length prefix in the buffer)
      * @return buffer length including the length prefix and padding
      * @see <a href="https://github.com/FirebirdSQL/firebird/blob/master/src/remote/protocol.cpp#L1395-L1450">Firebird CSTRING encoding</a>
      */

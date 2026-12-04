@@ -27,15 +27,17 @@ import java.sql.SQLException;
 import java.util.Map;
 
 /**
+ * 由 {@link DataTypeRegistry#load} 构造。
  * Data type loader.
  */
 public final class DataTypeLoader {
     
     /**
+     * 在处理过程中构造 {@link DatabaseTypeRegistry}。
      * Load data type.
      *
-     * @param databaseMetaData database meta data
-     * @param databaseType database type
+     * @param databaseMetaData 数据库元数据 (database meta data)
+     * @param databaseType 数据库方言类型 (database type)
      * @return data type map
      * @throws SQLException SQL exception
      */
@@ -45,6 +47,13 @@ public final class DataTypeLoader {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #load}.
+     *
+     * @param databaseMetaData 数据库元数据
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Map<String, Integer> loadStandardDataTypes(final DatabaseMetaData databaseMetaData) throws SQLException {
         Map<String, Integer> result = new CaseInsensitiveMap<>();
         try (ResultSet resultSet = databaseMetaData.getTypeInfo()) {

@@ -46,6 +46,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * 从 {@link #tryGetRealContentInBackticks} 可进入SQL 解析的处理逻辑。
  * SQL utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -114,11 +115,12 @@ public final class SQLUtils {
     }
     
     /**
+     * 值为空时返回 {@code null}。
      * Get exactly value for SQL expression.
      *
      * <p>remove special char for SQL expression</p>
      *
-     * @param value SQL expression, or {@code null}
+     * @param value 值 SQL expression, or {@code null}
      * @param reservedCharacters characters to be reserved
      * @return exactly SQL expression, or {@code null} if {@code value} is {@code null}
      */
@@ -132,11 +134,12 @@ public final class SQLUtils {
     }
     
     /**
+     * 值为空时返回 {@code null}。
      * Try get exactly value for backticks string.
      *
      * <p>try get content containing backticks exactly value</p>
      *
-     * @param value SQL expression
+     * @param value 值 (SQL expression)
      * @return exactly SQL expression
      */
     public static String tryGetRealContentInBackticks(final String value) {
@@ -150,9 +153,10 @@ public final class SQLUtils {
     }
     
     /**
+     * 值为空时返回 {@code null}。
      * Get exactly content in backticks.
      *
-     * @param value SQL expression
+     * @param value 值 (SQL expression)
      * @return exactly content in backticks
      */
     public static String getRealContentInBackticks(final String value) {
@@ -187,9 +191,10 @@ public final class SQLUtils {
     }
     
     /**
+     * 满足 {@code 0 == parenthesesOffset}时返回 {@code value}。
      * Get exactly SQL expression without outside parentheses.
      *
-     * @param value SQL expression
+     * @param value 值 (SQL expression)
      * @return exactly SQL expression
      */
     public static String getExpressionWithoutOutsideParentheses(final String value) {
@@ -201,6 +206,12 @@ public final class SQLUtils {
         return isValidParenthesis(result) ? result : value;
     }
     
+    /**
+     * 满足 {@code Strings.isNullOrEmpty(value)}时返回 {@code left}.
+     *
+     * @param value 值
+     * @return {@code int} 类型的结果
+     */
     private static int getParenthesesOffset(final String value) {
         int left = 0;
         if (Strings.isNullOrEmpty(value)) {
@@ -215,6 +226,12 @@ public final class SQLUtils {
         return left;
     }
     
+    /**
+     * 最终按 {@code count == 0} 判断.
+     *
+     * @param text 文本
+     * @return 条件满足时返回 true
+     */
     private static boolean isValidParenthesis(final String text) {
         int count = 0;
         for (char each : text.toCharArray()) {
@@ -247,6 +264,12 @@ public final class SQLUtils {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #getSubqueryTableSegmentFromTableSegment}.
+     *
+     * @param joinTableSegment join table segment
+     * @return 结果
+     */
     private static List<SubqueryTableSegment> getSubqueryTableSegmentFromJoinTableSegment(final JoinTableSegment joinTableSegment) {
         List<SubqueryTableSegment> result = new LinkedList<>();
         if (joinTableSegment.getLeft() instanceof SubqueryTableSegment) {
@@ -263,12 +286,13 @@ public final class SQLUtils {
     }
     
     /**
+     * 创建字面量表达式。构造过程使用 {@link LiteralExpressionSegment}。
      * Create literal expression.
      *
      * @param astNode AST node
-     * @param startIndex start index
-     * @param stopIndex stop index
-     * @param text text
+     * @param startIndex 片段起始位置 (start index)
+     * @param stopIndex 片段结束位置 (stop index)
+     * @param text 文本 (text)
      * @return literal expression segment
      */
     public static ExpressionSegment createLiteralExpression(final ASTNode astNode, final int startIndex, final int stopIndex, final String text) {

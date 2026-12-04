@@ -37,6 +37,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 在分组键与输入排序可配合时顺序合并同组行，维护当前分组的聚合值，遇到下一个组才输出上一组。
  * Stream merged result for group by.
  */
 public final class GroupByStreamMergedResult extends OrderByStreamMergedResult {
@@ -47,6 +48,15 @@ public final class GroupByStreamMergedResult extends OrderByStreamMergedResult {
     
     private List<?> currentGroupByValues;
     
+    /**
+     * 由 {@code new ArrayList<>(labelAndIndexMap.size())} 初始化 {@code currentRow}.
+     *
+     * @param labelAndIndexMap 标签和索引映射
+     * @param queryResults 各目标返回的查询结果
+     * @param selectStatementContext 选择语句上下文
+     * @param schema Schema
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     public GroupByStreamMergedResult(final Map<String, Integer> labelAndIndexMap, final List<QueryResult> queryResults,
                                      final SelectStatementContext selectStatementContext, final ShardingSphereSchema schema) throws SQLException {
         super(queryResults, selectStatementContext, schema);
@@ -57,6 +67,12 @@ public final class GroupByStreamMergedResult extends OrderByStreamMergedResult {
                 : new GroupByValue(getCurrentQueryResult(), selectStatementContext.getGroupByContext().getItems()).getGroupValues();
     }
     
+    /**
+     * 满足 {@code getOrderByValuesQueue().isEmpty()}时返回 {@code false}.
+     *
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     * @see OrderByStreamMergedResult#next
+     */
     @Override
     public boolean next() throws SQLException {
         currentRow.clear();
@@ -72,6 +88,12 @@ public final class GroupByStreamMergedResult extends OrderByStreamMergedResult {
         return true;
     }
     
+    /**
+     * 处理 {@code aggregateCurrentGroupByRowAndNext} 时使用 {@link GroupByValue}.
+     *
+     * @return 条件满足时返回 true
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     @HighFrequencyInvocation
     private boolean aggregateCurrentGroupByRowAndNext() throws SQLException {
         boolean result = false;
@@ -101,6 +123,13 @@ public final class GroupByStreamMergedResult extends OrderByStreamMergedResult {
         }
     }
     
+    /**
+     * 上层入口见 {@link #aggregate}.
+     *
+     * @param aggregationProjection aggregation projection
+     * @return 结果
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     private List<Comparable<?>> getAggregationValues(final AggregationProjection aggregationProjection) throws SQLException {
         List<Comparable<?>> result = new ArrayList<>(2);
         if (aggregationProjection.getDerivedAggregationProjections().isEmpty()) {
@@ -125,6 +154,13 @@ public final class GroupByStreamMergedResult extends OrderByStreamMergedResult {
         }
     }
     
+    /**
+     * 取得值.
+     *
+     * @param columnIndex 列下标
+     * @param type 类型
+     * @see org.apache.shardingsphere.infra.merge.result.impl.stream.StreamMergedResult#getValue
+     */
     @Override
     public Object getValue(final int columnIndex, final Class<?> type) {
         Object result = currentRow.get(columnIndex - 1);
@@ -132,6 +168,12 @@ public final class GroupByStreamMergedResult extends OrderByStreamMergedResult {
         return result;
     }
     
+    /**
+     * 此方法实现 {@link org.apache.shardingsphere.infra.merge.result.impl.stream.StreamMergedResult#getCalendarValue} 定义的契约.
+     *
+     * @param columnIndex 列下标
+     * @param type 类型
+     */
     @Override
     public Object getCalendarValue(final int columnIndex, final Class<?> type, @SuppressWarnings("UseOfObsoleteDateTimeApi") final Calendar calendar) {
         Object result = currentRow.get(columnIndex - 1);

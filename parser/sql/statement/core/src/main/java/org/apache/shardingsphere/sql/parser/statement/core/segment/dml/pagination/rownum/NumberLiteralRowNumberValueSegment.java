@@ -21,6 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.pagination.NumberLiteralPaginationValueSegment;
 
 /**
+ * SQL 解析中的{@code NumberLiteralRowNumberValueSegment}，保存值。
  * Row number value segment for number literal.
  */
 @Getter

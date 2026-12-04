@@ -21,6 +21,7 @@ import org.apache.shardingsphere.data.pipeline.distsql.statement.PipelineRALStat
 import org.apache.shardingsphere.distsql.statement.type.ral.updatable.UpdatableRALStatement;
 
 /**
+ * 扩展 {@link UpdatableRALStatement}，提供 {@code UpdatablePipelineRALStatement} 的专用实现。
  * Updatable pipeline RAL statement.
  */
 public abstract class UpdatablePipelineRALStatement extends UpdatableRALStatement implements PipelineRALStatement {

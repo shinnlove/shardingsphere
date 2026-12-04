@@ -20,15 +20,26 @@ package org.apache.shardingsphere.database.protocol.firebird.packet.command.quer
 import org.apache.shardingsphere.database.protocol.firebird.payload.FirebirdPacketPayload;
 
 /**
+ * 由 {@link FirebirdBinaryProtocolValueFactory#setStringBinaryProtocolValue} 构造。调用方可通过 {@link FirebirdBinaryProtocolValue} 的契约使用该实现。
  * Binary protocol value for string for Firebird.
  */
 public final class FirebirdStringBinaryProtocolValue implements FirebirdBinaryProtocolValue {
     
+    /**
+     * 取 {@code payload.readString} 的返回值作为本次调用结果.
+     *
+     * @see FirebirdBinaryProtocolValue#read
+     */
     @Override
     public Object read(final FirebirdPacketPayload payload) {
         return payload.readString();
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see FirebirdBinaryProtocolValue#write
+     */
     @Override
     public void write(final FirebirdPacketPayload payload, final Object value) {
         if (value instanceof byte[]) {
@@ -38,6 +49,11 @@ public final class FirebirdStringBinaryProtocolValue implements FirebirdBinaryPr
         }
     }
     
+    /**
+     * 取得长度.
+     *
+     * @see FirebirdBinaryProtocolValue#getLength
+     */
     @Override
     public int getLength(final FirebirdPacketPayload payload) {
         return payload.getBufferLength(payload.getByteBuf().readerIndex());

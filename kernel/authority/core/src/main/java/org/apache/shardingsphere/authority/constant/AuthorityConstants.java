@@ -21,6 +21,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
+ * 定义 {@code PRIVILEGE_WILDCARD} 常量，其值为 {@code "*"}。
  * Authority constants.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

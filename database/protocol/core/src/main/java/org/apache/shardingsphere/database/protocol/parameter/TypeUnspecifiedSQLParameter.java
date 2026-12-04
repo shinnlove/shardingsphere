@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.database.protocol.parameter;
 
 /**
+ * 定义 数据库线协议中的{@code TypeUnspecifiedSQLParameter} 契约。
  * Type unspecified SQL parameter.
  */
 public interface TypeUnspecifiedSQLParameter {

@@ -23,6 +23,7 @@ import org.apache.shardingsphere.database.protocol.mysql.constant.MySQLStatusFla
 import org.apache.shardingsphere.proxy.backend.session.ConnectionSession;
 
 /**
+ * 从 {@link #calculateFor} 可进入Proxy 前端协议的处理逻辑。
  * MySQL server status flag calculator.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

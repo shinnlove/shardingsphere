@@ -23,6 +23,8 @@ import org.apache.shardingsphere.data.pipeline.core.job.executor.DistributedPipe
 import org.apache.shardingsphere.elasticjob.api.ShardingContext;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.scenario.consistencycheck.metadata.processor.ConsistencyCheckJobConfigurationChangedProcessor#createJob} 构造。调用方可通过
+ * {@link PipelineJob} 的契约使用该实现。
  * Consistency check job.
  */
 public final class ConsistencyCheckJob implements PipelineJob {
@@ -33,11 +35,19 @@ public final class ConsistencyCheckJob implements PipelineJob {
         executor = new DistributedPipelineJobExecutor(new ConsistencyCheckJobExecutorCallback());
     }
     
+    /**
+     * 取 {@code executor.getJobRunnerManager} 的返回值作为本次调用结果.
+     *
+     * @see PipelineJob#getJobRunnerManager
+     */
     @Override
     public PipelineJobRunnerManager getJobRunnerManager() {
         return executor.getJobRunnerManager();
     }
     
+    /**
+     * 将调用交给 {@code executor.execute}.
+     */
     @Override
     public void execute(final ShardingContext shardingContext) {
         executor.execute(shardingContext);

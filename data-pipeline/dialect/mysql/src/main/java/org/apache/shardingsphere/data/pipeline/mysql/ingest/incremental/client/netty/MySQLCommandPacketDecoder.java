@@ -35,6 +35,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.mysql.ingest.incremental.client.MySQLBinlogClient#connect} 构造。
  * MySQL command packet decoder.
  */
 @HighFrequencyInvocation
@@ -44,6 +45,9 @@ public final class MySQLCommandPacketDecoder extends ByteToMessageDecoder {
     
     private final AtomicReference<InternalResultSet> internalResultSet = new AtomicReference<>();
     
+    /**
+     * 处理 {@code decode} 时使用 {@link MySQLPacketPayload}.
+     */
     @Override
     protected void decode(final ChannelHandlerContext ctx, final ByteBuf in, final List<Object> out) {
         MySQLPacketPayload payload = new MySQLPacketPayload(in, ctx.channel().attr(CommonConstants.CHARSET_ATTRIBUTE_KEY).get());
@@ -98,6 +102,9 @@ public final class MySQLCommandPacketDecoder extends ByteToMessageDecoder {
         }
     }
     
+    /**
+     * 枚举 数据管道中的{@code States} 取值.
+     */
     private enum States {
         
         RESPONSE_PACKET, FIELD_PACKET, ROW_DATA_PACKET

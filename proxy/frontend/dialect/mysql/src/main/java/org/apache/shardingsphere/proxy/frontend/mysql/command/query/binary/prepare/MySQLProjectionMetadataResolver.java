@@ -52,6 +52,7 @@ import java.util.HashSet;
 import java.util.List;
 
 /**
+ * 从 {@link #resolveProjectionPackets} 可进入Proxy 前端协议的处理逻辑。
  * Projection metadata resolver for MySQL prepared statements.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -64,12 +65,13 @@ public final class MySQLProjectionMetadataResolver {
     private static final Collection<Integer> BINARY_TYPES = new HashSet<>(Arrays.asList(Types.BINARY, Types.VARBINARY, Types.LONGVARBINARY));
     
     /**
+     * 处理 {@code resolveProjectionPackets} 时使用 {@link ShardingSphereResultSetMetaData}。
      * Resolve projection metadata packets by JDBC metadata.
      *
-     * @param connectionSession connection session
-     * @param preparedStatement prepared statement
-     * @param selectStatementContext select statement context
-     * @param characterSet character set
+     * @param connectionSession 客户端连接会话 (connection session)
+     * @param preparedStatement 预编译语句 (prepared statement)
+     * @param selectStatementContext 选择语句上下文 (select statement context)
+     * @param characterSet 字符集 (character set)
      * @param useNativeYearType whether to preserve native YEAR type
      * @param localPackets local projection packets, empty if unavailable
      * @return column definition packets
@@ -104,6 +106,13 @@ public final class MySQLProjectionMetadataResolver {
         }
     }
     
+    /**
+     * 处理 {@code createDefaultPackets} 时使用 {@link MySQLColumnDefinition41Packet}.
+     *
+     * @param selectStatementContext 选择语句上下文
+     * @param characterSet 字符集
+     * @return 结果
+     */
     private static Collection<MySQLPacket> createDefaultPackets(final SelectStatementContext selectStatementContext, final int characterSet) {
         Collection<MySQLPacket> result = new ArrayList<>(selectStatementContext.getProjectionsContext().getExpandProjections().size());
         for (int index = 0; index < selectStatementContext.getProjectionsContext().getExpandProjections().size(); index++) {
@@ -112,6 +121,19 @@ public final class MySQLProjectionMetadataResolver {
         return result;
     }
     
+    /**
+     * 处理 {@code createProjectionPackets} 时使用 {@link QueryHeaderBuilderEngine}.
+     *
+     * @param preparedStatement 预编译语句
+     * @param selectStatementContext 选择语句上下文
+     * @param resultSetMetaData JDBC 结果集元数据
+     * @param database 数据库
+     * @param visibleColumnCount visible column count
+     * @param characterSet 字符集
+     * @param useNativeYearType use native year type
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private static Collection<MySQLPacket> createProjectionPackets(final PreparedStatement preparedStatement, final SelectStatementContext selectStatementContext,
                                                                    final ShardingSphereResultSetMetaData resultSetMetaData, final ShardingSphereDatabase database, final int visibleColumnCount,
                                                                    final int characterSet, final boolean useNativeYearType) throws SQLException {
@@ -146,6 +168,13 @@ public final class MySQLProjectionMetadataResolver {
                 || 0 == decimals && "TIMESTAMP".equalsIgnoreCase(resultSetMetaData.getColumnTypeName(columnIndex)));
     }
     
+    /**
+     * 满足 {@code mysqlYear}时返回 {@code MySQLBinaryColumnType.YEAR}.
+     *
+     * @param queryHeader 查询头部
+     * @param mysqlYear mysql year
+     * @return 原生列类型
+     */
     private static MySQLBinaryColumnType getNativeColumnType(final QueryHeader queryHeader, final boolean mysqlYear) {
         if (mysqlYear) {
             return MySQLBinaryColumnType.YEAR;
@@ -155,6 +184,14 @@ public final class MySQLProjectionMetadataResolver {
                 : MySQLBinaryColumnType.valueOfJDBCType(queryHeader.getColumnType());
     }
     
+    /**
+     * 处理 {@code createMySQLColumnDefinition41Packet} 时使用 {@link MySQLColumnDefinition41Packet}.
+     *
+     * @param queryHeader 查询头部
+     * @param characterSet 字符集
+     * @param columnType 列类型
+     * @return {@code MySQLColumnDefinition41Packet} 类型的结果
+     */
     private static MySQLColumnDefinition41Packet createMySQLColumnDefinition41Packet(final QueryHeader queryHeader, final int characterSet, final MySQLBinaryColumnType columnType) {
         int actualCharacterSet = BINARY_TYPES.contains(queryHeader.getColumnType()) ? MySQLCharacterSets.BINARY.getId() : characterSet;
         int decimals = (int) queryHeader.getProtocolAttributes().getOrDefault(MySQLQueryHeaderBuilder.DECIMALS, queryHeader.getDecimals());
@@ -162,6 +199,12 @@ public final class MySQLProjectionMetadataResolver {
                 queryHeader.getColumnLabel(), queryHeader.getColumnName(), queryHeader.getColumnLength(), columnType, decimals, false);
     }
     
+    /**
+     * 取得列定义标志.
+     *
+     * @param queryHeader 查询头部
+     * @return 列定义标志
+     */
     private static int getColumnDefinitionFlag(final QueryHeader queryHeader) {
         int result = 0;
         boolean characterLargeObject = isCharacterLargeObject(queryHeader.getColumnType());
@@ -187,10 +230,29 @@ public final class MySQLProjectionMetadataResolver {
         return result;
     }
     
+    /**
+     * 最终按 {@code Types.CLOB == jdbcType || Types.NCLOB == jdbcType} 判断.
+     *
+     * @param jdbcType jdbc type
+     * @return 条件满足时返回 true
+     */
     private static boolean isCharacterLargeObject(final int jdbcType) {
         return Types.CLOB == jdbcType || Types.NCLOB == jdbcType;
     }
     
+    /**
+     * 处理 {@code replaceLocalYearPackets} 时使用 {@link QueryHeaderBuilderEngine}.
+     *
+     * @param selectStatementContext 选择语句上下文
+     * @param resultSetMetaData JDBC 结果集元数据
+     * @param database 数据库
+     * @param visibleColumnCount visible column count
+     * @param characterSet 字符集
+     * @param useNativeYearType use native year type
+     * @param localPackets local packets
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private static Collection<MySQLPacket> replaceLocalYearPackets(final SelectStatementContext selectStatementContext, final ShardingSphereResultSetMetaData resultSetMetaData,
                                                                    final ShardingSphereDatabase database, final int visibleColumnCount, final int characterSet, final boolean useNativeYearType,
                                                                    final Collection<MySQLPacket> localPackets) throws SQLException {

@@ -46,10 +46,16 @@ import java.util.Map;
 import java.util.Properties;
 
 /**
+ * 通过 {@link PipelineDataSourceCreator} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code ShardingSpherePipelineDataSourceConfiguration.TYPE}。
  * ShardingSphere pipeline data source creator.
  */
 public final class ShardingSpherePipelineDataSourceCreator implements PipelineDataSourceCreator {
     
+    /**
+     * 完成 {@code create} 后返回 {@code createShardingSphereDataSource(config, ruleConfigs)}.
+     *
+     * @see PipelineDataSourceCreator#create
+     */
     @Override
     public DataSource create(final Object dataSourceConfig) throws SQLException {
         ShardingSpherePipelineDataSourceConfiguration config = (ShardingSpherePipelineDataSourceConfiguration) dataSourceConfig;
@@ -59,6 +65,12 @@ public final class ShardingSpherePipelineDataSourceCreator implements PipelineDa
         return createShardingSphereDataSource(config, ruleConfigs);
     }
     
+    /**
+     * 处理 {@code copyRuleConfigurations} 时使用 {@link YamlRuleConfigurationSwapperEngine}、{@link YamlRootConfiguration}.
+     *
+     * @param ruleConfigs 规则配置集合
+     * @return 结果集合，元素类型为 {@code RuleConfiguration}
+     */
     private Collection<RuleConfiguration> copyRuleConfigurations(final Collection<RuleConfiguration> ruleConfigs) {
         YamlRuleConfigurationSwapperEngine swapper = new YamlRuleConfigurationSwapperEngine();
         YamlRootConfiguration yamlConfig = new YamlRootConfiguration();
@@ -66,10 +78,20 @@ public final class ShardingSpherePipelineDataSourceCreator implements PipelineDa
         return swapper.swapToRuleConfigurations(YamlEngine.unmarshal(YamlEngine.marshal(yamlConfig), YamlRootConfiguration.class, true).getRules());
     }
     
+    /**
+     * 将调用交给 {@code ruleConfigs.removeIf}.
+     *
+     * @param ruleConfigs 规则配置集合
+     */
     private void removeAuthorityRuleConfiguration(final Collection<RuleConfiguration> ruleConfigs) {
         ruleConfigs.removeIf(AuthorityRuleConfiguration.class::isInstance);
     }
     
+    /**
+     * 创建配置属性集合.
+     *
+     * @return 配置属性
+     */
     private Properties createConfigurationProperties() {
         Properties realtimeProps = getRealtimeProperties();
         Properties result = new Properties();
@@ -85,6 +107,11 @@ public final class ShardingSpherePipelineDataSourceCreator implements PipelineDa
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #createConfigurationProperties}.
+     *
+     * @return 配置属性
+     */
     private Properties getRealtimeProperties() {
         ContextManager contextManager = PipelineContextManager.getProxyContext();
         if (null == contextManager) {
@@ -93,6 +120,11 @@ public final class ShardingSpherePipelineDataSourceCreator implements PipelineDa
         return contextManager.getMetaDataContexts().getMetaData().getProps().getProps();
     }
     
+    /**
+     * 取得配置属性键集合.
+     *
+     * @return 配置属性键集合
+     */
     private List<String> getConfigurationPropertyKeys() {
         List<String> result = new LinkedList<>();
         result.add(ConfigurationPropertyKey.KERNEL_EXECUTOR_SIZE.getKey());
@@ -109,6 +141,14 @@ public final class ShardingSpherePipelineDataSourceCreator implements PipelineDa
         return new ModeConfiguration("Standalone", new StandalonePersistRepositoryConfiguration("Memory", new Properties()));
     }
     
+    /**
+     * 创建ShardingSphere数据源.
+     *
+     * @param config 配置对象
+     * @param ruleConfigs 规则配置集合
+     * @return 数据源
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private DataSource createShardingSphereDataSource(final ShardingSpherePipelineDataSourceConfiguration config, final Collection<RuleConfiguration> ruleConfigs) throws SQLException {
         Map<String, DataSourcePoolProperties> dataSourcePropsMap = config.getDataSourcePoolPropertiesMap();
         Map<String, DataSource> dataSourceMap = DataSourcePoolCreator.create(dataSourcePropsMap, false);
@@ -122,6 +162,11 @@ public final class ShardingSpherePipelineDataSourceCreator implements PipelineDa
         }
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShardingSpherePipelineDataSourceConfiguration.TYPE}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#getType
+     */
     @Override
     public String getType() {
         return ShardingSpherePipelineDataSourceConfiguration.TYPE;

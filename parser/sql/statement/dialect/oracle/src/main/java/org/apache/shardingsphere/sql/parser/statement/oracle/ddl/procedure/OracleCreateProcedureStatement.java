@@ -26,6 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 表示 {@code CREATE PROCEDURE} 的语句模型。解析结果中的{@code cursorForLoopStatements} 由这个节点保存。
  * Create procedure statement for Oracle.
  */
 @Getter
@@ -33,6 +34,11 @@ public final class OracleCreateProcedureStatement extends CreateProcedureStateme
     
     private final List<CursorForLoopStatementSegment> cursorForLoopStatements = new ArrayList<>();
     
+    /**
+     * 将数据库方言传给 {@code CreateProcedureStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public OracleCreateProcedureStatement(final DatabaseType databaseType) {
         super(databaseType);
     }

@@ -22,6 +22,7 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.SQLState;
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.PipelineSQLException;
 
 /**
+ * 在 数据管道 路径上报告 {@code PipelineJob} 错误。
  * Pipeline job exception.
  */
 public abstract class PipelineJobException extends PipelineSQLException {
@@ -30,14 +31,35 @@ public abstract class PipelineJobException extends PipelineSQLException {
     
     private static final int JOB_CODE = 1;
     
+    /**
+     * 把SQL 状态码传给 {@code PipelineSQLException}，使捕获方可读取这次失败的信息.
+     *
+     * @param sqlState SQL状态
+     * @param errorCode 错误编码
+     * @param reason reason
+     */
     protected PipelineJobException(final SQLState sqlState, final int errorCode, final String reason) {
         super(sqlState, getErrorCode(errorCode), reason);
     }
     
+    /**
+     * 把SQL 状态码传给 {@code PipelineSQLException}，使捕获方可读取这次失败的信息.
+     *
+     * @param sqlState SQL状态
+     * @param errorCode 错误编码
+     * @param reason reason
+     * @param cause cause
+     */
     protected PipelineJobException(final SQLState sqlState, final int errorCode, final String reason, final Exception cause) {
         super(sqlState, getErrorCode(errorCode), reason, cause);
     }
     
+    /**
+     * 取得错误编码.
+     *
+     * @param errorCode 错误编码
+     * @return 错误编码
+     */
     private static int getErrorCode(final int errorCode) {
         Preconditions.checkArgument(errorCode >= 0 && errorCode < 100, "The value range of error code should be [0, 100).");
         return JOB_CODE * 100 + errorCode;

@@ -23,6 +23,7 @@ import org.apache.shardingsphere.infra.spi.annotation.SingletonSPI;
 import java.util.Map;
 
 /**
+ * 继承 {@link ShardingSphereSPI}，声明更具体的接口契约。
  * ShardingSphere YAML shortcuts.
  */
 @SingletonSPI

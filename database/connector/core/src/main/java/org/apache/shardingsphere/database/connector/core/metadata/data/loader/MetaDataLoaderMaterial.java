@@ -25,6 +25,7 @@ import javax.sql.DataSource;
 import java.util.Collection;
 
 /**
+ * 数据库方言适配中的{@code MetaDataLoaderMaterial}，保存{@code actualTableNames}、存储单元名称、数据源。
  * Meta data loader material.
  */
 @RequiredArgsConstructor

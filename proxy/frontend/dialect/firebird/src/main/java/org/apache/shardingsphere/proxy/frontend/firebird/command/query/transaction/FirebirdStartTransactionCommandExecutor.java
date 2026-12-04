@@ -30,6 +30,7 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.frontend.firebird.command.FirebirdCommandExecutorFactory#newInstance} 构造。调用方可通过 {@link CommandExecutor} 的契约使用该实现。
  * Firebird start transaction command executor.
  */
 @RequiredArgsConstructor
@@ -39,8 +40,14 @@ public final class FirebirdStartTransactionCommandExecutor implements CommandExe
     
     private final FirebirdStartTransactionPacket packet;
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
+    /**
+     * 在处理过程中构造 {@link FirebirdGenericResponsePacket}.
+     *
+     * @see CommandExecutor#execute
+     */
     @Override
     public Collection<DatabasePacket> execute() {
         validateNoActiveTransaction();
@@ -51,6 +58,9 @@ public final class FirebirdStartTransactionCommandExecutor implements CommandExe
         return Collections.singleton(new FirebirdGenericResponsePacket().setHandle(transactionId));
     }
     
+    /**
+     * 将调用交给 {@code ShardingSpherePreconditions.checkState}.
+     */
     private void validateNoActiveTransaction() {
         ShardingSpherePreconditions.checkState(!FirebirdTransactionIdGenerator.getInstance().hasActiveTransaction(connectionSession.getConnectionId()),
                 () -> new ExcessTransactionsException(MAX_CONCURRENT_TRANSACTIONS));

@@ -37,6 +37,7 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 
 /**
+ * {@code DataSourceGeneratedDatabaseConfiguration}，保存{@code ruleConfigurations}、存储单元集合、数据源集合。
  * Data source generated database configuration.
  */
 @Getter
@@ -59,6 +60,13 @@ public final class DataSourceGeneratedDatabaseConfiguration implements DatabaseC
         dataSources = storageNodeDataSources;
     }
     
+    /**
+     * 创建存储节点按名称索引的数据源.
+     *
+     * @param dataSourcePoolPropertiesMap 数据源连接池属性集合映射
+     * @param storageUnitNodeMap 存储单元节点映射
+     * @return 结果
+     */
     private Map<StorageNode, DataSource> createStorageNodeDataSourceMap(final Map<String, DataSourcePoolProperties> dataSourcePoolPropertiesMap, final Map<String, StorageNode> storageUnitNodeMap) {
         Map<StorageNode, DataSource> result = new LinkedHashMap<>(storageUnitNodeMap.size(), 1F);
         try {
@@ -74,6 +82,14 @@ public final class DataSourceGeneratedDatabaseConfiguration implements DatabaseC
         return result;
     }
     
+    /**
+     * 创建存储单元集合.
+     *
+     * @param dataSourcePoolPropertiesMap 数据源连接池属性集合映射
+     * @param storageUnitNodeMap 存储单元节点映射
+     * @param storageNodeDataSources 存储节点数据源集合
+     * @return 结果
+     */
     private Map<String, StorageUnit> createStorageUnits(final Map<String, DataSourcePoolProperties> dataSourcePoolPropertiesMap, final Map<String, StorageNode> storageUnitNodeMap,
                                                         final Map<StorageNode, DataSource> storageNodeDataSources) {
         Map<String, StorageUnit> result = new LinkedHashMap<>(dataSourcePoolPropertiesMap.size(), 1F);

@@ -40,10 +40,14 @@ import java.util.Collection;
 import java.util.List;
 
 /**
+ * 通过 {@link org.apache.shardingsphere.mcp.api.MCPHandlerProvider} 服务描述文件注册的提供者。
  * Sharding MCP handler provider.
  */
 public final class ShardingMCPHandlerProvider implements MCPWorkflowDefinitionProvider {
     
+    /**
+     * 此方法实现 {@link org.apache.shardingsphere.mcp.api.MCPHandlerProvider#getResourceHandlers} 定义的契约.
+     */
     @Override
     public Collection<MCPResourceHandler<?>> getResourceHandlers() {
         return List.of(
@@ -71,6 +75,9 @@ public final class ShardingMCPHandlerProvider implements MCPWorkflowDefinitionPr
                 ShardingGovernanceResourceHandler.ruleCount());
     }
     
+    /**
+     * 此方法实现 {@link org.apache.shardingsphere.mcp.api.MCPHandlerProvider#getToolHandlers} 定义的契约.
+     */
     @Override
     public Collection<MCPToolHandler<?>> getToolHandlers() {
         return List.of(
@@ -82,11 +89,19 @@ public final class ShardingMCPHandlerProvider implements MCPWorkflowDefinitionPr
                 new PlanShardingRuleComponentCleanupToolHandler());
     }
     
+    /**
+     * 此方法实现 {@link org.apache.shardingsphere.mcp.api.MCPHandlerProvider#getCompletionHandlers} 定义的契约.
+     */
     @Override
     public Collection<MCPCompletionHandler<?>> getCompletionHandlers() {
         return List.of(new ShardingAlgorithmCompletionHandler());
     }
     
+    /**
+     * 处理 {@code getWorkflowDefinitions} 时使用 {@link ShardingWorkflowValidationService}、{@link ShardingWorkflowApplyArtifactValidator}.
+     *
+     * @see MCPWorkflowDefinitionProvider#getWorkflowDefinitions
+     */
     @Override
     public Collection<WorkflowRuntimeDefinition> getWorkflowDefinitions() {
         ShardingWorkflowValidationService validationService = new ShardingWorkflowValidationService();

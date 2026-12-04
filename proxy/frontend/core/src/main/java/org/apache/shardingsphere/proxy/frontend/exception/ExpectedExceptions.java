@@ -27,6 +27,7 @@ import java.util.Collection;
 import java.util.HashSet;
 
 /**
+ * 从 {@link #isExpected} 可进入Proxy 前端协议的处理逻辑。
  * Expected exceptions.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

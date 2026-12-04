@@ -45,6 +45,7 @@ import java.util.Map.Entry;
 import java.util.Optional;
 
 /**
+ * JDBC 驱动中的{@code BatchPreparedStatementExecutor}，保存数据库、{@code jdbcExecutor}、{@code executionGroupContext}。
  * Prepared statement executor to process add batch.
  */
 public final class BatchPreparedStatementExecutor {
@@ -60,6 +61,13 @@ public final class BatchPreparedStatementExecutor {
     
     private int batchCount;
     
+    /**
+     * 由 {@code new LinkedList<>()} 初始化 {@code batchExecutionUnits}.
+     *
+     * @param database 数据库
+     * @param jdbcExecutor jdbc executor
+     * @param processId 本次执行的过程标识
+     */
     public BatchPreparedStatementExecutor(final ShardingSphereDatabase database, final JDBCExecutor jdbcExecutor, final String processId) {
         this.database = database;
         this.jdbcExecutor = jdbcExecutor;
@@ -88,6 +96,12 @@ public final class BatchPreparedStatementExecutor {
         batchCount++;
     }
     
+    /**
+     * 创建批量待执行的物理 SQL 单元.
+     *
+     * @param executionUnits 待执行的物理 SQL 单元
+     * @return 结果
+     */
     private Collection<BatchExecutionUnit> createBatchExecutionUnits(final Collection<ExecutionUnit> executionUnits) {
         List<BatchExecutionUnit> result = new ArrayList<>(executionUnits.size());
         for (ExecutionUnit each : executionUnits) {
@@ -97,6 +111,11 @@ public final class BatchPreparedStatementExecutor {
         return result;
     }
     
+    /**
+     * 将调用交给 {@code newExecutionUnits.forEach}.
+     *
+     * @param newExecutionUnits 新待执行的物理 SQL 单元
+     */
     private void handleOldBatchExecutionUnits(final Collection<BatchExecutionUnit> newExecutionUnits) {
         newExecutionUnits.forEach(this::reviseBatchExecutionUnits);
     }
@@ -114,6 +133,11 @@ public final class BatchPreparedStatementExecutor {
         oldBatchExecutionUnit.mapAddBatchCount(batchCount);
     }
     
+    /**
+     * 对 {@code batchExecutionUnits} 执行追加一组条目操作.
+     *
+     * @param newExecutionUnits 新待执行的物理 SQL 单元
+     */
     private void handleNewBatchExecutionUnits(final Collection<BatchExecutionUnit> newExecutionUnits) {
         newExecutionUnits.removeAll(batchExecutionUnits);
         for (BatchExecutionUnit each : newExecutionUnits) {
@@ -123,9 +147,10 @@ public final class BatchPreparedStatementExecutor {
     }
     
     /**
+     * 处理 {@code executeBatch} 时使用 {@link JDBCExecutorCallback}。
      * Execute batch.
      *
-     * @param sqlStatementContext SQL statement context
+     * @param sqlStatementContext 已绑定的语句上下文 (SQL statement context)
      * @return execute results
      * @throws SQLException SQL exception
      */
@@ -151,6 +176,12 @@ public final class BatchPreparedStatementExecutor {
         return isNeedAccumulate(sqlStatementContext) ? accumulate(results) : results.get(0);
     }
     
+    /**
+     * 上层入口见 {@link #executeBatch}.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @return 条件满足时返回 true
+     */
     private boolean isNeedAccumulate(final SQLStatementContext sqlStatementContext) {
         for (DataNodeRuleAttribute each : database.getRuleMetaData().getAttributes(DataNodeRuleAttribute.class)) {
             if (each.isNeedAccumulate(sqlStatementContext.getTablesContext().getTableNames())) {
@@ -188,12 +219,20 @@ public final class BatchPreparedStatementExecutor {
         return Collections.emptyMap();
     }
     
+    /**
+     * 由 {@link #getJDBCAndActualAddBatchCallTimesMap} 和 {@link #getParameterSets} 复用该处理步骤.
+     *
+     * @param batchExecutionUnit 批量执行单元
+     * @param jdbcExecutionUnit jdbc execution unit
+     * @return 条件满足时返回 true
+     */
     private boolean isSameDataSourceAndSQL(final BatchExecutionUnit batchExecutionUnit, final JDBCExecutionUnit jdbcExecutionUnit) {
         return batchExecutionUnit.getExecutionUnit().getDataSourceName().equals(jdbcExecutionUnit.getExecutionUnit().getDataSourceName())
                 && batchExecutionUnit.getExecutionUnit().getSqlUnit().getSql().equals(jdbcExecutionUnit.getExecutionUnit().getSqlUnit().getSql());
     }
     
     /**
+     * 取得语句集合。
      * Get statements.
      *
      * @return statements
@@ -210,9 +249,10 @@ public final class BatchPreparedStatementExecutor {
     }
     
     /**
+     * 取得参数集合。
      * Get parameter sets.
      *
-     * @param statement statement
+     * @param statement 语句 (statement)
      * @return parameter sets
      */
     public List<List<Object>> getParameterSet(final Statement statement) {
@@ -225,6 +265,13 @@ public final class BatchPreparedStatementExecutor {
         return Collections.emptyList();
     }
     
+    /**
+     * 查找JDBC执行单元.
+     *
+     * @param statement 语句
+     * @param executionGroup 执行分组
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<JDBCExecutionUnit> findJDBCExecutionUnit(final Statement statement, final ExecutionGroup<JDBCExecutionUnit> executionGroup) {
         for (JDBCExecutionUnit each : executionGroup.getInputs()) {
             if (each.getStorageResource().equals(statement)) {
@@ -234,6 +281,13 @@ public final class BatchPreparedStatementExecutor {
         return Optional.empty();
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因.
+     *
+     * @param executionUnit 目标数据源及其物理 SQL 单元
+     * @return 结果集合，元素类型为 {@code List<Object>}
+     * @throws IllegalStateException 当前状态无法完成该操作
+     */
     private List<List<Object>> getParameterSets(final JDBCExecutionUnit executionUnit) {
         for (BatchExecutionUnit each : batchExecutionUnits) {
             if (isSameDataSourceAndSQL(each, executionUnit)) {
@@ -244,6 +298,7 @@ public final class BatchPreparedStatementExecutor {
     }
     
     /**
+     * 对 {@code batchExecutionUnits} 执行清空已有条目操作。
      * Clear.
      */
     public void clear() {

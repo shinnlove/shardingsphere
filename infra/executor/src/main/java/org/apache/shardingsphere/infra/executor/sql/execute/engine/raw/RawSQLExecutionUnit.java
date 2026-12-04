@@ -25,6 +25,7 @@ import org.apache.shardingsphere.infra.executor.sql.execute.engine.ConnectionMod
 import org.apache.shardingsphere.infra.executor.sql.execute.engine.SQLExecutionUnit;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.executor.sql.prepare.raw.RawExecutionPrepareEngine#createExecutionGroup} 构造。调用方可通过 {@link SQLExecutionUnit} 的契约使用该实现。
  * Raw SQL execution unit.
  */
 @RequiredArgsConstructor

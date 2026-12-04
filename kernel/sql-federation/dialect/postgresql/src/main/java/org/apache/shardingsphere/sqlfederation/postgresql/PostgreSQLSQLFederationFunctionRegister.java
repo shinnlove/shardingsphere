@@ -23,10 +23,16 @@ import org.apache.shardingsphere.sqlfederation.compiler.sql.function.DialectSQLF
 import org.apache.shardingsphere.sqlfederation.compiler.sql.function.postgresql.impl.PostgreSQLSystemFunction;
 
 /**
+ * 通过 {@link DialectSQLFederationFunctionRegister} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "PostgreSQL"}。
  * SQL federation function register for PostgreSQL.
  */
 public final class PostgreSQLSQLFederationFunctionRegister implements DialectSQLFederationFunctionRegister {
     
+    /**
+     * 注册函数.
+     *
+     * @see DialectSQLFederationFunctionRegister#registerFunction
+     */
     @Override
     public void registerFunction(final SchemaPlus schemaPlus, final String schemaName) {
         if ("pg_catalog".equalsIgnoreCase(schemaName)) {
@@ -35,6 +41,11 @@ public final class PostgreSQLSQLFederationFunctionRegister implements DialectSQL
         }
     }
     
+    /**
+     * 适用的数据库方言为 {@code "PostgreSQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "PostgreSQL";

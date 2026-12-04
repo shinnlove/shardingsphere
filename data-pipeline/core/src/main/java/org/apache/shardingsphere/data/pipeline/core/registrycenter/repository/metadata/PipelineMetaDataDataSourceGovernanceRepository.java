@@ -22,6 +22,7 @@ import org.apache.shardingsphere.data.pipeline.core.metadata.node.PipelineMetaDa
 import org.apache.shardingsphere.mode.repository.cluster.ClusterPersistRepository;
 
 /**
+ * 数据管道中的{@code PipelineMetaDataDataSourceGovernanceRepository}，保存持久化仓库。
  * Pipeline meta data data source governance repository.
  */
 @RequiredArgsConstructor
@@ -30,10 +31,11 @@ public final class PipelineMetaDataDataSourceGovernanceRepository {
     private final ClusterPersistRepository repository;
     
     /**
+     * 将调用交给 {@code repository.persist}。
      * Persist meta data data sources.
      *
-     * @param jobType job type
-     * @param metaDataDataSources data source properties
+     * @param jobType 作业类型 (job type)
+     * @param metaDataDataSources 元数据数据源集合 (data source properties)
      */
     public void persist(final String jobType, final String metaDataDataSources) {
         repository.persist(PipelineMetaDataNode.getMetaDataDataSourcesPath(jobType), metaDataDataSources);

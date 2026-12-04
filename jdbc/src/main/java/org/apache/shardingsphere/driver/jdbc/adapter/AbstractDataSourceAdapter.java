@@ -25,6 +25,7 @@ import java.io.PrintWriter;
 import java.util.logging.Logger;
 
 /**
+ * JDBC 驱动中的{@code AbstractDataSourceAdapter}，保存{@code logWriter}。
  * Adapter for {@code DataSource}.
  */
 @Getter
@@ -33,6 +34,9 @@ public abstract class AbstractDataSourceAdapter extends WrapperAdapter implement
     
     private PrintWriter logWriter = new PrintWriter(System.out);
     
+    /**
+     * 取 {@code Logger.getLogger} 的返回值作为本次调用结果.
+     */
     @Override
     public final Logger getParentLogger() {
         return Logger.getLogger(Logger.GLOBAL_LOGGER_NAME);

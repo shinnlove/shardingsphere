@@ -20,6 +20,7 @@ package org.apache.shardingsphere.infra.metadata.database.schema.reviser.column;
 import org.apache.shardingsphere.database.connector.core.metadata.data.model.ColumnMetaData;
 
 /**
+ * 定义 {@code ColumnGeneratedReviser} 契约。
  * Column generated reviser.
  */
 public interface ColumnGeneratedReviser {

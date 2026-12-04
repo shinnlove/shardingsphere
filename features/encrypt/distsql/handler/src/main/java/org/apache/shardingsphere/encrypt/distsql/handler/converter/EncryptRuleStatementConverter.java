@@ -34,15 +34,17 @@ import java.util.LinkedList;
 import java.util.Map;
 
 /**
+ * 从 {@link #convert} 可进入列加密的处理逻辑。
  * Encrypt rule statement converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class EncryptRuleStatementConverter {
     
     /**
+     * 在处理过程中构造 {@link EncryptRuleConfiguration}。
      * Convert encrypt rule segments to encrypt rule configuration.
      *
-     * @param ruleSegments encrypt rule segments
+     * @param ruleSegments 规则片段集合 (encrypt rule segments)
      * @return encrypt rule configuration
      */
     public static EncryptRuleConfiguration convert(final Collection<EncryptRuleSegment> ruleSegments) {
@@ -55,6 +57,12 @@ public final class EncryptRuleStatementConverter {
         return new EncryptRuleConfiguration(tables, encryptors);
     }
     
+    /**
+     * 创建加密表规则配置.
+     *
+     * @param ruleSegment 规则片段
+     * @return {@code EncryptTableRuleConfiguration} 类型的结果
+     */
     private static EncryptTableRuleConfiguration createEncryptTableRuleConfiguration(final EncryptRuleSegment ruleSegment) {
         Collection<EncryptColumnRuleConfiguration> columns = new LinkedList<>();
         for (EncryptColumnSegment each : ruleSegment.getColumns()) {
@@ -63,6 +71,13 @@ public final class EncryptRuleStatementConverter {
         return new EncryptTableRuleConfiguration(ruleSegment.getTableName(), columns);
     }
     
+    /**
+     * 创建加密列规则配置.构造过程使用 {@link EncryptColumnItemRuleConfiguration}.
+     *
+     * @param ruleSegment 规则片段
+     * @param columnSegment 列片段
+     * @return 结果
+     */
     private static EncryptColumnRuleConfiguration createEncryptColumnRuleConfiguration(final EncryptRuleSegment ruleSegment, final EncryptColumnSegment columnSegment) {
         EncryptColumnItemRuleConfiguration cipherColumnConfig = new EncryptColumnItemRuleConfiguration(
                 columnSegment.getCipher().getName(), getEncryptorName(ruleSegment.getTableName(), columnSegment.getName()));
@@ -76,16 +91,36 @@ public final class EncryptRuleStatementConverter {
         return result;
     }
     
+    /**
+     * 处理 {@code setAssistedQuery} 时使用 {@link EncryptColumnItemRuleConfiguration}.
+     *
+     * @param tableName 表名
+     * @param columnSegment 列片段
+     * @param columnRuleConfig 列规则配置
+     */
     private static void setAssistedQuery(final String tableName, final EncryptColumnSegment columnSegment, final EncryptColumnRuleConfiguration columnRuleConfig) {
         String assistedQueryEncryptorName = null == columnSegment.getAssistedQuery().getEncryptor() ? null : getAssistedQueryEncryptorName(tableName, columnSegment.getName());
         columnRuleConfig.setAssistedQuery(new EncryptColumnItemRuleConfiguration(columnSegment.getAssistedQuery().getName(), assistedQueryEncryptorName));
     }
     
+    /**
+     * 处理 {@code setLikeQuery} 时使用 {@link EncryptColumnItemRuleConfiguration}.
+     *
+     * @param tableName 表名
+     * @param columnSegment 列片段
+     * @param columnRuleConfig 列规则配置
+     */
     private static void setLikeQuery(final String tableName, final EncryptColumnSegment columnSegment, final EncryptColumnRuleConfiguration columnRuleConfig) {
         String likeQueryEncryptorName = null == columnSegment.getLikeQuery().getEncryptor() ? null : getLikeQueryEncryptorName(tableName, columnSegment.getName());
         columnRuleConfig.setLikeQuery(new EncryptColumnItemRuleConfiguration(columnSegment.getLikeQuery().getName(), likeQueryEncryptorName));
     }
     
+    /**
+     * 上层入口见 {@link #convert}.
+     *
+     * @param ruleSegment 规则片段
+     * @return 结果
+     */
     private static Map<String, AlgorithmConfiguration> createEncryptorConfigurations(final EncryptRuleSegment ruleSegment) {
         Map<String, AlgorithmConfiguration> result = new HashMap<>(ruleSegment.getColumns().size(), 1F);
         for (EncryptColumnSegment each : ruleSegment.getColumns()) {
@@ -100,18 +135,45 @@ public final class EncryptRuleStatementConverter {
         return result;
     }
     
+    /**
+     * 创建 {@link AlgorithmConfiguration} 作为返回值.
+     *
+     * @param columnSegment 列片段
+     * @return {@code AlgorithmConfiguration} 类型的结果
+     */
     private static AlgorithmConfiguration createEncryptorConfiguration(final EncryptColumnItemSegment columnSegment) {
         return new AlgorithmConfiguration(columnSegment.getEncryptor().getName(), columnSegment.getEncryptor().getProps());
     }
     
+    /**
+     * 取 {@code String.format} 的返回值作为本次调用结果.
+     *
+     * @param tableName 表名
+     * @param columnName 列名
+     * @return {@code String} 类型的结果
+     */
     private static String getEncryptorName(final String tableName, final String columnName) {
         return String.format("%s_%s", tableName, columnName);
     }
     
+    /**
+     * 取 {@code String.format} 的返回值作为本次调用结果.
+     *
+     * @param tableName 表名
+     * @param columnName 列名
+     * @return {@code String} 类型的结果
+     */
     private static String getAssistedQueryEncryptorName(final String tableName, final String columnName) {
         return String.format("assist_%s_%s", tableName, columnName);
     }
     
+    /**
+     * 取 {@code String.format} 的返回值作为本次调用结果.
+     *
+     * @param tableName 表名
+     * @param columnName 列名
+     * @return {@code String} 类型的结果
+     */
     private static String getLikeQueryEncryptorName(final String tableName, final String columnName) {
         return String.format("like_%s_%s", tableName, columnName);
     }

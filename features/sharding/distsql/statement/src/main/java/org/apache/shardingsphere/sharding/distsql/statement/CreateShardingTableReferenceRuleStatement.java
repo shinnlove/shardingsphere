@@ -25,6 +25,7 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
+ * 数据分片中的{@code CreateShardingTableReferenceRuleStatement}，保存已启用的规则。
  * Create sharding table reference rule statement.
  */
 @Getter
@@ -38,6 +39,7 @@ public final class CreateShardingTableReferenceRuleStatement extends CreateRuleS
     }
     
     /**
+     * 取得参与语句的表名集合。
      * Get table names.
      *
      * @return table names

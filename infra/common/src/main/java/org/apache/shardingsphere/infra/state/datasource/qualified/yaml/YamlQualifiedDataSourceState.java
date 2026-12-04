@@ -22,6 +22,7 @@ import lombok.Setter;
 import org.apache.shardingsphere.infra.util.yaml.YamlConfiguration;
 
 /**
+ * 保存 {@code QualifiedDataSourceState} 的 YAML 配置形态。可在 {@link YamlQualifiedDataSourceStateSwapper#swapToYamlConfiguration} 查看构造位置。
  * YAML qualified data source state.
  */
 @Getter

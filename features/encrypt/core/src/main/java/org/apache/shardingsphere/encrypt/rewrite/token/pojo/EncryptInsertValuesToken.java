@@ -21,6 +21,7 @@ import org.apache.shardingsphere.infra.rewrite.sql.token.common.pojo.generic.Ins
 import org.apache.shardingsphere.infra.rewrite.sql.token.common.pojo.generic.InsertValuesToken;
 
 /**
+ * 由 {@link org.apache.shardingsphere.encrypt.rewrite.token.generator.insert.EncryptInsertValuesTokenGenerator#generateNewSQLToken} 构造。调用方可通过 {@link InsertValuesToken} 的契约使用该实现。
  * Insert values token for encrypt.
  */
 public final class EncryptInsertValuesToken extends InsertValuesToken {

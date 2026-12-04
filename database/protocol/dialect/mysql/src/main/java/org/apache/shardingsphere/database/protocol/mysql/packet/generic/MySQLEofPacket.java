@@ -24,6 +24,7 @@ import org.apache.shardingsphere.database.protocol.mysql.packet.MySQLPacket;
 import org.apache.shardingsphere.database.protocol.mysql.payload.MySQLPacketPayload;
 
 /**
+ * 表示 {@code MySQLEof} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * EOF packet protocol for MySQL.
  * 
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/page_protocol_basic_eof_packet.html">EOF Packet</a>
@@ -45,12 +46,22 @@ public final class MySQLEofPacket extends MySQLPacket {
         this(0, statusFlags);
     }
     
+    /**
+     * 由 {@code payload.readInt2()} 初始化 {@code warnings}.
+     *
+     * @param payload 协议负载
+     */
     public MySQLEofPacket(final MySQLPacketPayload payload) {
         Preconditions.checkArgument(HEADER == payload.readInt1(), "Header of MySQL EOF packet must be `0xfe`.");
         warnings = payload.readInt2();
         statusFlags = payload.readInt2();
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final MySQLPacketPayload payload) {
         payload.writeInt1(HEADER);

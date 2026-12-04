@@ -25,20 +25,32 @@ import java.util.Collections;
 import java.util.Optional;
 
 /**
+ * 通过 {@link DatabaseType} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "H2"}。
  * Database type of H2.
  */
 public final class H2DatabaseType implements DatabaseType {
     
+    /**
+     * 此方法实现 {@link DatabaseType#getJdbcUrlPrefixes} 定义的契约.
+     */
     @Override
     public Collection<String> getJdbcUrlPrefixes() {
         return Collections.singleton(String.format("jdbc:%s:", getType().toLowerCase()));
     }
     
+    /**
+     * 此方法实现 {@link DatabaseType#getTrunkDatabaseType} 定义的契约.
+     */
     @Override
     public Optional<DatabaseType> getTrunkDatabaseType() {
         return Optional.of(TypedSPILoader.getService(DatabaseType.class, "MySQL"));
     }
     
+    /**
+     * 此实现的类型标识为 {@code "H2"}.
+     *
+     * @see DatabaseType#getType
+     */
     @Override
     public String getType() {
         return "H2";

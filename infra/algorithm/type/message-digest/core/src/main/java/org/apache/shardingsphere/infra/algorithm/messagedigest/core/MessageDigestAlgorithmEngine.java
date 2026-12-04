@@ -25,6 +25,7 @@ import org.apache.shardingsphere.infra.algorithm.messagedigest.spi.MessageDigest
 import java.util.Base64;
 
 /**
+ * 从 {@link #digest} 可进入该类型的处理逻辑。
  * Message digest algorithm engine.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -61,6 +62,12 @@ public final class MessageDigestAlgorithmEngine {
         return BASE64.equalsIgnoreCase(encoder) ? Base64.getEncoder().encodeToString(value) : encodeHex(value);
     }
     
+    /**
+     * 取 {@code Hex.encodeHexString} 的返回值作为本次调用结果.
+     *
+     * @param value 值
+     * @return {@code String} 类型的结果
+     */
     private static String encodeHex(final byte[] value) {
         return Hex.encodeHexString(value);
     }

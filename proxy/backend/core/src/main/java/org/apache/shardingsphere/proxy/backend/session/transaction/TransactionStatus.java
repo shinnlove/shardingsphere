@@ -22,6 +22,7 @@ import lombok.Setter;
 import org.apache.shardingsphere.transaction.api.TransactionType;
 
 /**
+ * Proxy 后端执行中的{@code TransactionStatus}，保存{@code inTransaction}。
  * Transaction status.
  */
 @Getter
@@ -31,9 +32,10 @@ public final class TransactionStatus {
     private volatile boolean inTransaction;
     
     /**
+     * 最终按 {@code inTransaction && TransactionType.BASE != transactionType} 判断。
      * Judge whether in connection held transaction.
      *
-     * @param transactionType transaction type
+     * @param transactionType 事务类型 (transaction type)
      * @return is in connection held transaction or not
      */
     public boolean isInConnectionHeldTransaction(final TransactionType transactionType) {

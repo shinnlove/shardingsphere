@@ -23,6 +23,7 @@ import org.apache.shardingsphere.data.pipeline.core.ingest.position.IngestPositi
 import org.apache.shardingsphere.data.pipeline.postgresql.ingest.incremental.wal.decode.BaseLogSequenceNumber;
 
 /**
+ * 由 {@link WALEventConverter#createDataRecord} 构造。调用方可通过 {@link IngestPosition} 的契约使用该实现。
  * WAL position.
  */
 @RequiredArgsConstructor
@@ -31,6 +32,9 @@ public final class WALPosition implements IngestPosition {
     
     private final BaseLogSequenceNumber logSequenceNumber;
     
+    /**
+     * 取 {@code logSequenceNumber.asString} 的返回值作为本次调用结果.
+     */
     @Override
     public String toString() {
         return logSequenceNumber.asString();

@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import java.util.Optional;
 
 /**
+ * 解析后的 DistSQL 语句节点 {@code RefreshDatabaseMetaDataStatement}。解析结果中的{@code databaseName}、{@code force} 由这个节点保存。
  * Refresh database meta data statement.
  */
 @RequiredArgsConstructor
@@ -35,6 +36,7 @@ public final class RefreshDatabaseMetaDataStatement extends UpdatableRALStatemen
     private final boolean force;
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get database name.
      *
      * @return database name

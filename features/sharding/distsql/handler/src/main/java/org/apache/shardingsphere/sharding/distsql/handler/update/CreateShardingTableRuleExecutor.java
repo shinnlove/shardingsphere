@@ -35,6 +35,7 @@ import java.util.Collections;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link CreateShardingTableRuleStatement} 对应的 DistSQL 更新操作。通过 {@link org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor} 的 SPI 描述文件注册。
  * Create sharding table rule executor.
  */
 @Setter
@@ -44,12 +45,22 @@ public final class CreateShardingTableRuleExecutor implements DatabaseRuleCreate
     
     private ShardingRule rule;
     
+    /**
+     * 执行更新前的规则约束检查.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#checkBeforeUpdate
+     */
     @Override
     public void checkBeforeUpdate(final CreateShardingTableRuleStatement sqlStatement) {
         ShardingTableRuleStatementChecker.checkCreation(database, sqlStatement.getRules(), sqlStatement.isIfNotExists(), null == rule ? null : rule.getConfiguration());
         checkUniqueActualDataNodes(sqlStatement);
     }
     
+    /**
+     * 检查唯一实际实际数据节点集合.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private void checkUniqueActualDataNodes(final CreateShardingTableRuleStatement sqlStatement) {
         if (null == rule) {
             ShardingTableRuleStatementChecker.checkToBeAddedDataNodes(ShardingTableRuleStatementConverter.convertDataNodes(sqlStatement.getRules()));
@@ -62,16 +73,30 @@ public final class CreateShardingTableRuleExecutor implements DatabaseRuleCreate
         rule.getShardingRuleChecker().checkToBeAddedDataNodes(ShardingTableRuleStatementConverter.convertDataNodes(sqlStatement.getRules()), false);
     }
     
+    /**
+     * 此方法实现 {@link DatabaseRuleCreateExecutor#buildToBeCreatedRuleConfiguration} 定义的契约.
+     */
     @Override
     public ShardingRuleConfiguration buildToBeCreatedRuleConfiguration(final CreateShardingTableRuleStatement sqlStatement) {
         return ShardingTableRuleStatementConverter.convert(sqlStatement.getRules());
     }
     
+    /**
+     * 上层入口见 {@link #checkUniqueActualDataNodes}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 结果集合，元素类型为 {@code String}
+     */
     private Collection<String> getDuplicatedRuleNames(final CreateShardingTableRuleStatement sqlStatement) {
         Collection<String> currentShardingTables = null == rule ? Collections.emptyList() : getCurrentShardingTables();
         return sqlStatement.getRules().stream().map(AbstractTableRuleSegment::getLogicTable).filter(currentShardingTables::contains).collect(Collectors.toSet());
     }
     
+    /**
+     * 取得当前分片表集合.
+     *
+     * @return 当前分片表集合
+     */
     private Collection<String> getCurrentShardingTables() {
         Collection<String> result = new CaseInsensitiveSet<>();
         result.addAll(rule.getConfiguration().getTables().stream().map(ShardingTableRuleConfiguration::getLogicTable).collect(Collectors.toSet()));
@@ -79,11 +104,21 @@ public final class CreateShardingTableRuleExecutor implements DatabaseRuleCreate
         return result;
     }
     
+    /**
+     * 适用的规则类型为 {@code ShardingRule.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.aware.DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<ShardingRule> getRuleClass() {
         return ShardingRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code CreateShardingTableRuleStatement.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#getType
+     */
     @Override
     public Class<CreateShardingTableRuleStatement> getType() {
         return CreateShardingTableRuleStatement.class;

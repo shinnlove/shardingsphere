@@ -24,6 +24,7 @@ import org.apache.shardingsphere.infra.route.context.RouteUnit;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.rewrite.engine.RouteSQLRewriteEngine#rewrite} 构造。调用方可通过 {@link SQLRewriteResult} 的契约使用该实现。
  * Route SQL rewrite result.
  */
 @RequiredArgsConstructor

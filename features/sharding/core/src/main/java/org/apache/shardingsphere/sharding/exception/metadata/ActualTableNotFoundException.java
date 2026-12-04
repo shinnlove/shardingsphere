@@ -21,12 +21,19 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.sharding.exception.ShardingSQLException;
 
 /**
+ * 在 数据分片 路径上报告 {@code ActualTableNotFound} 错误。可从 {@link org.apache.shardingsphere.sharding.rule.BindingTableRule#getBindingActualTable} 的构造位置查看触发条件。
  * Actual table not found exception.
  */
 public final class ActualTableNotFoundException extends ShardingSQLException {
     
     private static final long serialVersionUID = -5008645813201488531L;
     
+    /**
+     * 以 {@code XOpenSQLState.NOT_FOUND} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param dataSourceName 数据源名称
+     * @param tableName 表名
+     */
     public ActualTableNotFoundException(final String dataSourceName, final String tableName) {
         super(XOpenSQLState.NOT_FOUND, 4, "Actual table '%s.%s' is not in table rule configuration.", dataSourceName, tableName);
     }

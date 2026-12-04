@@ -24,6 +24,7 @@ import lombok.RequiredArgsConstructor;
 import java.util.Collection;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.connector.core.metadata.database.metadata.DialectDatabaseMetaData#getTransactionOption} 构造。
  * Dialect transaction option.
  */
 @RequiredArgsConstructor
@@ -48,6 +49,7 @@ public final class DialectTransactionOption {
     private final Collection<String> xaDriverClassNames;
     
     /**
+     * 返回当前保存的 {@code ddlCommitPolicy}。
      * Get DDL commit policy.
      *
      * @return DDL commit policy

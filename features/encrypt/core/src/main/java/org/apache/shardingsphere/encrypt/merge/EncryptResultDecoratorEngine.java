@@ -33,10 +33,16 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DA
 import java.util.Optional;
 
 /**
+ * 通过 {@link org.apache.shardingsphere.infra.merge.engine.ResultProcessEngine} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code EncryptRule.class}。
  * Result decorator engine for encrypt.
  */
 public final class EncryptResultDecoratorEngine implements ResultDecoratorEngine<EncryptRule> {
     
+    /**
+     * 本方法包含 {@link EncryptDQLResultDecorator}、{@link EncryptDALResultDecorator} 的构造逻辑.
+     *
+     * @see ResultDecoratorEngine#newInstance
+     */
     @Override
     public Optional<ResultDecorator> newInstance(final ShardingSphereMetaData metaData,
                                                  final ShardingSphereDatabase database, final ConfigurationProperties props, final SQLStatementContext sqlStatementContext) {
@@ -49,11 +55,21 @@ public final class EncryptResultDecoratorEngine implements ResultDecoratorEngine
         return Optional.empty();
     }
     
+    /**
+     * 排序值为 {@code EncryptOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return EncryptOrder.ORDER;
     }
     
+    /**
+     * 匹配的目标类型为 {@code EncryptRule.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<EncryptRule> getTypeClass() {
         return EncryptRule.class;

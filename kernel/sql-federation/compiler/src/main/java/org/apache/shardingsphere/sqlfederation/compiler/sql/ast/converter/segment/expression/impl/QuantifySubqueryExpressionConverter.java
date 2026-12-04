@@ -24,15 +24,17 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.Quan
 import org.apache.shardingsphere.sqlfederation.compiler.sql.ast.converter.statement.type.SelectStatementConverter;
 
 /**
+ * 从 {@link #convert} 可进入联邦查询的处理逻辑。
  * Quantify subquery expression converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class QuantifySubqueryExpressionConverter {
     
     /**
+     * 由 {@link SelectStatementConverter} 发起调用，最终取 {@code convert} 的结果，返回类型为 {@code SqlNode}.
      * Convert quantify subquery expression to SQL node.
      *
-     * @param expression quantify subquery expression
+     * @param expression 表达式 (quantify subquery expression)
      * @return SQL node
      */
     public static SqlNode convert(final QuantifySubqueryExpression expression) {

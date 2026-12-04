@@ -283,6 +283,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitParameterMarker} 处理 {@code ParameterMarker} 语法分支。
  * Statement visitor for MySQL.
  */
 @RequiredArgsConstructor
@@ -293,11 +294,17 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
     
     private final Collection<ParameterMarkerSegment> parameterMarkerSegments = new LinkedList<>();
     
+    /**
+     * 访问 {@code ParameterMarker} 语法节点，构造 {@code ParameterMarkerValue}.
+     */
     @Override
     public final ASTNode visitParameterMarker(final ParameterMarkerContext ctx) {
         return new ParameterMarkerValue(parameterMarkerSegments.size(), ParameterMarkerType.QUESTION);
     }
     
+    /**
+     * 访问 {@code Literals} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public final ASTNode visitLiterals(final LiteralsContext ctx) {
         if (null != ctx.stringLiterals()) {
@@ -324,6 +331,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         throw new IllegalStateException("Literals must have string, number, dateTime, hex, bit, boolean or null.");
     }
     
+    /**
+     * 访问 {@code StringLiterals} 语法节点，构造 {@code StringLiteralValue}.
+     */
     @Override
     public final ASTNode visitStringLiterals(final StringLiteralsContext ctx) {
         if (!ctx.string_().isEmpty()) {
@@ -332,16 +342,25 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return new StringLiteralValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code String_} 语法节点，构造 {@code StringLiteralValue}.
+     */
     @Override
     public ASTNode visitString_(final String_Context ctx) {
         return new StringLiteralValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code NumberLiterals} 语法节点，构造 {@code NumberLiteralValue}.
+     */
     @Override
     public final ASTNode visitNumberLiterals(final NumberLiteralsContext ctx) {
         return new NumberLiteralValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code TemporalLiterals} 语法节点，构造 {@code TemporalLiteralValue}.
+     */
     @Override
     public ASTNode visitTemporalLiterals(final TemporalLiteralsContext ctx) {
         String temporalType;
@@ -355,38 +374,59 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return new TemporalLiteralValue(temporalType, ctx.textString().getText());
     }
     
+    /**
+     * 访问 {@code HexadecimalLiterals} 语法节点，构造 {@code OtherLiteralValue}.
+     */
     @Override
     public final ASTNode visitHexadecimalLiterals(final HexadecimalLiteralsContext ctx) {
         // TODO deal with hexadecimalLiterals
         return new OtherLiteralValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code BitValueLiterals} 语法节点，构造 {@code OtherLiteralValue}.
+     */
     @Override
     public final ASTNode visitBitValueLiterals(final BitValueLiteralsContext ctx) {
         // TODO deal with bitValueLiterals
         return new OtherLiteralValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code BooleanLiterals} 语法节点，构造 {@code BooleanLiteralValue}.
+     */
     @Override
     public final ASTNode visitBooleanLiterals(final BooleanLiteralsContext ctx) {
         return new BooleanLiteralValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code NullValueLiterals} 语法节点，构造 {@code NullLiteralValue}.
+     */
     @Override
     public final ASTNode visitNullValueLiterals(final NullValueLiteralsContext ctx) {
         return new NullLiteralValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code Identifier} 语法节点，构造 {@code IdentifierValue}.
+     */
     @Override
     public final ASTNode visitIdentifier(final IdentifierContext ctx) {
         return new IdentifierValue(ctx.getText());
     }
     
+    /**
+     * 访问 {@code DatabaseName} 语法节点，构造 {@code DatabaseSegment}.
+     */
     @Override
     public final ASTNode visitDatabaseName(final DatabaseNameContext ctx) {
         return new DatabaseSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (IdentifierValue) visit(ctx.identifier()));
     }
     
+    /**
+     * 访问 {@code TableName} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     */
     @Override
     public final ASTNode visitTableName(final TableNameContext ctx) {
         SimpleTableSegment result = new SimpleTableSegment(new TableNameSegment(ctx.name().getStart().getStartIndex(),
@@ -398,6 +438,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code ViewName} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     */
     @Override
     public final ASTNode visitViewName(final ViewNameContext ctx) {
         SimpleTableSegment result = new SimpleTableSegment(new TableNameSegment(ctx.identifier().getStart().getStartIndex(),
@@ -409,16 +452,28 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code Owner} 语法节点，构造 {@code OwnerSegment}.
+     */
     @Override
     public final ASTNode visitOwner(final OwnerContext ctx) {
         return new OwnerSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (IdentifierValue) visit(ctx.identifier()));
     }
     
+    /**
+     * 访问 {@code FunctionName} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitFunctionName(final FunctionNameContext ctx) {
         return createFunctionSegment(ctx);
     }
     
+    /**
+     * 创建函数片段.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private FunctionSegment createFunctionSegment(final FunctionNameContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), ctx.identifier().IDENTIFIER_().getText(), ctx.getText());
         if (null != ctx.owner()) {
@@ -427,17 +482,26 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code ColumnName} 语法节点，构造 {@code ColumnSegment}.
+     */
     @Override
     public final ASTNode visitColumnName(final ColumnNameContext ctx) {
         return new ColumnSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (IdentifierValue) visit(ctx.identifier()));
     }
     
+    /**
+     * 访问 {@code IndexName} 语法节点，构造 {@code IndexNameSegment}、{@code IndexSegment}.
+     */
     @Override
     public final ASTNode visitIndexName(final IndexNameContext ctx) {
         IndexNameSegment indexName = new IndexNameSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), (IdentifierValue) visit(ctx.identifier()));
         return new IndexSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), indexName);
     }
     
+    /**
+     * 访问 {@code TableList} 语法节点，构造 {@code CollectionValue}.
+     */
     @Override
     public ASTNode visitTableList(final TableListContext ctx) {
         CollectionValue<SimpleTableSegment> result = new CollectionValue<>();
@@ -447,6 +511,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code ViewNames} 语法节点，构造 {@code CollectionValue}.
+     */
     @Override
     public final ASTNode visitViewNames(final ViewNamesContext ctx) {
         CollectionValue<SimpleTableSegment> result = new CollectionValue<>();
@@ -456,6 +523,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code ColumnNames} 语法节点，构造 {@code CollectionValue}.
+     */
     @Override
     public final ASTNode visitColumnNames(final ColumnNamesContext ctx) {
         CollectionValue<ColumnSegment> result = new CollectionValue<>();
@@ -465,6 +535,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code Expr} 语法节点，构造 {@code NotExpression}.
+     */
     @Override
     public final ASTNode visitExpr(final ExprContext ctx) {
         if (null != ctx.booleanPrimary()) {
@@ -482,6 +555,13 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return new NotExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), (ExpressionSegment) visit(ctx.expr(0)), false);
     }
     
+    /**
+     * 处理 {@code createBinaryOperationExpression} 时使用 {@link BinaryOperationExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param operator 运算符
+     * @return {@code BinaryOperationExpression} 类型的结果
+     */
     private BinaryOperationExpression createBinaryOperationExpression(final ExprContext ctx, final String operator) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.expr(0));
         ExpressionSegment right = (ExpressionSegment) visit(ctx.expr(1));
@@ -489,6 +569,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return new BinaryOperationExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, operator, text);
     }
     
+    /**
+     * 访问 {@code BooleanPrimary} 语法节点，构造 {@code LiteralExpressionSegment}、{@code BinaryOperationExpression}.
+     */
     @Override
     public final ASTNode visitBooleanPrimary(final BooleanPrimaryContext ctx) {
         if (null != ctx.IS()) {
@@ -537,6 +620,12 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return visit(ctx.predicate());
     }
     
+    /**
+     * 处理 {@code createAssignmentSegment} 时使用 {@link BinaryOperationExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code ASTNode} 类型的结果
+     */
     private ASTNode createAssignmentSegment(final BooleanPrimaryContext ctx) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.booleanPrimary());
         ExpressionSegment right = (ExpressionSegment) visit(ctx.predicate());
@@ -545,6 +634,12 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return new BinaryOperationExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, operator, text);
     }
     
+    /**
+     * 处理 {@code createCompareSegment} 时使用 {@link BinaryOperationExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code ASTNode} 类型的结果
+     */
     private ASTNode createCompareSegment(final BooleanPrimaryContext ctx) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.booleanPrimary());
         ExpressionSegment right;
@@ -558,6 +653,12 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return new BinaryOperationExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, operator, text);
     }
     
+    /**
+     * 处理 {@code createRightExpression} 时使用 {@link SubqueryExpressionSegment}、{@link SubquerySegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code ExpressionSegment} 类型的结果
+     */
     private ExpressionSegment createRightExpression(final BooleanPrimaryContext ctx) {
         SubqueryExpressionSegment result = new SubqueryExpressionSegment(
                 new SubquerySegment(ctx.subquery().start.getStartIndex(), ctx.subquery().stop.getStopIndex(), (SelectStatement) visit(ctx.subquery()), getOriginalText(ctx.subquery())));
@@ -570,6 +671,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         }
     }
     
+    /**
+     * 访问 {@code Predicate} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public final ASTNode visitPredicate(final PredicateContext ctx) {
         if (null != ctx.IN()) {
@@ -590,6 +694,12 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return visit(ctx.bitExpr(0));
     }
     
+    /**
+     * 创建中片段.构造过程使用 {@link SubqueryExpressionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code InExpression} 类型的结果
+     */
     private InExpression createInSegment(final PredicateContext ctx) {
         boolean not = null != ctx.NOT();
         ExpressionSegment left = (ExpressionSegment) visit(ctx.bitExpr(0));
@@ -606,6 +716,12 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return new InExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, not);
     }
     
+    /**
+     * 处理 {@code createBinaryOperationExpressionFromLike} 时使用 {@link ListExpression}、{@link BinaryOperationExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code BinaryOperationExpression} 类型的结果
+     */
     private BinaryOperationExpression createBinaryOperationExpressionFromLike(final PredicateContext ctx) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.bitExpr(0));
         String operator;
@@ -625,6 +741,12 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return new BinaryOperationExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, operator, text);
     }
     
+    /**
+     * 处理 {@code createBinaryOperationExpressionFromRegexp} 时使用 {@link BinaryOperationExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code BinaryOperationExpression} 类型的结果
+     */
     private BinaryOperationExpression createBinaryOperationExpressionFromRegexp(final PredicateContext ctx) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.bitExpr(0));
         ExpressionSegment right = (ExpressionSegment) visit(ctx.bitExpr(1));
@@ -633,6 +755,12 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return new BinaryOperationExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, operator, text);
     }
     
+    /**
+     * 处理 {@code createBinaryOperationExpressionFromRlike} 时使用 {@link BinaryOperationExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code BinaryOperationExpression} 类型的结果
+     */
     private BinaryOperationExpression createBinaryOperationExpressionFromRlike(final PredicateContext ctx) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.bitExpr(0));
         ExpressionSegment right = (ExpressionSegment) visit(ctx.bitExpr(1));
@@ -641,6 +769,12 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return new BinaryOperationExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, operator, text);
     }
     
+    /**
+     * 处理 {@code createBetweenSegment} 时使用 {@link BetweenExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code BetweenExpression} 类型的结果
+     */
     private BetweenExpression createBetweenSegment(final PredicateContext ctx) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.bitExpr(0));
         ExpressionSegment between = (ExpressionSegment) visit(ctx.bitExpr(1));
@@ -649,6 +783,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return new BetweenExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, between, and, not);
     }
     
+    /**
+     * 访问 {@code BitExpr} 语法节点，构造 {@code BinaryOperationExpression}.
+     */
     @Override
     public final ASTNode visitBitExpr(final BitExprContext ctx) {
         if (null != ctx.simpleExpr()) {
@@ -661,6 +798,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return new BinaryOperationExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, operator, text);
     }
     
+    /**
+     * 访问 {@code SimpleExpr} 语法节点，构造 {@code SubquerySegment}、{@code ExistsSubqueryExpression}.
+     */
     @Override
     public final ASTNode visitSimpleExpr(final SimpleExprContext ctx) {
         int startIndex = ctx.start.getStartIndex();
@@ -724,6 +864,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return visitRemainSimpleExpr(ctx);
     }
     
+    /**
+     * 访问 {@code ColumnRef} 语法节点，构造 {@code ColumnSegment}、{@code OwnerSegment}.
+     */
     @Override
     public ASTNode visitColumnRef(final ColumnRefContext ctx) {
         int identifierCount = ctx.identifier().size();
@@ -742,11 +885,17 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 将 {@code Subquery} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitSubquery(final SubqueryContext ctx) {
         return visit(ctx.queryExpressionParens());
     }
     
+    /**
+     * 访问 {@code QueryExpressionParens} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitQueryExpressionParens(final QueryExpressionParensContext ctx) {
         if (null != ctx.queryExpressionParens()) {
@@ -760,6 +909,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code LockClauseList} 语法节点，构造 {@code LockSegment}.
+     */
     @Override
     public ASTNode visitLockClauseList(final LockClauseListContext ctx) {
         LockSegment result = new LockSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex());
@@ -771,6 +923,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code QueryExpression} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitQueryExpression(final QueryExpressionContext ctx) {
         WithSegment with = null == ctx.withClause() ? null : (WithSegment) visit(ctx.withClause());
@@ -793,6 +948,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return selectStatementBuilder.build();
     }
     
+    /**
+     * 访问 {@code SelectWithInto} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitSelectWithInto(final SelectWithIntoContext ctx) {
         if (null != ctx.selectWithInto()) {
@@ -816,6 +974,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return selectStatementBuilder.build();
     }
     
+    /**
+     * 访问 {@code SelectIntoExpression} 语法节点，构造 {@code OutfileSegment}.
+     */
     @Override
     public ASTNode visitSelectIntoExpression(final SelectIntoExpressionContext ctx) {
         if (null == ctx.OUTFILE() && null == ctx.DUMPFILE()) {
@@ -828,6 +989,12 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
                 null, null, characterSet, columns, lines);
     }
     
+    /**
+     * 处理 {@code createOutfileColumnsSegment} 时使用 {@link OutfileColumnsSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code OutfileColumnsSegment} 类型的结果
+     */
     private OutfileColumnsSegment createOutfileColumnsSegment(final SelectIntoExpressionContext ctx) {
         int startIndex = ctx.selectFieldsInto(0).getStart().getStartIndex();
         int stopIndex = ctx.selectFieldsInto(ctx.selectFieldsInto().size() - 1).getStop().getStopIndex();
@@ -848,6 +1015,12 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return new OutfileColumnsSegment(startIndex, stopIndex, terminatedBy, enclosedBy, escapedBy, optionallyEnclosed);
     }
     
+    /**
+     * 处理 {@code createOutfileLinesSegment} 时使用 {@link OutfileLinesSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code OutfileLinesSegment} 类型的结果
+     */
     private OutfileLinesSegment createOutfileLinesSegment(final SelectIntoExpressionContext ctx) {
         int startIndex = ctx.selectLinesInto(0).getStart().getStartIndex();
         int stopIndex = ctx.selectLinesInto(ctx.selectLinesInto().size() - 1).getStop().getStopIndex();
@@ -863,6 +1036,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return new OutfileLinesSegment(startIndex, stopIndex, startingBy, terminatedBy);
     }
     
+    /**
+     * 访问 {@code WithClause} 语法节点，构造 {@code WithSegment}.
+     */
     @Override
     public ASTNode visitWithClause(final WithClauseContext ctx) {
         Collection<CommonTableExpressionSegment> commonTableExpressions = new LinkedList<>();
@@ -872,6 +1048,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return new WithSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), commonTableExpressions, null != ctx.RECURSIVE());
     }
     
+    /**
+     * 访问 {@code CteClause} 语法节点，构造 {@code CommonTableExpressionSegment}、{@code SubquerySegment}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitCteClause(final CteClauseContext ctx) {
@@ -884,6 +1063,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code QueryExpressionBody} 语法节点，构造 {@code SubquerySegment}.
+     */
     @Override
     public ASTNode visitQueryExpressionBody(final QueryExpressionBodyContext ctx) {
         if (1 == ctx.getChildCount() && ctx.getChild(0) instanceof QueryPrimaryContext) {
@@ -898,6 +1080,13 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return visit(ctx.queryExpressionParens());
     }
     
+    /**
+     * 处理 {@code createCombineSegment} 时使用 {@link SubquerySegment}、{@link CombineSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param left left
+     * @return {@code CombineSegment} 类型的结果
+     */
     private CombineSegment createCombineSegment(final QueryExpressionBodyContext ctx, final SubquerySegment left) {
         CombineType combineType;
         if (null != ctx.EXCEPT()) {
@@ -912,6 +1101,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return new CombineSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), left, combineType, right);
     }
     
+    /**
+     * 访问 {@code QuerySpecification} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     */
     @Override
     public ASTNode visitQuerySpecification(final QuerySpecificationContext ctx) {
         ProjectionsSegment projections = (ProjectionsSegment) visit(ctx.projections());
@@ -959,6 +1151,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
                 .outfile(outfile).build();
     }
     
+    /**
+     * 访问 {@code TableValueConstructor} 语法节点，构造 {@code ValuesExpression}、{@code ProjectionsSegment}.
+     */
     @Override
     public ASTNode visitTableValueConstructor(final TableValueConstructorContext ctx) {
         int startIndex = ctx.getStart().getStartIndex();
@@ -970,6 +1165,12 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return SelectStatement.builder().databaseType(databaseType).projections(projections).build();
     }
     
+    /**
+     * 处理 {@code createRowConstructorList} 时使用 {@link InsertValuesSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private Collection<InsertValuesSegment> createRowConstructorList(final RowConstructorListContext ctx) {
         Collection<InsertValuesSegment> result = new LinkedList<>();
         for (int index = 0; index < ctx.assignmentValues().size(); index++) {
@@ -980,6 +1181,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code TableStatement} 语法节点，构造 {@code ProjectionsSegment}、{@code ShorthandProjectionSegment}.
+     */
     @Override
     public ASTNode visitTableStatement(final TableStatementContext ctx) {
         ProjectionsSegment projections = new ProjectionsSegment(ctx.start.getStartIndex(), ctx.start.getStartIndex());
@@ -987,12 +1191,18 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return SelectStatement.builder().databaseType(databaseType).projections(projections).from((SimpleTableSegment) visit(ctx.tableName())).build();
     }
     
+    /**
+     * 访问 {@code HavingClause} 语法节点，构造 {@code HavingSegment}.
+     */
     @Override
     public ASTNode visitHavingClause(final HavingClauseContext ctx) {
         ExpressionSegment expr = (ExpressionSegment) visit(ctx.expr());
         return new HavingSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), expr);
     }
     
+    /**
+     * 访问 {@code IntervalExpression} 语法节点，构造 {@code IntervalExpression}.
+     */
     @Override
     public final ASTNode visitIntervalExpression(final IntervalExpressionContext ctx) {
         IntervalUnit intervalUnit = IntervalUnit.valueOf(ctx.intervalValue().intervalUnit().getText().toUpperCase());
@@ -1000,6 +1210,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
                 getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code FunctionCall} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public final ASTNode visitFunctionCall(final FunctionCallContext ctx) {
         if (null != ctx.aggregationFunction()) {
@@ -1023,6 +1236,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         throw new IllegalStateException("FunctionCallContext must have aggregationFunction, regularFunction, specialFunction, jsonFunction, udfFunction or specialAnalysisFunction.");
     }
     
+    /**
+     * 访问 {@code UdfFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitUdfFunction(final UdfFunctionContext ctx) {
         FunctionSegment functionName = createFunctionSegment(ctx.functionName());
@@ -1036,12 +1252,18 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code SpecialAnalysisFunction} 语法节点，构造 {@code ExpressionProjectionSegment}.
+     */
     @Override
     public ASTNode visitSpecialAnalysisFunction(final SpecialAnalysisFunctionContext ctx) {
         return null == ctx.geomCollectionFunction() ? new ExpressionProjectionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), getOriginalText(ctx))
                 : visit(ctx.geomCollectionFunction());
     }
     
+    /**
+     * 访问 {@code GeomCollectionFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitGeomCollectionFunction(final GeomCollectionFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.GEOMCOLLECTION().getText(), getOriginalText(ctx));
@@ -1051,6 +1273,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code AggregationFunction} 语法节点，构造 {@code ExpressionProjectionSegment}.
+     */
     @Override
     public final ASTNode visitAggregationFunction(final AggregationFunctionContext ctx) {
         String aggregationType = ctx.aggregationFunctionName().getText();
@@ -1059,11 +1284,17 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
                 : new ExpressionProjectionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code SeparatorName} 语法节点，构造 {@code StringLiteralValue}.
+     */
     @Override
     public ASTNode visitSeparatorName(final SeparatorNameContext ctx) {
         return new StringLiteralValue(ctx.string_().getText());
     }
     
+    /**
+     * 访问 {@code JsonFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public final ASTNode visitJsonFunction(final JsonFunctionContext ctx) {
         JsonFunctionNameContext functionNameContext = ctx.jsonFunctionName();
@@ -1085,6 +1316,13 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 处理 {@code createJsonSeparatorFunction} 时使用 {@link FunctionSegment}、{@link LiteralExpressionSegment}.
+     *
+     * @param functionName 函数名称
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private FunctionSegment createJsonSeparatorFunction(final String functionName, final JsonFunctionContext ctx) {
         FunctionSegment result;
         result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), functionName, getOriginalText(ctx));
@@ -1093,6 +1331,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code JsonTableFunction} 语法节点，构造 {@code FunctionSegment}、{@code LiteralExpressionSegment}.
+     */
     @Override
     public final ASTNode visitJsonTableFunction(final JsonTableFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.JSON_TABLE().getText(), getOriginalText(ctx));
@@ -1103,6 +1344,13 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 处理 {@code createAggregationSegment} 时使用 {@link StringLiteralValue}、{@link AggregationDistinctProjectionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param aggregationType aggregation type
+     * @return 结果
+     */
     private ASTNode createAggregationSegment(final AggregationFunctionContext ctx, final String aggregationType) {
         AggregationType type = AggregationType.valueOf(aggregationType.toUpperCase());
         String separator = null;
@@ -1123,6 +1371,12 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * {@code exprList}为空时返回 {@code Collections.emptyList()}.
+     *
+     * @param exprList expr list
+     * @return 表达式集合
+     */
     protected Collection<ExpressionSegment> getExpressions(final List<ExprContext> exprList) {
         if (null == exprList) {
             return Collections.emptyList();
@@ -1134,10 +1388,19 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 从 {@code ctx.aggregationExpression().getText()} 取得结果.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code String} 类型的结果
+     */
     private String getDistinctExpression(final AggregationFunctionContext ctx) {
         return ctx.aggregationExpression().getText();
     }
     
+    /**
+     * 访问 {@code WindowClause} 语法节点，构造 {@code WindowSegment}.
+     */
     @Override
     public ASTNode visitWindowClause(final WindowClauseContext ctx) {
         WindowSegment result = new WindowSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex());
@@ -1147,6 +1410,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code WindowItem} 语法节点，构造 {@code WindowItemSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitWindowItem(final WindowItemContext ctx) {
         WindowItemSegment result = new WindowItemSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex());
@@ -1158,6 +1424,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code WindowSpecification} 语法节点，构造 {@code WindowItemSegment}、{@code CommonExpressionSegment}.
+     */
     @Override
     public ASTNode visitWindowSpecification(final WindowSpecificationContext ctx) {
         WindowItemSegment result = new WindowItemSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex());
@@ -1176,6 +1445,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code OverClause} 语法节点，构造 {@code WindowItemSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitOverClause(final OverClauseContext ctx) {
         WindowItemSegment result = new WindowItemSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex());
@@ -1190,6 +1462,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code WindowFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitWindowFunction(final WindowFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.funcName.getText(), getOriginalText(ctx));
@@ -1210,6 +1485,12 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 当前语法规则的解析上下文为空时提前结束本次处理.
+     *
+     * @param parameters 参数列表
+     * @param ctx 当前语法规则的解析上下文
+     */
     private void appendLeadLagParameters(final Collection<ExpressionSegment> parameters, final LeadLagInfoContext ctx) {
         if (null == ctx) {
             return;
@@ -1229,6 +1510,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         }
     }
     
+    /**
+     * 访问 {@code WindowingClause} 语法节点，构造 {@code WindowItemSegment}.
+     */
     @Override
     public ASTNode visitWindowingClause(final WindowingClauseContext ctx) {
         WindowItemSegment result = new WindowItemSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex());
@@ -1244,6 +1528,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code SpecialFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public final ASTNode visitSpecialFunction(final SpecialFunctionContext ctx) {
         if (null != ctx.groupConcatFunction()) {
@@ -1294,6 +1581,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), getOriginalText(ctx), getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code GroupConcatFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public final ASTNode visitGroupConcatFunction(final GroupConcatFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.GROUP_CONCAT().getText(), getOriginalText(ctx));
@@ -1303,6 +1593,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code GroupingFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public final ASTNode visitGroupingFunction(final GroupingFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.GROUPING().getText(), getOriginalText(ctx));
@@ -1310,6 +1603,14 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #visitGroupConcatFunction}.
+     *
+     * @param parseTree parse tree
+     * @param clazz clazz
+     * @param <T> 此调用使用的类型参数
+     * @return 结果
+     */
     private <T extends ParseTree> Collection<T> getTargetRuleContextFromParseTree(final ParseTree parseTree, final Class<? extends T> clazz) {
         Collection<T> result = new LinkedList<>();
         for (int index = 0; index < parseTree.getChildCount(); index++) {
@@ -1323,6 +1624,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code CastFunction} 语法节点，构造 {@code FunctionSegment}、{@code DataTypeSegment}.
+     */
     @Override
     public final ASTNode visitCastFunction(final CastFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.CAST().getText(), getOriginalText(ctx));
@@ -1346,6 +1650,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code CastType} 语法节点，构造 {@code DataTypeSegment}.
+     */
     @Override
     public ASTNode visitCastType(final CastTypeContext ctx) {
         DataTypeSegment result = new DataTypeSegment();
@@ -1363,6 +1670,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code ConvertFunction} 语法节点，构造 {@code FunctionSegment}、{@code LiteralExpressionSegment}.
+     */
     @Override
     public final ASTNode visitConvertFunction(final ConvertFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.CONVERT().getText(), getOriginalText(ctx));
@@ -1375,6 +1685,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code CharsetName} 语法节点，构造 {@code LiteralExpressionSegment}.
+     */
     @Override
     public ASTNode visitCharsetName(final CharsetNameContext ctx) {
         String charsetName = "";
@@ -1388,6 +1701,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return new LiteralExpressionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), charsetName);
     }
     
+    /**
+     * 访问 {@code PositionFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public final ASTNode visitPositionFunction(final PositionFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.POSITION().getText(), getOriginalText(ctx));
@@ -1396,6 +1712,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code SubstringFunction} 语法节点，构造 {@code FunctionSegment}、{@code LiteralExpressionSegment}.
+     */
     @Override
     public final ASTNode visitSubstringFunction(final SubstringFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), getFunctionName(ctx), getOriginalText(ctx));
@@ -1411,6 +1730,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code ExtractFunction} 语法节点，构造 {@code FunctionSegment}、{@code IntervalUnitExpression}.
+     */
     @Override
     public final ASTNode visitExtractFunction(final ExtractFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.EXTRACT().getText(), getOriginalText(ctx));
@@ -1420,6 +1742,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code CharFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public final ASTNode visitCharFunction(final CharFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.CHAR().getText(), getOriginalText(ctx));
@@ -1430,6 +1755,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code TrimFunction} 语法节点，构造 {@code FunctionSegment}、{@code LiteralExpressionSegment}.
+     */
     @Override
     public final ASTNode visitTrimFunction(final TrimFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.TRIM().getText(), getOriginalText(ctx));
@@ -1451,6 +1779,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code WeightStringFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public final ASTNode visitWeightStringFunction(final WeightStringFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.WEIGHT_STRING().getText(), getOriginalText(ctx));
@@ -1458,6 +1789,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code ValuesFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public final ASTNode visitValuesFunction(final ValuesFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.VALUES().getText(), getOriginalText(ctx));
@@ -1468,11 +1802,17 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code CurrentUserFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public final ASTNode visitCurrentUserFunction(final CurrentUserFunctionContext ctx) {
         return new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.CURRENT_USER().getText(), getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code TimeStampAddFunction} 语法节点，构造 {@code FunctionSegment}、{@code IntervalUnitExpression}.
+     */
     @Override
     public ASTNode visitTimeStampAddFunction(final TimeStampAddFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.TIMESTAMPADD().getText(), getOriginalText(ctx));
@@ -1482,6 +1822,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code TimeStampDiffFunction} 语法节点，构造 {@code FunctionSegment}、{@code IntervalUnitExpression}.
+     */
     @Override
     public ASTNode visitTimeStampDiffFunction(final TimeStampDiffFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.TIMESTAMPDIFF().getText(), getOriginalText(ctx));
@@ -1491,11 +1834,17 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code RegularFunction} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public final ASTNode visitRegularFunction(final RegularFunctionContext ctx) {
         return null == ctx.completeRegularFunction() ? visit(ctx.shorthandRegularFunction()) : visit(ctx.completeRegularFunction());
     }
     
+    /**
+     * 访问 {@code CompleteRegularFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitCompleteRegularFunction(final CompleteRegularFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), ctx.regularFunctionName().getText(), getOriginalText(ctx));
@@ -1504,6 +1853,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code ShorthandRegularFunction} 语法节点，构造 {@code FunctionSegment}、{@code LiteralExpressionSegment}.
+     */
     @Override
     public ASTNode visitShorthandRegularFunction(final ShorthandRegularFunctionContext ctx) {
         String text = getOriginalText(ctx);
@@ -1520,6 +1872,12 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code RemainSimpleExpr} 语法节点，构造 {@code UnaryOperationExpression}、{@code RowExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code ASTNode} 类型的结果
+     */
     private ASTNode visitRemainSimpleExpr(final SimpleExprContext ctx) {
         if (null != ctx.caseExpression()) {
             return visit(ctx.caseExpression());
@@ -1566,6 +1924,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return new CommonExpressionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), text, Collections.emptyList());
     }
     
+    /**
+     * 访问 {@code CaseExpression} 语法节点，构造 {@code CaseWhenExpression}.
+     */
     @Override
     public ASTNode visitCaseExpression(final CaseExpressionContext ctx) {
         Collection<ExpressionSegment> whenExprs = new LinkedList<>();
@@ -1579,16 +1940,25 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return new CaseWhenExpression(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), caseExpr, whenExprs, thenExprs, elseExpr, getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code Variable} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitVariable(final VariableContext ctx) {
         return null == ctx.systemVariable() ? visit(ctx.userVariable()) : visit(ctx.systemVariable());
     }
     
+    /**
+     * 访问 {@code UserVariable} 语法节点，构造 {@code VariableSegment}.
+     */
     @Override
     public ASTNode visitUserVariable(final UserVariableContext ctx) {
         return new VariableSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), ctx.textOrIdentifier().getText());
     }
     
+    /**
+     * 访问 {@code SystemVariable} 语法节点，构造 {@code VariableSegment}.
+     */
     @Override
     public ASTNode visitSystemVariable(final SystemVariableContext ctx) {
         VariableSegment result = new VariableSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), ctx.rvalueSystemVariable().getText());
@@ -1598,6 +1968,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code MatchExpression} 语法节点，构造 {@code MatchAgainstExpression}.
+     */
     @Override
     public final ASTNode visitMatchExpression(final MatchExpressionContext ctx) {
         ExpressionSegment expressionSegment = (ExpressionSegment) visit(ctx.expr());
@@ -1609,6 +1982,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code DataType} 语法节点，构造 {@code DataTypeSegment}.
+     */
     @Override
     public final ASTNode visitDataType(final DataTypeContext ctx) {
         DataTypeSegment result = new DataTypeSegment();
@@ -1626,6 +2002,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code FieldLength} 语法节点，构造 {@code DataTypeLengthSegment}.
+     */
     @Override
     public ASTNode visitFieldLength(final FieldLengthContext ctx) {
         DataTypeLengthSegment result = new DataTypeLengthSegment();
@@ -1635,6 +2014,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code Precision} 语法节点，构造 {@code DataTypeLengthSegment}.
+     */
     @Override
     public ASTNode visitPrecision(final PrecisionContext ctx) {
         DataTypeLengthSegment result = new DataTypeLengthSegment();
@@ -1646,6 +2028,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code TypeDatetimePrecision} 语法节点，构造 {@code DataTypeLengthSegment}.
+     */
     @Override
     public ASTNode visitTypeDatetimePrecision(final TypeDatetimePrecisionContext ctx) {
         DataTypeLengthSegment result = new DataTypeLengthSegment();
@@ -1655,6 +2040,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code OrderByClause} 语法节点，构造 {@code OrderBySegment}.
+     */
     @Override
     public final ASTNode visitOrderByClause(final OrderByClauseContext ctx) {
         Collection<OrderByItemSegment> items = new LinkedList<>();
@@ -1664,6 +2052,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return new OrderBySegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), items);
     }
     
+    /**
+     * 访问 {@code OrderByItem} 语法节点，构造 {@code IndexOrderByItemSegment}、{@code ColumnOrderByItemSegment}.
+     */
     @Override
     public final ASTNode visitOrderByItem(final OrderByItemContext ctx) {
         OrderDirection orderDirection;
@@ -1686,6 +2077,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         }
     }
     
+    /**
+     * 访问 {@code Insert} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitInsert(final InsertContext ctx) {
         // TODO :FIXME, since there is no segment for insertValuesClause, InsertStatement is created by sub rule.
@@ -1700,6 +2094,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code InsertBody} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitInsertBody(final InsertBodyContext ctx) {
         InsertStatement result;
@@ -1723,6 +2120,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code InsertSelectClause} 语法节点，构造 {@code InsertColumnsSegment}.
+     */
     @Override
     public ASTNode visitInsertSelectClause(final InsertSelectClauseContext ctx) {
         InsertColumnsSegment insertColumns;
@@ -1738,6 +2138,12 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return InsertStatement.builder().databaseType(databaseType).insertColumns(insertColumns).insertSelect(createInsertSelectSegment(ctx)).build();
     }
     
+    /**
+     * 处理 {@code createValueReferenceFromSetRowAlias} 时使用 {@link ColumnSegment}、{@link ValueReferenceSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code ValueReferenceSegment} 类型的结果
+     */
     private ValueReferenceSegment createValueReferenceFromSetRowAlias(final SetRowAliasContext ctx) {
         AliasSegment alias = (AliasSegment) visit(ctx.alias());
         Collection<ColumnSegment> derivedColumns = null;
@@ -1752,12 +2158,21 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return new ValueReferenceSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), alias, derivedColumns);
     }
     
+    /**
+     * 创建插入查询片段.构造过程使用 {@link SubquerySegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code SubquerySegment} 类型的结果
+     */
     private SubquerySegment createInsertSelectSegment(final InsertSelectClauseContext ctx) {
         SelectStatement selectStatement = (SelectStatement) visit(ctx.select());
         selectStatement.addParameterMarkers(getParameterMarkerSegments());
         return new SubquerySegment(ctx.select().start.getStartIndex(), ctx.select().stop.getStopIndex(), selectStatement, getOriginalText(ctx.select()));
     }
     
+    /**
+     * 访问 {@code InsertValuesClause} 语法节点，构造 {@code InsertColumnsSegment}.
+     */
     @Override
     public ASTNode visitInsertValuesClause(final InsertValuesClauseContext ctx) {
         InsertColumnsSegment insertColumns;
@@ -1779,6 +2194,12 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return InsertStatement.builder().databaseType(databaseType).insertColumns(insertColumns).valueReference(valueReference).values(insertValuesSegments).build();
     }
     
+    /**
+     * 创建插入值集合片段集合.
+     *
+     * @param assignmentValuesContexts assignment values contexts
+     * @return 结果
+     */
     private Collection<InsertValuesSegment> createInsertValuesSegments(final Collection<AssignmentValuesContext> assignmentValuesContexts) {
         Collection<InsertValuesSegment> result = new LinkedList<>();
         for (AssignmentValuesContext each : assignmentValuesContexts) {
@@ -1787,6 +2208,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code RowAlias} 语法节点，构造 {@code ColumnSegment}、{@code RowAliasSegment}.
+     */
     @Override
     public ASTNode visitRowAlias(final RowAliasContext ctx) {
         AliasSegment alias = (AliasSegment) visit(ctx.alias());
@@ -1802,6 +2226,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return new RowAliasSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), alias, derivedColumns);
     }
     
+    /**
+     * 访问 {@code ValueReference} 语法节点，构造 {@code ColumnSegment}、{@code ValueReferenceSegment}.
+     */
     @Override
     public ASTNode visitValueReference(final ValueReferenceContext ctx) {
         AliasSegment alias = (AliasSegment) visit(ctx.alias());
@@ -1817,6 +2244,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return new ValueReferenceSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), alias, derivedColumns);
     }
     
+    /**
+     * 访问 {@code OnDuplicateKeyClause} 语法节点，构造 {@code OnDuplicateKeyColumnsSegment}.
+     */
     @Override
     public ASTNode visitOnDuplicateKeyClause(final OnDuplicateKeyClauseContext ctx) {
         Collection<ColumnAssignmentSegment> columns = new LinkedList<>();
@@ -1826,6 +2256,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return new OnDuplicateKeyColumnsSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), columns);
     }
     
+    /**
+     * 访问 {@code Replace} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitReplace(final ReplaceContext ctx) {
         // TODO :FIXME, since there is no segment for replaceValuesClause, ReplaceStatement is created by sub rule.
@@ -1844,6 +2277,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return actual;
     }
     
+    /**
+     * 访问 {@code ReplaceSelectClause} 语法节点，构造 {@code InsertColumnsSegment}.
+     */
     @Override
     public ASTNode visitReplaceSelectClause(final ReplaceSelectClauseContext ctx) {
         InsertColumnsSegment insertColumns;
@@ -1859,11 +2295,20 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return InsertStatement.builder().databaseType(databaseType).insertColumns(insertColumns).insertSelect(createReplaceSelectSegment(ctx)).build();
     }
     
+    /**
+     * 处理 {@code createReplaceSelectSegment} 时使用 {@link SubquerySegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code SubquerySegment} 类型的结果
+     */
     private SubquerySegment createReplaceSelectSegment(final ReplaceSelectClauseContext ctx) {
         SelectStatement selectStatement = (SelectStatement) visit(ctx.select());
         return new SubquerySegment(ctx.select().start.getStartIndex(), ctx.select().stop.getStopIndex(), selectStatement, getOriginalText(ctx.select()));
     }
     
+    /**
+     * 访问 {@code ReplaceValuesClause} 语法节点，构造 {@code InsertColumnsSegment}.
+     */
     @Override
     public ASTNode visitReplaceValuesClause(final ReplaceValuesClauseContext ctx) {
         InsertColumnsSegment insertColumns;
@@ -1881,6 +2326,12 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return InsertStatement.builder().databaseType(databaseType).insertColumns(insertColumns).values(insertValuesSegments).build();
     }
     
+    /**
+     * 创建插入语句构建器.
+     *
+     * @param insertStatement 插入语句
+     * @return {@code InsertStatement.InsertStatementBuilder} 类型的结果
+     */
     private InsertStatement.InsertStatementBuilder createInsertStatementBuilder(final InsertStatement insertStatement) {
         return InsertStatement.builder().databaseType(databaseType).table(insertStatement.getTable().orElse(null))
                 .insertColumns(insertStatement.getInsertColumns().orElse(null)).insertSelect(insertStatement.getInsertSelect().orElse(null))
@@ -1900,6 +2351,12 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         target.getComments().addAll(source.getComments());
     }
     
+    /**
+     * 创建插入各列.
+     *
+     * @param fields 字段集合
+     * @return 结果
+     */
     private List<ColumnSegment> createInsertColumns(final FieldsContext fields) {
         List<ColumnSegment> result = new LinkedList<>();
         for (InsertIdentifierContext each : fields.insertIdentifier()) {
@@ -1908,6 +2365,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code Update} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitUpdate(final UpdateContext ctx) {
         UpdateStatement.UpdateStatementBuilder result = UpdateStatement.builder().databaseType(databaseType).ignore(null != ctx.updateSpecification_().IGNORE());
@@ -1930,6 +2390,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return updateStatement;
     }
     
+    /**
+     * 访问 {@code SetAssignmentsClause} 语法节点，构造 {@code SetAssignmentSegment}.
+     */
     @Override
     public ASTNode visitSetAssignmentsClause(final SetAssignmentsClauseContext ctx) {
         Collection<ColumnAssignmentSegment> assignments = new LinkedList<>();
@@ -1939,6 +2402,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return new SetAssignmentSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), assignments);
     }
     
+    /**
+     * 访问 {@code AssignmentValues} 语法节点，构造 {@code InsertValuesSegment}.
+     */
     @Override
     public ASTNode visitAssignmentValues(final AssignmentValuesContext ctx) {
         List<ExpressionSegment> segments = new LinkedList<>();
@@ -1948,6 +2414,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return new InsertValuesSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), segments);
     }
     
+    /**
+     * 访问 {@code Assignment} 语法节点，构造 {@code ColumnAssignmentSegment}.
+     */
     @Override
     public ASTNode visitAssignment(final AssignmentContext ctx) {
         ColumnSegment column = (ColumnSegment) visit(ctx.columnRef());
@@ -1957,6 +2426,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return new ColumnAssignmentSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), columnSegments, value);
     }
     
+    /**
+     * 访问 {@code AssignmentValue} 语法节点，构造 {@code CommonExpressionSegment}.
+     */
     @Override
     public ASTNode visitAssignmentValue(final AssignmentValueContext ctx) {
         ExprContext expr = ctx.expr();
@@ -1966,11 +2438,17 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return new CommonExpressionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.getText(), Collections.emptyList());
     }
     
+    /**
+     * 访问 {@code BlobValue} 语法节点，构造 {@code StringLiteralValue}.
+     */
     @Override
     public ASTNode visitBlobValue(final BlobValueContext ctx) {
         return new StringLiteralValue(ctx.string_().getText());
     }
     
+    /**
+     * 访问 {@code Delete} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitDelete(final DeleteContext ctx) {
         DeleteStatement.DeleteStatementBuilder result = DeleteStatement.builder().databaseType(databaseType);
@@ -1999,6 +2477,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return deleteStatement;
     }
     
+    /**
+     * 访问 {@code SingleTableClause} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitSingleTableClause(final SingleTableClauseContext ctx) {
         SimpleTableSegment result = (SimpleTableSegment) visit(ctx.tableName());
@@ -2008,6 +2489,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code MultipleTablesClause} 语法节点，构造 {@code DeleteMultiTableSegment}.
+     */
     @Override
     public ASTNode visitMultipleTablesClause(final MultipleTablesClauseContext ctx) {
         DeleteMultiTableSegment result = new DeleteMultiTableSegment();
@@ -2017,6 +2501,12 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 由 {@link #visitLockClauseList} 和 {@link #visitMultipleTablesClause} 复用该处理步骤.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private List<SimpleTableSegment> generateTablesFromTableAliasRefList(final TableAliasRefListContext ctx) {
         List<SimpleTableSegment> result = new LinkedList<>();
         for (TableIdentOptWildContext each : ctx.tableIdentOptWild()) {
@@ -2025,6 +2515,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code Select} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitSelect(final SelectContext ctx) {
         SelectStatement result;
@@ -2042,6 +2535,12 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 创建查询语句构建器.
+     *
+     * @param selectStatement 选择语句
+     * @return {@code SelectStatement.SelectStatementBuilder} 类型的结果
+     */
     private SelectStatement.SelectStatementBuilder createSelectStatementBuilder(final SelectStatement selectStatement) {
         return SelectStatement.builder().databaseType(selectStatement.getDatabaseType()).projections(selectStatement.getProjections())
                 .from(selectStatement.getFrom().orElse(null)).where(selectStatement.getWhere().orElse(null))
@@ -2054,6 +2553,12 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
                 .outfile(selectStatement.getOutfile().orElse(null)).withTableHint(selectStatement.getWithTableHint().orElse(null));
     }
     
+    /**
+     * 上层入口见 {@link #visitQuerySpecification}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 条件满足时返回 true
+     */
     private boolean isDistinct(final QuerySpecificationContext ctx) {
         for (SelectSpecificationContext each : ctx.selectSpecification()) {
             if (((BooleanLiteralValue) visit(each)).getValue()) {
@@ -2063,6 +2568,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return false;
     }
     
+    /**
+     * 访问 {@code SelectSpecification} 语法节点，构造 {@code BooleanLiteralValue}.
+     */
     @Override
     public ASTNode visitSelectSpecification(final SelectSpecificationContext ctx) {
         if (null != ctx.duplicateSpecification()) {
@@ -2071,6 +2579,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return new BooleanLiteralValue(false);
     }
     
+    /**
+     * 访问 {@code DuplicateSpecification} 语法节点，构造 {@code BooleanLiteralValue}.
+     */
     @Override
     public ASTNode visitDuplicateSpecification(final DuplicateSpecificationContext ctx) {
         String text = ctx.getText();
@@ -2080,6 +2591,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return new BooleanLiteralValue(false);
     }
     
+    /**
+     * 访问 {@code Projections} 语法节点，构造 {@code ShorthandProjectionSegment}、{@code ProjectionsSegment}.
+     */
     @Override
     public ASTNode visitProjections(final ProjectionsContext ctx) {
         Collection<ProjectionSegment> projections = new LinkedList<>();
@@ -2094,6 +2608,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code Projection} 语法节点，构造 {@code ColumnProjectionSegment}、{@code SubqueryProjectionSegment}.
+     */
     @Override
     public ASTNode visitProjection(final ProjectionContext ctx) {
         // FIXME :The stop index of project is the stop index of projection, instead of alias.
@@ -2117,6 +2634,12 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return createProjection(ctx, alias, exprProjection);
     }
     
+    /**
+     * 处理 {@code createShorthandProjection} 时使用 {@link ShorthandProjectionSegment}、{@link OwnerSegment}.
+     *
+     * @param shorthand shorthand
+     * @return 结果
+     */
     private ShorthandProjectionSegment createShorthandProjection(final QualifiedShorthandContext shorthand) {
         ShorthandProjectionSegment result = new ShorthandProjectionSegment(shorthand.getStart().getStartIndex(), shorthand.getStop().getStopIndex());
         IdentifierContext identifier = shorthand.identifier().get(shorthand.identifier().size() - 1);
@@ -2129,11 +2652,22 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code Alias} 语法节点，构造 {@code AliasSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitAlias(final AliasContext ctx) {
         return new AliasSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), new IdentifierValue(ctx.textOrIdentifier().getText()));
     }
     
+    /**
+     * 创建投影.构造过程使用 {@link ExpressionProjectionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param alias 别名
+     * @param projection 投影
+     * @return 结果
+     */
     private ASTNode createProjection(final ProjectionContext ctx, final AliasSegment alias, final ExpressionSegment projection) {
         if (projection instanceof AggregationProjectionSegment) {
             ((AggregationProjectionSegment) projection).setAlias(alias);
@@ -2191,17 +2725,31 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 创建表达式投影片段.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param alias 别名
+     * @param projection 投影
+     * @return 结果
+     */
     private ExpressionProjectionSegment createExpressionProjectionSegment(final ProjectionContext ctx, final AliasSegment alias, final ExpressionSegment projection) {
         ExpressionProjectionSegment result = new ExpressionProjectionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), getOriginalText(ctx.expr()), projection);
         result.setAlias(alias);
         return result;
     }
     
+    /**
+     * 将 {@code FromClause} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitFromClause(final FromClauseContext ctx) {
         return visit(ctx.tableReferences());
     }
     
+    /**
+     * 访问 {@code TableReferences} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitTableReferences(final TableReferencesContext ctx) {
         TableSegment result = (TableSegment) visit(ctx.tableReference(0));
@@ -2213,6 +2761,13 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 处理 {@code generateJoinTableSourceFromEscapedTableReference} 时使用 {@link JoinTableSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param tableSegment 表片段
+     * @return 结果
+     */
     private JoinTableSegment generateJoinTableSourceFromEscapedTableReference(final TableReferenceContext ctx, final TableSegment tableSegment) {
         JoinTableSegment result = new JoinTableSegment();
         result.setStartIndex(tableSegment.getStartIndex());
@@ -2223,6 +2778,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code EscapedTableReference} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitEscapedTableReference(final EscapedTableReferenceContext ctx) {
         TableSegment result;
@@ -2235,6 +2793,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code TableReference} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitTableReference(final TableReferenceContext ctx) {
         TableSegment result;
@@ -2247,6 +2808,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code TableFactor} 语法节点，构造 {@code SubquerySegment}、{@code SubqueryTableSegment}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitTableFactor(final TableFactorContext ctx) {
@@ -2283,6 +2847,13 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return visit(ctx.tableReferences());
     }
     
+    /**
+     * 访问 {@code JoinedTable} 语法节点，构造 {@code JoinTableSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param tableSegment 表片段
+     * @return {@code JoinTableSegment} 类型的结果
+     */
     private JoinTableSegment visitJoinedTable(final JoinedTableContext ctx, final TableSegment tableSegment) {
         JoinTableSegment result = new JoinTableSegment();
         result.setLeft(tableSegment);
@@ -2295,6 +2866,12 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return null == ctx.joinSpecification() ? result : visitJoinSpecification(ctx.joinSpecification(), result);
     }
     
+    /**
+     * 为 {@link #visitJoinedTable} 计算所需结果，返回路径使用 {@code JoinType.COMMA.name()}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code String} 类型的结果
+     */
     private String getJoinType(final JoinedTableContext ctx) {
         if (null != ctx.innerJoinType()) {
             return JoinType.INNER.name();
@@ -2308,6 +2885,12 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return JoinType.COMMA.name();
     }
     
+    /**
+     * 为 {@link #getJoinType} 计算所需结果，返回路径使用 {@code JoinType.INNER.name()}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code String} 类型的结果
+     */
     private String getNaturalJoinType(final NaturalJoinTypeContext ctx) {
         if (null != ctx.LEFT()) {
             return JoinType.LEFT.name();
@@ -2318,6 +2901,13 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return JoinType.INNER.name();
     }
     
+    /**
+     * 访问 {@code JoinSpecification} 语法节点，返回 {@code JoinTableSegment} 供上层访问器组合.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param result 结果
+     * @return 结果
+     */
     private JoinTableSegment visitJoinSpecification(final JoinSpecificationContext ctx, final JoinTableSegment result) {
         if (null != ctx.expr()) {
             ExpressionSegment condition = (ExpressionSegment) visit(ctx.expr());
@@ -2329,12 +2919,18 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code WhereClause} 语法节点，构造 {@code WhereSegment}.
+     */
     @Override
     public ASTNode visitWhereClause(final WhereClauseContext ctx) {
         ASTNode segment = visit(ctx.expr());
         return new WhereSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (ExpressionSegment) segment);
     }
     
+    /**
+     * 访问 {@code GroupByClause} 语法节点，构造 {@code GroupBySegment}.
+     */
     @Override
     public ASTNode visitGroupByClause(final GroupByClauseContext ctx) {
         Collection<OrderByItemSegment> items = new LinkedList<>();
@@ -2344,6 +2940,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return new GroupBySegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), items, null != ctx.ROLLUP());
     }
     
+    /**
+     * 访问 {@code LimitClause} 语法节点，构造 {@code LimitSegment}.
+     */
     @Override
     public ASTNode visitLimitClause(final LimitClauseContext ctx) {
         if (null == ctx.limitOffset()) {
@@ -2361,6 +2960,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return new LimitSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), offset, rowCount);
     }
     
+    /**
+     * 访问 {@code LimitRowCount} 语法节点，构造 {@code NumberLiteralLimitValueSegment}、{@code ParameterMarkerLimitValueSegment}.
+     */
     @Override
     public ASTNode visitLimitRowCount(final LimitRowCountContext ctx) {
         if (null != ctx.numberLiterals()) {
@@ -2372,11 +2974,17 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code ConstraintName} 语法节点，构造 {@code ConstraintSegment}.
+     */
     @Override
     public final ASTNode visitConstraintName(final ConstraintNameContext ctx) {
         return new ConstraintSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (IdentifierValue) visit(ctx.identifier()));
     }
     
+    /**
+     * 访问 {@code LimitOffset} 语法节点，构造 {@code NumberLiteralLimitValueSegment}、{@code ParameterMarkerLimitValueSegment}.
+     */
     @Override
     public ASTNode visitLimitOffset(final LimitOffsetContext ctx) {
         if (null != ctx.numberLiterals()) {
@@ -2388,6 +2996,9 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return result;
     }
     
+    /**
+     * 访问 {@code CollateClause} 语法节点，构造 {@code LiteralExpressionSegment}、{@code ParameterMarkerExpressionSegment}.
+     */
     @Override
     public ASTNode visitCollateClause(final CollateClauseContext ctx) {
         if (null != ctx.collationName()) {
@@ -2399,11 +3010,20 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return segment;
     }
     
+    /**
+     * 访问 {@code EngineRef} 语法节点，构造 {@code EngineSegment}.
+     */
     @Override
     public ASTNode visitEngineRef(final EngineRefContext ctx) {
         return new EngineSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), SQLUtils.getExactlyValue(ctx.textOrIdentifier().getText()));
     }
     
+    /**
+     * 取得函数名称.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 函数名称
+     */
     private static String getFunctionName(final SubstringFunctionContext ctx) {
         if (null == ctx.SUBSTR()) {
             return null == ctx.SUBSTRING() ? ctx.MID().getText() : ctx.SUBSTRING().getText();
@@ -2411,6 +3031,12 @@ public abstract class MySQLStatementVisitor extends MySQLStatementBaseVisitor<AS
         return ctx.SUBSTR().getText();
     }
     
+    /**
+     * 取得原始文本.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 原始文本
+     */
     protected String getOriginalText(final ParserRuleContext ctx) {
         return null == ctx ? "" : ctx.start.getInputStream().getText(new Interval(ctx.start.getStartIndex(), ctx.stop.getStopIndex()));
     }

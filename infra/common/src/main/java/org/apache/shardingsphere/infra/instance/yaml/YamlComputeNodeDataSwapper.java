@@ -21,10 +21,16 @@ import org.apache.shardingsphere.infra.instance.ComputeNodeData;
 import org.apache.shardingsphere.infra.util.yaml.swapper.YamlConfigurationSwapper;
 
 /**
+ * 将 YAML 节点转换为 {@code ComputeNodeData}，供规则或配置的 Java API 使用。
  * YAML compute node data swapper.
  */
 public final class YamlComputeNodeDataSwapper implements YamlConfigurationSwapper<YamlComputeNodeData, ComputeNodeData> {
     
+    /**
+     * 将 Java 配置写成对应的 YAML 配置节点.
+     *
+     * @see YamlConfigurationSwapper#swapToYamlConfiguration
+     */
     @Override
     public YamlComputeNodeData swapToYamlConfiguration(final ComputeNodeData data) {
         YamlComputeNodeData result = new YamlComputeNodeData();
@@ -34,6 +40,11 @@ public final class YamlComputeNodeDataSwapper implements YamlConfigurationSwappe
         return result;
     }
     
+    /**
+     * 创建 {@link ComputeNodeData} 作为返回值.
+     *
+     * @see YamlConfigurationSwapper#swapToObject
+     */
     @Override
     public ComputeNodeData swapToObject(final YamlComputeNodeData yamlConfig) {
         return new ComputeNodeData(yamlConfig.getDatabaseName(), yamlConfig.getAttribute(), yamlConfig.getVersion());

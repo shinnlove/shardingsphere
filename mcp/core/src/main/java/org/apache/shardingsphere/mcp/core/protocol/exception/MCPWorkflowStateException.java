@@ -21,6 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.mcp.api.exception.MCPInvalidRequestException;
 
 /**
+ * 在 MCP 服务 路径上报告 {@code MCPWorkflowState} 错误。可从 {@link org.apache.shardingsphere.mcp.core.workflow.InMemoryWorkflowSessionStore.SessionContext#getRequired} 的构造位置查看触发条件。
  * Exception for workflow state recovery.
  */
 @Getter
@@ -30,6 +31,12 @@ public final class MCPWorkflowStateException extends MCPInvalidRequestException 
     
     private final String planId;
     
+    /**
+     * 把错误信息传给 {@code MCPInvalidRequestException}，使捕获方可读取这次失败的信息.
+     *
+     * @param message 消息
+     * @param planId plan id
+     */
     public MCPWorkflowStateException(final String message, final String planId) {
         super(message);
         this.planId = planId;

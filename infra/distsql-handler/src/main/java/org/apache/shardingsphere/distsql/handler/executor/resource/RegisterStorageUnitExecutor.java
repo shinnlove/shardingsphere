@@ -41,6 +41,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link RegisterStorageUnitStatement} 对应的 DistSQL 管理操作。通过 {@link DistSQLUpdateExecutor} 的 SPI 描述文件注册。
  * Register storage unit executor.
  */
 @Setter
@@ -50,6 +51,11 @@ public final class RegisterStorageUnitExecutor implements DistSQLUpdateExecutor<
     
     private ShardingSphereDatabase database;
     
+    /**
+     * {@code propsMap}为空时提前结束本次处理.
+     *
+     * @see DistSQLUpdateExecutor#executeUpdate
+     */
     @Override
     public void executeUpdate(final RegisterStorageUnitStatement sqlStatement, final ContextManager contextManager) {
         checkDataSource(sqlStatement, contextManager);
@@ -71,6 +77,12 @@ public final class RegisterStorageUnitExecutor implements DistSQLUpdateExecutor<
         }
     }
     
+    /**
+     * 检查数据源.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param contextManager 管理当前实例元数据和运行状态的上下文
+     */
     private void checkDataSource(final RegisterStorageUnitStatement sqlStatement, final ContextManager contextManager) {
         if (!sqlStatement.isIfNotExists()) {
             Collection<String> dataSourceNames = new ArrayList<>(sqlStatement.getStorageUnits().size());
@@ -79,6 +91,13 @@ public final class RegisterStorageUnitExecutor implements DistSQLUpdateExecutor<
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code DuplicateStorageUnitException} 说明失败原因.
+     *
+     * @param contextManager 管理当前实例元数据和运行状态的上下文
+     * @param dataSourceNames 数据源名称集合
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private void checkDuplicatedDataSourceNames(final ContextManager contextManager, final Collection<String> dataSourceNames, final RegisterStorageUnitStatement sqlStatement) {
         Collection<String> duplicatedDataSourceNames = new HashSet<>(sqlStatement.getStorageUnits().size(), 1F);
         for (DataSourceSegment each : sqlStatement.getStorageUnits()) {
@@ -90,6 +109,11 @@ public final class RegisterStorageUnitExecutor implements DistSQLUpdateExecutor<
         ShardingSpherePreconditions.checkMustEmpty(duplicatedDataSourceNames, () -> new DuplicateStorageUnitException(database.getName(), duplicatedDataSourceNames));
     }
     
+    /**
+     * {@code logicalDataSourceNames}为空时提前结束本次处理.
+     *
+     * @param requiredDataSourceNames 必需数据源名称集合
+     */
     private void checkDuplicatedLogicalDataSourceNames(final Collection<String> requiredDataSourceNames) {
         Collection<String> logicalDataSourceNames = getLogicalDataSourceNames();
         if (logicalDataSourceNames.isEmpty()) {
@@ -99,14 +123,31 @@ public final class RegisterStorageUnitExecutor implements DistSQLUpdateExecutor<
         ShardingSpherePreconditions.checkMustEmpty(duplicatedDataSourceNames, () -> new DuplicateStorageUnitException(database.getName(), duplicatedDataSourceNames));
     }
     
+    /**
+     * 取得当前存储单元名称集合.
+     *
+     * @param contextManager 管理当前实例元数据和运行状态的上下文
+     * @return 当前存储单元名称集合
+     */
     private Collection<String> getCurrentStorageUnitNames(final ContextManager contextManager) {
         return contextManager.getStorageUnits(database.getName()).keySet();
     }
     
+    /**
+     * 取得逻辑数据源名称集合.
+     *
+     * @return 逻辑数据源名称集合
+     */
     private Collection<String> getLogicalDataSourceNames() {
         return database.getRuleMetaData().getAttributes(DataSourceMapperRuleAttribute.class).stream().flatMap(each -> each.getDataSourceMapper().keySet().stream()).collect(Collectors.toList());
     }
     
+    /**
+     * 上层入口见 {@link #executeUpdate}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 结果
+     */
     private Collection<PrivilegeCheckType> getExpectedPrivileges(final RegisterStorageUnitStatement sqlStatement) {
         Collection<PrivilegeCheckType> result = sqlStatement.getExpectedPrivileges().stream().map(each -> PrivilegeCheckType.valueOf(each.toUpperCase())).collect(Collectors.toSet());
         if (result.isEmpty()) {
@@ -115,6 +156,11 @@ public final class RegisterStorageUnitExecutor implements DistSQLUpdateExecutor<
         return result;
     }
     
+    /**
+     * 此实现的类型标识为 {@code RegisterStorageUnitStatement.class}.
+     *
+     * @see DistSQLUpdateExecutor#getType
+     */
     @Override
     public Class<RegisterStorageUnitStatement> getType() {
         return RegisterStorageUnitStatement.class;

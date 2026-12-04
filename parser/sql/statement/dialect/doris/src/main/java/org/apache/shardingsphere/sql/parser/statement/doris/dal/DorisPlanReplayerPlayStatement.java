@@ -22,6 +22,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DALStatement;
 
 /**
+ * 表示 {@code PLAN REPLAYER PLAY} 的语句模型。解析结果中的{@code dumpFilePath} 由这个节点保存。
  * Plan replayer play statement for Doris.
  */
 @Getter
@@ -29,6 +30,12 @@ public final class DorisPlanReplayerPlayStatement extends DALStatement {
     
     private final String dumpFilePath;
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param dumpFilePath dump file path
+     */
     public DorisPlanReplayerPlayStatement(final DatabaseType databaseType, final String dumpFilePath) {
         super(databaseType);
         this.dumpFilePath = dumpFilePath;

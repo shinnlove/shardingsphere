@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 从 {@link #getNextSequence} 可进入数据管道的处理逻辑。
  * Consistency check sequence.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -47,10 +48,11 @@ public final class ConsistencyCheckSequence {
     }
     
     /**
+     * 满足 {@code sequences.size() <= 1}时返回 {@code Optional.empty()}。
      * Get previous sequence.
      *
      * @param sequences sequence list
-     * @param currentSequence current sequence
+     * @param currentSequence 当前序列 (current sequence)
      * @return previous sequence
      */
     public static Optional<Integer> getPreviousSequence(final List<Integer> sequences, final int currentSequence) {

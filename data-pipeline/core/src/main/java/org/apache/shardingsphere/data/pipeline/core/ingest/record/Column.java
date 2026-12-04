@@ -18,11 +18,13 @@
 package org.apache.shardingsphere.data.pipeline.core.ingest.record;
 
 /**
+ * 定义 数据管道中的扩展契约。可从实现 {@link NormalColumn} 进入具体处理。
  * Column.
  */
 public interface Column {
     
     /**
+     * 取得名称。
      * Get name.
      *
      * @return name
@@ -30,6 +32,7 @@ public interface Column {
     String getName();
     
     /**
+     * 取得原值。
      * Get old value.
      *
      * @return old value
@@ -37,6 +40,7 @@ public interface Column {
     Object getOldValue();
     
     /**
+     * 取得值。
      * Get value.
      *
      * @return value

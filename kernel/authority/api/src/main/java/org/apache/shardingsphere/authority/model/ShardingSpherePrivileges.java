@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.authority.model;
 
 /**
+ * 定义 权限规则中的{@code ShardingSpherePrivileges} 契约。
  * ShardingSphere privileges.
  */
 public interface ShardingSpherePrivileges {

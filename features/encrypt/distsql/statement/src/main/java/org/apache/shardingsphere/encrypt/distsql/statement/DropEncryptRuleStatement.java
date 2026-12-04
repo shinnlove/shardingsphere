@@ -23,6 +23,7 @@ import org.apache.shardingsphere.distsql.statement.type.rdl.rule.database.type.D
 import java.util.Collection;
 
 /**
+ * 列加密中的{@code DropEncryptRuleStatement}，保存{@code tables}。
  * Drop encrypt rule statement.
  */
 @Getter

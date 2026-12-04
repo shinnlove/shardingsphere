@@ -47,6 +47,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.frontend.postgresql.command.PostgreSQLCommandExecutorFactory#getCommandExecutor} 构造。调用方可通过 {@link CommandExecutor} 的契约使用该实现。
  * PostgreSQL command parse executor.
  */
 @RequiredArgsConstructor
@@ -54,8 +55,14 @@ public final class PostgreSQLComParseExecutor implements CommandExecutor {
     
     private final PostgreSQLComParsePacket packet;
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
+    /**
+     * 本方法包含 {@link DistSQLStatementContext}、{@link SQLBindEngine}、{@link PostgreSQLServerPreparedStatement} 的构造逻辑.
+     *
+     * @see CommandExecutor#execute
+     */
     @Override
     public Collection<DatabasePacket> execute() {
         ShardingSphereMetaData metaData = ProxyContext.getInstance().getContextManager().getMetaDataContexts().getMetaData();
@@ -91,6 +98,13 @@ public final class PostgreSQLComParseExecutor implements CommandExecutor {
         return sqlStatement instanceof DMLStatement ? sql.replace("?", "??") : sql;
     }
     
+    /**
+     * 为 {@link #execute} 计算所需结果，返回路径使用 {@code result.toString()}.
+     *
+     * @param parameterMarkerSegments parameter marker segments
+     * @param sql SQL
+     * @return {@code String} 类型的结果
+     */
     private String convertSQLToJDBCStyle(final List<ParameterMarkerSegment> parameterMarkerSegments, final String sql) {
         parameterMarkerSegments.sort(Comparator.comparingInt(SQLSegment::getStopIndex));
         StringBuilder result = new StringBuilder(sql);
@@ -101,6 +115,13 @@ public final class PostgreSQLComParseExecutor implements CommandExecutor {
         return result.toString();
     }
     
+    /**
+     * 满足 {@code parameterCount == specifiedColumnTypes.size()}时返回 {@code specifiedColumnTypes}.
+     *
+     * @param parameterCount 参数个数
+     * @param specifiedColumnTypes specified column types
+     * @return 结果
+     */
     private List<PostgreSQLBinaryColumnType> paddingColumnTypes(final int parameterCount, final List<PostgreSQLBinaryColumnType> specifiedColumnTypes) {
         if (parameterCount == specifiedColumnTypes.size()) {
             return specifiedColumnTypes;

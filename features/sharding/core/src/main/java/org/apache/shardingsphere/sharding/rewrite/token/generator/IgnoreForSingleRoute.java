@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.sharding.rewrite.token.generator;
 
 /**
+ * 定义 数据分片中的扩展契约。可从实现 {@link org.apache.shardingsphere.sharding.rewrite.token.generator.impl.ShardingOffsetTokenGenerator} 进入具体处理。
  * Ignore for single route.
  */
 public interface IgnoreForSingleRoute {

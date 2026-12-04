@@ -23,6 +23,7 @@ import lombok.NoArgsConstructor;
 import java.time.format.DateTimeFormatter;
 
 /**
+ * 从 {@link #getDatetimeFormatter} 可进入该类型的处理逻辑。
  * Date time formatter factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -45,6 +46,7 @@ public final class DateTimeFormatterFactory {
     private static final DateTimeFormatter FULL_MILLIS_TIME = DateTimeFormatter.ofPattern("HH:mm:ss.SSSSSS");
     
     /**
+     * 返回当前保存的 {@code DATETIME}。
      * Get datetime formatter.
      *
      * @return datetime formatter
@@ -54,6 +56,7 @@ public final class DateTimeFormatterFactory {
     }
     
     /**
+     * 返回当前保存的 {@code DATE}。
      * Get date formatter.
      *
      * @return date formatter
@@ -63,6 +66,7 @@ public final class DateTimeFormatterFactory {
     }
     
     /**
+     * 返回当前保存的 {@code TIME}。
      * Get time formatter.
      *
      * @return time formatter
@@ -72,6 +76,7 @@ public final class DateTimeFormatterFactory {
     }
     
     /**
+     * 返回当前保存的 {@code SHORT_MILLIS_DATETIME}。
      * Get short millis datetime formatter.
      *
      * @return short millis datetime formatter
@@ -81,6 +86,7 @@ public final class DateTimeFormatterFactory {
     }
     
     /**
+     * 返回当前保存的 {@code DOUBLE_MILLIS_DATETIME}。
      * Get double millis datetime formatter.
      *
      * @return double millis formatter
@@ -90,6 +96,7 @@ public final class DateTimeFormatterFactory {
     }
     
     /**
+     * 返回当前保存的 {@code LONG_MILLIS_DATETIME}。
      * Get long millis datetime formatter.
      *
      * @return long millis date time formatter
@@ -99,6 +106,7 @@ public final class DateTimeFormatterFactory {
     }
     
     /**
+     * 返回当前保存的 {@code FULL_MILLIS_DATETIME}。
      * Get full millis datetime formatter.
      *
      * @return full millis datetime formatter
@@ -108,6 +116,7 @@ public final class DateTimeFormatterFactory {
     }
     
     /**
+     * 返回当前保存的 {@code FULL_MILLIS_TIME}。
      * Get full time formatter.
      *
      * @return full time formatter

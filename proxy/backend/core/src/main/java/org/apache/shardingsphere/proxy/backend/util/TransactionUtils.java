@@ -28,6 +28,7 @@ import org.apache.shardingsphere.transaction.rule.TransactionRule;
 import java.sql.Connection;
 
 /**
+ * 从 {@link #getTransactionIsolationLevel} 可进入Proxy 后端执行的处理逻辑。
  * Transaction utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -55,9 +56,10 @@ public final class TransactionUtils {
     }
     
     /**
+     * 取得事务类型。
      * Get transaction type.
      *
-     * @param transactionContext transaction context
+     * @param transactionContext 事务上下文 (transaction context)
      * @return transaction type
      */
     public static TransactionType getTransactionType(final TransactionConnectionContext transactionContext) {

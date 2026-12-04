@@ -22,10 +22,16 @@ import org.apache.shardingsphere.database.protocol.mysql.payload.MySQLPacketPayl
 import java.math.BigDecimal;
 
 /**
+ * 由 {@link MySQLBinaryProtocolValueFactory#setInt4BinaryProtocolValue} 构造。调用方可通过 {@link MySQLBinaryProtocolValue} 的契约使用该实现。
  * Binary protocol value for int4 for MySQL.
  */
 public final class MySQLInt4BinaryProtocolValue implements MySQLBinaryProtocolValue {
     
+    /**
+     * 从协议负载解码当前值.
+     *
+     * @see MySQLBinaryProtocolValue#read
+     */
     @Override
     public Object read(final MySQLPacketPayload payload, final boolean unsigned) {
         if (unsigned) {
@@ -34,6 +40,11 @@ public final class MySQLInt4BinaryProtocolValue implements MySQLBinaryProtocolVa
         return payload.getByteBuf().readIntLE();
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see MySQLBinaryProtocolValue#write
+     */
     @Override
     public void write(final MySQLPacketPayload payload, final Object value) {
         if (value instanceof BigDecimal) {

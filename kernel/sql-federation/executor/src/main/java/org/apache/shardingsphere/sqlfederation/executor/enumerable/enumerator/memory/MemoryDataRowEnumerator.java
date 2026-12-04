@@ -28,6 +28,7 @@ import java.util.Iterator;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sqlfederation.executor.enumerable.implementor.EnumerableScanImplementor#createMemoryEnumerator} 构造。
  * Memory data row enumerator.
  */
 public final class MemoryDataRowEnumerator implements Enumerator<Object> {
@@ -40,12 +41,22 @@ public final class MemoryDataRowEnumerator implements Enumerator<Object> {
     
     private Object current;
     
+    /**
+     * 由 {@code rows.iterator()} 初始化 {@code iterator}.
+     *
+     * @param rows 数据行
+     * @param columns 列集合
+     * @param databaseType 数据库方言类型
+     */
     public MemoryDataRowEnumerator(final Collection<RowStatistics> rows, final Collection<ShardingSphereColumn> columns, final DatabaseType databaseType) {
         this.rows = rows;
         columnTypes = MemoryDataTypeConverter.createColumnTypes(new ArrayList<>(columns), databaseType);
         iterator = rows.iterator();
     }
     
+    /**
+     * 返回当前保存的 {@code current}.
+     */
     @Override
     public Object current() {
         return current;

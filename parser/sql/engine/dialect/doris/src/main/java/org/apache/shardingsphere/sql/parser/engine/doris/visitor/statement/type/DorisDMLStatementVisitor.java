@@ -104,6 +104,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitCall} 处理 {@code Call} 语法分支。
  * DML statement visitor for Doris.
  */
 public final class DorisDMLStatementVisitor extends DorisStatementVisitor implements DMLStatementVisitor {
@@ -112,6 +113,9 @@ public final class DorisDMLStatementVisitor extends DorisStatementVisitor implem
         super(databaseType);
     }
     
+    /**
+     * 访问 {@code Call} 语法节点，构造 {@code CallStatement}.
+     */
     @Override
     public ASTNode visitCall(final CallContext ctx) {
         String procedureName = null == ctx.owner() ? ctx.identifier().getText() : ctx.owner().getText() + "." + ctx.identifier().getText();
@@ -119,21 +123,33 @@ public final class DorisDMLStatementVisitor extends DorisStatementVisitor implem
         return new CallStatement(getDatabaseType(), procedureName, params);
     }
     
+    /**
+     * 访问 {@code DoStatement} 语法节点，构造 {@code DoStatement}.
+     */
     @Override
     public ASTNode visitDoStatement(final DoStatementContext ctx) {
         return new DoStatement(getDatabaseType(), ctx.expr().stream().map(each -> (ExpressionSegment) visit(each)).collect(Collectors.toList()));
     }
     
+    /**
+     * 访问 {@code HandlerStatement} 语法节点，构造 {@code MySQLHandlerStatement}.
+     */
     @Override
     public ASTNode visitHandlerStatement(final HandlerStatementContext ctx) {
         return new MySQLHandlerStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code ImportStatement} 语法节点，构造 {@code MySQLImportStatement}.
+     */
     @Override
     public ASTNode visitImportStatement(final ImportStatementContext ctx) {
         return new MySQLImportStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code LoadStatement} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitLoadStatement(final LoadStatementContext ctx) {
         if (null != ctx.brokerLoadStatement()) {
@@ -142,6 +158,9 @@ public final class DorisDMLStatementVisitor extends DorisStatementVisitor implem
         return null == ctx.dorisLoadDataStatement() ? visit(ctx.loadXmlStatement()) : visit(ctx.dorisLoadDataStatement());
     }
     
+    /**
+     * 访问 {@code BrokerLoadStatement} 语法节点，构造 {@code DorisBrokerLoadStatement}、{@code DatabaseSegment}.
+     */
     @Override
     public ASTNode visitBrokerLoadStatement(final BrokerLoadStatementContext ctx) {
         DorisBrokerLoadStatement result = new DorisBrokerLoadStatement(getDatabaseType());
@@ -181,6 +200,12 @@ public final class DorisDMLStatementVisitor extends DorisStatementVisitor implem
         return result;
     }
     
+    /**
+     * 处理 {@code buildBrokerLoadDataDesc} 时使用 {@link BrokerLoadDataDescSegment}、{@link PartitionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private BrokerLoadDataDescSegment buildBrokerLoadDataDesc(final BrokerLoadDataDescContext ctx) {
         BrokerLoadDataDescSegment result = new BrokerLoadDataDescSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex());
         if (null != ctx.MERGE()) {
@@ -225,6 +250,12 @@ public final class DorisDMLStatementVisitor extends DorisStatementVisitor implem
         return result;
     }
     
+    /**
+     * 处理 {@code extractBrokerLoadDataDescColumns} 时使用 {@link ColumnAssignmentSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param result 结果
+     */
     private void extractBrokerLoadDataDescColumns(final BrokerLoadDataDescContext ctx, final BrokerLoadDataDescSegment result) {
         if (null != ctx.brokerLoadColumnList()) {
             for (ColumnNameContext each : ctx.brokerLoadColumnList().columnName()) {
@@ -246,6 +277,12 @@ public final class DorisDMLStatementVisitor extends DorisStatementVisitor implem
         }
     }
     
+    /**
+     * 上层入口见 {@link #buildBrokerLoadDataDesc}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param result 结果
+     */
     private void extractBrokerLoadDataDescExpressions(final BrokerLoadDataDescContext ctx, final BrokerLoadDataDescSegment result) {
         if (null != ctx.expr() && !ctx.expr().isEmpty()) {
             int exprIndex = 0;
@@ -266,12 +303,21 @@ public final class DorisDMLStatementVisitor extends DorisStatementVisitor implem
         }
     }
     
+    /**
+     * 处理 {@code buildBrokerLoadProperty} 时使用 {@link PropertySegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code PropertySegment} 类型的结果
+     */
     private PropertySegment buildBrokerLoadProperty(final BrokerLoadPropertyContext ctx) {
         String key = getPropertyKey(ctx.identifier(), ctx.SINGLE_QUOTED_TEXT(), ctx.DOUBLE_QUOTED_TEXT());
         String value = SQLUtils.getExactlyValue(ctx.literals().getText());
         return new PropertySegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), key, value);
     }
     
+    /**
+     * 访问 {@code DorisLoadDataStatement} 语法节点，构造 {@code LiteralValueSegment}、{@code MySQLLoadDataStatement}.
+     */
     @Override
     public ASTNode visitDorisLoadDataStatement(final DorisLoadDataStatementContext ctx) {
         String_Context fileCtx = ctx.loadDataFileName;
@@ -325,11 +371,17 @@ public final class DorisDMLStatementVisitor extends DorisStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code LoadXmlStatement} 语法节点，构造 {@code MySQLLoadXMLStatement}.
+     */
     @Override
     public ASTNode visitLoadXmlStatement(final LoadXmlStatementContext ctx) {
         return new MySQLLoadXMLStatement(getDatabaseType(), (SimpleTableSegment) visit(ctx.tableName()));
     }
     
+    /**
+     * 访问 {@code CreateRoutineLoad} 语法节点，构造 {@code DorisCreateRoutineLoadStatement}、{@code JobNameSegment}.
+     */
     @Override
     public ASTNode visitCreateRoutineLoad(final CreateRoutineLoadContext ctx) {
         DorisCreateRoutineLoadStatement result = new DorisCreateRoutineLoadStatement(getDatabaseType());
@@ -409,6 +461,9 @@ public final class DorisDMLStatementVisitor extends DorisStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code AlterRoutineLoad} 语法节点，构造 {@code DorisAlterRoutineLoadStatement}、{@code JobNameSegment}.
+     */
     @Override
     public ASTNode visitAlterRoutineLoad(final AlterRoutineLoadContext ctx) {
         DorisAlterRoutineLoadStatement result = new DorisAlterRoutineLoadStatement(getDatabaseType());
@@ -449,6 +504,9 @@ public final class DorisDMLStatementVisitor extends DorisStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code PauseRoutineLoad} 语法节点，构造 {@code DorisPauseRoutineLoadStatement}、{@code JobNameSegment}.
+     */
     @Override
     public ASTNode visitPauseRoutineLoad(final PauseRoutineLoadContext ctx) {
         DorisPauseRoutineLoadStatement result = new DorisPauseRoutineLoadStatement(getDatabaseType());
@@ -465,6 +523,9 @@ public final class DorisDMLStatementVisitor extends DorisStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code ResumeRoutineLoad} 语法节点，构造 {@code DorisResumeRoutineLoadStatement}、{@code JobNameSegment}.
+     */
     @Override
     public ASTNode visitResumeRoutineLoad(final ResumeRoutineLoadContext ctx) {
         DorisResumeRoutineLoadStatement result = new DorisResumeRoutineLoadStatement(getDatabaseType());
@@ -481,6 +542,9 @@ public final class DorisDMLStatementVisitor extends DorisStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code StopRoutineLoad} 语法节点，构造 {@code DorisStopRoutineLoadStatement}、{@code JobNameSegment}.
+     */
     @Override
     public ASTNode visitStopRoutineLoad(final StopRoutineLoadContext ctx) {
         DorisStopRoutineLoadStatement result = new DorisStopRoutineLoadStatement(getDatabaseType());
@@ -508,6 +572,14 @@ public final class DorisDMLStatementVisitor extends DorisStatementVisitor implem
         }
     }
     
+    /**
+     * 取得属性键.
+     *
+     * @param identifier 标识符
+     * @param singleQuotedText single quoted text
+     * @param doubleQuotedText double quoted text
+     * @return 属性键
+     */
     private String getPropertyKey(final IdentifierContext identifier, final TerminalNode singleQuotedText, final TerminalNode doubleQuotedText) {
         if (null != singleQuotedText) {
             return SQLUtils.getExactlyValue(singleQuotedText.getText());
@@ -518,6 +590,9 @@ public final class DorisDMLStatementVisitor extends DorisStatementVisitor implem
         return SQLUtils.getExactlyValue(identifier.getText());
     }
     
+    /**
+     * 访问 {@code IndexHint} 语法节点，构造 {@code IndexHintSegment}.
+     */
     @Override
     public ASTNode visitIndexHint(final IndexHintContext ctx) {
         Collection<String> indexNames = new LinkedList<>();
@@ -554,6 +629,9 @@ public final class DorisDMLStatementVisitor extends DorisStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code WindowFunction} 语法节点，构造 {@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitWindowFunction(final WindowFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.funcName.getText(), getOriginalText(ctx));
@@ -572,6 +650,12 @@ public final class DorisDMLStatementVisitor extends DorisStatementVisitor implem
         return result;
     }
     
+    /**
+     * 当前语法规则的解析上下文为空时提前结束本次处理.
+     *
+     * @param parameters 参数列表
+     * @param ctx 当前语法规则的解析上下文
+     */
     private void appendLeadLagParameters(final Collection<ExpressionSegment> parameters, final LeadLagInfoContext ctx) {
         if (null == ctx) {
             return;
@@ -591,6 +675,9 @@ public final class DorisDMLStatementVisitor extends DorisStatementVisitor implem
         }
     }
     
+    /**
+     * 访问 {@code WindowingClause} 语法节点，构造 {@code WindowItemSegment}.
+     */
     @Override
     public ASTNode visitWindowingClause(final WindowingClauseContext ctx) {
         WindowItemSegment result = new WindowItemSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex());

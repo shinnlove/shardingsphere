@@ -30,6 +30,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * MCP 服务中的{@code MCPDatabaseCapabilityProvider}，保存{@code databaseProfiles}、{@code databaseCapabilities}。
  * MCP database capability provider.
  */
 public final class MCPDatabaseCapabilityProvider implements MCPFeatureCapabilityFacade {
@@ -38,26 +39,50 @@ public final class MCPDatabaseCapabilityProvider implements MCPFeatureCapability
     
     private final Map<String, MCPDatabaseCapability> databaseCapabilities;
     
+    /**
+     * 初始化 {@code databaseProfiles}，由 {@code MCPJdbcDatabaseProfileLoader} 承担该对象内的相应职责.
+     *
+     * @param runtimeDatabases runtime databases
+     */
     public MCPDatabaseCapabilityProvider(final Map<String, RuntimeDatabaseConfiguration> runtimeDatabases) {
         databaseProfiles = new MCPJdbcDatabaseProfileLoader().load(runtimeDatabases);
         databaseCapabilities = createDatabaseCapabilities(databaseProfiles);
     }
     
+    /**
+     * 使用 Optional 表示查找结果.底层值为空时返回 Optional.empty().
+     *
+     * @see MCPFeatureCapabilityFacade#provide
+     */
     @Override
     public Optional<MCPDatabaseCapability> provide(final String databaseName) {
         return Optional.ofNullable(databaseCapabilities.get(databaseName));
     }
     
+    /**
+     * 使用 Optional 表示查找结果.底层值为空时返回 Optional.empty().
+     *
+     * @see MCPFeatureCapabilityFacade#findDatabaseProfile
+     */
     @Override
     public Optional<RuntimeDatabaseProfile> findDatabaseProfile(final String databaseName) {
         return Optional.ofNullable(databaseProfiles.get(databaseName));
     }
     
+    /**
+     * 此方法实现 {@link MCPFeatureCapabilityFacade#getDatabaseProfiles} 定义的契约.
+     */
     @Override
     public List<RuntimeDatabaseProfile> getDatabaseProfiles() {
         return new LinkedList<>(databaseProfiles.values());
     }
     
+    /**
+     * 处理 {@code createDatabaseCapabilities} 时使用 {@link MCPDatabaseCapability}.
+     *
+     * @param databaseProfiles database profiles
+     * @return 结果
+     */
     private Map<String, MCPDatabaseCapability> createDatabaseCapabilities(final Map<String, RuntimeDatabaseProfile> databaseProfiles) {
         Map<String, MCPDatabaseCapability> result = new LinkedHashMap<>(databaseProfiles.size(), 1F);
         for (RuntimeDatabaseProfile each : databaseProfiles.values()) {

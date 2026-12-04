@@ -24,6 +24,7 @@ import org.apache.shardingsphere.mcp.support.descriptor.yaml.YamlMCPDescriptorCa
 import java.util.Collection;
 
 /**
+ * 从 {@link #load} 可进入MCP 服务的处理逻辑。
  * MCP descriptor catalog loader.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

@@ -32,6 +32,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
+ * 路由阶段的输出。RouteUnit 保存数据源与表映射，分片条件对应的原始节点分组另行保留。SQL 文本和参数在后续改写阶段生成。
  * Route context.
  */
 @Getter
@@ -42,6 +43,7 @@ public final class RouteContext {
     private final Collection<RouteUnit> routeUnits = new LinkedHashSet<>();
     
     /**
+     * 最终按 {@code 1 == routeUnits.size()} 判断。
      * Judge is route for single database and table only or not.
      *
      * @return is route for single database and table only or not
@@ -51,6 +53,7 @@ public final class RouteContext {
     }
     
     /**
+     * 取得实际数据源名称集合。
      * Get actual data source names.
      *
      * @return actual data source names
@@ -64,14 +67,15 @@ public final class RouteContext {
     }
     
     /**
+     * 取得实际表名分组集合。
      * Get actual tables groups.
      *
      * <p>
      * Actual tables in same group are belong one logic name.
      * </p>
      *
-     * @param actualDataSourceName actual data source name
-     * @param logicTableNames logic table names
+     * @param actualDataSourceName 实际数据源名称 (actual data source name)
+     * @param logicTableNames 逻辑表名集合 (logic table names)
      * @return actual table groups
      */
     public List<Set<String>> getActualTableNameGroups(final String actualDataSourceName, final Set<String> logicTableNames) {
@@ -85,6 +89,13 @@ public final class RouteContext {
         return result;
     }
     
+    /**
+     * 取得实际参与语句的表名集合.
+     *
+     * @param actualDataSourceName 实际数据源名称
+     * @param logicTableName SQL 中使用的逻辑表名
+     * @return 实际参与语句的表名集合
+     */
     private Set<String> getActualTableNames(final String actualDataSourceName, final String logicTableName) {
         Set<String> result = new LinkedHashSet<>();
         for (RouteUnit each : routeUnits) {
@@ -96,9 +107,10 @@ public final class RouteContext {
     }
     
     /**
+     * 取得数据源逻辑表集合映射。
      * Get map relationship between actual data source and logic tables.
      *
-     * @param actualDataSourceNames actual data source names
+     * @param actualDataSourceNames 实际数据源名称集合 (actual data source names)
      * @return map relationship between data source and logic tables
      */
     public Map<String, Set<String>> getDataSourceLogicTablesMap(final Collection<String> actualDataSourceNames) {
@@ -112,6 +124,12 @@ public final class RouteContext {
         return result;
     }
     
+    /**
+     * 取得逻辑表名集合.
+     *
+     * @param actualDataSourceName 实际数据源名称
+     * @return 逻辑表名集合
+     */
     private Set<String> getLogicTableNames(final String actualDataSourceName) {
         Set<String> result = new HashSet<>();
         for (RouteUnit each : routeUnits) {
@@ -140,6 +158,7 @@ public final class RouteContext {
     }
     
     /**
+     * 处理 {@code putRouteUnit} 时使用 {@link RouteUnit}。
      * Put route unit.
      *
      * @param dataSourceMapper database mapper
@@ -168,6 +187,12 @@ public final class RouteContext {
         }
     }
     
+    /**
+     * 取得目标路由单元集合.
+     *
+     * @param dataSourceMapper data source mapper
+     * @return 目标路由单元集合
+     */
     private Collection<RouteUnit> getTargetRouteUnits(final RouteMapper dataSourceMapper) {
         Collection<RouteUnit> result = new LinkedList<>();
         for (RouteUnit each : routeUnits) {
@@ -179,6 +204,7 @@ public final class RouteContext {
     }
     
     /**
+     * 检查是否包含表分片。
      * Judge whether route context contains table sharding or not.
      *
      * @return whether route context contains table sharding or not

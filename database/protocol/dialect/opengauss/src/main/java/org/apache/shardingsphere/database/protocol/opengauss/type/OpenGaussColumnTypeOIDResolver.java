@@ -26,10 +26,16 @@ import java.sql.SQLException;
 import java.util.Optional;
 
 /**
+ * 扩展 {@link ColumnTypeOIDResolver}，提供 {@code OpenGaussColumnTypeOIDResolver} 的专用实现。
  * Column type OID resolver for openGauss.
  */
 public final class OpenGaussColumnTypeOIDResolver implements ColumnTypeOIDResolver {
     
+    /**
+     * 满足 {@code !connection.isWrapperFor(BaseConnection.class)}时返回 {@code Optional.empty()}.
+     *
+     * @see ColumnTypeOIDResolver#findTypeOID
+     */
     @Override
     public Optional<Integer> findTypeOID(final Connection connection, final String columnTypeName) throws SQLException {
         if (!connection.isWrapperFor(BaseConnection.class)) {

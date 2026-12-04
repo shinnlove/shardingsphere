@@ -28,6 +28,7 @@ import java.util.LinkedHashSet;
 import java.util.Optional;
 
 /**
+ * 由 {@link SQLHintUtils#extractHint} 创建，用于在该次处理过程中传递上下文。
  * Hint value context.
  */
 @Getter
@@ -40,6 +41,7 @@ public final class HintValueContext {
     
     private final Collection<String> disableAuditNames = new LinkedHashSet<>();
     
+    /** 数据源名称.  */
     private String dataSourceName = "";
     
     private boolean databaseShardingOnly;
@@ -53,6 +55,7 @@ public final class HintValueContext {
     private boolean shadow;
     
     /**
+     * 查找Hint数据源名称。
      * Find hint data source name.
      *
      * @return data source name
@@ -62,9 +65,10 @@ public final class HintValueContext {
     }
     
     /**
+     * 检查是否包含Hint分片数据库值。
      * Judge contains hint sharding databases value or not.
      *
-     * @param tableName table name
+     * @param tableName 表名 (table name)
      * @return contains hint sharding databases value or not
      */
     public boolean containsHintShardingDatabaseValue(final String tableName) {
@@ -73,9 +77,10 @@ public final class HintValueContext {
     }
     
     /**
+     * 检查是否包含Hint逻辑表的分片拓扑值。
      * Judge contains hint sharding table value or not.
      *
-     * @param tableName table name
+     * @param tableName 表名 (table name)
      * @return Contains hint sharding table value or not
      */
     public boolean containsHintShardingTableValue(final String tableName) {
@@ -84,9 +89,10 @@ public final class HintValueContext {
     }
     
     /**
+     * 检查是否包含Hint传给策略的分片值。
      * Judge contains hint sharding value or not.
      *
-     * @param tableName table name
+     * @param tableName 表名 (table name)
      * @return Contains hint sharding value or not
      */
     public boolean containsHintShardingValue(final String tableName) {
@@ -94,9 +100,10 @@ public final class HintValueContext {
     }
     
     /**
+     * 取得Hint逻辑表的分片拓扑值。
      * Get hint sharding table value.
      *
-     * @param tableName table name
+     * @param tableName 表名 (table name)
      * @return sharding table value
      */
     public Collection<Comparable<?>> getHintShardingTableValue(final String tableName) {
@@ -107,9 +114,10 @@ public final class HintValueContext {
     }
     
     /**
+     * 取得Hint分片数据库值。
      * Get hint sharding database value.
      *
-     * @param tableName table name
+     * @param tableName 表名 (table name)
      * @return sharding database value
      */
     public Collection<Comparable<?>> getHintShardingDatabaseValue(final String tableName) {

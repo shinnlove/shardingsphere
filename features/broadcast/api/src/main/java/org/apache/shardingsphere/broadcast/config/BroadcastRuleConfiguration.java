@@ -28,6 +28,7 @@ import javax.validation.constraints.NotNull;
 import java.util.Collection;
 
 /**
+ * 广播表中的{@code BroadcastRuleConfiguration}，保存{@code tables}。
  * Broadcast rule configuration.
  */
 @RequiredArgsConstructor
@@ -37,6 +38,11 @@ public final class BroadcastRuleConfiguration implements DatabaseRuleConfigurati
     @NotNull
     private final Collection<@NotBlank String> tables;
     
+    /**
+     * 创建 {@code CaseInsensitiveSet} 作为返回值.
+     *
+     * @see org.apache.shardingsphere.infra.config.rule.RuleConfiguration#getLogicTableNames
+     */
     @Override
     public Collection<String> getLogicTableNames() {
         return new CaseInsensitiveSet<>(tables);

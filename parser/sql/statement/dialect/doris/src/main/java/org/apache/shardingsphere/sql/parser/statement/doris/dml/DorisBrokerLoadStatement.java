@@ -30,6 +30,7 @@ import java.util.LinkedList;
 import java.util.Optional;
 
 /**
+ * 表示 {@code BROKER LOAD} 的语句模型。解析结果中的{@code database}、{@code loadLabel}、{@code dataDescs} 由这个节点保存。
  * Broker load statement for Doris.
  */
 @Getter
@@ -52,11 +53,17 @@ public final class DorisBrokerLoadStatement extends DMLStatement {
     
     private String comment;
     
+    /**
+     * 将数据库方言传给 {@code DMLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public DorisBrokerLoadStatement(final DatabaseType databaseType) {
         super(databaseType);
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get database.
      *
      * @return database segment
@@ -66,6 +73,7 @@ public final class DorisBrokerLoadStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get broker properties.
      *
      * @return broker properties segment
@@ -75,6 +83,7 @@ public final class DorisBrokerLoadStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get load properties.
      *
      * @return load properties segment
@@ -84,6 +93,7 @@ public final class DorisBrokerLoadStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get comment.
      *
      * @return comment
@@ -93,6 +103,7 @@ public final class DorisBrokerLoadStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get broker name.
      *
      * @return broker name

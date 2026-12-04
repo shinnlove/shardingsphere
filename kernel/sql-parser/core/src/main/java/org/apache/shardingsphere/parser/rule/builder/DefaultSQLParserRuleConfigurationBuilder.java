@@ -23,6 +23,7 @@ import org.apache.shardingsphere.parser.constant.SQLParserOrder;
 import org.apache.shardingsphere.sql.parser.engine.api.CacheOption;
 
 /**
+ * 通过 {@link DefaultGlobalRuleConfigurationBuilder} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code SQLParserRuleBuilder.class}。
  * Default SQL parser rule configuration builder.
  */
 public final class DefaultSQLParserRuleConfigurationBuilder implements DefaultGlobalRuleConfigurationBuilder<SQLParserRuleConfiguration, SQLParserRuleBuilder> {
@@ -31,16 +32,31 @@ public final class DefaultSQLParserRuleConfigurationBuilder implements DefaultGl
     
     public static final CacheOption SQL_STATEMENT_CACHE_OPTION = new CacheOption(2000, 65535L);
     
+    /**
+     * 创建 {@link SQLParserRuleConfiguration} 作为返回值.
+     *
+     * @see org.apache.shardingsphere.infra.rule.builder.DefaultRuleConfigurationBuilder#build
+     */
     @Override
     public SQLParserRuleConfiguration build() {
         return new SQLParserRuleConfiguration(PARSE_TREE_CACHE_OPTION, SQL_STATEMENT_CACHE_OPTION);
     }
     
+    /**
+     * 排序值为 {@code SQLParserOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return SQLParserOrder.ORDER;
     }
     
+    /**
+     * 匹配的目标类型为 {@code SQLParserRuleBuilder.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<SQLParserRuleBuilder> getTypeClass() {
         return SQLParserRuleBuilder.class;

@@ -49,6 +49,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.listener.PipelineContextManagerLifecycleListener#dispatchEnablePipelineJobStartEvent} 构造。
  * Pipeline job manager.
  */
 @RequiredArgsConstructor
@@ -59,9 +60,10 @@ public final class PipelineJobManager {
     private final PipelineJobType jobType;
     
     /**
+     * 校验失败的分支使用 {@code PipelineJobCreationWithInvalidShardingCountException} 说明失败原因。
      * Start job.
      *
-     * @param jobConfig job configuration
+     * @param jobConfig 作业配置 (job configuration)
      */
     public void start(final PipelineJobConfiguration jobConfig) {
         String jobId = jobConfig.getJobId();
@@ -76,9 +78,10 @@ public final class PipelineJobManager {
     }
     
     /**
+     * 处理 {@code resume} 时使用 {@link PipelineJobItemManager}。
      * Resume disabled job.
      *
-     * @param jobId job id
+     * @param jobId 作业标识 (job id)
      */
     public void resume(final String jobId) {
         if (jobType.getOption().isIgnoreToStartDisabledJobWhenJobItemProgressIsFinished()) {
@@ -185,6 +188,12 @@ public final class PipelineJobManager {
         }
     }
     
+    /**
+     * 创建作业信息.构造过程使用 {@link PipelineJobInfo}.
+     *
+     * @param jobInfo 作业信息
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     @SuppressWarnings("unchecked")
     private Optional<PipelineJobInfo> createJobInfo(final JobBriefInfo jobInfo) {
         try {

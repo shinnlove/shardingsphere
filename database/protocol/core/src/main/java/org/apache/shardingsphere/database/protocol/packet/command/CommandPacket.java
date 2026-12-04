@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.database.protocol.packet.command;
 
 /**
+ * 表示 {@code Command} 协议包。
  * Command packet.
  */
 public interface CommandPacket {

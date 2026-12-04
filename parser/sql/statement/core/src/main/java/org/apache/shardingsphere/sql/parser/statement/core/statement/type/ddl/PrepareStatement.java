@@ -32,6 +32,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.Up
 import java.util.Optional;
 
 /**
+ * 表示 {@code PREPARE} 的语句模型。解析结果中的{@code select}、{@code insert}、{@code update} 由这个节点保存。
  * Prepare statement.
  */
 @Getter
@@ -49,6 +50,16 @@ public final class PrepareStatement extends DDLStatement {
     
     private final SQLStatementAttributes attributes;
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param select 选择
+     * @param insert 插入
+     * @param update 更新
+     * @param delete 删除
+     * @param merge 合并
+     */
     @Builder
     private PrepareStatement(final DatabaseType databaseType, final SelectStatement select, final InsertStatement insert, final UpdateStatement update, final DeleteStatement delete,
                              final MergeStatement merge) {
@@ -61,6 +72,16 @@ public final class PrepareStatement extends DDLStatement {
         attributes = createAttributes(select, insert, update, delete, merge);
     }
     
+    /**
+     * 创建属性集合.构造过程使用 {@link TableExtractor}.
+     *
+     * @param select 选择
+     * @param insert 插入
+     * @param update 更新
+     * @param delete 删除
+     * @param merge 合并
+     * @return {@code SQLStatementAttributes} 类型的结果
+     */
     private SQLStatementAttributes createAttributes(final SelectStatement select, final InsertStatement insert, final UpdateStatement update, final DeleteStatement delete,
                                                     final MergeStatement merge) {
         TableExtractor tableExtractor = new TableExtractor();
@@ -73,6 +94,7 @@ public final class PrepareStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get select statement.
      *
      * @return select statement
@@ -82,6 +104,7 @@ public final class PrepareStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get insert statement.
      *
      * @return insert statement
@@ -91,6 +114,7 @@ public final class PrepareStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get update statement.
      *
      * @return update statement
@@ -100,6 +124,7 @@ public final class PrepareStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get delete statement.
      *
      * @return delete statement
@@ -109,6 +134,7 @@ public final class PrepareStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get merge statement.
      *
      * @return merge statement

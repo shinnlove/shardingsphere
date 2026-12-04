@@ -31,22 +31,33 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.frontend.firebird.command.FirebirdCommandExecutorFactory#newInstance} 构造。调用方可通过 {@link QueryCommandExecutor} 的契约使用该实现。
  * Firebird fetch statement command executor.
  */
 public final class FirebirdFetchStatementCommandExecutor implements QueryCommandExecutor {
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
     private final ProxyBackendHandler proxyBackendHandler;
     
     private int fetchCount;
     
+    /**
+     * 由 {@code packet.getFetchSize()} 初始化 {@code fetchCount}.
+     *
+     * @param packet 协议包
+     * @param connectionSession 客户端连接会话
+     */
     public FirebirdFetchStatementCommandExecutor(final FirebirdFetchStatementPacket packet, final ConnectionSession connectionSession) {
         this.connectionSession = connectionSession;
         proxyBackendHandler = FirebirdFetchStatementCache.getInstance().getFetchBackendHandler(connectionSession.getConnectionId(), packet.getStatementId());
         fetchCount = packet.getFetchSize();
     }
     
+    /**
+     * 此方法实现 {@link org.apache.shardingsphere.proxy.frontend.command.executor.CommandExecutor#execute} 定义的契约.
+     */
     @Override
     public Collection<DatabasePacket> execute() throws SQLException {
         if (null == proxyBackendHandler) {
@@ -56,16 +67,29 @@ public final class FirebirdFetchStatementCommandExecutor implements QueryCommand
         return Collections.singletonList(getQueryRowPacket());
     }
     
+    /**
+     * 取得响应类型.
+     *
+     * @see QueryCommandExecutor#getResponseType
+     */
     @Override
     public ResponseType getResponseType() {
         return ResponseType.QUERY;
     }
     
+    /**
+     * 此方法实现 {@link QueryCommandExecutor#next} 定义的契约.
+     */
     @Override
     public boolean next() throws SQLException {
         return fetchCount >= 0;
     }
     
+    /**
+     * 取得查询行协议包.
+     *
+     * @see QueryCommandExecutor#getQueryRowPacket
+     */
     @Override
     public DatabasePacket getQueryRowPacket() throws SQLException {
         fetchCount--;

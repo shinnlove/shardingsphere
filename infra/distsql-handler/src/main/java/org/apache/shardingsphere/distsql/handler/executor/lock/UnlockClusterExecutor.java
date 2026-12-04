@@ -28,11 +28,17 @@ import org.apache.shardingsphere.mode.state.ShardingSphereState;
 import java.sql.SQLException;
 
 /**
+ * 执行与 {@link UnlockClusterStatement} 对应的 DistSQL 管理操作。通过 {@link DistSQLUpdateExecutor} 的 SPI 描述文件注册。
  * Unlock cluster executor.
  */
 @DistSQLExecutorClusterModeRequired
 public final class UnlockClusterExecutor implements DistSQLUpdateExecutor<UnlockClusterStatement> {
     
+    /**
+     * 在处理过程中构造 {@link LockClusterOperation}.
+     *
+     * @see DistSQLUpdateExecutor#executeUpdate
+     */
     @Override
     public void executeUpdate(final UnlockClusterStatement sqlStatement, final ContextManager contextManager) throws SQLException {
         checkState(contextManager);
@@ -43,10 +49,20 @@ public final class UnlockClusterExecutor implements DistSQLUpdateExecutor<Unlock
         });
     }
     
+    /**
+     * 将调用交给 {@code ShardingSpherePreconditions.checkState}.
+     *
+     * @param contextManager 管理当前实例元数据和运行状态的上下文
+     */
     private void checkState(final ContextManager contextManager) {
         ShardingSpherePreconditions.checkState(ShardingSphereState.OK != contextManager.getStateContext().getState(), NotLockedClusterException::new);
     }
     
+    /**
+     * 此实现的类型标识为 {@code UnlockClusterStatement.class}.
+     *
+     * @see DistSQLUpdateExecutor#getType
+     */
     @Override
     public Class<UnlockClusterStatement> getType() {
         return UnlockClusterStatement.class;

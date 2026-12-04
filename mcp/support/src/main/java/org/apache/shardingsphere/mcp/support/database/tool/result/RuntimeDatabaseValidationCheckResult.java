@@ -22,6 +22,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * MCP 服务中的{@code RuntimeDatabaseValidationCheckResult}，保存名称、{@code status}、{@code category}。
  * Runtime database validation check result.
  */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
@@ -43,10 +44,11 @@ public final class RuntimeDatabaseValidationCheckResult {
     private final String message;
     
     /**
+     * 创建 {@link RuntimeDatabaseValidationCheckResult} 作为返回值。
      * Create a passed check result.
      *
-     * @param name check name
-     * @param message check message
+     * @param name 名称 (check name)
+     * @param message 消息 (check message)
      * @return check result
      */
     public static RuntimeDatabaseValidationCheckResult passed(final String name, final String message) {
@@ -54,11 +56,12 @@ public final class RuntimeDatabaseValidationCheckResult {
     }
     
     /**
+     * 创建 {@link RuntimeDatabaseValidationCheckResult} 作为返回值。
      * Create a failed check result.
      *
-     * @param name check name
+     * @param name 名称 (check name)
      * @param category failure category
-     * @param message check message
+     * @param message 消息 (check message)
      * @return check result
      */
     public static RuntimeDatabaseValidationCheckResult failed(final String name, final String category, final String message) {
@@ -66,10 +69,11 @@ public final class RuntimeDatabaseValidationCheckResult {
     }
     
     /**
+     * 创建 {@link RuntimeDatabaseValidationCheckResult} 作为返回值。
      * Create a skipped check result.
      *
-     * @param name check name
-     * @param message check message
+     * @param name 名称 (check name)
+     * @param message 消息 (check message)
      * @return check result
      */
     public static RuntimeDatabaseValidationCheckResult skipped(final String name, final String message) {

@@ -37,6 +37,7 @@ import java.util.Map.Entry;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.encrypt.rule.EncryptRule#partialUpdate} 构造。
  * Encrypt table.
  */
 public final class EncryptTable {
@@ -46,11 +47,24 @@ public final class EncryptTable {
     
     private final Map<String, EncryptColumn> columns;
     
+    /**
+     * 由 {@code config.getName()} 初始化 {@code table}.
+     *
+     * @param config 配置对象
+     * @param encryptors encryptors
+     */
     public EncryptTable(final EncryptTableRuleConfiguration config, final Map<String, EncryptAlgorithm> encryptors) {
         table = config.getName();
         columns = createEncryptColumns(config, encryptors);
     }
     
+    /**
+     * 创建加密各列.
+     *
+     * @param config 配置对象
+     * @param encryptors encryptors
+     * @return 结果
+     */
     private Map<String, EncryptColumn> createEncryptColumns(final EncryptTableRuleConfiguration config, final Map<String, EncryptAlgorithm> encryptors) {
         Map<String, EncryptColumn> result = new CaseInsensitiveMap<>();
         for (EncryptColumnRuleConfiguration each : config.getColumns()) {
@@ -59,6 +73,13 @@ public final class EncryptTable {
         return result;
     }
     
+    /**
+     * 创建加密列.构造过程使用 {@link CipherColumnItem}.
+     *
+     * @param config 配置对象
+     * @param encryptors encryptors
+     * @return 结果
+     */
     private EncryptColumn createEncryptColumn(final EncryptColumnRuleConfiguration config, final Map<String, EncryptAlgorithm> encryptors) {
         CipherColumnItem cipherColumnItem = new CipherColumnItem(config.getCipher().getName(), encryptors.get(config.getCipher().getEncryptorName()));
         EncryptColumn result = new EncryptColumn(config.getName(), cipherColumnItem);
@@ -97,9 +118,10 @@ public final class EncryptTable {
     }
     
     /**
+     * 取 {@code columns.containsKey} 的返回值作为本次调用结果。
      * Is encrypt column or not.
      *
-     * @param logicColumnName logic column name
+     * @param logicColumnName 逻辑列名 (logic column name)
      * @return encrypt column or not
      */
     @HighFrequencyInvocation
@@ -108,9 +130,10 @@ public final class EncryptTable {
     }
     
     /**
+     * 取得加密列。
      * Get encrypt column.
      *
-     * @param logicColumnName logic column name
+     * @param logicColumnName 逻辑列名 (logic column name)
      * @return encrypt column
      */
     @HighFrequencyInvocation
@@ -130,6 +153,7 @@ public final class EncryptTable {
     }
     
     /**
+     * 校验失败的分支使用 {@code EncryptLogicColumnNotFoundException} 说明失败原因。
      * Get logic column by cipher column.
      *
      * @param cipherColumnName cipher column name
@@ -146,6 +170,7 @@ public final class EncryptTable {
     }
     
     /**
+     * 校验失败的分支使用 {@code EncryptLogicColumnNotFoundException} 说明失败原因。
      * Get logic column by assisted query column.
      *
      * @param assistQueryColumnName assisted query column name
@@ -182,9 +207,10 @@ public final class EncryptTable {
     }
     
     /**
+     * 最终按 {@code isAssistedQueryColumn(columnName) || isLikeQueryColumn(columnName)} 判断。
      * Whether derived column.
      *
-     * @param columnName column name
+     * @param columnName 列名 (column name)
      * @return is derived column or not
      */
     public boolean isDerivedColumn(final String columnName) {

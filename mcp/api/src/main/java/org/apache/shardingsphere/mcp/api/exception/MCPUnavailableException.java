@@ -18,12 +18,18 @@
 package org.apache.shardingsphere.mcp.api.exception;
 
 /**
+ * 在 MCP 服务 路径上报告 {@code MCPUnavailable} 错误。
  * Exception for unavailable MCP services.
  */
 public class MCPUnavailableException extends ShardingSphereMCPException {
     
     private static final long serialVersionUID = 5302834723598338378L;
     
+    /**
+     * 把错误信息传给 {@code ShardingSphereMCPException}，使捕获方可读取这次失败的信息.
+     *
+     * @param message 消息
+     */
     public MCPUnavailableException(final String message) {
         super(message);
     }

@@ -29,14 +29,16 @@ import org.apache.shardingsphere.sql.parser.engine.exception.SQLParsingException
 import org.apache.shardingsphere.sql.parser.statement.core.statement.SQLStatement;
 
 /**
+ * 由 {@link org.apache.shardingsphere.distsql.parser.engine.api.DistSQLStatementParserEngine#parse} 构造。
  * DistSQL parser engine.
  */
 public final class DistSQLParserEngine {
     
     /**
+     * 在处理过程中构造 {@link SQLParsingException}。
      * Parse SQL.
      *
-     * @param sql SQL to be parsed
+     * @param sql SQL (SQL to be parsed)
      * @return SQL statement
      * @throws SQLParsingException SQL parsing exception
      */
@@ -51,6 +53,15 @@ public final class DistSQLParserEngine {
         throw new SQLParsingException(sql);
     }
     
+    /**
+     * 满足 {@code parseASTNode.getRootNode() instanceof ErrorNode}时抛出 {@code SQLParsingException}.
+     *
+     * @param sql SQL
+     * @param facade facade
+     * @param parseASTNode 解析AST节点
+     * @return 已解析的 SQL 语句
+     * @throws SQLParsingException 命中方法体中的异常分支
+     */
     @SneakyThrows(ReflectiveOperationException.class)
     @SuppressWarnings("rawtypes")
     private SQLStatement getSQLStatement(final String sql, final DistSQLParserFacade facade, final ParseASTNode parseASTNode) {

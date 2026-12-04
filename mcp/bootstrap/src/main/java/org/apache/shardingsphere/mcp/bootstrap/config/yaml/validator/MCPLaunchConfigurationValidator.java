@@ -25,15 +25,26 @@ import javax.validation.ConstraintValidator;
 import javax.validation.ConstraintValidatorContext;
 
 /**
+ * 从 {@link #addViolation} 可进入MCP 服务的处理逻辑。
  * MCP launch configuration validator.
  */
 public final class MCPLaunchConfigurationValidator implements ConstraintValidator<ValidMCPLaunchConfiguration, YamlMCPLaunchConfiguration> {
     
+    /**
+     * 实现中调用 {@code getTransport}.
+     */
     @Override
     public boolean isValid(final YamlMCPLaunchConfiguration value, final ConstraintValidatorContext context) {
         return null == value || null == value.getTransport() || isValid(value.getTransport(), context);
     }
     
+    /**
+     * 满足 {@code null == value.getType()}时返回 {@code true}.
+     *
+     * @param value 值
+     * @param context 上下文
+     * @return 条件满足时返回 true
+     */
     private boolean isValid(final YamlMCPTransportConfiguration value, final ConstraintValidatorContext context) {
         if (null == value.getType()) {
             return true;

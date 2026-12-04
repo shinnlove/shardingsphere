@@ -60,6 +60,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
+ * 运行模式与元数据治理中的{@code ContextManager}，保存{@code metaDataContexts}、计算节点实例上下文、{@code exclusiveOperatorEngine}。
  * Context manager.
  */
 @Getter
@@ -80,6 +81,14 @@ public final class ContextManager implements AutoCloseable {
     
     private final StateContext stateContext;
     
+    /**
+     * 初始化 {@code stateContext}，由 {@code StateContext} 承担该对象内的相应职责.
+     *
+     * @param metaDataContexts 元数据上下文集合
+     * @param computeNodeInstanceContext 计算节点实例上下文
+     * @param exclusiveOperatorEngine exclusive operator engine
+     * @param repository 持久化仓库
+     */
     public ContextManager(final MetaDataContexts metaDataContexts, final ComputeNodeInstanceContext computeNodeInstanceContext, final ExclusiveOperatorEngine exclusiveOperatorEngine,
                           final PersistRepository repository) {
         this.metaDataContexts = metaDataContexts;
@@ -93,6 +102,7 @@ public final class ContextManager implements AutoCloseable {
     }
     
     /**
+     * 给出此实现适用的数据库方言。
      * Get database type.
      *
      * @return database type
@@ -113,9 +123,10 @@ public final class ContextManager implements AutoCloseable {
     }
     
     /**
+     * 取得数据库。
      * Get database.
      *
-     * @param name database name
+     * @param name 名称 (database name)
      * @return got database
      */
     public ShardingSphereDatabase getDatabase(final String name) {
@@ -127,9 +138,10 @@ public final class ContextManager implements AutoCloseable {
     }
     
     /**
+     * 取得存储单元集合。
      * Get storage units.
      *
-     * @param databaseName database name
+     * @param databaseName 逻辑数据库名称 (database name)
      * @return storage units
      */
     public Map<String, StorageUnit> getStorageUnits(final String databaseName) {
@@ -153,6 +165,13 @@ public final class ContextManager implements AutoCloseable {
         }
     }
     
+    /**
+     * 创建元数据上下文集合.构造过程使用 {@link MetaDataContextsFactory}.
+     *
+     * @param database 数据库
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private MetaDataContexts createMetaDataContexts(final ShardingSphereDatabase database) throws SQLException {
         Map<String, DataSourcePoolProperties> dataSourcePoolProps = persistServiceFacade.getMetaDataFacade().getDataSourceUnitService().load(database.getName());
         boolean isInstanceConnectionEnabled = metaDataContexts.getMetaData().getTemporaryProps().<Boolean>getValue(TemporaryConfigurationPropertyKey.INSTANCE_CONNECTION_ENABLED);
@@ -201,6 +220,15 @@ public final class ContextManager implements AutoCloseable {
         }
     }
     
+    /**
+     * 加载Schema.
+     *
+     * @param database 数据库
+     * @param schemaName Schema 名称
+     * @param dataSourceName 数据源名称
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private ShardingSphereSchema loadSchema(final ShardingSphereDatabase database, final String schemaName, final String dataSourceName) throws SQLException {
         database.reloadRules();
         GenericSchemaBuilderMaterial material = new GenericSchemaBuilderMaterial(Collections.singletonMap(dataSourceName, database.getResourceMetaData().getStorageUnits().get(dataSourceName)),
@@ -222,11 +250,12 @@ public final class ContextManager implements AutoCloseable {
     }
     
     /**
+     * 处理 {@code reloadTable} 时使用 {@link GenericSchemaBuilderMaterial}。
      * Reload table.
      *
-     * @param database database
-     * @param schemaName schema name
-     * @param tableName to be reloaded table name
+     * @param database 数据库 (database)
+     * @param schemaName Schema 名称 (schema name)
+     * @param tableName 表名 (to be reloaded table name)
      */
     public void reloadTable(final ShardingSphereDatabase database, final String schemaName, final IdentifierValue tableName) {
         GenericSchemaBuilderMaterial material = new GenericSchemaBuilderMaterial(
@@ -252,12 +281,13 @@ public final class ContextManager implements AutoCloseable {
     }
     
     /**
+     * 处理 {@code reloadTable} 时使用 {@link GenericSchemaBuilderMaterial}。
      * Reload table from single data source.
      *
-     * @param database database
-     * @param schemaName schema name
-     * @param dataSourceName data source name
-     * @param tableName to be reloaded table name
+     * @param database 数据库 (database)
+     * @param schemaName Schema 名称 (schema name)
+     * @param dataSourceName 数据源名称 (data source name)
+     * @param tableName 表名 (to be reloaded table name)
      */
     public void reloadTable(final ShardingSphereDatabase database, final String schemaName, final String dataSourceName, final IdentifierValue tableName) {
         StorageUnit storageUnit = database.getResourceMetaData().getStorageUnits().get(dataSourceName);
@@ -271,6 +301,15 @@ public final class ContextManager implements AutoCloseable {
         }
     }
     
+    /**
+     * 持久化表.
+     *
+     * @param database 数据库
+     * @param schemaName Schema 名称
+     * @param tableName 表名
+     * @param material material
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void persistTable(final ShardingSphereDatabase database, final String schemaName, final IdentifierValue tableName, final GenericSchemaBuilderMaterial material) throws SQLException {
         ShardingSphereSchema schema = GenericSchemaBuilder.build(Collections.singleton(tableName.getValue()), database.getProtocolType(), material)
                 .getOrDefault(schemaName, new ShardingSphereSchema(schemaName, database.getProtocolType()));
@@ -290,6 +329,9 @@ public final class ContextManager implements AutoCloseable {
         return InstanceType.JDBC == computeNodeInstanceContext.getInstance().getMetaData().getType() ? metaDataContexts.getMetaData().getAllDatabases().iterator().next().getName() : null;
     }
     
+    /**
+     * 对 {@code executorEngine} 执行关闭资源操作.
+     */
     @Override
     public void close() {
         ContextManagerLifecycleListenerFactory.getListeners(this).forEach(each -> each.onDestroyed(this));

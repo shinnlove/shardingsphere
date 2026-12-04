@@ -25,6 +25,7 @@ import org.apache.shardingsphere.mcp.support.workflow.model.WorkflowLifecycle;
 import org.apache.shardingsphere.mcp.support.workflow.service.WorkflowSQLUtils;
 
 /**
+ * 从 {@link #planCreateRule} 可进入MCP 服务的处理逻辑。
  * Shadow DistSQL planning service.
  */
 public final class ShadowDistSQLPlanningService {
@@ -60,9 +61,10 @@ public final class ShadowDistSQLPlanningService {
     }
     
     /**
+     * 创建 {@link RuleArtifact} 作为返回值。
      * Plan drop shadow rule DistSQL.
      *
-     * @param ruleName rule name
+     * @param ruleName 规则名称 (rule name)
      * @return rule artifact
      */
     public RuleArtifact planDropRule(final String ruleName) {
@@ -70,9 +72,10 @@ public final class ShadowDistSQLPlanningService {
     }
     
     /**
+     * 创建 {@link RuleArtifact} 作为返回值。
      * Plan create default shadow algorithm DistSQL.
      *
-     * @param request workflow request
+     * @param request 请求 (workflow request)
      * @return rule artifact
      */
     public RuleArtifact planCreateDefaultAlgorithm(final ShadowDefaultAlgorithmWorkflowRequest request) {
@@ -81,9 +84,10 @@ public final class ShadowDistSQLPlanningService {
     }
     
     /**
+     * 创建 {@link RuleArtifact} 作为返回值。
      * Plan alter default shadow algorithm DistSQL.
      *
-     * @param request workflow request
+     * @param request 请求 (workflow request)
      * @return rule artifact
      */
     public RuleArtifact planAlterDefaultAlgorithm(final ShadowDefaultAlgorithmWorkflowRequest request) {
@@ -91,11 +95,18 @@ public final class ShadowDistSQLPlanningService {
                 createDefaultAlgorithmFragment(request)));
     }
     
+    /**
+     * 创建默认算法片段.
+     *
+     * @param request 请求
+     * @return {@code String} 类型的结果
+     */
     private String createDefaultAlgorithmFragment(final ShadowDefaultAlgorithmWorkflowRequest request) {
         return WorkflowSQLUtils.createAlgorithmFragmentWithExactType(ShadowFeatureDefinition.DEFAULT_ALGORITHM_TYPE, request.getAlgorithmProperties());
     }
     
     /**
+     * 创建 {@link RuleArtifact} 作为返回值。
      * Plan drop default shadow algorithm DistSQL.
      *
      * @return rule artifact
@@ -105,9 +116,10 @@ public final class ShadowDistSQLPlanningService {
     }
     
     /**
+     * 创建 {@link RuleArtifact} 作为返回值。
      * Plan drop shadow algorithm DistSQL.
      *
-     * @param algorithmName algorithm name
+     * @param algorithmName 配置中引用的算法名 (algorithm name)
      * @return rule artifact
      */
     public RuleArtifact planDropAlgorithm(final String algorithmName) {

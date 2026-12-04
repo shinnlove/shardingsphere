@@ -24,10 +24,16 @@ import org.apache.shardingsphere.mode.manager.ContextManager;
 import java.sql.Connection;
 
 /**
+ * 扩展 {@link DriverState}，提供 {@code OKDriverState} 的专用实现。
  * OK driver state.
  */
 public final class OKDriverState implements DriverState {
     
+    /**
+     * 创建 {@link ShardingSphereConnection} 作为返回值.
+     *
+     * @see DriverState#getConnection
+     */
     @Override
     public Connection getConnection(final String databaseName, final ContextManager contextManager) {
         return new ShardingSphereConnection(databaseName, contextManager);

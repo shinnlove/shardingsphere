@@ -40,6 +40,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 表示 {@code CREATE INDEX} 的语句模型。解析结果中的{@code index}、{@code table}、{@code ifNotExists} 由这个节点保存。
  * Create index statement.
  */
 @Getter
@@ -69,6 +70,21 @@ public final class CreateIndexStatement extends DDLStatement {
     
     private final SQLStatementAttributes attributes;
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param index 下标
+     * @param table 表
+     * @param ifNotExists if not exists
+     * @param anonymousIndexStartIndex anonymous index start index
+     * @param algorithmType 算法类型
+     * @param lockTable 锁表
+     * @param columns 列集合
+     * @param indexType 索引类型
+     * @param properties 属性集合
+     * @param comment comment
+     */
     @Builder
     private CreateIndexStatement(final DatabaseType databaseType, final IndexSegment index, final SimpleTableSegment table, final boolean ifNotExists,
                                  final Integer anonymousIndexStartIndex, final AlgorithmTypeSegment algorithmType, final LockTableSegment lockTable,
@@ -88,6 +104,7 @@ public final class CreateIndexStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get anonymous index start index.
      *
      * @return anonymous index start index
@@ -97,6 +114,7 @@ public final class CreateIndexStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get algorithm type.
      *
      * @return algorithm type
@@ -106,6 +124,7 @@ public final class CreateIndexStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get lock table.
      *
      * @return lock table
@@ -114,12 +133,20 @@ public final class CreateIndexStatement extends DDLStatement {
         return Optional.ofNullable(lockTable);
     }
     
+    /**
+     * 扩展 {@link IndexSQLStatementAttribute}，提供 {@code CreateIndexIndexSQLStatementAttribute} 的专用实现.
+     */
     private class CreateIndexIndexSQLStatementAttribute implements IndexSQLStatementAttribute {
         
         private static final String UNDERLINE = "_";
         
         private static final String GENERATED_LOGIC_INDEX_NAME_SUFFIX = "idx";
         
+        /**
+         * 满足 {@code !getAnonymousIndexStartIndex().isPresent()}时返回 {@code Collections.emptyList()}.
+         *
+         * @see IndexSQLStatementAttribute#getIndexes
+         */
         @Override
         public Collection<IndexSegment> getIndexes() {
             if (null != index) {
@@ -133,10 +160,21 @@ public final class CreateIndexStatement extends DDLStatement {
             return Collections.singleton(new IndexSegment(anonymousIndexStartIndex, anonymousIndexStartIndex, anonymousIndexNameSegment));
         }
         
+        /**
+         * 取得生成的逻辑索引名称.
+         *
+         * @param columns 列集合
+         * @return 生成的逻辑索引名称
+         */
         private String getGeneratedLogicIndexName(final Collection<ColumnSegment> columns) {
             return columns.stream().map(each -> each.getIdentifier().getValue() + UNDERLINE).collect(Collectors.joining("", "", GENERATED_LOGIC_INDEX_NAME_SUFFIX));
         }
         
+        /**
+         * 取得索引各列.
+         *
+         * @see IndexSQLStatementAttribute#getIndexColumns
+         */
         @Override
         public Collection<ColumnSegment> getIndexColumns() {
             return columns;

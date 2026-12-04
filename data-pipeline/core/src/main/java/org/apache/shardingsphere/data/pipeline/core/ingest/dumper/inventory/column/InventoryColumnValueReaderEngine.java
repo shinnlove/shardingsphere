@@ -33,6 +33,7 @@ import java.sql.Types;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.ingest.dumper.inventory.query.calculator.AbstractRecordTableInventoryCalculator#calculateChunk0} 构造。
  * Inventory column value reader engine.
  */
 @RequiredArgsConstructor
@@ -41,11 +42,12 @@ public final class InventoryColumnValueReaderEngine {
     private final DatabaseType databaseType;
     
     /**
+     * 完成 {@code read} 后返回 {@code resultSet.wasNull() ? null : result}.
      * Read column value.
      *
-     * @param resultSet result set
-     * @param metaData result set meta data
-     * @param columnIndex column index
+     * @param resultSet JDBC 结果集 (result set)
+     * @param metaData 元数据 (result set meta data)
+     * @param columnIndex 列下标 (column index)
      * @return column value
      * @throws SQLException SQL exception
      */
@@ -55,11 +57,29 @@ public final class InventoryColumnValueReaderEngine {
         return resultSet.wasNull() ? null : result;
     }
     
+    /**
+     * 上层入口见 {@link #read}.
+     *
+     * @param resultSet JDBC 结果集
+     * @param metaData 元数据
+     * @param columnIndex 列下标
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Optional<Object> readDialectValue(final ResultSet resultSet, final ResultSetMetaData metaData, final int columnIndex) throws SQLException {
         Optional<DialectInventoryColumnValueReader> dialectColumnReader = DatabaseTypedSPILoader.findService(DialectInventoryColumnValueReader.class, databaseType);
         return dialectColumnReader.isPresent() ? dialectColumnReader.get().read(resultSet, metaData, columnIndex) : Optional.empty();
     }
     
+    /**
+     * 上层入口见 {@link #read}.
+     *
+     * @param resultSet JDBC 结果集
+     * @param metaData 元数据
+     * @param columnIndex 列下标
+     * @return {@code Object} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Object readStandardValue(final ResultSet resultSet, final ResultSetMetaData metaData, final int columnIndex) throws SQLException {
         int columnType = metaData.getColumnType(columnIndex);
         switch (columnType) {
@@ -123,10 +143,27 @@ public final class InventoryColumnValueReaderEngine {
         }
     }
     
+    /**
+     * 取 {@code metaData.isSigned} 的返回值作为本次调用结果.
+     *
+     * @param metaData 元数据
+     * @param columnIndex 列下标
+     * @return 条件满足时返回 true
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private boolean isSigned(final ResultSetMetaData metaData, final int columnIndex) throws SQLException {
         return metaData.isSigned(columnIndex);
     }
     
+    /**
+     * 上层入口见 {@link #readStandardValue}.
+     *
+     * @param resultSet JDBC 结果集
+     * @param metaData 元数据
+     * @param columnIndex 列下标
+     * @return {@code Object} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     @Nullable
     private Object readBigIntValue(final ResultSet resultSet, final ResultSetMetaData metaData, final int columnIndex) throws SQLException {
         if (isSigned(metaData, columnIndex)) {

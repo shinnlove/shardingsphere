@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code MetadataSearchHit}，保存数据库、Schema、{@code objectType}。
  * Search hit for metadata discovery.
  */
 @AllArgsConstructor(access = AccessLevel.PRIVATE)

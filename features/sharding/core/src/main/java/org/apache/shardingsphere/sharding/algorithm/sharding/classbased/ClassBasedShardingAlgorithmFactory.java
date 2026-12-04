@@ -26,17 +26,19 @@ import org.apache.shardingsphere.sharding.spi.ShardingAlgorithm;
 import java.util.Properties;
 
 /**
+ * 从 {@link #newInstance} 可进入数据分片的处理逻辑。
  * ShardingSphere class based algorithm factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ClassBasedShardingAlgorithmFactory {
     
     /**
+     * 满足 {@code !superShardingAlgorithmClass.isAssignableFrom(algorithmClass)}时抛出 {@code ShardingAlgorithmClassImplementationException}。
      * Create sharding algorithm.
      *
-     * @param shardingAlgorithmClassName sharding algorithm class name
+     * @param shardingAlgorithmClassName 执行分片计算的算法类型名称 (sharding algorithm class name)
      * @param superShardingAlgorithmClass sharding algorithm super class
-     * @param props properties
+     * @param props 配置属性 (properties)
      * @param <T> class generic type
      * @return sharding algorithm instance
      * @throws ShardingAlgorithmClassImplementationException sharding algorithm class implementation exception
@@ -53,12 +55,25 @@ public final class ClassBasedShardingAlgorithmFactory {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #newInstance}.
+     *
+     * @param props 配置属性
+     * @return 配置属性
+     */
     private static Properties convertToStringTypedProperties(final Properties props) {
         Properties result = new Properties();
         props.forEach((key, value) -> result.setProperty(key.toString(), null == value ? null : value.toString()));
         return result;
     }
     
+    /**
+     * 加载类型.
+     *
+     * @param className 类型名称
+     * @return {@code Class<?>} 类型的结果
+     * @throws ClassNotFoundException 处理过程中抛出此异常
+     */
     private static Class<?> loadClass(final String className) throws ClassNotFoundException {
         ClassLoader[] classLoaders = new ClassLoader[]{
                 Thread.currentThread().getContextClassLoader(),

@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 枚举 数据管道中的{@code JobStatus} 取值。
  * Job status.
  */
 @RequiredArgsConstructor

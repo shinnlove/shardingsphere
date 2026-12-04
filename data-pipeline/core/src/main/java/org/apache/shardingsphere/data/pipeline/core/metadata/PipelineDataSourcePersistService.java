@@ -30,12 +30,18 @@ import java.util.Map;
 import java.util.Map.Entry;
 
 /**
+ * 数据管道中的{@code PipelineDataSourcePersistService}，保存{@code swapper}。
  * Pipeline data source persist service.
  */
 public final class PipelineDataSourcePersistService implements PipelineMetaDataPersistService<Map<String, DataSourcePoolProperties>> {
     
     private final YamlDataSourceConfigurationSwapper swapper = new YamlDataSourceConfigurationSwapper();
     
+    /**
+     * 满足 {@code Strings.isNullOrEmpty(dataSourcesProps)}时返回 {@code Collections.emptyMap()}.
+     *
+     * @see PipelineMetaDataPersistService#load
+     */
     @Override
     @SuppressWarnings("unchecked")
     public Map<String, DataSourcePoolProperties> load(final PipelineContextKey contextKey, final String jobType) {
@@ -49,6 +55,9 @@ public final class PipelineDataSourcePersistService implements PipelineMetaDataP
         return result;
     }
     
+    /**
+     * 此方法实现 {@link PipelineMetaDataPersistService#persist} 定义的契约.
+     */
     @Override
     public void persist(final PipelineContextKey contextKey, final String jobType, final Map<String, DataSourcePoolProperties> propsMap) {
         Map<String, Map<String, Object>> dataSourceMap = new LinkedHashMap<>(propsMap.size(), 1F);

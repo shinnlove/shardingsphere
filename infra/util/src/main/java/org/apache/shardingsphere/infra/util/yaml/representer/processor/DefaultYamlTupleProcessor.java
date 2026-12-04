@@ -25,6 +25,7 @@ import org.yaml.snakeyaml.nodes.SequenceNode;
 import org.yaml.snakeyaml.nodes.Tag;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.util.yaml.representer.ShardingSphereYamlRepresenter#representJavaBeanProperty} 构造。
  * Default YAML tuple processor. 
  */
 public final class DefaultYamlTupleProcessor {
@@ -39,6 +40,12 @@ public final class DefaultYamlTupleProcessor {
         return isUnsetNodeTuple(nodeTuple.getValueNode()) ? null : nodeTuple;
     }
     
+    /**
+     * 最终按 {@code isNullNode(valueNode) || isEmptyCollectionNode(valueNode)} 判断.
+     *
+     * @param valueNode 值节点
+     * @return 条件满足时返回 true
+     */
     private boolean isUnsetNodeTuple(final Node valueNode) {
         return isNullNode(valueNode) || isEmptyCollectionNode(valueNode);
     }
@@ -51,6 +58,12 @@ public final class DefaultYamlTupleProcessor {
         return valueNode instanceof CollectionNode && (isEmptySequenceNode(valueNode) || isEmptyMappingNode(valueNode));
     }
     
+    /**
+     * 判断空序列节点条件是否成立.
+     *
+     * @param valueNode 值节点
+     * @return 条件满足时返回 true
+     */
     private boolean isEmptySequenceNode(final Node valueNode) {
         return Tag.SEQ.equals(valueNode.getTag()) && ((SequenceNode) valueNode).getValue().isEmpty();
     }

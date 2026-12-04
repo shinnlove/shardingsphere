@@ -46,6 +46,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 数据库线协议中的{@code FirebirdPacketCodecEngine}，保存{@code pendingMessages}、{@code deferredBatchFormats}、{@code pendingPacketType}。
  * Database packet codec for Firebird.
  */
 @Slf4j
@@ -59,11 +60,21 @@ public final class FirebirdPacketCodecEngine implements DatabasePacketCodecEngin
     
     private FirebirdCommandPacketType pendingPacketType;
     
+    /**
+     * 最终按 {@code !pendingMessages.isEmpty() || readableBytes >= MESSAGE_TYPE_LENGTH} 判断.
+     *
+     * @see DatabasePacketCodecEngine#isValidHeader
+     */
     @Override
     public boolean isValidHeader(final int readableBytes) {
         return !pendingMessages.isEmpty() || readableBytes >= MESSAGE_TYPE_LENGTH;
     }
     
+    /**
+     * 在此实现中调用 {@code isEmpty}.
+     *
+     * @see DatabasePacketCodecEngine#decode
+     */
     @Override
     @HighFrequencyInvocation
     public void decode(final ChannelHandlerContext context, final ByteBuf in, final List<Object> out) {
@@ -94,6 +105,14 @@ public final class FirebirdPacketCodecEngine implements DatabasePacketCodecEngin
         }
     }
     
+    /**
+     * 上层入口见 {@link #decode}.
+     *
+     * @param context 上下文
+     * @param in in
+     * @param out out
+     * @param firstPacketLength first packet length
+     */
     private void handleMultiPacket(final ChannelHandlerContext context, final ByteBuf in, final List<Object> out, final int firstPacketLength) {
         out.add(in.readRetainedSlice(firstPacketLength));
         if (in.readableBytes() > MESSAGE_TYPE_LENGTH) {
@@ -101,6 +120,13 @@ public final class FirebirdPacketCodecEngine implements DatabasePacketCodecEngin
         }
     }
     
+    /**
+     * 添加到缓冲区.
+     *
+     * @param context 上下文
+     * @param in in
+     * @param out out
+     */
     private void addToBuffer(final ChannelHandlerContext context, final ByteBuf in, final List<Object> out) {
         ByteBuf buffer = mergePendingMessages(context, in);
         try {
@@ -112,6 +138,13 @@ public final class FirebirdPacketCodecEngine implements DatabasePacketCodecEngin
         }
     }
     
+    /**
+     * {@code pendingMessages}为空时返回 {@code in}.
+     *
+     * @param context 上下文
+     * @param in in
+     * @return 结果
+     */
     private ByteBuf mergePendingMessages(final ChannelHandlerContext context, final ByteBuf in) {
         if (pendingMessages.isEmpty()) {
             return in;
@@ -123,6 +156,13 @@ public final class FirebirdPacketCodecEngine implements DatabasePacketCodecEngin
         return result;
     }
     
+    /**
+     * 对 {@code deferredBatchFormats} 执行清空已有条目操作.
+     *
+     * @param context 上下文
+     * @param buffer 缓冲区
+     * @param out out
+     */
     private void processPackets(final ChannelHandlerContext context, final ByteBuf buffer, final List<Object> out) {
         Charset charset = context.channel().attr(CommonConstants.CHARSET_ATTRIBUTE_KEY).get();
         while (buffer.isReadable()) {
@@ -153,6 +193,15 @@ public final class FirebirdPacketCodecEngine implements DatabasePacketCodecEngin
         deferredBatchFormats.clear();
     }
     
+    /**
+     * 查找协议包长度.
+     *
+     * @param context 上下文
+     * @param buffer 缓冲区
+     * @param commandType command type
+     * @param charset 字符集
+     * @return {@code int} 类型的结果
+     */
     private int findPacketLength(final ChannelHandlerContext context, final ByteBuf buffer, final FirebirdCommandPacketType commandType, final Charset charset) {
         int readableBytes = buffer.readableBytes();
         ByteBuf slice = buffer.retainedSlice();
@@ -183,18 +232,33 @@ public final class FirebirdPacketCodecEngine implements DatabasePacketCodecEngin
                 : null;
     }
     
+    /**
+     * 对 {@code deferredBatchFormats} 执行写入键值映射操作.
+     *
+     * @param buffer 缓冲区
+     * @param packetLength 协议包长度
+     * @param charset 字符集
+     */
     private void rememberBatchFormat(final ByteBuf buffer, final int packetLength, final Charset charset) {
         FirebirdBatchCreateCommandPacket packet = new FirebirdBatchCreateCommandPacket(new FirebirdPacketPayload(buffer.slice(buffer.readerIndex(), packetLength), charset));
         ByteBuf batchBlr = packet.getBatchBlr();
         deferredBatchFormats.put(packet.getStatementHandle(), FirebirdParseBatchBlr.parseForFraming(batchBlr, batchBlr.readableBytes()).getFields());
     }
     
+    /**
+     * 对 {@code pendingMessages} 执行清空已有条目操作.
+     */
     private void resetState() {
         pendingMessages.forEach(ByteBuf::release);
         pendingMessages.clear();
         pendingPacketType = null;
     }
     
+    /**
+     * 处理 {@code encode} 时使用 {@link FirebirdPacketPayload}.
+     *
+     * @see DatabasePacketCodecEngine#encode
+     */
     @Override
     @HighFrequencyInvocation
     public void encode(final ChannelHandlerContext context, final DatabasePacket message, final ByteBuf out) {
@@ -215,6 +279,11 @@ public final class FirebirdPacketCodecEngine implements DatabasePacketCodecEngin
         }
     }
     
+    /**
+     * 创建 {@link FirebirdPacketPayload} 作为返回值.
+     *
+     * @see DatabasePacketCodecEngine#createPacketPayload
+     */
     @Override
     public FirebirdPacketPayload createPacketPayload(final ByteBuf message, final Charset charset) {
         return new FirebirdPacketPayload(message, charset);

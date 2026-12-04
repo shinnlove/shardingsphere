@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.mcp.support.database.capability;
 
 /**
+ * 枚举 MCP 服务中的{@code SchemaExecutionSemantics} 取值。
  * Execution-time schema semantics exposed by database-level capability.
  */
 public enum SchemaExecutionSemantics {

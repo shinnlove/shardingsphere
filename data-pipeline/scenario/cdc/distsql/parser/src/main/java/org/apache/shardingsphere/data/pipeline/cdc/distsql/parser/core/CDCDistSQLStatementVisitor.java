@@ -50,35 +50,54 @@ import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.Iden
 import java.util.Properties;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitShowStreamingList} 处理 {@code ShowStreamingList} 语法分支。
  * SQL statement visitor for CDC DistSQL.
  */
 public final class CDCDistSQLStatementVisitor extends CDCDistSQLStatementBaseVisitor<ASTNode> implements SQLVisitor<ASTNode> {
     
+    /**
+     * 访问 {@code ShowStreamingList} 语法节点，构造 {@code ShowStreamingListStatement}.
+     */
     @Override
     public ASTNode visitShowStreamingList(final ShowStreamingListContext ctx) {
         return new ShowStreamingListStatement();
     }
     
+    /**
+     * 访问 {@code ShowStreamingStatus} 语法节点，构造 {@code ShowStreamingStatusStatement}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitShowStreamingStatus(final ShowStreamingStatusContext ctx) {
         return new ShowStreamingStatusStatement(new IdentifierValue(ctx.jobId().getText()).getValue());
     }
     
+    /**
+     * 访问 {@code DropStreaming} 语法节点，构造 {@code DropStreamingStatement}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitDropStreaming(final DropStreamingContext ctx) {
         return new DropStreamingStatement(new IdentifierValue(ctx.jobId().getText()).getValue());
     }
     
+    /**
+     * 访问 {@code ShowStreamingRule} 语法节点，构造 {@code ShowStreamingRuleStatement}.
+     */
     @Override
     public ASTNode visitShowStreamingRule(final ShowStreamingRuleContext ctx) {
         return new ShowStreamingRuleStatement();
     }
     
+    /**
+     * 访问 {@code AlterStreamingRule} 语法节点，构造 {@code AlterTransmissionRuleStatement}.
+     */
     @Override
     public ASTNode visitAlterStreamingRule(final AlterStreamingRuleContext ctx) {
         return new AlterTransmissionRuleStatement("STREAMING", (TransmissionRuleSegment) visit(ctx.transmissionRule()));
     }
     
+    /**
+     * 访问 {@code TransmissionRule} 语法节点，构造 {@code TransmissionRuleSegment}.
+     */
     @Override
     public ASTNode visitTransmissionRule(final TransmissionRuleContext ctx) {
         TransmissionRuleSegment result = new TransmissionRuleSegment();
@@ -94,47 +113,92 @@ public final class CDCDistSQLStatementVisitor extends CDCDistSQLStatementBaseVis
         return result;
     }
     
+    /**
+     * 访问 {@code ReadDefinition} 语法节点，构造 {@code ReadOrWriteSegment}.
+     */
     @Override
     public ASTNode visitReadDefinition(final ReadDefinitionContext ctx) {
         return new ReadOrWriteSegment(getWorkerThread(ctx.workerThread()), getBatchSize(ctx.batchSize()), getShardingSize(ctx.shardingSize()), getAlgorithmSegment(ctx.rateLimiter()));
     }
     
+    /**
+     * 取得工作节点线程.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 工作节点线程
+     */
     private Integer getWorkerThread(final WorkerThreadContext ctx) {
         return null == ctx ? null : Integer.parseInt(ctx.intValue().getText());
     }
     
+    /**
+     * 取得批量大小.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 批量大小
+     */
     private Integer getBatchSize(final BatchSizeContext ctx) {
         return null == ctx ? null : Integer.parseInt(ctx.intValue().getText());
     }
     
+    /**
+     * 取得分片大小.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 分片大小
+     */
     private Integer getShardingSize(final ShardingSizeContext ctx) {
         return null == ctx ? null : Integer.parseInt(ctx.intValue().getText());
     }
     
+    /**
+     * 取得算法片段.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 算法片段
+     */
     private AlgorithmSegment getAlgorithmSegment(final RateLimiterContext ctx) {
         return null == ctx ? null : (AlgorithmSegment) visit(ctx);
     }
     
+    /**
+     * 访问 {@code WriteDefinition} 语法节点，构造 {@code ReadOrWriteSegment}.
+     */
     @Override
     public ASTNode visitWriteDefinition(final WriteDefinitionContext ctx) {
         return new ReadOrWriteSegment(getWorkerThread(ctx.workerThread()), getBatchSize(ctx.batchSize()), getAlgorithmSegment(ctx.rateLimiter()));
     }
     
+    /**
+     * 将 {@code RateLimiter} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitRateLimiter(final RateLimiterContext ctx) {
         return visit(ctx.algorithmDefinition());
     }
     
+    /**
+     * 将 {@code StreamChannel} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitStreamChannel(final StreamChannelContext ctx) {
         return visit(ctx.algorithmDefinition());
     }
     
+    /**
+     * 访问 {@code AlgorithmDefinition} 语法节点，构造 {@code AlgorithmSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitAlgorithmDefinition(final AlgorithmDefinitionContext ctx) {
         return new AlgorithmSegment(new IdentifierValue(ctx.algorithmTypeName().getText()).getValue(), buildProperties(ctx.propertiesDefinition()));
     }
     
+    /**
+     * 当前语法规则的解析上下文为空时返回 {@code result}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 配置属性
+     */
     private Properties buildProperties(final PropertiesDefinitionContext ctx) {
         Properties result = new Properties();
         if (null == ctx) {

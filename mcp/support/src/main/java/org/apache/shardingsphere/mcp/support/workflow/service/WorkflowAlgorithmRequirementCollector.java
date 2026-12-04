@@ -30,10 +30,19 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 从 {@link #addFallbackQuestionForBlockingAlgorithmIssues} 可进入MCP 服务的处理逻辑。
  * Collector for workflow algorithm property requirements.
  */
 public final class WorkflowAlgorithmRequirementCollector {
     
+    /**
+     * 上层入口见 {@link #isReadyForArtifactPlanning}.
+     *
+     * @param clarifiedIntent clarified intent
+     * @param snapshot 快照
+     * @param fallbackQuestion fallback question
+     * @return 条件满足时返回 true
+     */
     private boolean addFallbackQuestionForBlockingAlgorithmIssues(final ClarifiedIntent clarifiedIntent,
                                                                   final WorkflowContextSnapshot snapshot, final String fallbackQuestion) {
         boolean result = snapshot.getIssues().stream().anyMatch(each -> WorkflowLifecycle.STEP_SELECTING_ALGORITHM.equals(each.getStage()) && "error".equals(each.getSeverity()));
@@ -43,6 +52,15 @@ public final class WorkflowAlgorithmRequirementCollector {
         return result;
     }
     
+    /**
+     * {@code missingRequiredProperties}为空时返回 {@code true}.
+     *
+     * @param request 请求
+     * @param clarifiedIntent clarified intent
+     * @param snapshot 快照
+     * @param propertyRequirements property requirements
+     * @return 条件满足时返回 true
+     */
     private boolean collectPropertyRequirements(final WorkflowRequest request, final ClarifiedIntent clarifiedIntent,
                                                 final WorkflowContextSnapshot snapshot, final List<AlgorithmPropertyRequirement> propertyRequirements) {
         snapshot.getPropertyRequirements().addAll(propertyRequirements);
@@ -85,6 +103,13 @@ public final class WorkflowAlgorithmRequirementCollector {
         }
     }
     
+    /**
+     * 上层入口见 {@link #collectPropertyRequirements}.
+     *
+     * @param request 请求
+     * @param propertyRequirements property requirements
+     * @return 结果
+     */
     private List<String> findMissingRequiredProperties(final WorkflowRequest request, final List<AlgorithmPropertyRequirement> propertyRequirements) {
         List<String> result = new LinkedList<>();
         for (AlgorithmPropertyRequirement each : propertyRequirements) {

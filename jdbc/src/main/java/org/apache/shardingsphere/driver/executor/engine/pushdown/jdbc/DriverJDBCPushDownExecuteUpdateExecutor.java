@@ -56,18 +56,28 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * JDBC 驱动中的{@code DriverJDBCPushDownExecuteUpdateExecutor}，保存数据库连接、本次执行的过程标识、配置属性。
  * Driver JDBC push down execute update executor.
  */
 public final class DriverJDBCPushDownExecuteUpdateExecutor {
     
     private final ShardingSphereConnection connection;
     
+    /** 本次执行的过程标识.  */
     private final String processId;
     
+    /** 配置属性.  */
     private final ConfigurationProperties props;
     
     private final JDBCExecutor jdbcExecutor;
     
+    /**
+     * 由 {@code connection.getProcessId()} 初始化 {@code processId}.
+     *
+     * @param connection 数据库连接
+     * @param metaData 元数据
+     * @param jdbcExecutor jdbc executor
+     */
     public DriverJDBCPushDownExecuteUpdateExecutor(final ShardingSphereConnection connection, final ShardingSphereMetaData metaData, final JDBCExecutor jdbcExecutor) {
         this.connection = connection;
         processId = connection.getProcessId();
@@ -76,14 +86,15 @@ public final class DriverJDBCPushDownExecuteUpdateExecutor {
     }
     
     /**
+     * 由 {@link DriverTransactionalExecutor} 发起调用，最终取 {@code execute} 的结果，返回类型为 {@code int}.
      * Execute update.
      *
-     * @param database database
-     * @param executionContext execution context
-     * @param prepareEngine prepare engine
+     * @param database 数据库 (database)
+     * @param executionContext 下推执行上下文 (execution context)
+     * @param prepareEngine 准备物理连接和语句的执行引擎 (prepare engine)
      * @param updateCallback statement execute update callback
-     * @param addCallback statement add callback
-     * @param replayCallback statement replay callback
+     * @param addCallback 登记物理语句的回调 (statement add callback)
+     * @param replayCallback 重放语句设置及参数的回调 (statement replay callback)
      * @return affected rows
      * @throws SQLException SQL exception
      */
@@ -94,6 +105,18 @@ public final class DriverJDBCPushDownExecuteUpdateExecutor {
                 database, executionContext, () -> doExecuteUpdate(database, executionContext, prepareEngine, updateCallback, addCallback, replayCallback));
     }
     
+    /**
+     * 处理 {@code doExecuteUpdate} 时使用 {@link ExecutionGroupReportContext}、{@link ProcessEngine}.
+     *
+     * @param database 数据库
+     * @param executionContext 下推执行上下文
+     * @param prepareEngine 准备物理连接和语句的执行引擎
+     * @param updateCallback update callback
+     * @param addCallback 登记物理语句的回调
+     * @param replayCallback 重放语句设置及参数的回调
+     * @return {@code int} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     @SuppressWarnings({"rawtypes", "unchecked"})
     private int doExecuteUpdate(final ShardingSphereDatabase database, final ExecutionContext executionContext, final DriverExecutionPrepareEngine<JDBCExecutionUnit, Connection> prepareEngine,
                                 final StatementExecuteUpdateCallback updateCallback, final StatementAddCallback addCallback, final StatementReplayCallback replayCallback) throws SQLException {
@@ -123,6 +146,12 @@ public final class DriverJDBCPushDownExecuteUpdateExecutor {
         }
     }
     
+    /**
+     * 取得语句集合.
+     *
+     * @param executionGroup 执行分组
+     * @return 语句集合
+     */
     private Collection<Statement> getStatements(final ExecutionGroup<JDBCExecutionUnit> executionGroup) {
         Collection<Statement> result = new LinkedList<>();
         for (JDBCExecutionUnit each : executionGroup.getInputs()) {
@@ -131,6 +160,12 @@ public final class DriverJDBCPushDownExecuteUpdateExecutor {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #doExecuteUpdate}.
+     *
+     * @param executionGroup 执行分组
+     * @return 结果
+     */
     private Collection<List<Object>> getParameterSets(final ExecutionGroup<JDBCExecutionUnit> executionGroup) {
         Collection<List<Object>> result = new LinkedList<>();
         for (JDBCExecutionUnit each : executionGroup.getInputs()) {
@@ -139,11 +174,24 @@ public final class DriverJDBCPushDownExecuteUpdateExecutor {
         return result;
     }
     
+    /**
+     * 处理 {@code isCurrentTransactionCommitRequired} 时使用 {@link DatabaseTypeRegistry}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 条件满足时返回 true
+     */
     private boolean isCurrentTransactionCommitRequired(final SQLStatement sqlStatement) {
         DialectTransactionOption transactionOption = new DatabaseTypeRegistry(sqlStatement.getDatabaseType()).getDialectDatabaseMetaData().getTransactionOption();
         return !connection.getAutoCommit() && sqlStatement instanceof DDLStatement && DDLCommitPolicy.COMMIT_CURRENT_TRANSACTION == transactionOption.getDDLCommitPolicy();
     }
     
+    /**
+     * 上层入口见 {@link #doExecuteUpdate}.
+     *
+     * @param rules 已启用的规则
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @return 条件满足时返回 true
+     */
     private boolean isNeedAccumulate(final Collection<ShardingSphereRule> rules, final SQLStatementContext sqlStatementContext) {
         for (ShardingSphereRule each : rules) {
             Optional<DataNodeRuleAttribute> ruleAttribute = each.getAttributes().findAttribute(DataNodeRuleAttribute.class);

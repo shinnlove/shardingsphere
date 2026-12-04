@@ -26,15 +26,26 @@ import java.time.LocalDateTime;
 import java.util.Date;
 
 /**
+ * 由 {@link FirebirdBinaryProtocolValueFactory#setTimestampBinaryProtocolValue} 构造。调用方可通过 {@link FirebirdBinaryProtocolValue} 的契约使用该实现。
  * Binary protocol value for timestamp for Firebird.
  */
 public final class FirebirdTimestampBinaryProtocolValue implements FirebirdBinaryProtocolValue {
     
+    /**
+     * 从协议负载解码当前值.
+     *
+     * @see FirebirdBinaryProtocolValue#read
+     */
     @Override
     public Object read(final FirebirdPacketPayload payload) {
         return FirebirdDateTimeUtils.getDateTime(payload.readInt4(), payload.readInt4());
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see FirebirdBinaryProtocolValue#write
+     */
     @Override
     public void write(final FirebirdPacketPayload payload, final Object value) {
         LocalDateTime localDateTime = toLocalDateTime(value);
@@ -42,6 +53,12 @@ public final class FirebirdTimestampBinaryProtocolValue implements FirebirdBinar
         payload.writeInt4(new FirebirdDateTimeUtils(localDateTime).getEncodedTime());
     }
     
+    /**
+     * 为 {@link #write} 计算所需结果，返回路径使用 {@code new Timestamp(((Date) value).getTime()).toLocalDateTime()}.
+     *
+     * @param value 值
+     * @return {@code LocalDateTime} 类型的结果
+     */
     @HighFrequencyInvocation
     private LocalDateTime toLocalDateTime(final Object value) {
         if (value instanceof LocalDateTime) {
@@ -53,6 +70,11 @@ public final class FirebirdTimestampBinaryProtocolValue implements FirebirdBinar
         return new Timestamp(((Date) value).getTime()).toLocalDateTime();
     }
     
+    /**
+     * 返回固定值 {@code 8}.
+     *
+     * @see FirebirdBinaryProtocolValue#getLength
+     */
     @Override
     public int getLength(final FirebirdPacketPayload payload) {
         return 8;

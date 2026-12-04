@@ -51,6 +51,7 @@ import org.apache.shardingsphere.proxy.frontend.mysql.command.query.text.query.M
 import java.sql.SQLException;
 
 /**
+ * 从 {@link #newInstance} 可进入Proxy 前端协议的处理逻辑。
  * Command executor factory for MySQL.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -58,11 +59,12 @@ import java.sql.SQLException;
 public final class MySQLCommandExecutorFactory {
     
     /**
+     * 处理 {@code newInstance} 时使用 {@link MySQLComQuitExecutor}、{@link MySQLComInitDbExecutor}。
      * Create new instance of packet executor.
      *
      * @param commandPacketType command packet type for MySQL
      * @param commandPacket command packet for MySQL
-     * @param connectionSession connection session
+     * @param connectionSession 客户端连接会话 (connection session)
      * @return created instance
      * @throws SQLException SQL exception
      */

@@ -51,6 +51,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 
 /**
+ * JDBC 驱动中的{@code DriverDatabaseConnectionManager}，保存会话当前选用的数据库名、管理当前实例元数据和运行状态的上下文、按名称索引的数据源。
  * Database connection manager of ShardingSphere-JDBC.
  */
 public final class DriverDatabaseConnectionManager implements DatabaseConnectionManager<Connection>, AutoCloseable {
@@ -61,6 +62,7 @@ public final class DriverDatabaseConnectionManager implements DatabaseConnection
     
     private final Map<String, DataSource> dataSourceMap;
     
+    /** 连接级上下文.  */
     @Getter
     private final ConnectionContext connectionContext;
     
@@ -72,6 +74,12 @@ public final class DriverDatabaseConnectionManager implements DatabaseConnection
     
     private final ForceExecuteTemplate<Connection> forceExecuteTemplate = new ForceExecuteTemplate<>();
     
+    /**
+     * 初始化 {@code connectionContext}，由 {@code ConnectionContext} 承担该对象内的相应职责.
+     *
+     * @param currentDatabaseName 会话当前选用的数据库名
+     * @param contextManager 管理当前实例元数据和运行状态的上下文
+     */
     public DriverDatabaseConnectionManager(final String currentDatabaseName, final ContextManager contextManager) {
         this.currentDatabaseName = currentDatabaseName;
         this.contextManager = contextManager;
@@ -81,11 +89,19 @@ public final class DriverDatabaseConnectionManager implements DatabaseConnection
         connectionContext.setCurrentDatabaseName(currentDatabaseName);
     }
     
+    /**
+     * 取得键.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param dataSourceName 数据源名称
+     * @return 键
+     */
     private String getKey(final String databaseName, final String dataSourceName) {
         return String.join(".", databaseName.toLowerCase(), dataSourceName);
     }
     
     /**
+     * 取得连接事务。
      * Get connection transaction.
      *
      * @return connection transaction
@@ -96,6 +112,7 @@ public final class DriverDatabaseConnectionManager implements DatabaseConnection
     }
     
     /**
+     * 上层入口见 {@link #doBegin}。
      * Set auto commit.
      *
      * @param autoCommit auto commit
@@ -109,11 +126,17 @@ public final class DriverDatabaseConnectionManager implements DatabaseConnection
         }
     }
     
+    /**
+     * 取 {@code cachedConnections.values} 的返回值作为本次调用结果.
+     *
+     * @return 结果集合，元素类型为 {@code Connection}
+     */
     private Collection<Connection> getCachedConnections() {
         return cachedConnections.values();
     }
     
     /**
+     * 取 {@code cachedConnections.size} 的返回值作为本次调用结果。
      * Get cached physical connection size.
      *
      * @return cached physical connection size
@@ -214,6 +237,9 @@ public final class DriverDatabaseConnectionManager implements DatabaseConnection
         connectionContext.getTransactionContext().setExceptionOccur(false);
     }
     
+    /**
+     * 对 {@code postConnectionCreationMethodInvocationRecorder} 执行移除对应条目操作.
+     */
     private void clear() {
         postConnectionCreationMethodInvocationRecorder.remove("setSavepoint");
         for (Connection each : getCachedConnections()) {
@@ -223,6 +249,7 @@ public final class DriverDatabaseConnectionManager implements DatabaseConnection
     }
     
     /**
+     * 处理 {@code setSavepoint} 时使用 {@link ShardingSphereSavepoint}。
      * Set savepoint.
      *
      * @param savepointName savepoint name
@@ -239,6 +266,7 @@ public final class DriverDatabaseConnectionManager implements DatabaseConnection
     }
     
     /**
+     * 处理 {@code setSavepoint} 时使用 {@link ShardingSphereSavepoint}。
      * Set savepoint.
      *
      * @return savepoint savepoint
@@ -254,6 +282,7 @@ public final class DriverDatabaseConnectionManager implements DatabaseConnection
     }
     
     /**
+     * 对 {@code postConnectionCreationMethodInvocationRecorder} 执行移除对应条目操作。
      * Release savepoint.
      *
      * @param savepoint savepoint
@@ -267,6 +296,7 @@ public final class DriverDatabaseConnectionManager implements DatabaseConnection
     }
     
     /**
+     * 取得事务隔离级别。
      * Get transaction isolation.
      *
      * @return transaction isolation level
@@ -277,6 +307,7 @@ public final class DriverDatabaseConnectionManager implements DatabaseConnection
     }
     
     /**
+     * 设置事务隔离级别。
      * Set transaction isolation.
      *
      * @param level transaction isolation level
@@ -323,6 +354,11 @@ public final class DriverDatabaseConnectionManager implements DatabaseConnection
         return getRandomPhysicalDatabaseAndDataSourceName()[1];
     }
     
+    /**
+     * 由 {@link #getRandomPhysicalDataSourceName} 和 {@link #getRandomConnection} 复用该处理步骤.
+     *
+     * @return {@code String[]} 类型的结果
+     */
     private String[] getRandomPhysicalDatabaseAndDataSourceName() {
         Collection<String> cachedPhysicalDataSourceNames = Sets.intersection(dataSourceMap.keySet(), cachedConnections.keySet());
         Collection<String> databaseAndDatasourceNames = cachedPhysicalDataSourceNames.isEmpty() ? dataSourceMap.keySet() : cachedPhysicalDataSourceNames;
@@ -340,12 +376,26 @@ public final class DriverDatabaseConnectionManager implements DatabaseConnection
         return getConnections0(databaseAndDataSourceName[0], databaseAndDataSourceName[1], 0, 1, ConnectionMode.MEMORY_STRICTLY).get(0);
     }
     
+    /**
+     * 此方法实现 {@link DatabaseConnectionManager#getConnections} 定义的契约.
+     */
     @Override
     public List<Connection> getConnections(final String databaseName, final String dataSourceName, final int connectionOffset, final int connectionSize,
                                            final ConnectionMode connectionMode) throws SQLException {
         return getConnections0(databaseName, dataSourceName, connectionOffset, connectionSize, connectionMode);
     }
     
+    /**
+     * 由 {@link #getRandomConnection} 和 {@link #getConnections} 复用该处理步骤.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param dataSourceName 数据源名称
+     * @param connectionOffset 连接偏移量
+     * @param connectionSize 连接大小
+     * @param connectionMode 连接模式
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     @HighFrequencyInvocation
     private List<Connection> getConnections0(final String databaseName, final String dataSourceName, final int connectionOffset, final int connectionSize,
                                              final ConnectionMode connectionMode) throws SQLException {
@@ -378,6 +428,15 @@ public final class DriverDatabaseConnectionManager implements DatabaseConnection
         return result;
     }
     
+    /**
+     * 取得数据源.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param dataSourceName 数据源名称
+     * @param cacheKey 缓存键
+     * @return 数据源
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private DataSource getDataSource(final String databaseName, final String dataSourceName, final String cacheKey) throws SQLException {
         if (!currentDatabaseName.equals(databaseName) || connectionContext.getTransactionContext().isTransactionStarted()) {
             DataSource dataSource = currentDatabaseName.equals(databaseName) ? dataSourceMap.get(cacheKey) : contextManager.getStorageUnits(databaseName).get(dataSourceName).getDataSource();
@@ -394,6 +453,17 @@ public final class DriverDatabaseConnectionManager implements DatabaseConnection
         return result;
     }
     
+    /**
+     * 处理 {@code createConnections}，将结果作为 {@code List<Connection>} 交还调用方.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param dataSourceName 数据源名称
+     * @param dataSource 数据源
+     * @param connectionSize 连接大小
+     * @param connectionMode 连接模式
+     * @return 结果集合，元素类型为 {@code Connection}
+     * @throws SQLException 处理过程中抛出此异常
+     */
     @SuppressWarnings("SynchronizationOnLocalVariableOrMethodParameter")
     private List<Connection> createConnections(final String databaseName, final String dataSourceName, final DataSource dataSource, final int connectionSize,
                                                final ConnectionMode connectionMode) throws SQLException {
@@ -415,6 +485,17 @@ public final class DriverDatabaseConnectionManager implements DatabaseConnection
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code OverallConnectionNotEnoughException} 说明失败原因.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param dataSourceName 数据源名称
+     * @param dataSource 数据源
+     * @param connectionSize 连接大小
+     * @param transactionConnectionContext 事务连接级上下文
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private List<Connection> createConnections(final String databaseName, final String dataSourceName, final DataSource dataSource, final int connectionSize,
                                                final TransactionConnectionContext transactionConnectionContext) throws SQLException {
         List<Connection> result = new ArrayList<>(connectionSize);
@@ -433,6 +514,16 @@ public final class DriverDatabaseConnectionManager implements DatabaseConnection
         return result;
     }
     
+    /**
+     * 创建连接.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param dataSourceName 数据源名称
+     * @param dataSource 数据源
+     * @param transactionConnectionContext 事务连接级上下文
+     * @return 数据库连接
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Connection createConnection(final String databaseName, final String dataSourceName, final DataSource dataSource,
                                         final TransactionConnectionContext transactionConnectionContext) throws SQLException {
         Optional<Connection> connectionInTransaction = getConnectionTransaction().getConnection(
@@ -450,6 +541,9 @@ public final class DriverDatabaseConnectionManager implements DatabaseConnection
         return result;
     }
     
+    /**
+     * 实现中调用 {@code clearCachedConnections}.
+     */
     @Override
     public void close() throws SQLException {
         clearCachedConnections();

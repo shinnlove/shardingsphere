@@ -20,6 +20,7 @@ package org.apache.shardingsphere.database.exception.core.exception.transaction;
 import org.apache.shardingsphere.database.exception.core.exception.SQLDialectException;
 
 /**
+ * 报告 {@code InTransaction} 错误。
  * In transaction exception.
  */
 public final class InTransactionException extends SQLDialectException {

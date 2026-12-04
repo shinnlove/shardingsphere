@@ -29,21 +29,29 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 从 {@link #isUnsupportedDistSQLQueryFailure} 可进入MCP 服务的处理逻辑。
  * DistSQL query utilities for workflow planning.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class WorkflowDistSQLQueryUtils {
     
+    /**
+     * 最终按 {@code MCPJDBCErrorCategory.SYNTAX == MCPJDBCExceptionClassifier.classify(ex)} 判断.
+     *
+     * @param ex ex
+     * @return 条件满足时返回 true
+     */
     private static boolean isUnsupportedDistSQLQueryFailure(final MCPQueryFailedException ex) {
         return MCPJDBCErrorCategory.SYNTAX == MCPJDBCExceptionClassifier.classify(ex);
     }
     
     /**
+     * 异常分支抛出 {@code MCPUnsupportedException}。
      * Query DistSQL rule rows.
      *
      * @param queryFacade query facade
-     * @param databaseName database name
-     * @param sql DistSQL to execute
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param sql SQL (DistSQL to execute)
      * @return queried rows
      * @throws MCPUnsupportedException when the configured runtime does not support rule inspection DistSQL
      */

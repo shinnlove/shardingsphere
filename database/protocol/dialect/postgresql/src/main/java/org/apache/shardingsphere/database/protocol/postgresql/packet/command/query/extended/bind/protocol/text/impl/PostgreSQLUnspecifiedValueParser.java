@@ -21,10 +21,16 @@ import org.apache.shardingsphere.database.protocol.postgresql.packet.command.que
 import org.apache.shardingsphere.database.protocol.postgresql.packet.command.query.extended.bind.protocol.text.PostgreSQLTextValueParser;
 
 /**
+ * 扩展 {@link PostgreSQLTextValueParser}，提供 {@code PostgreSQLUnspecifiedValueParser} 的专用实现。
  * Unspecified value parser of PostgreSQL.
  */
 public final class PostgreSQLUnspecifiedValueParser implements PostgreSQLTextValueParser<PostgreSQLTypeUnspecifiedSQLParameter> {
     
+    /**
+     * 创建 {@link PostgreSQLTypeUnspecifiedSQLParameter} 作为返回值.
+     *
+     * @see PostgreSQLTextValueParser#parse
+     */
     @Override
     public PostgreSQLTypeUnspecifiedSQLParameter parse(final String value) {
         return new PostgreSQLTypeUnspecifiedSQLParameter(value);

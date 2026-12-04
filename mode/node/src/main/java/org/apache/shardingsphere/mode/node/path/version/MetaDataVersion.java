@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.mode.node.path.NodePath;
 
 /**
+ * 运行模式与元数据治理中的{@code MetaDataVersion}，保存{@code nodePath}、{@code activeVersion}。
  * Meta data version.
  */
 @RequiredArgsConstructor

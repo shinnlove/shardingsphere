@@ -22,11 +22,13 @@ import org.apache.shardingsphere.mcp.support.workflow.model.WorkflowContextSnaps
 import java.util.List;
 
 /**
+ * 定义 MCP 服务中的{@code WorkflowSessionContext} 契约。
  * Workflow context bound to one MCP session.
  */
 public interface WorkflowSessionContext {
     
     /**
+     * 取得或创建。
      * Get an existing workflow snapshot or create a new one.
      *
      * @param planId plan identifier
@@ -59,6 +61,7 @@ public interface WorkflowSessionContext {
     WorkflowContextSnapshot persist(WorkflowContextSnapshot snapshot, String currentStep, String status);
     
     /**
+     * 取得必需。
      * Get required snapshot owned by the current MCP session.
      *
      * @param planId plan identifier

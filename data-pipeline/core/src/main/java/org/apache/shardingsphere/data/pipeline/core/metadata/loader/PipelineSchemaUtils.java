@@ -27,15 +27,17 @@ import java.sql.Connection;
 import java.sql.SQLException;
 
 /**
+ * 从 {@link #getDefaultSchema} 可进入数据管道的处理逻辑。
  * Pipeline schema utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class PipelineSchemaUtils {
     
     /**
+     * 取得默认Schema。
      * Get default schema.
      *
-     * @param dataSourceConfig pipeline data source configuration
+     * @param dataSourceConfig 数据源配置 (pipeline data source configuration)
      * @return default schema
      */
     @SneakyThrows(SQLException.class)

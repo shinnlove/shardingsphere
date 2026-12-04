@@ -21,10 +21,16 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
+ * 表示 {@code ALTER RULE} 的语句模型。
  * Alter rule statement for PostgreSQL.
  */
 public final class PostgreSQLAlterRuleStatement extends DDLStatement {
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public PostgreSQLAlterRuleStatement(final DatabaseType databaseType) {
         super(databaseType);
     }

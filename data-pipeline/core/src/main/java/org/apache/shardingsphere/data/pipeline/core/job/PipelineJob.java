@@ -21,6 +21,7 @@ import org.apache.shardingsphere.data.pipeline.core.job.engine.PipelineJobRunner
 import org.apache.shardingsphere.elasticjob.simple.job.SimpleJob;
 
 /**
+ * 定义 数据管道中的{@code PipelineJob} 契约。
  * Pipeline job.
  */
 public interface PipelineJob extends SimpleJob {

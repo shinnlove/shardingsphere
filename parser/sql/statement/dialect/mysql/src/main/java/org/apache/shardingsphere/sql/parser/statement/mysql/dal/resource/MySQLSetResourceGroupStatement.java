@@ -22,6 +22,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DALStatement;
 
 /**
+ * 表示 {@code SET RESOURCE GROUP} 的语句模型。解析结果中的{@code groupName} 由这个节点保存。
  * Set resource group statement for MySQL.
  */
 @Getter
@@ -29,6 +30,12 @@ public final class MySQLSetResourceGroupStatement extends DALStatement {
     
     private final String groupName;
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param groupName 分组名称
+     */
     public MySQLSetResourceGroupStatement(final DatabaseType databaseType, final String groupName) {
         super(databaseType);
         this.groupName = groupName;

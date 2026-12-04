@@ -25,13 +25,16 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 语法树中的 {@code AND PREDICATE} 节点。可在 {@link org.apache.shardingsphere.sql.parser.statement.core.extractor.ExpressionExtractor#createAndPredicate} 查看构造位置。
  * And predicate.
  */
 @Getter
 public final class AndPredicate implements SQLSegment {
     
+    /** 片段起始位置.  */
     private final int startIndex = 0;
     
+    /** 片段结束位置.  */
     private final int stopIndex = 0;
     
     private final Collection<ExpressionSegment> predicates = new LinkedList<>();

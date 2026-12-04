@@ -30,6 +30,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.Iden
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.binder.context.segment.select.projection.engine.ProjectionEngine#createExpressionProjection} 构造。调用方可通过 {@link Projection} 的契约使用该实现。
  * Expression projection.
  */
 @RequiredArgsConstructor
@@ -44,22 +45,42 @@ public final class ExpressionProjection implements Projection {
     
     private final DatabaseType databaseType;
     
+    /**
+     * 取 {@code getColumnLabel} 的返回值作为本次调用结果.
+     *
+     * @see Projection#getColumnName
+     */
     @Override
     public String getColumnName() {
         return getColumnLabel();
     }
     
+    /**
+     * 取得结果列标签.
+     *
+     * @see Projection#getColumnLabel
+     */
     @Override
     public String getColumnLabel() {
         ProjectionIdentifierExtractEngine extractEngine = new ProjectionIdentifierExtractEngine(databaseType);
         return getAlias().map(extractEngine::getIdentifierValue).orElseGet(() -> extractEngine.getColumnNameFromExpression(expressionSegment));
     }
     
+    /**
+     * 取 {@code expressionSegment.getText} 的返回值作为本次调用结果.
+     *
+     * @see Projection#getExpression
+     */
     @Override
     public String getExpression() {
         return expressionSegment.getText();
     }
     
+    /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果.
+     *
+     * @see Projection#getAlias
+     */
     @Override
     public Optional<IdentifierValue> getAlias() {
         return Optional.ofNullable(alias);

@@ -64,6 +64,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * JDBC 驱动中的{@code DriverJDBCPushDownExecuteExecutor}，保存数据库连接、元数据、{@code jdbcExecutor}。
  * Driver JDBC push down execute executor.
  */
 @RequiredArgsConstructor
@@ -81,14 +82,15 @@ public final class DriverJDBCPushDownExecuteExecutor {
     private DatabaseType storageType;
     
     /**
+     * 在处理过程中构造 {@link DriverTransactionalExecutor}。
      * Execute.
      *
-     * @param database database
-     * @param executionContext execution context
-     * @param prepareEngine prepare engine
+     * @param database 数据库 (database)
+     * @param executionContext 下推执行上下文 (execution context)
+     * @param prepareEngine 准备物理连接和语句的执行引擎 (prepare engine)
      * @param executeCallback execute callback
-     * @param addCallback add callback
-     * @param replayCallback replay callback
+     * @param addCallback 登记物理语句的回调 (add callback)
+     * @param replayCallback 重放语句设置及参数的回调 (replay callback)
      * @return execute result
      * @throws SQLException SQL exception
      */
@@ -103,6 +105,18 @@ public final class DriverJDBCPushDownExecuteExecutor {
                 database, executionContext, () -> doExecute(database, executionContext, prepareEngine, executeCallback, addCallback, replayCallback));
     }
     
+    /**
+     * 处理 {@code doExecute} 时使用 {@link ExecutionGroupReportContext}、{@link ProcessEngine}.
+     *
+     * @param database 数据库
+     * @param executionContext 下推执行上下文
+     * @param prepareEngine 准备物理连接和语句的执行引擎
+     * @param executeCallback execute callback
+     * @param addCallback 登记物理语句的回调
+     * @param replayCallback 重放语句设置及参数的回调
+     * @return 条件满足时返回 true
+     * @throws SQLException 处理过程中抛出此异常
+     */
     @SuppressWarnings({"rawtypes", "unchecked"})
     private boolean doExecute(final ShardingSphereDatabase database, final ExecutionContext executionContext, final DriverExecutionPrepareEngine<JDBCExecutionUnit, Connection> prepareEngine,
                               final StatementExecuteCallback executeCallback, final StatementAddCallback addCallback, final StatementReplayCallback replayCallback) throws SQLException {
@@ -131,6 +145,12 @@ public final class DriverJDBCPushDownExecuteExecutor {
         }
     }
     
+    /**
+     * 取得语句集合.
+     *
+     * @param executionGroup 执行分组
+     * @return 语句集合
+     */
     private Collection<Statement> getStatements(final ExecutionGroup<JDBCExecutionUnit> executionGroup) {
         Collection<Statement> result = new LinkedList<>();
         for (JDBCExecutionUnit each : executionGroup.getInputs()) {
@@ -139,6 +159,12 @@ public final class DriverJDBCPushDownExecuteExecutor {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #doExecute}.
+     *
+     * @param executionGroup 执行分组
+     * @return 结果
+     */
     private Collection<List<Object>> getParameterSets(final ExecutionGroup<JDBCExecutionUnit> executionGroup) {
         Collection<List<Object>> result = new LinkedList<>();
         for (JDBCExecutionUnit each : executionGroup.getInputs()) {
@@ -153,12 +179,13 @@ public final class DriverJDBCPushDownExecuteExecutor {
     }
     
     /**
+     * 取得结果集。
      * Get result set.
      *
-     * @param database database
-     * @param queryContext query context
-     * @param statement statement
-     * @param statements statements
+     * @param database 数据库 (database)
+     * @param queryContext 本次查询的语句、实参及连接上下文 (query context)
+     * @param statement 语句 (statement)
+     * @param statements 语句集合 (statements)
      * @return result set
      * @throws SQLException SQL exception
      */

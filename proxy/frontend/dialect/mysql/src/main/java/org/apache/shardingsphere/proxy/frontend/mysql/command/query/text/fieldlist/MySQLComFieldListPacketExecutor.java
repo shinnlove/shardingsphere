@@ -48,6 +48,7 @@ import java.util.Collections;
 import java.util.LinkedList;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.frontend.mysql.command.MySQLCommandExecutorFactory#newInstance} 构造。调用方可通过 {@link CommandExecutor} 的契约使用该实现。
  * COM_FIELD_LIST packet executor for MySQL.
  */
 @RequiredArgsConstructor
@@ -59,10 +60,16 @@ public final class MySQLComFieldListPacketExecutor implements CommandExecutor {
     
     private final MySQLComFieldListPacket packet;
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
     private DatabaseProxyConnector databaseProxyConnector;
     
+    /**
+     * 本方法包含 {@link SQLBindEngine}、{@link QueryContext} 的构造逻辑.
+     *
+     * @see CommandExecutor#execute
+     */
     @Override
     public Collection<DatabasePacket> execute() throws SQLException {
         String currentDatabaseName = connectionSession.getCurrentDatabaseName();
@@ -79,6 +86,13 @@ public final class MySQLComFieldListPacketExecutor implements CommandExecutor {
         return createColumnDefinition41Packets(currentDatabaseName);
     }
     
+    /**
+     * 处理 {@code createColumnDefinition41Packets} 时使用 {@link MySQLColumnDefinition41Packet}、{@link MySQLEofPacket}.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Collection<DatabasePacket> createColumnDefinition41Packets(final String databaseName) throws SQLException {
         Collection<DatabasePacket> result = new LinkedList<>();
         int characterSet = connectionSession.getAttributeMap().attr(MySQLConstants.CHARACTER_SET_ATTRIBUTE_KEY).get().getId();
@@ -91,6 +105,11 @@ public final class MySQLComFieldListPacketExecutor implements CommandExecutor {
         return result;
     }
     
+    /**
+     * 关闭底层委托持有的资源.
+     *
+     * @see CommandExecutor#close
+     */
     @Override
     public void close() throws SQLException {
         if (null != databaseProxyConnector) {

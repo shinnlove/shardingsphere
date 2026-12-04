@@ -21,6 +21,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * Proxy 后端执行中的{@code ServerPreparedStatementRegistry}，保存{@code preparedStatements}。
  * {@link ServerPreparedStatement} registry for {@link ConnectionSession}.
  */
 public final class ServerPreparedStatementRegistry {
@@ -28,20 +29,22 @@ public final class ServerPreparedStatementRegistry {
     private final Map<Object, ServerPreparedStatement> preparedStatements = new ConcurrentHashMap<>();
     
     /**
+     * 将调用交给 {@code preparedStatements.put}。
      * Add {@link ServerPreparedStatement} into registry.
      *
-     * @param statementId statement ID
-     * @param serverPreparedStatement server prepared statement
+     * @param statementId 语句标识 (statement ID)
+     * @param serverPreparedStatement 服务端预编译语句 (server prepared statement)
      */
     public void addPreparedStatement(final Object statementId, final ServerPreparedStatement serverPreparedStatement) {
         preparedStatements.put(statementId, serverPreparedStatement);
     }
     
     /**
+     * 取得预编译语句。
      * Get {@link ServerPreparedStatement} by statement ID.
      *
      * @param <T> implementation of {@link ServerPreparedStatement}
-     * @param statementId statement ID
+     * @param statementId 语句标识 (statement ID)
      * @return {@link ServerPreparedStatement}
      */
     @SuppressWarnings("unchecked")
@@ -50,15 +53,17 @@ public final class ServerPreparedStatementRegistry {
     }
     
     /**
+     * 将调用交给 {@code preparedStatements.remove}。
      * Remove {@link ServerPreparedStatement} from registry.
      *
-     * @param statementId statement ID
+     * @param statementId 语句标识 (statement ID)
      */
     public void removePreparedStatement(final Object statementId) {
         preparedStatements.remove(statementId);
     }
     
     /**
+     * 将调用交给 {@code preparedStatements.clear}。
      * Clear prepared statements.
      */
     public void clear() {

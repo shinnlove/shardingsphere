@@ -25,6 +25,7 @@ import org.apache.shardingsphere.data.pipeline.core.ingest.position.IngestPositi
 import org.apache.shardingsphere.data.pipeline.core.metadata.loader.PipelineTableMetaDataLoader;
 
 /**
+ * 数据管道中的{@code CreateIncrementalDumperParameter}，保存{@code context}、{@code position}、通信通道。
  * Create incremental dumper parameter.
  */
 @RequiredArgsConstructor

@@ -29,14 +29,16 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
+ * 从 {@link #planTableRule} 可进入MCP 服务的处理逻辑。
  * Sharding DistSQL planning service.
  */
 public final class ShardingDistSQLPlanningService {
     
     /**
+     * 处理 {@code planTableRule} 时使用 {@link RuleArtifact}。
      * Plan DistSQL artifact for sharding table rule lifecycle operation.
      *
-     * @param request workflow request
+     * @param request 请求 (workflow request)
      * @param operationType lifecycle operation type
      * @return rule artifact
      */
@@ -48,9 +50,10 @@ public final class ShardingDistSQLPlanningService {
     }
     
     /**
+     * 处理 {@code planTableReferenceRule} 时使用 {@link RuleArtifact}。
      * Plan DistSQL artifact for sharding table reference rule lifecycle operation.
      *
-     * @param request workflow request
+     * @param request 请求 (workflow request)
      * @param operationType lifecycle operation type
      * @return rule artifact
      */
@@ -63,9 +66,10 @@ public final class ShardingDistSQLPlanningService {
     }
     
     /**
+     * 处理 {@code planDefaultStrategy} 时使用 {@link RuleArtifact}。
      * Plan DistSQL artifact for default sharding strategy lifecycle operation.
      *
-     * @param request workflow request
+     * @param request 请求 (workflow request)
      * @param operationType lifecycle operation type
      * @return rule artifact
      */
@@ -78,9 +82,10 @@ public final class ShardingDistSQLPlanningService {
     }
     
     /**
+     * 处理 {@code planKeyGenerator} 时使用 {@link RuleArtifact}。
      * Plan DistSQL artifact for sharding key generator lifecycle operation.
      *
-     * @param request workflow request
+     * @param request 请求 (workflow request)
      * @param operationType lifecycle operation type
      * @return rule artifact
      */
@@ -93,9 +98,10 @@ public final class ShardingDistSQLPlanningService {
     }
     
     /**
+     * 处理 {@code planKeyGenerateStrategy} 时使用 {@link RuleArtifact}。
      * Plan DistSQL artifact for sharding key generate strategy lifecycle operation.
      *
-     * @param request workflow request
+     * @param request 请求 (workflow request)
      * @param operationType lifecycle operation type
      * @return rule artifact
      */
@@ -126,6 +132,12 @@ public final class ShardingDistSQLPlanningService {
         }
     }
     
+    /**
+     * 为 {@link #planTableRule} 计算所需结果，返回路径使用 {@code String.join(", ", segments)}.
+     *
+     * @param request 请求
+     * @return {@code String} 类型的结果
+     */
     private String createTableRuleBody(final ShardingWorkflowRequest request) {
         List<String> segments = new ArrayList<>();
         if (!request.getStorageUnits().isEmpty()) {
@@ -149,10 +161,22 @@ public final class ShardingDistSQLPlanningService {
         return String.join(", ", segments);
     }
     
+    /**
+     * 创建表策略.
+     *
+     * @param request 请求
+     * @return {@code String} 类型的结果
+     */
     private String createTableStrategy(final ShardingWorkflowRequest request) {
         return "none".equals(normalizeStrategyType(request)) ? "" : String.format("TABLE_STRATEGY(%s)", createShardingStrategy(request));
     }
     
+    /**
+     * 创建分片策略.
+     *
+     * @param request 请求
+     * @return {@code String} 类型的结果
+     */
     private String createShardingStrategy(final ShardingWorkflowRequest request) {
         String strategyType = normalizeStrategyType(request);
         switch (strategyType) {
@@ -171,6 +195,12 @@ public final class ShardingDistSQLPlanningService {
         }
     }
     
+    /**
+     * 上层入口见 {@link #planKeyGenerateStrategy}.
+     *
+     * @param request 请求
+     * @return {@code String} 类型的结果
+     */
     private String createKeyGenerateStrategyBody(final ShardingWorkflowRequest request) {
         String generator = createKeyGenerateAlgorithmDefinition(request);
         return request.getSequenceName().isEmpty()
@@ -178,20 +208,45 @@ public final class ShardingDistSQLPlanningService {
                 : String.format("SEQUENCE='%s', %s", WorkflowSQLUtils.escapeLiteral(request.getSequenceName()), generator);
     }
     
+    /**
+     * 由 {@link #createTableRuleBody} 和 {@link #createKeyGenerateStrategyBody} 复用该处理步骤.
+     *
+     * @param request 请求
+     * @return {@code String} 类型的结果
+     */
     private String createKeyGenerateAlgorithmDefinition(final ShardingWorkflowRequest request) {
         return request.getKeyGeneratorName().isEmpty()
                 ? createKeyGeneratorFragment(request)
                 : String.format("GENERATOR=%s", format(request.getKeyGeneratorName()));
     }
     
+    /**
+     * 创建主键生成器片段.
+     *
+     * @param request 请求
+     * @return {@code String} 类型的结果
+     */
     private String createKeyGeneratorFragment(final ShardingWorkflowRequest request) {
         return createAlgorithmFragment(request.getKeyGeneratorType(), request.getKeyGeneratorProperties());
     }
     
+    /**
+     * 取 {@code WorkflowSQLUtils.createAlgorithmFragment} 的返回值作为本次调用结果.
+     *
+     * @param algorithmType 算法类型
+     * @param properties 属性集合
+     * @return {@code String} 类型的结果
+     */
     private String createAlgorithmFragment(final String algorithmType, final Map<String, String> properties) {
         return WorkflowSQLUtils.createAlgorithmFragment(algorithmType, properties);
     }
     
+    /**
+     * 创建审计算法集合.
+     *
+     * @param auditorNames auditor names
+     * @return {@code String} 类型的结果
+     */
     private String createAuditAlgorithms(final Collection<String> auditorNames) {
         return auditorNames.stream().map(each -> WorkflowSQLUtils.createAlgorithmFragment(each, Map.of())).toList().stream().reduce((left, right) -> left + ", " + right).orElse("");
     }
@@ -215,10 +270,22 @@ public final class ShardingDistSQLPlanningService {
         return componentType.trim().toLowerCase(Locale.ENGLISH).replace('_', '-');
     }
     
+    /**
+     * 由 {@link #createTableStrategy} 和 {@link #createShardingStrategy} 复用该处理步骤.
+     *
+     * @param request 请求
+     * @return {@code String} 类型的结果
+     */
     private String normalizeStrategyType(final ShardingWorkflowRequest request) {
         return request.getStrategyType().isEmpty() ? "standard" : request.getStrategyType().toLowerCase(Locale.ENGLISH);
     }
     
+    /**
+     * 取 {@code WorkflowSQLUtils.formatGeneratedRuleDistSQLIdentifier} 的返回值作为本次调用结果.
+     *
+     * @param value 值
+     * @return {@code String} 类型的结果
+     */
     private String format(final String value) {
         return WorkflowSQLUtils.formatGeneratedRuleDistSQLIdentifier(value);
     }

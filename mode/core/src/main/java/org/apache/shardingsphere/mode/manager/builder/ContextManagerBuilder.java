@@ -25,6 +25,7 @@ import org.apache.shardingsphere.mode.manager.ContextManager;
 import java.sql.SQLException;
 
 /**
+ * 继承 {@link TypedSPI}，声明更具体的接口契约。
  * Context manager builder.
  */
 @SingletonSPI

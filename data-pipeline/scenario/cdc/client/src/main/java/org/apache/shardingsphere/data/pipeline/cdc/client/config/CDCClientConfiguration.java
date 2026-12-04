@@ -21,6 +21,7 @@ import com.google.common.base.Preconditions;
 import lombok.Getter;
 
 /**
+ * 数据管道中的{@code CDCClientConfiguration}，保存地址、端口号、{@code timeoutMillis}。
  * CDC client configuration.
  */
 @Getter
@@ -32,6 +33,13 @@ public final class CDCClientConfiguration {
     
     private final int timeoutMillis;
     
+    /**
+     * 构造时同时保存地址与端口号.
+     *
+     * @param address 地址
+     * @param port 端口号
+     * @param timeoutMillis timeout millis
+     */
     public CDCClientConfiguration(final String address, final int port, final int timeoutMillis) {
         Preconditions.checkArgument(null != address && !address.isEmpty(), "The address parameter can't be null.");
         Preconditions.checkArgument(port > 0, "The port must be greater than 0.");

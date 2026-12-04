@@ -49,15 +49,17 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
+ * 从 {@link #checkUnsupportedFunctions} 可进入联邦查询的处理逻辑。
  * SQL node converter engine.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class SQLNodeConverterEngine {
     
     /**
+     * 在处理过程中构造 {@link SQLFederationSQLNodeConvertException}。
      * Convert SQL statement to SQL node.
      *
-     * @param sqlStatement SQL sqlStatement to be converted
+     * @param sqlStatement 语法解析得到的语句对象 (SQL sqlStatement to be converted)
      * @return sqlNode converted SQL node
      * @throws SQLFederationSQLNodeConvertException SQL federation SQL node convert exception
      * @throws UnsupportedSQLOperationException unsupported SQL operation exception
@@ -75,6 +77,12 @@ public final class SQLNodeConverterEngine {
         return sqlNode;
     }
     
+    /**
+     * 处理 {@code convert} 时使用 {@link SelectStatementConverter}、{@link DeleteStatementConverter}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<SqlNode> convert(final DMLStatement sqlStatement) {
         if (sqlStatement instanceof SelectStatement) {
             return Optional.of(new SelectStatementConverter().convert((SelectStatement) sqlStatement));
@@ -94,6 +102,12 @@ public final class SQLNodeConverterEngine {
         return Optional.empty();
     }
     
+    /**
+     * 在处理过程中构造 {@link ExplainStatementConverter}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<SqlNode> convert(final DALStatement sqlStatement) {
         if (sqlStatement instanceof ExplainStatement) {
             return Optional.of(new ExplainStatementConverter().convert((ExplainStatement) sqlStatement));
@@ -101,6 +115,12 @@ public final class SQLNodeConverterEngine {
         return Optional.empty();
     }
     
+    /**
+     * 满足 {@code !functionRegister.isPresent()}时提前结束本次处理.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param sqlNode SQL节点
+     */
     private static void checkUnsupportedFunctions(final SQLStatement sqlStatement, final SqlNode sqlNode) {
         Optional<DialectSQLFederationFunctionRegister> functionRegister = DatabaseTypedSPILoader.findService(DialectSQLFederationFunctionRegister.class, sqlStatement.getDatabaseType());
         if (!functionRegister.isPresent()) {

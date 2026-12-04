@@ -40,6 +40,7 @@ import java.util.Map.Entry;
 import java.util.TreeMap;
 
 /**
+ * 先按数据源汇总执行单元，结合每次查询的连接上限分组，再决定连接模式。连接数约束作用于同一数据源的这些任务。
  * Abstract execution prepare engine.
  * 
  * @param <T> type of input value
@@ -57,6 +58,14 @@ public abstract class AbstractExecutionPrepareEngine<T> implements ExecutionPrep
         decorators = OrderedSPILoader.getServices(ExecutionPrepareDecorator.class, rules);
     }
     
+    /**
+     * 实现中调用 {@code prepare}.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param executionContext 下推执行上下文
+     * @param executionUnits 待执行的物理 SQL 单元
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     @Override
     public final ExecutionGroupContext<T> prepare(final String databaseName, final ExecutionContext executionContext, final Collection<ExecutionUnit> executionUnits,
                                                   final ExecutionGroupReportContext reportContext) throws SQLException {
@@ -71,6 +80,7 @@ public abstract class AbstractExecutionPrepareEngine<T> implements ExecutionPrep
             String dataSourceName = entry.getKey();
             List<ExecutionUnit> groupedExecutionUnits = entry.getValue();
             List<List<ExecutionUnit>> executionUnitGroups = group(groupedExecutionUnits);
+            // 同一数据源的单元数超过每查询连接上限时复用连接；否则优先保留流式读取能力。
             ConnectionMode connectionMode = maxConnectionsSizePerQuery < groupedExecutionUnits.size() ? ConnectionMode.CONNECTION_STRICTLY : ConnectionMode.MEMORY_STRICTLY;
             result.addAll(group(databaseName, dataSourceName, connectionOffsets.getOrDefault(dataSourceName, 0), executionUnitGroups, connectionMode));
         }
@@ -94,6 +104,14 @@ public abstract class AbstractExecutionPrepareEngine<T> implements ExecutionPrep
         return result;
     }
     
+    /**
+     * 在处理过程中构造 {@link ExecutionGroupContext}.
+     *
+     * @param routeContext 本次请求的路由映射
+     * @param executionGroups 执行分组集合
+     * @param reportContext report context
+     * @return {@code ExecutionGroupContext<T>} 类型的结果
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private ExecutionGroupContext<T> decorate(final RouteContext routeContext, final Collection<ExecutionGroup<T>> executionGroups, final ExecutionGroupReportContext reportContext) {
         Collection<ExecutionGroup<T>> result = executionGroups;

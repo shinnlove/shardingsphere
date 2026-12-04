@@ -24,17 +24,26 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.t
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DALStatement;
 
 /**
+ * 表示 {@code KILL} 的语句模型。解析结果中的{@code processId}、{@code scope}、{@code attributes} 由这个节点保存。
  * Kill statement for MySQL.
  */
 @Getter
 public final class MySQLKillStatement extends DALStatement {
     
+    /** 本次执行的过程标识.  */
     private final String processId;
     
     private final String scope;
     
     private final SQLStatementAttributes attributes;
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param processId 本次执行的过程标识
+     * @param scope scope
+     */
     public MySQLKillStatement(final DatabaseType databaseType, final String processId, final String scope) {
         super(databaseType);
         this.processId = processId;

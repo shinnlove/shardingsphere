@@ -34,6 +34,7 @@ import java.util.Map.Entry;
 import java.util.Optional;
 
 /**
+ * Agent 插件中的{@code AdviceExecutorFactory}，保存{@code adviceFactory}、{@code advisorConfig}。
  * Advice executor factory.
  */
 public final class AdviceExecutorFactory {
@@ -42,12 +43,19 @@ public final class AdviceExecutorFactory {
     
     private final AdvisorConfiguration advisorConfig;
     
+    /**
+     * 初始化 {@code adviceFactory}，由 {@code AdviceFactory} 承担该对象内的相应职责.
+     *
+     * @param classLoaderContext class loader context
+     * @param advisorConfig advisor config
+     */
     public AdviceExecutorFactory(final ClassLoaderContext classLoaderContext, final AdvisorConfiguration advisorConfig) {
         adviceFactory = new AdviceFactory(classLoaderContext);
         this.advisorConfig = advisorConfig;
     }
     
     /**
+     * {@code advices}为空时返回 {@code Optional.empty()}。
      * Find matched advice executor.
      *
      * @param methodDescription method description
@@ -76,18 +84,43 @@ public final class AdviceExecutorFactory {
         return Optional.empty();
     }
     
+    /**
+     * 取 {@code methodDescription.isConstructor} 的返回值作为本次调用结果.
+     *
+     * @param methodDescription method description
+     * @return 条件满足时返回 true
+     */
     private boolean isConstructor(final InDefinedShape methodDescription) {
         return methodDescription.isConstructor();
     }
     
+    /**
+     * 最终按 {@code methodDescription.isStatic() && isMethod(methodDescription)} 判断.
+     *
+     * @param methodDescription method description
+     * @return 条件满足时返回 true
+     */
     private boolean isStaticMethod(final InDefinedShape methodDescription) {
         return methodDescription.isStatic() && isMethod(methodDescription);
     }
     
+    /**
+     * 最终按 {@code !(methodDescription.isAbstract() || methodDescription.isSynthetic())} 判断.
+     *
+     * @param methodDescription method description
+     * @return 方法
+     */
     private boolean isMethod(final InDefinedShape methodDescription) {
         return !(methodDescription.isAbstract() || methodDescription.isSynthetic());
     }
     
+    /**
+     * 上层入口见 {@link #findMatchedAdviceExecutor}.
+     *
+     * @param advices advices
+     * @param <T> 此调用使用的类型参数
+     * @return 结果
+     */
     @SuppressWarnings("unchecked")
     private <T extends AgentAdvice> Map<String, Collection<T>> convert(final Map<String, Collection<AgentAdvice>> advices) {
         Map<String, Collection<T>> result = new HashMap<>(advices.size(), 1F);

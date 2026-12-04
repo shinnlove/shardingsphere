@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.ingest.dumper.inventory.query.calculator.AbstractRecordTableInventoryCalculator#getQuerySQL} 构造。
  * Pipeline inventory calculate SQL builder.
  */
 public final class PipelineInventoryCalculateSQLBuilder {
@@ -38,6 +39,11 @@ public final class PipelineInventoryCalculateSQLBuilder {
     
     private final PipelineSQLSegmentBuilder sqlSegmentBuilder;
     
+    /**
+     * 初始化 {@code sqlSegmentBuilder}，由 {@code PipelineSQLSegmentBuilder} 承担该对象内的相应职责.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public PipelineInventoryCalculateSQLBuilder(final DatabaseType databaseType) {
         dialectSQLBuilder = DatabaseTypedSPILoader.getService(DialectPipelineSQLBuilder.class, databaseType);
         sqlSegmentBuilder = new PipelineSQLSegmentBuilder(databaseType);
@@ -60,6 +66,16 @@ public final class PipelineInventoryCalculateSQLBuilder {
         return pageQuery ? dialectSQLBuilder.wrapWithPageQuery(result) : result;
     }
     
+    /**
+     * 上层入口见 {@link #buildRangeQueryOrderingSQL}.
+     *
+     * @param qualifiedTable qualified table
+     * @param columnNames 列名集合
+     * @param uniqueKeys 唯一键集合
+     * @param range 范围
+     * @param shardingColumnsNames 分片各列名称集合
+     * @return {@code String} 类型的结果
+     */
     private String buildRangeQueryOrderingSQL0(final QualifiedTable qualifiedTable, final Collection<String> columnNames, final List<String> uniqueKeys, final Range<?> range,
                                                final List<String> shardingColumnsNames) {
         String qualifiedTableName = sqlSegmentBuilder.getQualifiedActualTableName(qualifiedTable.getSchemaName(), qualifiedTable.getTableName());
@@ -82,6 +98,13 @@ public final class PipelineInventoryCalculateSQLBuilder {
         return String.format("SELECT %s FROM %s ORDER BY %s", queryColumns, qualifiedTableName, orderByColumns);
     }
     
+    /**
+     * 上层入口见 {@link #buildRangeQueryOrderingSQL0}.
+     *
+     * @param inclusive inclusive
+     * @param firstUniqueKey first unique key
+     * @return {@code String} 类型的结果
+     */
     private String buildRangeQueryLowerCondition(final boolean inclusive, final String firstUniqueKey) {
         String delimiter = inclusive ? ">=?" : ">?";
         return sqlSegmentBuilder.getEscapedActualIdentifier(firstUniqueKey) + delimiter;
@@ -107,6 +130,13 @@ public final class PipelineInventoryCalculateSQLBuilder {
         return String.format("SELECT %s FROM %s WHERE %s", queryColumns, qualifiedTableName, equalsConditions);
     }
     
+    /**
+     * {@code shardingColumnsNames}为空时返回 {@code uniqueKeys}.
+     *
+     * @param uniqueKeys 唯一键集合
+     * @param shardingColumnsNames 分片各列名称集合
+     * @return 结果
+     */
     private List<String> joinColumns(final List<String> uniqueKeys, final List<String> shardingColumnsNames) {
         if (shardingColumnsNames.isEmpty()) {
             return uniqueKeys;

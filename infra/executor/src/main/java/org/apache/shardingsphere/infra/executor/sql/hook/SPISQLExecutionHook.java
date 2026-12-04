@@ -24,12 +24,18 @@ import java.util.Collection;
 import java.util.List;
 
 /**
+ * 物理 SQL 执行中的{@code SPISQLExecutionHook}，保存{@code sqlExecutionHooks}。
  * SQL Execution hook for SPI.
  */
 public final class SPISQLExecutionHook implements SQLExecutionHook {
     
     private final Collection<SQLExecutionHook> sqlExecutionHooks = ShardingSphereServiceLoader.getServiceInstances(SQLExecutionHook.class);
     
+    /**
+     * 在此实现中调用 {@code start}.
+     *
+     * @see SQLExecutionHook#start
+     */
     @Override
     public void start(final String dataSourceName, final String sql, final List<Object> params, final ConnectionProperties connectionProps, final boolean isTrunkThread) {
         for (SQLExecutionHook each : sqlExecutionHooks) {
@@ -37,6 +43,11 @@ public final class SPISQLExecutionHook implements SQLExecutionHook {
         }
     }
     
+    /**
+     * 在此实现中调用 {@code finishSuccess}.
+     *
+     * @see SQLExecutionHook#finishSuccess
+     */
     @Override
     public void finishSuccess() {
         for (SQLExecutionHook each : sqlExecutionHooks) {
@@ -44,6 +55,11 @@ public final class SPISQLExecutionHook implements SQLExecutionHook {
         }
     }
     
+    /**
+     * 在此实现中调用 {@code finishFailure}.
+     *
+     * @see SQLExecutionHook#finishFailure
+     */
     @Override
     public void finishFailure(final Exception cause) {
         for (SQLExecutionHook each : sqlExecutionHooks) {

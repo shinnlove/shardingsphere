@@ -18,11 +18,13 @@
 package org.apache.shardingsphere.sharding.api.config.strategy.sharding;
 
 /**
+ * 定义 数据分片中的扩展契约。可从实现 {@link HintShardingStrategyConfiguration} 进入具体处理。
  * Sharding strategy configuration.
  */
 public interface ShardingStrategyConfiguration {
     
     /**
+     * 取得执行分片计算的算法名称。
      * Get sharding algorithm name.
      *
      * @return sharding algorithm name
@@ -30,6 +32,7 @@ public interface ShardingStrategyConfiguration {
     String getShardingAlgorithmName();
     
     /**
+     * 取得类型。
      * Get type.
      *
      * @return type

@@ -33,6 +33,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
+ * 从 {@link #init} 可进入Agent 插件的处理逻辑。
  * Plugin lifecycle service manager.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -81,6 +82,11 @@ public final class PluginLifecycleServiceManager {
         }
     }
     
+    /**
+     * 关闭本对象所管理的底层资源.
+     *
+     * @param pluginJars plugin jars
+     */
     private static void close(final Collection<JarFile> pluginJars) {
         AgentServiceLoader.getServiceLoader(PluginLifecycleService.class).getServices().forEach(PluginLifecycleService::close);
         pluginJars.forEach(each -> {

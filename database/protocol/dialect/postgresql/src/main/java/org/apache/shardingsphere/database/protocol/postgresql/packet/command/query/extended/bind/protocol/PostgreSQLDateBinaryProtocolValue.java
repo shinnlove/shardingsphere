@@ -25,15 +25,26 @@ import org.postgresql.util.PSQLException;
 import java.sql.Date;
 
 /**
+ * 由 {@link PostgreSQLBinaryProtocolValueFactory#setDateBinaryProtocolValue} 构造。调用方可通过 {@link PostgreSQLBinaryProtocolValue} 的契约使用该实现。
  * Binary protocol value for date for PostgreSQL.
  */
 public final class PostgreSQLDateBinaryProtocolValue implements PostgreSQLBinaryProtocolValue {
     
+    /**
+     * 返回固定值 {@code 4}.
+     *
+     * @see PostgreSQLBinaryProtocolValue#getColumnLength
+     */
     @Override
     public int getColumnLength(final PostgreSQLPacketPayload payload, final Object value) {
         return 4;
     }
     
+    /**
+     * 从协议负载解码当前值.
+     *
+     * @see PostgreSQLBinaryProtocolValue#read
+     */
     @SneakyThrows(PSQLException.class)
     @Override
     public Object read(final PostgreSQLPacketPayload payload, final int parameterValueLength) {
@@ -42,6 +53,11 @@ public final class PostgreSQLDateBinaryProtocolValue implements PostgreSQLBinary
         return new TimestampUtils(false, null).toDateBin(null, binaryDate);
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see PostgreSQLBinaryProtocolValue#write
+     */
     @SneakyThrows(PSQLException.class)
     @Override
     public void write(final PostgreSQLPacketPayload payload, final Object value) {

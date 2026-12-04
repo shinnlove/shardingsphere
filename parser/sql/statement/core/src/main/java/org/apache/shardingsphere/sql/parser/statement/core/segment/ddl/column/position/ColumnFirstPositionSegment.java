@@ -20,6 +20,7 @@ package org.apache.shardingsphere.sql.parser.statement.core.segment.ddl.column.p
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.column.ColumnSegment;
 
 /**
+ * 扩展 {@link ColumnPositionSegment}，提供 {@code ColumnFirstPositionSegment} 的专用实现。
  * Column first position segment.
  */
 public final class ColumnFirstPositionSegment extends ColumnPositionSegment {

@@ -34,10 +34,14 @@ import java.util.Collections;
 import java.util.Optional;
 
 /**
+ * 通过 {@link DialectPipelineSQLBuilder} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "MySQL"}。
  * MySQL pipeline SQL builder.
  */
 public final class MySQLPipelineSQLBuilder implements DialectPipelineSQLBuilder {
     
+    /**
+     * 此方法实现 {@link DialectPipelineSQLBuilder#buildInsertOnDuplicateClause} 定义的契约.
+     */
     @Override
     public Optional<String> buildInsertOnDuplicateClause(final DataRecord dataRecord, final PipelineSQLSegmentBuilder sqlSegmentBuilder) {
         StringBuilder result = new StringBuilder("ON DUPLICATE KEY UPDATE ");
@@ -50,21 +54,35 @@ public final class MySQLPipelineSQLBuilder implements DialectPipelineSQLBuilder 
         return Optional.of(result.toString());
     }
     
+    /**
+     * 取 {@code String.format} 的返回值作为本次调用结果.
+     *
+     * @see DialectPipelineSQLBuilder#buildCheckEmptyTableSQL
+     */
     @Override
     public String buildCheckEmptyTableSQL(final String qualifiedTableName) {
         return String.format("SELECT * FROM %s LIMIT 1", qualifiedTableName);
     }
     
+    /**
+     * 此方法实现 {@link DialectPipelineSQLBuilder#buildEstimatedCountSQL} 定义的契约.
+     */
     @Override
     public Optional<String> buildEstimatedCountSQL(final String catalogName, final String qualifiedTableName) {
         return Optional.of(String.format("SELECT TABLE_ROWS FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = '%s' AND TABLE_NAME = '%s'", catalogName, qualifiedTableName));
     }
     
+    /**
+     * 此方法实现 {@link DialectPipelineSQLBuilder#buildCRC32SQL} 定义的契约.
+     */
     @Override
     public Optional<String> buildCRC32SQL(final String qualifiedTableName, final String columnName) {
         return Optional.of(String.format("SELECT BIT_XOR(CAST(CRC32(%s) AS UNSIGNED)) AS checksum, COUNT(1) AS cnt FROM %s", columnName, qualifiedTableName));
     }
     
+    /**
+     * 此方法实现 {@link DialectPipelineSQLBuilder#buildSplitByUniqueKeyRangedSubqueryClause} 定义的契约.
+     */
     @Override
     public String buildSplitByUniqueKeyRangedSubqueryClause(final String qualifiedTableName, final String uniqueKey, final boolean hasLowerBound) {
         return hasLowerBound
@@ -72,6 +90,11 @@ public final class MySQLPipelineSQLBuilder implements DialectPipelineSQLBuilder 
                 : String.format("SELECT %s FROM %s ORDER BY %s LIMIT ?", uniqueKey, qualifiedTableName, uniqueKey);
     }
     
+    /**
+     * 校验失败的分支使用 {@code CreateTableSQLGenerateException} 说明失败原因.
+     *
+     * @see DialectPipelineSQLBuilder#buildCreateTableSQLs
+     */
     @Override
     public Collection<String> buildCreateTableSQLs(final DataSource dataSource, final String schemaName, final String tableName) throws SQLException {
         try (
@@ -85,11 +108,19 @@ public final class MySQLPipelineSQLBuilder implements DialectPipelineSQLBuilder 
         throw new CreateTableSQLGenerateException(tableName);
     }
     
+    /**
+     * 此方法实现 {@link DialectPipelineSQLBuilder#wrapWithPageQuery} 定义的契约.
+     */
     @Override
     public String wrapWithPageQuery(final String sql) {
         return sql + " LIMIT ?";
     }
     
+    /**
+     * 适用的数据库方言为 {@code "MySQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "MySQL";

@@ -25,6 +25,7 @@ import java.sql.SQLException;
 import java.util.List;
 
 /**
+ * 定义 物理 SQL 执行中的{@code BackendDataSource} 契约。
  * Backend data source.
  */
 public interface BackendDataSource {

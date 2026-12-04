@@ -23,6 +23,7 @@ import org.apache.shardingsphere.data.pipeline.core.ingest.record.Record;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.cdc.core.importer.CDCImporter#processCSNRecords} 构造。
  * CDC ACK position.
  */
 public final class CDCAckPosition {
@@ -38,6 +39,7 @@ public final class CDCAckPosition {
     }
     
     /**
+     * 取 {@code dataRecordCount.get} 的返回值作为本次调用结果。
      * Get data record count.
      *
      * @return data record count.

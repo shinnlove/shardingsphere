@@ -33,6 +33,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.Func
 import java.util.Map;
 
 /**
+ * 为 {@code FUNCTION EXPRESSION} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Function expression binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -45,11 +46,12 @@ public final class FunctionExpressionSegmentBinder {
     }
     
     /**
+     * 结合绑定上下文处理 {@code FUNCTION EXPRESSION}，为下游补齐能够从元数据取得的语义信息。
      * Bind function expression.
      *
-     * @param segment function expression segment
-     * @param parentSegmentType parent segment type
-     * @param binderContext SQL statement binder context
+     * @param segment 语句片段 (function expression segment)
+     * @param parentSegmentType 父级片段类型 (parent segment type)
+     * @param binderContext 名称绑定上下文 (SQL statement binder context)
      * @param tableBinderContexts table binder contexts
      * @param outerTableBinderContexts outer table binder contexts
      * @return bound function segment

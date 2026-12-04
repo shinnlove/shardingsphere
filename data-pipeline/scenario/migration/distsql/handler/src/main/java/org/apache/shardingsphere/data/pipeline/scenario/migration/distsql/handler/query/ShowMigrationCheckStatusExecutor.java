@@ -30,24 +30,41 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 执行与 {@link ShowMigrationCheckStatusStatement} 对应的 DistSQL 查询操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Show migration check status executor.
  */
 public final class ShowMigrationCheckStatusExecutor implements DistSQLQueryExecutor<ShowMigrationCheckStatusStatement> {
     
     private final ConsistencyCheckJobAPI jobAPI = new ConsistencyCheckJobAPI(new ConsistencyCheckJobType());
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ShowMigrationCheckStatusStatement sqlStatement) {
         return Arrays.asList("tables", "result", "check_failed_tables", "ignored_tables", "status", "active", "inventory_finished_percentage", "inventory_remaining_seconds",
                 "incremental_idle_seconds", "check_begin_time", "check_end_time", "duration_seconds", "algorithm_type", "algorithm_props", "error_message");
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ShowMigrationCheckStatusStatement sqlStatement, final ContextManager contextManager) {
         ConsistencyCheckJobItemInfo jobItemInfo = jobAPI.getJobItemInfo(sqlStatement.getJobId());
         return Collections.singletonList(convert(jobItemInfo));
     }
     
+    /**
+     * 在处理过程中构造 {@link LocalDataQueryResultRow}.
+     *
+     * @param info 连接属性
+     * @return {@code LocalDataQueryResultRow} 类型的结果
+     */
     private LocalDataQueryResultRow convert(final ConsistencyCheckJobItemInfo info) {
         String incrementalIdleSeconds = null == info.getIncrementalIdleSeconds() ? "" : String.valueOf(info.getIncrementalIdleSeconds());
         return new LocalDataQueryResultRow(info.getTableNames(), info.getCheckSuccess(), info.getCheckFailedTableNames(), info.getIgnoredTableNames(), info.getStatus(), info.isActive(),
@@ -55,6 +72,11 @@ public final class ShowMigrationCheckStatusExecutor implements DistSQLQueryExecu
                 info.getCheckBeginTime(), info.getCheckEndTime(), info.getDurationSeconds(), info.getAlgorithmType(), info.getAlgorithmProps(), info.getErrorMessage());
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShowMigrationCheckStatusStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ShowMigrationCheckStatusStatement> getType() {
         return ShowMigrationCheckStatusStatement.class;

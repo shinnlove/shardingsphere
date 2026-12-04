@@ -24,6 +24,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.S
 import java.util.Optional;
 
 /**
+ * SQL 解析中的{@code CursorSQLStatementAttribute}，保存{@code cursorName}。
  * Cursor SQL statement attribute.
  */
 @RequiredArgsConstructor
@@ -32,6 +33,7 @@ public final class CursorSQLStatementAttribute implements SQLStatementAttribute 
     private final CursorNameSegment cursorName;
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get cursor name segment.
      *
      * @return cursor name segment

@@ -35,6 +35,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 
 /**
+ * 将 YAML 节点转换为 {@code MaskRuleConfiguration}，供规则或配置的 Java API 使用。通过 {@link YamlRuleConfigurationSwapper} 的 SPI 描述文件注册。
  * YAML mask rule configuration swapper.
  */
 public final class YamlMaskRuleConfigurationSwapper implements YamlRuleConfigurationSwapper<YamlMaskRuleConfiguration, MaskRuleConfiguration> {
@@ -43,6 +44,11 @@ public final class YamlMaskRuleConfigurationSwapper implements YamlRuleConfigura
     
     private final YamlAlgorithmConfigurationSwapper algorithmSwapper = new YamlAlgorithmConfigurationSwapper();
     
+    /**
+     * 将 Java 配置写成对应的 YAML 配置节点.
+     *
+     * @see org.apache.shardingsphere.infra.util.yaml.swapper.YamlConfigurationSwapper#swapToYamlConfiguration
+     */
     @Override
     public YamlMaskRuleConfiguration swapToYamlConfiguration(final MaskRuleConfiguration data) {
         YamlMaskRuleConfiguration result = new YamlMaskRuleConfiguration();
@@ -51,6 +57,11 @@ public final class YamlMaskRuleConfigurationSwapper implements YamlRuleConfigura
         return result;
     }
     
+    /**
+     * 创建 {@link MaskRuleConfiguration} 作为返回值.
+     *
+     * @see org.apache.shardingsphere.infra.util.yaml.swapper.YamlConfigurationSwapper#swapToObject
+     */
     @Override
     public MaskRuleConfiguration swapToObject(final YamlMaskRuleConfiguration yamlConfig) {
         return new MaskRuleConfiguration(swapTables(yamlConfig), swapMaskAlgorithm(yamlConfig));
@@ -74,16 +85,31 @@ public final class YamlMaskRuleConfigurationSwapper implements YamlRuleConfigura
         return result;
     }
     
+    /**
+     * 匹配的目标类型为 {@code MaskRuleConfiguration.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<MaskRuleConfiguration> getTypeClass() {
         return MaskRuleConfiguration.class;
     }
     
+    /**
+     * 规则在 YAML 中的标签为 {@code "MASK"}.
+     *
+     * @see YamlRuleConfigurationSwapper#getRuleTagName
+     */
     @Override
     public String getRuleTagName() {
         return "MASK";
     }
     
+    /**
+     * 排序值为 {@code MaskOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return MaskOrder.ORDER;

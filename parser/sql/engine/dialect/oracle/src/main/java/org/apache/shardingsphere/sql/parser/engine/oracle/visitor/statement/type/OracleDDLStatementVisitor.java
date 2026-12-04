@@ -434,6 +434,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitCreateView} 处理 {@code CreateView} 语法分支。
  * DDL statement visitor for Oracle.
  */
 public final class OracleDDLStatementVisitor extends OracleStatementVisitor implements DDLStatementVisitor {
@@ -442,6 +443,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         super(databaseType);
     }
     
+    /**
+     * 访问 {@code CreateView} 语法节点，构造 {@code CreateViewStatement}.
+     */
     @Override
     public ASTNode visitCreateView(final CreateViewContext ctx) {
         CreateViewStatement result = new CreateViewStatement(getDatabaseType());
@@ -457,6 +461,12 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 处理 {@code createViewColumns} 时使用 {@link IdentifierValue}、{@link ColumnSegment}.
+     *
+     * @param aliases aliases
+     * @return 结果
+     */
     private Collection<ViewColumnSegment> createViewColumns(final Collection<AliasContext> aliases) {
         Collection<ViewColumnSegment> result = new LinkedList<>();
         for (AliasContext each : aliases) {
@@ -467,6 +477,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code CreateTable} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitCreateTable(final CreateTableContext ctx) {
@@ -504,6 +517,12 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 当前语法规则的解析上下文为空时返回 {@code null}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 创建表查询语句
+     */
     private SelectStatement getCreateTableSelectStatement(final CreateDefinitionClauseContext ctx) {
         if (null == ctx) {
             return null;
@@ -519,6 +538,12 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 查找创建表查询子查询.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code SelectSubqueryContext} 类型的结果
+     */
     private SelectSubqueryContext findCreateTableSelectSubquery(final ParserRuleContext ctx) {
         if (ctx instanceof SelectSubqueryContext) {
             return (SelectSubqueryContext) ctx;
@@ -545,6 +570,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
                 && columnDefinition.getReferencedTables().isEmpty() && !columnDefinition.isRef();
     }
     
+    /**
+     * 访问 {@code CreateType} 语法节点，构造 {@code OracleCreateSubTypeStatement}.
+     */
     @Override
     public ASTNode visitCreateType(final CreateTypeContext ctx) {
         boolean isReplace = null != ctx.REPLACE();
@@ -562,6 +590,15 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         }
     }
     
+    /**
+     * 访问 {@code CreateTypeObjectBaseTypeDef} 语法节点，构造 {@code OracleCreateObjectTypeStatement}、{@code OracleCreateVarrayTypeStatement}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param isReplace is replace
+     * @param isEditionable is editionable
+     * @param typeSegment 类型片段
+     * @return {@code ASTNode} 类型的结果
+     */
     private ASTNode visitCreateTypeObjectBaseTypeDef(final ObjectBaseTypeDefContext ctx, final boolean isReplace, final boolean isEditionable, final TypeSegment typeSegment) {
         if (null != ctx.objectTypeDef()) {
             ObjectTypeDefContext objectTypeDefContext = ctx.objectTypeDef();
@@ -587,11 +624,17 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         }
     }
     
+    /**
+     * 访问 {@code DataTypeDefinition} 语法节点，构造 {@code TypeDefinitionSegment}.
+     */
     @Override
     public ASTNode visitDataTypeDefinition(final DataTypeDefinitionContext ctx) {
         return new TypeDefinitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.name().getText(), (DataTypeSegment) visit(ctx.dataType()));
     }
     
+    /**
+     * 访问 {@code CreateDefinitionClause} 语法节点，构造 {@code CollectionValue}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitCreateDefinitionClause(final CreateDefinitionClauseContext ctx) {
@@ -602,6 +645,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code CreateRelationalTableClause} 语法节点，构造 {@code CollectionValue}.
+     */
     @Override
     public ASTNode visitCreateRelationalTableClause(final CreateRelationalTableClauseContext ctx) {
         CollectionValue<CreateDefinitionSegment> result = new CollectionValue<>();
@@ -625,6 +671,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code ColumnDefinition} 语法节点，构造 {@code ColumnDefinitionSegment}.
+     */
     @Override
     public ASTNode visitColumnDefinition(final ColumnDefinitionContext ctx) {
         ColumnSegment column = (ColumnSegment) visit(ctx.columnName());
@@ -647,10 +696,19 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 取得文本.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 文本
+     */
     private String getText(final ParserRuleContext ctx) {
         return ctx.start.getInputStream().getText(new Interval(ctx.start.getStartIndex(), ctx.stop.getStopIndex()));
     }
     
+    /**
+     * 访问 {@code VirtualColumnDefinition} 语法节点，构造 {@code ColumnDefinitionSegment}.
+     */
     @Override
     public ASTNode visitVirtualColumnDefinition(final VirtualColumnDefinitionContext ctx) {
         ColumnSegment column = (ColumnSegment) visit(ctx.columnName());
@@ -660,6 +718,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return new ColumnDefinitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), column, dataType, isPrimaryKey, isNotNull, getText(ctx));
     }
     
+    /**
+     * 访问 {@code OutOfLineConstraint} 语法节点，构造 {@code ConstraintDefinitionSegment}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitOutOfLineConstraint(final OutOfLineConstraintContext ctx) {
@@ -679,6 +740,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code OutOfLineRefConstraint} 语法节点，构造 {@code ConstraintDefinitionSegment}.
+     */
     @Override
     public ASTNode visitOutOfLineRefConstraint(final OutOfLineRefConstraintContext ctx) {
         ConstraintDefinitionSegment result = new ConstraintDefinitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex());
@@ -691,6 +755,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code AlterTable} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitAlterTable(final AlterTableContext ctx) {
@@ -719,6 +786,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result.build();
     }
     
+    /**
+     * 访问 {@code AlterTablespace} 语法节点，构造 {@code AlterTablespaceStatement}、{@code TablespaceSegment}.
+     */
     @Override
     public ASTNode visitAlterTablespace(final AlterTablespaceContext ctx) {
         return new AlterTablespaceStatement(getDatabaseType(),
@@ -730,6 +800,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
                                 ctx.newTablespaceName().getStart().getStartIndex(), ctx.newTablespaceName().getStop().getStopIndex(), (IdentifierValue) visit(ctx.newTablespaceName())));
     }
     
+    /**
+     * 访问 {@code AlterDefinitionClause} 语法节点，构造 {@code CollectionValue}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitAlterDefinitionClause(final AlterDefinitionClauseContext ctx) {
@@ -747,6 +820,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code ExchangePartitionTable} 语法节点，构造 {@code ExchangePartitionDefinitionSegment}.
+     */
     @Override
     public ASTNode visitExchangePartitionTable(final ExchangePartitionTableContext ctx) {
         PartitionSegment partition = null;
@@ -756,11 +832,17 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return new ExchangePartitionDefinitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), partition, (SimpleTableSegment) visit(ctx.tableName()));
     }
     
+    /**
+     * 访问 {@code PartitionExtendedName} 语法节点，构造 {@code PartitionSegment}.
+     */
     @Override
     public ASTNode visitPartitionExtendedName(final PartitionExtendedNameContext ctx) {
         return new PartitionSegment(ctx.partitionName().getStart().getStartIndex(), ctx.partitionName().getStop().getStopIndex(), (IdentifierValue) visit(ctx.partitionName()));
     }
     
+    /**
+     * 访问 {@code ColumnClauses} 语法节点，构造 {@code CollectionValue}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitColumnClauses(final ColumnClausesContext ctx) {
@@ -782,6 +864,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code ConstraintClauses} 语法节点，构造 {@code CollectionValue}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitConstraintClauses(final ConstraintClausesContext ctx) {
@@ -801,11 +886,17 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code ModifyCollectionRetrieval} 语法节点，构造 {@code ModifyCollectionRetrievalSegment}.
+     */
     @Override
     public ASTNode visitModifyCollectionRetrieval(final ModifyCollectionRetrievalContext ctx) {
         return new ModifyCollectionRetrievalSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (SimpleTableSegment) visit(ctx.tableName()));
     }
     
+    /**
+     * 访问 {@code AddColumnSpecification} 语法节点，构造 {@code CollectionValue}、{@code AddColumnDefinitionSegment}.
+     */
     @Override
     public ASTNode visitAddColumnSpecification(final AddColumnSpecificationContext ctx) {
         CollectionValue<AddColumnDefinitionSegment> result = new CollectionValue<>();
@@ -820,6 +911,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code ModifyColumnSpecification} 语法节点，构造 {@code ModifyColumnDefinitionSegment}.
+     */
     @Override
     public ASTNode visitModifyColumnSpecification(final ModifyColumnSpecificationContext ctx) {
         // TODO handle no columnDefinition and multiple columnDefinitions
@@ -830,6 +924,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return new ModifyColumnDefinitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), columnDefinition);
     }
     
+    /**
+     * 访问 {@code DropColumnClause} 语法节点，构造 {@code DropColumnDefinitionSegment}.
+     */
     @Override
     public ASTNode visitDropColumnClause(final DropColumnClauseContext ctx) {
         if (null != ctx.dropColumnSpecification()) {
@@ -846,6 +943,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return new DropColumnDefinitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), columns);
     }
     
+    /**
+     * 访问 {@code ModifyColProperties} 语法节点，构造 {@code ColumnDefinitionSegment}.
+     */
     @Override
     public ASTNode visitModifyColProperties(final ModifyColPropertiesContext ctx) {
         ColumnSegment column = (ColumnSegment) visit(ctx.columnName());
@@ -854,6 +954,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return new ColumnDefinitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), column, dataType, false, false, getText(ctx));
     }
     
+    /**
+     * 访问 {@code DropColumnSpecification} 语法节点，构造 {@code DropColumnDefinitionSegment}.
+     */
     @Override
     public ASTNode visitDropColumnSpecification(final DropColumnSpecificationContext ctx) {
         Collection<ColumnSegment> columns = new LinkedList<>();
@@ -867,6 +970,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return new DropColumnDefinitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), columns);
     }
     
+    /**
+     * 访问 {@code AddConstraintSpecification} 语法节点，构造 {@code CollectionValue}、{@code AddConstraintDefinitionSegment}.
+     */
     @Override
     public ASTNode visitAddConstraintSpecification(final AddConstraintSpecificationContext ctx) {
         CollectionValue<AddConstraintDefinitionSegment> result = new CollectionValue<>();
@@ -880,6 +986,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code ModifyConstraintClause} 语法节点，构造 {@code ModifyConstraintDefinitionSegment}.
+     */
     @Override
     public ASTNode visitModifyConstraintClause(final ModifyConstraintClauseContext ctx) {
         if (null != ctx.constraintOption().constraintWithName()) {
@@ -890,36 +999,57 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         }
     }
     
+    /**
+     * 访问 {@code DropConstraintClause} 语法节点，构造 {@code DropConstraintDefinitionSegment}.
+     */
     @Override
     public ASTNode visitDropConstraintClause(final DropConstraintClauseContext ctx) {
         return new DropConstraintDefinitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (ConstraintSegment) visit(ctx.constraintName()));
     }
     
+    /**
+     * 访问 {@code DropContext} 语法节点，构造 {@code OracleDropContextStatement}.
+     */
     @Override
     public ASTNode visitDropContext(final DropContextContext ctx) {
         return new OracleDropContextStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropTable} 语法节点，构造 {@code DropTableStatement}.
+     */
     @Override
     public ASTNode visitDropTable(final DropTableContext ctx) {
         return new DropTableStatement(getDatabaseType(), Collections.singleton((SimpleTableSegment) visit(ctx.tableName())), false, false);
     }
     
+    /**
+     * 访问 {@code DropDatabaseLink} 语法节点，构造 {@code OracleDropDatabaseLinkStatement}.
+     */
     @Override
     public ASTNode visitDropDatabaseLink(final DropDatabaseLinkContext ctx) {
         return new OracleDropDatabaseLinkStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterDatabaseLink} 语法节点，构造 {@code OracleAlterDatabaseLinkStatement}.
+     */
     @Override
     public ASTNode visitAlterDatabaseLink(final AlterDatabaseLinkContext ctx) {
         return new OracleAlterDatabaseLinkStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterDatabaseDictionary} 语法节点，构造 {@code OracleAlterDatabaseDictionaryStatement}.
+     */
     @Override
     public ASTNode visitAlterDatabaseDictionary(final AlterDatabaseDictionaryContext ctx) {
         return new OracleAlterDatabaseDictionaryStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterView} 语法节点，构造 {@code AlterViewStatement}.
+     */
     @Override
     public ASTNode visitAlterView(final AlterViewContext ctx) {
         AlterViewStatement result = new AlterViewStatement(getDatabaseType());
@@ -928,6 +1058,12 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 处理 {@code getAlterViewConstraintDefinition} 时使用 {@link ConstraintDefinitionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private ASTNode getAlterViewConstraintDefinition(final AlterViewContext ctx) {
         ConstraintDefinitionSegment result = null;
         if (null != ctx.outOfLineConstraint()) {
@@ -939,6 +1075,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code DropPackage} 语法节点，构造 {@code DropPackageStatement}.
+     */
     @Override
     public ASTNode visitDropPackage(final DropPackageContext ctx) {
         DropPackageStatement result = new DropPackageStatement(getDatabaseType());
@@ -947,6 +1086,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code CreatePackage} 语法节点，构造 {@code RoutineBodySegment}、{@code OracleCreatePackageStatement}.
+     */
     @Override
     public ASTNode visitCreatePackage(final CreatePackageContext ctx) {
         PlsqlPackageBodySourceContext body = ctx.plsqlPackageBodySource();
@@ -989,6 +1131,13 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #visitCreatePackage}.
+     *
+     * @param specification specification
+     * @param body body
+     * @return 结果
+     */
     private Collection<FunctionNameSegment> extractPackageRoutineNames(final PlsqlPackageSourceContext specification, final PlsqlPackageBodySourceContext body) {
         Collection<FunctionNameSegment> result = new LinkedList<>();
         if (null != specification) {
@@ -1032,6 +1181,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         }
     }
     
+    /**
+     * 访问 {@code CreateTypeBody} 语法节点，构造 {@code OracleCreateTypeBodyStatement}.
+     */
     @Override
     public ASTNode visitCreateTypeBody(final CreateTypeBodyContext ctx) {
         return new OracleCreateTypeBodyStatement(getDatabaseType(), ctx.plsqlTypeBodySource().typeName(0).getText());
@@ -1041,6 +1193,13 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return packageNames.size() < 2 ? null : (PackageSegment) visit(packageNames.get(packageNames.size() - 1));
     }
     
+    /**
+     * 处理 {@code createPackageNameSegment} 时使用 {@link OwnerSegment}.
+     *
+     * @param schemaName Schema 名称
+     * @param packageName package name
+     * @return 结果
+     */
     private PackageSegment createPackageNameSegment(final SchemaNameContext schemaName, final PackageNameContext packageName) {
         PackageSegment result = (PackageSegment) visit(packageName);
         if (null != schemaName) {
@@ -1049,6 +1208,12 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 处理 {@code createPackageNameSegment} 时使用 {@link OwnerSegment}.
+     *
+     * @param packageName package name
+     * @return 结果
+     */
     private PackageSegment createPackageNameSegment(final PackageNameContext packageName) {
         PackageSegment result = (PackageSegment) visit(packageName);
         if (null != packageName.owner()) {
@@ -1058,6 +1223,12 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 提取类型属性片段集合.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code TypeAttributeSegments} 类型的结果
+     */
     private TypeAttributeSegments extractTypeAttributeSegments(final ParseTree ctx) {
         if (null == ctx) {
             return new TypeAttributeSegments();
@@ -1067,6 +1238,12 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return extractor.getResult();
     }
     
+    /**
+     * 提取类型属性片段集合.
+     *
+     * @param contexts 上下文集合
+     * @return {@code TypeAttributeSegments} 类型的结果
+     */
     private TypeAttributeSegments extractTypeAttributeSegments(final Collection<? extends ParseTree> contexts) {
         TypeAttributeExtractor extractor = new TypeAttributeExtractor();
         for (ParseTree each : contexts) {
@@ -1075,6 +1252,12 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return extractor.getResult();
     }
     
+    /**
+     * 创建类型属性表.构造过程使用 {@link SimpleTableSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private SimpleTableSegment createTypeAttributeTable(final TypeNameContext ctx) {
         OwnerContext tableName = ctx.owner();
         SimpleTableSegment result = new SimpleTableSegment(new TableNameSegment(tableName.start.getStartIndex(), tableName.stop.getStopIndex(), (IdentifierValue) visit(tableName.identifier())));
@@ -1084,12 +1267,24 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 创建类型属性列.构造过程使用 {@link ColumnSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private ColumnSegment createTypeAttributeColumn(final TypeNameContext ctx) {
         ColumnSegment result = new ColumnSegment(ctx.name().start.getStartIndex(), ctx.name().stop.getStopIndex(), (IdentifierValue) visit(ctx.name()));
         result.setOwner(createOwner(ctx.owner()));
         return result;
     }
     
+    /**
+     * 处理 {@code createRowtypeTable} 时使用 {@link SimpleTableSegment}、{@link TableNameSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private SimpleTableSegment createRowtypeTable(final ObjectNameContext ctx) {
         SimpleTableSegment result = new SimpleTableSegment(new TableNameSegment(ctx.name().start.getStartIndex(), ctx.name().stop.getStopIndex(), (IdentifierValue) visit(ctx.name())));
         if (null != ctx.owner()) {
@@ -1098,6 +1293,12 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 处理 {@code createRowtypeTable} 时使用 {@link SimpleTableSegment}、{@link TableNameSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private SimpleTableSegment createRowtypeTable(final TypeNameContext ctx) {
         SimpleTableSegment result = new SimpleTableSegment(new TableNameSegment(ctx.name().start.getStartIndex(), ctx.name().stop.getStopIndex(), (IdentifierValue) visit(ctx.name())));
         if (null != ctx.owner()) {
@@ -1106,10 +1307,22 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 创建 {@link OwnerSegment} 作为返回值.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code OwnerSegment} 类型的结果
+     */
     private OwnerSegment createOwner(final OwnerContext ctx) {
         return new OwnerSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), (IdentifierValue) visit(ctx.identifier()));
     }
     
+    /**
+     * 满足 {@code null != ctx.EDITIONABLE()}时返回 {@code Edition.EDITIONABLE}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code Edition} 类型的结果
+     */
     private Edition getEdition(final CreatePackageContext ctx) {
         if (null != ctx.EDITIONABLE()) {
             return Edition.EDITIONABLE;
@@ -1117,6 +1330,12 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return null == ctx.NONEDITIONABLE() ? null : Edition.NONEDITIONABLE;
     }
     
+    /**
+     * 满足 {@code null == ctx || ctx.invokerRightsClause().isEmpty()}时返回 {@code null}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code Authorization} 类型的结果
+     */
     private Authorization getAuthorization(final PlsqlPackageSourceContext ctx) {
         if (null == ctx || ctx.invokerRightsClause().isEmpty()) {
             return null;
@@ -1124,6 +1343,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return null == ctx.invokerRightsClause(0).CURRENT_USER() ? Authorization.DEFINER : Authorization.CURRENT_USER;
     }
     
+    /**
+     * 访问 {@code AlterPackage} 语法节点，构造 {@code AlterPackageStatement}.
+     */
     @Override
     public ASTNode visitAlterPackage(final AlterPackageContext ctx) {
         AlterPackageStatement result = new AlterPackageStatement(getDatabaseType());
@@ -1131,11 +1353,17 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code CreateSynonym} 语法节点，构造 {@code CreateSynonymStatement}.
+     */
     @Override
     public ASTNode visitCreateSynonym(final CreateSynonymContext ctx) {
         return new CreateSynonymStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateSchema} 语法节点，构造 {@code CreateSchemaStatement}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitCreateSchema(final CreateSchemaContext ctx) {
         CreateSchemaStatement result = new CreateSchemaStatement(getDatabaseType());
@@ -1143,26 +1371,41 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code DropSynonym} 语法节点，构造 {@code DropSynonymStatement}.
+     */
     @Override
     public ASTNode visitDropSynonym(final DropSynonymContext ctx) {
         return new DropSynonymStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateDirectory} 语法节点，构造 {@code CreateDirectoryStatement}.
+     */
     @Override
     public ASTNode visitCreateDirectory(final CreateDirectoryContext ctx) {
         return new CreateDirectoryStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropView} 语法节点，构造 {@code DropViewStatement}.
+     */
     @Override
     public ASTNode visitDropView(final DropViewContext ctx) {
         return new DropViewStatement(getDatabaseType(), Collections.singleton((SimpleTableSegment) visit(ctx.viewName())), false);
     }
     
+    /**
+     * 访问 {@code CreateEdition} 语法节点，构造 {@code OracleCreateEditionStatement}.
+     */
     @Override
     public ASTNode visitCreateEdition(final CreateEditionContext ctx) {
         return new OracleCreateEditionStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropTrigger} 语法节点，构造 {@code DropTriggerStatement}.
+     */
     @Override
     public ASTNode visitDropTrigger(final DropTriggerContext ctx) {
         DropTriggerStatement result = new DropTriggerStatement(getDatabaseType());
@@ -1170,6 +1413,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code CreateTrigger} 语法节点，构造 {@code CreateTriggerStatement}.
+     */
     @Override
     public ASTNode visitCreateTrigger(final CreateTriggerContext ctx) {
         visit(ctx.plsqlTriggerSource());
@@ -1195,6 +1441,12 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #visitCreateTrigger}.
+     *
+     * @param statement 语句
+     * @param ctx 当前语法规则的解析上下文
+     */
     private void setTriggerTarget(final CreateTriggerStatement statement, final PlsqlTriggerSourceContext ctx) {
         if (null != ctx.systemTrigger()) {
             if (null != ctx.systemTrigger().tableName()) {
@@ -1208,12 +1460,24 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
                 .forEach(each -> statement.getUpdateColumns().add((ColumnSegment) visit(each)));
     }
     
+    /**
+     * 为 {@link #visitCreateTrigger} 计算所需结果，返回路径使用 {@code extractor.getResult()}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果集合，元素类型为 {@code ColumnSegment}
+     */
     private Collection<ColumnSegment> extractTriggerPseudoColumns(final PlsqlTriggerSourceContext ctx) {
         TriggerPseudoColumnExtractor extractor = new TriggerPseudoColumnExtractor();
         extractor.visit(ctx);
         return extractor.getResult();
     }
     
+    /**
+     * 处理 {@code findDisableClauseStartIndex}，将结果作为 {@code int} 交还调用方.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code int} 类型的结果
+     */
     private int findDisableClauseStartIndex(final PlsqlTriggerSourceContext ctx) {
         if (null != ctx.simpleDmlTrigger()) {
             return findDisableClauseStartIndex(ctx.simpleDmlTrigger());
@@ -1221,6 +1485,12 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return null == ctx.compoundDmlTrigger() ? -1 : findDisableClauseStartIndex(ctx.compoundDmlTrigger());
     }
     
+    /**
+     * 处理 {@code findDisableClauseStartIndex}，将结果作为 {@code int} 交还调用方.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code int} 类型的结果
+     */
     private int findDisableClauseStartIndex(final SimpleDmlTriggerContext ctx) {
         if (null != ctx.ENABLE() || null != ctx.DISABLE()) {
             return -1;
@@ -1229,6 +1499,12 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return null == triggerWhenClause ? ctx.triggerBody().start.getStartIndex() : triggerWhenClause.start.getStartIndex();
     }
     
+    /**
+     * 处理 {@code findDisableClauseStartIndex}，将结果作为 {@code int} 交还调用方.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code int} 类型的结果
+     */
     private int findDisableClauseStartIndex(final CompoundDmlTriggerContext ctx) {
         if (null != ctx.ENABLE() || null != ctx.DISABLE()) {
             return -1;
@@ -1237,6 +1513,11 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return null == triggerWhenClause ? ctx.compoundTriggerBlock().start.getStartIndex() : triggerWhenClause.start.getStartIndex();
     }
     
+    /**
+     * 满足 {@code null == triggerBody.plsqlBlock()}时提前结束本次处理.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     */
     private void addTriggerBodyEndName(final PlsqlTriggerSourceContext ctx) {
         if (null != ctx.compoundDmlTrigger()) {
             TriggerNameContext triggerName = ctx.compoundDmlTrigger().compoundTriggerBlock().triggerName();
@@ -1257,6 +1538,12 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         }
     }
     
+    /**
+     * 访问 {@code TriggerName} 语法节点，构造 {@code FunctionNameSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private FunctionNameSegment visitTriggerName(final PlsqlTriggerSourceContext ctx) {
         TriggerNameContext triggerNameContext = ctx.triggerName();
         IdentifierValue triggerName = (IdentifierValue) visit(triggerNameContext.name().identifier());
@@ -1269,6 +1556,12 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 处理 {@code createTriggerNameSegment} 时使用 {@link FunctionNameSegment}、{@link OwnerSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private FunctionNameSegment createTriggerNameSegment(final TriggerNameContext ctx) {
         IdentifierValue triggerName = (IdentifierValue) visit(ctx.name().identifier());
         if (null == ctx.owner()) {
@@ -1280,6 +1573,13 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 处理 {@code getTriggerOwner} 时使用 {@link OwnerSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param triggerNameContext trigger name context
+     * @return {@code OwnerSegment} 类型的结果
+     */
     private OwnerSegment getTriggerOwner(final PlsqlTriggerSourceContext ctx, final TriggerNameContext triggerNameContext) {
         if (null != ctx.schemaName()) {
             return new OwnerSegment(ctx.schemaName().start.getStartIndex(), ctx.schemaName().stop.getStopIndex(), (IdentifierValue) visit(ctx.schemaName().identifier()));
@@ -1290,6 +1590,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
                         (IdentifierValue) visit(triggerNameContext.owner().identifier()));
     }
     
+    /**
+     * 访问 {@code AlterTrigger} 语法节点，构造 {@code AlterTriggerStatement}.
+     */
     @Override
     public ASTNode visitAlterTrigger(final AlterTriggerContext ctx) {
         AlterTriggerStatement result = new AlterTriggerStatement(getDatabaseType());
@@ -1297,11 +1600,17 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code TruncateTable} 语法节点，构造 {@code TruncateStatement}.
+     */
     @Override
     public ASTNode visitTruncateTable(final TruncateTableContext ctx) {
         return new TruncateStatement(getDatabaseType(), Collections.singleton((SimpleTableSegment) visit(ctx.tableName())), Collections.emptyList());
     }
     
+    /**
+     * 访问 {@code CreateIndex} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @SuppressWarnings({"rawtypes", "unchecked"})
     @Override
     public ASTNode visitCreateIndex(final CreateIndexContext ctx) {
@@ -1323,6 +1632,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return CreateIndexStatement.builder().databaseType(getDatabaseType()).table(table).columns(columns).index(index).indexType(indexType).build();
     }
     
+    /**
+     * 访问 {@code IndexExpressions} 语法节点，构造 {@code CollectionValue}.
+     */
     @Override
     public ASTNode visitIndexExpressions(final IndexExpressionsContext ctx) {
         CollectionValue<ColumnSegment> result = new CollectionValue<>();
@@ -1342,16 +1654,25 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code IndexExpression} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitIndexExpression(final IndexExpressionContext ctx) {
         return null == ctx.expr() ? visit(ctx.columnName()) : visit(ctx.expr());
     }
     
+    /**
+     * 访问 {@code AlterIndex} 语法节点，构造 {@code AlterIndexStatement}.
+     */
     @Override
     public ASTNode visitAlterIndex(final AlterIndexContext ctx) {
         return new AlterIndexStatement(getDatabaseType(), (IndexSegment) visit(ctx.indexName()), null, null);
     }
     
+    /**
+     * 访问 {@code DropIndex} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitDropIndex(final DropIndexContext ctx) {
         return DropIndexStatement.builder()
@@ -1360,32 +1681,50 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
                 .build();
     }
     
+    /**
+     * 访问 {@code AlterSynonym} 语法节点，构造 {@code AlterSynonymStatement}.
+     */
     @Override
     public ASTNode visitAlterSynonym(final AlterSynonymContext ctx) {
         return new AlterSynonymStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterSession} 语法节点，构造 {@code OracleAlterSessionStatement}.
+     */
     @Override
     public ASTNode visitAlterSession(final AlterSessionContext ctx) {
         return new OracleAlterSessionStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterDatabase} 语法节点，构造 {@code AlterDatabaseStatement}.
+     */
     @Override
     public ASTNode visitAlterDatabase(final AlterDatabaseContext ctx) {
         return new AlterDatabaseStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterSystem} 语法节点，构造 {@code OracleAlterSystemStatement}.
+     */
     @Override
     public ASTNode visitAlterSystem(final AlterSystemContext ctx) {
         return new OracleAlterSystemStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code Analyze} 语法节点，构造 {@code OracleAnalyzeStatement}.
+     */
     @Override
     public ASTNode visitAnalyze(final AnalyzeContext ctx) {
         return new OracleAnalyzeStatement(getDatabaseType(), null == ctx.tableName() ? null : (SimpleTableSegment) visit(ctx.tableName()),
                 null == ctx.indexName() ? null : (IndexSegment) visit(ctx.indexName()));
     }
     
+    /**
+     * 访问 {@code AssociateStatistics} 语法节点，构造 {@code OracleAssociateStatisticsStatement}.
+     */
     @Override
     public ASTNode visitAssociateStatistics(final AssociateStatisticsContext ctx) {
         OracleAssociateStatisticsStatement result = new OracleAssociateStatisticsStatement(getDatabaseType());
@@ -1417,6 +1756,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code DisassociateStatistics} 语法节点，构造 {@code OracleDisassociateStatisticsStatement}.
+     */
     @Override
     public ASTNode visitDisassociateStatistics(final DisassociateStatisticsContext ctx) {
         OracleDisassociateStatisticsStatement result = new OracleDisassociateStatisticsStatement(getDatabaseType());
@@ -1456,26 +1798,41 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code Audit} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitAudit(final AuditContext ctx) {
         return null == ctx.auditTraditional() ? visit(ctx.auditUnified()) : visit(ctx.auditTraditional());
     }
     
+    /**
+     * 访问 {@code AuditTraditional} 语法节点，构造 {@code OracleAuditStatement}.
+     */
     @Override
     public ASTNode visitAuditTraditional(final AuditTraditionalContext ctx) {
         return new OracleAuditStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AuditUnified} 语法节点，构造 {@code OracleAuditStatement}.
+     */
     @Override
     public ASTNode visitAuditUnified(final AuditUnifiedContext ctx) {
         return new OracleAuditStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code NoAudit} 语法节点，构造 {@code OracleNoAuditStatement}.
+     */
     @Override
     public ASTNode visitNoAudit(final NoAuditContext ctx) {
         return new OracleNoAuditStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code Comment} 语法节点，构造 {@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitComment(final CommentContext ctx) {
         CommentStatement.CommentStatementBuilder result = CommentStatement.builder().databaseType(getDatabaseType()).comment(new IdentifierValue(ctx.STRING_().getText()));
@@ -1491,63 +1848,102 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result.build();
     }
     
+    /**
+     * 访问 {@code FlashbackDatabase} 语法节点，构造 {@code OracleFlashbackDatabaseStatement}.
+     */
     @Override
     public ASTNode visitFlashbackDatabase(final FlashbackDatabaseContext ctx) {
         return new OracleFlashbackDatabaseStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code FlashbackTable} 语法节点，构造 {@code OracleFlashbackTableStatement}.
+     */
     @Override
     public ASTNode visitFlashbackTable(final FlashbackTableContext ctx) {
         return new OracleFlashbackTableStatement(getDatabaseType(), (SimpleTableSegment) visit(ctx.tableName()),
                 null == ctx.renameToTable() ? null : (SimpleTableSegment) visit(ctx.renameToTable().tableName()));
     }
     
+    /**
+     * 访问 {@code Purge} 语法节点，构造 {@code OraclePurgeStatement}.
+     */
     @Override
     public ASTNode visitPurge(final PurgeContext ctx) {
         return new OraclePurgeStatement(getDatabaseType(), null == ctx.tableName() ? null : (SimpleTableSegment) visit(ctx.tableName()),
                 null == ctx.indexName() ? null : (IndexSegment) visit(ctx.indexName()));
     }
     
+    /**
+     * 访问 {@code Rename} 语法节点，构造 {@code OracleRenameStatement}.
+     */
     @Override
     public ASTNode visitRename(final RenameContext ctx) {
         return new OracleRenameStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateDatabase} 语法节点，构造 {@code CreateDatabaseStatement}.
+     */
     @Override
     public ASTNode visitCreateDatabase(final CreateDatabaseContext ctx) {
         return new CreateDatabaseStatement(getDatabaseType(), null, false);
     }
     
+    /**
+     * 访问 {@code CreateDatabaseLink} 语法节点，构造 {@code OracleCreateDatabaseLinkStatement}.
+     */
     @Override
     public ASTNode visitCreateDatabaseLink(final CreateDatabaseLinkContext ctx) {
         return new OracleCreateDatabaseLinkStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateDimension} 语法节点，构造 {@code OracleCreateDimensionStatement}.
+     */
     @Override
     public ASTNode visitCreateDimension(final CreateDimensionContext ctx) {
         return new OracleCreateDimensionStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterDimension} 语法节点，构造 {@code OracleAlterDimensionStatement}.
+     */
     @Override
     public ASTNode visitAlterDimension(final AlterDimensionContext ctx) {
         return new OracleAlterDimensionStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropDimension} 语法节点，构造 {@code OracleDropDimensionStatement}.
+     */
     @Override
     public ASTNode visitDropDimension(final DropDimensionContext ctx) {
         return new OracleDropDimensionStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropDirectory} 语法节点，构造 {@code DropDirectoryStatement}.
+     */
     @Override
     public ASTNode visitDropDirectory(final DropDirectoryContext ctx) {
         return new DropDirectoryStatement(getDatabaseType());
     }
     
+    /**
+     * 将 {@code CreateFunction} 分支交给 {@code visitCreateFunction0} 处理.
+     */
     @Override
     public ASTNode visitCreateFunction(final CreateFunctionContext ctx) {
         return visitCreateFunction0(ctx);
     }
     
+    /**
+     * 访问 {@code CreateFunction0} 语法节点，构造 {@code OracleCreateFunctionStatement}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private ASTNode visitCreateFunction0(final CreateFunctionContext ctx) {
         if (null != ctx.plsqlFunctionSource().parameterDeclaration()) {
             for (ParameterDeclarationContext each : ctx.plsqlFunctionSource().parameterDeclaration()) {
@@ -1575,6 +1971,12 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code FunctionName} 语法节点，构造 {@code FunctionNameSegment}、{@code OwnerSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private FunctionNameSegment visitFunctionName(final PlsqlFunctionSourceContext ctx) {
         OwnerContext schema = ctx.function().owner();
         IdentifierValue functionName = (IdentifierValue) visit(ctx.function().name().identifier());
@@ -1587,6 +1989,12 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 创建函数名称片段.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private FunctionNameSegment createFunctionNameSegment(final FunctionContext ctx) {
         IdentifierValue functionName = (IdentifierValue) visit(ctx.name().identifier());
         if (null == ctx.owner()) {
@@ -1598,10 +2006,23 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 创建 {@link FunctionNameSegment} 作为返回值.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code FunctionNameSegment} 类型的结果
+     */
     private FunctionNameSegment createFunctionNameSegment(final FunctionNameContext ctx) {
         return new FunctionNameSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), (IdentifierValue) visit(ctx.identifier()));
     }
     
+    /**
+     * Schema 名称为空时返回 {@code result}.
+     *
+     * @param schemaName Schema 名称
+     * @param function 函数
+     * @return {@code FunctionNameSegment} 类型的结果
+     */
     private FunctionNameSegment createFunctionNameSegment(final SchemaNameContext schemaName, final FunctionContext function) {
         FunctionNameSegment result = createFunctionNameSegment(function);
         if (null == schemaName) {
@@ -1613,216 +2034,345 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return schemaQualifiedResult;
     }
     
+    /**
+     * 访问 {@code DropEdition} 语法节点，构造 {@code OracleDropEditionStatement}.
+     */
     @Override
     public ASTNode visitDropEdition(final DropEditionContext ctx) {
         return new OracleDropEditionStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropOutline} 语法节点，构造 {@code OracleDropOutlineStatement}.
+     */
     @Override
     public ASTNode visitDropOutline(final DropOutlineContext ctx) {
         return new OracleDropOutlineStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterOutline} 语法节点，构造 {@code OracleAlterOutlineStatement}.
+     */
     @Override
     public ASTNode visitAlterOutline(final AlterOutlineContext ctx) {
         return new OracleAlterOutlineStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterAnalyticView} 语法节点，构造 {@code OracleAlterAnalyticViewStatement}.
+     */
     @Override
     public ASTNode visitAlterAnalyticView(final AlterAnalyticViewContext ctx) {
         return new OracleAlterAnalyticViewStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterAttributeDimension} 语法节点，构造 {@code OracleAlterAttributeDimensionStatement}.
+     */
     @Override
     public ASTNode visitAlterAttributeDimension(final AlterAttributeDimensionContext ctx) {
         return new OracleAlterAttributeDimensionStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateSequence} 语法节点，构造 {@code CreateSequenceStatement}.
+     */
     @Override
     public ASTNode visitCreateSequence(final CreateSequenceContext ctx) {
         return new CreateSequenceStatement(getDatabaseType(), ctx.sequenceName().getText());
     }
     
+    /**
+     * 访问 {@code AlterSequence} 语法节点，构造 {@code AlterSequenceStatement}.
+     */
     @Override
     public ASTNode visitAlterSequence(final AlterSequenceContext ctx) {
         return new AlterSequenceStatement(getDatabaseType(), null);
     }
     
+    /**
+     * 访问 {@code CreateContext} 语法节点，构造 {@code OracleCreateContextStatement}.
+     */
     @Override
     public ASTNode visitCreateContext(final CreateContextContext ctx) {
         return new OracleCreateContextStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateSPFile} 语法节点，构造 {@code OracleCreateSPFileStatement}.
+     */
     @Override
     public ASTNode visitCreateSPFile(final CreateSPFileContext ctx) {
         return new OracleCreateSPFileStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreatePFile} 语法节点，构造 {@code OracleCreatePFileStatement}.
+     */
     @Override
     public ASTNode visitCreatePFile(final CreatePFileContext ctx) {
         return new OracleCreatePFileStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateControlFile} 语法节点，构造 {@code OracleCreateControlFileStatement}.
+     */
     @Override
     public ASTNode visitCreateControlFile(final CreateControlFileContext ctx) {
         return new OracleCreateControlFileStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateFlashbackArchive} 语法节点，构造 {@code OracleCreateFlashbackArchiveStatement}.
+     */
     @Override
     public ASTNode visitCreateFlashbackArchive(final CreateFlashbackArchiveContext ctx) {
         return new OracleCreateFlashbackArchiveStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterFlashbackArchive} 语法节点，构造 {@code OracleAlterFlashbackArchiveStatement}.
+     */
     @Override
     public ASTNode visitAlterFlashbackArchive(final AlterFlashbackArchiveContext ctx) {
         return new OracleAlterFlashbackArchiveStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropFlashbackArchive} 语法节点，构造 {@code OracleDropFlashbackArchiveStatement}.
+     */
     @Override
     public ASTNode visitDropFlashbackArchive(final DropFlashbackArchiveContext ctx) {
         return new OracleDropFlashbackArchiveStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateDiskgroup} 语法节点，构造 {@code OracleCreateDiskgroupStatement}.
+     */
     @Override
     public ASTNode visitCreateDiskgroup(final CreateDiskgroupContext ctx) {
         return new OracleCreateDiskgroupStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropDiskgroup} 语法节点，构造 {@code OracleDropDiskgroupStatement}.
+     */
     @Override
     public ASTNode visitDropDiskgroup(final DropDiskgroupContext ctx) {
         return new OracleDropDiskgroupStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateRollbackSegment} 语法节点，构造 {@code OracleCreateRollbackSegmentStatement}.
+     */
     @Override
     public ASTNode visitCreateRollbackSegment(final CreateRollbackSegmentContext ctx) {
         return new OracleCreateRollbackSegmentStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropRollbackSegment} 语法节点，构造 {@code OracleDropRollbackSegmentStatement}.
+     */
     @Override
     public ASTNode visitDropRollbackSegment(final DropRollbackSegmentContext ctx) {
         return new OracleDropRollbackSegmentStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropTableSpace} 语法节点，构造 {@code DropTablespaceStatement}.
+     */
     @Override
     public ASTNode visitDropTableSpace(final DropTableSpaceContext ctx) {
         return new DropTablespaceStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateLockdownProfile} 语法节点，构造 {@code OracleCreateLockdownProfileStatement}.
+     */
     @Override
     public ASTNode visitCreateLockdownProfile(final CreateLockdownProfileContext ctx) {
         return new OracleCreateLockdownProfileStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropLockdownProfile} 语法节点，构造 {@code OracleDropLockdownProfileStatement}.
+     */
     @Override
     public ASTNode visitDropLockdownProfile(final DropLockdownProfileContext ctx) {
         return new OracleDropLockdownProfileStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateInmemoryJoinGroup} 语法节点，构造 {@code OracleCreateInMemoryJoinGroupStatement}.
+     */
     @Override
     public ASTNode visitCreateInmemoryJoinGroup(final CreateInmemoryJoinGroupContext ctx) {
         return new OracleCreateInMemoryJoinGroupStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterInmemoryJoinGroup} 语法节点，构造 {@code OracleAlterInMemoryJoinGroupStatement}.
+     */
     @Override
     public ASTNode visitAlterInmemoryJoinGroup(final AlterInmemoryJoinGroupContext ctx) {
         return new OracleAlterInMemoryJoinGroupStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropInmemoryJoinGroup} 语法节点，构造 {@code OracleDropInMemoryJoinGroupStatement}.
+     */
     @Override
     public ASTNode visitDropInmemoryJoinGroup(final DropInmemoryJoinGroupContext ctx) {
         return new OracleDropInMemoryJoinGroupStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateRestorePoint} 语法节点，构造 {@code OracleCreateRestorePointStatement}.
+     */
     @Override
     public ASTNode visitCreateRestorePoint(final CreateRestorePointContext ctx) {
         return new OracleCreateRestorePointStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropRestorePoint} 语法节点，构造 {@code OracleDropRestorePointStatement}.
+     */
     @Override
     public ASTNode visitDropRestorePoint(final DropRestorePointContext ctx) {
         return new OracleDropRestorePointStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterOperator} 语法节点，构造 {@code AlterOperatorStatement}.
+     */
     @Override
     public ASTNode visitAlterOperator(final AlterOperatorContext ctx) {
         return new AlterOperatorStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterProfile} 语法节点，构造 {@code OracleAlterProfileStatement}.
+     */
     @Override
     public ASTNode visitAlterProfile(final AlterProfileContext ctx) {
         return new OracleAlterProfileStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterRollbackSegment} 语法节点，构造 {@code OracleAlterRollbackSegmentStatement}.
+     */
     @Override
     public ASTNode visitAlterRollbackSegment(final AlterRollbackSegmentContext ctx) {
         return new OracleAlterRollbackSegmentStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropOperator} 语法节点，构造 {@code DropOperatorStatement}.
+     */
     @Override
     public ASTNode visitDropOperator(final DropOperatorContext ctx) {
         return new DropOperatorStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropSequence} 语法节点，构造 {@code DropSequenceStatement}.
+     */
     @Override
     public ASTNode visitDropSequence(final DropSequenceContext ctx) {
         return new DropSequenceStatement(getDatabaseType(), Collections.emptyList());
     }
     
+    /**
+     * 访问 {@code AlterLibrary} 语法节点，构造 {@code OracleAlterLibraryStatement}.
+     */
     @Override
     public ASTNode visitAlterLibrary(final AlterLibraryContext ctx) {
         return new OracleAlterLibraryStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropType} 语法节点，构造 {@code DropPackageStatement}.
+     */
     @Override
     public ASTNode visitDropType(final DropTypeContext ctx) {
         return new DropPackageStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterMaterializedZonemap} 语法节点，构造 {@code OracleAlterMaterializedZoneMapStatement}.
+     */
     @Override
     public ASTNode visitAlterMaterializedZonemap(final AlterMaterializedZonemapContext ctx) {
         return new OracleAlterMaterializedZoneMapStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterJava} 语法节点，构造 {@code OracleAlterJavaStatement}.
+     */
     @Override
     public ASTNode visitAlterJava(final AlterJavaContext ctx) {
         return new OracleAlterJavaStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterAuditPolicy} 语法节点，构造 {@code OracleAlterAuditPolicyStatement}.
+     */
     @Override
     public ASTNode visitAlterAuditPolicy(final AlterAuditPolicyContext ctx) {
         return new OracleAlterAuditPolicyStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterCluster} 语法节点，构造 {@code OracleAlterClusterStatement}.
+     */
     @Override
     public ASTNode visitAlterCluster(final AlterClusterContext ctx) {
         return new OracleAlterClusterStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterDiskgroup} 语法节点，构造 {@code OracleAlterDiskgroupStatement}.
+     */
     @Override
     public ASTNode visitAlterDiskgroup(final AlterDiskgroupContext ctx) {
         return new OracleAlterDiskgroupStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterIndexType} 语法节点，构造 {@code OracleAlterIndexTypeStatement}.
+     */
     @Override
     public ASTNode visitAlterIndexType(final AlterIndexTypeContext ctx) {
         return new OracleAlterIndexTypeStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateIndexType} 语法节点，构造 {@code OracleCreateIndexTypeStatement}.
+     */
     @Override
     public ASTNode visitCreateIndexType(final CreateIndexTypeContext ctx) {
         return new OracleCreateIndexTypeStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterMaterializedView} 语法节点，构造 {@code AlterMaterializedViewStatement}.
+     */
     @Override
     public ASTNode visitAlterMaterializedView(final AlterMaterializedViewContext ctx) {
         return new AlterMaterializedViewStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterMaterializedViewLog} 语法节点，构造 {@code OracleAlterMaterializedViewLogStatement}.
+     */
     @Override
     public ASTNode visitAlterMaterializedViewLog(final AlterMaterializedViewLogContext ctx) {
         return new OracleAlterMaterializedViewLogStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterFunction} 语法节点，构造 {@code AlterFunctionStatement}.
+     */
     @Override
     public ASTNode visitAlterFunction(final AlterFunctionContext ctx) {
         AlterFunctionStatement result = new AlterFunctionStatement(getDatabaseType());
@@ -1830,26 +2380,44 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code AlterHierarchy} 语法节点，构造 {@code OracleAlterHierarchyStatement}.
+     */
     @Override
     public ASTNode visitAlterHierarchy(final AlterHierarchyContext ctx) {
         return new OracleAlterHierarchyStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterLockdownProfile} 语法节点，构造 {@code OracleAlterLockdownProfileStatement}.
+     */
     @Override
     public ASTNode visitAlterLockdownProfile(final AlterLockdownProfileContext ctx) {
         return new OracleAlterLockdownProfileStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterPluggableDatabase} 语法节点，构造 {@code OracleAlterPluggableDatabaseStatement}.
+     */
     @Override
     public ASTNode visitAlterPluggableDatabase(final AlterPluggableDatabaseContext ctx) {
         return new OracleAlterPluggableDatabaseStatement(getDatabaseType());
     }
     
+    /**
+     * 将 {@code CreateProcedure} 分支交给 {@code visitCreateProcedure0} 处理.
+     */
     @Override
     public ASTNode visitCreateProcedure(final CreateProcedureContext ctx) {
         return visitCreateProcedure0(ctx);
     }
     
+    /**
+     * 访问 {@code CreateProcedure0} 语法节点，构造 {@code OracleCreateProcedureStatement}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private ASTNode visitCreateProcedure0(final CreateProcedureContext ctx) {
         if (null != ctx.plsqlProcedureSource().parameterDeclaration()) {
             for (ParameterDeclarationContext each : ctx.plsqlProcedureSource().parameterDeclaration()) {
@@ -1882,6 +2450,13 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * {@code body}为空时返回 {@code null}.
+     *
+     * @param body body
+     * @param sqlStatements SQL语句集合
+     * @return 结果
+     */
     private RoutineBodySegment createRoutineBodySegment(final BodyContext body, final Collection<SQLStatementSegment> sqlStatements) {
         if (null == body) {
             return null;
@@ -1895,6 +2470,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code ParameterDeclaration} 语法节点，构造 {@code VariableSegment}.
+     */
     @Override
     public ASTNode visitParameterDeclaration(final ParameterDeclarationContext ctx) {
         if (null != ctx.parameterName()) {
@@ -1905,6 +2483,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return super.visitParameterDeclaration(ctx);
     }
     
+    /**
+     * 访问 {@code ItemDeclaration} 语法节点，构造 {@code CollectionValue}.
+     */
     @Override
     public ASTNode visitItemDeclaration(final ItemDeclarationContext ctx) {
         CollectionValue<VariableSegment> result = new CollectionValue<>();
@@ -1931,6 +2512,12 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * {@code variableNameContext}为空时返回 {@code Optional.empty()}.
+     *
+     * @param variableNameContext variable name context
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<VariableSegment> getVariableSegment(final VariableNameContext variableNameContext) {
         if (null == variableNameContext) {
             return Optional.empty();
@@ -1948,6 +2535,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return Optional.empty();
     }
     
+    /**
+     * 访问 {@code CollectionVariableDecl} 语法节点，构造 {@code CollectionValue}.
+     */
     @Override
     public ASTNode visitCollectionVariableDecl(final CollectionVariableDeclContext ctx) {
         if (null == ctx.variableName()) {
@@ -1960,10 +2550,23 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code ProcedureName} 语法节点，返回 {@code FunctionNameSegment} 供上层访问器组合.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code FunctionNameSegment} 类型的结果
+     */
     private FunctionNameSegment visitProcedureName(final PlsqlProcedureSourceContext ctx) {
         return createProcedureNameSegment(ctx.schemaName(), ctx.procedureName());
     }
     
+    /**
+     * 处理 {@code createProcedureNameSegment} 时使用 {@link FunctionNameSegment}、{@link OwnerSegment}.
+     *
+     * @param schemaName Schema 名称
+     * @param procedureNameContext procedure name context
+     * @return 结果
+     */
     private FunctionNameSegment createProcedureNameSegment(final SchemaNameContext schemaName, final ProcedureNameContext procedureNameContext) {
         IdentifierValue procedureName = (IdentifierValue) visit(procedureNameContext.identifier());
         if (null == schemaName) {
@@ -1975,6 +2578,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code CursorDefinition} 语法节点，构造 {@code StringLiteralValue}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitCursorDefinition(final CursorDefinitionContext ctx) {
         for (CursorParameterDecContext each : ctx.cursorParameterDec()) {
@@ -1987,12 +2593,18 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return defaultResult();
     }
     
+    /**
+     * 访问 {@code CursorParameterDec} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitCursorParameterDec(final CursorParameterDecContext ctx) {
         getVariableSegment(ctx.variableName());
         return defaultResult();
     }
     
+    /**
+     * 访问 {@code Body} 语法节点，构造 {@code ProcedureBodyEndNameSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitBody(final BodyContext ctx) {
         visitPlsqlStatementList(ctx.plsqlStatements());
@@ -2012,6 +2624,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         }
     }
     
+    /**
+     * 访问 {@code ProcedureCall} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitProcedureCall(final ProcedureCallContext ctx) {
         PackageSegment packageSegment = null == ctx.packageName() ? null : (PackageSegment) visit(ctx.packageName());
@@ -2019,6 +2634,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return defaultResult();
     }
     
+    /**
+     * 访问 {@code Call} 语法节点，构造 {@code PackageSegment}.
+     */
     @Override
     public ASTNode visitCall(final CallContext ctx) {
         PackageSegment packageSegment = null == ctx.schemaName()
@@ -2028,6 +2646,13 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return defaultResult();
     }
     
+    /**
+     * 处理 {@code createProcedureCallNameSegment} 时使用 {@link ProcedureCallNameSegment}.
+     *
+     * @param procedureName procedure name
+     * @param packageSegment package segment
+     * @return 结果
+     */
     private ProcedureCallNameSegment createProcedureCallNameSegment(final ProcedureNameContext procedureName, final PackageSegment packageSegment) {
         int startIndex = null == packageSegment ? procedureName.start.getStartIndex() : packageSegment.getStartIndex();
         ProcedureCallNameSegment result = new ProcedureCallNameSegment(startIndex, procedureName.stop.getStopIndex(), (IdentifierValue) visit(procedureName.identifier()));
@@ -2035,6 +2660,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code CursorForLoopStatement} 语法节点，构造 {@code StringLiteralValue}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitCursorForLoopStatement(final CursorForLoopStatementContext ctx) {
         SQLStatement relatedCursorStatement;
@@ -2059,6 +2687,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return defaultResult();
     }
     
+    /**
+     * 访问 {@code ForLoopStatement} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitForLoopStatement(final ForLoopStatementContext ctx) {
         for (IterandDeclContext each : ctx.iterator().iterandDecl()) {
@@ -2069,6 +2700,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return defaultResult();
     }
     
+    /**
+     * 访问 {@code ForallStatement} 语法节点，构造 {@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitForallStatement(final ForallStatementContext ctx) {
         getVariableNames().add(new IdentifierValue(ctx.index.getText()).getValue().toLowerCase());
@@ -2076,6 +2710,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return defaultResult();
     }
     
+    /**
+     * 访问 {@code OpenForStatement} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitOpenForStatement(final OpenForStatementContext ctx) {
         if (null != ctx.select()) {
@@ -2085,6 +2722,12 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return defaultResult();
     }
     
+    /**
+     * 处理 {@code visitSelect0} 时使用 {@link SQLStatementSegment}.
+     *
+     * @param select 选择
+     * @return 已解析的 SQL 语句
+     */
     private SQLStatement visitSelect0(final SelectContext select) {
         OracleStatementVisitor visitor = createOracleDMLStatementVisitor();
         SQLStatement result = (SQLStatement) visitor.visitSelect(select);
@@ -2093,6 +2736,11 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 满足 {@code 0 == getCursorForLoopLevel()}时提前结束本次处理.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private void addToTempCursorForLoopStatements(final SQLStatement sqlStatement) {
         if (0 == getCursorForLoopLevel()) {
             return;
@@ -2102,6 +2750,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         }
     }
     
+    /**
+     * 访问 {@code SqlStatementInPlsql} 语法节点，构造 {@code SQLStatementSegment}.
+     */
     @Override
     public ASTNode visitSqlStatementInPlsql(final SqlStatementInPlsqlContext ctx) {
         if (null != ctx.commit()) {
@@ -2162,18 +2813,31 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return defaultResult();
     }
     
+    /**
+     * 创建OracleTCL语句访问器.
+     *
+     * @return 结果
+     */
     private OracleStatementVisitor createOracleTCLStatementVisitor() {
         OracleStatementVisitor result = new OracleTCLStatementVisitor(getDatabaseType());
         result.getVariableNames().addAll(getVariableNames());
         return result;
     }
     
+    /**
+     * 创建OracleDML语句访问器.
+     *
+     * @return 结果
+     */
     private OracleStatementVisitor createOracleDMLStatementVisitor() {
         OracleStatementVisitor result = new OracleDMLStatementVisitor(getDatabaseType());
         result.getVariableNames().addAll(getVariableNames());
         return result;
     }
     
+    /**
+     * 访问 {@code DmlStatement} 语法节点，构造 {@code SQLStatementSegment}.
+     */
     @Override
     public ASTNode visitDmlStatement(final DmlStatementContext ctx) {
         if (null != ctx.insert()) {
@@ -2204,6 +2868,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return defaultResult();
     }
     
+    /**
+     * 访问 {@code SelectIntoStatement} 语法节点，构造 {@code SQLStatementSegment}.
+     */
     @Override
     public ASTNode visitSelectIntoStatement(final SelectIntoStatementContext ctx) {
         // TODO Visit intoClause
@@ -2214,6 +2881,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code DynamicSqlStmt} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitDynamicSqlStmt(final DynamicSqlStmtContext ctx) {
         ExpressionSegment result = (ExpressionSegment) visit(ctx.expression().expr());
@@ -2221,6 +2891,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code PlsqlBlock} 语法节点，构造 {@code OraclePLSQLBlockStatement}.
+     */
     @HighFrequencyInvocation
     @Override
     public ASTNode visitPlsqlBlock(final PlsqlBlockContext ctx) {
@@ -2247,6 +2920,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code AlterProcedure} 语法节点，构造 {@code AlterProcedureStatement}.
+     */
     @Override
     public ASTNode visitAlterProcedure(final AlterProcedureContext ctx) {
         AlterProcedureStatement result = new AlterProcedureStatement(getDatabaseType());
@@ -2254,6 +2930,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code DropProcedure} 语法节点，构造 {@code DropProcedureStatement}.
+     */
     @Override
     public ASTNode visitDropProcedure(final DropProcedureContext ctx) {
         DropProcedureStatement result = new DropProcedureStatement(getDatabaseType());
@@ -2261,26 +2940,41 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code DropIndexType} 语法节点，构造 {@code OracleDropIndexTypeStatement}.
+     */
     @Override
     public ASTNode visitDropIndexType(final DropIndexTypeContext ctx) {
         return new OracleDropIndexTypeStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropProfile} 语法节点，构造 {@code OracleDropProfileStatement}.
+     */
     @Override
     public ASTNode visitDropProfile(final DropProfileContext ctx) {
         return new OracleDropProfileStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropPluggableDatabase} 语法节点，构造 {@code OracleDropPluggableDatabaseStatement}.
+     */
     @Override
     public ASTNode visitDropPluggableDatabase(final DropPluggableDatabaseContext ctx) {
         return new OracleDropPluggableDatabaseStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropJava} 语法节点，构造 {@code OracleDropJavaStatement}.
+     */
     @Override
     public ASTNode visitDropJava(final DropJavaContext ctx) {
         return new OracleDropJavaStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropFunction} 语法节点，构造 {@code DropFunctionStatement}.
+     */
     @Override
     public ASTNode visitDropFunction(final DropFunctionContext ctx) {
         DropFunctionStatement result = new DropFunctionStatement(getDatabaseType());
@@ -2288,36 +2982,57 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code DropLibrary} 语法节点，构造 {@code OracleDropLibraryStatement}.
+     */
     @Override
     public ASTNode visitDropLibrary(final DropLibraryContext ctx) {
         return new OracleDropLibraryStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropCluster} 语法节点，构造 {@code OracleDropClusterStatement}.
+     */
     @Override
     public ASTNode visitDropCluster(final DropClusterContext ctx) {
         return new OracleDropClusterStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropMaterializedView} 语法节点，构造 {@code DropMaterializedViewStatement}.
+     */
     @Override
     public ASTNode visitDropMaterializedView(final DropMaterializedViewContext ctx) {
         return new DropMaterializedViewStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropMaterializedViewLog} 语法节点，构造 {@code OracleDropMaterializedViewLogStatement}.
+     */
     @Override
     public ASTNode visitDropMaterializedViewLog(final DropMaterializedViewLogContext ctx) {
         return new OracleDropMaterializedViewLogStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropMaterializedZonemap} 语法节点，构造 {@code OracleDropMaterializedZoneMapStatement}.
+     */
     @Override
     public ASTNode visitDropMaterializedZonemap(final DropMaterializedZonemapContext ctx) {
         return new OracleDropMaterializedZoneMapStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateTablespace} 语法节点，构造 {@code CreateTablespaceStatement}.
+     */
     @Override
     public ASTNode visitCreateTablespace(final CreateTablespaceContext ctx) {
         return new CreateTablespaceStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateMaterializedView} 语法节点，构造 {@code CreateMaterializedViewStatement}.
+     */
     @Override
     public ASTNode visitCreateMaterializedView(final CreateMaterializedViewContext ctx) {
         CreateMaterializedViewStatement result = new CreateMaterializedViewStatement(getDatabaseType());
@@ -2331,61 +3046,97 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         return result;
     }
     
+    /**
+     * 访问 {@code CreateMaterializedViewLog} 语法节点，构造 {@code OracleCreateMaterializedViewLogStatement}.
+     */
     @Override
     public ASTNode visitCreateMaterializedViewLog(final CreateMaterializedViewLogContext ctx) {
         return new OracleCreateMaterializedViewLogStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateCluster} 语法节点，构造 {@code OracleCreateClusterStatement}.
+     */
     @Override
     public ASTNode visitCreateCluster(final CreateClusterContext ctx) {
         return new OracleCreateClusterStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code SystemAction} 语法节点，构造 {@code OracleSystemActionStatement}.
+     */
     @Override
     public ASTNode visitSystemAction(final SystemActionContext ctx) {
         return new OracleSystemActionStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterType} 语法节点，构造 {@code AlterTypeStatement}.
+     */
     @Override
     public ASTNode visitAlterType(final AlterTypeContext ctx) {
         return new AlterTypeStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateJava} 语法节点，构造 {@code OracleCreateJavaStatement}.
+     */
     @Override
     public ASTNode visitCreateJava(final CreateJavaContext ctx) {
         return new OracleCreateJavaStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateLibrary} 语法节点，构造 {@code OracleCreateLibraryStatement}.
+     */
     @Override
     public ASTNode visitCreateLibrary(final CreateLibraryContext ctx) {
         return new OracleCreateLibraryStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code Switch} 语法节点，构造 {@code OracleSwitchStatement}.
+     */
     @Override
     public ASTNode visitSwitch(final SwitchContext ctx) {
         return new OracleSwitchStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateProfile} 语法节点，构造 {@code OracleCreateProfileStatement}.
+     */
     @Override
     public ASTNode visitCreateProfile(final CreateProfileContext ctx) {
         return new OracleCreateProfileStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropDatabase} 语法节点，构造 {@code DropDatabaseStatement}.
+     */
     @Override
     public ASTNode visitDropDatabase(final DropDatabaseContext ctx) {
         return new DropDatabaseStatement(getDatabaseType(), null, false);
     }
     
+    /**
+     * 访问 {@code CreateOperator} 语法节点，构造 {@code CreateOperatorStatement}.
+     */
     @Override
     public ASTNode visitCreateOperator(final CreateOperatorContext ctx) {
         return new CreateOperatorStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateOutline} 语法节点，构造 {@code OracleCreateOutlineStatement}.
+     */
     @Override
     public ASTNode visitCreateOutline(final CreateOutlineContext ctx) {
         return new OracleCreateOutlineStatement(getDatabaseType());
     }
     
+    /**
+     * SQL 解析中的{@code TypeAttributeExtractor}，保存结果、{@code variableScopes}、{@code variableNames}.
+     */
     private final class TypeAttributeExtractor extends OracleStatementBaseVisitor<Void> {
         
         private final TypeAttributeSegments result = new TypeAttributeSegments();
@@ -2416,6 +3167,12 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
             return null;
         }
         
+        /**
+         * 由 {@link #visitChildren} 和 {@link #findVariableScope} 复用该处理步骤.
+         *
+         * @param node 节点
+         * @return 条件满足时返回 true
+         */
         private boolean isVariableScope(final RuleNode node) {
             return node instanceof PlsqlBlockContext || node instanceof PlsqlProcedureSourceContext || node instanceof PlsqlFunctionSourceContext || node instanceof PlsqlTriggerSourceContext
                     || node instanceof PlsqlPackageSourceContext || node instanceof PlsqlPackageBodySourceContext || node instanceof FunctionDefinitionContext
@@ -2439,6 +3196,12 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
             variableNames.merge(variableName, 1, Integer::sum);
         }
         
+        /**
+         * 上层入口见 {@link #registerQualifiedVariable}.
+         *
+         * @param node 节点
+         * @return 结果
+         */
         private RuleNode findVariableScope(final RuleNode node) {
             RuleNode result = node;
             while (!isVariableScope(result) && null != result.getParent()) {
@@ -2461,6 +3224,12 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
             }
         }
         
+        /**
+         * 上层入口见 {@link #registerQualifiedVariable}.
+         *
+         * @param scope scope
+         * @return 结果集合，元素类型为 {@code ? extends ParseTree}
+         */
         private Collection<? extends ParseTree> getVariableScopeNames(final RuleNode scope) {
             if (scope instanceof PlsqlBlockContext) {
                 Collection<ParseTree> result = new LinkedList<>(((PlsqlBlockContext) scope).label());
@@ -2499,11 +3268,20 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
             return scope instanceof CursorForLoopStatementContext ? ((StatementContext) scope.getParent()).label() : Collections.emptyList();
         }
         
+        /**
+         * 处理 {@code normalizeVariableName} 时使用 {@link IdentifierValue}.
+         *
+         * @param identifier 标识符
+         * @return {@code String} 类型的结果
+         */
         private String normalizeVariableName(final String identifier) {
             IdentifierValue identifierValue = new IdentifierValue(identifier);
             return QuoteCharacter.NONE == identifierValue.getQuoteCharacter() ? identifierValue.getValue().toUpperCase(Locale.ENGLISH) : identifierValue.getValue();
         }
         
+        /**
+         * 访问 {@code DeclareItem} 语法节点，返回 {@code Void} 供上层访问器组合.
+         */
         @Override
         public Void visitDeclareItem(final DeclareItemContext ctx) {
             super.visitDeclareItem(ctx);
@@ -2520,6 +3298,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
             }
         }
         
+        /**
+         * 访问 {@code ItemDeclaration} 语法节点，返回 {@code Void} 供上层访问器组合.
+         */
         @Override
         public Void visitItemDeclaration(final ItemDeclarationContext ctx) {
             super.visitItemDeclaration(ctx);
@@ -2527,6 +3308,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
             return null;
         }
         
+        /**
+         * 访问 {@code PackageSpecificationItem} 语法节点，返回 {@code Void} 供上层访问器组合.
+         */
         @Override
         public Void visitPackageSpecificationItem(final PackageSpecificationItemContext ctx) {
             super.visitPackageSpecificationItem(ctx);
@@ -2536,6 +3320,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
             return null;
         }
         
+        /**
+         * 访问 {@code ParameterDeclaration} 语法节点，返回 {@code Void} 供上层访问器组合.
+         */
         @Override
         public Void visitParameterDeclaration(final ParameterDeclarationContext ctx) {
             super.visitParameterDeclaration(ctx);
@@ -2543,6 +3330,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
             return null;
         }
         
+        /**
+         * 访问 {@code TypeAttribute} 语法节点，返回 {@code Void} 供上层访问器组合.
+         */
         @Override
         public Void visitTypeAttribute(final TypeAttributeContext ctx) {
             if (null != ctx.typeName() && null != ctx.typeName().owner() && !isLocalTypeAttribute(ctx.typeName())) {
@@ -2552,6 +3342,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
             return null;
         }
         
+        /**
+         * 访问 {@code RowtypeAttribute} 语法节点，返回 {@code Void} 供上层访问器组合.
+         */
         @Override
         public Void visitRowtypeAttribute(final RowtypeAttributeContext ctx) {
             if (null != ctx.objectName() && !isLocalRowtypeAttribute(ctx.objectName())) {
@@ -2565,6 +3358,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
                     : variableNames.containsKey(Arrays.asList(normalizeVariableName(ctx.owner().getText()), normalizeVariableName(ctx.name().getText())));
         }
         
+        /**
+         * 访问 {@code DataType} 语法节点，构造 {@code PackageSegment}、{@code IdentifierValue}.
+         */
         @Override
         public Void visitDataType(final DataTypeContext ctx) {
             CustomDataTypeContext customType = ctx.customDataType();
@@ -2580,12 +3376,20 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
             return super.visitDataType(ctx);
         }
         
+        /**
+         * 访问 {@code CursorVariableDeclaration} 语法节点，返回 {@code Void} 供上层访问器组合.
+         */
         @Override
         public Void visitCursorVariableDeclaration(final CursorVariableDeclarationContext ctx) {
             addPackageTypeName(ctx.typeName());
             return super.visitCursorVariableDeclaration(ctx);
         }
         
+        /**
+         * 满足 {@code null == ctx.owner()}时提前结束本次处理.
+         *
+         * @param ctx 当前语法规则的解析上下文
+         */
         private void addPackageTypeName(final TypeNameContext ctx) {
             if (null == ctx.owner()) {
                 return;
@@ -2599,6 +3403,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
             result.getPackageTypeNames().add(packageName);
         }
         
+        /**
+         * 访问 {@code Rowtype} 语法节点，返回 {@code Void} 供上层访问器组合.
+         */
         @Override
         public Void visitRowtype(final RowtypeContext ctx) {
             if (null != ctx.ROWTYPE() && !isLocalVariable(ctx.typeName())) {
@@ -2612,6 +3419,12 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
             return null;
         }
         
+        /**
+         * 由 {@link #visitRowtype} 和 {@link #visitRefCursorTypeDefinition} 复用该处理步骤.
+         *
+         * @param ctx 当前语法规则的解析上下文
+         * @return 条件满足时返回 true
+         */
         private boolean isLocalVariable(final TypeNameContext ctx) {
             if (null == ctx.owner()) {
                 return variableNames.containsKey(Collections.singletonList(normalizeVariableName(ctx.name().getText())));
@@ -2623,16 +3436,32 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
                     normalizeVariableName(ctx.name().getText())));
         }
         
+        /**
+         * 由 {@link #visitTypeAttribute} 和 {@link #visitRowtype} 复用该处理步骤.
+         *
+         * @param ctx 当前语法规则的解析上下文
+         * @return 条件满足时返回 true
+         */
         private boolean isLocalTypeAttribute(final TypeNameContext ctx) {
             return isLocalVariable(ctx) || (null == ctx.schemaName() ? isLocalTypeAttribute(ctx.owner().getText(), ctx.name().getText())
                     : isLocalTypeAttribute(ctx.schemaName().getText(), ctx.owner().getText()));
         }
         
+        /**
+         * 判断是否满足 {@code isLocalTypeAttribute} 的条件，具体匹配项见本方法的分支.
+         *
+         * @param owner 限定该名称的对象
+         * @param name 名称
+         * @return 条件满足时返回 true
+         */
         private boolean isLocalTypeAttribute(final String owner, final String name) {
             String normalizedOwner = normalizeVariableName(owner);
             return variableNames.containsKey(Collections.singletonList(normalizedOwner)) || variableNames.containsKey(Arrays.asList(normalizedOwner, normalizeVariableName(name)));
         }
         
+        /**
+         * 访问 {@code CollectionVariableDecl} 语法节点，返回 {@code Void} 供上层访问器组合.
+         */
         @Override
         public Void visitCollectionVariableDecl(final CollectionVariableDeclContext ctx) {
             TypeNameContext typeName = null == ctx.typeName() ? ctx.collectionTypeName().typeName() : ctx.typeName();
@@ -2645,6 +3474,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
             return super.visitCollectionVariableDecl(ctx);
         }
         
+        /**
+         * 访问 {@code RecordVariableDeclaration} 语法节点，返回 {@code Void} 供上层访问器组合.
+         */
         @Override
         public Void visitRecordVariableDeclaration(final RecordVariableDeclarationContext ctx) {
             if (null != ctx.TYPE() && null != ctx.MOD_() && null != ctx.typeName().owner() && !isLocalTypeAttribute(ctx.typeName())) {
@@ -2656,6 +3488,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
             return super.visitRecordVariableDeclaration(ctx);
         }
         
+        /**
+         * 访问 {@code RefCursorTypeDefinition} 语法节点，返回 {@code Void} 供上层访问器组合.
+         */
         @Override
         public Void visitRefCursorTypeDefinition(final RefCursorTypeDefinitionContext ctx) {
             if (null != ctx.RETURN() && ctx.typeName().size() > 1) {
@@ -2672,15 +3507,26 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
             return null;
         }
         
+        /**
+         * 返回结果.
+         *
+         * @return 结果
+         */
         private TypeAttributeSegments getResult() {
             return result;
         }
     }
     
+    /**
+     * SQL 解析中的{@code TriggerPseudoColumnExtractor}，保存结果.
+     */
     private final class TriggerPseudoColumnExtractor extends OracleStatementBaseVisitor<Void> {
         
         private final Collection<ColumnSegment> result = new LinkedList<>();
         
+        /**
+         * 访问 {@code Pseudorecord} 语法节点，返回 {@code Void} 供上层访问器组合.
+         */
         @Override
         public Void visitPseudorecord(final PseudorecordContext ctx) {
             ASTNode astNode = OracleDDLStatementVisitor.this.visitPseudorecord(ctx);
@@ -2690,6 +3536,9 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
             return null;
         }
         
+        /**
+         * 访问 {@code Placeholder} 语法节点，构造 {@code ColumnSegment}、{@code OwnerSegment}.
+         */
         @Override
         public Void visitPlaceholder(final PlaceholderContext ctx) {
             if (isTriggerPseudoPlaceholder(ctx)) {
@@ -2701,6 +3550,12 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
             return null;
         }
         
+        /**
+         * 满足 {@code null == ctx.columnName()}时返回 {@code false}.
+         *
+         * @param ctx 当前语法规则的解析上下文
+         * @return 条件满足时返回 true
+         */
         private boolean isTriggerPseudoPlaceholder(final PlaceholderContext ctx) {
             if (null == ctx.columnName()) {
                 return false;
@@ -2709,11 +3564,19 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
             return "NEW".equalsIgnoreCase(hostVariable.getValue()) || "OLD".equalsIgnoreCase(hostVariable.getValue());
         }
         
+        /**
+         * 返回结果.
+         *
+         * @return 结果
+         */
         private Collection<ColumnSegment> getResult() {
             return result;
         }
     }
     
+    /**
+     * SQL 解析中的{@code TypeAttributeSegments}，保存{@code tables}、列集合、{@code packageTypeNames}.
+     */
     private static final class TypeAttributeSegments {
         
         private final Collection<SimpleTableSegment> tables = new LinkedList<>();
@@ -2722,20 +3585,40 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
         
         private final Collection<PackageSegment> packageTypeNames = new LinkedList<>();
         
+        /**
+         * 对 {@code tables} 执行追加一组条目操作.
+         *
+         * @param segments 片段集合
+         */
         private void addAll(final TypeAttributeSegments segments) {
             tables.addAll(segments.tables);
             columns.addAll(segments.columns);
             packageTypeNames.addAll(segments.packageTypeNames);
         }
         
+        /**
+         * 返回表集合.
+         *
+         * @return 表集合
+         */
         private Collection<SimpleTableSegment> getTables() {
             return tables;
         }
         
+        /**
+         * 返回列集合.
+         *
+         * @return 各列
+         */
         private Collection<ColumnSegment> getColumns() {
             return columns;
         }
         
+        /**
+         * 返回当前保存的 {@code packageTypeNames}.
+         *
+         * @return 结果集合，元素类型为 {@code PackageSegment}
+         */
         private Collection<PackageSegment> getPackageTypeNames() {
             return packageTypeNames;
         }

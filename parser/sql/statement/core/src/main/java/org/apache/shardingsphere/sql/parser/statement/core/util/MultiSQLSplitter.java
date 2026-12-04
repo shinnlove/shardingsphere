@@ -31,15 +31,17 @@ import java.util.Collections;
 import java.util.LinkedList;
 
 /**
+ * 从 {@link #hasSameTypeMultiStatements} 可进入SQL 解析的处理逻辑。
  * Multi SQL splitter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class MultiSQLSplitter {
     
     /**
+     * 满足 {@code sqls.size() <= 1}时返回 {@code false}。
      * Determine whether SQL contains multi statements that match the same DML type.
      *
-     * @param sqlStatementSample parsed SQL statement sample
+     * @param sqlStatementSample 已解析的 SQL 语句 (parsed SQL statement sample)
      * @param sqls SQLs
      * @return whether multi statements exist
      */
@@ -106,6 +108,13 @@ public final class MultiSQLSplitter {
         return index;
     }
     
+    /**
+     * SQL为空时返回 {@code false}.
+     *
+     * @param sql SQL
+     * @param sqlStatementSample 已解析的 SQL 语句
+     * @return 条件满足时返回 true
+     */
     private static boolean matchesStatementType(final String sql, final SQLStatement sqlStatementSample) {
         if (sql.isEmpty()) {
             return false;
@@ -127,9 +136,10 @@ public final class MultiSQLSplitter {
     }
     
     /**
+     * 满足 {@code null == sql || sql.isEmpty()}时返回 {@code Collections.emptyList()}。
      * Split SQL text by semicolon ignoring literals and comments.
      *
-     * @param sql SQL text
+     * @param sql SQL (SQL text)
      * @return SQL statements
      */
     public static Collection<String> split(final String sql) {
@@ -218,6 +228,12 @@ public final class MultiSQLSplitter {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #split}.
+     *
+     * @param statements 语句集合
+     * @param current 当前
+     */
     private static void appendStatement(final Collection<String> statements, final StringBuilder current) {
         String value = current.toString().trim();
         if (!value.isEmpty()) {
@@ -226,6 +242,13 @@ public final class MultiSQLSplitter {
         current.setLength(0);
     }
     
+    /**
+     * 满足 {@code index + 1 >= sql.length()}时返回 {@code false}.
+     *
+     * @param sql SQL
+     * @param index 下标
+     * @return 条件满足时返回 true
+     */
     private static boolean isDashCommentStart(final String sql, final int index) {
         if (index + 1 >= sql.length()) {
             return false;
@@ -241,15 +264,33 @@ public final class MultiSQLSplitter {
         return QuoteCharacter.SINGLE_QUOTE == quote || QuoteCharacter.QUOTE == quote || QuoteCharacter.BACK_QUOTE == quote;
     }
     
+    /**
+     * 最终按 {@code QuoteCharacter.NONE != quote && quote.getEndDelimiter().charAt(0) == ch} 判断.
+     *
+     * @param quote quote
+     * @param ch ch
+     * @return 条件满足时返回 true
+     */
     private static boolean isQuoteEnd(final QuoteCharacter quote, final char ch) {
         return QuoteCharacter.NONE != quote && quote.getEndDelimiter().charAt(0) == ch;
     }
     
+    /**
+     * 上层入口见 {@link #split}.
+     *
+     * @param sql SQL
+     * @param quote quote
+     * @param index 下标
+     * @return 条件满足时返回 true
+     */
     private static boolean isRepeatedQuote(final String sql, final QuoteCharacter quote, final int index) {
         int nextIndex = index + 1;
         return nextIndex < sql.length() && sql.charAt(nextIndex) == quote.getEndDelimiter().charAt(0);
     }
     
+    /**
+     * 枚举 SQL 解析中的{@code ScanState} 取值.
+     */
     private enum ScanState {
         NORMAL, QUOTE, LINE_COMMENT, BLOCK_COMMENT
     }

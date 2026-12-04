@@ -34,6 +34,7 @@ import org.apache.shardingsphere.infra.metadata.database.ShardingSphereDatabase;
 import java.sql.SQLException;
 
 /**
+ * JDBC 驱动中的{@code DriverRawPushDownExecuteExecutor}，保存数据库连接、元数据、{@code rawExecutor}。
  * Driver raw push down execute executor.
  */
 @RequiredArgsConstructor
@@ -46,10 +47,11 @@ public final class DriverRawPushDownExecuteExecutor {
     private final RawExecutor rawExecutor;
     
     /**
+     * 本方法包含 {@link RawExecutionPrepareEngine}、{@link ExecutionGroupReportContext}、{@link RawSQLExecutorCallback} 的构造逻辑。
      * Execute.
      *
-     * @param database database
-     * @param executionContext execution context
+     * @param database 数据库 (database)
+     * @param executionContext 下推执行上下文 (execution context)
      * @return is query result
      * @throws SQLException SQL exception
      */

@@ -22,10 +22,16 @@ import org.apache.shardingsphere.infra.util.yaml.swapper.YamlConfigurationSwappe
 import org.apache.shardingsphere.infra.yaml.schema.pojo.YamlShardingSphereColumn;
 
 /**
+ * 将 YAML 节点转换为 {@code ShardingSphereColumn}，供规则或配置的 Java API 使用。
  * YAML column swapper.
  */
 public final class YamlColumnSwapper implements YamlConfigurationSwapper<YamlShardingSphereColumn, ShardingSphereColumn> {
     
+    /**
+     * 将 Java 配置写成对应的 YAML 配置节点.
+     *
+     * @see YamlConfigurationSwapper#swapToYamlConfiguration
+     */
     @Override
     public YamlShardingSphereColumn swapToYamlConfiguration(final ShardingSphereColumn data) {
         YamlShardingSphereColumn result = new YamlShardingSphereColumn();
@@ -40,6 +46,11 @@ public final class YamlColumnSwapper implements YamlConfigurationSwapper<YamlSha
         return result;
     }
     
+    /**
+     * 从 YAML 节点还原对应的 Java 配置对象.
+     *
+     * @see YamlConfigurationSwapper#swapToObject
+     */
     @Override
     public ShardingSphereColumn swapToObject(final YamlShardingSphereColumn yamlConfig) {
         return new ShardingSphereColumn(yamlConfig.getName(), yamlConfig.getDataType(),

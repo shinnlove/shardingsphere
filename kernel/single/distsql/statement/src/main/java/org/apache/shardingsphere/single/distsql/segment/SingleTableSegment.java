@@ -25,6 +25,7 @@ import org.apache.shardingsphere.distsql.segment.DistSQLSegment;
 import java.util.Optional;
 
 /**
+ * 单表规则中的{@code SingleTableSegment}，保存存储单元名称、Schema 名称、表名。
  * Single table segment.
  */
 @RequiredArgsConstructor
@@ -43,6 +44,7 @@ public final class SingleTableSegment implements DistSQLSegment {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get schema name.
      *
      * @return schema name
@@ -51,6 +53,9 @@ public final class SingleTableSegment implements DistSQLSegment {
         return Optional.ofNullable(schemaName);
     }
     
+    /**
+     * 满足 {@code !(obj instanceof SingleTableSegment)}时返回 {@code false}.
+     */
     @Override
     public boolean equals(final Object obj) {
         if (!(obj instanceof SingleTableSegment)) {
@@ -64,6 +69,9 @@ public final class SingleTableSegment implements DistSQLSegment {
                 && schemaName.equalsIgnoreCase(((SingleTableSegment) obj).schemaName) && tableName.equalsIgnoreCase(((SingleTableSegment) obj).tableName);
     }
     
+    /**
+     * 由 {@code HashCodeBuilder} 发起调用，最终取 {@code toHashCode} 的结果，返回类型为 {@code int}.
+     */
     @Override
     public int hashCode() {
         return new HashCodeBuilder().append(storageUnitName).append(schemaName).append(tableName).toHashCode();

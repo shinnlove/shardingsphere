@@ -48,6 +48,7 @@ import java.util.Map.Entry;
 import java.util.Optional;
 
 /**
+ * 从 {@link #newInstance} 可进入Proxy 后端执行的处理逻辑。
  * System table query executor factory for openGauss.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -62,11 +63,12 @@ public final class OpenGaussSystemTableQueryExecutorFactory {
     }
     
     /**
+     * 本方法包含 {@link OpenGaussSelectDatCompatibilityExecutor}、{@link DatabaseMetaDataExecutor} 的构造逻辑。
      * Create new instance of system table query executor.
      *
-     * @param sqlStatementContext select statement context
-     * @param sql SQL
-     * @param parameters SQL parameters
+     * @param sqlStatementContext 已绑定的语句上下文 (select statement context)
+     * @param sql SQL (SQL)
+     * @param parameters 参数列表 (SQL parameters)
      * @return created instance
      */
     public static Optional<DatabaseAdminExecutor> newInstance(final SelectStatementContext sqlStatementContext, final String sql, final List<Object> parameters) {
@@ -83,6 +85,12 @@ public final class OpenGaussSystemTableQueryExecutorFactory {
         return Optional.empty();
     }
     
+    /**
+     * 上层入口见 {@link #newInstance}.
+     *
+     * @param selectStatementContext 选择语句上下文
+     * @return 结果
+     */
     private static Map<String, Collection<String>> getSelectedSchemaTables(final SelectStatementContext selectStatementContext) {
         Map<String, Collection<String>> result = new CaseInsensitiveMap<>();
         for (SimpleTableSegment each : selectStatementContext.getTablesContext().getSimpleTables()) {
@@ -94,10 +102,22 @@ public final class OpenGaussSystemTableQueryExecutorFactory {
         return result;
     }
     
+    /**
+     * 取得归属对象Schema 名称.
+     *
+     * @param tableSegment 表片段
+     * @return 归属对象Schema 名称
+     */
     private static String getOwnerSchemaName(final SimpleTableSegment tableSegment) {
         return tableSegment.getOwner().map(OwnerSegment::getIdentifier).map(IdentifierValue::getValue).orElse(null);
     }
     
+    /**
+     * {@code selectedSchemaTables}为空时返回 {@code false}.
+     *
+     * @param selectedSchemaTables selected schema tables
+     * @return 条件满足时返回 true
+     */
     private static boolean isSelectSystemTable(final Map<String, Collection<String>> selectedSchemaTables) {
         if (selectedSchemaTables.isEmpty()) {
             return false;
@@ -110,6 +130,12 @@ public final class OpenGaussSystemTableQueryExecutorFactory {
         return true;
     }
     
+    /**
+     * 上层入口见 {@link #newInstance}.
+     *
+     * @param selectStatementContext 选择语句上下文
+     * @return 条件满足时返回 true
+     */
     private static boolean isSelectDatCompatibility(final SelectStatementContext selectStatementContext) {
         TablesContext tablesContext = selectStatementContext.getTablesContext();
         boolean isSelectFromPgDatabase = 1 == tablesContext.getSimpleTables().size()
@@ -125,11 +151,23 @@ public final class OpenGaussSystemTableQueryExecutorFactory {
         return false;
     }
     
+    /**
+     * 上层入口见 {@link #newInstance}.
+     *
+     * @param selectedSchemaTables selected schema tables
+     * @return 条件满足时返回 true
+     */
     private static boolean isSelectedStatisticsSystemTable(final Map<String, Collection<String>> selectedSchemaTables) {
         Optional<DialectDatabaseStatisticsCollector> dialectStatisticsCollector = DatabaseTypedSPILoader.findService(DialectDatabaseStatisticsCollector.class, DATABASE_TYPE);
         return dialectStatisticsCollector.map(dialectDatabaseStatisticsCollector -> dialectDatabaseStatisticsCollector.isStatisticsTables(selectedSchemaTables)).orElse(false);
     }
     
+    /**
+     * {@code selectedSchemaTables}为空时返回 {@code false}.
+     *
+     * @param selectedSchemaTables selected schema tables
+     * @return 条件满足时返回 true
+     */
     private static boolean isSelectedShardingSphereSystemTable(final Map<String, Collection<String>> selectedSchemaTables) {
         if (selectedSchemaTables.isEmpty()) {
             return false;

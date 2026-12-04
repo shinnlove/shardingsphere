@@ -26,6 +26,8 @@ import java.time.LocalTime;
 import java.util.Locale;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.protocol.mysql.packet.binlog.row.column.value.MySQLBinlogProtocolValueFactory#registerTimeTypeValue} 构造。调用方可通过
+ * {@link MySQLBinlogProtocolValue} 的契约使用该实现。
  * TIME2 type value of MySQL binlog protocol.
  * The 3-byte value is the packed time offset by 0x800000, so it is signed: MySQL TIME ranges from -838:59:59 to 838:59:59.
  * Stored as 3-byte value The number of decimals for the fractional part is stored in the table metadata as a one byte value.
@@ -43,6 +45,11 @@ public final class MySQLTime2BinlogProtocolValue implements MySQLBinlogProtocolV
     
     private static final int INT_OFFSET = 0x800000;
     
+    /**
+     * 满足 {@code 0L == packedTime}时返回 {@code MySQLTimeValueUtils.ZERO_OF_TIME}.
+     *
+     * @see MySQLBinlogProtocolValue#read
+     */
     @Override
     public Serializable read(final MySQLBinlogColumnDef columnDef, final MySQLPacketPayload payload) {
         long packedTime = readPackedTime(columnDef.getColumnMeta(), payload);
@@ -61,11 +68,12 @@ public final class MySQLTime2BinlogProtocolValue implements MySQLBinlogProtocolV
     }
     
     /**
+     * 上层入口见 {@link #read}。
      * Read the value as MySQL's signed packed time, the whole seconds shifted left by 24 bits plus the microseconds, the same way my_time_packed_from_binary does.
      * The fraction is read as stored rather than through {@link MySQLFractionalSeconds}, because for a negative value it can be any number the bytes hold.
      *
      * @param fractionalSecondsPrecision fractional seconds precision of the column
-     * @param payload payload
+     * @param payload 协议负载 (payload)
      * @return signed packed time
      */
     private long readPackedTime(final int fractionalSecondsPrecision, final MySQLPacketPayload payload) {
@@ -102,6 +110,7 @@ public final class MySQLTime2BinlogProtocolValue implements MySQLBinlogProtocolV
     }
     
     /**
+     * 上层入口见 {@link #read}。
      * Formats a value that {@link LocalTime} cannot hold, which is any negative time and any time from 24:00:00 up to the MySQL maximum of 838:59:59.
      * The text form matches what {@link MySQLTimeBinlogProtocolValue} returns for every value and what {@link MySQLTimeValueUtils#ZERO_OF_TIME} returns from this same method.
      * Digits are always ASCII, whatever the default locale.

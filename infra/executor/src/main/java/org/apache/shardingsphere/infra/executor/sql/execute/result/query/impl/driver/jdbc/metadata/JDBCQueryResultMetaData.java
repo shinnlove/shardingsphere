@@ -26,6 +26,7 @@ import java.sql.SQLException;
 import java.sql.SQLFeatureNotSupportedException;
 
 /**
+ * 物理 SQL 执行中的{@code JDBCQueryResultMetaData}，保存{@code resultSetMetaData}。
  * JDBC query result meta data.
  */
 @RequiredArgsConstructor
@@ -34,11 +35,21 @@ public final class JDBCQueryResultMetaData implements QueryResultMetaData {
     @Getter
     private final ResultSetMetaData resultSetMetaData;
     
+    /**
+     * 委托给 {@code resultSetMetaData.getColumnCount} 并返回其结果.
+     *
+     * @see QueryResultMetaData#getColumnCount
+     */
     @Override
     public int getColumnCount() throws SQLException {
         return resultSetMetaData.getColumnCount();
     }
     
+    /**
+     * 取得表名.
+     *
+     * @see QueryResultMetaData#getTableName
+     */
     @Override
     public String getTableName(final int columnIndex) throws SQLException {
         try {
@@ -48,36 +59,69 @@ public final class JDBCQueryResultMetaData implements QueryResultMetaData {
         }
     }
     
+    /**
+     * 取 {@code resultSetMetaData.getColumnName} 的返回值作为本次调用结果.
+     *
+     * @see QueryResultMetaData#getColumnName
+     */
     @Override
     public String getColumnName(final int columnIndex) throws SQLException {
         return resultSetMetaData.getColumnName(columnIndex);
     }
     
+    /**
+     * 委托给 {@code resultSetMetaData.getColumnLabel} 并返回其结果.
+     *
+     * @see QueryResultMetaData#getColumnLabel
+     */
     @Override
     public String getColumnLabel(final int columnIndex) throws SQLException {
         return resultSetMetaData.getColumnLabel(columnIndex);
     }
     
+    /**
+     * 取 {@code resultSetMetaData.getColumnType} 的返回值作为本次调用结果.
+     *
+     * @see QueryResultMetaData#getColumnType
+     */
     @Override
     public int getColumnType(final int columnIndex) throws SQLException {
         return resultSetMetaData.getColumnType(columnIndex);
     }
     
+    /**
+     * 取 {@code resultSetMetaData.getColumnTypeName} 的返回值作为本次调用结果.
+     *
+     * @see QueryResultMetaData#getColumnTypeName
+     */
     @Override
     public String getColumnTypeName(final int columnIndex) throws SQLException {
         return resultSetMetaData.getColumnTypeName(columnIndex);
     }
     
+    /**
+     * 取 {@code resultSetMetaData.getColumnDisplaySize} 的返回值作为本次调用结果.
+     *
+     * @see QueryResultMetaData#getColumnLength
+     */
     @Override
     public int getColumnLength(final int columnIndex) throws SQLException {
         return resultSetMetaData.getColumnDisplaySize(columnIndex);
     }
     
+    /**
+     * 取 {@code resultSetMetaData.getScale} 的返回值作为本次调用结果.
+     *
+     * @see QueryResultMetaData#getDecimals
+     */
     @Override
     public int getDecimals(final int columnIndex) throws SQLException {
         return resultSetMetaData.getScale(columnIndex);
     }
     
+    /**
+     * 此方法实现 {@link QueryResultMetaData#isSigned} 定义的契约.
+     */
     @Override
     public boolean isSigned(final int columnIndex) throws SQLException {
         try {
@@ -87,11 +131,19 @@ public final class JDBCQueryResultMetaData implements QueryResultMetaData {
         }
     }
     
+    /**
+     * 此方法实现 {@link QueryResultMetaData#isNotNull} 定义的契约.
+     */
     @Override
     public boolean isNotNull(final int columnIndex) throws SQLException {
         return resultSetMetaData.isNullable(columnIndex) == ResultSetMetaData.columnNoNulls;
     }
     
+    /**
+     * 取 {@code resultSetMetaData.isAutoIncrement} 的返回值作为本次调用结果.
+     *
+     * @see QueryResultMetaData#isAutoIncrement
+     */
     @Override
     public boolean isAutoIncrement(final int columnIndex) throws SQLException {
         return resultSetMetaData.isAutoIncrement(columnIndex);

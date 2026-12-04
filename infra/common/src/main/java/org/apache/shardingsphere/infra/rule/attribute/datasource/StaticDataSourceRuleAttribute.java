@@ -22,15 +22,17 @@ import org.apache.shardingsphere.infra.rule.attribute.RuleAttribute;
 import org.apache.shardingsphere.infra.state.datasource.DataSourceState;
 
 /**
+ * 继承 {@link RuleAttribute}，声明更具体的接口契约。
  * Static data source rule attribute.
  */
 public interface StaticDataSourceRuleAttribute extends RuleAttribute {
     
     /**
+     * 更新状态。
      * Update data source status.
      *
      * @param qualifiedDataSource qualified data source
-     * @param status data source state
+     * @param status 状态 (data source state)
      */
     void updateStatus(QualifiedDataSource qualifiedDataSource, DataSourceState status);
     

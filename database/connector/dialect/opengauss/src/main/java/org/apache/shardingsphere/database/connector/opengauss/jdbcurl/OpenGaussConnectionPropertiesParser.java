@@ -22,17 +22,28 @@ import org.apache.shardingsphere.database.connector.core.jdbcurl.parser.Connecti
 import org.apache.shardingsphere.database.connector.core.jdbcurl.parser.StandardJdbcUrlParser;
 
 /**
+ * 通过 {@link ConnectionPropertiesParser} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "openGauss"}。
  * Connection properties parser of openGauss.
  */
 public final class OpenGaussConnectionPropertiesParser implements ConnectionPropertiesParser {
     
     private static final int DEFAULT_PORT = 5431;
     
+    /**
+     * 由 {@link StandardJdbcUrlParser} 发起调用，最终取 {@code parse} 的结果，返回类型为 {@code ConnectionProperties}.
+     *
+     * @see ConnectionPropertiesParser#parse
+     */
     @Override
     public ConnectionProperties parse(final String url, final String username, final String catalog) {
         return new StandardJdbcUrlParser().parse(url, DEFAULT_PORT);
     }
     
+    /**
+     * 适用的数据库方言为 {@code "openGauss"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "openGauss";

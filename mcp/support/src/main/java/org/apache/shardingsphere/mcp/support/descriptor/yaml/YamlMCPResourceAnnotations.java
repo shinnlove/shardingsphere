@@ -29,6 +29,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * MCP 服务中的{@code YamlMCPResourceAnnotations}，保存{@code audience}、{@code priority}、{@code lastModified}。
  * YAML MCP resource annotations.
  */
 @Getter

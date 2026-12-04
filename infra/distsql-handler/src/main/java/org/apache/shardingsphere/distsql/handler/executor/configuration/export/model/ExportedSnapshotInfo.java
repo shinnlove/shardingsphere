@@ -25,6 +25,7 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 
 /**
+ * DistSQL 执行中的{@code ExportedSnapshotInfo}，保存{@code csn}、{@code createTime}。
  * Exported snapshot info.
  */
 @Getter

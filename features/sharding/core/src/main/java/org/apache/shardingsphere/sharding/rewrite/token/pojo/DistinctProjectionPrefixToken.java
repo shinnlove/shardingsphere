@@ -21,6 +21,7 @@ import org.apache.shardingsphere.infra.rewrite.sql.token.common.pojo.Attachable;
 import org.apache.shardingsphere.infra.rewrite.sql.token.common.pojo.SQLToken;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.rewrite.token.generator.impl.ShardingDistinctProjectionPrefixTokenGenerator#generateSQLToken} 构造。调用方可通过 {@link SQLToken} 的契约使用该实现。
  * Distinct projection prefix token.
  */
 public final class DistinctProjectionPrefixToken extends SQLToken implements Attachable {
@@ -29,11 +30,19 @@ public final class DistinctProjectionPrefixToken extends SQLToken implements Att
         super(startIndex);
     }
     
+    /**
+     * 取得片段结束位置.
+     *
+     * @see SQLToken#getStopIndex
+     */
     @Override
     public int getStopIndex() {
         return getStartIndex();
     }
     
+    /**
+     * 返回固定值 {@code "DISTINCT "}.
+     */
     @Override
     public String toString() {
         return "DISTINCT ";

@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.scenario.migration.api.MigrationJobAPI#buildJobConfiguration} 构造。调用方可通过 {@link PipelineJobConfiguration} 的契约使用该实现。
  * Migration job configuration.
  */
 @RequiredArgsConstructor
@@ -36,6 +37,7 @@ import java.util.Map;
 @ToString(exclude = {"sources", "target"})
 public final class MigrationJobConfiguration implements PipelineJobConfiguration {
     
+    /** 作业标识.  */
     private final String jobId;
     
     private final String targetDatabaseName;
@@ -63,15 +65,21 @@ public final class MigrationJobConfiguration implements PipelineJobConfiguration
     
     private final int retryTimes;
     
+    /**
+     * 取 {@code jobShardingDataNodes.size} 的返回值作为本次调用结果.
+     *
+     * @see PipelineJobConfiguration#getJobShardingCount
+     */
     @Override
     public int getJobShardingCount() {
         return jobShardingDataNodes.size();
     }
     
     /**
+     * 取 {@code jobShardingDataNodes.get} 的返回值作为本次调用结果。
      * Get job data node line.
      *
-     * @param jobShardingItem job sharding item
+     * @param jobShardingItem 作业分片条目 (job sharding item)
      * @return job data node line
      */
     public JobDataNodeLine getJobDataNodeLine(final int jobShardingItem) {

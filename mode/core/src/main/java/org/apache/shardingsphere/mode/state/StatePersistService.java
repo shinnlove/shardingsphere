@@ -23,6 +23,7 @@ import org.apache.shardingsphere.mode.node.path.type.global.state.StateNodePath;
 import org.apache.shardingsphere.mode.spi.repository.PersistRepository;
 
 /**
+ * 运行模式与元数据治理中的{@code StatePersistService}，保存持久化仓库。
  * State persist service.
  */
 @RequiredArgsConstructor
@@ -31,15 +32,17 @@ public final class StatePersistService {
     private final PersistRepository repository;
     
     /**
+     * 将调用交给 {@code repository.persist}。
      * Update state.
      *
-     * @param state to be updated state
+     * @param state 状态 (to be updated state)
      */
     public void update(final ShardingSphereState state) {
         repository.persist(NodePathGenerator.toPath(new StateNodePath()), state.name());
     }
     
     /**
+     * 在处理过程中构造 {@link StateNodePath}。
      * Load state.
      *
      * @return loaded state

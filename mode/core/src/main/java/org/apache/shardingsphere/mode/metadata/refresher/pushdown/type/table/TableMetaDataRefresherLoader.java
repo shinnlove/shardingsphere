@@ -36,6 +36,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 从 {@link #loadCreatedTable} 可进入运行模式与元数据治理的处理逻辑。
  * Table meta data refresher loader for push down refresh.
  */
 public final class TableMetaDataRefresherLoader {
@@ -74,6 +75,19 @@ public final class TableMetaDataRefresherLoader {
         return loadTable(database, logicDataSourceName, schemaName, tableIdentifierValue, props, true, database.getAllSchemas());
     }
     
+    /**
+     * 加载表.
+     *
+     * @param database 数据库
+     * @param logicDataSourceName 逻辑数据源名称
+     * @param schemaName Schema 名称
+     * @param tableIdentifierValue 表标识符值
+     * @param props 配置属性
+     * @param fallbackWhenMissing fallback when missing
+     * @param revisionCandidateSchemas revision candidate schemas
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private ShardingSphereTable loadTable(final ShardingSphereDatabase database, final String logicDataSourceName, final String schemaName,
                                           final IdentifierValue tableIdentifierValue, final ConfigurationProperties props, final boolean fallbackWhenMissing,
                                           final Collection<ShardingSphereSchema> revisionCandidateSchemas) throws SQLException {

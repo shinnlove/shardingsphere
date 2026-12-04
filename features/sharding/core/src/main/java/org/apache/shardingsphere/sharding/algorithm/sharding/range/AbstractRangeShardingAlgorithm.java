@@ -34,12 +34,18 @@ import java.util.Map.Entry;
 import java.util.Properties;
 
 /**
+ * 数据分片中的{@code AbstractRangeShardingAlgorithm}，保存{@code partitionRange}。
  * Abstract range sharding algorithm.
  */
 public abstract class AbstractRangeShardingAlgorithm implements StandardShardingAlgorithm<Comparable<?>>, ShardingAutoTableAlgorithm {
     
     private Map<Integer, Range<Comparable<?>>> partitionRange;
     
+    /**
+     * 从配置属性初始化本实现需要的运行参数.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#init
+     */
     @Override
     public final void init(final Properties props) {
         partitionRange = calculatePartitionRange(props);
@@ -47,6 +53,9 @@ public abstract class AbstractRangeShardingAlgorithm implements StandardSharding
     
     protected abstract Map<Integer, Range<Comparable<?>>> calculatePartitionRange(Properties props);
     
+    /**
+     * 根据精确分片值计算命中的目标名称.
+     */
     @Override
     public final String doSharding(final Collection<String> availableTargetNames, final PreciseShardingValue<Comparable<?>> shardingValue) {
         ShardingSpherePreconditions.checkNotNull(shardingValue.getValue(), NullShardingValueException::new);
@@ -54,6 +63,9 @@ public abstract class AbstractRangeShardingAlgorithm implements StandardSharding
         return ShardingAutoTableAlgorithmUtils.findMatchedTargetName(availableTargetNames, suffix, shardingValue.getDataNodeInfo()).orElse(null);
     }
     
+    /**
+     * 为给定分片范围选择候选目标，是否支持范围取决于具体算法.
+     */
     @Override
     public final Collection<String> doSharding(final Collection<String> availableTargetNames, final RangeShardingValue<Comparable<?>> shardingValue) {
         Collection<String> result = new LinkedHashSet<>(availableTargetNames.size(), 1F);
@@ -74,6 +86,13 @@ public abstract class AbstractRangeShardingAlgorithm implements StandardSharding
         return valueRange.hasUpperBound() ? getPartition(valueRange.upperEndpoint()) : partitionRange.size() - 1;
     }
     
+    /**
+     * 取得分区.
+     *
+     * @param value 值
+     * @return 分区
+     * @throws UnsupportedSQLOperationException 语句属于当前路径不支持的操作
+     */
     private Integer getPartition(final Comparable<?> value) {
         for (Entry<Integer, Range<Comparable<?>>> entry : partitionRange.entrySet()) {
             if (entry.getValue().contains(getLongValue(value))) {
@@ -83,10 +102,21 @@ public abstract class AbstractRangeShardingAlgorithm implements StandardSharding
         throw new UnsupportedSQLOperationException("");
     }
     
+    /**
+     * 取得长整数值.
+     *
+     * @param value 值
+     * @return 长整数值
+     */
     private Long getLongValue(final Comparable<?> value) {
         return Long.parseLong(value.toString());
     }
     
+    /**
+     * 取 {@code partitionRange.size} 的返回值作为本次调用结果.
+     *
+     * @see ShardingAutoTableAlgorithm#getAutoTablesAmount
+     */
     @Override
     public final int getAutoTablesAmount() {
         return partitionRange.size();

@@ -36,22 +36,38 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.feature.readwritesplitting.ReadwriteSplittingMCPHandlerProvider#getToolHandlers} 构造。调用方可通过 {@link MCPToolHandler} 的契约使用该实现。
  * Tool handler for readwrite-splitting storage-unit status workflow planning.
  */
 public final class PlanReadwriteSplittingStatusToolHandler implements MCPToolHandler<MCPFeatureRequestContext> {
     
     private final ReadwriteSplittingStatusWorkflowPlanningService planningService = new ReadwriteSplittingStatusWorkflowPlanningService();
     
+    /**
+     * 匹配的上下文类型为 {@code MCPFeatureRequestContext.class}.
+     *
+     * @see MCPToolHandler#getContextType
+     */
     @Override
     public Class<MCPFeatureRequestContext> getContextType() {
         return MCPFeatureRequestContext.class;
     }
     
+    /**
+     * 工具注册名为 {@code ReadwriteSplittingFeatureDefinition.PLAN_STATUS_TOOL_NAME}.
+     *
+     * @see MCPToolHandler#getToolName
+     */
     @Override
     public String getToolName() {
         return ReadwriteSplittingFeatureDefinition.PLAN_STATUS_TOOL_NAME;
     }
     
+    /**
+     * 在处理过程中构造 {@link MCPMapPayload}.
+     *
+     * @see MCPToolHandler#handle
+     */
     @Override
     public MCPSuccessPayload handle(final MCPFeatureRequestContext requestContext, final Map<String, Object> arguments) {
         ReadwriteSplittingStatusWorkflowRequest request = WorkflowRequestBinder.bindPlanningRequest(ReadwriteSplittingStatusWorkflowRequest::new, arguments, this::bindFeatureArguments);
@@ -60,6 +76,12 @@ public final class PlanReadwriteSplittingStatusToolHandler implements MCPToolHan
         return new MCPMapPayload(createPlanResponse(snapshot));
     }
     
+    /**
+     * 上层入口见 {@link #handle}.
+     *
+     * @param snapshot 快照
+     * @return 结果
+     */
     private Map<String, Object> createPlanResponse(final WorkflowContextSnapshot snapshot) {
         Map<String, Object> result = WorkflowPlanPayloadBuilder.buildWithArtifacts(snapshot, snapshot.getRequest());
         if (snapshot.getRequest() instanceof final ReadwriteSplittingStatusWorkflowRequest request) {
@@ -70,6 +92,12 @@ public final class PlanReadwriteSplittingStatusToolHandler implements MCPToolHan
         return result;
     }
     
+    /**
+     * 满足 {@code !(value instanceof Map<?, ?>)}时提前结束本次处理.
+     *
+     * @param result 结果
+     * @param request 请求
+     */
     private void replaceIntentInference(final Map<String, Object> result, final ReadwriteSplittingStatusWorkflowRequest request) {
         Object value = result.get("intent_inference");
         if (!(value instanceof Map<?, ?>)) {
@@ -84,6 +112,12 @@ public final class PlanReadwriteSplittingStatusToolHandler implements MCPToolHan
         result.put("intent_inference", intentInference);
     }
     
+    /**
+     * 满足 {@code !(value instanceof Map<?, ?>)}时提前结束本次处理.
+     *
+     * @param result 结果
+     * @param request 请求
+     */
     private void replaceArgumentProvenance(final Map<String, Object> result, final ReadwriteSplittingStatusWorkflowRequest request) {
         Object value = result.get("argument_provenance");
         if (!(value instanceof Map<?, ?>)) {
@@ -97,6 +131,11 @@ public final class PlanReadwriteSplittingStatusToolHandler implements MCPToolHan
         result.put("argument_provenance", argumentProvenance);
     }
     
+    /**
+     * 满足 {@code !(value instanceof List<?>)}时提前结束本次处理.
+     *
+     * @param result 结果
+     */
     private void replaceDistSQLArtifacts(final Map<String, Object> result) {
         Object value = result.get("distsql_artifacts");
         if (!(value instanceof List<?>)) {

@@ -26,6 +26,7 @@ import org.apache.shardingsphere.infra.spi.annotation.SingletonSPI;
 import java.sql.SQLException;
 
 /**
+ * 定义 数据分片中的扩展契约。可从实现 {@link org.apache.shardingsphere.sharding.merge.dql.pagination.builder.dialect.MySQLPaginationDecoratorMergedResultBuilder} 进入具体处理。
  * Pagination decorator merged result builder.
  */
 @SingletonSPI

@@ -25,12 +25,14 @@ import org.apache.shardingsphere.sql.parser.api.parser.SQLParser;
 import org.apache.shardingsphere.sql.parser.api.visitor.SQLVisitor;
 
 /**
+ * 继承 {@link ShardingSphereSPI}，声明更具体的接口契约。
  * DistSQL parser facade.
  */
 @SingletonSPI
 public interface DistSQLParserFacade extends ShardingSphereSPI {
     
     /**
+     * 提供本方言使用的词法分析器类型。
      * Get SQL lexer class type.
      *
      * @return SQL lexer class type
@@ -38,6 +40,7 @@ public interface DistSQLParserFacade extends ShardingSphereSPI {
     Class<? extends SQLLexer> getLexerClass();
     
     /**
+     * 提供本方言使用的语法分析器类型。
      * Get SQL parser class type.
      *
      * @return SQL parser class type
@@ -45,6 +48,7 @@ public interface DistSQLParserFacade extends ShardingSphereSPI {
     Class<? extends SQLParser> getParserClass();
     
     /**
+     * 取得访问器类型。
      * Get visitor class.
      *
      * @return visitor class

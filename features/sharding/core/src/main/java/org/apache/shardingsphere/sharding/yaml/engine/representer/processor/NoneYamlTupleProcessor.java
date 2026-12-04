@@ -25,15 +25,24 @@ import org.yaml.snakeyaml.nodes.ScalarNode;
 import org.yaml.snakeyaml.nodes.Tag;
 
 /**
+ * 通过 {@link ShardingSphereYamlTupleProcessor} 服务描述文件注册的提供者。
  * None YAML tuple processor.
  */
 public final class NoneYamlTupleProcessor implements ShardingSphereYamlTupleProcessor {
     
+    /**
+     * 返回固定值 {@code "none"}.
+     *
+     * @see ShardingSphereYamlTupleProcessor#getTupleName
+     */
     @Override
     public String getTupleName() {
         return "none";
     }
     
+    /**
+     * 此方法实现 {@link ShardingSphereYamlTupleProcessor#process} 定义的契约.
+     */
     @Override
     public NodeTuple process(final NodeTuple nodeTuple) {
         return isNullNode(nodeTuple.getValueNode()) ? null : processNoneTuple(nodeTuple);

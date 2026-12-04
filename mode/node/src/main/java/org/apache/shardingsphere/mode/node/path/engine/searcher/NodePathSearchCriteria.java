@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.mode.node.path.NodePath;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mode.node.path.type.global.node.compute.status.OnlineNodePath#createInstanceIdSearchCriteria} 构造。
  * Node path search criteria.
  */
 @RequiredArgsConstructor

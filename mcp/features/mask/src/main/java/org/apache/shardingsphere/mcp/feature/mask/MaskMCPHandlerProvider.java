@@ -33,25 +33,38 @@ import java.util.Collection;
 import java.util.List;
 
 /**
+ * 通过 {@link org.apache.shardingsphere.mcp.api.MCPHandlerProvider} 服务描述文件注册的提供者。
  * Mask MCP mask provider.
  */
 public final class MaskMCPHandlerProvider implements MCPWorkflowDefinitionProvider {
     
+    /**
+     * 此方法实现 {@link org.apache.shardingsphere.mcp.api.MCPHandlerProvider#getResourceHandlers} 定义的契约.
+     */
     @Override
     public Collection<MCPResourceHandler<?>> getResourceHandlers() {
         return List.of(new MaskAlgorithmsHandler(), new MaskRulesHandler(), new MaskRuleHandler());
     }
     
+    /**
+     * 此方法实现 {@link org.apache.shardingsphere.mcp.api.MCPHandlerProvider#getToolHandlers} 定义的契约.
+     */
     @Override
     public Collection<MCPToolHandler<?>> getToolHandlers() {
         return List.of(new PlanMaskRuleToolHandler());
     }
     
+    /**
+     * 此方法实现 {@link org.apache.shardingsphere.mcp.api.MCPHandlerProvider#getCompletionHandlers} 定义的契约.
+     */
     @Override
     public Collection<MCPCompletionHandler<?>> getCompletionHandlers() {
         return List.of(new MaskAlgorithmCompletionHandler());
     }
     
+    /**
+     * 此方法实现 {@link MCPWorkflowDefinitionProvider#getWorkflowDefinitions} 定义的契约.
+     */
     @Override
     public Collection<WorkflowRuntimeDefinition> getWorkflowDefinitions() {
         return List.of(new WorkflowRuntimeDefinition(MaskFeatureDefinition.WORKFLOW_KIND, new MaskWorkflowValidationService()));

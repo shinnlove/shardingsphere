@@ -29,12 +29,14 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
+ * 从 {@link #validate} 可进入MCP 服务的处理逻辑。
  * Validator for MCP resource navigation descriptors.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class MCPResourceNavigationDescriptorValidator {
     
     /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因。
      * Validate resource navigation endpoints against public descriptor identifiers.
      *
      * @param descriptors resource navigation descriptors
@@ -57,6 +59,12 @@ public final class MCPResourceNavigationDescriptorValidator {
         }
     }
     
+    /**
+     * 上层入口见 {@link #validate}.
+     *
+     * @param catalog catalog
+     * @return 结果
+     */
     private static Set<String> createPublicIdentifiers(final MCPDescriptorCatalog catalog) {
         Set<String> result = new HashSet<>();
         catalog.getProtocolDescriptors().getAllResourceDescriptors().stream().map(MCPResourceDescriptor::getUriTemplate).forEach(result::add);

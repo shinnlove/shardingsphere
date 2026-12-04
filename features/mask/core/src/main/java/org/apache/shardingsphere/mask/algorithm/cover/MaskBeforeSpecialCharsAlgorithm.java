@@ -25,6 +25,7 @@ import org.apache.shardingsphere.mask.spi.MaskAlgorithm;
 import java.util.Properties;
 
 /**
+ * 通过 {@link MaskAlgorithm} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "MASK_BEFORE_SPECIAL_CHARS"}。
  * Mask before special-chars algorithm.
  */
 public final class MaskBeforeSpecialCharsAlgorithm implements MaskAlgorithm<Object, String> {
@@ -37,22 +38,44 @@ public final class MaskBeforeSpecialCharsAlgorithm implements MaskAlgorithm<Obje
     
     private Character replaceChar;
     
+    /**
+     * 从配置属性初始化本实现需要的运行参数.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#init
+     */
     @Override
     public void init(final Properties props) {
         specialChars = createSpecialChars(props);
         replaceChar = createReplaceChar(props);
     }
     
+    /**
+     * 为 {@link #init} 计算所需结果，返回路径使用 {@code props.getProperty(SPECIAL_CHARS)}.
+     *
+     * @param props 配置属性
+     * @return {@code String} 类型的结果
+     */
     private String createSpecialChars(final Properties props) {
         MaskAlgorithmPropertiesChecker.checkAtLeastOneChar(props, SPECIAL_CHARS, this);
         return props.getProperty(SPECIAL_CHARS);
     }
     
+    /**
+     * 为 {@link #init} 计算所需结果，返回路径使用 {@code props.getProperty(REPLACE_CHAR).charAt(0)}.
+     *
+     * @param props 配置属性
+     * @return {@code Character} 类型的结果
+     */
     private Character createReplaceChar(final Properties props) {
         MaskAlgorithmPropertiesChecker.checkSingleChar(props, REPLACE_CHAR, this);
         return props.getProperty(REPLACE_CHAR).charAt(0);
     }
     
+    /**
+     * 满足 {@code Strings.isNullOrEmpty(result)}时返回 {@code result}.
+     *
+     * @see MaskAlgorithm#mask
+     */
     @HighFrequencyInvocation
     @Override
     public String mask(final Object plainValue) {
@@ -68,6 +91,11 @@ public final class MaskBeforeSpecialCharsAlgorithm implements MaskAlgorithm<Obje
         return new String(chars);
     }
     
+    /**
+     * 此实现的类型标识为 {@code "MASK_BEFORE_SPECIAL_CHARS"}.
+     *
+     * @see org.apache.shardingsphere.infra.algorithm.core.ShardingSphereAlgorithm#getType
+     */
     @Override
     public String getType() {
         return "MASK_BEFORE_SPECIAL_CHARS";

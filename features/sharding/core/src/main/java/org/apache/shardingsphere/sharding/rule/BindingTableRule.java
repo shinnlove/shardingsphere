@@ -29,6 +29,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 记录一组按同一拓扑分片的关联表。已定位主表节点时，可以根据对应位置求出同库的另一张实际表，减少关联查询的候选组合。
  * Binding table rule.
  * 
  * <p>Binding table is same sharding rule with different tables, use one of them can deduce other name of actual tables and data sources.</p>
@@ -40,9 +41,10 @@ public final class BindingTableRule {
     private final Map<String, ShardingTable> shardingTables = new CaseInsensitiveMap<>();
     
     /**
+     * 取 {@code shardingTables.containsKey} 的返回值作为本次调用结果。
      * Judge contains this logic table in this rule.
      *
-     * @param logicTable logic table name
+     * @param logicTable 逻辑表 (logic table name)
      * @return contains this logic table or not
      */
     public boolean hasLogicTable(final String logicTable) {
@@ -50,13 +52,14 @@ public final class BindingTableRule {
     }
     
     /**
+     * 根据已知的数据源和实际表定位绑定表组中的对应位置，返回另一张逻辑表的实际表名。
      * Deduce actual table name from other actual table name in same binding table rule.
      *
-     * @param dataSource data source name
-     * @param logicTable logic table name
+     * @param dataSource 数据源 (data source name)
+     * @param logicTable 逻辑表 (logic table name)
      * @param otherLogicTable other logic table name in same binding table rule
      * @param otherActualTable other actual table name in same binding table rule
-     * @return actual table name
+     * @return 文本 (actual table name)
      * @throws ActualTableNotFoundException actual table not found exception
      * @throws BindingTableNotFoundException binding table not found exception
      */
@@ -74,6 +77,7 @@ public final class BindingTableRule {
     }
     
     /**
+     * 取 {@code shardingTables.keySet} 的返回值作为本次调用结果。
      * Get list of logical table.
      *
      * @return logical tables.
@@ -83,12 +87,13 @@ public final class BindingTableRule {
     }
     
     /**
+     * 取得逻辑和实际表集合。
      * Get logic and actual tables.
      *
-     * @param dataSource data source
-     * @param logicTable logic table
-     * @param actualTable actual table
-     * @param availableLogicBindingTables available logic binding tables
+     * @param dataSource 数据源 (data source)
+     * @param logicTable 逻辑表 (logic table)
+     * @param actualTable 实际表 (actual table)
+     * @param availableLogicBindingTables 候选逻辑绑定表集合 (available logic binding tables)
      * @return logic and actual tables
      */
     public Map<String, String> getLogicAndActualTables(final String dataSource, final String logicTable, final String actualTable, final Collection<String> availableLogicBindingTables) {

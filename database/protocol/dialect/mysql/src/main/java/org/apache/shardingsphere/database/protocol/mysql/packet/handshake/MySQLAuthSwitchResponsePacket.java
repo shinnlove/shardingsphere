@@ -23,6 +23,7 @@ import org.apache.shardingsphere.database.protocol.mysql.packet.MySQLPacket;
 import org.apache.shardingsphere.database.protocol.mysql.payload.MySQLPacketPayload;
 
 /**
+ * 表示 {@code MySQLAuthSwitchResponse} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * MySQL authentication switch response packet.
  *
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/page_protocol_connection_phase_packets_protocol_auth_switch_response.html">AuthSwitchResponse</a>
@@ -33,10 +34,20 @@ public final class MySQLAuthSwitchResponsePacket extends MySQLPacket {
     
     private final byte[] authPluginResponse;
     
+    /**
+     * 由 {@code payload.readStringEOFByBytes()} 初始化 {@code authPluginResponse}.
+     *
+     * @param payload 协议负载
+     */
     public MySQLAuthSwitchResponsePacket(final MySQLPacketPayload payload) {
         authPluginResponse = payload.readStringEOFByBytes();
     }
     
+    /**
+     * 将调用交给 {@code payload.writeBytes}.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final MySQLPacketPayload payload) {
         payload.writeBytes(authPluginResponse);

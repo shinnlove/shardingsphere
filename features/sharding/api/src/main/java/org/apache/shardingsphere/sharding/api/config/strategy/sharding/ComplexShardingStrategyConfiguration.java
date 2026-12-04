@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import javax.validation.constraints.NotBlank;
 
 /**
+ * 数据分片中的{@code ComplexShardingStrategyConfiguration}，保存{@code shardingColumns}、{@code shardingAlgorithmName}。
  * Complex sharding strategy configuration.
  */
 @RequiredArgsConstructor
@@ -35,6 +36,11 @@ public final class ComplexShardingStrategyConfiguration implements ShardingStrat
     @NotBlank
     private final String shardingAlgorithmName;
     
+    /**
+     * 此实现的类型标识为 {@code "COMPLEX"}.
+     *
+     * @see ShardingStrategyConfiguration#getType
+     */
     @Override
     public String getType() {
         return "COMPLEX";

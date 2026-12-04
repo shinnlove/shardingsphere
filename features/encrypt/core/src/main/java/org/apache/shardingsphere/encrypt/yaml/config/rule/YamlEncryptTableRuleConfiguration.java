@@ -25,6 +25,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
+ * 保存 {@code EncryptTableRule} 的 YAML 配置形态。可在 {@link org.apache.shardingsphere.encrypt.yaml.swapper.rule.YamlEncryptTableRuleConfigurationSwapper#swapToYamlConfiguration} 查看构造位置。
  * Encrypt table rule configuration for YAML.
  */
 @Getter

@@ -23,6 +23,7 @@ import org.apache.shardingsphere.data.pipeline.api.PipelineDataSourceConfigurati
 import org.apache.shardingsphere.infra.metadata.database.schema.QualifiedTable;
 
 /**
+ * 数据管道中的{@code CreateTableConfiguration}，保存{@code sourceDataSourceConfig}、{@code sourceName}、{@code targetDataSourceConfig}。
  * Create table configuration.
  */
 @RequiredArgsConstructor

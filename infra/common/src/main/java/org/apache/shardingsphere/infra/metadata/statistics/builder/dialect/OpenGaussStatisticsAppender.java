@@ -22,17 +22,28 @@ import org.apache.shardingsphere.infra.metadata.statistics.DatabaseStatistics;
 import org.apache.shardingsphere.infra.metadata.statistics.builder.DialectStatisticsAppender;
 
 /**
+ * 通过 {@link DialectStatisticsAppender} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "openGauss"}。
  * Statistics appender for openGauss.
  */
 public final class OpenGaussStatisticsAppender implements DialectStatisticsAppender {
     
     private final PostgreSQLStatisticsAppender delegate = new PostgreSQLStatisticsAppender();
     
+    /**
+     * 将调用交给 {@code delegate.append}.
+     *
+     * @see DialectStatisticsAppender#append
+     */
     @Override
     public void append(final DatabaseStatistics databaseStatistics, final ShardingSphereDatabase database) {
         delegate.append(databaseStatistics, database);
     }
     
+    /**
+     * 适用的数据库方言为 {@code "openGauss"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "openGauss";

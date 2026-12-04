@@ -32,6 +32,8 @@ import java.util.Collection;
 import java.util.List;
 
 /**
+ * 识别 {@code EncryptInsertSelectProjection} 对应的改写位置，向 SQL 改写上下文提供替换或插入所需的标记。可在
+ * {@link org.apache.shardingsphere.encrypt.rewrite.token.EncryptTokenGenerateBuilder#getSQLTokenGenerators} 查看构造位置。
  * Insert select projection token generator for encrypt.
  */
 @HighFrequencyInvocation
@@ -45,12 +47,20 @@ public final class EncryptInsertSelectProjectionTokenGenerator implements Collec
     
     private final DatabaseIdentifierContext identifierContext;
     
+    /**
+     * 判定当前语句片段是否需要生成本类负责的改写标记.
+     *
+     * @see org.apache.shardingsphere.infra.rewrite.sql.token.common.generator.SQLTokenGenerator#isGenerateSQLToken
+     */
     @Override
     public boolean isGenerateSQLToken(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext instanceof InsertStatementContext && null != ((InsertStatementContext) sqlStatementContext).getInsertSelectContext()
                 && !((InsertStatementContext) sqlStatementContext).getInsertSelectContext().getSelectStatementContext().getTablesContext().getSimpleTables().isEmpty();
     }
     
+    /**
+     * 此方法实现 {@link CollectionSQLTokenGenerator#generateSQLTokens} 定义的契约.
+     */
     @Override
     public Collection<SQLToken> generateSQLTokens(final InsertStatementContext sqlStatementContext) {
         return new EncryptProjectionTokenGenerator(previousSQLTokens, sqlStatementContext.getSqlStatement().getDatabaseType(), rule, identifierContext)

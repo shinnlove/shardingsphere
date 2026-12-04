@@ -37,6 +37,7 @@ import java.sql.SQLException;
 import java.util.Properties;
 
 /**
+ * 数据管道中的{@code OpenGaussLogicalReplication}，保存数据库方言类型。
  * Logical replication for openGauss.
  */
 @Slf4j
@@ -47,6 +48,7 @@ public final class OpenGaussLogicalReplication {
     private final DatabaseType databaseType = TypedSPILoader.getService(DatabaseType.class, "openGauss");
     
     /**
+     * 创建连接。
      * Create connection.
      *
      * @param pipelineDataSourceConfig pipeline data source configuration
@@ -71,6 +73,12 @@ public final class OpenGaussLogicalReplication {
         }
     }
     
+    /**
+     * 最终按 {@code ex.getMessage().contains(HA_PORT_ERROR_MESSAGE_KEY)} 判断.
+     *
+     * @param ex ex
+     * @return 条件满足时返回 true
+     */
     private boolean failedBecauseOfNonHAPort(final SQLException ex) {
         return ex.getMessage().contains(HA_PORT_ERROR_MESSAGE_KEY);
     }

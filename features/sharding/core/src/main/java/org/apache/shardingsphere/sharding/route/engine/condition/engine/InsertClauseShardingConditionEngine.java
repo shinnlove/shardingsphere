@@ -53,22 +53,26 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 从 INSERT 的列与值列表确定每行的分片值，绑定参数按其在原 SQL 中的位置取值。多行插入可能产生多组条件。
  * Sharding condition engine for insert clause.
  */
 @RequiredArgsConstructor
 public final class InsertClauseShardingConditionEngine {
     
+    /** 数据库.  */
     private final ShardingSphereDatabase database;
     
+    /** 当前规则.  */
     private final ShardingRule rule;
     
     private final TimestampServiceRule timestampServiceRule;
     
     /**
+     * 创建从 SQL 和参数提取的分片条件。
      * Create sharding conditions.
      *
-     * @param sqlStatementContext SQL statement context
-     * @param params SQL parameters
+     * @param sqlStatementContext 已绑定的语句上下文 (SQL statement context)
+     * @param params 当前调用的参数列表 (SQL parameters)
      * @return sharding conditions
      */
     public List<ShardingCondition> createShardingConditions(final InsertStatementContext sqlStatementContext, final List<Object> params) {
@@ -79,6 +83,13 @@ public final class InsertClauseShardingConditionEngine {
         return result;
     }
     
+    /**
+     * 创建分片条件集合包含插入值集合.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param params 当前调用的参数列表
+     * @return 结果
+     */
     private List<ShardingCondition> createShardingConditionsWithInsertValues(final InsertStatementContext sqlStatementContext, final List<Object> params) {
         String tableName = sqlStatementContext.getSqlStatement().getTable().map(optional -> optional.getTableName().getIdentifier().getValue())
                 .orElseGet(() -> sqlStatementContext.getTablesContext().getTableNames().iterator().next());
@@ -93,6 +104,13 @@ public final class InsertClauseShardingConditionEngine {
         return result;
     }
     
+    /**
+     * 处理 {@code appendMissingShardingConditions} 时使用 {@link IdentifierValue}.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param columnNames 列名集合
+     * @param shardingConditions 从 SQL 和参数提取的分片条件
+     */
     private void appendMissingShardingConditions(final InsertStatementContext sqlStatementContext, final Collection<String> columnNames, final List<ShardingCondition> shardingConditions) {
         Optional<String> schemaName = sqlStatementContext.getTablesContext().getSchemaName();
         ShardingSphereSchema schema = schemaName.isPresent() ? database.getSchema(schemaName.get()) : database.findDefaultSchema().orElse(null);
@@ -114,6 +132,12 @@ public final class InsertClauseShardingConditionEngine {
         }
     }
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @param insertStatementContext 插入语句上下文
+     * @return 列名集合
+     */
     private Collection<String> getColumnNames(final InsertStatementContext insertStatementContext) {
         Optional<GeneratedKeyContext> generatedKey = insertStatementContext.getGeneratedKeyContext();
         List<String> columnNames = insertStatementContext.getColumnNames();
@@ -125,6 +149,17 @@ public final class InsertClauseShardingConditionEngine {
         return new LinkedHashSet<>(columnNames);
     }
     
+    /**
+     * 创建一组分片条件.
+     *
+     * @param tableName 表名
+     * @param columnNames 列名集合
+     * @param insertValueContext 插入值上下文
+     * @param params 当前调用的参数列表
+     * @param rowNumber 当前游标行号
+     * @return 结果
+     * @throws InsertColumnsAndValuesMismatchedException 命中方法体中的异常分支
+     */
     private ShardingCondition createShardingCondition(final String tableName, final Iterator<String> columnNames,
                                                       final InsertValueContext insertValueContext, final List<Object> params, final int rowNumber) {
         ShardingCondition result = new ShardingCondition();
@@ -153,6 +188,13 @@ public final class InsertClauseShardingConditionEngine {
         return result;
     }
     
+    /**
+     * 满足 {@code !(expressionSegment instanceof TypeCastExpression)}时返回 {@code expressionSegment}.
+     *
+     * @param expressionSegment 表达式片段
+     * @param params 当前调用的参数列表
+     * @return {@code ExpressionSegment} 类型的结果
+     */
     @HighFrequencyInvocation
     private ExpressionSegment unwrapIntegerCast(final ExpressionSegment expressionSegment, final List<Object> params) {
         if (!(expressionSegment instanceof TypeCastExpression)) {
@@ -170,6 +212,14 @@ public final class InsertClauseShardingConditionEngine {
         return result instanceof ParameterMarkerExpressionSegment && params.get(((ParameterMarkerExpressionSegment) result).getParameterMarkerIndex()) instanceof Integer ? result : expressionSegment;
     }
     
+    /**
+     * 生成一组分片条件.
+     *
+     * @param expressionSegment 表达式片段
+     * @param condition 条件
+     * @param shardingColumn 分片列
+     * @param tableName 表名
+     */
     private void generateShardingCondition(final CommonExpressionSegment expressionSegment, final ShardingCondition condition, final String shardingColumn, final String tableName) {
         try {
             Integer value = Integer.valueOf(expressionSegment.getText());
@@ -179,17 +229,37 @@ public final class InsertClauseShardingConditionEngine {
         }
     }
     
+    /**
+     * 取得传给策略的分片值.
+     *
+     * @param expressionSegment 表达式片段
+     * @param params 当前调用的参数列表
+     * @return 传给策略的分片值
+     */
     private Object getShardingValue(final SimpleExpressionSegment expressionSegment, final List<Object> params) {
         return expressionSegment instanceof ParameterMarkerExpressionSegment
                 ? params.get(((ParameterMarkerExpressionSegment) expressionSegment).getParameterMarkerIndex())
                 : ((LiteralExpressionSegment) expressionSegment).getLiterals();
     }
     
+    /**
+     * 创建分片条件集合包含插入查询.构造过程使用 {@link WhereClauseShardingConditionEngine}.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param params 当前调用的参数列表
+     * @return 结果集合，元素类型为 {@code ShardingCondition}
+     */
     private List<ShardingCondition> createShardingConditionsWithInsertSelect(final InsertStatementContext sqlStatementContext, final List<Object> params) {
         SelectStatementContext selectStatementContext = sqlStatementContext.getInsertSelectContext().getSelectStatementContext();
         return new LinkedList<>(new WhereClauseShardingConditionEngine(database, rule, timestampServiceRule).createShardingConditions(selectStatementContext, params));
     }
     
+    /**
+     * 处理 {@code appendGeneratedKeyConditions} 时使用 {@link AlgorithmSQLContext}.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param shardingConditions 从 SQL 和参数提取的分片条件
+     */
     private void appendGeneratedKeyConditions(final InsertStatementContext sqlStatementContext, final List<ShardingCondition> shardingConditions) {
         Optional<GeneratedKeyContext> generatedKey = sqlStatementContext.getGeneratedKeyContext();
         String tableName = sqlStatementContext.getSqlStatement().getTable().map(optional -> optional.getTableName().getIdentifier().getValue()).orElse("");
@@ -205,6 +275,13 @@ public final class InsertClauseShardingConditionEngine {
         }
     }
     
+    /**
+     * 处理 {@code appendGeneratedKeyCondition} 时使用 {@link ListShardingConditionValue}.
+     *
+     * @param generatedKey 生成的键
+     * @param tableName 表名
+     * @param shardingConditions 从 SQL 和参数提取的分片条件
+     */
     private void appendGeneratedKeyCondition(final GeneratedKeyContext generatedKey, final String tableName, final List<ShardingCondition> shardingConditions) {
         Iterator<Comparable<?>> generatedValuesIterator = generatedKey.getGeneratedValues().iterator();
         for (ShardingCondition each : shardingConditions) {

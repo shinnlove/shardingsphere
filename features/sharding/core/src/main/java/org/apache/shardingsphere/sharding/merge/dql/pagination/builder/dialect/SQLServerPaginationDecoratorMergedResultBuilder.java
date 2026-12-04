@@ -28,10 +28,16 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.paginatio
 import java.sql.SQLException;
 
 /**
+ * 通过 {@link PaginationDecoratorMergedResultBuilder} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "SQLServer"}。
  * Pagination decorator merged result builder for SQLServer.
  */
 public final class SQLServerPaginationDecoratorMergedResultBuilder implements PaginationDecoratorMergedResultBuilder {
     
+    /**
+     * 本方法包含 {@link TopAndRowNumberDecoratorMergedResult}、{@link LimitDecoratorMergedResult} 的构造逻辑.
+     *
+     * @see PaginationDecoratorMergedResultBuilder#build
+     */
     @Override
     public DecoratorMergedResult build(final MergedResult mergedResult, final PaginationContext paginationContext) throws SQLException {
         return paginationContext.getOffsetSegment().filter(RowNumberValueSegment.class::isInstance).isPresent()
@@ -40,6 +46,11 @@ public final class SQLServerPaginationDecoratorMergedResultBuilder implements Pa
                         : new LimitDecoratorMergedResult(mergedResult, paginationContext);
     }
     
+    /**
+     * 适用的数据库方言为 {@code "SQLServer"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "SQLServer";

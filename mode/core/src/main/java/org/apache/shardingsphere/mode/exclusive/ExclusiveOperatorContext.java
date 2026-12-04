@@ -20,6 +20,7 @@ package org.apache.shardingsphere.mode.exclusive;
 import java.util.Optional;
 
 /**
+ * 定义 运行模式与元数据治理中的{@code ExclusiveOperatorContext} 契约。
  * Exclusive operator context.
  */
 public interface ExclusiveOperatorContext {

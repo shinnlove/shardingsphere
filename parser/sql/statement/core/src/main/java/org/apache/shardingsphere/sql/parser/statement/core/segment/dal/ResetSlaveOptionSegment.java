@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
+ * SQL 解析中的{@code ResetSlaveOptionSegment}，保存{@code all}、{@code channelOption}。
  * Reset master option segment.
  */
 @Getter

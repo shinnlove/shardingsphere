@@ -35,415 +35,662 @@ import java.sql.Time;
 import java.sql.Timestamp;
 
 /**
+ * 扩展 {@link SQLFederationWrapperAdapter}，提供 {@code AbstractUnsupportedUpdateOperationSQLFederationResultSet} 的专用实现。
  * Unsupported {@code ResultSet} update methods for SQL federation.
  */
 public abstract class AbstractUnsupportedUpdateOperationSQLFederationResultSet extends SQLFederationWrapperAdapter implements ResultSet {
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateNull(final int columnIndex) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateNull");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateNull(final String columnLabel) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateNull");
     }
     
+    /**
+     * 更新布尔值.
+     */
     @Override
     public final void updateBoolean(final int columnIndex, final boolean x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateBoolean");
     }
     
+    /**
+     * 更新布尔值.
+     */
     @Override
     public final void updateBoolean(final String columnLabel, final boolean x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateBoolean");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateByte(final int columnIndex, final byte x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateByte");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateByte(final String columnLabel, final byte x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateByte");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateShort(final int columnIndex, final short x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateShort");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateShort(final String columnLabel, final short x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateShort");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateInt(final int columnIndex, final int x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateInt");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateInt(final String columnLabel, final int x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateInt");
     }
     
+    /**
+     * 更新长整数.
+     */
     @Override
     public final void updateLong(final int columnIndex, final long x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateLong");
     }
     
+    /**
+     * 更新长整数.
+     */
     @Override
     public final void updateLong(final String columnLabel, final long x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateLong");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateFloat(final int columnIndex, final float x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateFloat");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateFloat(final String columnLabel, final float x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateFloat");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateDouble(final int columnIndex, final double x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateDouble");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateDouble(final String columnLabel, final double x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateDouble");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateBigDecimal(final int columnIndex, final BigDecimal x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateBigDecimal");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateBigDecimal(final String columnLabel, final BigDecimal x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateBigDecimal");
     }
     
+    /**
+     * 更新字符串.
+     */
     @Override
     public final void updateString(final int columnIndex, final String x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateString");
     }
     
+    /**
+     * 更新字符串.
+     */
     @Override
     public final void updateString(final String columnLabel, final String x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateString");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateNString(final int columnIndex, final String nString) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateNString");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateNString(final String columnLabel, final String nString) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateNString");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateBytes(final int columnIndex, final byte[] x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateBytes");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateBytes(final String columnLabel, final byte[] x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateBytes");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateDate(final int columnIndex, final Date x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateDate");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateDate(final String columnLabel, final Date x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateDate");
     }
     
+    /**
+     * 更新时间.
+     */
     @Override
     public final void updateTime(final int columnIndex, final Time x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateTime");
     }
     
+    /**
+     * 更新时间.
+     */
     @Override
     public final void updateTime(final String columnLabel, final Time x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateTime");
     }
     
+    /**
+     * 更新时间戳.
+     */
     @Override
     public final void updateTimestamp(final int columnIndex, final Timestamp x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateTimestamp");
     }
     
+    /**
+     * 更新时间戳.
+     */
     @Override
     public final void updateTimestamp(final String columnLabel, final Timestamp x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateTimestamp");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateAsciiStream(final int columnIndex, final InputStream inputStream) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateAsciiStream");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateAsciiStream(final String columnLabel, final InputStream inputStream) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateAsciiStream");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateAsciiStream(final int columnIndex, final InputStream x, final int length) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateAsciiStream");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateAsciiStream(final String columnLabel, final InputStream x, final int length) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateAsciiStream");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateAsciiStream(final int columnIndex, final InputStream inputStream, final long length) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateAsciiStream");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateAsciiStream(final String columnLabel, final InputStream inputStream, final long length) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateAsciiStream");
     }
     
+    /**
+     * 更新二进制流.
+     */
     @Override
     public final void updateBinaryStream(final int columnIndex, final InputStream x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateBinaryStream");
     }
     
+    /**
+     * 更新二进制流.
+     */
     @Override
     public final void updateBinaryStream(final String columnLabel, final InputStream x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateBinaryStream");
     }
     
+    /**
+     * 更新二进制流.
+     */
     @Override
     public final void updateBinaryStream(final int columnIndex, final InputStream x, final int length) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateBinaryStream");
     }
     
+    /**
+     * 更新二进制流.
+     */
     @Override
     public final void updateBinaryStream(final String columnLabel, final InputStream x, final int length) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateBinaryStream");
     }
     
+    /**
+     * 更新二进制流.
+     */
     @Override
     public final void updateBinaryStream(final int columnIndex, final InputStream x, final long length) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateBinaryStream");
     }
     
+    /**
+     * 更新二进制流.
+     */
     @Override
     public final void updateBinaryStream(final String columnLabel, final InputStream x, final long length) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateBinaryStream");
     }
     
+    /**
+     * 更新字符流.
+     */
     @Override
     public final void updateCharacterStream(final int columnIndex, final Reader x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateCharacterStream");
     }
     
+    /**
+     * 更新字符流.
+     */
     @Override
     public final void updateCharacterStream(final String columnLabel, final Reader x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateCharacterStream");
     }
     
+    /**
+     * 更新字符流.
+     */
     @Override
     public final void updateCharacterStream(final int columnIndex, final Reader x, final int length) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateCharacterStream");
     }
     
+    /**
+     * 更新字符流.
+     */
     @Override
     public final void updateCharacterStream(final String columnLabel, final Reader reader, final int length) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateCharacterStream");
     }
     
+    /**
+     * 更新字符流.
+     */
     @Override
     public final void updateCharacterStream(final int columnIndex, final Reader x, final long length) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateCharacterStream");
     }
     
+    /**
+     * 更新字符流.
+     */
     @Override
     public final void updateCharacterStream(final String columnLabel, final Reader reader, final long length) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateCharacterStream");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateNCharacterStream(final int columnIndex, final Reader x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateNCharacterStream");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateNCharacterStream(final String columnLabel, final Reader x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateNCharacterStream");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateNCharacterStream(final int columnIndex, final Reader x, final long length) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateNCharacterStream");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateNCharacterStream(final String columnLabel, final Reader x, final long length) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateNCharacterStream");
     }
     
+    /**
+     * 更新对象.
+     */
     @Override
     public final void updateObject(final int columnIndex, final Object x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateObject");
     }
     
+    /**
+     * 更新对象.
+     */
     @Override
     public final void updateObject(final String columnLabel, final Object x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateObject");
     }
     
+    /**
+     * 更新对象.
+     */
     @Override
     public final void updateObject(final int columnIndex, final Object x, final int scaleOrLength) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateObject");
     }
     
+    /**
+     * 更新对象.
+     */
     @Override
     public final void updateObject(final String columnLabel, final Object x, final int scaleOrLength) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateObject");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateRef(final int columnIndex, final Ref x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateRef");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateRef(final String columnLabel, final Ref x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateRef");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateBlob(final int columnIndex, final Blob x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateBlob");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateBlob(final String columnLabel, final Blob x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateBlob");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateBlob(final int columnIndex, final InputStream inputStream) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateBlob");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateBlob(final String columnLabel, final InputStream inputStream) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateBlob");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateBlob(final int columnIndex, final InputStream inputStream, final long length) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateBlob");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateBlob(final String columnLabel, final InputStream inputStream, final long length) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateBlob");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateClob(final int columnIndex, final Clob x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateClob");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateClob(final String columnLabel, final Clob x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateClob");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateClob(final int columnIndex, final Reader reader) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateClob");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateClob(final String columnLabel, final Reader reader) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateClob");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateClob(final int columnIndex, final Reader reader, final long length) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateClob");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateClob(final String columnLabel, final Reader reader, final long length) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateClob");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateNClob(final int columnIndex, final NClob nClob) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateNClob");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateNClob(final String columnLabel, final NClob nClob) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateNClob");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateNClob(final int columnIndex, final Reader reader) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateNClob");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateNClob(final String columnLabel, final Reader reader) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateNClob");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateNClob(final int columnIndex, final Reader reader, final long length) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateNClob");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateNClob(final String columnLabel, final Reader reader, final long length) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateNClob");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateArray(final int columnIndex, final Array x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateArray");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateArray(final String columnLabel, final Array x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateArray");
     }
     
+    /**
+     * 更新行标识.
+     */
     @Override
     public final void updateRowId(final int columnIndex, final RowId x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateRowId");
     }
     
+    /**
+     * 更新行标识.
+     */
     @Override
     public final void updateRowId(final String columnLabel, final RowId x) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateRowId");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateSQLXML(final int columnIndex, final SQLXML xmlObject) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateSQLXML");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void updateSQLXML(final String columnLabel, final SQLXML xmlObject) throws SQLException {
         throw new SQLFeatureNotSupportedException("updateSQLXML");

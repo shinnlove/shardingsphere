@@ -28,16 +28,18 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.combine.C
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.subquery.SubquerySegment;
 
 /**
+ * 为 {@code COMBINE} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Combine segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class CombineSegmentBinder {
     
     /**
+     * 结合绑定上下文处理 {@code COMBINE}，为下游补齐能够从元数据取得的语义信息。
      * Bind combine segment.
      *
-     * @param segment table segment
-     * @param binderContext SQL statement binder context
+     * @param segment 语句片段 (table segment)
+     * @param binderContext 名称绑定上下文 (SQL statement binder context)
      * @param outerTableBinderContexts outer table binder contexts
      * @return bound combine segment
      */
@@ -48,6 +50,14 @@ public final class CombineSegmentBinder {
                 bindSubquerySegment(segment.getRight(), binderContext, outerTableBinderContexts));
     }
     
+    /**
+     * 处理 {@code bindSubquerySegment} 时使用 {@link SubquerySegment}、{@link SQLStatementBinderContext}.
+     *
+     * @param segment 语句片段
+     * @param binderContext 名称绑定上下文
+     * @param outerTableBinderContexts outer table binder contexts
+     * @return 结果
+     */
     private static SubquerySegment bindSubquerySegment(final SubquerySegment segment, final SQLStatementBinderContext binderContext,
                                                        final Multimap<CaseInsensitiveString, TableSegmentBinderContext> outerTableBinderContexts) {
         SubquerySegment result = new SubquerySegment(segment.getStartIndex(), segment.getStopIndex(), segment.getText());

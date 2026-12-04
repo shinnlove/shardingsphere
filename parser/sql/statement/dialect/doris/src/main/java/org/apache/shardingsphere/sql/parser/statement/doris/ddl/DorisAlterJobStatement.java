@@ -28,6 +28,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.In
 import java.util.Optional;
 
 /**
+ * 表示 {@code ALTER JOB} 的语句模型。解析结果中的{@code jobName}、{@code properties}、{@code insertStatement} 由这个节点保存。
  * Alter job statement for Doris.
  */
 @Getter
@@ -40,11 +41,17 @@ public final class DorisAlterJobStatement extends DDLStatement {
     
     private InsertStatement insertStatement;
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public DorisAlterJobStatement(final DatabaseType databaseType) {
         super(databaseType);
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get properties.
      *
      * @return properties
@@ -54,6 +61,7 @@ public final class DorisAlterJobStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get insert statement.
      *
      * @return insert statement

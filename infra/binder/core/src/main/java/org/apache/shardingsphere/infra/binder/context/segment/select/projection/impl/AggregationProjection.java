@@ -35,6 +35,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.binder.context.segment.select.projection.engine.ProjectionEngine#appendAverageDerivedProjection} 构造。调用方可通过 {@link Projection} 的契约使用该实现。
  * Aggregation projection.
  */
 @RequiredArgsConstructor
@@ -58,6 +59,14 @@ public class AggregationProjection implements Projection {
     @Setter
     private int index = -1;
     
+    /**
+     * 构造时同时保存类型与数据库方言类型.
+     *
+     * @param type 类型
+     * @param aggregationSegment aggregation segment
+     * @param alias 别名
+     * @param databaseType 数据库方言类型
+     */
     public AggregationProjection(final AggregationType type, final AggregationProjectionSegment aggregationSegment, final IdentifierValue alias, final DatabaseType databaseType) {
         this.type = type;
         this.aggregationSegment = aggregationSegment;
@@ -67,6 +76,7 @@ public class AggregationProjection implements Projection {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get separator.
      *
      * @return separator
@@ -75,11 +85,21 @@ public class AggregationProjection implements Projection {
         return Optional.ofNullable(separator);
     }
     
+    /**
+     * 取 {@code getColumnLabel} 的返回值作为本次调用结果.
+     *
+     * @see Projection#getColumnName
+     */
     @Override
     public String getColumnName() {
         return getColumnLabel();
     }
     
+    /**
+     * 取得结果列标签.
+     *
+     * @see Projection#getColumnLabel
+     */
     @Override
     public String getColumnLabel() {
         ProjectionIdentifierExtractEngine extractEngine = new ProjectionIdentifierExtractEngine(databaseType);
@@ -88,11 +108,21 @@ public class AggregationProjection implements Projection {
                 : extractEngine.getColumnNameFromFunction(type.name(), aggregationSegment.getExpression());
     }
     
+    /**
+     * 取 {@code aggregationSegment.getExpression} 的返回值作为本次调用结果.
+     *
+     * @see Projection#getExpression
+     */
     @Override
     public String getExpression() {
         return aggregationSegment.getExpression();
     }
     
+    /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果.
+     *
+     * @see Projection#getAlias
+     */
     @Override
     public final Optional<IdentifierValue> getAlias() {
         return Optional.ofNullable(alias);

@@ -26,10 +26,14 @@ import javax.validation.ConstraintValidator;
 import javax.validation.ConstraintValidatorContext;
 
 /**
+ * 从 {@link #isValid} 可进入事务管理的处理逻辑。
  * Transaction provider type validator.
  */
 public final class TransactionProviderTypeValidator implements ConstraintValidator<ValidTransactionProviderType, TransactionRuleConfiguration> {
     
+    /**
+     * 满足 {@code containsProviderType(value.getProviderType())}时返回 {@code true}.
+     */
     @Override
     public boolean isValid(final TransactionRuleConfiguration value, final ConstraintValidatorContext context) {
         if (!TransactionType.XA.name().equalsIgnoreCase(value.getDefaultType())) {

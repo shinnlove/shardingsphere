@@ -20,6 +20,7 @@ package org.apache.shardingsphere.agent.plugin.metrics.core.collector.type;
 import org.apache.shardingsphere.agent.plugin.metrics.core.collector.MetricsCollector;
 
 /**
+ * 继承 {@link MetricsCollector}，声明更具体的接口契约。
  * Summary metrics collector.
  */
 public interface SummaryMetricsCollector extends MetricsCollector {

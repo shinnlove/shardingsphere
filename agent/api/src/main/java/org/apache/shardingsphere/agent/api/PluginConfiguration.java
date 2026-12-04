@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import java.util.Properties;
 
 /**
+ * Agent 插件中的{@code PluginConfiguration}，保存{@code host}、端口号、密码。
  * Plugin configuration.
  */
 @RequiredArgsConstructor
@@ -35,5 +36,6 @@ public final class PluginConfiguration {
     
     private final String password;
     
+    /** 配置属性.  */
     private final Properties props;
 }

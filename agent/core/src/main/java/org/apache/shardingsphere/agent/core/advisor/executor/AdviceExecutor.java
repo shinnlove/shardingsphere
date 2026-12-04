@@ -21,6 +21,7 @@ import net.bytebuddy.description.method.MethodDescription;
 import net.bytebuddy.dynamic.DynamicType.Builder;
 
 /**
+ * 定义 Agent 插件中的扩展契约。可从实现 {@link org.apache.shardingsphere.agent.core.advisor.executor.type.ConstructorAdviceExecutor} 进入具体处理。
  * Advice executor.
  */
 public interface AdviceExecutor {

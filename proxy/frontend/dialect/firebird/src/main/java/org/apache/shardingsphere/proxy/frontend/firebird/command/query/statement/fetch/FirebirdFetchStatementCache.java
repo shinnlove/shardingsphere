@@ -28,6 +28,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * Proxy 前端协议中的{@code FirebirdFetchStatementCache}，保存{@code statementRegistry}。
  * Statement ID generator for Firebird.
  */
 @NoArgsConstructor(access = AccessLevel.NONE)
@@ -38,6 +39,7 @@ public final class FirebirdFetchStatementCache {
     private final Map<Integer, Map<Integer, ProxyBackendHandler>> statementRegistry = new ConcurrentHashMap<>();
     
     /**
+     * 返回当前保存的 {@code INSTANCE}。
      * Get fetch statement registry instance.
      *
      * @return fetch statement registry instance
@@ -47,19 +49,21 @@ public final class FirebirdFetchStatementCache {
     }
     
     /**
+     * 将调用交给 {@code statementRegistry.put}。
      * Register connection.
      *
-     * @param connectionId connection ID
+     * @param connectionId 连接标识 (connection ID)
      */
     public void registerConnection(final int connectionId) {
         statementRegistry.put(connectionId, new LinkedHashMap<>());
     }
     
     /**
+     * 注册语句。
      * Register statement.
      *
-     * @param connectionId connection ID
-     * @param statementId statement ID
+     * @param connectionId 连接标识 (connection ID)
+     * @param statementId 语句标识 (statement ID)
      * @param proxyBackendHandler proxy backend handler
      */
     public void registerStatement(final int connectionId, final int statementId, final ProxyBackendHandler proxyBackendHandler) {
@@ -95,9 +99,10 @@ public final class FirebirdFetchStatementCache {
     }
     
     /**
+     * {@code statements}为空时提前结束本次处理。
      * Unregister connection.
      *
-     * @param connectionId connection ID
+     * @param connectionId 连接标识 (connection ID)
      */
     @SneakyThrows(SQLException.class)
     public void unregisterConnection(final int connectionId) {

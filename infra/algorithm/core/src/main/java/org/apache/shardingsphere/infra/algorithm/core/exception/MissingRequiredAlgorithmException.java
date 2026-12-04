@@ -21,12 +21,19 @@ import org.apache.shardingsphere.infra.exception.external.sql.identifier.SQLExce
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 报告 {@code MissingRequiredAlgorithm} 错误。
  * Missing required algorithm exception.
  */
 public final class MissingRequiredAlgorithmException extends AlgorithmDefinitionException {
     
     private static final long serialVersionUID = 8128067899672436211L;
     
+    /**
+     * 以 {@code XOpenSQLState.NOT_FOUND} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param algorithmType 算法类型
+     * @param sqlExceptionIdentifier SQL异常标识符
+     */
     public MissingRequiredAlgorithmException(final String algorithmType, final SQLExceptionIdentifier sqlExceptionIdentifier) {
         super(XOpenSQLState.NOT_FOUND, 1, "'%s' algorithm on %s is required.", algorithmType, sqlExceptionIdentifier);
     }

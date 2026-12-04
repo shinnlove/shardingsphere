@@ -20,10 +20,16 @@ package org.apache.shardingsphere.distsql.handler.executor.lock;
 import org.apache.shardingsphere.mode.exclusive.ExclusiveOperation;
 
 /**
+ * 由 {@link LockClusterExecutor#executeUpdate} 构造。调用方可通过 {@link ExclusiveOperation} 的契约使用该实现。
  * Lock cluster operation.
  */
 public final class LockClusterOperation implements ExclusiveOperation {
     
+    /**
+     * 返回固定值 {@code "lock_cluster"}.
+     *
+     * @see ExclusiveOperation#getName
+     */
     @Override
     public String getName() {
         return "lock_cluster";

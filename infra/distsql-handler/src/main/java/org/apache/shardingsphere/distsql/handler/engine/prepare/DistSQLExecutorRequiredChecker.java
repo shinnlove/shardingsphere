@@ -32,6 +32,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.SQLStatemen
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.distsql.handler.engine.update.DistSQLUpdateExecuteEngine#executeNormalUpdate} 构造。
  * DistSQL executor required checker.
  */
 @RequiredArgsConstructor
@@ -51,10 +52,23 @@ public final class DistSQLExecutorRequiredChecker {
         Optional.ofNullable(executor.getClass().getAnnotation(DistSQLExecutorCurrentRuleRequired.class)).ifPresent(optional -> checkCurrentRule(sqlStatement, contextManager, database, optional));
     }
     
+    /**
+     * 将调用交给 {@code ShardingSpherePreconditions.checkState}.
+     *
+     * @param contextManager 管理当前实例元数据和运行状态的上下文
+     */
     private void checkClusterMode(final ContextManager contextManager) {
         ShardingSpherePreconditions.checkState(contextManager.getComputeNodeInstanceContext().getModeConfiguration().isCluster(), NotClusterModeException::new);
     }
     
+    /**
+     * 检查当前规则.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param contextManager 管理当前实例元数据和运行状态的上下文
+     * @param database 数据库
+     * @param currentRuleRequired 当前规则必需
+     */
     private void checkCurrentRule(final SQLStatement sqlStatement, final ContextManager contextManager, final ShardingSphereDatabase database,
                                   final DistSQLExecutorCurrentRuleRequired currentRuleRequired) {
         if (sqlStatement instanceof DropRuleStatement && ((DropRuleStatement) sqlStatement).isIfExists()) {
@@ -65,6 +79,14 @@ public final class DistSQLExecutorRequiredChecker {
         ShardingSpherePreconditions.checkState(rule.isPresent(), () -> null == database ? new MissingRequiredRuleException(ruleType) : new MissingRequiredRuleException(ruleType, database.getName()));
     }
     
+    /**
+     * 查找规则.
+     *
+     * @param contextManager 管理当前实例元数据和运行状态的上下文
+     * @param database 数据库
+     * @param ruleClass 规则类型
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<? extends ShardingSphereRule> findRule(final ContextManager contextManager, final ShardingSphereDatabase database, final Class<? extends ShardingSphereRule> ruleClass) {
         Optional<? extends ShardingSphereRule> globalRule = contextManager.getMetaDataContexts().getMetaData().getGlobalRuleMetaData().findSingleRule(ruleClass);
         return null == database || globalRule.isPresent() ? globalRule : database.getRuleMetaData().findSingleRule(ruleClass);

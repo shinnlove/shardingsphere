@@ -31,10 +31,16 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
+ * 通过 {@link PushDownMetaDataRefresher} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code DropTableStatement.class}。
  * Drop table push down meta data refresher.
  */
 public final class DropTablePushDownMetaDataRefresher implements PushDownMetaDataRefresher<DropTableStatement> {
     
+    /**
+     * 处理 {@code refresh} 时使用 {@link IdentifierValue}.
+     *
+     * @see PushDownMetaDataRefresher#refresh
+     */
     @Override
     public void refresh(final MetaDataManagerPersistService metaDataManagerPersistService, final ShardingSphereDatabase database, final String logicDataSourceName,
                         final String schemaName, final DatabaseType databaseType, final DropTableStatement sqlStatement, final ConfigurationProperties props) {
@@ -44,6 +50,11 @@ public final class DropTablePushDownMetaDataRefresher implements PushDownMetaDat
         metaDataManagerPersistService.dropTables(database, actualSchemaName, tableNames);
     }
     
+    /**
+     * 此实现的类型标识为 {@code DropTableStatement.class}.
+     *
+     * @see PushDownMetaDataRefresher#getType
+     */
     @Override
     public Class<DropTableStatement> getType() {
         return DropTableStatement.class;

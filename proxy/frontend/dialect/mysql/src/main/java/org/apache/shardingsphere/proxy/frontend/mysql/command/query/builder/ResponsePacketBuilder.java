@@ -51,6 +51,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * 从 {@link #buildQueryResponsePackets} 可进入Proxy 前端协议的处理逻辑。
  * Response packet builder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -63,10 +64,11 @@ public final class ResponsePacketBuilder {
     private static final Collection<Integer> BINARY_TYPES = new HashSet<>(Arrays.asList(Types.BINARY, Types.VARBINARY, Types.LONGVARBINARY));
     
     /**
+     * 处理 {@code buildQueryResponsePackets} 时使用 {@link MySQLFieldCountPacket}、{@link MySQLColumnDefinition41Packet}。
      * Build query response packets.
      *
-     * @param queryResponseHeader query response header
-     * @param sessionCharacterSet MySQL character set id
+     * @param queryResponseHeader 查询响应头 (query response header)
+     * @param sessionCharacterSet 会话字符集 (MySQL character set id)
      * @param statusFlags server status flags
      * @return query response packets
      */
@@ -86,6 +88,12 @@ public final class ResponsePacketBuilder {
         return result;
     }
     
+    /**
+     * 取得列定义标志.
+     *
+     * @param header 头部
+     * @return 列定义标志
+     */
     private static int getColumnDefinitionFlag(final QueryHeader header) {
         int result = 0;
         boolean characterLargeObject = isCharacterLargeObject(header.getColumnType());
@@ -110,6 +118,12 @@ public final class ResponsePacketBuilder {
         return result;
     }
     
+    /**
+     * 最终按 {@code Types.CLOB == jdbcType || Types.NCLOB == jdbcType} 判断.
+     *
+     * @param jdbcType jdbc type
+     * @return 条件满足时返回 true
+     */
     private static boolean isCharacterLargeObject(final int jdbcType) {
         return Types.CLOB == jdbcType || Types.NCLOB == jdbcType;
     }
@@ -134,6 +148,13 @@ public final class ResponsePacketBuilder {
         return null;
     }
     
+    /**
+     * 上层入口见 {@link #getTimestampTimeZone}.
+     *
+     * @param connectionSession 客户端连接会话
+     * @return 条件满足时返回 true
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private static boolean isTimestampInstantPreserved(final ConnectionSession connectionSession) throws SQLException {
         ProxyDatabaseConnectionManager connectionManager = connectionSession.getDatabaseConnectionManager();
         synchronized (connectionManager.getCachedConnections()) {
@@ -147,10 +168,11 @@ public final class ResponsePacketBuilder {
     }
     
     /**
+     * 转换查询值。
      * Convert query value to protocol fields.
      *
-     * @param value query value, or null for SQL NULL
-     * @param header query header
+     * @param value 值 (query value, or null for SQL NULL)
+     * @param header 头部 (query header)
      * @param timeZone frontend time zone
      * @return protocol value, or null for SQL NULL
      */

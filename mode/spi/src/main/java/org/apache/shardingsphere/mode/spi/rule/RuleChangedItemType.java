@@ -22,6 +22,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 运行模式与元数据治理中的{@code RuleChangedItemType}，保存{@code ruleType}、{@code ruleItemType}。
  * Rule changed item type.
  */
 @RequiredArgsConstructor

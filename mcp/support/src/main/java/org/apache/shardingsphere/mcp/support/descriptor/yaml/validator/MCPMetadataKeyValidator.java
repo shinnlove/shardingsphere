@@ -23,10 +23,14 @@ import javax.validation.ConstraintValidator;
 import javax.validation.ConstraintValidatorContext;
 
 /**
+ * 从 {@link #isValid} 可进入MCP 服务的处理逻辑。
  * MCP metadata key validator.
  */
 public final class MCPMetadataKeyValidator implements ConstraintValidator<MCPMetadataKey, String> {
     
+    /**
+     * 最终按 {@code null != value && value.startsWith(MCPShardingSphereMetadataKeys.PREFIX)} 判断.
+     */
     @Override
     public boolean isValid(final String value, final ConstraintValidatorContext context) {
         return null != value && value.startsWith(MCPShardingSphereMetadataKeys.PREFIX);

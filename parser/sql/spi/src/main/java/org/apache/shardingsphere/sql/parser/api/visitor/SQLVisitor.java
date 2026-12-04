@@ -20,6 +20,7 @@ package org.apache.shardingsphere.sql.parser.api.visitor;
 import org.antlr.v4.runtime.tree.ParseTreeVisitor;
 
 /**
+ * 定义 SQL 解析中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.sql.parser.api.visitor.statement.SQLStatementVisitor}。
  * SQL visitor.
  * 
  * @param <T> type of visit return value

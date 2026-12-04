@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.datasource.pool.props.creator.DataSourcePoolPropertiesCreator#getConnectionConfiguration} 构造。
  * Connection configuration.
  */
 @RequiredArgsConstructor

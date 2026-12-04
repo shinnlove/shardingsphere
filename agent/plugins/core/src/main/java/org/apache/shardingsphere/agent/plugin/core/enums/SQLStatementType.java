@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.agent.plugin.core.enums;
 
 /**
+ * 枚举 Agent 插件中的{@code SQLStatementType} 取值。
  * SQL statement type.
  */
 public enum SQLStatementType {

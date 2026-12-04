@@ -24,6 +24,7 @@ import org.apache.shardingsphere.database.protocol.mysql.packet.MySQLPacket;
 import org.apache.shardingsphere.database.protocol.mysql.payload.MySQLPacketPayload;
 
 /**
+ * 表示 {@code AbstractMySQLBinlogEvent} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * Abstract MySQL binlog event packet.
  */
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
@@ -32,6 +33,11 @@ public abstract class AbstractMySQLBinlogEventPacket extends MySQLPacket impleme
     
     private final MySQLBinlogEventHeader binlogEventHeader;
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected final void write(final MySQLPacketPayload payload) {
         binlogEventHeader.write(payload);
@@ -39,9 +45,10 @@ public abstract class AbstractMySQLBinlogEventPacket extends MySQLPacket impleme
     }
     
     /**
+     * 写入事件。
      * Write event body packet to byte buffer.
      *
-     * @param payload packet payload to be written
+     * @param payload 协议负载 (packet payload to be written)
      */
     protected abstract void writeEvent(MySQLPacketPayload payload);
     

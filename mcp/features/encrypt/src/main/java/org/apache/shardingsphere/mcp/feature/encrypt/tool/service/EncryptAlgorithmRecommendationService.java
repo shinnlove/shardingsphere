@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 从 {@link #recommendEncryptAlgorithms} 可进入MCP 服务的处理逻辑。
  * Algorithm recommendation service.
  */
 public final class EncryptAlgorithmRecommendationService {
@@ -58,6 +59,14 @@ public final class EncryptAlgorithmRecommendationService {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #recommendEncryptAlgorithms}.
+     *
+     * @param request 请求
+     * @param algorithms 算法集合
+     * @param issues issues
+     * @return {@code String} 类型的结果
+     */
     private String resolvePrimaryEncryptAlgorithm(final EncryptWorkflowRequest request, final List<Map<String, Object>> algorithms,
                                                   final List<WorkflowIssue> issues) {
         String actualAlgorithmType = WorkflowAlgorithmUtils.normalizeAlgorithmType(request.getAlgorithmType());
@@ -77,6 +86,15 @@ public final class EncryptAlgorithmRecommendationService {
         return algorithms.isEmpty() ? "" : WorkflowAlgorithmUtils.getAlgorithmType(algorithms.getFirst());
     }
     
+    /**
+     * 处理 {@code resolveSpecifiedPrimaryEncryptAlgorithm} 时使用 {@link WorkflowIssue}.
+     *
+     * @param request 请求
+     * @param algorithms 算法集合
+     * @param issues issues
+     * @param algorithmType 算法类型
+     * @return {@code String} 类型的结果
+     */
     private String resolveSpecifiedPrimaryEncryptAlgorithm(final EncryptWorkflowRequest request, final List<Map<String, Object>> algorithms,
                                                            final List<WorkflowIssue> issues, final String algorithmType) {
         if (!WorkflowAlgorithmUtils.containsAlgorithm(algorithms, algorithmType)) {
@@ -93,6 +111,14 @@ public final class EncryptAlgorithmRecommendationService {
         return algorithmType;
     }
     
+    /**
+     * 上层入口见 {@link #recommendEncryptAlgorithms}.
+     *
+     * @param candidates candidates
+     * @param request 请求
+     * @param algorithms 算法集合
+     * @param issues issues
+     */
     private void addAssistedQueryCandidate(final List<AlgorithmCandidate> candidates, final EncryptWorkflowRequest request,
                                            final List<Map<String, Object>> algorithms, final List<WorkflowIssue> issues) {
         String assistedQueryType = resolveAssistedQueryAlgorithm(request, algorithms, issues);
@@ -105,6 +131,14 @@ public final class EncryptAlgorithmRecommendationService {
         candidates.add(assistedQueryCandidate);
     }
     
+    /**
+     * 上层入口见 {@link #recommendEncryptAlgorithms}.
+     *
+     * @param candidates candidates
+     * @param request 请求
+     * @param algorithms 算法集合
+     * @param issues issues
+     */
     private void addLikeQueryCandidate(final List<AlgorithmCandidate> candidates, final EncryptWorkflowRequest request,
                                        final List<Map<String, Object>> algorithms, final List<WorkflowIssue> issues) {
         String likeQueryType = resolveLikeQueryAlgorithm(request, algorithms, issues);
@@ -117,6 +151,14 @@ public final class EncryptAlgorithmRecommendationService {
         candidates.add(likeQueryCandidate);
     }
     
+    /**
+     * {@code specifiedAlgorithmType}非空时提前结束本次处理.
+     *
+     * @param issues issues
+     * @param specifiedAlgorithmType specified algorithm type
+     * @param message 消息
+     * @param userAction user action
+     */
     private void addCapabilityConflictIssue(final List<WorkflowIssue> issues, final String specifiedAlgorithmType, final String message, final String userAction) {
         if (!specifiedAlgorithmType.isEmpty()) {
             return;
@@ -124,6 +166,14 @@ public final class EncryptAlgorithmRecommendationService {
         issues.add(new WorkflowIssue(WorkflowIssueCode.ALGORITHM_CAPABILITY_CONFLICT, "error", WorkflowLifecycle.STEP_SELECTING_ALGORITHM, message, userAction, false, Map.of()));
     }
     
+    /**
+     * 上层入口见 {@link #addAssistedQueryCandidate}.
+     *
+     * @param request 请求
+     * @param algorithms 算法集合
+     * @param issues issues
+     * @return {@code String} 类型的结果
+     */
     private String resolveAssistedQueryAlgorithm(final EncryptWorkflowRequest request, final List<Map<String, Object>> algorithms,
                                                  final List<WorkflowIssue> issues) {
         String actualAlgorithmType = WorkflowAlgorithmUtils.normalizeAlgorithmType(request.getOptions().getAssistedQueryAlgorithmType());
@@ -133,6 +183,14 @@ public final class EncryptAlgorithmRecommendationService {
         return WorkflowAlgorithmUtils.containsAlgorithm(algorithms, "MD5") ? "MD5" : "";
     }
     
+    /**
+     * 处理 {@code resolveSpecifiedAssistedQueryAlgorithm} 时使用 {@link WorkflowIssue}.
+     *
+     * @param algorithms 算法集合
+     * @param issues issues
+     * @param algorithmType 算法类型
+     * @return {@code String} 类型的结果
+     */
     private String resolveSpecifiedAssistedQueryAlgorithm(final List<Map<String, Object>> algorithms, final List<WorkflowIssue> issues, final String algorithmType) {
         if (!WorkflowAlgorithmUtils.containsAlgorithm(algorithms, algorithmType)) {
             issues.add(new WorkflowIssue(WorkflowIssueCode.ALGORITHM_NOT_FOUND, "error", WorkflowLifecycle.STEP_SELECTING_ALGORITHM,
@@ -143,6 +201,14 @@ public final class EncryptAlgorithmRecommendationService {
         return algorithmType;
     }
     
+    /**
+     * 为 {@link #addLikeQueryCandidate} 计算所需结果，返回路径使用 {@code ""}.
+     *
+     * @param request 请求
+     * @param algorithms 算法集合
+     * @param issues issues
+     * @return {@code String} 类型的结果
+     */
     private String resolveLikeQueryAlgorithm(final EncryptWorkflowRequest request, final List<Map<String, Object>> algorithms,
                                              final List<WorkflowIssue> issues) {
         String actualAlgorithmType = WorkflowAlgorithmUtils.normalizeAlgorithmType(request.getOptions().getLikeQueryAlgorithmType());
@@ -157,6 +223,14 @@ public final class EncryptAlgorithmRecommendationService {
         return "";
     }
     
+    /**
+     * 处理 {@code resolveSpecifiedLikeQueryAlgorithm} 时使用 {@link WorkflowIssue}.
+     *
+     * @param algorithms 算法集合
+     * @param issues issues
+     * @param algorithmType 算法类型
+     * @return {@code String} 类型的结果
+     */
     private String resolveSpecifiedLikeQueryAlgorithm(final List<Map<String, Object>> algorithms, final List<WorkflowIssue> issues, final String algorithmType) {
         if (!WorkflowAlgorithmUtils.containsAlgorithm(algorithms, algorithmType)) {
             issues.add(new WorkflowIssue(WorkflowIssueCode.ALGORITHM_NOT_FOUND, "error", WorkflowLifecycle.STEP_SELECTING_ALGORITHM,
@@ -173,18 +247,46 @@ public final class EncryptAlgorithmRecommendationService {
         return algorithmType;
     }
     
+    /**
+     * 由 {@link #resolveSpecifiedPrimaryEncryptAlgorithm} 和 {@link #resolveSpecifiedLikeQueryAlgorithm} 复用该处理步骤.
+     *
+     * @param algorithmType 算法类型
+     * @param capabilityName capability name
+     * @return 条件满足时返回 true
+     */
     private boolean isKnownUnsupported(final String algorithmType, final String capabilityName) {
         return EncryptAlgorithmCatalog.isCapabilityConfirmed(algorithmType) && Boolean.FALSE.equals(findEncryptCapability(algorithmType).get(capabilityName));
     }
     
+    /**
+     * 取 {@code EncryptAlgorithmCatalog.findCapability} 的返回值作为本次调用结果.
+     *
+     * @param algorithmType 算法类型
+     * @return 按键组织的结果映射
+     */
     private static Map<String, Boolean> findEncryptCapability(final String algorithmType) {
         return EncryptAlgorithmCatalog.findCapability(algorithmType);
     }
     
+    /**
+     * 将调用交给 {@code issues.add}.
+     *
+     * @param issues issues
+     * @param message 消息
+     * @param userAction user action
+     */
     private void addSpecifiedCapabilityConflictIssue(final List<WorkflowIssue> issues, final String message, final String userAction) {
         issues.add(new WorkflowIssue(WorkflowIssueCode.ALGORITHM_CAPABILITY_CONFLICT, "error", WorkflowLifecycle.STEP_SELECTING_ALGORITHM, message, userAction, false, Map.of()));
     }
     
+    /**
+     * 由 {@link #recommendEncryptAlgorithms} 和 {@link #addAssistedQueryCandidate} 复用该处理步骤.
+     *
+     * @param role role
+     * @param algorithmType 算法类型
+     * @param request 请求
+     * @return {@code AlgorithmCandidate} 类型的结果
+     */
     private AlgorithmCandidate createEncryptCandidate(final String role, final String algorithmType, final EncryptWorkflowRequest request) {
         Map<String, Boolean> capability = findEncryptCapability(algorithmType);
         return AlgorithmCandidate.builder()
@@ -199,6 +301,13 @@ public final class EncryptAlgorithmRecommendationService {
                 .build();
     }
     
+    /**
+     * 上层入口见 {@link #createEncryptCandidate}.
+     *
+     * @param role role
+     * @param capability capability
+     * @return 结果
+     */
     private int calculateEncryptScore(final String role, final Map<String, Boolean> capability) {
         int result = EncryptFeatureDefinition.ALGORITHM_ROLE_PRIMARY.equals(role) ? 100 : 90;
         if (null == capability.get(EncryptFeatureDefinition.ALGORITHM_CAPABILITY_DECRYPT)) {
@@ -207,6 +316,14 @@ public final class EncryptAlgorithmRecommendationService {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #createEncryptCandidate}.
+     *
+     * @param role role
+     * @param algorithmType 算法类型
+     * @param request 请求
+     * @return {@code String} 类型的结果
+     */
     private String createEncryptReason(final String role, final String algorithmType, final EncryptWorkflowRequest request) {
         String specifiedAlgorithmType;
         if (EncryptFeatureDefinition.ALGORITHM_ROLE_PRIMARY.equals(role)) {

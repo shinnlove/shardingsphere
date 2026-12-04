@@ -44,6 +44,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link UnloadSingleTableStatement} 对应的 DistSQL 更新操作。通过 {@link org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor} 的 SPI 描述文件注册。
  * Unload single table statement executor.
  */
 @DistSQLExecutorCurrentRuleRequired(SingleRule.class)
@@ -54,11 +55,21 @@ public final class UnloadSingleTableExecutor implements DatabaseRuleAlterExecuto
     
     private SingleRule rule;
     
+    /**
+     * 执行更新前的规则约束检查.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#checkBeforeUpdate
+     */
     @Override
     public void checkBeforeUpdate(final UnloadSingleTableStatement sqlStatement) {
         checkTables(sqlStatement);
     }
     
+    /**
+     * 满足 {@code sqlStatement.isUnloadAllTables()}时提前结束本次处理.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private void checkTables(final UnloadSingleTableStatement sqlStatement) {
         if (sqlStatement.isUnloadAllTables()) {
             return;
@@ -78,14 +89,33 @@ public final class UnloadSingleTableExecutor implements DatabaseRuleAlterExecuto
                 .orElseGet(Collections::emptyList);
     }
     
+    /**
+     * 将调用交给 {@code ShardingSpherePreconditions.checkContains}.
+     *
+     * @param allTables all tables
+     * @param tableName 表名
+     */
     private void checkTableExist(final Collection<String> allTables, final String tableName) {
         ShardingSpherePreconditions.checkContains(allTables, tableName, () -> new NoSuchTableException(tableName));
     }
     
+    /**
+     * 将调用交给 {@code ShardingSpherePreconditions.checkContains}.
+     *
+     * @param singleTables single tables
+     * @param tableName 表名
+     */
     private void checkIsSingleTable(final Collection<String> singleTables, final String tableName) {
         ShardingSpherePreconditions.checkContains(singleTables, tableName, () -> new SingleTableNotFoundException(tableName));
     }
     
+    /**
+     * 校验失败的分支使用 {@code MissingRequiredRuleException} 说明失败原因.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param dataNodes 实际数据节点集合
+     * @param tableName 表名
+     */
     private void checkTableRuleExist(final String databaseName, final Collection<DataNode> dataNodes, final String tableName) {
         ShardingSpherePreconditions.checkNotEmpty(dataNodes, () -> new MissingRequiredRuleException("Single", databaseName, tableName));
         DataNode dataNode = dataNodes.iterator().next();
@@ -93,11 +123,23 @@ public final class UnloadSingleTableExecutor implements DatabaseRuleAlterExecuto
         ShardingSpherePreconditions.checkContains(rule.getConfiguration().getTables(), dataNodeString, () -> new MissingRequiredRuleException("Single", databaseName, tableName));
     }
     
+    /**
+     * 取得实际数据节点字符串.
+     *
+     * @param dataNode 实际数据节点
+     * @return 实际数据节点字符串
+     */
     private String getDataNodeString(final DataNode dataNode) {
         DatabaseType storageType = getStorageType(dataNode.getDataSourceName());
         return SingleTableLoadUtils.getDataNodeString(storageType, dataNode.getDataSourceName(), dataNode.getSchemaName(), dataNode.getTableName());
     }
     
+    /**
+     * 取得存储类型.
+     *
+     * @param dataSourceName 数据源名称
+     * @return 数据库类型
+     */
     private DatabaseType getStorageType(final String dataSourceName) {
         Map<String, StorageUnit> storageUnits = database.getResourceMetaData().getStorageUnits();
         StorageUnit storageUnit = storageUnits.get(dataSourceName);
@@ -109,6 +151,11 @@ public final class UnloadSingleTableExecutor implements DatabaseRuleAlterExecuto
                 .orElseThrow(() -> new IllegalStateException(String.format("Can not find storage type for data source: %s", dataSourceName)));
     }
     
+    /**
+     * 收集这条管理语句要求变更的规则配置.
+     *
+     * @see DatabaseRuleAlterExecutor#buildToBeAlteredRuleConfiguration
+     */
     @Override
     public SingleRuleConfiguration buildToBeAlteredRuleConfiguration(final UnloadSingleTableStatement sqlStatement) {
         SingleRuleConfiguration result = new SingleRuleConfiguration();
@@ -122,6 +169,11 @@ public final class UnloadSingleTableExecutor implements DatabaseRuleAlterExecuto
         return result;
     }
     
+    /**
+     * 计算该管理语句要求移除的规则配置.
+     *
+     * @see DatabaseRuleAlterExecutor#buildToBeDroppedRuleConfiguration
+     */
     @Override
     public SingleRuleConfiguration buildToBeDroppedRuleConfiguration(final SingleRuleConfiguration toBeAlteredRuleConfig) {
         if (toBeAlteredRuleConfig.getTables().isEmpty()) {
@@ -132,11 +184,21 @@ public final class UnloadSingleTableExecutor implements DatabaseRuleAlterExecuto
         return null;
     }
     
+    /**
+     * 适用的规则类型为 {@code SingleRule.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.aware.DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<SingleRule> getRuleClass() {
         return SingleRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code UnloadSingleTableStatement.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#getType
+     */
     @Override
     public Class<UnloadSingleTableStatement> getType() {
         return UnloadSingleTableStatement.class;

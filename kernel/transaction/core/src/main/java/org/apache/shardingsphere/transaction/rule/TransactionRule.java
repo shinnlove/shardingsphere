@@ -41,6 +41,7 @@ import java.util.Properties;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
+ * 由 {@link org.apache.shardingsphere.transaction.rule.builder.TransactionRuleBuilder#build} 构造。调用方可通过 {@link GlobalRule} 的契约使用该实现。
  * Transaction rule.
  */
 @Getter
@@ -53,6 +54,7 @@ public final class TransactionRule implements GlobalRule, AutoCloseable {
     
     private final String providerType;
     
+    /** 配置属性.  */
     private final Properties props;
     
     @Getter(AccessLevel.NONE)
@@ -60,6 +62,12 @@ public final class TransactionRule implements GlobalRule, AutoCloseable {
     
     private final RuleAttributes attributes;
     
+    /**
+     * 初始化 {@code resource}，由 {@code AtomicReference<>} 承担该对象内的相应职责.
+     *
+     * @param ruleConfig 规则配置
+     * @param databases 数据库集合
+     */
     public TransactionRule(final TransactionRuleConfiguration ruleConfig, final Collection<ShardingSphereDatabase> databases) {
         configuration = ruleConfig;
         defaultType = TransactionType.valueOf(ruleConfig.getDefaultType().toUpperCase());
@@ -69,6 +77,12 @@ public final class TransactionRule implements GlobalRule, AutoCloseable {
         attributes = new RuleAttributes();
     }
     
+    /**
+     * {@code databases}为空时返回 {@code result}.
+     *
+     * @param databases 数据库集合
+     * @return 结果
+     */
     private synchronized ShardingSphereTransactionManagerEngine createTransactionManagerEngine(final Collection<ShardingSphereDatabase> databases) {
         ShardingSphereTransactionManagerEngine result = new ShardingSphereTransactionManagerEngine(defaultType);
         if (databases.isEmpty()) {
@@ -87,6 +101,7 @@ public final class TransactionRule implements GlobalRule, AutoCloseable {
     }
     
     /**
+     * 取 {@code resource.get} 的返回值作为本次调用结果。
      * Get resource.
      *
      * @return got resource
@@ -96,11 +111,12 @@ public final class TransactionRule implements GlobalRule, AutoCloseable {
     }
     
     /**
+     * 满足 {@code !isAutoCommit}时返回 {@code false}。
      * Judge whether to implicit commit transaction.
      *
-     * @param sqlStatement sql statement
+     * @param sqlStatement 语法解析得到的语句对象 (sql statement)
      * @param multiExecutionUnits is multiple execution units
-     * @param connectionTransaction connection transaction
+     * @param connectionTransaction 连接事务 (connection transaction)
      * @param isAutoCommit is auto commit
      * @return is implicit commit transaction or not
      */
@@ -114,10 +130,21 @@ public final class TransactionRule implements GlobalRule, AutoCloseable {
         return isWriteDMLStatement(sqlStatement) && multiExecutionUnits;
     }
     
+    /**
+     * 以 {@code sqlStatement instanceof DMLStatement && !(sqlStatement instanceof SelectStatement)} 的结果判断当前条件.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 条件满足时返回 true
+     */
     private boolean isWriteDMLStatement(final SQLStatement sqlStatement) {
         return sqlStatement instanceof DMLStatement && !(sqlStatement instanceof SelectStatement);
     }
     
+    /**
+     * 满足 {@code GlobalRuleChangedType.DATABASE_CHANGED != changedType}时提前结束本次处理.
+     *
+     * @see GlobalRule#refresh
+     */
     @Override
     public void refresh(final Collection<ShardingSphereDatabase> databases, final GlobalRuleChangedType changedType) {
         if (GlobalRuleChangedType.DATABASE_CHANGED != changedType) {
@@ -128,6 +155,9 @@ public final class TransactionRule implements GlobalRule, AutoCloseable {
         resource.set(createTransactionManagerEngine(databases));
     }
     
+    /**
+     * 关闭本对象所管理的底层资源.
+     */
     @Override
     public void close() {
         // TODO Consider shutting down the transaction manager gracefully
@@ -138,6 +168,11 @@ public final class TransactionRule implements GlobalRule, AutoCloseable {
         }
     }
     
+    /**
+     * 关闭本对象所管理的底层资源.
+     *
+     * @param engine 执行引擎
+     */
     private void close(final ShardingSphereTransactionManagerEngine engine) {
         try {
             engine.close();
@@ -148,6 +183,11 @@ public final class TransactionRule implements GlobalRule, AutoCloseable {
         }
     }
     
+    /**
+     * 排序值为 {@code TransactionOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.rule.ShardingSphereRule#getOrder
+     */
     @Override
     public int getOrder() {
         return TransactionOrder.ORDER;

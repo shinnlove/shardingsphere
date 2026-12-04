@@ -28,6 +28,7 @@ import java.util.LinkedList;
 import java.util.Map;
 
 /**
+ * 保存 {@code Database} 的 YAML 配置形态。
  * YAML database configuration for DistSQL.
  */
 @Getter

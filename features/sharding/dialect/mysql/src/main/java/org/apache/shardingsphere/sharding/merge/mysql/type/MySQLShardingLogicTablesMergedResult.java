@@ -35,6 +35,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.merge.mysql.MySQLShardingDALResultMerger#merge} 构造。调用方可通过 {@link MemoryMergedResult} 的契约使用该实现。
  * Sharding logic tables merged result for MySQL.
  */
 public class MySQLShardingLogicTablesMergedResult extends MemoryMergedResult<ShardingRule> {
@@ -44,6 +45,11 @@ public class MySQLShardingLogicTablesMergedResult extends MemoryMergedResult<Sha
         super(rule, schema, sqlStatementContext, queryResults);
     }
     
+    /**
+     * 处理 {@code init} 时使用 {@link MemoryQueryResultRow}.
+     *
+     * @see MemoryMergedResult#init
+     */
     @Override
     protected final List<MemoryQueryResultRow> init(final ShardingRule rule, final ShardingSphereSchema schema,
                                                     final SQLStatementContext sqlStatementContext, final List<QueryResult> queryResults) throws SQLException {
@@ -67,6 +73,14 @@ public class MySQLShardingLogicTablesMergedResult extends MemoryMergedResult<Sha
         return new LinkedList<>(result.values());
     }
     
+    /**
+     * 查找逻辑表的分片拓扑.
+     *
+     * @param rule 当前规则
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param actualTableName 实际表名
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<ShardingTable> findShardingTable(final ShardingRule rule, final SQLStatementContext sqlStatementContext, final String actualTableName) {
         Collection<String> tableNames = sqlStatementContext.getTablesContext().getTableNames();
         return tableNames.isEmpty() ? rule.findShardingTableByActualTable(actualTableName) : rule.findShardingTable(tableNames.iterator().next());

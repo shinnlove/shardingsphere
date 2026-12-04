@@ -22,6 +22,8 @@ import lombok.Setter;
 import org.apache.shardingsphere.infra.util.yaml.YamlConfiguration;
 
 /**
+ * 保存 {@code EncryptColumnItemRule} 的 YAML 配置形态。可在 {@link org.apache.shardingsphere.encrypt.yaml.swapper.rule.YamlEncryptColumnItemRuleConfigurationSwapper#swapToYamlConfiguration}
+ * 查看构造位置。
  * Encrypt column rule configuration for YAML.
  */
 @Getter

@@ -28,16 +28,18 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.subq
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.SelectStatement;
 
 /**
+ * 为 {@code SUBQUERY} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Subquery segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class SubquerySegmentBinder {
     
     /**
+     * 结合绑定上下文处理 {@code SUBQUERY}，为下游补齐能够从元数据取得的语义信息。
      * Bind subquery segment.
      *
-     * @param segment subquery segment
-     * @param binderContext SQL statement binder context
+     * @param segment 语句片段 (subquery segment)
+     * @param binderContext 名称绑定上下文 (SQL statement binder context)
      * @param outerTableBinderContexts outer table binder contexts
      * @return bound subquery segment
      */

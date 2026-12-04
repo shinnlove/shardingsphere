@@ -24,45 +24,70 @@ import java.sql.SQLException;
 import java.sql.SQLFeatureNotSupportedException;
 
 /**
+ * 扩展 {@link WrapperAdapter}，提供 {@code AbstractUnsupportedOperationParameterMetaData} 的专用实现。
  * Unsupported {@code ParameterMetaData} methods.
  */
 public abstract class AbstractUnsupportedOperationParameterMetaData extends WrapperAdapter implements ParameterMetaData {
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final int isNullable(final int parameter) throws SQLException {
         throw new SQLFeatureNotSupportedException("isNullable");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final boolean isSigned(final int parameter) throws SQLException {
         throw new SQLFeatureNotSupportedException("isSigned");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final int getPrecision(final int parameter) throws SQLException {
         throw new SQLFeatureNotSupportedException("getPrecision");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final int getScale(final int parameter) throws SQLException {
         throw new SQLFeatureNotSupportedException("getScale");
     }
     
+    /**
+     * 取得参数类型.
+     */
     @Override
     public final int getParameterType(final int parameter) throws SQLException {
         throw new SQLFeatureNotSupportedException("getParameterType");
     }
     
+    /**
+     * 取得参数类型名称.
+     */
     @Override
     public final String getParameterTypeName(final int parameter) throws SQLException {
         throw new SQLFeatureNotSupportedException("getParameterTypeName");
     }
     
+    /**
+     * 取得参数类型名称.
+     */
     @Override
     public final String getParameterClassName(final int parameter) throws SQLException {
         throw new SQLFeatureNotSupportedException("getParameterClassName");
     }
     
+    /**
+     * 取得参数模式.
+     */
     @Override
     public final int getParameterMode(final int parameter) throws SQLException {
         throw new SQLFeatureNotSupportedException("getParameterMode");

@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.agent.api.plugin;
 
 /**
+ * 定义 Agent 插件中的{@code AgentPluginEnable} 契约。
  * Agent plugin enable.
  */
 public interface AgentPluginEnable {

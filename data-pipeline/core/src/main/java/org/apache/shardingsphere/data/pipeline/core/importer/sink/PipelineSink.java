@@ -24,6 +24,7 @@ import java.io.Closeable;
 import java.util.Collection;
 
 /**
+ * 定义 数据管道中的扩展契约。可从实现 {@link org.apache.shardingsphere.data.pipeline.core.importer.sink.type.PipelineDataSourceSink} 进入具体处理。
  * Pipeline sink.
  */
 public interface PipelineSink extends Closeable {

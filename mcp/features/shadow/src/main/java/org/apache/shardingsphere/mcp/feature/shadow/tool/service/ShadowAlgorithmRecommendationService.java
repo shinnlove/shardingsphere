@@ -28,15 +28,17 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 从 {@link #recommendShadowAlgorithms} 可进入MCP 服务的处理逻辑。
  * Shadow algorithm recommendation service.
  */
 public final class ShadowAlgorithmRecommendationService {
     
     /**
+     * 处理 {@code recommendShadowAlgorithms} 时使用 {@link WorkflowIssue}。
      * Recommend shadow algorithm.
      *
-     * @param request workflow request
-     * @param algorithms algorithms reported by the current Proxy
+     * @param request 请求 (workflow request)
+     * @param algorithms 算法集合 (algorithms reported by the current Proxy)
      * @param issues workflow issues
      * @return selected candidates
      */
@@ -66,6 +68,12 @@ public final class ShadowAlgorithmRecommendationService {
         return AlgorithmCandidate.builder().algorithmRole("primary").algorithmType(algorithmType).recommendationScore(score).recommendationReason(reason).riskNotes("").build();
     }
     
+    /**
+     * 上层入口见 {@link #recommendShadowAlgorithms}.
+     *
+     * @param algorithmRows 算法数据行
+     * @return {@code String} 类型的结果
+     */
     private String resolveRecommendedAlgorithm(final List<Map<String, Object>> algorithmRows) {
         for (String each : List.of("SQL_HINT", "VALUE_MATCH", "REGEX_MATCH")) {
             if (WorkflowAlgorithmUtils.containsAlgorithm(algorithmRows, each, "type", "name")) {

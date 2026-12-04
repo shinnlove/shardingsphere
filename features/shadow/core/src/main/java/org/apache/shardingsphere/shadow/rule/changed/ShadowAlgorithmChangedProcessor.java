@@ -26,6 +26,7 @@ import org.apache.shardingsphere.shadow.rule.ShadowRule;
 import java.util.Map;
 
 /**
+ * 通过 {@link org.apache.shardingsphere.mode.spi.rule.RuleItemConfigurationChangedProcessor} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code new RuleChangedItemType("shadow", "shadow_algorithms")}。
  * Shadow algorithm changed processor.
  */
 public final class ShadowAlgorithmChangedProcessor extends AlgorithmChangedProcessor<ShadowRuleConfiguration> {
@@ -34,16 +35,31 @@ public final class ShadowAlgorithmChangedProcessor extends AlgorithmChangedProce
         super(ShadowRule.class);
     }
     
+    /**
+     * 创建 {@link ShadowRuleConfiguration} 作为返回值.
+     *
+     * @see AlgorithmChangedProcessor#createEmptyRuleConfiguration
+     */
     @Override
     protected ShadowRuleConfiguration createEmptyRuleConfiguration() {
         return new ShadowRuleConfiguration();
     }
     
+    /**
+     * 取 {@code currentRuleConfig.getShadowAlgorithms} 的返回值作为本次调用结果.
+     *
+     * @see AlgorithmChangedProcessor#getAlgorithmConfigurations
+     */
     @Override
     protected Map<String, AlgorithmConfiguration> getAlgorithmConfigurations(final ShadowRuleConfiguration currentRuleConfig) {
         return currentRuleConfig.getShadowAlgorithms();
     }
     
+    /**
+     * 创建 {@link RuleChangedItemType} 作为返回值.
+     *
+     * @see org.apache.shardingsphere.mode.spi.rule.RuleItemConfigurationChangedProcessor#getType
+     */
     @Override
     public RuleChangedItemType getType() {
         return new RuleChangedItemType("shadow", "shadow_algorithms");

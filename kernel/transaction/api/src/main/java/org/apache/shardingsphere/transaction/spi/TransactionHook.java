@@ -29,6 +29,7 @@ import java.sql.SQLException;
 import java.util.Collection;
 
 /**
+ * 继承 {@link OrderedSPI}，声明更具体的接口契约。
  * ShardingSphere transaction hook.
  * 
  * @param <T> type of rule

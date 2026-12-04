@@ -39,12 +39,14 @@ import java.util.Map.Entry;
 import java.util.Optional;
 
 /**
+ * 从 {@link #validate} 可进入该类型的处理逻辑。
  * Data source pool properties validator.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class DataSourcePoolPropertiesValidator {
     
     /**
+     * 完成 {@code validate} 后返回 {@code result}.
      * Validate data source pool properties map.
      *
      * @param propsMap data source pool properties map
@@ -64,6 +66,13 @@ public final class DataSourcePoolPropertiesValidator {
         return result;
     }
     
+    /**
+     * 校验属性集合.
+     *
+     * @param dataSourceName 数据源名称
+     * @param props 配置属性
+     * @throws InvalidDataSourcePoolPropertiesException 处理过程中抛出此异常
+     */
     private static void validateProperties(final String dataSourceName, final DataSourcePoolProperties props) throws InvalidDataSourcePoolPropertiesException {
         try {
             TypedSPILoader.findService(DataSourcePoolPropertiesContentValidator.class, props.getPoolClassName()).ifPresent(optional -> optional.validate(props));
@@ -72,6 +81,14 @@ public final class DataSourcePoolPropertiesValidator {
         }
     }
     
+    /**
+     * 校验连接.
+     *
+     * @param dataSourceName 数据源名称
+     * @param props 配置属性
+     * @param expectedPrivileges expected privileges
+     * @throws InvalidDataSourcePoolPropertiesException 处理过程中抛出此异常
+     */
     private static void validateConnection(final String dataSourceName, final DataSourcePoolProperties props,
                                            final Collection<PrivilegeCheckType> expectedPrivileges) throws InvalidDataSourcePoolPropertiesException {
         DataSource dataSource = null;
@@ -101,6 +118,13 @@ public final class DataSourcePoolPropertiesValidator {
         }
     }
     
+    /**
+     * 上层入口见 {@link #validateConnection}.
+     *
+     * @param dataSource 数据源
+     * @param props 配置属性
+     * @param expectedPrivileges expected privileges
+     */
     private static void checkPrivileges(final DataSource dataSource, final DataSourcePoolProperties props, final Collection<PrivilegeCheckType> expectedPrivileges) {
         DatabaseType databaseType = DatabaseTypeFactory.get((String) props.getConnectionPropertySynonyms().getStandardProperties().get("url"));
         Optional<DialectDatabasePrivilegeChecker> checker = DatabaseTypedSPILoader.findService(DialectDatabasePrivilegeChecker.class, databaseType);

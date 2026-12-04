@@ -20,12 +20,18 @@ package org.apache.shardingsphere.single.exception;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 在 单表规则 路径上报告 {@code SingleTableNotFound} 错误。可从 {@link org.apache.shardingsphere.single.route.engine.SingleRouteEngine#fillRouteContext} 的构造位置查看触发条件。
  * Single table not found exception.
  */
 public final class SingleTableNotFoundException extends SingleDefinitionException {
     
     private static final long serialVersionUID = 3498790429190415298L;
     
+    /**
+     * 以 {@code XOpenSQLState.NOT_FOUND} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param tableName 表名
+     */
     public SingleTableNotFoundException(final String tableName) {
         super(XOpenSQLState.NOT_FOUND, 1, "Single table '%s' does not exist.", tableName);
     }

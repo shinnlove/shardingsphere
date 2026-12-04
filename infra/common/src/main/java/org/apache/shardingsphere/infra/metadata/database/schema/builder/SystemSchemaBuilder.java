@@ -46,6 +46,7 @@ import java.util.Properties;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #build} 可进入该类型的处理逻辑。
  * System schema builder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -54,11 +55,12 @@ public final class SystemSchemaBuilder {
     private static final YamlTableSwapper TABLE_SWAPPER = new YamlTableSwapper();
     
     /**
+     * 在处理过程中构造 {@link SystemDatabase}。
      * Build system schema.
      *
-     * @param databaseName database name
-     * @param databaseType database type
-     * @param props configuration properties
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param databaseType 数据库方言类型 (database type)
+     * @param props 配置属性 (configuration properties)
      * @return ShardingSphere system schema map
      */
     public static Map<String, ShardingSphereSchema> build(final String databaseName, final DatabaseType databaseType, final ConfigurationProperties props) {
@@ -68,16 +70,38 @@ public final class SystemSchemaBuilder {
                 .collect(Collectors.toMap(String::toLowerCase, each -> createSchema(each, databaseType, isSystemSchemaMetaDataEnabled), (oldValue, currentValue) -> currentValue, LinkedHashMap::new));
     }
     
+    /**
+     * 上层入口见 {@link #build}.
+     *
+     * @param props 配置属性
+     * @return 条件满足时返回 true
+     */
     private static boolean isSystemSchemaMetaDataEnabled(final Properties props) {
         TemporaryConfigurationPropertyKey configKey = TemporaryConfigurationPropertyKey.SYSTEM_SCHEMA_METADATA_ASSEMBLY_ENABLED;
         return Boolean.parseBoolean(props.getOrDefault(configKey.getKey(), configKey.getDefaultValue()).toString());
     }
     
+    /**
+     * 取得系统Schema集合.
+     *
+     * @param originalDatabaseName 原始逻辑数据库名称
+     * @param databaseType 数据库方言类型
+     * @param systemDatabase 系统数据库
+     * @return 系统Schema集合
+     */
     private static Collection<String> getSystemSchemas(final String originalDatabaseName, final DatabaseType databaseType, final SystemDatabase systemDatabase) {
         DialectDatabaseMetaData dialectDatabaseMetaData = new DatabaseTypeRegistry(databaseType).getDialectDatabaseMetaData();
         return systemDatabase.getSystemSchemas(dialectDatabaseMetaData.getSchemaOption().getDefaultSchema().isPresent() ? "postgres" : originalDatabaseName);
     }
     
+    /**
+     * 创建Schema.构造过程使用 {@link SystemTable}.
+     *
+     * @param schemaName Schema 名称
+     * @param databaseType 数据库方言类型
+     * @param isSystemSchemaMetadataEnabled is system schema metadata enabled
+     * @return {@code ShardingSphereSchema} 类型的结果
+     */
     @SneakyThrows(IOException.class)
     private static ShardingSphereSchema createSchema(final String schemaName, final DatabaseType databaseType, final boolean isSystemSchemaMetadataEnabled) {
         Collection<ShardingSphereTable> tables = new LinkedList<>();

@@ -25,6 +25,7 @@ import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 /**
+ * 通过 {@link DataSourcePoolPropertiesContentValidator} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "com.zaxxer.hikari.HikariDataSource"}。
  * Data source pool properties content validator of HikariCP.
  */
 public final class HikariDataSourcePoolPropertiesContentValidator implements DataSourcePoolPropertiesContentValidator {
@@ -35,6 +36,9 @@ public final class HikariDataSourcePoolPropertiesContentValidator implements Dat
     
     private static final long MIN_KEEP_ALIVE_TIME_MILLISECONDS = TimeUnit.SECONDS.toMillis(30L);
     
+    /**
+     * 此方法实现 {@link DataSourcePoolPropertiesContentValidator#validate} 定义的契约.
+     */
     @Override
     public void validate(final DataSourcePoolProperties props) {
         Map<String, Object> allLocalProps = props.getAllLocalProperties();
@@ -81,6 +85,11 @@ public final class HikariDataSourcePoolPropertiesContentValidator implements Dat
         }
     }
     
+    /**
+     * 满足 {@code !isExisted(allLocalProps, "keepaliveTime")}时提前结束本次处理.
+     *
+     * @param allLocalProps all local props
+     */
     private void validateKeepAliveTime(final Map<String, Object> allLocalProps) {
         if (!isExisted(allLocalProps, "keepaliveTime")) {
             return;
@@ -92,10 +101,22 @@ public final class HikariDataSourcePoolPropertiesContentValidator implements Dat
         Preconditions.checkState(keepAliveTime >= MIN_KEEP_ALIVE_TIME_MILLISECONDS, "keepaliveTime can not be less than %s ms.", MIN_KEEP_ALIVE_TIME_MILLISECONDS);
     }
     
+    /**
+     * 最终按 {@code allLocalProps.containsKey(key) && null != allLocalProps.get(key)} 判断.
+     *
+     * @param allLocalProps all local props
+     * @param key 键
+     * @return 条件满足时返回 true
+     */
     private boolean isExisted(final Map<String, Object> allLocalProps, final String key) {
         return allLocalProps.containsKey(key) && null != allLocalProps.get(key);
     }
     
+    /**
+     * 此实现的类型标识为 {@code "com.zaxxer.hikari.HikariDataSource"}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#getType
+     */
     @Override
     public Object getType() {
         return "com.zaxxer.hikari.HikariDataSource";

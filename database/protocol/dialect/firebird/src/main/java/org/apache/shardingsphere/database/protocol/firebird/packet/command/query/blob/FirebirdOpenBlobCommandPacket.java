@@ -24,6 +24,7 @@ import org.apache.shardingsphere.database.protocol.firebird.packet.command.Fireb
 import org.apache.shardingsphere.database.protocol.firebird.payload.FirebirdPacketPayload;
 
 /**
+ * 表示 {@code FirebirdOpenBlobCommand} 协议包。本类型的 {@link #write} 为空实现。
  * Firebird open blob command packet.
  */
 @Getter
@@ -35,6 +36,12 @@ public final class FirebirdOpenBlobCommandPacket extends FirebirdCommandPacket {
     
     private final long blobId;
     
+    /**
+     * 由 {@code payload.readInt4()} 初始化 {@code transactionId}.
+     *
+     * @param commandType command type
+     * @param payload 协议负载
+     */
     public FirebirdOpenBlobCommandPacket(final FirebirdCommandPacketType commandType, final FirebirdPacketPayload payload) {
         payload.skipReserved(4);
         blobParameterBuffer = FirebirdCommandPacketType.OPEN_BLOB2 == commandType ? ByteBufUtil.getBytes(payload.readBuffer()) : new byte[0];
@@ -42,15 +49,21 @@ public final class FirebirdOpenBlobCommandPacket extends FirebirdCommandPacket {
         blobId = payload.readInt8();
     }
     
+    /**
+     * 此包的写方法为空，调用时不向协议负载追加字段.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final FirebirdPacketPayload payload) {
     }
     
     /**
+     * 取得长度。
      * Get length of packet.
      *
      * @param commandType command packet type for Firebird
-     * @param payload Firebird packet payload
+     * @param payload 协议负载 (Firebird packet payload)
      * @return length of packet
      */
     public static int getLength(final FirebirdCommandPacketType commandType, final FirebirdPacketPayload payload) {

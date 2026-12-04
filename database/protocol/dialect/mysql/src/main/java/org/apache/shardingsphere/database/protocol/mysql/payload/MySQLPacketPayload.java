@@ -26,6 +26,7 @@ import org.apache.shardingsphere.database.protocol.payload.PacketPayload;
 import java.nio.charset.Charset;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.protocol.mysql.codec.MySQLPacketCodecEngine#createPacketPayload} 构造。调用方可通过 {@link PacketPayload} 的契约使用该实现。
  * MySQL payload operation for MySQL packet data types.
  *
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/page_protocol_basic_data_types.html">Basic Data Types</a>
@@ -39,6 +40,7 @@ public final class MySQLPacketPayload implements PacketPayload {
     private final Charset charset;
     
     /**
+     * 取 {@code byteBuf.readUnsignedByte} 的返回值作为本次调用结果。
      * Read 1 byte fixed length integer from byte buffers.
      *
      * @return 1 byte fixed length integer
@@ -48,15 +50,17 @@ public final class MySQLPacketPayload implements PacketPayload {
     }
     
     /**
+     * 将调用交给 {@code byteBuf.writeByte}。
      * Write 1 byte fixed length integer to byte buffers.
      *
-     * @param value 1 byte fixed length integer
+     * @param value 值 (1 byte fixed length integer)
      */
     public void writeInt1(final int value) {
         byteBuf.writeByte(value);
     }
     
     /**
+     * 取 {@code byteBuf.readUnsignedShortLE} 的返回值作为本次调用结果。
      * Read 2 byte fixed length integer from byte buffers.
      *
      * @return 2 byte fixed length integer
@@ -66,15 +70,17 @@ public final class MySQLPacketPayload implements PacketPayload {
     }
     
     /**
+     * 将调用交给 {@code byteBuf.writeShortLE}。
      * Write 2 byte fixed length integer to byte buffers.
      *
-     * @param value 2 byte fixed length integer
+     * @param value 值 (2 byte fixed length integer)
      */
     public void writeInt2(final int value) {
         byteBuf.writeShortLE(value);
     }
     
     /**
+     * 取 {@code byteBuf.readUnsignedMediumLE} 的返回值作为本次调用结果。
      * Read 3 byte fixed length integer from byte buffers.
      *
      * @return 3 byte fixed length integer
@@ -84,15 +90,17 @@ public final class MySQLPacketPayload implements PacketPayload {
     }
     
     /**
+     * 将调用交给 {@code byteBuf.writeMediumLE}。
      * Write 3 byte fixed length integer to byte buffers.
      *
-     * @param value 3 byte fixed length integer
+     * @param value 值 (3 byte fixed length integer)
      */
     public void writeInt3(final int value) {
         byteBuf.writeMediumLE(value);
     }
     
     /**
+     * 取 {@code byteBuf.readIntLE} 的返回值作为本次调用结果。
      * Read 4 byte fixed length integer from byte buffers.
      *
      * @return 4 byte fixed length integer
@@ -102,9 +110,10 @@ public final class MySQLPacketPayload implements PacketPayload {
     }
     
     /**
+     * 将调用交给 {@code byteBuf.writeIntLE}。
      * Write 4 byte fixed length integer to byte buffers.
      *
-     * @param value 4 byte fixed length integer
+     * @param value 值 (4 byte fixed length integer)
      */
     public void writeInt4(final int value) {
         byteBuf.writeIntLE(value);
@@ -134,6 +143,7 @@ public final class MySQLPacketPayload implements PacketPayload {
     }
     
     /**
+     * 取 {@code byteBuf.readLongLE} 的返回值作为本次调用结果。
      * Read 8 byte fixed length integer from byte buffers.
      *
      * @return 8 byte fixed length integer
@@ -143,15 +153,17 @@ public final class MySQLPacketPayload implements PacketPayload {
     }
     
     /**
+     * 将调用交给 {@code byteBuf.writeLongLE}。
      * Write 8 byte fixed length integer to byte buffers.
      *
-     * @param value 8 byte fixed length integer
+     * @param value 值 (8 byte fixed length integer)
      */
     public void writeInt8(final long value) {
         byteBuf.writeLongLE(value);
     }
     
     /**
+     * 满足 {@code firstByte < 0xfb}时返回 {@code firstByte}。
      * Read lenenc integer from byte buffers.
      *
      * @return lenenc integer
@@ -174,9 +186,10 @@ public final class MySQLPacketPayload implements PacketPayload {
     }
     
     /**
+     * 由 {@link #writeStringLenenc} 和 {@link #writeBytesLenenc} 复用该处理步骤。
      * Write lenenc integer to byte buffers.
      *
-     * @param value lenenc integer
+     * @param value 值 (lenenc integer)
      */
     public void writeIntLenenc(final long value) {
         if (value < 0xfb) {
@@ -198,9 +211,10 @@ public final class MySQLPacketPayload implements PacketPayload {
     }
     
     /**
+     * 读取长整数。
      * Read fixed length long from byte buffers.
      *
-     * @param length length read from byte buffers
+     * @param length 长度 (length read from byte buffers)
      * @return fixed length long
      */
     public long readLong(final int length) {
@@ -221,6 +235,7 @@ public final class MySQLPacketPayload implements PacketPayload {
     }
     
     /**
+     * 上层入口见 {@link #readStringLenenc}。
      * Read lenenc string from byte buffers for bytes.
      *
      * @return lenenc bytes
@@ -286,18 +301,20 @@ public final class MySQLPacketPayload implements PacketPayload {
     }
     
     /**
+     * 将调用交给 {@code byteBuf.writeBytes}。
      * Write variable length string to byte buffers.
      *
-     * @param value fixed length string
+     * @param value 值 (fixed length string)
      */
     public void writeStringFix(final String value) {
         byteBuf.writeBytes(value.getBytes(charset));
     }
     
     /**
+     * 将调用交给 {@code byteBuf.writeBytes}。
      * Write variable length bytes to byte buffers.
      *
-     * @param value fixed length bytes
+     * @param value 值 (fixed length bytes)
      */
     public void writeBytes(final byte[] value) {
         byteBuf.writeBytes(value);
@@ -313,6 +330,7 @@ public final class MySQLPacketPayload implements PacketPayload {
     }
     
     /**
+     * 上层入口见 {@link #readStringNul}。
      * Read null terminated string from byte buffers and return bytes.
      *
      * @return null terminated bytes
@@ -357,27 +375,30 @@ public final class MySQLPacketPayload implements PacketPayload {
     }
     
     /**
+     * 将调用交给 {@code byteBuf.writeBytes}。
      * Write rest of packet string to byte buffers.
      *
-     * @param value rest of packet string
+     * @param value 值 (rest of packet string)
      */
     public void writeStringEOF(final String value) {
         byteBuf.writeBytes(value.getBytes(charset));
     }
     
     /**
+     * 将调用交给 {@code byteBuf.skipBytes}。
      * Skip reserved from byte buffers.
      *
-     * @param length length of reserved
+     * @param length 长度 (length of reserved)
      */
     public void skipReserved(final int length) {
         byteBuf.skipBytes(length);
     }
     
     /**
+     * 将调用交给 {@code byteBuf.writeZero}。
      * Write null for reserved to byte buffers.
      *
-     * @param length length of reserved
+     * @param length 长度 (length of reserved)
      */
     public void writeReserved(final int length) {
         byteBuf.writeZero(length);

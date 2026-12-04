@@ -44,22 +44,35 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 组织规则提供的结果归并与装饰。具体如何排序、分组或分页属于分片规则的 DQL 归并器。
  * Merge engine.
  */
 @HighFrequencyInvocation
 public final class MergeEngine {
     
+    /** 元数据.  */
     private final ShardingSphereMetaData metaData;
     
+    /** 数据库.  */
     private final ShardingSphereDatabase database;
     
+    /** 配置属性.  */
     private final ConfigurationProperties props;
     
     @SuppressWarnings("rawtypes")
     private final Collection<ResultProcessEngine> engines;
     
+    /** 连接级上下文.  */
     private final ConnectionContext connectionContext;
     
+    /**
+     * 由 {@code new LinkedList<>(ruleEngines.values())} 初始化 {@code engines}.
+     *
+     * @param metaData 元数据
+     * @param database 数据库
+     * @param props 配置属性
+     * @param connectionContext 连接级上下文
+     */
     public MergeEngine(final ShardingSphereMetaData metaData, final ShardingSphereDatabase database, final ConfigurationProperties props,
                        final ConnectionContext connectionContext) {
         this.metaData = metaData;
@@ -71,18 +84,27 @@ public final class MergeEngine {
     }
     
     /**
+     * 在处理过程中构造 {@link TransparentMergedResult}。
      * Merge.
      *
-     * @param queryResults query results
-     * @param queryContext SQL statement context
-     * @return merged result
-     * @throws SQLException SQL exception
+     * @param queryResults 各目标返回的查询结果 (query results)
+     * @param queryContext 本次查询的语句、实参及连接上下文 (SQL statement context)
+     * @return 归并结果游标 (merged result)
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求 (SQL exception)
      */
     public MergedResult merge(final List<QueryResult> queryResults, final QueryContext queryContext) throws SQLException {
         MergedResult mergedResult = executeMerge(queryResults, queryContext).orElseGet(() -> new TransparentMergedResult(queryResults.get(0)));
         return decorate(mergedResult, queryContext);
     }
     
+    /**
+     * 为 {@link #merge} 计算所需结果，返回路径使用 {@code Optional.empty()}.
+     *
+     * @param queryResults 各目标返回的查询结果
+     * @param queryContext 本次查询的语句、实参及连接上下文
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private Optional<MergedResult> executeMerge(final List<QueryResult> queryResults, final QueryContext queryContext) throws SQLException {
         for (ResultProcessEngine each : engines) {

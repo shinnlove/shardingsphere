@@ -29,6 +29,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 表示 {@code RENAME TABLE} 的语句模型。解析结果中的{@code renameTables}、{@code attributes} 由这个节点保存。
  * Rename table statement.
  */
 @Getter
@@ -38,12 +39,24 @@ public final class RenameTableStatement extends DDLStatement {
     
     private final SQLStatementAttributes attributes;
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param renameTables rename tables
+     */
     public RenameTableStatement(final DatabaseType databaseType, final Collection<RenameTableDefinitionSegment> renameTables) {
         super(databaseType);
         this.renameTables = renameTables;
         attributes = new SQLStatementAttributes(new TableSQLStatementAttribute(getTables(renameTables)));
     }
     
+    /**
+     * 取得表集合.
+     *
+     * @param renameTables rename tables
+     * @return 表集合
+     */
     private Collection<SimpleTableSegment> getTables(final Collection<RenameTableDefinitionSegment> renameTables) {
         Collection<SimpleTableSegment> result = new LinkedList<>();
         for (RenameTableDefinitionSegment each : renameTables) {

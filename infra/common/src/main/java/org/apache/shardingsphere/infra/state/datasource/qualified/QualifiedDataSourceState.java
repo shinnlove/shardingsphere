@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.infra.state.datasource.DataSourceState;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.state.datasource.qualified.yaml.YamlQualifiedDataSourceStateSwapper#swapToObject} 构造。
  * Qualified data source state.
  */
 @RequiredArgsConstructor

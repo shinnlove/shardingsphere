@@ -46,13 +46,16 @@ import java.util.Properties;
 import java.util.stream.Collectors;
 
 /**
+ * 对应用暴露的逻辑 DataSource。构造阶段初始化共享的 ContextManager，取连接时按实例状态创建逻辑 Connection。
  * ShardingSphere data source.
  */
 @Slf4j
 public final class ShardingSphereDataSource extends AbstractDataSourceAdapter implements AutoCloseable {
     
+    /** 此数据源对外暴露的逻辑数据库名.  */
     private final String databaseName;
     
+    /** 多个逻辑连接共享的元数据、规则和实例运行上下文.  */
     private final ContextManager contextManager;
     
     public ShardingSphereDataSource(final String databaseName, final ModeConfiguration modeConfig) throws SQLException {
@@ -66,10 +69,21 @@ public final class ShardingSphereDataSource extends AbstractDataSourceAdapter im
         printDriverInstanceId(contextManager);
     }
     
+    /**
+     * 将全局规则从数据库级规则中分开，以 JDBC 实例身份构造参数，再按 mode.type 选择 {@link ContextManagerBuilder}.
+     *
+     * @param modeConfig 运行模式配置
+     * @param dataSourceMap 按名称索引的数据源
+     * @param ruleConfigs 规则配置集合
+     * @param props 配置属性
+     * @return 实例运行上下文
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     private ContextManager createContextManager(final ModeConfiguration modeConfig, final Map<String, DataSource> dataSourceMap,
                                                 final Collection<RuleConfiguration> ruleConfigs, final Properties props) throws SQLException {
         InstanceMetaData instanceMetaData = TypedSPILoader.getService(InstanceMetaDataBuilder.class, "JDBC").build(-1, databaseName);
         Collection<RuleConfiguration> globalRuleConfigs = ruleConfigs.stream().filter(GlobalRuleConfiguration.class::isInstance).collect(Collectors.toList());
+        // 副本里仅保留本库规则，全局规则随单独的参数传递。
         Collection<RuleConfiguration> databaseRuleConfigs = new LinkedList<>(ruleConfigs);
         databaseRuleConfigs.removeAll(globalRuleConfigs);
         ContextManagerBuilderParameter param = new ContextManagerBuilderParameter(modeConfig, Collections.singletonMap(databaseName,
@@ -83,12 +97,24 @@ public final class ShardingSphereDataSource extends AbstractDataSourceAdapter im
         log.info("Instance id: {}, IP: {}", instanceMetaData.getId(), instanceMetaData.getIp());
     }
     
+    /**
+     * 取得当前实例状态所允许的逻辑连接.物理存储单元留在上下文里，由后续执行路径按需选取.
+     *
+     * @return 数据库连接
+     */
     @HighFrequencyInvocation(canBeCached = true)
     @Override
     public Connection getConnection() {
         return DriverStateContext.getConnection(databaseName, contextManager);
     }
     
+    /**
+     * 复用无参取连接路径，底层连接池的认证信息来自数据源配置.
+     *
+     * @param username 用户名
+     * @param password 密码
+     * @return 数据库连接
+     */
     @HighFrequencyInvocation(canBeCached = true)
     @Override
     public Connection getConnection(final String username, final String password) {
@@ -101,6 +127,11 @@ public final class ShardingSphereDataSource extends AbstractDataSourceAdapter im
         return storageUnits.isEmpty() ? 0 : storageUnits.values().iterator().next().getDataSource().getLoginTimeout();
     }
     
+    /**
+     * 实现中调用 {@code values}.
+     *
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     @Override
     public void setLoginTimeout(final int seconds) throws SQLException {
         for (StorageUnit each : contextManager.getStorageUnits(databaseName).values()) {
@@ -108,6 +139,11 @@ public final class ShardingSphereDataSource extends AbstractDataSourceAdapter im
         }
     }
     
+    /**
+     * 逐个关闭存储单元并收集 SQLException，关闭上下文后抛出首个异常，其余关闭异常附在 suppressed 列表中.
+     *
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     @Override
     public void close() throws SQLException {
         SQLException exception = null;
@@ -128,6 +164,12 @@ public final class ShardingSphereDataSource extends AbstractDataSourceAdapter im
         }
     }
     
+    /**
+     * 单独关闭实现 AutoCloseable 的物理数据源，遇到关闭异常将其包装为 SQLException，交给外层统一汇总.
+     *
+     * @param dataSource 数据源
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     private void close(final DataSource dataSource) throws SQLException {
         if (dataSource instanceof AutoCloseable) {
             try {

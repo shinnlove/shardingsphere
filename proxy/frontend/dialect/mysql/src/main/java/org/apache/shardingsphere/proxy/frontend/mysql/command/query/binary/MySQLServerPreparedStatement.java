@@ -40,6 +40,7 @@ import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.frontend.mysql.command.query.binary.prepare.MySQLComStmtPrepareExecutor#execute} 构造。调用方可通过 {@link ServerPreparedStatement} 的契约使用该实现。
  * Binary prepared statement for MySQL.
  * This class may be accessed serially in different threads due to MySQL Proxy using a shared unbound thread pool.
  */
@@ -58,6 +59,7 @@ public final class MySQLServerPreparedStatement implements ServerPreparedStateme
     
     private final String sql;
     
+    /** 已绑定的语句上下文.  */
     private final SQLStatementContext sqlStatementContext;
     
     private final HintValueContext hintValueContext;
@@ -75,6 +77,12 @@ public final class MySQLServerPreparedStatement implements ServerPreparedStateme
     @Getter(AccessLevel.NONE)
     private volatile boolean longDataTooLarge;
     
+    /**
+     * 满足 {@code longDataTooLarge}时提前结束本次处理.
+     *
+     * @param paramIndex param index
+     * @param data 待转换的数据
+     */
     void appendLongData(final int paramIndex, final byte[] data) {
         if (longDataTooLarge) {
             return;
@@ -93,6 +101,7 @@ public final class MySQLServerPreparedStatement implements ServerPreparedStateme
     }
     
     /**
+     * 满足 {@code longDataTooLarge}时抛出 {@code SQLException}。
      * Get indexes of parameters set through COM_STMT_SEND_LONG_DATA.
      *
      * @return indexes of parameters set through COM_STMT_SEND_LONG_DATA; the returned set must not be modified
@@ -118,6 +127,12 @@ public final class MySQLServerPreparedStatement implements ServerPreparedStateme
         }
     }
     
+    /**
+     * 满足 {@code paramIndex >= parameterColumnTypes.size()}时返回 {@code false}.
+     *
+     * @param paramIndex param index
+     * @return 条件满足时返回 true
+     */
     private boolean isCharacterParameter(final int paramIndex) {
         if (paramIndex >= parameterColumnTypes.size()) {
             return false;
@@ -127,6 +142,7 @@ public final class MySQLServerPreparedStatement implements ServerPreparedStateme
     }
     
     /**
+     * 对 {@code longData} 执行清空已有条目操作。
      * Clear accumulated long data and its error state.
      */
     public void clearLongData() {
@@ -134,6 +150,9 @@ public final class MySQLServerPreparedStatement implements ServerPreparedStateme
         longDataTooLarge = false;
     }
     
+    /**
+     * Proxy 前端协议中的{@code LongData}，保存{@code firstChunk}、{@code chunks}、长度.
+     */
     private static final class LongData {
         
         private byte[] firstChunk;
@@ -142,6 +161,12 @@ public final class MySQLServerPreparedStatement implements ServerPreparedStateme
         
         private int length;
         
+        /**
+         * 满足 {@code data.length > MAX_LONG_DATA_LENGTH - length}时返回 {@code false}.
+         *
+         * @param data 待转换的数据
+         * @return 条件满足时返回 true
+         */
         private boolean append(final byte[] data) {
             if (data.length > MAX_LONG_DATA_LENGTH - length) {
                 return false;
@@ -159,6 +184,11 @@ public final class MySQLServerPreparedStatement implements ServerPreparedStateme
             return true;
         }
         
+        /**
+         * {@code chunks}为空时返回 {@code firstChunk}.
+         *
+         * @return 值
+         */
         private byte[] getValue() {
             if (null == chunks) {
                 return firstChunk;

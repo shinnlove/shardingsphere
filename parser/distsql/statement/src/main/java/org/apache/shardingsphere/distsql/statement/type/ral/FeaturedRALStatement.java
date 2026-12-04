@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.distsql.statement.type.ral;
 
 /**
+ * 定义 DistSQL中的{@code FeaturedRALStatement} 契约。
  * Featured RAL statement.
  */
 public interface FeaturedRALStatement {

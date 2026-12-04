@@ -27,6 +27,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 表示 {@code DROP SCHEMA} 的语句模型。解析结果中的{@code schemaNames}、{@code containsCascade} 由这个节点保存。
  * Drop schema statement.
  */
 @Getter
@@ -37,6 +38,11 @@ public final class DropSchemaStatement extends DDLStatement {
     
     private boolean containsCascade;
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public DropSchemaStatement(final DatabaseType databaseType) {
         super(databaseType);
     }

@@ -20,6 +20,7 @@ package org.apache.shardingsphere.driver.executor.callback.replay;
 import java.sql.SQLException;
 
 /**
+ * 定义 JDBC 驱动中的{@code StatementReplayCallback} 契约。
  * Statement replay callback.
  */
 public interface StatementReplayCallback {

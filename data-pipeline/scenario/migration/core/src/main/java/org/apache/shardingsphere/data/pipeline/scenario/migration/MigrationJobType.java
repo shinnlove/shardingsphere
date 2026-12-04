@@ -31,15 +31,26 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 通过 {@link PipelineJobType} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "MIGRATION"}。
  * Migration job type.
  */
 public final class MigrationJobType implements PipelineJobType<MigrationJobConfiguration> {
     
+    /**
+     * 取得选项.
+     *
+     * @see PipelineJobType#getOption
+     */
     @Override
     public PipelineJobOption getOption() {
         return new PipelineJobOption("01", MigrationJob.class, true, new YamlMigrationJobConfigurationSwapper(), false, "CONSISTENCY_CHECK", "CONSISTENCY_CHECK", false);
     }
     
+    /**
+     * 取得作业目标.
+     *
+     * @see PipelineJobType#getJobTarget
+     */
     @Override
     public PipelineJobTarget getJobTarget(final MigrationJobConfiguration jobConfig) {
         Collection<String> sourceTables = new LinkedList<>();
@@ -47,12 +58,22 @@ public final class MigrationJobType implements PipelineJobType<MigrationJobConfi
         return new PipelineJobTarget(null, String.join(",", sourceTables));
     }
     
+    /**
+     * 创建 {@link MigrationDataConsistencyChecker} 作为返回值.
+     *
+     * @see PipelineJobType#buildDataConsistencyChecker
+     */
     @Override
     public PipelineDataConsistencyChecker buildDataConsistencyChecker(final MigrationJobConfiguration jobConfig,
                                                                       final TransmissionProcessContext processContext, final ConsistencyCheckJobItemProgressContext progressContext) {
         return new MigrationDataConsistencyChecker(jobConfig, processContext, progressContext);
     }
     
+    /**
+     * 此实现的类型标识为 {@code "MIGRATION"}.
+     *
+     * @see PipelineJobType#getType
+     */
     @Override
     public String getType() {
         return "MIGRATION";

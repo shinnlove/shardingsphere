@@ -28,6 +28,8 @@ import org.apache.shardingsphere.proxy.backend.response.header.update.UpdateResp
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.database.CreateDatabaseStatement;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.backend.handler.database.DatabaseOperateProxyBackendHandlerFactory#createProxyBackendHandler} 构造。调用方可通过 {@link ProxyBackendHandler}
+ * 的契约使用该实现。
  * Create database proxy backend handler.
  */
 @RequiredArgsConstructor
@@ -37,6 +39,11 @@ public final class CreateDatabaseProxyBackendHandler implements ProxyBackendHand
     
     private final ContextManager contextManager;
     
+    /**
+     * 本方法包含 {@link DatabaseCreateExistsException}、{@link UpdateResponseHeader} 的构造逻辑.
+     *
+     * @see ProxyBackendHandler#execute
+     */
     @Override
     public ResponseHeader execute() {
         DatabaseNameValidator.validate(sqlStatement.getDatabaseName());

@@ -25,6 +25,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.Expr
 import java.util.Optional;
 
 /**
+ * 在语法树中表示 {@code VARIABLE} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Variable segment.
  */
 @RequiredArgsConstructor
@@ -33,6 +34,7 @@ import java.util.Optional;
 public final class VariableSegment implements ExpressionSegment {
     
     /**
+     * 枚举 SQL 解析中的{@code VariableType} 取值。
      * Variable type.
      */
     public enum VariableType {
@@ -40,8 +42,10 @@ public final class VariableSegment implements ExpressionSegment {
         USER, SYSTEM, INTERNAL
     }
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     private final String variable;
@@ -50,6 +54,14 @@ public final class VariableSegment implements ExpressionSegment {
     
     private VariableType variableType = VariableType.SYSTEM;
     
+    /**
+     * 构造时同时保存片段起始位置与片段结束位置.
+     *
+     * @param startIndex 片段起始位置
+     * @param stopIndex 片段结束位置
+     * @param variable variable
+     * @param scope scope
+     */
     public VariableSegment(final int startIndex, final int stopIndex, final String variable, final String scope) {
         this.startIndex = startIndex;
         this.stopIndex = stopIndex;
@@ -69,6 +81,7 @@ public final class VariableSegment implements ExpressionSegment {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get scope.
      *
      * @return scope
@@ -77,6 +90,11 @@ public final class VariableSegment implements ExpressionSegment {
         return Optional.ofNullable(scope);
     }
     
+    /**
+     * 返回当前保存的 {@code variable}.
+     *
+     * @see ExpressionSegment#getText
+     */
     @Override
     public String getText() {
         return variable;

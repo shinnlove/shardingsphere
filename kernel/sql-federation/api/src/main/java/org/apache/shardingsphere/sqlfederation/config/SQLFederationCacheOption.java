@@ -24,6 +24,7 @@ import lombok.RequiredArgsConstructor;
 import javax.validation.constraints.Positive;
 
 /**
+ * 联邦查询中的{@code SQLFederationCacheOption}，保存{@code initialCapacity}、{@code maximumSize}。
  * SQL federation cache option.
  */
 @RequiredArgsConstructor
@@ -37,6 +38,9 @@ public final class SQLFederationCacheOption {
     @Positive
     private final long maximumSize;
     
+    /**
+     * 取 {@code String.format} 的返回值作为本次调用结果.
+     */
     @Override
     public String toString() {
         return String.format("initialCapacity: %d, maximumSize: %d", initialCapacity, maximumSize);

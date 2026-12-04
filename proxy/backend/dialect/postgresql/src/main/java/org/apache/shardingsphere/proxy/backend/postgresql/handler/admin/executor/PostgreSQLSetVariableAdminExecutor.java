@@ -29,6 +29,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dal.VariableA
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.SetStatement;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.backend.postgresql.handler.admin.PostgreSQLAdminExecutorCreator#create} 构造。调用方可通过 {@link DatabaseAdminUpdateExecutor} 的契约使用该实现。
  * Set variable admin executor for PostgreSQL.
  */
 @RequiredArgsConstructor
@@ -38,6 +39,11 @@ public final class PostgreSQLSetVariableAdminExecutor implements DatabaseAdminUp
     
     private final SetStatement setStatement;
     
+    /**
+     * 本方法包含 {@link CharsetSetExecutor}、{@link SessionVariableRecordExecutor} 的构造逻辑.
+     *
+     * @see org.apache.shardingsphere.proxy.backend.handler.admin.executor.DatabaseAdminExecutor#execute
+     */
     @Override
     public void execute(final ConnectionSession connectionSession, final ShardingSphereMetaData metaData) {
         VariableAssignSegment variableAssignSegment = setStatement.getVariableAssigns().iterator().next();

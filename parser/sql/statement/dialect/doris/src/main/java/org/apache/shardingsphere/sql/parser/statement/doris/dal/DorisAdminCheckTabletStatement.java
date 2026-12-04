@@ -26,6 +26,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DA
 import java.util.List;
 
 /**
+ * 表示 {@code ADMIN CHECK TABLET} 的语句模型。解析结果中的{@code tabletIds}、{@code properties} 由这个节点保存。
  * Admin check tablet statement for Doris.
  */
 @Getter
@@ -36,6 +37,12 @@ public final class DorisAdminCheckTabletStatement extends DALStatement {
     
     private PropertiesSegment properties;
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param tabletIds tablet ids
+     */
     public DorisAdminCheckTabletStatement(final DatabaseType databaseType, final List<Long> tabletIds) {
         super(databaseType);
         this.tabletIds = tabletIds;

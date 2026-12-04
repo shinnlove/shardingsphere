@@ -23,12 +23,19 @@ import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.catego
 import java.util.Collection;
 
 /**
+ * 报告 {@code AmbiguousIdentifier} 错误。可从 {@link org.apache.shardingsphere.infra.metadata.identifier.IdentifierIndex#findByQuotedNormalizedIdentifier} 的构造位置查看触发条件。
  * Ambiguous identifier exception.
  */
 public final class AmbiguousIdentifierException extends MetaDataSQLException {
     
     private static final long serialVersionUID = 5677691216151578877L;
     
+    /**
+     * 以 {@code XOpenSQLState.GENERAL_ERROR} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param identifierName 标识符名称
+     * @param actualIdentifiers actual identifiers
+     */
     public AmbiguousIdentifierException(final String identifierName, final Collection<String> actualIdentifiers) {
         super(XOpenSQLState.GENERAL_ERROR, 23, "Identifier '%s' is ambiguous, matched actual identifiers: %s.", identifierName, actualIdentifiers);
     }

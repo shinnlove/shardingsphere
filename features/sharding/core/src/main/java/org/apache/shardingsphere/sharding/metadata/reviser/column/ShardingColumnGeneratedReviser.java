@@ -23,6 +23,7 @@ import org.apache.shardingsphere.infra.metadata.database.schema.reviser.column.C
 import org.apache.shardingsphere.sharding.rule.ShardingTable;
 
 /**
+ * 数据分片中的{@code ShardingColumnGeneratedReviser}，保存逻辑表的分片拓扑。
  * Sharding column generated reviser.
  */
 @RequiredArgsConstructor
@@ -30,6 +31,9 @@ public final class ShardingColumnGeneratedReviser implements ColumnGeneratedRevi
     
     private final ShardingTable shardingTable;
     
+    /**
+     * 此方法实现 {@link ColumnGeneratedReviser#revise} 定义的契约.
+     */
     @Override
     public boolean revise(final ColumnMetaData originalMetaData) {
         return originalMetaData.getName().equalsIgnoreCase(shardingTable.getGenerateKeyColumn().orElse(null));

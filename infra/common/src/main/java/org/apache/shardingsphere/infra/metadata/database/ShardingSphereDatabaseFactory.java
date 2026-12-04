@@ -46,18 +46,20 @@ import java.util.Properties;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 组装逻辑数据库运行视图，把存储资源、数据库级规则和 Schema 元数据放进同一个 ShardingSphereDatabase。
  * ShardingSphere database factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ShardingSphereDatabaseFactory {
     
     /**
+     * 处理 {@code create} 时使用 {@link DataSourceProvidedDatabaseConfiguration}、{@link ResourceMetaData}。
      * Create system database.
      *
-     * @param name system database name
-     * @param protocolType protocol database type
-     * @param props configuration properties
-     * @return created system database
+     * @param name 名称 (system database name)
+     * @param protocolType 对外使用的数据库协议类型 (protocol database type)
+     * @param props 配置属性 (configuration properties)
+     * @return 逻辑数据库 (created system database)
      */
     public static ShardingSphereDatabase create(final String name, final DatabaseType protocolType, final ConfigurationProperties props) {
         DatabaseConfiguration databaseConfig = new DataSourceProvidedDatabaseConfiguration(new LinkedHashMap<>(), new LinkedList<>());
@@ -87,14 +89,15 @@ public final class ShardingSphereDatabaseFactory {
     }
     
     /**
+     * 在处理过程中构造 {@link ConfigurationProperties}。
      * Create database.
      *
-     * @param name database name
-     * @param protocolType database protocol type
-     * @param databaseConfig database configuration
-     * @param computeNodeInstanceContext compute node instance context
-     * @param schemas schemas
-     * @return created database
+     * @param name 名称 (database name)
+     * @param protocolType 对外使用的数据库协议类型 (database protocol type)
+     * @param databaseConfig 数据库配置 (database configuration)
+     * @param computeNodeInstanceContext 计算节点实例上下文 (compute node instance context)
+     * @param schemas Schema集合 (schemas)
+     * @return 逻辑数据库 (created database)
      */
     public static ShardingSphereDatabase create(final String name, final DatabaseType protocolType, final DatabaseConfiguration databaseConfig,
                                                 final ComputeNodeInstanceContext computeNodeInstanceContext, final Collection<ShardingSphereSchema> schemas) {
@@ -102,15 +105,16 @@ public final class ShardingSphereDatabaseFactory {
     }
     
     /**
+     * 本方法包含 {@link ResourceMetaData}、{@link ShardingSphereDatabase}、{@link RuleMetaData} 的构造逻辑。
      * Create database.
      *
-     * @param name database name
-     * @param protocolType database protocol type
-     * @param databaseConfig database configuration
-     * @param props configuration properties
-     * @param computeNodeInstanceContext compute node instance context
-     * @param schemas schemas
-     * @return created database
+     * @param name 名称 (database name)
+     * @param protocolType 对外使用的数据库协议类型 (database protocol type)
+     * @param databaseConfig 数据库配置 (database configuration)
+     * @param props 配置属性 (configuration properties)
+     * @param computeNodeInstanceContext 计算节点实例上下文 (compute node instance context)
+     * @param schemas Schema集合 (schemas)
+     * @return 逻辑数据库 (created database)
      */
     public static ShardingSphereDatabase create(final String name, final DatabaseType protocolType, final DatabaseConfiguration databaseConfig,
                                                 final ConfigurationProperties props, final ComputeNodeInstanceContext computeNodeInstanceContext, final Collection<ShardingSphereSchema> schemas) {
@@ -120,16 +124,17 @@ public final class ShardingSphereDatabaseFactory {
     }
     
     /**
+     * 处理 {@code createWithRevisionCandidateSchemas} 时使用 {@link ResourceMetaData}、{@link GenericSchemaBuilderMaterial}。
      * Create database with revision candidate schemas.
      *
-     * @param name database name
-     * @param protocolType database protocol type
-     * @param databaseConfig database configuration
-     * @param props configuration properties
-     * @param computeNodeInstanceContext compute node instance context
+     * @param name 名称 (database name)
+     * @param protocolType 对外使用的数据库协议类型 (database protocol type)
+     * @param databaseConfig 数据库配置 (database configuration)
+     * @param props 配置属性 (configuration properties)
+     * @param computeNodeInstanceContext 计算节点实例上下文 (compute node instance context)
      * @param revisionCandidateSchemas revision candidate schemas
-     * @return created database
-     * @throws SQLException SQL exception
+     * @return 逻辑数据库 (created database)
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求 (SQL exception)
      */
     public static ShardingSphereDatabase createWithRevisionCandidateSchemas(final String name, final DatabaseType protocolType, final DatabaseConfiguration databaseConfig,
                                                                             final ConfigurationProperties props, final ComputeNodeInstanceContext computeNodeInstanceContext,

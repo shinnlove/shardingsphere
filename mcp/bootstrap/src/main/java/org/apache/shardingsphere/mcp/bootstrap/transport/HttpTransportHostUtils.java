@@ -24,6 +24,7 @@ import java.util.Locale;
 import java.util.Objects;
 
 /**
+ * 从 {@link #isLoopbackHost} 可进入MCP 服务的处理逻辑。
  * HTTP transport host utilities.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -40,6 +41,12 @@ public final class HttpTransportHostUtils {
         return "127.0.0.1".equals(actualHost) || "localhost".equals(actualHost) || "::1".equals(actualHost);
     }
     
+    /**
+     * 上层入口见 {@link #isLoopbackHost}.
+     *
+     * @param host host
+     * @return {@code String} 类型的结果
+     */
     private static String normalizeHost(final String host) {
         String result = Objects.toString(host, "").trim().toLowerCase(Locale.ENGLISH);
         return result.length() > 1 && '[' == result.charAt(0) && ']' == result.charAt(result.length() - 1) ? result.substring(1, result.length() - 1) : result;

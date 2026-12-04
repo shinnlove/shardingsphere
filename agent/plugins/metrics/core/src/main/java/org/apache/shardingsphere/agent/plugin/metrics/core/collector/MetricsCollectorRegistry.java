@@ -26,6 +26,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 从 {@link #get} 可进入Agent 插件的处理逻辑。
  * Metrics collector registry.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

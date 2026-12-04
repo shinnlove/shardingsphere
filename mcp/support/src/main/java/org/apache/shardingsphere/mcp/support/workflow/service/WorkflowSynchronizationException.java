@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 在 MCP 服务 路径上报告 {@code WorkflowSynchronization} 错误。可从 {@link WorkflowSynchronizationSupport#createSynchronizationException} 的构造位置查看触发条件。
  * Workflow synchronization exception.
  */
 @Getter
@@ -32,6 +33,13 @@ public final class WorkflowSynchronizationException extends RuntimeException {
     
     private final List<Map<String, Object>> mismatches;
     
+    /**
+     * 把错误信息传给 {@code RuntimeException}，使捕获方可读取这次失败的信息.
+     *
+     * @param issueCode issue code
+     * @param message 消息
+     * @param mismatches mismatches
+     */
     public WorkflowSynchronizationException(final String issueCode, final String message, final List<Map<String, Object>> mismatches) {
         super(message);
         this.issueCode = issueCode;

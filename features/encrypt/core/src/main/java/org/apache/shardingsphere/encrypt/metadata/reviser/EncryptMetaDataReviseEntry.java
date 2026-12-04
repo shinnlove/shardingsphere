@@ -27,30 +27,50 @@ import org.apache.shardingsphere.infra.metadata.database.schema.reviser.MetaData
 import java.util.Optional;
 
 /**
+ * 通过 {@link MetaDataReviseEntry} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code EncryptRule.class}。
  * Encrypt meta data revise entry.
  */
 public final class EncryptMetaDataReviseEntry implements MetaDataReviseEntry<EncryptRule> {
     
+    /**
+     * 此方法实现 {@link MetaDataReviseEntry#getColumnExistedReviser} 定义的契约.
+     */
     @Override
     public Optional<EncryptColumnExistedReviser> getColumnExistedReviser(final EncryptRule rule, final String tableName) {
         return rule.findEncryptTable(tableName).map(EncryptColumnExistedReviser::new);
     }
     
+    /**
+     * 此方法实现 {@link MetaDataReviseEntry#getColumnNameReviser} 定义的契约.
+     */
     @Override
     public Optional<EncryptColumnNameReviser> getColumnNameReviser(final EncryptRule rule, final String tableName) {
         return rule.findEncryptTable(tableName).map(EncryptColumnNameReviser::new);
     }
     
+    /**
+     * 此方法实现 {@link MetaDataReviseEntry#getIndexReviser} 定义的契约.
+     */
     @Override
     public Optional<EncryptIndexReviser> getIndexReviser(final EncryptRule rule, final String tableName) {
         return rule.findEncryptTable(tableName).map(EncryptIndexReviser::new);
     }
     
+    /**
+     * 排序值为 {@code EncryptOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return EncryptOrder.ORDER;
     }
     
+    /**
+     * 匹配的目标类型为 {@code EncryptRule.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<EncryptRule> getTypeClass() {
         return EncryptRule.class;

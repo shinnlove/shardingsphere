@@ -32,22 +32,38 @@ import org.apache.shardingsphere.mcp.support.workflow.service.WorkflowRequestBin
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.feature.broadcast.BroadcastMCPHandlerProvider#getToolHandlers} 构造。调用方可通过 {@link MCPToolHandler} 的契约使用该实现。
  * Tool handler for broadcast workflow planning.
  */
 public final class PlanBroadcastRuleToolHandler implements MCPToolHandler<MCPFeatureRequestContext> {
     
     private final BroadcastWorkflowPlanningService planningService = new BroadcastWorkflowPlanningService();
     
+    /**
+     * 匹配的上下文类型为 {@code MCPFeatureRequestContext.class}.
+     *
+     * @see MCPToolHandler#getContextType
+     */
     @Override
     public Class<MCPFeatureRequestContext> getContextType() {
         return MCPFeatureRequestContext.class;
     }
     
+    /**
+     * 工具注册名为 {@code BroadcastFeatureDefinition.PLAN_TOOL_NAME}.
+     *
+     * @see MCPToolHandler#getToolName
+     */
     @Override
     public String getToolName() {
         return BroadcastFeatureDefinition.PLAN_TOOL_NAME;
     }
     
+    /**
+     * 在处理过程中构造 {@link MCPMapPayload}.
+     *
+     * @see MCPToolHandler#handle
+     */
     @Override
     public MCPSuccessPayload handle(final MCPFeatureRequestContext requestContext, final Map<String, Object> arguments) {
         BroadcastWorkflowRequest request = WorkflowRequestBinder.bindPlanningRequest(BroadcastWorkflowRequest::new, arguments, this::bindFeatureArguments);
@@ -55,6 +71,12 @@ public final class PlanBroadcastRuleToolHandler implements MCPToolHandler<MCPFea
         return new MCPMapPayload(WorkflowPlanPayloadBuilder.buildWithArtifacts(snapshot, snapshot.getRequest()));
     }
     
+    /**
+     * 将调用交给 {@code request.setTables}.
+     *
+     * @param request 请求
+     * @param workflowPlanningArguments workflow planning arguments
+     */
     private void bindFeatureArguments(final BroadcastWorkflowRequest request, final WorkflowPlanningArguments workflowPlanningArguments) {
         request.setTables(workflowPlanningArguments.getStringArgument(BroadcastFeatureDefinition.TABLES_FIELD));
     }

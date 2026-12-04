@@ -21,12 +21,20 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.sharding.exception.ShardingSQLException;
 
 /**
+ * 在 数据分片 路径上报告 {@code DuplicateShardingActualDataNode} 错误。可从 {@link org.apache.shardingsphere.sharding.rule.checker.ShardingRuleChecker#checkUniqueActualDataNodes} 的构造位置查看触发条件。
  * Duplicate sharding actual data node exception.
  */
 public final class DuplicateShardingActualDataNodeException extends ShardingSQLException {
     
     private static final long serialVersionUID = 3503761639898230998L;
     
+    /**
+     * 以 {@code XOpenSQLState.DUPLICATE} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param logicalTableName 逻辑表名
+     * @param dataSourceName 数据源名称
+     * @param tableName 表名
+     */
     public DuplicateShardingActualDataNodeException(final String logicalTableName, final String dataSourceName, final String tableName) {
         super(XOpenSQLState.DUPLICATE, 12,
                 "Same actual data node cannot be configured in multiple logic tables in same database, logical table '%s', actual data node '%s.%s'.", logicalTableName, dataSourceName, tableName);

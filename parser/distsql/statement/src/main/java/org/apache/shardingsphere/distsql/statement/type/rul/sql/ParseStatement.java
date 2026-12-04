@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.distsql.statement.type.rul.RULStatement;
 
 /**
+ * 解析后的 DistSQL 语句节点 {@code ParseStatement}。解析结果中的{@code sql} 由这个节点保存。
  * Parse statement.
  */
 @RequiredArgsConstructor

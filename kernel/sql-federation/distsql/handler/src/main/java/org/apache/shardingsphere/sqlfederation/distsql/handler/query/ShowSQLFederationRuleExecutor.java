@@ -31,6 +31,7 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 执行与 {@link ShowSQLFederationRuleStatement} 对应的 DistSQL 查询操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Show SQL federation rule executor.
  */
 @Setter
@@ -38,11 +39,21 @@ public final class ShowSQLFederationRuleExecutor implements DistSQLQueryExecutor
     
     private SQLFederationRule rule;
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ShowSQLFederationRuleStatement sqlStatement) {
         return Arrays.asList("sql_federation_enabled", "all_query_use_sql_federation", "execution_plan_cache", "provider_type");
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ShowSQLFederationRuleStatement sqlStatement, final ContextManager contextManager) {
         SQLFederationRuleConfiguration ruleConfig = rule.getConfiguration();
@@ -53,11 +64,21 @@ public final class ShowSQLFederationRuleExecutor implements DistSQLQueryExecutor
         return Collections.singleton(new LocalDataQueryResultRow(sqlFederationEnabled, allQueryUseSQLFederation, executionPlanCache, providerType));
     }
     
+    /**
+     * 适用的规则类型为 {@code SQLFederationRule.class}.
+     *
+     * @see DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<SQLFederationRule> getRuleClass() {
         return SQLFederationRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShowSQLFederationRuleStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ShowSQLFederationRuleStatement> getType() {
         return ShowSQLFederationRuleStatement.class;

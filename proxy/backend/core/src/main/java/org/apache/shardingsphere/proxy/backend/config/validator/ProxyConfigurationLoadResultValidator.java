@@ -34,6 +34,7 @@ import java.util.Iterator;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #validate} 可进入Proxy 后端执行的处理逻辑。
  * Proxy configuration load result validator.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -51,6 +52,13 @@ public final class ProxyConfigurationLoadResultValidator {
         ShardingSpherePreconditions.checkMustEmpty(violations, () -> createDuplicateStorageUnitException(loadResult, violations));
     }
     
+    /**
+     * 上层入口见 {@link #validate}.
+     *
+     * @param loadResult 加载结果
+     * @param violations violations
+     * @return {@code DuplicateStorageUnitException} 类型的结果
+     */
     private static DuplicateStorageUnitException createDuplicateStorageUnitException(final ProxyConfigurationLoadResult loadResult,
                                                                                      final Collection<ConstraintViolation<ProxyConfigurationLoadResult>> violations) {
         Iterator<Path.Node> nodes = violations.iterator().next().getPropertyPath().iterator();

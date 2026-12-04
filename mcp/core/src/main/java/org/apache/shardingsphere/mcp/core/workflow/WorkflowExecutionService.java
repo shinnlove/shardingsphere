@@ -51,6 +51,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code WorkflowExecutionService}，保存{@code workflowSynchronizationSupport}。
  * Workflow execution service.
  */
 public final class WorkflowExecutionService {
@@ -64,6 +65,7 @@ public final class WorkflowExecutionService {
             WorkflowSynchronizationSupport.DEFAULT_SYNCHRONIZATION_WINDOW, WorkflowSynchronizationSupport.DEFAULT_POLL_INTERVAL);
     
     /**
+     * {@code rejectedResponse}非空时返回 {@code rejectedResponse}。
      * Apply workflow artifacts.
      *
      * @param workflowSessionContext workflow session context
@@ -71,10 +73,10 @@ public final class WorkflowExecutionService {
      * @param executionFacade execution facade
      * @param workflowRuntimeHandler workflow runtime handler
      * @param workflowApplyArtifactValidator workflow apply artifact validator
-     * @param sessionId session id
-     * @param snapshot workflow snapshot
+     * @param sessionId 会话标识 (session id)
+     * @param snapshot 快照 (workflow snapshot)
      * @param approvedSteps approved steps
-     * @param executionMode execution mode override
+     * @param executionMode 执行模式 (execution mode override)
      * @return apply payload
      */
     public Map<String, Object> apply(final WorkflowSessionContext workflowSessionContext, final MCPFeatureQueryFacade queryFacade,
@@ -101,6 +103,15 @@ public final class WorkflowExecutionService {
         return applyAutomatically(workflowSessionContext, queryFacade, executionFacade, workflowRuntimeHandler, sessionId, snapshot, actualExecutionMode);
     }
     
+    /**
+     * {@code executionMode}为空时抛出 {@code MCPExecutionModeRequiredException}.
+     *
+     * @param snapshot 快照
+     * @param executionMode 执行模式
+     * @return 结果
+     * @throws MCPExecutionModeRequiredException 命中方法体中的异常分支
+     * @throws MCPInvalidExecutionModeException 命中方法体中的异常分支
+     */
     private String requireExecutionMode(final WorkflowContextSnapshot snapshot, final String executionMode) {
         if (executionMode.isEmpty()) {
             throw new MCPExecutionModeRequiredException(WorkflowToolDescriptors.APPLY_TOOL_NAME, EXECUTION_MODES, createPreviewSuggestedArguments(snapshot));
@@ -112,6 +123,13 @@ public final class WorkflowExecutionService {
         return result;
     }
     
+    /**
+     * 满足 {@code null == approvedSteps || approvedSteps.isEmpty()}时提前结束本次处理.
+     *
+     * @param snapshot 快照
+     * @param approvedSteps approved steps
+     * @throws MCPInvalidApprovedStepsException 命中方法体中的异常分支
+     */
     private void requireApprovedSteps(final WorkflowContextSnapshot snapshot, final List<String> approvedSteps) {
         if (null == approvedSteps || approvedSteps.isEmpty()) {
             return;
@@ -123,6 +141,15 @@ public final class WorkflowExecutionService {
         }
     }
     
+    /**
+     * 为 {@link #apply} 计算所需结果，返回路径使用 {@code Map.of()}.
+     *
+     * @param sessionId 会话标识
+     * @param snapshot 快照
+     * @param executionMode 执行模式
+     * @param approvedSteps approved steps
+     * @return 按键组织的结果映射
+     */
     private Map<String, Object> checkApplyPreconditions(final String sessionId, final WorkflowContextSnapshot snapshot, final String executionMode,
                                                         final List<String> approvedSteps) {
         if (!WorkflowLifecycleUtils.isOwnedBySession(sessionId, snapshot)) {
@@ -152,6 +179,12 @@ public final class WorkflowExecutionService {
         return Map.of();
     }
     
+    /**
+     * 满足 {@code !WorkflowLifecycle.STATUS_FAILED.equalsIgnoreCase(actualStatus)}时返回 {@code false}.
+     *
+     * @param snapshot 快照
+     * @return 条件满足时返回 true
+     */
     private boolean isApplicableStatus(final WorkflowContextSnapshot snapshot) {
         String actualStatus = null == snapshot.getStatus() ? "" : snapshot.getStatus();
         if (WorkflowLifecycle.STATUS_PLANNED.equalsIgnoreCase(actualStatus)
@@ -176,10 +209,25 @@ public final class WorkflowExecutionService {
         return null == snapshot.getRequest() ? "" : snapshot.getRequest().getExecutionMode();
     }
     
+    /**
+     * 取 {@code WorkflowLifecycle.EXECUTION_MODE_MANUAL_ONLY.equalsIgnoreCase} 的返回值作为本次调用结果.
+     *
+     * @param executionMode 执行模式
+     * @return 条件满足时返回 true
+     */
     private boolean isManualOnly(final String executionMode) {
         return WorkflowLifecycle.EXECUTION_MODE_MANUAL_ONLY.equalsIgnoreCase(executionMode);
     }
     
+    /**
+     * 处理 {@code validateApplyArtifacts} 时使用 {@link WorkflowApplyResponseBuilder}.
+     *
+     * @param workflowSessionContext workflow session context
+     * @param snapshot 快照
+     * @param executionMode 执行模式
+     * @param workflowApplyArtifactValidator workflow apply artifact validator
+     * @return 按键组织的结果映射
+     */
     private Map<String, Object> validateApplyArtifacts(final WorkflowSessionContext workflowSessionContext, final WorkflowContextSnapshot snapshot,
                                                        final String executionMode, final MCPWorkflowApplyArtifactValidator workflowApplyArtifactValidator) {
         List<Map<String, Object>> validationIssues = workflowApplyArtifactValidator.validate(snapshot, createExecutableArtifacts(snapshot));
@@ -198,12 +246,25 @@ public final class WorkflowExecutionService {
         return Map.of();
     }
     
+    /**
+     * 处理 {@code previewApply} 时使用 {@link WorkflowApplyResponseBuilder}.
+     *
+     * @param workflowSessionContext workflow session context
+     * @param snapshot 快照
+     * @return 按键组织的结果映射
+     */
     private Map<String, Object> previewApply(final WorkflowSessionContext workflowSessionContext, final WorkflowContextSnapshot snapshot) {
         persistSnapshot(workflowSessionContext, snapshot, WorkflowLifecycle.STEP_REVIEW, WorkflowLifecycle.STATUS_PREVIEWED);
         return new WorkflowApplyResponseBuilder().buildPreviewResponse(snapshot,
                 createExecutableArtifacts(snapshot), resolveApplyExecutionMode(snapshot));
     }
     
+    /**
+     * 由 {@link #requireExecutionMode} 和 {@link #requireApprovedSteps} 复用该处理步骤.
+     *
+     * @param snapshot 快照
+     * @return 按键组织的结果映射
+     */
     private Map<String, Object> createPreviewSuggestedArguments(final WorkflowContextSnapshot snapshot) {
         return Map.of(WorkflowFieldNames.PLAN_ID, snapshot.getPlanId(), WorkflowFieldNames.EXECUTION_MODE, WorkflowLifecycle.EXECUTION_MODE_PREVIEW);
     }
@@ -214,6 +275,14 @@ public final class WorkflowExecutionService {
                 : WorkflowLifecycle.EXECUTION_MODE_REVIEW_THEN_EXECUTE;
     }
     
+    /**
+     * 处理 {@code applyManualOnly} 时使用 {@link WorkflowIssue}.
+     *
+     * @param workflowSessionContext workflow session context
+     * @param snapshot 快照
+     * @param applyOutcome apply outcome
+     * @return 按键组织的结果映射
+     */
     private Map<String, Object> applyManualOnly(final WorkflowSessionContext workflowSessionContext, final WorkflowContextSnapshot snapshot,
                                                 final WorkflowApplyOutcome applyOutcome) {
         persistSnapshot(workflowSessionContext, snapshot, WorkflowLifecycle.STEP_MANUAL_EXECUTION, WorkflowLifecycle.STATUS_AWAITING_MANUAL_EXECUTION);
@@ -224,6 +293,18 @@ public final class WorkflowExecutionService {
                 WorkflowLifecycle.EXECUTION_MODE_MANUAL_ONLY, createArtifactPayload(snapshot));
     }
     
+    /**
+     * 处理 {@code applyAutomatically} 时使用 {@link WorkflowApplyOutcome}.
+     *
+     * @param workflowSessionContext workflow session context
+     * @param queryFacade query facade
+     * @param executionFacade execution facade
+     * @param workflowRuntimeHandler workflow runtime handler
+     * @param sessionId 会话标识
+     * @param snapshot 快照
+     * @param executionMode 执行模式
+     * @return 按键组织的结果映射
+     */
     private Map<String, Object> applyAutomatically(final WorkflowSessionContext workflowSessionContext, final MCPFeatureQueryFacade queryFacade, final MCPFeatureExecutionFacade executionFacade,
                                                    final MCPWorkflowRuntimeHandler workflowRuntimeHandler, final String sessionId, final WorkflowContextSnapshot snapshot, final String executionMode) {
         WorkflowApplyOutcome applyOutcome = new WorkflowApplyOutcome();
@@ -286,6 +367,14 @@ public final class WorkflowExecutionService {
         return applyOutcome.createResponse(WorkflowLifecycle.STATUS_FAILED, snapshot, executionMode, Map.of());
     }
     
+    /**
+     * 持久化快照.
+     *
+     * @param workflowSessionContext workflow session context
+     * @param snapshot 快照
+     * @param currentStep current step
+     * @param status 状态
+     */
     private void persistSnapshot(final WorkflowSessionContext workflowSessionContext, final WorkflowContextSnapshot snapshot, final String currentStep, final String status) {
         if (null != snapshot.getInteractionPlan()) {
             snapshot.getInteractionPlan().setCurrentStep(currentStep);
@@ -294,19 +383,45 @@ public final class WorkflowExecutionService {
         workflowSessionContext.save(snapshot);
     }
     
+    /**
+     * 取得请求.
+     *
+     * @param snapshot 快照
+     * @return 请求
+     */
     private WorkflowRequest getRequest(final WorkflowContextSnapshot snapshot) {
         return null == snapshot.getRequest() ? new WorkflowRequest() : snapshot.getRequest();
     }
     
+    /**
+     * 由 {@link #applyManualOnly} 和 {@link #failSecretReferenceManualExecutionRequired} 复用该处理步骤.
+     *
+     * @param snapshot 快照
+     * @return 按键组织的结果映射
+     */
     private Map<String, Object> createArtifactPayload(final WorkflowContextSnapshot snapshot) {
         return WorkflowArtifactPayloadUtils.createArtifactPayload(snapshot, getRequest(snapshot));
     }
     
+    /**
+     * 由 {@link #checkApplyPreconditions} 和 {@link #validateApplyArtifacts} 复用该处理步骤.
+     *
+     * @param snapshot 快照
+     * @return 结果集合，元素类型为 {@code WorkflowArtifactBundle.ExecutableWorkflowArtifact}
+     */
     private List<WorkflowArtifactBundle.ExecutableWorkflowArtifact> createExecutableArtifacts(final WorkflowContextSnapshot snapshot) {
         WorkflowArtifactBundle result = WorkflowArtifactBundle.from(snapshot);
         return result.toExecutableArtifacts(getRequest(snapshot), snapshot.getPropertyRequirements());
     }
     
+    /**
+     * 将调用交给 {@code executionFacade.execute}.
+     *
+     * @param executionFacade execution facade
+     * @param sessionId 会话标识
+     * @param snapshot 快照
+     * @param artifact artifact
+     */
     private void executeArtifact(final MCPFeatureExecutionFacade executionFacade, final String sessionId, final WorkflowContextSnapshot snapshot,
                                  final WorkflowArtifactBundle.ExecutableWorkflowArtifact artifact) {
         executionFacade.execute(new SQLExecutionRequest(sessionId, snapshot.getRequest().getDatabase(), snapshot.getRequest().getSchema(), artifact.sql(), 0, 0));

@@ -26,6 +26,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 表示 {@code CREATE USER} 的语句模型。解析结果中的{@code users} 由这个节点保存。
  * Create user statement.
  */
 @Getter
@@ -33,6 +34,11 @@ public class CreateUserStatement extends DCLStatement {
     
     private final Collection<UserSegment> users = new LinkedList<>();
     
+    /**
+     * 将数据库方言传给 {@code DCLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public CreateUserStatement(final DatabaseType databaseType) {
         super(databaseType);
     }

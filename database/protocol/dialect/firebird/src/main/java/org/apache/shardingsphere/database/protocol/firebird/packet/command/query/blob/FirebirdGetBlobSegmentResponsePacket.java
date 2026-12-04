@@ -22,6 +22,7 @@ import org.apache.shardingsphere.database.protocol.firebird.packet.FirebirdPacke
 import org.apache.shardingsphere.database.protocol.firebird.payload.FirebirdPacketPayload;
 
 /**
+ * 表示 {@code FirebirdGetBlobSegmentResponse} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * Firebird get blob segment response packet.
  *
  * <p>Each segment is written as a 2-byte little-endian length followed by the segment data</p>
@@ -33,6 +34,11 @@ public final class FirebirdGetBlobSegmentResponsePacket extends FirebirdPacket {
     
     private final byte[] segment;
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final FirebirdPacketPayload payload) {
         payload.writeInt2LE(segment.length);

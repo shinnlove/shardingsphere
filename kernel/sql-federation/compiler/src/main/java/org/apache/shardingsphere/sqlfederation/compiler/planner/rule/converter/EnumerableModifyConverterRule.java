@@ -28,6 +28,7 @@ import org.apache.calcite.schema.ModifiableTable;
 import org.apache.shardingsphere.sqlfederation.compiler.rel.operator.physical.EnumerableModify;
 
 /**
+ * 从 {@link #convert} 可进入联邦查询的处理逻辑。
  * Enumerable modify converter rule.
  */
 public final class EnumerableModifyConverterRule extends ConverterRule {
@@ -39,6 +40,9 @@ public final class EnumerableModifyConverterRule extends ConverterRule {
         super(config);
     }
     
+    /**
+     * {@code modifiableTable}为空时返回 {@code null}.
+     */
     @Override
     public RelNode convert(final RelNode rel) {
         TableModify modify = (TableModify) rel;

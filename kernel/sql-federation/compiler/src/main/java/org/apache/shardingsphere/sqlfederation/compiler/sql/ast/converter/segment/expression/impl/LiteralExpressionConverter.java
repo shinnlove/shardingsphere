@@ -45,6 +45,7 @@ import java.util.Optional;
 import java.util.TimeZone;
 
 /**
+ * 从 {@link #convert} 可进入联邦查询的处理逻辑。
  * Literal expression converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -104,6 +105,13 @@ public final class LiteralExpressionConverter {
         return Optional.empty();
     }
     
+    /**
+     * 转换编号.
+     *
+     * @param segment 语句片段
+     * @param literalValue 字面量值
+     * @return {@code SqlNode} 类型的结果
+     */
     private static SqlNode convertNumber(final LiteralExpressionSegment segment, final String literalValue) {
         if (segment.getLiterals() instanceof Float || segment.getLiterals() instanceof Double) {
             return SqlLiteral.createApproxNumeric(literalValue, SqlParserPos.ZERO);
@@ -111,6 +119,14 @@ public final class LiteralExpressionConverter {
         return SqlLiteral.createExactNumeric(literalValue, SqlParserPos.ZERO);
     }
     
+    /**
+     * 上层入口见 {@link #convert}.
+     *
+     * @param segment 语句片段
+     * @param literalValue 字面量值
+     * @param dataType 数据类型
+     * @return {@code SqlNode} 类型的结果
+     */
     private static SqlNode convertCalendar(final LiteralExpressionSegment segment, final String literalValue, final RelDataType dataType) {
         Calendar calendar = (Calendar) segment.getLiterals();
         if (hasTimePart(calendar)) {
@@ -123,6 +139,14 @@ public final class LiteralExpressionConverter {
         return 0 != calendar.get(Calendar.HOUR_OF_DAY) || 0 != calendar.get(Calendar.MINUTE) || 0 != calendar.get(Calendar.SECOND) || 0 != calendar.get(Calendar.MILLISECOND);
     }
     
+    /**
+     * 上层入口见 {@link #convert}.
+     *
+     * @param segment 语句片段
+     * @param literalValue 字面量值
+     * @param dataType 数据类型
+     * @return {@code SqlNode} 类型的结果
+     */
     private static SqlNode convertDate(final LiteralExpressionSegment segment, final String literalValue, final RelDataType dataType) {
         if (segment.getLiterals() instanceof Timestamp) {
             Timestamp timestamp = (Timestamp) segment.getLiterals();
@@ -138,6 +162,14 @@ public final class LiteralExpressionConverter {
         return SqlLiteral.createDate(new DateString(literalValue), SqlParserPos.ZERO);
     }
     
+    /**
+     * 转换本地时间.
+     *
+     * @param segment 语句片段
+     * @param literalValue 字面量值
+     * @param dataType 数据类型
+     * @return {@code SqlNode} 类型的结果
+     */
     private static SqlNode convertLocalTime(final LiteralExpressionSegment segment, final String literalValue, final RelDataType dataType) {
         LocalTime localTime = (LocalTime) segment.getLiterals();
         int nanos = localTime.getNano();
@@ -145,6 +177,14 @@ public final class LiteralExpressionConverter {
         return SqlLiteral.createTime(new TimeString(formattedValue), getTimeScale(literalValue, dataType), SqlParserPos.ZERO);
     }
     
+    /**
+     * 上层入口见 {@link #convert}.
+     *
+     * @param segment 语句片段
+     * @param literalValue 字面量值
+     * @param dataType 数据类型
+     * @return {@code SqlNode} 类型的结果
+     */
     private static SqlNode convertLocalDateTime(final LiteralExpressionSegment segment, final String literalValue, @Nullable final RelDataType dataType) {
         LocalDateTime dateTime = (LocalDateTime) segment.getLiterals();
         String fraction = literalValue.contains(".") ? literalValue.substring(literalValue.lastIndexOf('.') + 1) : "";
@@ -153,6 +193,13 @@ public final class LiteralExpressionConverter {
         return SqlLiteral.createTimestamp(SqlTypeName.TIMESTAMP, timestampString, getTimeScale(literalValue, dataType), SqlParserPos.ZERO);
     }
     
+    /**
+     * 由 {@link #convert} 和 {@link #convertCalendar} 复用该处理步骤.
+     *
+     * @param literalValue 字面量值
+     * @param dataType 数据类型
+     * @return {@code int} 类型的结果
+     */
     private static int getTimeScale(final String literalValue, final RelDataType dataType) {
         if (null != dataType && dataType.getScale() > 0) {
             return dataType.getScale();
@@ -160,6 +207,17 @@ public final class LiteralExpressionConverter {
         return literalValue.contains(".") ? literalValue.substring(literalValue.lastIndexOf(".")).length() : 0;
     }
     
+    /**
+     * 由 {@link #convertDate} 和 {@link #convertLocalDateTime} 复用该处理步骤.
+     *
+     * @param year year
+     * @param month month
+     * @param day day
+     * @param hour hour
+     * @param minute minute
+     * @param second second
+     * @return 结果
+     */
     @SuppressWarnings("MagicConstant")
     private static Calendar toCalendar(final int year, final int month, final int day, final int hour, final int minute, final int second) {
         Calendar result = Calendar.getInstance();

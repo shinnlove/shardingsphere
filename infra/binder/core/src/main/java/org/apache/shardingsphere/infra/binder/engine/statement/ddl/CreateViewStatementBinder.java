@@ -43,10 +43,16 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 为 {@code CREATE VIEW} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.engine.type.DDLStatementBindEngine#bind} 查看构造位置。
  * Create view statement binder.
  */
 public final class CreateViewStatementBinder implements SQLStatementBinder<CreateViewStatement> {
     
+    /**
+     * 结合绑定上下文处理 {@code CREATE VIEW}，为下游补齐能够从元数据取得的语义信息.
+     *
+     * @see SQLStatementBinder#bind
+     */
     @Override
     public CreateViewStatement bind(final CreateViewStatement sqlStatement, final SQLStatementBinderContext binderContext) {
         SimpleTableSegment boundView = SimpleTableSegmentBinder.bind(sqlStatement.getView(), binderContext, LinkedHashMultimap.create());
@@ -54,6 +60,14 @@ public final class CreateViewStatementBinder implements SQLStatementBinder<Creat
         return copy(sqlStatement, boundView, boundSelect);
     }
     
+    /**
+     * 在处理过程中构造 {@link CreateViewStatement}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param boundView bound view
+     * @param boundSelect 绑定后的查询
+     * @return 结果
+     */
     private CreateViewStatement copy(final CreateViewStatement sqlStatement, final SimpleTableSegment boundView, final SelectStatement boundSelect) {
         CreateViewStatement result = new CreateViewStatement(sqlStatement.getDatabaseType());
         result.setView(boundView);
@@ -65,6 +79,13 @@ public final class CreateViewStatementBinder implements SQLStatementBinder<Creat
         return result;
     }
     
+    /**
+     * 处理 {@code bindColumns} 时使用 {@link ViewColumnSegment}.
+     *
+     * @param columns 列集合
+     * @param boundSelect 绑定后的查询
+     * @return 结果
+     */
     private Collection<ViewColumnSegment> bindColumns(final List<ViewColumnSegment> columns, final SelectStatement boundSelect) {
         List<ProjectionSegment> projections = boundSelect.getProjections().getProjections();
         ShardingSpherePreconditions.checkState(columns.isEmpty() || columns.size() == projections.size(), DifferenceInColumnCountOfSelectListAndColumnNameListException::new);
@@ -77,6 +98,13 @@ public final class CreateViewStatementBinder implements SQLStatementBinder<Creat
         return result;
     }
     
+    /**
+     * 处理 {@code bindColumn} 时使用 {@link ColumnSegment}.
+     *
+     * @param column 列
+     * @param projection 投影
+     * @return 结果
+     */
     private ColumnSegment bindColumn(final ColumnSegment column, final ProjectionSegment projection) {
         ColumnSegment result = new ColumnSegment(column.getStartIndex(), column.getStopIndex(), column.getIdentifier());
         result.setNestedObjectAttributes(column.getNestedObjectAttributes());
@@ -88,6 +116,12 @@ public final class CreateViewStatementBinder implements SQLStatementBinder<Creat
         return result;
     }
     
+    /**
+     * 为 {@link #bindColumn} 计算所需结果，返回路径使用 {@code Optional.empty()}.
+     *
+     * @param projection 投影
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<ColumnSegment> findInputColumn(final ProjectionSegment projection) {
         if (projection instanceof ColumnProjectionSegment) {
             return Optional.of(((ColumnProjectionSegment) projection).getColumn());

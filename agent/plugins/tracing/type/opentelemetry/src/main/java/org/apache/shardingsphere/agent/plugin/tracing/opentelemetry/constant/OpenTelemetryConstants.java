@@ -21,6 +21,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
+ * 定义 {@code TRACER_NAME} 常量，其值为 {@code "shardingsphere-agent"}。
  * OpenTelemetry constants.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

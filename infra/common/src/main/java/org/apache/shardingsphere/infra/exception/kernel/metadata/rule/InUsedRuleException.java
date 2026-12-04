@@ -22,16 +22,32 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import java.util.Collection;
 
 /**
+ * 报告 {@code InUsedRule} 错误。
  * In used rule exception.
  */
 public final class InUsedRuleException extends RuleDefinitionException {
     
     private static final long serialVersionUID = 3308787279125477660L;
     
+    /**
+     * 以 {@code XOpenSQLState.CHECK_OPTION_VIOLATION} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param ruleType 规则类型
+     * @param databaseName 逻辑数据库名称
+     * @param ruleNames 规则名称集合
+     */
     public InUsedRuleException(final String ruleType, final String databaseName, final Collection<String> ruleNames) {
         super(XOpenSQLState.CHECK_OPTION_VIOLATION, 3, "%s rules '%s' in database '%s' are still in used.", ruleType, ruleNames, databaseName);
     }
     
+    /**
+     * 以 {@code XOpenSQLState.CHECK_OPTION_VIOLATION} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param ruleType 规则类型
+     * @param databaseName 逻辑数据库名称
+     * @param ruleNames 规则名称集合
+     * @param usingType using type
+     */
     public InUsedRuleException(final String ruleType, final String databaseName, final Collection<String> ruleNames, final String usingType) {
         super(XOpenSQLState.CHECK_OPTION_VIOLATION, 3, "%s rules '%s' in database '%s' are still in used by %s.", ruleType, ruleNames, databaseName, usingType);
     }

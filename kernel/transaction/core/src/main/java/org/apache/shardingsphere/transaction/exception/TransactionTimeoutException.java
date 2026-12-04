@@ -21,12 +21,16 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.TransactionSQLException;
 
 /**
+ * 在 事务管理 路径上报告 {@code TransactionTimeout} 错误。
  * Transaction timeout exception.
  */
 public final class TransactionTimeoutException extends TransactionSQLException {
     
     private static final long serialVersionUID = -2976178098576465693L;
     
+    /**
+     * 以 {@code XOpenSQLState.INVALID_TRANSACTION_STATE} 标记该异常所属的 SQL 错误类别.
+     */
     public TransactionTimeoutException() {
         super(XOpenSQLState.INVALID_TRANSACTION_STATE, 3, "Transaction timeout should more than 0.");
     }

@@ -32,6 +32,7 @@ import org.apache.shardingsphere.mode.event.DataChangedEvent.Type;
 import java.util.Collection;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.metadata.node.event.handler.impl.ConfigMetaDataChangedEventHandler#handle} 构造。
  * Job configuration changed process engine.
  */
 @Slf4j
@@ -83,6 +84,14 @@ public final class JobConfigurationChangedProcessEngine {
         }
     }
     
+    /**
+     * 上层入口见 {@link #process}.
+     *
+     * @param jobConfig 作业配置
+     * @param pipelineJobConfig pipeline job config
+     * @param processor processor
+     * @param <T> 此调用使用的类型参数
+     */
     private <T extends PipelineJobConfiguration> void executeJob(final JobConfiguration jobConfig, final T pipelineJobConfig, final JobConfigurationChangedProcessor<T> processor) {
         PipelineJob job = processor.createJob(pipelineJobConfig);
         String jobId = jobConfig.getJobName();

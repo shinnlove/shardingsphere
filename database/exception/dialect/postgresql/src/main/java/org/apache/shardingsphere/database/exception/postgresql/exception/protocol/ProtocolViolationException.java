@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.database.exception.core.exception.SQLDialectException;
 
 /**
+ * 报告 {@code ProtocolViolation} 错误。
  * Protocol violation exception.
  */
 @RequiredArgsConstructor

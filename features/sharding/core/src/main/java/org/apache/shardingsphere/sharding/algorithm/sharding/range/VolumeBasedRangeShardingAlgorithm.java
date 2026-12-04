@@ -28,6 +28,7 @@ import java.util.Map;
 import java.util.Properties;
 
 /**
+ * 通过 {@link org.apache.shardingsphere.sharding.spi.ShardingAlgorithm} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "VOLUME_RANGE"}。
  * Volume based range sharding algorithm.
  */
 public final class VolumeBasedRangeShardingAlgorithm extends AbstractRangeShardingAlgorithm {
@@ -38,6 +39,11 @@ public final class VolumeBasedRangeShardingAlgorithm extends AbstractRangeShardi
     
     private static final String SHARDING_VOLUME_KEY = "sharding-volume";
     
+    /**
+     * 校验失败的分支使用 {@code AlgorithmInitializationException} 说明失败原因.
+     *
+     * @see AbstractRangeShardingAlgorithm#calculatePartitionRange
+     */
     @Override
     public Map<Integer, Range<Comparable<?>>> calculatePartitionRange(final Properties props) {
         ShardingSpherePreconditions.checkContainsKey(props, RANGE_LOWER_KEY, () -> new AlgorithmInitializationException(this, "Lower range cannot be null."));
@@ -57,6 +63,11 @@ public final class VolumeBasedRangeShardingAlgorithm extends AbstractRangeShardi
         return result;
     }
     
+    /**
+     * 此实现的类型标识为 {@code "VOLUME_RANGE"}.
+     *
+     * @see org.apache.shardingsphere.infra.algorithm.core.ShardingSphereAlgorithm#getType
+     */
     @Override
     public String getType() {
         return "VOLUME_RANGE";

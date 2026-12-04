@@ -32,6 +32,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
+ * 保存 {@code ShadowRule} 的 YAML 配置形态。可在 {@link org.apache.shardingsphere.shadow.yaml.swapper.YamlShadowRuleConfigurationSwapper#swapToYamlConfiguration} 查看构造位置。
  * Shadow rule configuration.
  */
 @RuleNodeTupleEntity("shadow")
@@ -51,6 +52,11 @@ public final class YamlShadowRuleConfiguration implements YamlRuleConfiguration 
     @RuleNodeTupleField(type = Type.DEFAULT_ALGORITHM)
     private String defaultShadowAlgorithmName;
     
+    /**
+     * 返回固定值 {@code ShadowRuleConfiguration.class}.
+     *
+     * @see YamlRuleConfiguration#getRuleConfigurationType
+     */
     @Override
     public Class<ShadowRuleConfiguration> getRuleConfigurationType() {
         return ShadowRuleConfiguration.class;

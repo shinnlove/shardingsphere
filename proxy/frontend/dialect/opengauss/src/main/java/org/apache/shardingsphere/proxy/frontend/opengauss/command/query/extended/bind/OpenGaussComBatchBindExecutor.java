@@ -37,6 +37,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.frontend.opengauss.command.OpenGaussCommandExecutorFactory#getCommandExecutor} 构造。调用方可通过 {@link CommandExecutor} 的契约使用该实现。
  * Command batch bind executor for openGauss.
  */
 @RequiredArgsConstructor
@@ -44,8 +45,14 @@ public final class OpenGaussComBatchBindExecutor implements CommandExecutor {
     
     private final OpenGaussComBatchBindPacket packet;
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
+    /**
+     * 在处理过程中构造 {@link PostgreSQLBatchedStatementsExecutor}.
+     *
+     * @see CommandExecutor#execute
+     */
     @Override
     public Collection<DatabasePacket> execute() throws SQLException {
         connectionSession.getDatabaseConnectionManager().handleAutoCommit();
@@ -57,6 +64,13 @@ public final class OpenGaussComBatchBindExecutor implements CommandExecutor {
         return Arrays.asList(PostgreSQLBindCompletePacket.getInstance(), createCommandComplete(preparedStatement.getSqlStatementContext().getSqlStatement(), updateCount));
     }
     
+    /**
+     * 处理 {@code createCommandComplete} 时使用 {@link PostgreSQLCommandCompletePacket}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param updateCount 更新数量
+     * @return {@code PostgreSQLCommandCompletePacket} 类型的结果
+     */
     private PostgreSQLCommandCompletePacket createCommandComplete(final SQLStatement sqlStatement, final int updateCount) {
         String sqlCommand = PostgreSQLCommand.valueOf(sqlStatement.getClass()).map(PostgreSQLCommand::getTag).orElse("");
         return new PostgreSQLCommandCompletePacket(sqlCommand, updateCount);

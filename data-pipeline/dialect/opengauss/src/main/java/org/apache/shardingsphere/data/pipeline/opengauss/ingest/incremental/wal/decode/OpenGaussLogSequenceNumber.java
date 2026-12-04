@@ -23,6 +23,8 @@ import org.apache.shardingsphere.data.pipeline.postgresql.ingest.incremental.wal
 import org.opengauss.replication.LogSequenceNumber;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.opengauss.ingest.incremental.dumper.OpenGaussIncrementalDumper#consumeWALEvents} 构造。调用方可通过 {@link BaseLogSequenceNumber} 的契约使用该实现
+ * 。
  * Log sequence number of openGauss.
  */
 @RequiredArgsConstructor
@@ -31,11 +33,21 @@ public final class OpenGaussLogSequenceNumber implements BaseLogSequenceNumber {
     
     private final LogSequenceNumber logSequenceNumber;
     
+    /**
+     * 取 {@code logSequenceNumber.asString} 的返回值作为本次调用结果.
+     *
+     * @see BaseLogSequenceNumber#asString
+     */
     @Override
     public String asString() {
         return logSequenceNumber.asString();
     }
     
+    /**
+     * 返回日志序列编号.
+     *
+     * @see BaseLogSequenceNumber#get
+     */
     @Override
     public Object get() {
         return logSequenceNumber;

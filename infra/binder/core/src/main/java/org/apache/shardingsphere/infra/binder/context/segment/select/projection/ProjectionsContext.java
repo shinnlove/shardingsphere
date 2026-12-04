@@ -36,6 +36,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.binder.context.segment.select.projection.engine.ProjectionsContextEngine#createProjectionsContext} 创建，用于在该次处理过程中传递上下文。
  * Projections context.
  */
 @Getter
@@ -44,8 +45,10 @@ public final class ProjectionsContext {
     
     private static final String LAST_INSERT_ID_FUNCTION_EXPRESSION = "LAST_INSERT_ID()";
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     private final boolean distinctRow;
@@ -60,6 +63,14 @@ public final class ProjectionsContext {
     
     private final Map<String, Integer> columnLabelAndIndexMap;
     
+    /**
+     * 由 {@code createAggregationDistinctProjections()} 初始化 {@code aggregationDistinctProjections}.
+     *
+     * @param startIndex 片段起始位置
+     * @param stopIndex 片段结束位置
+     * @param distinctRow distinct row
+     * @param projections projections
+     */
     public ProjectionsContext(final int startIndex, final int stopIndex, final boolean distinctRow, final Collection<Projection> projections) {
         this.startIndex = startIndex;
         this.stopIndex = stopIndex;
@@ -111,6 +122,7 @@ public final class ProjectionsContext {
     }
     
     /**
+     * 满足 {@code 1 != projections.size()}时返回 {@code false}。
      * Judge is unqualified shorthand projection or not.
      *
      * @return is unqualified shorthand projection or not
@@ -124,9 +136,10 @@ public final class ProjectionsContext {
     }
     
     /**
+     * 查找别名。
      * Find alias.
      *
-     * @param projectionName projection name
+     * @param projectionName 投影名称 (projection name)
      * @return projection alias
      */
     public Optional<String> findAlias(final String projectionName) {
@@ -145,14 +158,21 @@ public final class ProjectionsContext {
         return Optional.empty();
     }
     
+    /**
+     * 取得原始列名.
+     *
+     * @param projection 投影
+     * @return 原始列名
+     */
     private String getOriginalColumnName(final Projection projection) {
         return projection instanceof ColumnProjection ? ((ColumnProjection) projection).getOriginalColumn().getValue() : projection.getExpression();
     }
     
     /**
+     * 查找投影索引。
      * Find projection index.
      *
-     * @param projectionName projection name
+     * @param projectionName 投影名称 (projection name)
      * @return projection index
      */
     public Optional<Integer> findProjectionIndex(final String projectionName) {
@@ -192,6 +212,12 @@ public final class ProjectionsContext {
         return false;
     }
     
+    /**
+     * 创建结果列标签与下标的映射.
+     *
+     * @param expandProjections expand projections
+     * @return 结果
+     */
     private Map<String, Integer> createColumnLabelAndIndexMap(final List<Projection> expandProjections) {
         Map<String, Integer> result = new CaseInsensitiveMap<>(expandProjections.size(), 1F);
         for (int columnIndex = expandProjections.size(); columnIndex > 0; columnIndex--) {
@@ -203,9 +229,10 @@ public final class ProjectionsContext {
     }
     
     /**
+     * 满足 {@code expandProjections.size() < columnIndex}时返回 {@code Optional.empty()}。
      * Find column projection.
      *
-     * @param columnIndex column index
+     * @param columnIndex 列下标 (column index)
      * @return found column projection
      */
     public Optional<ColumnProjection> findColumnProjection(final int columnIndex) {

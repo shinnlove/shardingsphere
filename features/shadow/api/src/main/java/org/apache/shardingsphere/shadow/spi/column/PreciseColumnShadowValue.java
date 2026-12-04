@@ -23,6 +23,7 @@ import org.apache.shardingsphere.shadow.spi.ShadowOperationType;
 import org.apache.shardingsphere.shadow.spi.ShadowValue;
 
 /**
+ * 影子库中的{@code PreciseColumnShadowValue}，保存表名、{@code operationType}、列名。
  * Precise value of shadow column.
  *
  * @param <T> class type of shadow column value

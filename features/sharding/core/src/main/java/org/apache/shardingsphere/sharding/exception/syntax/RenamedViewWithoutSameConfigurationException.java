@@ -21,12 +21,20 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.sharding.exception.ShardingSQLException;
 
 /**
+ * 在 数据分片 路径上报告 {@code RenamedViewWithoutSameConfiguration} 错误。可从
+ * {@link org.apache.shardingsphere.sharding.checker.sql.ddl.ShardingAlterViewSupportedChecker#checkBroadcastShardingView} 的构造位置查看触发条件。
  * Renamed view without same configuration exception.
  */
 public final class RenamedViewWithoutSameConfigurationException extends ShardingSQLException {
     
     private static final long serialVersionUID = -8276278970848162458L;
     
+    /**
+     * 以 {@code XOpenSQLState.FEATURE_NOT_SUPPORTED} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param originView origin view
+     * @param targetView target view
+     */
     public RenamedViewWithoutSameConfigurationException(final String originView, final String targetView) {
         super(XOpenSQLState.FEATURE_NOT_SUPPORTED, 39, "Alter view rename .. to .. statement should have same config for %s and %s.", originView, targetView);
     }

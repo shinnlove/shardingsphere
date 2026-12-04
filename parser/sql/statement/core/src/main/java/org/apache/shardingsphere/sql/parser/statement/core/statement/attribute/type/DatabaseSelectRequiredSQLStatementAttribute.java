@@ -20,6 +20,7 @@ package org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.
 import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.SQLStatementAttribute;
 
 /**
+ * 扩展 {@link SQLStatementAttribute}，提供 {@code DatabaseSelectRequiredSQLStatementAttribute} 的专用实现。
  * Database select required SQL statement attribute.
  */
 public final class DatabaseSelectRequiredSQLStatementAttribute implements SQLStatementAttribute {

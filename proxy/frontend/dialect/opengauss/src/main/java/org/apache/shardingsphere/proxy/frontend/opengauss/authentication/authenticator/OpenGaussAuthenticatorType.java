@@ -24,6 +24,7 @@ import org.apache.shardingsphere.proxy.frontend.opengauss.authentication.authent
 import org.apache.shardingsphere.proxy.frontend.opengauss.authentication.authenticator.impl.OpenGaussSCRAMSha256PasswordAuthenticator;
 
 /**
+ * 枚举 Proxy 前端协议中的{@code OpenGaussAuthenticatorType} 取值。
  * Authenticator type for openGauss.
  */
 @RequiredArgsConstructor

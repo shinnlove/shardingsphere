@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import java.util.Properties;
 
 /**
+ * 由 {@link StandardJdbcUrlParser#parse} 构造。
  * Connection properties.
  */
 @RequiredArgsConstructor
@@ -40,6 +41,7 @@ public final class ConnectionProperties {
     private final Properties queryProperties;
     
     /**
+     * 创建 {@link ConnectionProperties} 作为返回值。
      * Change catalog.
      *
      * @param catalog to be changed catalog

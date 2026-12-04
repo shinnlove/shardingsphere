@@ -26,17 +26,25 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.simp
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.simple.TemporalLiteralExpressionSegment;
 
 /**
+ * 列加密中的{@code EncryptInsertColumnToken}，保存片段结束位置、列下标、{@code expressionSegment}。
  * Insert column token for encrypt.
  */
 @Getter
 public abstract class EncryptInsertColumnToken extends SQLToken {
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     private final int columnIndex;
     
     private final ExpressionSegment expressionSegment;
     
+    /**
+     * 构造时同时保存片段结束位置与列下标.
+     *
+     * @param columnIndex 列下标
+     * @param expressionSegment 表达式片段
+     */
     protected EncryptInsertColumnToken(final int columnIndex, final ExpressionSegment expressionSegment) {
         super(columnIndex);
         stopIndex = columnIndex;

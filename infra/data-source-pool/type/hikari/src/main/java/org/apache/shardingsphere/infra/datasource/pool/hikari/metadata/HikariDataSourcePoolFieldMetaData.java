@@ -20,15 +20,26 @@ package org.apache.shardingsphere.infra.datasource.pool.hikari.metadata;
 import org.apache.shardingsphere.infra.datasource.pool.metadata.DataSourcePoolFieldMetaData;
 
 /**
+ * 由 {@link HikariDataSourcePoolMetaData#getFieldMetaData} 构造。调用方可通过 {@link DataSourcePoolFieldMetaData} 的契约使用该实现。
  * Hikari data source pool field meta data.
  */
 public final class HikariDataSourcePoolFieldMetaData implements DataSourcePoolFieldMetaData {
     
+    /**
+     * 返回固定值 {@code "jdbcUrl"}.
+     *
+     * @see DataSourcePoolFieldMetaData#getJdbcUrlFieldName
+     */
     @Override
     public String getJdbcUrlFieldName() {
         return "jdbcUrl";
     }
     
+    /**
+     * 返回固定值 {@code "dataSourceProperties"}.
+     *
+     * @see DataSourcePoolFieldMetaData#getJdbcUrlPropertiesFieldName
+     */
     @Override
     public String getJdbcUrlPropertiesFieldName() {
         return "dataSourceProperties";

@@ -21,13 +21,20 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.mode.exclusive.ExclusiveOperation;
 
 /**
+ * 由 {@link MigrationJobPreparer#prepareAndCheckTargetWithLock} 构造。调用方可通过 {@link ExclusiveOperation} 的契约使用该实现。
  * Migration prepare exclusive operation.
  */
 @RequiredArgsConstructor
 public final class MigrationPrepareOperation implements ExclusiveOperation {
     
+    /** 作业标识.  */
     private final String jobId;
     
+    /**
+     * 取 {@code String.format} 的返回值作为本次调用结果.
+     *
+     * @see ExclusiveOperation#getName
+     */
     @Override
     public String getName() {
         return String.format("migration_prepare_%s", jobId);

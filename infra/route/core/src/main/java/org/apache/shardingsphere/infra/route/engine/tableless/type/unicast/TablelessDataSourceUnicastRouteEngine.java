@@ -31,12 +31,18 @@ import java.util.Collections;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.route.engine.tableless.TablelessRouteEngineFactory#getDALRouteEngine} 构造。调用方可通过 {@link TablelessRouteEngine} 的契约使用该实现。
  * Tableless datasource unicast route engine.
  */
 @HighFrequencyInvocation
 @RequiredArgsConstructor
 public final class TablelessDataSourceUnicastRouteEngine implements TablelessRouteEngine {
     
+    /**
+     * 处理 {@code route} 时使用 {@link RouteContext}、{@link RouteUnit}.
+     *
+     * @see TablelessRouteEngine#route
+     */
     @Override
     public RouteContext route(final RuleMetaData globalRuleMetaData, final Collection<String> aggregatedDataSources) {
         RouteContext result = new RouteContext();
@@ -44,6 +50,12 @@ public final class TablelessDataSourceUnicastRouteEngine implements TablelessRou
         return result;
     }
     
+    /**
+     * 处理 {@code getDataSourceRouteMapper} 时使用 {@link RouteMapper}.
+     *
+     * @param dataSourceNames 数据源名称集合
+     * @return {@code RouteMapper} 类型的结果
+     */
     private RouteMapper getDataSourceRouteMapper(final Collection<String> dataSourceNames) {
         String dataSourceName = getRandomDataSourceName(dataSourceNames);
         return new RouteMapper(dataSourceName, dataSourceName);

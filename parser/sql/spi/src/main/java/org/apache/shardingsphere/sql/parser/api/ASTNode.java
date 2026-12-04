@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.sql.parser.api;
 
 /**
+ * 定义 SQL 解析中的{@code ASTNode} 契约。
  * AST node.
  */
 public interface ASTNode {

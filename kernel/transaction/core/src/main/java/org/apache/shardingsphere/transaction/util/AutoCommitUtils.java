@@ -25,6 +25,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.DM
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.SelectStatement;
 
 /**
+ * 从 {@link #isNeedStartTransaction} 可进入事务管理的处理逻辑。
  * Auto commit utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

@@ -75,6 +75,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 为 {@code SELECT} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link CombineSegmentBinder#bindSubquerySegment} 查看构造位置。
  * Select statement binder.
  */
 @RequiredArgsConstructor
@@ -82,10 +83,18 @@ public final class SelectStatementBinder implements SQLStatementBinder<SelectSta
     
     private final Multimap<CaseInsensitiveString, TableSegmentBinderContext> outerTableBinderContexts;
     
+    /**
+     * 由 {@code LinkedHashMultimap.create()} 初始化 {@code outerTableBinderContexts}.
+     */
     public SelectStatementBinder() {
         outerTableBinderContexts = LinkedHashMultimap.create();
     }
     
+    /**
+     * 结合绑定上下文处理 {@code SELECT}，为下游补齐能够从元数据取得的语义信息.
+     *
+     * @see SQLStatementBinder#bind
+     */
     @Override
     public SelectStatement bind(final SelectStatement sqlStatement, final SQLStatementBinderContext binderContext) {
         Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts = LinkedHashMultimap.create();
@@ -119,6 +128,15 @@ public final class SelectStatementBinder implements SQLStatementBinder<SelectSta
         return result;
     }
     
+    /**
+     * 值集合为空时返回 {@code Collections.emptyList()}.
+     *
+     * @param values 值集合
+     * @param boundProjections bound projections
+     * @param binderContext 名称绑定上下文
+     * @param tableBinderContexts table binder contexts
+     * @return 结果
+     */
     private Collection<InsertValuesSegment> bindValues(final Collection<InsertValuesSegment> values, final ProjectionsSegment boundProjections, final SQLStatementBinderContext binderContext,
                                                        final Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts) {
         if (values.isEmpty()) {
@@ -141,6 +159,14 @@ public final class SelectStatementBinder implements SQLStatementBinder<SelectSta
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #bindValues}.
+     *
+     * @param expressions 表达式集合
+     * @param binderContext 名称绑定上下文
+     * @param tableBinderContexts table binder contexts
+     * @return 结果
+     */
     private List<ExpressionSegment> bindValueExpressions(final Collection<ExpressionSegment> expressions, final SQLStatementBinderContext binderContext,
                                                          final Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts) {
         List<ExpressionSegment> result = new ArrayList<>(expressions.size());
@@ -154,6 +180,14 @@ public final class SelectStatementBinder implements SQLStatementBinder<SelectSta
         return result;
     }
     
+    /**
+     * 处理 {@code bindValuesRowExpansion} 时使用 {@link ProjectionsSegment}、{@link ExpressionProjectionSegment}.
+     *
+     * @param expression 表达式
+     * @param binderContext 名称绑定上下文
+     * @param tableBinderContexts table binder contexts
+     * @return {@code ExpressionSegment} 类型的结果
+     */
     private ExpressionSegment bindValuesRowExpansion(final CommonExpressionSegment expression, final SQLStatementBinderContext binderContext,
                                                      final Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts) {
         ProjectionsSegment projections = new ProjectionsSegment(expression.getStartIndex(), expression.getStopIndex());
@@ -162,6 +196,14 @@ public final class SelectStatementBinder implements SQLStatementBinder<SelectSta
         return bound instanceof ExpressionProjectionSegment ? ((ExpressionProjectionSegment) bound).getExpr() : expression;
     }
     
+    /**
+     * 处理 {@code bindModelSegment} 时使用 {@link ModelSegment}.
+     *
+     * @param segment 语句片段
+     * @param binderContext 名称绑定上下文
+     * @param tableBinderContexts table binder contexts
+     * @return 结果
+     */
     private ModelSegment bindModelSegment(final ModelSegment segment, final SQLStatementBinderContext binderContext,
                                           final Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts) {
         ModelSegment result = new ModelSegment(segment.getStartIndex(), segment.getStopIndex());
@@ -185,6 +227,15 @@ public final class SelectStatementBinder implements SQLStatementBinder<SelectSta
         }
     }
     
+    /**
+     * 上层入口见 {@link #bind}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param binderContext 名称绑定上下文
+     * @param boundFrom 绑定后的来源于
+     * @param tableBinderContexts table binder contexts
+     * @return {@code ProjectionsSegment} 类型的结果
+     */
     private ProjectionsSegment bindProjections(final SelectStatement sqlStatement, final SQLStatementBinderContext binderContext, final TableSegment boundFrom,
                                                final Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts) {
         Collection<String> modelColumnNames = appendModelColumnNames(sqlStatement, binderContext);
@@ -195,6 +246,13 @@ public final class SelectStatementBinder implements SQLStatementBinder<SelectSta
         }
     }
     
+    /**
+     * 上层入口见 {@link #bindProjections}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param binderContext 名称绑定上下文
+     * @return 结果
+     */
     private Collection<String> appendModelColumnNames(final SelectStatement sqlStatement, final SQLStatementBinderContext binderContext) {
         Collection<String> result = new LinkedList<>();
         if (sqlStatement.getModel().isPresent()) {
@@ -227,6 +285,12 @@ public final class SelectStatementBinder implements SQLStatementBinder<SelectSta
         }
     }
     
+    /**
+     * 上层入口见 {@link #appendModelAliasColumnNames}.
+     *
+     * @param modelColumn model column
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<String> getModelColumnName(final ModelColumnSegment modelColumn) {
         if (modelColumn.getAlias().isPresent()) {
             return Optional.of(modelColumn.getAlias().get().getValue());
@@ -234,6 +298,14 @@ public final class SelectStatementBinder implements SQLStatementBinder<SelectSta
         return modelColumn.getExpression() instanceof ColumnSegment ? Optional.of(((ColumnSegment) modelColumn.getExpression()).getIdentifier().getValue()) : Optional.empty();
     }
     
+    /**
+     * 处理 {@code createCurrentTableBinderContexts} 时使用 {@link IdentifierValue}、{@link SimpleTableSegmentBinderContext}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param binderContext 名称绑定上下文
+     * @param boundProjections bound projections
+     * @return 结果
+     */
     private Multimap<CaseInsensitiveString, TableSegmentBinderContext> createCurrentTableBinderContexts(final SelectStatement sqlStatement, final SQLStatementBinderContext binderContext,
                                                                                                         final ProjectionsSegment boundProjections) {
         Multimap<CaseInsensitiveString, TableSegmentBinderContext> result = LinkedHashMultimap.create();
@@ -244,6 +316,15 @@ public final class SelectStatementBinder implements SQLStatementBinder<SelectSta
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #bind}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param binderContext 名称绑定上下文
+     * @param tableBinderContexts table binder contexts
+     * @param outerTableBinderContexts outer table binder contexts
+     * @return 结果
+     */
     private Collection<FunctionSegment> bindTransformSegments(final SelectStatement sqlStatement, final SQLStatementBinderContext binderContext,
                                                               final Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts,
                                                               final Multimap<CaseInsensitiveString, TableSegmentBinderContext> outerTableBinderContexts) {
@@ -254,6 +335,15 @@ public final class SelectStatementBinder implements SQLStatementBinder<SelectSta
         return result;
     }
     
+    /**
+     * 处理 {@code bindWindowSegment} 时使用 {@link WindowSegment}.
+     *
+     * @param segment 语句片段
+     * @param binderContext 名称绑定上下文
+     * @param tableBinderContexts table binder contexts
+     * @param outerTableBinderContexts outer table binder contexts
+     * @return 结果
+     */
     private WindowSegment bindWindowSegment(final WindowSegment segment, final SQLStatementBinderContext binderContext,
                                             final Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts,
                                             final Multimap<CaseInsensitiveString, TableSegmentBinderContext> outerTableBinderContexts) {

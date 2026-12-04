@@ -24,31 +24,35 @@ import org.apache.shardingsphere.infra.spi.annotation.SingletonSPI;
 import java.util.Optional;
 
 /**
+ * 继承 {@link DatabaseTypedSPI}，声明更具体的接口契约。
  * Dialect SQL federation column type converter.
  */
 @SingletonSPI
 public interface DialectSQLFederationColumnTypeConverter extends DatabaseTypedSPI {
     
     /**
+     * 转换列值。
      * Convert column value.
      *
-     * @param columnValue column value
+     * @param columnValue 列值 (column value)
      * @return converted column value
      */
     Object convertColumnValue(Object columnValue);
     
     /**
+     * 转换列类型。
      * Convert column type.
      *
-     * @param sqlTypeName column type
+     * @param sqlTypeName SQL类型名称 (column type)
      * @return converted column type
      */
     int convertColumnType(SqlTypeName sqlTypeName);
     
     /**
+     * 取 {@code Optional.empty} 的返回值作为本次调用结果。
      * Convert column value class.
      *
-     * @param sqlTypeName original SQL type name
+     * @param sqlTypeName SQL类型名称 (original SQL type name)
      * @return actual Java class of the converted value
      */
     default Optional<Class<?>> convertColumnValueClass(final SqlTypeName sqlTypeName) {

@@ -34,6 +34,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.merge.mysql.MySQLShardingDALResultMerger#merge} 构造。调用方可通过 {@link MemoryMergedResult} 的契约使用该实现。
  * Sharding merged result for show table status for MySQL.
  */
 public final class MySQLShardingShowTableStatusMergedResult extends MemoryMergedResult<ShardingRule> {
@@ -43,6 +44,11 @@ public final class MySQLShardingShowTableStatusMergedResult extends MemoryMerged
         super(shardingRule, schema, sqlStatementContext, queryResults);
     }
     
+    /**
+     * 处理 {@code init} 时使用 {@link MemoryQueryResultRow}.
+     *
+     * @see MemoryMergedResult#init
+     */
     @Override
     protected List<MemoryQueryResultRow> init(final ShardingRule shardingRule, final ShardingSphereSchema schema,
                                               final SQLStatementContext sqlStatementContext, final List<QueryResult> queryResults) throws SQLException {
@@ -64,6 +70,12 @@ public final class MySQLShardingShowTableStatusMergedResult extends MemoryMerged
         return new LinkedList<>(memoryQueryResultRows.values());
     }
     
+    /**
+     * 上层入口见 {@link #init}.
+     *
+     * @param row 数据行
+     * @param newRow 新行
+     */
     private void merge(final MemoryQueryResultRow row, final MemoryQueryResultRow newRow) {
         row.setCell(5, sum(row.getCell(5), newRow.getCell(5)));
         row.setCell(7, sum(row.getCell(7), newRow.getCell(7)));
@@ -77,6 +89,13 @@ public final class MySQLShardingShowTableStatusMergedResult extends MemoryMerged
         return null == num1 && null == num2 ? null : getNonNullBigInteger(num1).add(getNonNullBigInteger(num2));
     }
     
+    /**
+     * 满足 {@code null == sum && null == number}时返回 {@code null}.
+     *
+     * @param sum sum
+     * @param number 编号
+     * @return {@code BigInteger} 类型的结果
+     */
     private BigInteger avg(final Object sum, final Object number) {
         if (null == sum && null == number) {
             return null;
@@ -85,6 +104,12 @@ public final class MySQLShardingShowTableStatusMergedResult extends MemoryMerged
         return BigInteger.ZERO.equals(numberBigInteger) ? BigInteger.ZERO : getNonNullBigInteger(sum).divide(numberBigInteger);
     }
     
+    /**
+     * 由 {@link #sum} 和 {@link #avg} 复用该处理步骤.
+     *
+     * @param value 值
+     * @return {@code BigInteger} 类型的结果
+     */
     private BigInteger getNonNullBigInteger(final Object value) {
         return Optional.ofNullable(value).filter(BigInteger.class::isInstance).map(BigInteger.class::cast).orElse(BigInteger.ZERO);
     }

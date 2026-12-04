@@ -21,6 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dal.FromDatabaseSegment;
 
 /**
+ * 解析后的 DistSQL 语句节点 {@code CountRuleStatement}。解析结果中的{@code type} 由这个节点保存。
  * Count rule statement.
  */
 @Getter

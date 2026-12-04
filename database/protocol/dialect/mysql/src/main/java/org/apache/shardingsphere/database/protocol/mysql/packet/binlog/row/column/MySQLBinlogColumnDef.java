@@ -23,6 +23,7 @@ import lombok.Setter;
 import org.apache.shardingsphere.database.protocol.mysql.constant.MySQLBinaryColumnType;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.protocol.mysql.packet.binlog.row.MySQLBinlogTableMapEventPacket#readColumnDefs} 构造。
  * Column definition.
  *
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/classbinary__log_1_1Table__map__event.html">TABLE_MAP_EVENT</a>

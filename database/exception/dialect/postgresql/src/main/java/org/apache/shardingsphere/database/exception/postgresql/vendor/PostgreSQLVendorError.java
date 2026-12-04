@@ -25,6 +25,7 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.vendor.VendorError;
 
 /**
+ * 枚举 {@code PostgreSQLVendorError} 取值。
  * PostgreSQL vendor error.
  *
  * @see <a href="https://www.postgresql.org/docs/12/errcodes-appendix.html">Appendix A. PostgreSQL Error Codes</a>
@@ -74,6 +75,11 @@ public enum PostgreSQLVendorError implements VendorError {
     
     private final String reason;
     
+    /**
+     * 此实现返回固定数值 {@code 0}.
+     *
+     * @see VendorError#getVendorCode
+     */
     @Override
     public int getVendorCode() {
         return 0;

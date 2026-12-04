@@ -38,6 +38,7 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 
 /**
+ * 将 YAML 节点转换为 {@code ShadowRuleConfiguration}，供规则或配置的 Java API 使用。通过 {@link YamlRuleConfigurationSwapper} 的 SPI 描述文件注册。
  * YAML shadow rule configuration swapper.
  */
 public final class YamlShadowRuleConfigurationSwapper implements YamlRuleConfigurationSwapper<YamlShadowRuleConfiguration, ShadowRuleConfiguration> {
@@ -48,6 +49,11 @@ public final class YamlShadowRuleConfigurationSwapper implements YamlRuleConfigu
     
     private final YamlAlgorithmConfigurationSwapper algorithmSwapper = new YamlAlgorithmConfigurationSwapper();
     
+    /**
+     * 将 Java 配置写成对应的 YAML 配置节点.
+     *
+     * @see org.apache.shardingsphere.infra.util.yaml.swapper.YamlConfigurationSwapper#swapToYamlConfiguration
+     */
     @Override
     public YamlShadowRuleConfiguration swapToYamlConfiguration(final ShadowRuleConfiguration data) {
         YamlShadowRuleConfiguration result = new YamlShadowRuleConfiguration();
@@ -73,6 +79,11 @@ public final class YamlShadowRuleConfigurationSwapper implements YamlRuleConfigu
                 .collect(Collectors.toMap(Entry::getKey, entry -> algorithmSwapper.swapToYamlConfiguration(entry.getValue()), (oldValue, currentValue) -> currentValue, LinkedHashMap::new));
     }
     
+    /**
+     * 从 YAML 节点还原对应的 Java 配置对象.
+     *
+     * @see org.apache.shardingsphere.infra.util.yaml.swapper.YamlConfigurationSwapper#swapToObject
+     */
     @Override
     public ShadowRuleConfiguration swapToObject(final YamlShadowRuleConfiguration yamlConfig) {
         ShadowRuleConfiguration result = new ShadowRuleConfiguration();
@@ -90,10 +101,11 @@ public final class YamlShadowRuleConfigurationSwapper implements YamlRuleConfigu
     }
     
     /**
+     * 创建 {@link ShadowDataSourceConfiguration} 作为返回值。
      * Swap a named YAML data source to object.
      *
-     * @param name data source name
-     * @param yamlConfig YAML data source configuration
+     * @param name 名称 (data source name)
+     * @param yamlConfig YAML 配置对象 (YAML data source configuration)
      * @return data source configuration
      */
     public ShadowDataSourceConfiguration swapToDataSource(final String name, final YamlShadowDataSourceConfiguration yamlConfig) {
@@ -129,16 +141,31 @@ public final class YamlShadowRuleConfigurationSwapper implements YamlRuleConfigu
         }
     }
     
+    /**
+     * 匹配的目标类型为 {@code ShadowRuleConfiguration.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<ShadowRuleConfiguration> getTypeClass() {
         return ShadowRuleConfiguration.class;
     }
     
+    /**
+     * 规则在 YAML 中的标签为 {@code "SHADOW"}.
+     *
+     * @see YamlRuleConfigurationSwapper#getRuleTagName
+     */
     @Override
     public String getRuleTagName() {
         return "SHADOW";
     }
     
+    /**
+     * 排序值为 {@code ShadowOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return ShadowOrder.ORDER;

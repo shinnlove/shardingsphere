@@ -35,6 +35,7 @@ import java.util.Collections;
 import java.util.Optional;
 
 /**
+ * 表示 {@code DROP INDEX} 的语句模型。解析结果中的{@code indexes}、{@code ifExists}、{@code simpleTable} 由这个节点保存。
  * Drop index statement.
  */
 @Getter
@@ -52,6 +53,16 @@ public final class DropIndexStatement extends DDLStatement {
     
     private final SQLStatementAttributes attributes;
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param indexes 索引集合
+     * @param ifExists if exists
+     * @param simpleTable simple table
+     * @param algorithmType 算法类型
+     * @param lockTable 锁表
+     */
     @Builder
     private DropIndexStatement(final DatabaseType databaseType, final Collection<IndexSegment> indexes, final boolean ifExists,
                                final SimpleTableSegment simpleTable, final AlgorithmTypeSegment algorithmType, final LockTableSegment lockTable) {
@@ -65,6 +76,7 @@ public final class DropIndexStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get simple table.
      *
      * @return simple table
@@ -74,6 +86,7 @@ public final class DropIndexStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get algorithm type.
      *
      * @return algorithm type
@@ -83,6 +96,7 @@ public final class DropIndexStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get lock table segment.
      *
      * @return lock table segment
@@ -91,13 +105,26 @@ public final class DropIndexStatement extends DDLStatement {
         return Optional.ofNullable(lockTable);
     }
     
+    /**
+     * 扩展 {@link IndexSQLStatementAttribute}，提供 {@code DropIndexIndexSQLStatementAttribute} 的专用实现.
+     */
     private class DropIndexIndexSQLStatementAttribute implements IndexSQLStatementAttribute {
         
+        /**
+         * 取得索引集合.
+         *
+         * @see IndexSQLStatementAttribute#getIndexes
+         */
         @Override
         public Collection<IndexSegment> getIndexes() {
             return indexes;
         }
         
+        /**
+         * 取 {@code Collections.emptyList} 的返回值作为本次调用结果.
+         *
+         * @see IndexSQLStatementAttribute#getIndexColumns
+         */
         @Override
         public Collection<ColumnSegment> getIndexColumns() {
             return Collections.emptyList();

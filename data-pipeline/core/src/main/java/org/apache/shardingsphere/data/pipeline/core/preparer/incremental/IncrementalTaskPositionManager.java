@@ -36,6 +36,7 @@ import java.sql.SQLException;
 import java.util.Optional;
 
 /**
+ * 数据管道中的{@code IncrementalTaskPositionManager}，保存数据库方言类型、{@code dialectPositionManager}。
  * Incremental task position manager.
  */
 @Slf4j
@@ -51,6 +52,7 @@ public final class IncrementalTaskPositionManager {
     }
     
     /**
+     * 取得位置。
      * Get ingest position.
      *
      * @param initialProgress initial job item incremental tasks progress

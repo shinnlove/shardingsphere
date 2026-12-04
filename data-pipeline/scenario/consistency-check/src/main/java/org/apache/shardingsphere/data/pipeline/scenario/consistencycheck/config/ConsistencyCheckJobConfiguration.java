@@ -26,6 +26,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import java.util.Properties;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.scenario.consistencycheck.api.ConsistencyCheckJobAPI#start} 构造。调用方可通过 {@link PipelineJobConfiguration} 的契约使用该实现。
  * Consistency check job configuration.
  */
 @RequiredArgsConstructor
@@ -33,6 +34,7 @@ import java.util.Properties;
 @ToString
 public final class ConsistencyCheckJobConfiguration implements PipelineJobConfiguration {
     
+    /** 作业标识.  */
     private final String jobId;
     
     private final String parentJobId;
@@ -43,6 +45,11 @@ public final class ConsistencyCheckJobConfiguration implements PipelineJobConfig
     
     private final DatabaseType sourceDatabaseType;
     
+    /**
+     * 返回固定值 {@code 1}.
+     *
+     * @see PipelineJobConfiguration#getJobShardingCount
+     */
     @Override
     public int getJobShardingCount() {
         return 1;

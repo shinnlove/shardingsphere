@@ -24,6 +24,7 @@ import java.util.Collections;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.metadata.statistics.builder.dialect.PostgreSQLStatisticsAppender#append} 构造。
  * Schema statistics.
  */
 @Getter
@@ -32,9 +33,10 @@ public final class SchemaStatistics {
     private final Map<String, TableStatistics> tableStatisticsMap = Collections.synchronizedMap(new CaseInsensitiveMap<>());
     
     /**
+     * 取 {@code tableStatisticsMap.get} 的返回值作为本次调用结果。
      * Get table statistics.
      *
-     * @param tableName tableName table name
+     * @param tableName 表名 (tableName table name)
      * @return table statistics
      */
     public TableStatistics getTableStatistics(final String tableName) {
@@ -42,9 +44,10 @@ public final class SchemaStatistics {
     }
     
     /**
+     * 将调用交给 {@code tableStatisticsMap.put}。
      * Add table statistics.
      *
-     * @param tableName table name
+     * @param tableName 表名 (table name)
      * @param tableStatistics table statistics
      */
     public void putTableStatistics(final String tableName, final TableStatistics tableStatistics) {
@@ -52,18 +55,20 @@ public final class SchemaStatistics {
     }
     
     /**
+     * 将调用交给 {@code tableStatisticsMap.remove}。
      * Remove table statistics.
      *
-     * @param tableName table name
+     * @param tableName 表名 (table name)
      */
     public void removeTableStatistics(final String tableName) {
         tableStatisticsMap.remove(tableName);
     }
     
     /**
+     * 取 {@code tableStatisticsMap.containsKey} 的返回值作为本次调用结果。
      * Judge whether contains table statistics.
      *
-     * @param tableName table name
+     * @param tableName 表名 (table name)
      * @return contains table statistics or not
      */
     public boolean containsTableStatistics(final String tableName) {

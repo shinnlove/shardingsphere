@@ -23,6 +23,7 @@ import org.apache.shardingsphere.mode.node.path.NodePath;
 import org.apache.shardingsphere.mode.node.path.NodePathEntity;
 
 /**
+ * 运行模式与元数据治理中的{@code TableCoordinatorNodePath}，保存{@code qualifiedTableName}。
  * Table coordinator node path.
  */
 @NodePathEntity("/states/coordinator/schemas/table/${qualifiedTableName}")

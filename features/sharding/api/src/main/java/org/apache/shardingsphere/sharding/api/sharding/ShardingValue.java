@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.sharding.api.sharding;
 
 /**
+ * 定义 数据分片中的扩展契约。可从实现 {@link org.apache.shardingsphere.sharding.api.sharding.hint.HintShardingValue} 进入具体处理。
  * Sharding value.
  */
 public interface ShardingValue {

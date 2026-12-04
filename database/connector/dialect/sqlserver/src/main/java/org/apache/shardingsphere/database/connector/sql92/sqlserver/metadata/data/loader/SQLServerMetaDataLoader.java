@@ -42,6 +42,7 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 
 /**
+ * 通过 {@link DialectMetaDataLoader} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "SQLServer"}。
  * Meta data loader for SQLServer.
  */
 public final class SQLServerMetaDataLoader implements DialectMetaDataLoader {
@@ -68,6 +69,11 @@ public final class SQLServerMetaDataLoader implements DialectMetaDataLoader {
     
     private static final int HIDDEN_COLUMN_START_MAJOR_VERSION = 15;
     
+    /**
+     * 本方法包含 {@link TableMetaData}、{@link SchemaMetaData} 的构造逻辑.
+     *
+     * @see DialectMetaDataLoader#load
+     */
     @Override
     public Collection<SchemaMetaData> load(final MetaDataLoaderMaterial material) throws SQLException {
         Collection<TableMetaData> tableMetaDataList = new LinkedList<>();
@@ -84,6 +90,14 @@ public final class SQLServerMetaDataLoader implements DialectMetaDataLoader {
         return Collections.singleton(new SchemaMetaData(material.getDefaultSchemaName(), tableMetaDataList));
     }
     
+    /**
+     * 上层入口见 {@link #load}.
+     *
+     * @param dataSource 数据源
+     * @param tableNames 参与语句的表名集合
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Collection<String> loadViewNames(final DataSource dataSource, final Collection<String> tableNames) throws SQLException {
         Collection<String> result = new LinkedList<>();
         try (
@@ -102,6 +116,14 @@ public final class SQLServerMetaDataLoader implements DialectMetaDataLoader {
         return String.format(VIEW_META_DATA_SQL, tableNames.stream().map(each -> String.format("'%s'", each)).collect(Collectors.joining(",")));
     }
     
+    /**
+     * 加载列元数据映射.
+     *
+     * @param dataSource 数据源
+     * @param tables 表集合
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Map<String, Collection<ColumnMetaData>> loadColumnMetaDataMap(final DataSource dataSource, final Collection<String> tables) throws SQLException {
         Map<String, Collection<ColumnMetaData>> result = new HashMap<>();
         try (
@@ -121,6 +143,14 @@ public final class SQLServerMetaDataLoader implements DialectMetaDataLoader {
         return result;
     }
     
+    /**
+     * 加载列元数据.
+     *
+     * @param resultSet JDBC 结果集
+     * @param databaseMetaData 数据库元数据
+     * @return {@code ColumnMetaData} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private ColumnMetaData loadColumnMetaData(final ResultSet resultSet, final DatabaseMetaData databaseMetaData) throws SQLException {
         String columnName = resultSet.getString("COLUMN_NAME");
         String dataType = resultSet.getString("DATA_TYPE");
@@ -133,6 +163,14 @@ public final class SQLServerMetaDataLoader implements DialectMetaDataLoader {
         return new ColumnMetaData(columnName, DataTypeRegistry.getDataType(getDatabaseType(), dataType).orElse(Types.OTHER), primaryKey, generated, caseSensitive, isVisible, false, isNullable);
     }
     
+    /**
+     * 取得表元数据SQL.
+     *
+     * @param tables 表集合
+     * @param databaseMetaData 数据库元数据
+     * @return 表元数据SQL
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private String getTableMetaDataSQL(final Collection<String> tables, final DatabaseMetaData databaseMetaData) throws SQLException {
         StringBuilder stringBuilder = new StringBuilder(24);
         if (versionContainsHiddenColumn(databaseMetaData)) {
@@ -146,6 +184,14 @@ public final class SQLServerMetaDataLoader implements DialectMetaDataLoader {
         return databaseMetaData.getDatabaseMajorVersion() >= HIDDEN_COLUMN_START_MAJOR_VERSION;
     }
     
+    /**
+     * 加载索引元数据.
+     *
+     * @param dataSource 数据源
+     * @param tableNames 参与语句的表名集合
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Map<String, Collection<IndexMetaData>> loadIndexMetaData(final DataSource dataSource, final Collection<String> tableNames) throws SQLException {
         Map<String, Map<String, IndexMetaData>> tableToIndex = new HashMap<>();
         try (
@@ -176,10 +222,21 @@ public final class SQLServerMetaDataLoader implements DialectMetaDataLoader {
         return result;
     }
     
+    /**
+     * 取得索引元数据SQL.
+     *
+     * @param tableNames 参与语句的表名集合
+     * @return 索引元数据SQL
+     */
     private String getIndexMetaDataSQL(final Collection<String> tableNames) {
         return String.format(INDEX_META_DATA_SQL, tableNames.stream().map(each -> String.format("'%s'", each)).collect(Collectors.joining(",")));
     }
     
+    /**
+     * 适用的数据库方言为 {@code "SQLServer"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "SQLServer";

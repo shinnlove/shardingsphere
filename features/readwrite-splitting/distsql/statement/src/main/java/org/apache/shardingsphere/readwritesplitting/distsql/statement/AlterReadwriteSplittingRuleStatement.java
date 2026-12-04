@@ -25,6 +25,7 @@ import org.apache.shardingsphere.readwritesplitting.distsql.segment.ReadwriteSpl
 import java.util.Collection;
 
 /**
+ * 读写分离中的{@code AlterReadwriteSplittingRuleStatement}，保存已启用的规则。
  * Alter readwrite-splitting rule statement.
  */
 @RequiredArgsConstructor

@@ -24,6 +24,7 @@ import org.apache.shardingsphere.database.protocol.mysql.packet.MySQLPacket;
 import org.apache.shardingsphere.database.protocol.mysql.payload.MySQLPacketPayload;
 
 /**
+ * 表示 {@code MySQLOK} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * OK packet protocol for MySQL.
  * 
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/page_protocol_basic_ok_packet.html">OK Packet</a>
@@ -55,6 +56,11 @@ public final class MySQLOKPacket extends MySQLPacket {
         this(affectedRows, lastInsertId, statusFlag, 0, "");
     }
     
+    /**
+     * 由 {@code payload.readIntLenenc()} 初始化 {@code affectedRows}.
+     *
+     * @param payload 协议负载
+     */
     public MySQLOKPacket(final MySQLPacketPayload payload) {
         Preconditions.checkArgument(HEADER == payload.readInt1(), "Header of MySQL OK packet must be `0x00`.");
         affectedRows = payload.readIntLenenc();
@@ -64,6 +70,11 @@ public final class MySQLOKPacket extends MySQLPacket {
         info = payload.readStringEOF();
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final MySQLPacketPayload payload) {
         payload.writeInt1(HEADER);

@@ -20,12 +20,18 @@ package org.apache.shardingsphere.data.pipeline.core.exception.job;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 在 数据管道 路径上报告 {@code PipelineJobCreationWithInvalidShardingCount} 错误。可从 {@link org.apache.shardingsphere.data.pipeline.core.job.service.PipelineJobManager#start} 的构造位置查看触发条件。
  * Pipeline job creation with invalid sharding count exception.
  */
 public final class PipelineJobCreationWithInvalidShardingCountException extends PipelineJobException {
     
     private static final long serialVersionUID = 5829502315976905271L;
     
+    /**
+     * 以 {@code XOpenSQLState.CHECK_OPTION_VIOLATION} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param jobId 作业标识
+     */
     public PipelineJobCreationWithInvalidShardingCountException(final String jobId) {
         super(XOpenSQLState.CHECK_OPTION_VIOLATION, 2, String.format("Sharding count of job '%s' is 0.", jobId));
     }

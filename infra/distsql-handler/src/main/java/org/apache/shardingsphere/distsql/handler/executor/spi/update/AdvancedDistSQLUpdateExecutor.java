@@ -20,6 +20,7 @@ package org.apache.shardingsphere.distsql.handler.executor.spi.update;
 import org.apache.shardingsphere.distsql.statement.DistSQLStatement;
 
 /**
+ * 在 DistSQL 更新阶段由 {@code AdvancedDistSQLUpdateExecutor} 执行请求。
  * Advanced DistSQL update executor.
  * 
  * @param <T> type of DistSQL statement

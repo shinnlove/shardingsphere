@@ -32,19 +32,32 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.ddl.cursor.Di
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.FetchStatement;
 
 /**
+ * 识别 {@code ShardingFetchDirection} 对应的改写位置，向 SQL 改写上下文提供替换或插入所需的标记。可在 {@link org.apache.shardingsphere.sharding.rewrite.token.ShardingTokenGenerateBuilder#getSQLTokenGenerators}
+ * 查看构造位置。
  * Sharding fetch direction token generator.
  */
 @HighFrequencyInvocation
 @Setter
 public final class ShardingFetchDirectionTokenGenerator implements OptionalSQLTokenGenerator<CursorHeldSQLStatementContext>, ConnectionContextAware {
     
+    /** 连接级上下文.  */
     private ConnectionContext connectionContext;
     
+    /**
+     * 判定当前语句片段是否需要生成本类负责的改写标记.
+     *
+     * @see org.apache.shardingsphere.infra.rewrite.sql.token.common.generator.SQLTokenGenerator#isGenerateSQLToken
+     */
     @Override
     public boolean isGenerateSQLToken(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext.getSqlStatement() instanceof FetchStatement;
     }
     
+    /**
+     * 生成改写标记.
+     *
+     * @see OptionalSQLTokenGenerator#generateSQLToken
+     */
     @Override
     public SQLToken generateSQLToken(final CursorHeldSQLStatementContext sqlStatementContext) {
         FetchStatement fetchStatement = (FetchStatement) sqlStatementContext.getSqlStatement();

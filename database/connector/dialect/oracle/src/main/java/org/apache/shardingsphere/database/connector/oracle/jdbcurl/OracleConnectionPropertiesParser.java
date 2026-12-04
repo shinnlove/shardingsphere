@@ -30,6 +30,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
+ * 通过 {@link ConnectionPropertiesParser} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "Oracle"}。
  * Connection properties parser of Oracle.
  */
 public final class OracleConnectionPropertiesParser implements ConnectionPropertiesParser {
@@ -48,6 +49,11 @@ public final class OracleConnectionPropertiesParser implements ConnectionPropert
     private static final Pattern CONNECT_DESCRIPTOR_URL_PATTERN = Pattern.compile(
             "jdbc:oracle:(thin|oci|kprb):@[(\\w\\s=)]+HOST\\s*=\\s*(\\[[^]]+\\]|[\\w\\-\\.]+).*PORT\\s*=\\s*(\\d+).*SERVICE_NAME\\s*=\\s*([\\w\\.]+)\\).*\\)");
     
+    /**
+     * 本方法包含 {@link StandardJdbcUrlParser}、{@link UnrecognizedDatabaseURLException} 的构造逻辑.
+     *
+     * @see ConnectionPropertiesParser#parse
+     */
     @Override
     public ConnectionProperties parse(final String url, final String username, final String catalog) {
         String urlWithoutQuery = url.contains(QUERY_DELIMITER) ? url.substring(0, url.indexOf(QUERY_DELIMITER)) : url;
@@ -81,6 +87,14 @@ public final class OracleConnectionPropertiesParser implements ConnectionPropert
         return true;
     }
     
+    /**
+     * 处理 {@code getThinConnectionProperties} 时使用 {@link ConnectionProperties}.
+     *
+     * @param username 用户名
+     * @param matcher matcher
+     * @param queryProps 配置属性
+     * @return {@code ConnectionProperties} 类型的结果
+     */
     private ConnectionProperties getThinConnectionProperties(final String username, final Matcher matcher, final Properties queryProps) {
         String serviceName = null == matcher.group(5) ? matcher.group(6) : matcher.group(5);
         String hostname = matcher.group(3);
@@ -88,12 +102,25 @@ public final class OracleConnectionPropertiesParser implements ConnectionPropert
                 Strings.isNullOrEmpty(matcher.group(4)) ? DEFAULT_PORT : Integer.parseInt(matcher.group(4)), serviceName, username, queryProps);
     }
     
+    /**
+     * 处理 {@code getStandardConnectionProperties} 时使用 {@link ConnectionProperties}.
+     *
+     * @param username 用户名
+     * @param matcher matcher
+     * @param queryProps 配置属性
+     * @return {@code ConnectionProperties} 类型的结果
+     */
     private ConnectionProperties getStandardConnectionProperties(final String username, final Matcher matcher, final Properties queryProps) {
         String hostname = matcher.group(2);
         return new ConnectionProperties(hostname.startsWith("[") ? hostname.substring(1, hostname.length() - 1) : hostname,
                 Integer.parseInt(matcher.group(3)), matcher.group(4), username, queryProps);
     }
     
+    /**
+     * 适用的数据库方言为 {@code "Oracle"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "Oracle";

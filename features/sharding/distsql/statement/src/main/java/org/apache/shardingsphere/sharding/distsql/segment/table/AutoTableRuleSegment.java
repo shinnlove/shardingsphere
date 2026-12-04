@@ -26,6 +26,7 @@ import org.apache.shardingsphere.sharding.distsql.segment.strategy.KeyGenerateSt
 import java.util.Collection;
 
 /**
+ * 数据分片中的{@code AutoTableRuleSegment}，保存{@code shardingColumn}、{@code shardingAlgorithmSegment}。
  * Auto table rule segment.
  */
 @Getter

@@ -20,6 +20,7 @@ package org.apache.shardingsphere.infra.util.eventbus;
 import com.google.common.eventbus.EventBus;
 
 /**
+ * {@code EventBusContext}，保存{@code eventBus}。
  * Event bus context.
  */
 public final class EventBusContext {
@@ -27,6 +28,7 @@ public final class EventBusContext {
     private final EventBus eventBus = new EventBus();
     
     /**
+     * 将调用交给 {@code eventBus.register}。
      * Register event subscriber.
      *
      * @param subscriber event subscriber
@@ -36,9 +38,10 @@ public final class EventBusContext {
     }
     
     /**
+     * 将调用交给 {@code eventBus.post}。
      * Post event.
      *
-     * @param event event
+     * @param event 事件 (event)
      */
     public void post(final Object event) {
         eventBus.post(event);

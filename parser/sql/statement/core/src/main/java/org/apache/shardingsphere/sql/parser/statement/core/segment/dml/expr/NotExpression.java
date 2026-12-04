@@ -21,20 +21,28 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 在语法树中表示 {@code NOT EXPRESSION} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Not expression.
  */
 @RequiredArgsConstructor
 @Getter
 public final class NotExpression implements ExpressionSegment {
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     private final ExpressionSegment expression;
     
     private final Boolean notSign;
     
+    /**
+     * 取 {@code expression.getText} 的返回值作为本次调用结果.
+     *
+     * @see ExpressionSegment#getText
+     */
     @Override
     public String getText() {
         return expression.getText();

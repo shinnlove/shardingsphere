@@ -22,10 +22,16 @@ import org.apache.shardingsphere.infra.util.yaml.swapper.YamlConfigurationSwappe
 import org.apache.shardingsphere.infra.yaml.schema.pojo.YamlShardingSphereConstraint;
 
 /**
+ * 将 YAML 节点转换为 {@code ShardingSphereConstraint}，供规则或配置的 Java API 使用。
  * YAML constraint swapper.
  */
 public final class YamlConstraintSwapper implements YamlConfigurationSwapper<YamlShardingSphereConstraint, ShardingSphereConstraint> {
     
+    /**
+     * 将 Java 配置写成对应的 YAML 配置节点.
+     *
+     * @see YamlConfigurationSwapper#swapToYamlConfiguration
+     */
     @Override
     public YamlShardingSphereConstraint swapToYamlConfiguration(final ShardingSphereConstraint data) {
         YamlShardingSphereConstraint result = new YamlShardingSphereConstraint();
@@ -34,6 +40,11 @@ public final class YamlConstraintSwapper implements YamlConfigurationSwapper<Yam
         return result;
     }
     
+    /**
+     * 创建 {@link ShardingSphereConstraint} 作为返回值.
+     *
+     * @see YamlConfigurationSwapper#swapToObject
+     */
     @Override
     public ShardingSphereConstraint swapToObject(final YamlShardingSphereConstraint yamlConfig) {
         return new ShardingSphereConstraint(yamlConfig.getName(), yamlConfig.getReferencedTableName());

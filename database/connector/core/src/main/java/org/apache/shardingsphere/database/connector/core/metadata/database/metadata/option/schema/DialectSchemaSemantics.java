@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.database.connector.core.metadata.database.metadata.option.schema;
 
 /**
+ * 枚举 数据库方言适配中的{@code DialectSchemaSemantics} 取值。
  * Dialect schema semantics.
  */
 public enum DialectSchemaSemantics {

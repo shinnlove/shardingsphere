@@ -41,6 +41,7 @@ import java.util.Collection;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.rewrite.SQLRewriteEntry#createSQLRewriteContext} 创建，用于在该次处理过程中传递上下文。
  * SQL rewrite context.
  */
 @Getter
@@ -48,10 +49,12 @@ public final class SQLRewriteContext {
     
     private final ShardingSphereDatabase database;
     
+    /** 已绑定的语句上下文.  */
     private final SQLStatementContext sqlStatementContext;
     
     private final String sql;
     
+    /** 参数列表.  */
     private final List<Object> parameters;
     
     private final ParameterBuilder parameterBuilder;
@@ -61,8 +64,15 @@ public final class SQLRewriteContext {
     @Getter(AccessLevel.NONE)
     private final SQLTokenGenerators sqlTokenGenerators = new SQLTokenGenerators();
     
+    /** 连接级上下文.  */
     private final ConnectionContext connectionContext;
     
+    /**
+     * 由 {@code queryContext.getSqlStatementContext()} 初始化 {@code sqlStatementContext}.
+     *
+     * @param database 数据库
+     * @param queryContext 本次查询的语句、实参及连接上下文
+     */
     public SQLRewriteContext(final ShardingSphereDatabase database, final QueryContext queryContext) {
         this.database = database;
         sqlStatementContext = queryContext.getSqlStatementContext();
@@ -72,10 +82,22 @@ public final class SQLRewriteContext {
         parameterBuilder = containsGroupedParameter(sqlStatementContext) ? buildGroupedParameterBuilder(sqlStatementContext) : new StandardParameterBuilder(parameters);
     }
     
+    /**
+     * 取 {@code containsInsertValues} 的返回值作为本次调用结果.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @return 条件满足时返回 true
+     */
     private boolean containsGroupedParameter(final SQLStatementContext sqlStatementContext) {
         return containsInsertValues(sqlStatementContext);
     }
     
+    /**
+     * 处理 {@code buildGroupedParameterBuilder} 时使用 {@link GroupedParameterBuilder}.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @return {@code GroupedParameterBuilder} 类型的结果
+     */
     private GroupedParameterBuilder buildGroupedParameterBuilder(final SQLStatementContext sqlStatementContext) {
         List<List<Object>> groupedParams = new ArrayList<>();
         List<Object> beforeGenericParams = new ArrayList<>();
@@ -98,6 +120,12 @@ public final class SQLRewriteContext {
         return new GroupedParameterBuilder(groupedParams, beforeGenericParams, afterGenericParams);
     }
     
+    /**
+     * 上层入口见 {@link #buildGroupedParameterBuilder}.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param beforeGenericParams before generic params
+     */
     private void appendDefaultValuesBeforeParameters(final InsertStatementContext sqlStatementContext, final Collection<Object> beforeGenericParams) {
         int tableStartIndex = sqlStatementContext.getSqlStatement().getTable().get().getStartIndex();
         for (ParameterMarkerSegment each : sqlStatementContext.getSqlStatement().getParameterMarkers()) {
@@ -107,6 +135,12 @@ public final class SQLRewriteContext {
         }
     }
     
+    /**
+     * 上层入口见 {@link #buildGroupedParameterBuilder}.
+     *
+     * @param insertStatementContext 插入语句上下文
+     * @param afterGenericParams after generic params
+     */
     private void appendOnConflictTargetParameters(final InsertStatementContext insertStatementContext, final List<Object> afterGenericParams) {
         if (!insertStatementContext.getSqlStatement().getOnDuplicateKeyColumns().isPresent()) {
             return;
@@ -131,6 +165,12 @@ public final class SQLRewriteContext {
         }
     }
     
+    /**
+     * 满足 {@code !(sqlStatementContext instanceof InsertStatementContext)}时返回 {@code false}.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @return 条件满足时返回 true
+     */
     private boolean containsInsertValues(final SQLStatementContext sqlStatementContext) {
         if (!(sqlStatementContext instanceof InsertStatementContext)) {
             return false;
@@ -148,6 +188,7 @@ public final class SQLRewriteContext {
     }
     
     /**
+     * 将调用交给 {@code sqlTokens.addAll}。
      * Generate SQL tokens.
      */
     public void generateSQLTokens() {

@@ -27,6 +27,7 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
+ * 报告 {@code ShardingSphereSQL} 错误。
  * ShardingSphere SQL exception.
  */
 public abstract class ShardingSphereSQLException extends ShardingSphereExternalException {
@@ -53,10 +54,24 @@ public abstract class ShardingSphereSQLException extends ShardingSphereExternalE
         vendorCode = typeOffset * 10000 + errorCode;
     }
     
+    /**
+     * 取得消息.
+     *
+     * @param reason reason
+     * @param cause cause
+     * @return 消息
+     */
     private static String getMessage(final String reason, final Exception cause) {
         return null == cause ? reason : String.format("%s%sMore details: %s", reason, System.lineSeparator(), cause);
     }
     
+    /**
+     * {@code reason}为空时返回 {@code null}.
+     *
+     * @param reason reason
+     * @param messageArgs message args
+     * @return {@code String} 类型的结果
+     */
     private static String formatMessage(final String reason, final Object[] messageArgs) {
         if (null == reason) {
             return null;
@@ -73,6 +88,7 @@ public abstract class ShardingSphereSQLException extends ShardingSphereExternalE
     }
     
     /**
+     * 创建 {@code SQLException} 作为返回值。
      * To SQL exception.
      *
      * @return SQL exception

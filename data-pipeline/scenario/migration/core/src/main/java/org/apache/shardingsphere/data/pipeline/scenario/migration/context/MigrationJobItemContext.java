@@ -43,16 +43,19 @@ import java.util.LinkedList;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.scenario.migration.MigrationJobExecutorCallback#buildJobItemContext} 创建，用于在该次处理过程中传递上下文。
  * Migration job item context.
  */
 @Getter
 @Setter
 public final class MigrationJobItemContext implements TransmissionJobItemContext {
     
+    /** 作业标识.  */
     private final String jobId;
     
     private final int shardingItem;
     
+    /** 数据源名称.  */
     private final String dataSourceName;
     
     private volatile boolean stopping;
@@ -93,6 +96,16 @@ public final class MigrationJobItemContext implements TransmissionJobItemContext
         }
     };
     
+    /**
+     * 由 {@code jobConfig.getJobId()} 初始化 {@code jobId}.
+     *
+     * @param jobConfig 作业配置
+     * @param shardingItem 分片条目
+     * @param initProgress 初始化进度
+     * @param jobProcessContext job process context
+     * @param taskConfig 任务配置
+     * @param dataSourceManager data source manager
+     */
     public MigrationJobItemContext(final MigrationJobConfiguration jobConfig, final int shardingItem, final TransmissionJobItemProgress initProgress,
                                    final TransmissionProcessContext jobProcessContext, final MigrationTaskConfiguration taskConfig, final PipelineDataSourceManager dataSourceManager) {
         this.jobConfig = jobConfig;
@@ -110,6 +123,7 @@ public final class MigrationJobItemContext implements TransmissionJobItemContext
     }
     
     /**
+     * 取 {@code sourceDataSourceLazyInitializer.get} 的返回值作为本次调用结果。
      * Get source data source.
      *
      * @return source data source
@@ -119,18 +133,29 @@ public final class MigrationJobItemContext implements TransmissionJobItemContext
         return sourceDataSourceLazyInitializer.get();
     }
     
+    /**
+     * 取 {@code sourceMetaDataLoaderLazyInitializer.get} 的返回值作为本次调用结果.
+     *
+     * @see TransmissionJobItemContext#getSourceMetaDataLoader
+     */
     @Override
     @SneakyThrows(ConcurrentException.class)
     public PipelineTableMetaDataLoader getSourceMetaDataLoader() {
         return sourceMetaDataLoaderLazyInitializer.get();
     }
     
+    /**
+     * 创建 {@link PipelineDataSourceSink} 作为返回值.
+     *
+     * @see TransmissionJobItemContext#getSink
+     */
     @Override
     public PipelineSink getSink() {
         return new PipelineDataSourceSink(taskConfig.getImporterConfig(), dataSourceManager);
     }
     
     /**
+     * 最终按 {@code jobConfig.getSourceDatabaseType() == jobConfig.getTargetDatabaseType()} 判断。
      * Is source and target database the same or not.
      *
      * @return true if source and target database the same, otherwise false
@@ -139,22 +164,40 @@ public final class MigrationJobItemContext implements TransmissionJobItemContext
         return jobConfig.getSourceDatabaseType() == jobConfig.getTargetDatabaseType();
     }
     
+    /**
+     * 此方法实现 {@link org.apache.shardingsphere.data.pipeline.core.job.progress.listener.PipelineJobProgressListener#onProgressUpdated} 定义的契约.
+     */
     @Override
     public void onProgressUpdated(final PipelineJobUpdateProgress updateProgress) {
         processedRecordsCount.addAndGet(updateProgress.getProcessedRecordsCount());
         PipelineJobProgressPersistService.notifyPersist(jobId, shardingItem);
     }
     
+    /**
+     * 取 {@code processedRecordsCount.get} 的返回值作为本次调用结果.
+     *
+     * @see TransmissionJobItemContext#getProcessedRecordsCount
+     */
     @Override
     public long getProcessedRecordsCount() {
         return processedRecordsCount.get();
     }
     
+    /**
+     * 将调用交给 {@code inventoryRecordsCount.addAndGet}.
+     *
+     * @see TransmissionJobItemContext#updateInventoryRecordsCount
+     */
     @Override
     public void updateInventoryRecordsCount(final long recordsCount) {
         inventoryRecordsCount.addAndGet(recordsCount);
     }
     
+    /**
+     * 取 {@code inventoryRecordsCount.get} 的返回值作为本次调用结果.
+     *
+     * @see TransmissionJobItemContext#getInventoryRecordsCount
+     */
     @Override
     public long getInventoryRecordsCount() {
         return inventoryRecordsCount.get();

@@ -35,6 +35,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.rewrite.SQLRewriteEntry#rewrite} 构造。
  * Generic SQL rewrite engine.
  */
 @RequiredArgsConstructor
@@ -47,10 +48,11 @@ public final class GenericSQLRewriteEngine {
     private final RuleMetaData globalRuleMetaData;
     
     /**
+     * 本方法包含 {@link SQLBuilderEngine}、{@link GenericSQLRewriteResult}、{@link SQLRewriteUnit} 的构造逻辑。
      * Rewrite SQL and parameters.
      *
-     * @param sqlRewriteContext SQL rewrite context
-     * @param queryContext query context
+     * @param sqlRewriteContext 本次 SQL 的改写上下文 (SQL rewrite context)
+     * @param queryContext 本次查询的语句、实参及连接上下文 (query context)
      * @return SQL rewrite result
      */
     public GenericSQLRewriteResult rewrite(final SQLRewriteContext sqlRewriteContext, final QueryContext queryContext) {

@@ -92,6 +92,7 @@ import java.util.Collections;
 import java.util.LinkedList;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitCreateTable} 处理 {@code CreateTable} 语法分支。
  * DDL statement visitor for Firebird.
  */
 public final class FirebirdDDLStatementVisitor extends FirebirdStatementVisitor implements DDLStatementVisitor {
@@ -100,6 +101,9 @@ public final class FirebirdDDLStatementVisitor extends FirebirdStatementVisitor 
         super(databaseType);
     }
     
+    /**
+     * 访问 {@code CreateTable} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitCreateTable(final CreateTableContext ctx) {
@@ -120,6 +124,9 @@ public final class FirebirdDDLStatementVisitor extends FirebirdStatementVisitor 
                 .build();
     }
     
+    /**
+     * 访问 {@code CreateDefinitionClause} 语法节点，构造 {@code CollectionValue}.
+     */
     @Override
     public ASTNode visitCreateDefinitionClause(final CreateDefinitionClauseContext ctx) {
         CollectionValue<CreateDefinitionSegment> result = new CollectionValue<>();
@@ -137,6 +144,9 @@ public final class FirebirdDDLStatementVisitor extends FirebirdStatementVisitor 
         return result;
     }
     
+    /**
+     * 访问 {@code ColumnDefinition} 语法节点，构造 {@code ColumnDefinitionSegment}.
+     */
     @Override
     public ASTNode visitColumnDefinition(final ColumnDefinitionContext ctx) {
         ColumnSegment column = (ColumnSegment) visit(ctx.columnName());
@@ -152,21 +162,33 @@ public final class FirebirdDDLStatementVisitor extends FirebirdStatementVisitor 
         return result;
     }
     
+    /**
+     * 访问 {@code CheckConstraintDefinition} 语法节点，构造 {@code ConstraintDefinitionSegment}.
+     */
     @Override
     public ASTNode visitCheckConstraintDefinition(final CheckConstraintDefinitionContext ctx) {
         return new ConstraintDefinitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex());
     }
     
+    /**
+     * 访问 {@code AddConstraintSpecification} 语法节点，构造 {@code AddConstraintDefinitionSegment}.
+     */
     @Override
     public ASTNode visitAddConstraintSpecification(final AddConstraintSpecificationContext ctx) {
         return new AddConstraintDefinitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (ConstraintDefinitionSegment) visit(ctx.constraintDefinition()));
     }
     
+    /**
+     * 访问 {@code DropConstraintSpecification} 语法节点，构造 {@code DropConstraintDefinitionSegment}.
+     */
     @Override
     public ASTNode visitDropConstraintSpecification(final DropConstraintSpecificationContext ctx) {
         return new DropConstraintDefinitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (ConstraintSegment) visit(ctx.constraintName()));
     }
     
+    /**
+     * 访问 {@code ConstraintDefinition} 语法节点，构造 {@code ConstraintDefinitionSegment}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitConstraintDefinition(final ConstraintDefinitionContext ctx) {
@@ -187,11 +209,17 @@ public final class FirebirdDDLStatementVisitor extends FirebirdStatementVisitor 
         return result;
     }
     
+    /**
+     * 访问 {@code ConstraintName} 语法节点，构造 {@code ConstraintSegment}.
+     */
     @Override
     public ASTNode visitConstraintName(final ConstraintNameContext ctx) {
         return new ConstraintSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (IdentifierValue) visit(ctx.identifier()));
     }
     
+    /**
+     * 访问 {@code AlterTable} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitAlterTable(final AlterTableContext ctx) {
@@ -212,11 +240,17 @@ public final class FirebirdDDLStatementVisitor extends FirebirdStatementVisitor 
         return result.build();
     }
     
+    /**
+     * 访问 {@code AlterDomain} 语法节点，构造 {@code AlterDomainStatement}.
+     */
     @Override
     public ASTNode visitAlterDomain(final AlterDomainContext ctx) {
         return new AlterDomainStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterDefinitionClause} 语法节点，构造 {@code CollectionValue}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitAlterDefinitionClause(final AlterDefinitionClauseContext ctx) {
@@ -239,6 +273,9 @@ public final class FirebirdDDLStatementVisitor extends FirebirdStatementVisitor 
         return result;
     }
     
+    /**
+     * 访问 {@code AddColumnSpecification} 语法节点，构造 {@code CollectionValue}、{@code AddColumnDefinitionSegment}.
+     */
     @Override
     public ASTNode visitAddColumnSpecification(final AddColumnSpecificationContext ctx) {
         CollectionValue<AddColumnDefinitionSegment> result = new CollectionValue<>();
@@ -249,6 +286,9 @@ public final class FirebirdDDLStatementVisitor extends FirebirdStatementVisitor 
         return result;
     }
     
+    /**
+     * 访问 {@code ModifyColumnSpecification} 语法节点，构造 {@code ColumnDefinitionSegment}、{@code ModifyColumnDefinitionSegment}.
+     */
     @Override
     public ASTNode visitModifyColumnSpecification(final ModifyColumnSpecificationContext ctx) {
         // TODO visit pk and table ref
@@ -259,22 +299,37 @@ public final class FirebirdDDLStatementVisitor extends FirebirdStatementVisitor 
         return new ModifyColumnDefinitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), columnDefinition);
     }
     
+    /**
+     * 访问 {@code DropColumnSpecification} 语法节点，构造 {@code DropColumnDefinitionSegment}.
+     */
     @Override
     public ASTNode visitDropColumnSpecification(final DropColumnSpecificationContext ctx) {
         return new DropColumnDefinitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), Collections.singleton((ColumnSegment) visit(ctx.columnName())));
     }
     
+    /**
+     * 访问 {@code DropTable} 语法节点，构造 {@code DropTableStatement}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitDropTable(final DropTableContext ctx) {
         return new DropTableStatement(getDatabaseType(), ((CollectionValue<SimpleTableSegment>) visit(ctx.tableNames())).getValue(), false, false);
     }
     
+    /**
+     * 访问 {@code CreateDatabase} 语法节点，构造 {@code CreateDatabaseStatement}.
+     */
     @Override
     public ASTNode visitCreateDatabase(final CreateDatabaseContext ctx) {
         return new CreateDatabaseStatement(getDatabaseType(), extractDatabaseName(ctx.STRING_().getText()), false);
     }
     
+    /**
+     * 提取逻辑数据库名称.
+     *
+     * @param filespec filespec
+     * @return {@code String} 类型的结果
+     */
     private String extractDatabaseName(final String filespec) {
         String result = filespec.substring(1, filespec.length() - 1);
         int separatorIndex = Math.max(Math.max(result.lastIndexOf('/'), result.lastIndexOf('\\')), result.lastIndexOf(':'));
@@ -283,56 +338,89 @@ public final class FirebirdDDLStatementVisitor extends FirebirdStatementVisitor 
         return extensionIndex > 0 ? result.substring(0, extensionIndex) : result;
     }
     
+    /**
+     * 访问 {@code DropDatabase} 语法节点，构造 {@code DropDatabaseStatement}.
+     */
     @Override
     public ASTNode visitDropDatabase(final DropDatabaseContext ctx) {
         return new DropDatabaseStatement(getDatabaseType(), null, false);
     }
     
+    /**
+     * 访问 {@code CreateFunction} 语法节点，构造 {@code CreateFunctionStatement}.
+     */
     @Override
     public ASTNode visitCreateFunction(final CreateFunctionContext ctx) {
         return new CreateFunctionStatement(getDatabaseType(), null, null, Collections.emptyList());
     }
     
+    /**
+     * 访问 {@code CreateProcedure} 语法节点，构造 {@code CreateProcedureStatement}.
+     */
     @Override
     public ASTNode visitCreateProcedure(final CreateProcedureContext ctx) {
         return new CreateProcedureStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterProcedure} 语法节点，构造 {@code AlterProcedureStatement}.
+     */
     @Override
     public ASTNode visitAlterProcedure(final AlterProcedureContext ctx) {
         return new AlterProcedureStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterSequence} 语法节点，构造 {@code AlterSequenceStatement}.
+     */
     @Override
     public ASTNode visitAlterSequence(final AlterSequenceContext ctx) {
         return new AlterSequenceStatement(getDatabaseType(), ((SimpleTableSegment) visit(ctx.tableName())).getTableName().getIdentifier().getValue());
     }
     
+    /**
+     * 访问 {@code CreateCollation} 语法节点，构造 {@code CreateCollationStatement}.
+     */
     @Override
     public ASTNode visitCreateCollation(final CreateCollationContext ctx) {
         return new CreateCollationStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateDomain} 语法节点，构造 {@code CreateDomainStatement}.
+     */
     @Override
     public ASTNode visitCreateDomain(final CreateDomainContext ctx) {
         return new CreateDomainStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterTrigger} 语法节点，构造 {@code AlterTriggerStatement}.
+     */
     @Override
     public ASTNode visitAlterTrigger(final AlterTriggerContext ctx) {
         return new AlterTriggerStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateTrigger} 语法节点，构造 {@code CreateTriggerStatement}.
+     */
     @Override
     public ASTNode visitCreateTrigger(final CreateTriggerContext ctx) {
         return new CreateTriggerStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateSequence} 语法节点，构造 {@code CreateSequenceStatement}.
+     */
     @Override
     public ASTNode visitCreateSequence(final CreateSequenceContext ctx) {
         return new CreateSequenceStatement(getDatabaseType(), ((SimpleTableSegment) visit(ctx.tableName())).getTableName().getIdentifier().getValue());
     }
     
+    /**
+     * 访问 {@code ExecuteStmt} 语法节点，构造 {@code ExecuteStatement}、{@code ParameterMarkerExpressionSegment}.
+     */
     @Override
     public ASTNode visitExecuteStmt(final ExecuteStmtContext ctx) {
         ExecuteStatement result = new ExecuteStatement(getDatabaseType());
@@ -347,6 +435,9 @@ public final class FirebirdDDLStatementVisitor extends FirebirdStatementVisitor 
         return result;
     }
     
+    /**
+     * 访问 {@code Comment} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitComment(final CommentContext ctx) {
         CommentStatement.CommentStatementBuilder result = CommentStatement.builder().databaseType(getDatabaseType());

@@ -24,6 +24,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import java.util.Properties;
 
 /**
+ * 数据管道中的{@code CreateConsistencyCheckJobParameter}，保存{@code parentJobId}、{@code algorithmTypeName}、{@code algorithmProps}。
  * Create consistency check job parameter.
  */
 @RequiredArgsConstructor

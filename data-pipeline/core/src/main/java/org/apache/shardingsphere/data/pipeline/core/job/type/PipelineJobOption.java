@@ -26,6 +26,7 @@ import org.apache.shardingsphere.data.pipeline.core.job.progress.yaml.swapper.Ya
 import org.apache.shardingsphere.data.pipeline.core.job.progress.yaml.swapper.YamlTransmissionJobItemProgressSwapper;
 
 /**
+ * 数据管道中的{@code PipelineJobOption}，保存{@code code}、{@code jobClass}、{@code isTransmissionJob}。
  * Pipeline job type.
  */
 @RequiredArgsConstructor

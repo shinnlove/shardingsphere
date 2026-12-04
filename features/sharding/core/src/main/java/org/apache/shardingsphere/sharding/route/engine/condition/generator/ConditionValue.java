@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.route.engine.condition.generator.impl.ConditionValueInOperatorGenerator#generate} 构造。
  * Condition value.
  */
 public final class ConditionValue {
@@ -39,11 +40,24 @@ public final class ConditionValue {
     @Getter
     private boolean isNull;
     
+    /**
+     * 由 {@code getValue(expressionSegment, params)} 初始化 {@code value}.
+     *
+     * @param expressionSegment 表达式片段
+     * @param params 当前调用的参数列表
+     */
     public ConditionValue(final ExpressionSegment expressionSegment, final List<Object> params) {
         value = getValue(expressionSegment, params);
         parameterMarkerIndex = expressionSegment instanceof ParameterMarkerExpressionSegment ? ((ParameterMarkerExpressionSegment) expressionSegment).getParameterMarkerIndex() : -1;
     }
     
+    /**
+     * 取得值.
+     *
+     * @param expressionSegment 表达式片段
+     * @param params 当前调用的参数列表
+     * @return 值
+     */
     private Comparable<?> getValue(final ExpressionSegment expressionSegment, final List<Object> params) {
         if (expressionSegment instanceof ParameterMarkerExpressionSegment) {
             return getValue((ParameterMarkerExpressionSegment) expressionSegment, params);
@@ -54,6 +68,13 @@ public final class ConditionValue {
         return null;
     }
     
+    /**
+     * 取得值.
+     *
+     * @param expressionSegment 表达式片段
+     * @param params 当前调用的参数列表
+     * @return 值
+     */
     private Comparable<?> getValue(final ParameterMarkerExpressionSegment expressionSegment, final List<Object> params) {
         int parameterMarkerIndex = expressionSegment.getParameterMarkerIndex();
         if (parameterMarkerIndex < params.size()) {
@@ -65,6 +86,12 @@ public final class ConditionValue {
         return null;
     }
     
+    /**
+     * 取得值.
+     *
+     * @param expressionSegment 表达式片段
+     * @return 值
+     */
     private Comparable<?> getValue(final LiteralExpressionSegment expressionSegment) {
         Object result = expressionSegment.getLiterals();
         isNull = null == result;
@@ -73,6 +100,7 @@ public final class ConditionValue {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get condition value.
      *
      * @return condition value

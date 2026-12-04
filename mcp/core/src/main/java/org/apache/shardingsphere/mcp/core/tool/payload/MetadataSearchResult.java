@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.core.tool.handler.metadata.SearchMetadataToolService#createSearchResult} 构造。
  * Search-metadata result.
  */
 @RequiredArgsConstructor

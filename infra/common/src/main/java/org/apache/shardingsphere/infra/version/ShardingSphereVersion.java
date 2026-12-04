@@ -31,6 +31,7 @@ import java.util.jar.Attributes;
 import java.util.jar.Manifest;
 
 /**
+ * 从 {@link #main} 可进入该类型的处理逻辑。
  * ShardingSphere version.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -76,6 +77,11 @@ public final class ShardingSphereVersion {
         System.out.print(getVerboseVersion());
     }
     
+    /**
+     * 上层入口见 {@link #main}.
+     *
+     * @return 结果
+     */
     private static String getVerboseVersion() {
         String result = "";
         result += String.format("ShardingSphere-%s%n", VERSION);
@@ -88,6 +94,11 @@ public final class ShardingSphereVersion {
         return result;
     }
     
+    /**
+     * 加载版本.
+     *
+     * @return {@code String} 类型的结果
+     */
     private static String loadVersion() {
         Optional<String> versionFromGeneratedPropsFile = loadVersionFromGeneratedPropertiesFile();
         if (versionFromGeneratedPropsFile.isPresent()) {
@@ -97,6 +108,11 @@ public final class ShardingSphereVersion {
         return versionFromManifest.orElse("");
     }
     
+    /**
+     * 为 {@link #loadVersion} 计算所需结果，返回路径使用 {@code Optional.empty()}.
+     *
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<String> loadVersionFromGeneratedPropertiesFile() {
         try (InputStream inputStream = ShardingSphereVersion.class.getResourceAsStream("/shardingsphere-version.properties")) {
             if (null == inputStream) {
@@ -113,6 +129,11 @@ public final class ShardingSphereVersion {
         return Optional.empty();
     }
     
+    /**
+     * 为 {@link #loadVersion} 计算所需结果，返回路径使用 {@code Optional.empty()}.
+     *
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<String> loadVersionFromManifest() {
         try {
             ClassLoader classLoader = ShardingSphereVersion.class.getClassLoader();

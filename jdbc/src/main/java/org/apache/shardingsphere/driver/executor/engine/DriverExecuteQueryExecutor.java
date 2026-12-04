@@ -41,12 +41,15 @@ import java.sql.Statement;
 import java.util.Map;
 
 /**
+ * 在 JDBC 查询入口区分联邦查询、常规 JDBC 下推和原始执行。常规关系型数据库读请求进入 DriverJDBCPushDownExecuteQueryExecutor。
  * Driver execute query executor.
  */
 public final class DriverExecuteQueryExecutor {
     
+    /** 数据库连接.  */
     private final ShardingSphereConnection connection;
     
+    /** 元数据.  */
     private final ShardingSphereMetaData metaData;
     
     private final DriverJDBCPushDownExecuteQueryExecutor driverJDBCPushDownExecutor;
@@ -55,6 +58,15 @@ public final class DriverExecuteQueryExecutor {
     
     private final SQLFederationEngine sqlFederationEngine;
     
+    /**
+     * 构造时同时保存数据库连接与元数据.
+     *
+     * @param connection 数据库连接
+     * @param metaData 元数据
+     * @param jdbcExecutor jdbc executor
+     * @param rawExecutor raw executor
+     * @param sqlFederationEngine sql federation engine
+     */
     public DriverExecuteQueryExecutor(final ShardingSphereConnection connection, final ShardingSphereMetaData metaData, final JDBCExecutor jdbcExecutor, final RawExecutor rawExecutor,
                                       final SQLFederationEngine sqlFederationEngine) {
         this.connection = connection;
@@ -65,17 +77,18 @@ public final class DriverExecuteQueryExecutor {
     }
     
     /**
+     * 本方法包含 {@link ExecuteQueryCallbackFactory}、{@link SQLFederationContext} 的构造逻辑。
      * Execute query.
      *
-     * @param database database
-     * @param queryContext query context
-     * @param prepareEngine prepare engine
-     * @param statement statement
-     * @param columnLabelAndIndexMap column label and index map
-     * @param addCallback statement add callback
-     * @param replayCallback statement replay callback
-     * @return result set
-     * @throws SQLException SQL exception
+     * @param database 数据库 (database)
+     * @param queryContext 本次查询的语句、实参及连接上下文 (query context)
+     * @param prepareEngine 准备物理连接和语句的执行引擎 (prepare engine)
+     * @param statement 语句 (statement)
+     * @param columnLabelAndIndexMap 结果列标签与下标的映射 (column label and index map)
+     * @param addCallback 登记物理语句的回调 (statement add callback)
+     * @param replayCallback 重放语句设置及参数的回调 (statement replay callback)
+     * @return JDBC 结果集 (result set)
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求 (SQL exception)
      */
     @SuppressWarnings("rawtypes")
     public ResultSet executeQuery(final ShardingSphereDatabase database, final QueryContext queryContext,

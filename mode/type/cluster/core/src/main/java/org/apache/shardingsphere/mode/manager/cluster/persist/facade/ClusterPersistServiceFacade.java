@@ -29,6 +29,7 @@ import org.apache.shardingsphere.mode.persist.service.MetaDataManagerPersistServ
 import org.apache.shardingsphere.mode.repository.cluster.ClusterPersistRepository;
 
 /**
+ * 由 {@link ClusterPersistServiceFacadeBuilder#build} 构造。调用方可通过 {@link ModePersistServiceFacade} 的契约使用该实现。
  * Cluster persist service facade.
  */
 @Getter
@@ -43,6 +44,12 @@ public final class ClusterPersistServiceFacade implements ModePersistServiceFaca
     @Getter(AccessLevel.NONE)
     private final ComputeNodeInstance computeNodeInstance;
     
+    /**
+     * 初始化 {@code computeNodeService}，由 {@code ClusterComputeNodePersistService} 承担该对象内的相应职责.
+     *
+     * @param metaDataContextManager meta data context manager
+     * @param repository 持久化仓库
+     */
     public ClusterPersistServiceFacade(final MetaDataContextManager metaDataContextManager, final ClusterPersistRepository repository) {
         metaDataManagerService = new ClusterMetaDataManagerPersistService(metaDataContextManager, repository);
         computeNodeService = new ClusterComputeNodePersistService(repository);
@@ -51,12 +58,18 @@ public final class ClusterPersistServiceFacade implements ModePersistServiceFaca
     }
     
     /**
+     * 将调用交给 {@code computeNodeService.registerOnline}。
      * Register compute node online.
      */
     public void registerOnline() {
         computeNodeService.registerOnline(computeNodeInstance);
     }
     
+    /**
+     * 将调用交给 {@code computeNodeService.offline}.
+     *
+     * @see ModePersistServiceFacade#close
+     */
     @Override
     public void close() {
         computeNodeService.offline(computeNodeInstance);

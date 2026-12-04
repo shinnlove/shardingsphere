@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Map.Entry;
 
 /**
+ * 由 {@link org.apache.shardingsphere.encrypt.rewrite.parameter.rewriter.EncryptPredicateParameterRewriter#rewrite} 构造。
  * Encrypt condition values.
  */
 @RequiredArgsConstructor

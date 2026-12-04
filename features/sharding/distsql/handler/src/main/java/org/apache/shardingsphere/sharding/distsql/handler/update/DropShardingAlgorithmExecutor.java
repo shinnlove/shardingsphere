@@ -36,6 +36,7 @@ import java.util.LinkedHashSet;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link DropShardingAlgorithmStatement} 对应的 DistSQL 更新操作。通过 {@link org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor} 的 SPI 描述文件注册。
  * Drop sharding algorithm executor.
  */
 @DistSQLExecutorCurrentRuleRequired(ShardingRule.class)
@@ -46,6 +47,11 @@ public final class DropShardingAlgorithmExecutor implements DatabaseRuleDropExec
     
     private ShardingRule rule;
     
+    /**
+     * 执行更新前的规则约束检查.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#checkBeforeUpdate
+     */
     @Override
     public void checkBeforeUpdate(final DropShardingAlgorithmStatement sqlStatement) {
         if (!sqlStatement.isIfExists()) {
@@ -56,18 +62,33 @@ public final class DropShardingAlgorithmExecutor implements DatabaseRuleDropExec
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnregisteredAlgorithmException} 说明失败原因.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private void checkToBeDroppedShardingAlgorithms(final DropShardingAlgorithmStatement sqlStatement) {
         Collection<String> currentShardingAlgorithms = getCurrentShardingAlgorithms();
         Collection<String> notExistedAlgorithms = sqlStatement.getNames().stream().filter(each -> !currentShardingAlgorithms.contains(each)).collect(Collectors.toList());
         ShardingSpherePreconditions.checkMustEmpty(notExistedAlgorithms, () -> new UnregisteredAlgorithmException("Sharding", notExistedAlgorithms, new SQLExceptionIdentifier(database.getName())));
     }
     
+    /**
+     * 校验失败的分支使用 {@code InUsedAlgorithmException} 说明失败原因.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private void checkShardingAlgorithmsInUsed(final DropShardingAlgorithmStatement sqlStatement) {
         Collection<String> allInUsed = getAllOfAlgorithmsInUsed();
         Collection<String> usedAlgorithms = sqlStatement.getNames().stream().filter(allInUsed::contains).collect(Collectors.toList());
         ShardingSpherePreconditions.checkMustEmpty(usedAlgorithms, () -> new InUsedAlgorithmException("Sharding", database.getName(), usedAlgorithms));
     }
     
+    /**
+     * 上层入口见 {@link #checkShardingAlgorithmsInUsed}.
+     *
+     * @return 结果
+     */
     private Collection<String> getAllOfAlgorithmsInUsed() {
         Collection<String> result = new LinkedHashSet<>();
         rule.getConfiguration().getTables().forEach(each -> {
@@ -90,10 +111,20 @@ public final class DropShardingAlgorithmExecutor implements DatabaseRuleDropExec
         return result;
     }
     
+    /**
+     * 取得当前按名称索引的分片算法.
+     *
+     * @return 当前按名称索引的分片算法
+     */
     private Collection<String> getCurrentShardingAlgorithms() {
         return rule.getConfiguration().getShardingAlgorithms().keySet();
     }
     
+    /**
+     * 计算该管理语句要求移除的规则配置.
+     *
+     * @see DatabaseRuleDropExecutor#buildToBeDroppedRuleConfiguration
+     */
     @Override
     public ShardingRuleConfiguration buildToBeDroppedRuleConfiguration(final DropShardingAlgorithmStatement sqlStatement) {
         ShardingRuleConfiguration result = new ShardingRuleConfiguration();
@@ -103,16 +134,29 @@ public final class DropShardingAlgorithmExecutor implements DatabaseRuleDropExec
         return result;
     }
     
+    /**
+     * 此方法实现 {@link DatabaseRuleDropExecutor#hasAnyOneToBeDropped} 定义的契约.
+     */
     @Override
     public boolean hasAnyOneToBeDropped(final DropShardingAlgorithmStatement sqlStatement) {
         return !Collections.disjoint(getCurrentShardingAlgorithms(), sqlStatement.getNames());
     }
     
+    /**
+     * 适用的规则类型为 {@code ShardingRule.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.aware.DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<ShardingRule> getRuleClass() {
         return ShardingRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code DropShardingAlgorithmStatement.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#getType
+     */
     @Override
     public Class<DropShardingAlgorithmStatement> getType() {
         return DropShardingAlgorithmStatement.class;

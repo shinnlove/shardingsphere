@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.data.pipeline.core.job.progress.TransmissionJobItemProgress;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.job.service.TransmissionJobManager#getJobItemInfos} 构造。
  * Transmission job item info.
  */
 @RequiredArgsConstructor

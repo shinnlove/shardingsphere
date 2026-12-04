@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.data.pipeline.core.ingest.position.IngestPosition;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.mysql.ingest.incremental.dumper.MySQLIncrementalDumper#createDataRecord} 构造。调用方可通过 {@link IngestPosition} 的契约使用该实现。
  * MySQL binlog position.
  */
 @RequiredArgsConstructor
@@ -32,6 +33,9 @@ public final class MySQLBinlogPosition implements IngestPosition {
     
     private final long position;
     
+    /**
+     * 取 {@code String.format} 的返回值作为本次调用结果.
+     */
     @Override
     public String toString() {
         return String.format("%s#%d", filename, position);

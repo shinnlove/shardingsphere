@@ -38,6 +38,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.core.handler.core.CoreHandlerProvider#getToolHandlers} 构造。调用方可通过 {@link MCPToolHandler} 的契约使用该实现。
  * Execute side-effecting SQL tool handler.
  */
 public final class ExecuteUpdateToolHandler implements MCPToolHandler<MCPFeatureRequestContext> {
@@ -60,16 +61,31 @@ public final class ExecuteUpdateToolHandler implements MCPToolHandler<MCPFeature
     
     private static final String PREVIEW_EXECUTION_REASON = "Execute only after reviewing normalized_sql and side_effect_scope; preview did not validate runtime executability.";
     
+    /**
+     * 匹配的上下文类型为 {@code MCPFeatureRequestContext.class}.
+     *
+     * @see MCPToolHandler#getContextType
+     */
     @Override
     public Class<MCPFeatureRequestContext> getContextType() {
         return MCPFeatureRequestContext.class;
     }
     
+    /**
+     * 工具注册名为 {@code CoreToolNames.EXECUTE_UPDATE}.
+     *
+     * @see MCPToolHandler#getToolName
+     */
     @Override
     public String getToolName() {
         return CoreToolNames.EXECUTE_UPDATE;
     }
     
+    /**
+     * 在处理过程中构造 {@link MCPToolArguments}.
+     *
+     * @see MCPToolHandler#handle
+     */
     @Override
     public MCPSuccessPayload handle(final MCPFeatureRequestContext requestContext, final Map<String, Object> arguments) {
         MCPToolArguments toolArguments = new MCPToolArguments(arguments);
@@ -84,6 +100,15 @@ public final class ExecuteUpdateToolHandler implements MCPToolHandler<MCPFeature
                 SQLExecutionToolHandlerSupport.createExecutionRequest(requestContext.getSessionIdentity().getSessionId(), toolArguments, sql, CoreToolNames.EXECUTE_UPDATE)));
     }
     
+    /**
+     * 检查更新语句.
+     *
+     * @param requestContext 请求上下文
+     * @param toolArguments 工具参数列表
+     * @param sql SQL
+     * @return {@code ClassificationResult} 类型的结果
+     * @throws SQLToolMismatchException 命中方法体中的异常分支
+     */
     private ClassificationResult checkUpdateStatement(final MCPFeatureRequestContext requestContext, final MCPToolArguments toolArguments, final String sql) {
         ClassificationResult classificationResult = SQLExecutionToolHandlerSupport.analyze(requestContext, toolArguments, sql);
         if (SQLExecutionToolHandlerSupport.isQueryStatement(classificationResult)) {
@@ -94,6 +119,14 @@ public final class ExecuteUpdateToolHandler implements MCPToolHandler<MCPFeature
         return classificationResult;
     }
     
+    /**
+     * 结果为空时抛出 {@code MCPExecutionModeRequiredException}.
+     *
+     * @param toolArguments 工具参数列表
+     * @return {@code String} 类型的结果
+     * @throws MCPExecutionModeRequiredException 命中方法体中的异常分支
+     * @throws MCPInvalidExecutionModeException 命中方法体中的异常分支
+     */
     private String resolveExecutionMode(final MCPToolArguments toolArguments) {
         String result = toolArguments.getStringArgument(MCPPayloadFieldNames.EXECUTION_MODE);
         if (result.isEmpty()) {
@@ -105,6 +138,13 @@ public final class ExecuteUpdateToolHandler implements MCPToolHandler<MCPFeature
         throw new MCPInvalidExecutionModeException(CoreToolNames.EXECUTE_UPDATE, EXECUTION_MODES, createPreviewSuggestedArguments(toolArguments));
     }
     
+    /**
+     * 处理 {@code createPreviewResponse} 时使用 {@link MCPMapPayload}.
+     *
+     * @param toolArguments 工具参数列表
+     * @param classificationResult classification result
+     * @return {@code MCPSuccessPayload} 类型的结果
+     */
     private MCPSuccessPayload createPreviewResponse(final MCPToolArguments toolArguments, final ClassificationResult classificationResult) {
         Map<String, Object> result = new LinkedHashMap<>(17, 1F);
         result.put("response_mode", MCPResponseMode.PREVIEW);
@@ -146,10 +186,23 @@ public final class ExecuteUpdateToolHandler implements MCPToolHandler<MCPFeature
         return classificationResult.isRuleDistSQL() ? RULE_DIST_SQL_PREVIEW_REVIEW_GUIDANCE : PREVIEW_REVIEW_GUIDANCE;
     }
     
+    /**
+     * 由 {@link #createPreviewResponse} 和 {@link #createReviewSummary} 复用该处理步骤.
+     *
+     * @param classificationResult classification result
+     * @return 结果集合，元素类型为 {@code String}
+     */
     private List<String> createSideEffectScope(final ClassificationResult classificationResult) {
         return List.of(classificationResult.getSideEffectScope());
     }
     
+    /**
+     * 为 {@link #createPreviewResponse} 计算所需结果，返回路径使用 {@code arguments}.
+     *
+     * @param toolArguments 工具参数列表
+     * @param classificationResult classification result
+     * @return 按键组织的结果映射
+     */
     private Map<String, Object> createSuggestedArguments(final MCPToolArguments toolArguments, final ClassificationResult classificationResult) {
         Map<String, Object> arguments = new LinkedHashMap<>(6, 1F);
         arguments.put("database", toolArguments.getStringArgument("database"));
@@ -162,6 +215,12 @@ public final class ExecuteUpdateToolHandler implements MCPToolHandler<MCPFeature
         return arguments;
     }
     
+    /**
+     * 上层入口见 {@link #resolveExecutionMode}.
+     *
+     * @param toolArguments 工具参数列表
+     * @return 结果
+     */
     private Map<String, Object> createPreviewSuggestedArguments(final MCPToolArguments toolArguments) {
         Map<String, Object> result = new LinkedHashMap<>(4, 1F);
         SQLExecutionToolHandlerSupport.putIfNotEmpty(result, "database", toolArguments.getStringArgument("database"));
@@ -171,6 +230,12 @@ public final class ExecuteUpdateToolHandler implements MCPToolHandler<MCPFeature
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #createPreviewResponse}.
+     *
+     * @param suggestedArguments suggested arguments
+     * @return 结果
+     */
     private Map<String, Object> createArgumentProvenance(final Map<String, Object> suggestedArguments) {
         Map<String, Object> result = new LinkedHashMap<>(suggestedArguments.size(), 1F);
         if (suggestedArguments.containsKey("database")) {
@@ -184,6 +249,13 @@ public final class ExecuteUpdateToolHandler implements MCPToolHandler<MCPFeature
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #checkUpdateStatement}.
+     *
+     * @param toolArguments 工具参数列表
+     * @param classificationResult classification result
+     * @return 结果
+     */
     private Map<String, Object> createQuerySuggestedArguments(final MCPToolArguments toolArguments, final ClassificationResult classificationResult) {
         Map<String, Object> result = new LinkedHashMap<>(3, 1F);
         SQLExecutionToolHandlerSupport.putIfNotEmpty(result, "database", toolArguments.getStringArgument("database"));
@@ -192,6 +264,12 @@ public final class ExecuteUpdateToolHandler implements MCPToolHandler<MCPFeature
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #createPreviewResponse}.
+     *
+     * @param toolArguments 工具参数列表
+     * @return 结果集合，元素类型为 {@code Map<String,Object>}
+     */
     private List<Map<String, Object>> createResourcesToRead(final MCPToolArguments toolArguments) {
         String database = toolArguments.getStringArgument("database");
         if (database.isEmpty()) {

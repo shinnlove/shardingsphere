@@ -22,12 +22,20 @@ import org.apache.shardingsphere.infra.exception.external.sql.identifier.SQLExce
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 在 列加密 路径上报告 {@code DecryptFailed} 错误。可从 {@link org.apache.shardingsphere.encrypt.merge.dql.EncryptMergedResult#getValue} 的构造位置查看触发条件。
  * Decrypt failed exception.
  */
 public final class DecryptFailedException extends EncryptSQLException {
     
     private static final long serialVersionUID = 1122241238288845667L;
     
+    /**
+     * 以 {@code XOpenSQLState.DATA_EXCEPTION} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param ciphertext ciphertext
+     * @param sqlExceptionIdentifier SQL异常标识符
+     * @param cause cause
+     */
     public DecryptFailedException(final String ciphertext, final SQLExceptionIdentifier sqlExceptionIdentifier, final Exception cause) {
         super(XOpenSQLState.DATA_EXCEPTION, 30, cause, "Failed to decrypt the ciphertext '%s' in '%s'.", ciphertext, sqlExceptionIdentifier);
     }

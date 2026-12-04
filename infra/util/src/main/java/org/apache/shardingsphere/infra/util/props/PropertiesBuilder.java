@@ -24,6 +24,7 @@ import lombok.RequiredArgsConstructor;
 import java.util.Properties;
 
 /**
+ * 从 {@link #build} 可进入该类型的处理逻辑。
  * Properties builder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -48,6 +49,7 @@ public final class PropertiesBuilder {
     }
     
     /**
+     * {@code Property}，保存键、值。
      * Property.
      */
     @RequiredArgsConstructor

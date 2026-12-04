@@ -29,15 +29,26 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 
 /**
+ * 由 {@link FirebirdBinaryProtocolValueFactory#setTimeBinaryProtocolValue} 构造。调用方可通过 {@link FirebirdBinaryProtocolValue} 的契约使用该实现。
  * Binary protocol value for time for Firebird.
  */
 public final class FirebirdTimeBinaryProtocolValue implements FirebirdBinaryProtocolValue {
     
+    /**
+     * 从协议负载解码当前值.
+     *
+     * @see FirebirdBinaryProtocolValue#read
+     */
     @Override
     public Object read(final FirebirdPacketPayload payload) {
         return FirebirdDateTimeUtils.getTime(payload.readInt4());
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see FirebirdBinaryProtocolValue#write
+     */
     @Override
     @HighFrequencyInvocation
     public void write(final FirebirdPacketPayload payload, final Object value) {
@@ -46,6 +57,11 @@ public final class FirebirdTimeBinaryProtocolValue implements FirebirdBinaryProt
         payload.writeInt4(new FirebirdDateTimeUtils(localDateTime).getEncodedTime());
     }
     
+    /**
+     * 返回固定值 {@code 4}.
+     *
+     * @see FirebirdBinaryProtocolValue#getLength
+     */
     @Override
     public int getLength(final FirebirdPacketPayload payload) {
         return 4;

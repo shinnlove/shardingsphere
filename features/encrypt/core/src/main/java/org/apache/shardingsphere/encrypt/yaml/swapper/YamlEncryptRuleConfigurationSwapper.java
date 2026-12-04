@@ -35,6 +35,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 
 /**
+ * 将 YAML 节点转换为 {@code EncryptRuleConfiguration}，供规则或配置的 Java API 使用。通过 {@link YamlRuleConfigurationSwapper} 的 SPI 描述文件注册。
  * YAML encrypt rule configuration swapper.
  */
 public final class YamlEncryptRuleConfigurationSwapper implements YamlRuleConfigurationSwapper<YamlEncryptRuleConfiguration, EncryptRuleConfiguration> {
@@ -43,6 +44,11 @@ public final class YamlEncryptRuleConfigurationSwapper implements YamlRuleConfig
     
     private final YamlAlgorithmConfigurationSwapper algorithmSwapper = new YamlAlgorithmConfigurationSwapper();
     
+    /**
+     * 将 Java 配置写成对应的 YAML 配置节点.
+     *
+     * @see org.apache.shardingsphere.infra.util.yaml.swapper.YamlConfigurationSwapper#swapToYamlConfiguration
+     */
     @Override
     public YamlEncryptRuleConfiguration swapToYamlConfiguration(final EncryptRuleConfiguration data) {
         YamlEncryptRuleConfiguration result = new YamlEncryptRuleConfiguration();
@@ -51,6 +57,11 @@ public final class YamlEncryptRuleConfigurationSwapper implements YamlRuleConfig
         return result;
     }
     
+    /**
+     * 创建 {@link EncryptRuleConfiguration} 作为返回值.
+     *
+     * @see org.apache.shardingsphere.infra.util.yaml.swapper.YamlConfigurationSwapper#swapToObject
+     */
     @Override
     public EncryptRuleConfiguration swapToObject(final YamlEncryptRuleConfiguration yamlConfig) {
         return new EncryptRuleConfiguration(swapTables(yamlConfig), swapEncryptAlgorithm(yamlConfig));
@@ -74,16 +85,31 @@ public final class YamlEncryptRuleConfigurationSwapper implements YamlRuleConfig
         return result;
     }
     
+    /**
+     * 匹配的目标类型为 {@code EncryptRuleConfiguration.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<EncryptRuleConfiguration> getTypeClass() {
         return EncryptRuleConfiguration.class;
     }
     
+    /**
+     * 规则在 YAML 中的标签为 {@code "ENCRYPT"}.
+     *
+     * @see YamlRuleConfigurationSwapper#getRuleTagName
+     */
     @Override
     public String getRuleTagName() {
         return "ENCRYPT";
     }
     
+    /**
+     * 排序值为 {@code EncryptOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return EncryptOrder.ORDER;

@@ -32,6 +32,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 由 {@link TransmissionJobItemContext#toProgress} 构造。调用方可通过 {@link PipelineJobItemProgress} 的契约使用该实现。
  * Transmission job item progress.
  */
 @NoArgsConstructor
@@ -41,6 +42,7 @@ public final class TransmissionJobItemProgress implements PipelineJobItemProgres
     
     private DatabaseType sourceDatabaseType;
     
+    /** 数据源名称.  */
     private String dataSourceName;
     
     private JobItemInventoryTasksProgress inventory;
@@ -55,6 +57,11 @@ public final class TransmissionJobItemProgress implements PipelineJobItemProgres
     
     private JobStatus status = JobStatus.RUNNING;
     
+    /**
+     * 由 {@code context.getJobConfig().getSourceDatabaseType()} 初始化 {@code sourceDatabaseType}.
+     *
+     * @param context 上下文
+     */
     public TransmissionJobItemProgress(final TransmissionJobItemContext context) {
         sourceDatabaseType = context.getJobConfig().getSourceDatabaseType();
         dataSourceName = context.getDataSourceName();
@@ -65,10 +72,22 @@ public final class TransmissionJobItemProgress implements PipelineJobItemProgres
         status = context.getStatus();
     }
     
+    /**
+     * 创建 {@link JobItemIncrementalTasksProgress} 作为返回值.
+     *
+     * @param incrementalTasks incremental tasks
+     * @return {@code JobItemIncrementalTasksProgress} 类型的结果
+     */
     private JobItemIncrementalTasksProgress getIncrementalTasksProgress(final Collection<PipelineTask> incrementalTasks) {
         return new JobItemIncrementalTasksProgress(incrementalTasks.isEmpty() ? null : (IncrementalTaskProgress) incrementalTasks.iterator().next().getTaskProgress());
     }
     
+    /**
+     * 处理 {@code getInventoryTasksProgress} 时使用 {@link JobItemInventoryTasksProgress}.
+     *
+     * @param inventoryTasks inventory tasks
+     * @return {@code JobItemInventoryTasksProgress} 类型的结果
+     */
     private JobItemInventoryTasksProgress getInventoryTasksProgress(final Collection<PipelineTask> inventoryTasks) {
         Map<String, InventoryTaskProgress> inventoryTaskProgressMap = new HashMap<>(inventoryTasks.size(), 1F);
         for (PipelineTask each : inventoryTasks) {

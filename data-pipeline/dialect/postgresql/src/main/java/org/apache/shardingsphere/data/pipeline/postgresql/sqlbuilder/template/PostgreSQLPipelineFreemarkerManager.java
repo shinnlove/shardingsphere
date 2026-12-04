@@ -32,6 +32,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 
 /**
+ * 从 {@link #createTemplateConfiguration} 可进入数据管道的处理逻辑。
  * PostgreSQL pipeline freemarker manager.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -54,6 +55,11 @@ public final class PostgreSQLPipelineFreemarkerManager {
         VERSION_PATHS.put(90000, "9.0_plus");
     }
     
+    /**
+     * 创建模板配置.
+     *
+     * @return 结果
+     */
     private static Configuration createTemplateConfiguration() {
         Configuration result = new Configuration(Configuration.VERSION_2_3_31);
         result.setClassForTemplateLoading(PostgreSQLPipelineFreemarkerManager.class, "/template");
@@ -79,6 +85,14 @@ public final class PostgreSQLPipelineFreemarkerManager {
         }
     }
     
+    /**
+     * 查找模板.
+     *
+     * @param pathFormat 路径格式
+     * @param version 版本
+     * @return {@code Template} 类型的结果
+     * @throws IOException 处理过程中抛出此异常
+     */
     private static Template findTemplate(final String pathFormat, final int version) throws IOException {
         for (Entry<Integer, String> entry : VERSION_PATHS.entrySet()) {
             if (entry.getKey() > version) {

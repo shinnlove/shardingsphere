@@ -46,19 +46,29 @@ import java.util.Map.Entry;
 import java.util.Optional;
 
 /**
+ * 按规则 SPI 顺序组织路由器。显式数据源 Hint 可以直接确定目标。常规路径先计算数据节点，再处理无表语句和数据源级路由。
  * SQL route engine.
  */
 @HighFrequencyInvocation
 public final class SQLRouteEngine {
     
+    /** 配置属性.  */
     private final ConfigurationProperties props;
     
+    /** 决定逻辑表到实际数据节点映射的有序路由器.  */
     @SuppressWarnings("rawtypes")
     private final Map<ShardingSphereRule, SQLRouter> dataNodeRouters;
     
+    /** 节点计算之后执行的数据源级路由器.  */
     @SuppressWarnings("rawtypes")
     private final Map<ShardingSphereRule, SQLRouter> dataSourceRouters;
     
+    /**
+     * 由 {@code filterRouters(routers, Type.DATA_NODE)} 初始化 {@code dataNodeRouters}.
+     *
+     * @param rules 已启用的规则
+     * @param props 配置属性
+     */
     @SuppressWarnings("rawtypes")
     public SQLRouteEngine(final Collection<ShardingSphereRule> rules, final ConfigurationProperties props) {
         this.props = props;
@@ -79,12 +89,13 @@ public final class SQLRouteEngine {
     }
     
     /**
+     * 计算本次请求的目标集合。入口路由器产生初始 RouteContext，装饰型路由器可以继续修改已有结果。
      * Route.
      *
-     * @param queryContext query context
-     * @param globalRuleMetaData global rule meta data
-     * @param database sharding sphere database
-     * @return route context
+     * @param queryContext 本次查询的语句、实参及连接上下文 (query context)
+     * @param globalRuleMetaData 全局规则元数据 (global rule meta data)
+     * @param database 数据库 (sharding sphere database)
+     * @return 本次请求的路由映射 (route context)
      */
     public RouteContext route(final QueryContext queryContext, final RuleMetaData globalRuleMetaData, final ShardingSphereDatabase database) {
         RouteContext result = new RouteContext();
@@ -94,6 +105,7 @@ public final class SQLRouteEngine {
             return result;
         }
         Collection<String> tableNames = SQLStatementContextExtractor.getTableNames(database, queryContext.getSqlStatementContext());
+        // 先定实际表与节点，然后才轮到数据源级规则处理。
         result = route(queryContext, globalRuleMetaData, database, dataNodeRouters, tableNames, result);
         result = new TablelessSQLRouter().route(queryContext, globalRuleMetaData, database, tableNames, result);
         result = route(queryContext, globalRuleMetaData, database, dataSourceRouters, tableNames, result);
@@ -104,6 +116,17 @@ public final class SQLRouteEngine {
         return result;
     }
     
+    /**
+     * 计算本次请求的目标集合.入口路由器产生初始 RouteContext，装饰型路由器可以继续修改已有结果.
+     *
+     * @param queryContext 本次查询的语句、实参及连接上下文
+     * @param globalRuleMetaData 全局规则元数据
+     * @param database 数据库
+     * @param routers routers
+     * @param tableNames 参与语句的表名集合
+     * @param routeContext 本次请求的路由映射
+     * @return 本次请求的路由映射
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private RouteContext route(final QueryContext queryContext, final RuleMetaData globalRuleMetaData, final ShardingSphereDatabase database,
                                final Map<ShardingSphereRule, SQLRouter> routers, final Collection<String> tableNames, final RouteContext routeContext) {
@@ -118,6 +141,14 @@ public final class SQLRouteEngine {
         return result;
     }
     
+    /**
+     * 先检查 HintManager 的显式数据源选择，再查 SQL 中的 Hint.指定了不存在的存储单元时在路由前报错.
+     *
+     * @param hintValueContext 从 SQL 提取的 Hint 信息
+     * @param storageUnits 存储单元集合
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @throws DataSourceHintNotExistsException 命中方法体中的异常分支
+     */
     private Optional<String> findDataSourceByHint(final HintValueContext hintValueContext, final Map<String, StorageUnit> storageUnits) {
         Optional<String> result = HintManager.isInstantiated() && HintManager.getDataSourceName().isPresent() ? HintManager.getDataSourceName() : hintValueContext.findHintDataSourceName();
         if (result.isPresent() && !storageUnits.containsKey(result.get())) {

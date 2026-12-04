@@ -24,6 +24,7 @@ import javax.sql.XADataSource;
 import javax.transaction.xa.XAResource;
 
 /**
+ * 由 {@link AtomikosTransactionManagerProvider#registerRecoveryResource} 构造。
  * Atomikos XA recoverable resource.
  */
 public final class AtomikosXARecoverableResource extends JdbcTransactionalResource {
@@ -35,6 +36,9 @@ public final class AtomikosXARecoverableResource extends JdbcTransactionalResour
         resourceName = serverName;
     }
     
+    /**
+     * 实现中调用 {@code equals}.
+     */
     @Override
     public boolean usesXAResource(final XAResource xaResource) {
         return resourceName.equals(((SingleXAResource) xaResource).getResourceName());

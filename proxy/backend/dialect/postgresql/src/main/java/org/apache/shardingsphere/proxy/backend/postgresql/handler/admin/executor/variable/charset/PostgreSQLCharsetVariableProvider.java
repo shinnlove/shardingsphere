@@ -28,15 +28,26 @@ import java.util.Collections;
 import java.util.Locale;
 
 /**
+ * 通过 {@link CharsetVariableProvider} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "PostgreSQL"}。
  * Charset variable provider of PostgreSQL.
  */
 public final class PostgreSQLCharsetVariableProvider implements CharsetVariableProvider {
     
+    /**
+     * 取 {@code Collections.singleton} 的返回值作为本次调用结果.
+     *
+     * @see CharsetVariableProvider#getCharsetVariables
+     */
     @Override
     public Collection<String> getCharsetVariables() {
         return Collections.singleton("client_encoding");
     }
     
+    /**
+     * 满足 {@code !isDefault && !isUtf8}时抛出 {@code InvalidParameterValueException}.
+     *
+     * @see CharsetVariableProvider#parseCharset
+     */
     @Override
     public Charset parseCharset(final String variableValue) {
         String formattedValue = formatValue(variableValue).toLowerCase(Locale.ROOT);
@@ -52,6 +63,11 @@ public final class PostgreSQLCharsetVariableProvider implements CharsetVariableP
         return QuoteCharacter.SINGLE_QUOTE.isWrapped(value) || QuoteCharacter.QUOTE.isWrapped(value) ? value.substring(1, value.length() - 1).trim() : value.trim();
     }
     
+    /**
+     * 适用的数据库方言为 {@code "PostgreSQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "PostgreSQL";

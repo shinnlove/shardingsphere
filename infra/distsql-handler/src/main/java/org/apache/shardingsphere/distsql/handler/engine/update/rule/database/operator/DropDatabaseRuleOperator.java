@@ -37,6 +37,7 @@ import org.apache.shardingsphere.mode.persist.service.MetaDataManagerPersistServ
 import java.util.Objects;
 
 /**
+ * 由 {@link org.apache.shardingsphere.distsql.handler.engine.update.rule.database.DatabaseRuleOperatorFactory#newInstance} 构造。调用方可通过 {@link DatabaseRuleOperator} 的契约使用该实现。
  * Drop database rule operator.
  */
 @RequiredArgsConstructor
@@ -47,6 +48,11 @@ public final class DropDatabaseRuleOperator implements DatabaseRuleOperator {
     @SuppressWarnings("rawtypes")
     private final DatabaseRuleDropExecutor executor;
     
+    /**
+     * 满足 {@code !executor.hasAnyOneToBeDropped(sqlStatement)}时提前结束本次处理.
+     *
+     * @see DatabaseRuleOperator#operate
+     */
     @Override
     @SuppressWarnings("unchecked")
     public void operate(final DatabaseRuleDefinitionStatement sqlStatement, final ShardingSphereDatabase database, final RuleConfiguration currentRuleConfig) {

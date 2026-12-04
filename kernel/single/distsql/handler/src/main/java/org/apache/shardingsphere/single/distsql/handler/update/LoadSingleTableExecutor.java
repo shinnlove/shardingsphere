@@ -51,6 +51,7 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link LoadSingleTableStatement} 对应的 DistSQL 更新操作。通过 {@link org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor} 的 SPI 描述文件注册。
  * Load single table statement executor.
  */
 @Setter
@@ -60,6 +61,11 @@ public final class LoadSingleTableExecutor implements DatabaseRuleCreateExecutor
     
     private SingleRule rule;
     
+    /**
+     * 执行更新前的规则约束检查.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#checkBeforeUpdate
+     */
     @Override
     public void checkBeforeUpdate(final LoadSingleTableStatement sqlStatement) {
         Collection<String> storageUnitNames = getStorageUnitNames(sqlStatement);
@@ -77,10 +83,23 @@ public final class LoadSingleTableExecutor implements DatabaseRuleCreateExecutor
         }
     }
     
+    /**
+     * 取得存储单元名称集合.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 存储单元名称集合
+     */
     private Collection<String> getStorageUnitNames(final LoadSingleTableStatement sqlStatement) {
         return sqlStatement.getTables().stream().map(SingleTableSegment::getStorageUnitName).filter(each -> !SingleTableConstants.ASTERISK.equals(each)).collect(Collectors.toSet());
     }
     
+    /**
+     * 校验失败的分支使用 {@code TableExistsException} 说明失败原因.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param defaultSchemaName 默认Schema 名称
+     * @param isSchemaAvailable is schema available
+     */
     private void checkShouldNotExistLogicTables(final LoadSingleTableStatement sqlStatement, final String defaultSchemaName, final boolean isSchemaAvailable) {
         Collection<SingleTableSegment> tableSegments = sqlStatement.getTables();
         ShardingSphereSchema schema = database.getSchema(defaultSchemaName);
@@ -92,6 +111,12 @@ public final class LoadSingleTableExecutor implements DatabaseRuleCreateExecutor
         }
     }
     
+    /**
+     * 检查表节点格式.
+     *
+     * @param isSchemaAvailable is schema available
+     * @param singleTableSegment single table segment
+     */
     private void checkTableNodeFormat(final boolean isSchemaAvailable, final SingleTableSegment singleTableSegment) {
         if (SingleTableConstants.ALL_TABLES.equals(singleTableSegment.toString()) || SingleTableConstants.ALL_SCHEMA_TABLES.equals(singleTableSegment.toString())) {
             return;
@@ -105,6 +130,14 @@ public final class LoadSingleTableExecutor implements DatabaseRuleCreateExecutor
         }
     }
     
+    /**
+     * 上层入口见 {@link #checkBeforeUpdate}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param storageUnitNames 存储单元名称集合
+     * @param defaultSchemaName 默认Schema 名称
+     * @param isSchemaWildcard is schema wildcard
+     */
     private void checkShouldExistActualTables(final LoadSingleTableStatement sqlStatement, final Collection<String> storageUnitNames, final String defaultSchemaName,
                                               final boolean isSchemaWildcard) {
         Map<String, DataSource> dataSourceMap = database.getResourceMetaData().getStorageUnits().entrySet()
@@ -134,6 +167,17 @@ public final class LoadSingleTableExecutor implements DatabaseRuleCreateExecutor
         }
     }
     
+    /**
+     * 取得默认Schema参与语句的表名集合.
+     *
+     * @param schemaTableNames Schema参与语句的表名集合
+     * @param schemaName Schema 名称
+     * @param storageUnitName 存储单元名称
+     * @param storageUnitDatabaseType 存储单元数据库方言类型
+     * @param dataSource 数据源
+     * @param schemaPolicies schema policies
+     * @return 默认Schema参与语句的表名集合
+     */
     private Collection<String> getDefaultSchemaTableNames(final Map<String, Collection<String>> schemaTableNames, final String schemaName, final String storageUnitName,
                                                           final DatabaseType storageUnitDatabaseType, final DataSource dataSource,
                                                           final Map<String, IdentifierCasePolicy> schemaPolicies) {
@@ -145,6 +189,14 @@ public final class LoadSingleTableExecutor implements DatabaseRuleCreateExecutor
         return IdentifierNormalizeEngine.findMatchedIdentifier(schemaTableNames.keySet(), schemaPolicy, schemaName).map(schemaTableNames::get).orElseGet(Collections::emptySet);
     }
     
+    /**
+     * 取得实际表节点集合.
+     *
+     * @param storageUnitNames 存储单元名称集合
+     * @param aggregatedDataSourceMap aggregated data source map
+     * @param storageUnitDatabaseTypes 存储单元数据库类型集合
+     * @return 实际表节点集合
+     */
     private Map<String, Map<String, Collection<String>>> getActualTableNodes(final Collection<String> storageUnitNames, final Map<String, DataSource> aggregatedDataSourceMap,
                                                                              final Map<String, DatabaseType> storageUnitDatabaseTypes) {
         Map<String, Map<String, Collection<String>>> result = new LinkedHashMap<>(storageUnitNames.size(), 1F);
@@ -159,6 +211,13 @@ public final class LoadSingleTableExecutor implements DatabaseRuleCreateExecutor
         return result;
     }
     
+    /**
+     * 取得存储单元数据库类型集合.
+     *
+     * @param storageUnitNames 存储单元名称集合
+     * @param aggregatedDataSourceMap aggregated data source map
+     * @return 存储单元数据库类型集合
+     */
     private Map<String, DatabaseType> getStorageUnitDatabaseTypes(final Collection<String> storageUnitNames, final Map<String, DataSource> aggregatedDataSourceMap) {
         Map<String, DatabaseType> result = new LinkedHashMap<>(storageUnitNames.size(), 1F);
         for (String each : storageUnitNames) {
@@ -171,6 +230,11 @@ public final class LoadSingleTableExecutor implements DatabaseRuleCreateExecutor
         return protocolType.getType().equalsIgnoreCase(storageUnitDatabaseType.getType());
     }
     
+    /**
+     * 处理 {@code buildToBeCreatedRuleConfiguration} 时使用 {@link SingleRuleConfiguration}.
+     *
+     * @see DatabaseRuleCreateExecutor#buildToBeCreatedRuleConfiguration
+     */
     @Override
     public SingleRuleConfiguration buildToBeCreatedRuleConfiguration(final LoadSingleTableStatement sqlStatement) {
         SingleRuleConfiguration result = new SingleRuleConfiguration();
@@ -181,6 +245,12 @@ public final class LoadSingleTableExecutor implements DatabaseRuleCreateExecutor
         return result;
     }
     
+    /**
+     * 取得必需表集合.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 必需表集合
+     */
     private Collection<String> getRequiredTables(final LoadSingleTableStatement sqlStatement) {
         if (null != rule) {
             return sqlStatement.getTables().stream().map(SingleTableSegment::toString).filter(each -> !rule.getConfiguration().getTables().contains(each)).collect(Collectors.toSet());
@@ -188,11 +258,21 @@ public final class LoadSingleTableExecutor implements DatabaseRuleCreateExecutor
         return sqlStatement.getTables().stream().map(SingleTableSegment::toString).collect(Collectors.toSet());
     }
     
+    /**
+     * 适用的规则类型为 {@code SingleRule.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.aware.DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<SingleRule> getRuleClass() {
         return SingleRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code LoadSingleTableStatement.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#getType
+     */
     @Override
     public Class<LoadSingleTableStatement> getType() {
         return LoadSingleTableStatement.class;

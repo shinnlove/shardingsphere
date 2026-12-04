@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code MaskRuleInspectionService}，保存{@code propertyTemplateService}。
  * Mask rule inspection service.
  */
 public final class MaskRuleInspectionService {

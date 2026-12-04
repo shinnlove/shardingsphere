@@ -47,9 +47,18 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 处理 YAML 表示和配置对象之间的映射.
+ */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 final class MCPDescriptorCatalogYamlSwapper {
     
+    /**
+     * 处理 {@code swap} 时使用 {@link MCPDescriptorCatalog}、{@link MCPProtocolDescriptorCatalog}.
+     *
+     * @param yamlCatalogs yaml catalogs
+     * @return {@code MCPDescriptorCatalog} 类型的结果
+     */
     static MCPDescriptorCatalog swap(final Collection<YamlMCPDescriptorCatalog> yamlCatalogs) {
         Collection<MCPResourceDescriptor> resourceDescriptors = new LinkedList<>();
         Collection<MCPResourceDescriptor> resourceTemplateDescriptors = new LinkedList<>();
@@ -88,6 +97,14 @@ final class MCPDescriptorCatalogYamlSwapper {
         }
     }
     
+    /**
+     * 处理 {@code swapResourceDescriptor} 时使用 {@link MCPResourceDescriptor}.
+     *
+     * @param uriTemplate uri template
+     * @param yamlDescriptor yaml descriptor
+     * @param resources 资源集合
+     * @param resourceMetadata 资源元数据
+     */
     private static void swapResourceDescriptor(final String uriTemplate, final YamlMCPResourceDescriptor yamlDescriptor, final Collection<MCPResourceDescriptor> resources,
                                                final Collection<ShardingSphereMCPResourceMetadata> resourceMetadata) {
         ShardingSphereMCPResourceMetadata metadata = swapShardingSphereResourceMetadata(uriTemplate, yamlDescriptor.getShardingSphereMetadata());
@@ -96,6 +113,13 @@ final class MCPDescriptorCatalogYamlSwapper {
         resourceMetadata.add(metadata);
     }
     
+    /**
+     * 处理 {@code swapShardingSphereResourceMetadata} 时使用 {@link ShardingSphereMCPResourceMetadata}.
+     *
+     * @param uriTemplate uri template
+     * @param yamlMetadata yaml metadata
+     * @return {@code ShardingSphereMCPResourceMetadata} 类型的结果
+     */
     private static ShardingSphereMCPResourceMetadata swapShardingSphereResourceMetadata(final String uriTemplate, final YamlShardingSphereMCPResourceMetadata yamlMetadata) {
         if (null == yamlMetadata) {
             return new ShardingSphereMCPResourceMetadata(uriTemplate, List.of(), null, null, null, List.of(), List.of(), List.of());
@@ -104,6 +128,14 @@ final class MCPDescriptorCatalogYamlSwapper {
                 yamlMetadata.getFeature(), emptyIfNull(yamlMetadata.getRelatedTools()), emptyIfNull(yamlMetadata.getRelatedResources()), emptyIfNull(yamlMetadata.getUseBefore()));
     }
     
+    /**
+     * 上层入口见 {@link #swapResourceDescriptor}.
+     *
+     * @param uriTemplate uri template
+     * @param rawMeta raw meta
+     * @param metadata 元数据
+     * @return 结果
+     */
     private static Map<String, Object> createResourceMeta(final String uriTemplate, final Map<String, Object> rawMeta, final ShardingSphereMCPResourceMetadata metadata) {
         validateNoTypedResourceMetadataKeys(uriTemplate, rawMeta);
         Map<String, Object> result = new LinkedHashMap<>(rawMeta.size() + MCPShardingSphereMetadataKeys.TYPED_RESOURCE_METADATA_KEYS.size(), 1F);
@@ -112,6 +144,13 @@ final class MCPDescriptorCatalogYamlSwapper {
         return result;
     }
     
+    /**
+     * 异常分支抛出 {@code IllegalStateException}.
+     *
+     * @param uriTemplate uri template
+     * @param rawMeta raw meta
+     * @throws IllegalStateException 当前状态无法完成该操作
+     */
     private static void validateNoTypedResourceMetadataKeys(final String uriTemplate, final Map<String, Object> rawMeta) {
         for (String each : MCPShardingSphereMetadataKeys.TYPED_RESOURCE_METADATA_KEYS) {
             if (rawMeta.containsKey(each)) {
@@ -120,6 +159,12 @@ final class MCPDescriptorCatalogYamlSwapper {
         }
     }
     
+    /**
+     * 处理 {@code swapUriVariables} 时使用 {@link MCPUriVariableDescriptor}.
+     *
+     * @param yamlUriVariables yaml uri variables
+     * @return 结果
+     */
     private static List<MCPUriVariableDescriptor> swapUriVariables(final Collection<YamlMCPUriVariableDescriptor> yamlUriVariables) {
         List<MCPUriVariableDescriptor> result = new LinkedList<>();
         for (YamlMCPUriVariableDescriptor each : emptyIfNull(yamlUriVariables)) {
@@ -132,6 +177,12 @@ final class MCPDescriptorCatalogYamlSwapper {
         return null == yamlAnnotations ? MCPResourceAnnotations.EMPTY : new MCPResourceAnnotations(yamlAnnotations.getAudience(), yamlAnnotations.getPriority(), yamlAnnotations.getLastModified());
     }
     
+    /**
+     * 处理 {@code swapToolDescriptors} 时使用 {@link MCPToolDescriptor}.
+     *
+     * @param yamlDescriptors yaml descriptors
+     * @return 结果
+     */
     private static Collection<MCPToolDescriptor> swapToolDescriptors(final Collection<YamlMCPToolDescriptor> yamlDescriptors) {
         Collection<MCPToolDescriptor> result = new LinkedList<>();
         for (YamlMCPToolDescriptor each : emptyIfNull(yamlDescriptors)) {
@@ -149,6 +200,12 @@ final class MCPDescriptorCatalogYamlSwapper {
         }
     }
     
+    /**
+     * 处理 {@code swapPromptArguments} 时使用 {@link MCPPromptArgumentDescriptor}.
+     *
+     * @param yamlArguments yaml arguments
+     * @return 结果
+     */
     private static List<MCPPromptArgumentDescriptor> swapPromptArguments(final Collection<YamlMCPPromptArgumentDescriptor> yamlArguments) {
         List<MCPPromptArgumentDescriptor> result = new LinkedList<>();
         for (YamlMCPPromptArgumentDescriptor each : emptyIfNull(yamlArguments)) {
@@ -157,6 +214,12 @@ final class MCPDescriptorCatalogYamlSwapper {
         return result;
     }
     
+    /**
+     * 处理 {@code swapCompletionTargetDescriptors} 时使用 {@link MCPCompletionTargetDescriptor}.
+     *
+     * @param yamlDescriptors yaml descriptors
+     * @return 结果
+     */
     private static Collection<MCPCompletionTargetDescriptor> swapCompletionTargetDescriptors(final Collection<YamlMCPCompletionTargetDescriptor> yamlDescriptors) {
         Collection<MCPCompletionTargetDescriptor> result = new LinkedList<>();
         for (YamlMCPCompletionTargetDescriptor each : emptyIfNull(yamlDescriptors)) {
@@ -165,6 +228,12 @@ final class MCPDescriptorCatalogYamlSwapper {
         return result;
     }
     
+    /**
+     * 处理 {@code swapResourceNavigationDescriptors} 时使用 {@link MCPResourceNavigationDescriptor}.
+     *
+     * @param yamlDescriptors yaml descriptors
+     * @return 结果
+     */
     private static Collection<MCPResourceNavigationDescriptor> swapResourceNavigationDescriptors(final Collection<YamlMCPResourceNavigationDescriptor> yamlDescriptors) {
         Collection<MCPResourceNavigationDescriptor> result = new LinkedList<>();
         for (YamlMCPResourceNavigationDescriptor each : emptyIfNull(yamlDescriptors)) {
@@ -193,6 +262,13 @@ final class MCPDescriptorCatalogYamlSwapper {
         return result;
     }
     
+    /**
+     * 创建 {@link MCPToolRuntimeDescriptor} 作为返回值.
+     *
+     * @param toolName 工具名称
+     * @param yamlRuntime yaml runtime
+     * @return {@code MCPToolRuntimeDescriptor} 类型的结果
+     */
     private static MCPToolRuntimeDescriptor swapToolRuntimeDescriptor(final String toolName, final YamlMCPToolRuntimeDescriptor yamlRuntime) {
         return new MCPToolRuntimeDescriptor(toolName, null == yamlRuntime.getWorkflowRole() ? "" : yamlRuntime.getWorkflowRole());
     }

@@ -26,6 +26,7 @@ import org.apache.calcite.rel.logical.LogicalTableScan;
 import org.apache.shardingsphere.sqlfederation.compiler.rel.operator.logical.LogicalScan;
 
 /**
+ * 联邦查询中的{@code LogicalScanRelRewriter}，保存数据库方言类型。
  * Logical scan rel rewriter.
  */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
@@ -33,6 +34,9 @@ public final class LogicalScanRelRewriter extends RelShuttleImpl {
     
     private final String databaseType;
     
+    /**
+     * 处理 {@code visit} 时使用 {@link LogicalScan}.
+     */
     @Override
     public RelNode visit(final TableScan tableScan) {
         if (tableScan instanceof LogicalTableScan) {
@@ -42,10 +46,11 @@ public final class LogicalScanRelRewriter extends RelShuttleImpl {
     }
     
     /**
+     * 在处理过程中构造 {@link LogicalScanRelRewriter}。
      * Rewrite table scan to logical scan.
      *
      * @param relNode rel node
-     * @param databaseType database type
+     * @param databaseType 数据库方言类型 (database type)
      * @return rewritten rel node
      */
     public static RelNode rewrite(final RelNode relNode, final String databaseType) {

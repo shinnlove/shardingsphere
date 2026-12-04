@@ -21,6 +21,7 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.SQLState;
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.KernelSQLException;
 
 /**
+ * 报告 {@code LockSQL} 错误。
  * Lock SQL exception.
  */
 public abstract class LockSQLException extends KernelSQLException {
@@ -29,6 +30,14 @@ public abstract class LockSQLException extends KernelSQLException {
     
     private static final int KERNEL_CODE = 5;
     
+    /**
+     * 把SQL 状态码传给 {@code KernelSQLException}，使捕获方可读取这次失败的信息.
+     *
+     * @param sqlState SQL状态
+     * @param errorCode 错误编码
+     * @param reason reason
+     * @param messageArguments 消息参数列表
+     */
     protected LockSQLException(final SQLState sqlState, final int errorCode, final String reason, final Object... messageArguments) {
         super(sqlState, KERNEL_CODE, errorCode, reason, messageArguments);
     }

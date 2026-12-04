@@ -38,6 +38,7 @@ import java.util.LinkedList;
 import java.util.Properties;
 
 /**
+ * 运行模式与元数据治理中的{@code GlobalConfigurationManager}，保存{@code metaDataContexts}、{@code metaDataPersistFacade}。
  * Global configuration manager.
  */
 @RequiredArgsConstructor
@@ -48,9 +49,10 @@ public final class GlobalConfigurationManager {
     private final MetaDataPersistFacade metaDataPersistFacade;
     
     /**
+     * 规则配置为空时提前结束本次处理。
      * Alter global rule configuration.
      *
-     * @param ruleConfig global rule configuration
+     * @param ruleConfig 规则配置 (global rule configuration)
      */
     public synchronized void alterGlobalRuleConfiguration(final RuleConfiguration ruleConfig) {
         if (null == ruleConfig) {
@@ -66,6 +68,13 @@ public final class GlobalConfigurationManager {
                 metaDataContexts.getMetaData().getProps(), metaDataContexts.getMetaData().getProtocolType()), metaDataPersistFacade);
     }
     
+    /**
+     * 移除全局规则.
+     *
+     * @param ruleConfig 规则配置
+     * @param rules 已启用的规则
+     * @return 结果
+     */
     @SneakyThrows(Exception.class)
     private Collection<ShardingSphereRule> removeGlobalRule(final RuleConfiguration ruleConfig, final Collection<ShardingSphereRule> rules) {
         Collection<ShardingSphereRule> result = new LinkedList<>();
@@ -82,9 +91,10 @@ public final class GlobalConfigurationManager {
     }
     
     /**
+     * 处理 {@code alterProperties} 时使用 {@link ConfigurationProperties}、{@link ShardingSphereMetaData}。
      * Alter properties.
      *
-     * @param props properties to be altered
+     * @param props 配置属性 (properties to be altered)
      */
     public synchronized void alterProperties(final Properties props) {
         boolean isProxyMetaDataCollectorCronChanged = isProxyMetaDataCollectorCronChanged(props);
@@ -103,12 +113,24 @@ public final class GlobalConfigurationManager {
         }
     }
     
+    /**
+     * 最终按 {@code currentValue != newValue} 判断.
+     *
+     * @param props 配置属性
+     * @return 条件满足时返回 true
+     */
     private boolean isMetadataIdentifierCaseSensitivityChanged(final Properties props) {
         MetadataIdentifierCaseSensitivity currentValue = metaDataContexts.getMetaData().getTemporaryProps().getValue(TemporaryConfigurationPropertyKey.METADATA_IDENTIFIER_CASE_SENSITIVITY);
         MetadataIdentifierCaseSensitivity newValue = new TemporaryConfigurationProperties(props).getValue(TemporaryConfigurationPropertyKey.METADATA_IDENTIFIER_CASE_SENSITIVITY);
         return currentValue != newValue;
     }
     
+    /**
+     * 处理 {@code isProxyMetaDataCollectorCronChanged} 时使用 {@link TemporaryConfigurationProperties}.
+     *
+     * @param props 配置属性
+     * @return 条件满足时返回 true
+     */
     private boolean isProxyMetaDataCollectorCronChanged(final Properties props) {
         String currentValue = metaDataContexts.getMetaData().getTemporaryProps().getValue(TemporaryConfigurationPropertyKey.PROXY_META_DATA_COLLECTOR_CRON);
         String newValue = new TemporaryConfigurationProperties(props).getValue(TemporaryConfigurationPropertyKey.PROXY_META_DATA_COLLECTOR_CRON);

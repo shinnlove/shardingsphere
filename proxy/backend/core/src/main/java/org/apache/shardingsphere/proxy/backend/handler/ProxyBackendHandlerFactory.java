@@ -72,6 +72,7 @@ import java.util.Collections;
 import java.util.Optional;
 
 /**
+ * 由 {@link ProxyContext#init} 构造。
  * Proxy backend handler factory.
  */
 @RequiredArgsConstructor
@@ -82,13 +83,14 @@ public final class ProxyBackendHandlerFactory {
     private final ContextManager contextManager;
     
     /**
+     * 本方法包含 {@link SkipProxyBackendHandler}、{@link DistSQLStatementContext}、{@link SQLBindEngine} 的构造逻辑。
      * Create new instance of backend handler.
      *
-     * @param databaseType database type
-     * @param sql SQL to be executed
-     * @param sqlStatement SQL statement
-     * @param connectionSession connection session
-     * @param hintValueContext hint query context
+     * @param databaseType 数据库方言类型 (database type)
+     * @param sql SQL (SQL to be executed)
+     * @param sqlStatement 语法解析得到的语句对象 (SQL statement)
+     * @param connectionSession 客户端连接会话 (connection session)
+     * @param hintValueContext 从 SQL 提取的 Hint 信息 (hint query context)
      * @return created instance
      * @throws SQLException SQL exception
      */
@@ -106,11 +108,12 @@ public final class ProxyBackendHandlerFactory {
     }
     
     /**
+     * 在处理过程中构造 {@link SkipProxyBackendHandler}。
      * Create new instance of backend handler.
      *
-     * @param databaseType database type
-     * @param queryContext query context
-     * @param connectionSession connection session
+     * @param databaseType 数据库方言类型 (database type)
+     * @param queryContext 本次查询的语句、实参及连接上下文 (query context)
+     * @param connectionSession 客户端连接会话 (connection session)
      * @param preferPreparedStatement use prepared statement as possible
      * @return created instance
      * @throws SQLException SQL exception
@@ -131,6 +134,14 @@ public final class ProxyBackendHandlerFactory {
         return factory.createBackendHandler(databaseType, queryContext, connectionSession, preferPreparedStatement, sqlStatementContext, sqlStatement);
     }
     
+    /**
+     * 校验失败的分支使用 {@code SQLFeatureNotSupportedException} 说明失败原因.
+     *
+     * @param databaseType 数据库方言类型
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param transactionContext 事务上下文
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private static void checkAllowedSQLStatementWhenTransactionFailed(final DatabaseType databaseType, final SQLStatement sqlStatement,
                                                                       final TransactionConnectionContext transactionContext) throws SQLException {
         if (transactionContext.isExceptionOccur()
@@ -140,11 +151,24 @@ public final class ProxyBackendHandlerFactory {
         }
     }
     
+    /**
+     * 将调用交给 {@code ShardingSpherePreconditions.checkState}.
+     *
+     * @param databaseType 数据库方言类型
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private static void checkSupportedSQLStatement(final DatabaseType databaseType, final SQLStatement sqlStatement) {
         ShardingSpherePreconditions.checkState(isSupportedSQLStatement(databaseType, sqlStatement),
                 () -> new UnsupportedSQLOperationException(String.format("unsupported SQL statement `%s`", sqlStatement.getClass().getSimpleName())));
     }
     
+    /**
+     * 处理 {@code isSupportedSQLStatement} 时使用 {@link ProxySQLSupportedJudgeEngine}.
+     *
+     * @param databaseType 数据库方言类型
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 条件满足时返回 true
+     */
     private static boolean isSupportedSQLStatement(final DatabaseType databaseType, final SQLStatement sqlStatement) {
         Collection<Class<? extends SQLStatement>> unsupportedDialectSQLStatementTypes = DatabaseTypedSPILoader.findService(DialectProxyStateSupportedSQLProvider.class, databaseType)
                 .map(DialectProxyStateSupportedSQLProvider::getUnsupportedSQLStatementTypesOnReadyState).orElse(Collections.emptyList());
@@ -185,6 +209,12 @@ public final class ProxyBackendHandlerFactory {
         return DatabaseProxyBackendHandlerFactory.newInstance(queryContext, connectionSession, preferPreparedStatement);
     }
     
+    /**
+     * 将调用交给 {@code ShardingSpherePreconditions.checkState}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param connectionSession 客户端连接会话
+     */
     private static void checkSupportedDistSQLStatementInTransaction(final SQLStatement sqlStatement, final ConnectionSession connectionSession) {
         ShardingSpherePreconditions.checkState(!connectionSession.getTransactionStatus().isInTransaction() || isSupportedDistSQLStatementInTransaction(sqlStatement),
                 () -> new UnsupportedSQLOperationException("Non-query DistSQL is not supported within a transaction"));
@@ -206,6 +236,13 @@ public final class ProxyBackendHandlerFactory {
                 : Optional.empty();
     }
     
+    /**
+     * 检查SQL执行.
+     *
+     * @param queryContext 本次查询的语句、实参及连接上下文
+     * @param grantee 访问主体
+     * @param databaseName 逻辑数据库名称
+     */
     private static void checkSQLExecution(final QueryContext queryContext, final Grantee grantee, final String databaseName) {
         ShardingSphereDatabase database = queryContext.getMetaData().getDatabase(databaseName);
         ShardingSphereServiceLoader.getServiceInstances(SQLExecutionChecker.class).forEach(each -> each.check(grantee, queryContext, database));

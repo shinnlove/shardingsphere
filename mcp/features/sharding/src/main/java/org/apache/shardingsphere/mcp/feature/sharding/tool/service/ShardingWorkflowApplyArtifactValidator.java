@@ -35,12 +35,16 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.feature.sharding.ShardingMCPHandlerProvider#getWorkflowDefinitions} 构造。调用方可通过 {@link MCPWorkflowApplyArtifactValidator} 的契约使用该实现。
  * Sharding workflow apply artifact validator.
  */
 public final class ShardingWorkflowApplyArtifactValidator implements MCPWorkflowApplyArtifactValidator {
     
     private final WorkflowValidationSupport validationSupport = new WorkflowValidationSupport();
     
+    /**
+     * 此方法实现 {@link MCPWorkflowApplyArtifactValidator#validate} 定义的契约.
+     */
     @Override
     public List<Map<String, Object>> validate(final WorkflowContextSnapshot snapshot, final Collection<ExecutableWorkflowArtifact> artifacts) {
         List<Map<String, Object>> result = new LinkedList<>();
@@ -50,6 +54,14 @@ public final class ShardingWorkflowApplyArtifactValidator implements MCPWorkflow
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #validate}.
+     *
+     * @param issues issues
+     * @param snapshot 快照
+     * @param sql SQL
+     * @param displaySql display sql
+     */
     private void addRuleDistSQLIssues(final List<Map<String, Object>> issues, final WorkflowContextSnapshot snapshot, final String sql, final String displaySql) {
         if (!isRuleDefinitionDistSQL(sql) || !(snapshot.getRequest() instanceof ShardingWorkflowRequest)) {
             return;
@@ -72,11 +84,24 @@ public final class ShardingWorkflowApplyArtifactValidator implements MCPWorkflow
         }
     }
     
+    /**
+     * 上层入口见 {@link #addRuleDistSQLIssues}.
+     *
+     * @param sql SQL
+     * @return 条件满足时返回 true
+     */
     private boolean isRuleDefinitionDistSQL(final String sql) {
         String actualSQL = sql.trim().toUpperCase(Locale.ENGLISH);
         return actualSQL.startsWith("CREATE SHARDING ") || actualSQL.startsWith("CREATE DEFAULT SHARDING ");
     }
     
+    /**
+     * 上层入口见 {@link #addRuleDistSQLIssues}.
+     *
+     * @param issues issues
+     * @param request 请求
+     * @param displaySql display sql
+     */
     private void addTableRuleAlgorithmIssues(final List<Map<String, Object>> issues, final ShardingWorkflowRequest request, final String displaySql) {
         if (!request.getStorageUnits().isEmpty() || !"none".equals(normalizeStrategyType(request))) {
             addShardingAlgorithmIssue(issues, request.getAlgorithmType(), request.getPrimaryAlgorithmProperties(), displaySql);
@@ -87,6 +112,14 @@ public final class ShardingWorkflowApplyArtifactValidator implements MCPWorkflow
         }
     }
     
+    /**
+     * {@code algorithmType}为空时提前结束本次处理.
+     *
+     * @param issues issues
+     * @param algorithmType 算法类型
+     * @param properties 属性集合
+     * @param displaySql display sql
+     */
     private void addShardingAlgorithmIssue(final List<Map<String, Object>> issues, final String algorithmType, final Map<String, String> properties, final String displaySql) {
         if (algorithmType.isEmpty()) {
             return;
@@ -97,6 +130,13 @@ public final class ShardingWorkflowApplyArtifactValidator implements MCPWorkflow
         }
     }
     
+    /**
+     * 由 {@link #addRuleDistSQLIssues} 和 {@link #addTableRuleAlgorithmIssues} 复用该处理步骤.
+     *
+     * @param issues issues
+     * @param request 请求
+     * @param displaySql display sql
+     */
     private void addKeyGeneratorIssue(final List<Map<String, Object>> issues, final ShardingWorkflowRequest request, final String displaySql) {
         if (!request.getKeyGeneratorName().isEmpty() || request.getKeyGeneratorType().isEmpty()) {
             return;
@@ -104,6 +144,13 @@ public final class ShardingWorkflowApplyArtifactValidator implements MCPWorkflow
         addKeyGeneratorTypeIssue(issues, request, displaySql);
     }
     
+    /**
+     * 满足 {@code request.getKeyGeneratorType().isEmpty()}时提前结束本次处理.
+     *
+     * @param issues issues
+     * @param request 请求
+     * @param displaySql display sql
+     */
     private void addKeyGeneratorTypeIssue(final List<Map<String, Object>> issues, final ShardingWorkflowRequest request, final String displaySql) {
         if (request.getKeyGeneratorType().isEmpty()) {
             return;
@@ -114,6 +161,13 @@ public final class ShardingWorkflowApplyArtifactValidator implements MCPWorkflow
         }
     }
     
+    /**
+     * {@code algorithmType}为空时提前结束本次处理.
+     *
+     * @param issues issues
+     * @param algorithmType 算法类型
+     * @param displaySql display sql
+     */
     private void addAuditorIssue(final List<Map<String, Object>> issues, final String algorithmType, final String displaySql) {
         if (algorithmType.isEmpty()) {
             return;

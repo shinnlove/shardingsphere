@@ -22,11 +22,13 @@ import org.apache.shardingsphere.infra.spi.type.typed.TypedSPI;
 import org.apache.shardingsphere.infra.spi.type.typed.TypedSPILoader;
 
 /**
+ * 定义 数据库方言适配中的扩展契约。可从实现 {@link org.apache.shardingsphere.database.connector.core.resultset.DialectResultSetMapper} 进入具体处理。
  * Database typed SPI.
  */
 public interface DatabaseTypedSPI extends TypedSPI {
     
     /**
+     * 适用的数据库方言为 {@code null}。
      * Get database type.
      *
      * @return database type
@@ -35,6 +37,11 @@ public interface DatabaseTypedSPI extends TypedSPI {
         return null;
     }
     
+    /**
+     * 取得类型.
+     *
+     * @see TypedSPI#getType
+     */
     @Override
     default DatabaseType getType() {
         return null == getDatabaseType() ? null : TypedSPILoader.getService(DatabaseType.class, getDatabaseType());

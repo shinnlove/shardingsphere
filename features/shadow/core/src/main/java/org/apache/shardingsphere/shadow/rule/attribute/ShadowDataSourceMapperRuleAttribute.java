@@ -29,6 +29,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 
 /**
+ * 影子库中的{@code ShadowDataSourceMapperRuleAttribute}，保存{@code dataSourceRules}。
  * Shadow data source mapper rule attribute.
  */
 @HighFrequencyInvocation
@@ -37,6 +38,9 @@ public final class ShadowDataSourceMapperRuleAttribute implements DataSourceMapp
     
     private final Map<String, ShadowDataSourceRule> dataSourceRules;
     
+    /**
+     * 此方法实现 {@link DataSourceMapperRuleAttribute#getDataSourceMapper} 定义的契约.
+     */
     @HighFrequencyInvocation
     @Override
     public Map<String, Collection<String>> getDataSourceMapper() {

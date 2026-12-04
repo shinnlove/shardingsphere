@@ -30,6 +30,7 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 继承 {@link TypedSPI}，声明更具体的接口契约。
  * Pipeline job type.
  * 
  * @param <T> type of pipeline job configuration
@@ -39,6 +40,7 @@ import java.util.Collections;
 public interface PipelineJobType<T extends PipelineJobConfiguration> extends TypedSPI {
     
     /**
+     * 取得选项。
      * Get pipeline job option.
      *
      * @return pipeline job option
@@ -46,19 +48,21 @@ public interface PipelineJobType<T extends PipelineJobConfiguration> extends Typ
     PipelineJobOption getOption();
     
     /**
+     * 取得作业目标。
      * Get pipeline job target.
      *
-     * @param jobConfig pipeline job configuration
+     * @param jobConfig 作业配置 (pipeline job configuration)
      * @return pipeline job target
      */
     PipelineJobTarget getJobTarget(T jobConfig);
     
     /**
+     * 此实现抛出 {@code UnsupportedOperationException}。
      * Build pipeline data consistency checker.
      *
-     * @param jobConfig pipeline job configuration
-     * @param processContext process context
-     * @param progressContext consistency check job item progress context
+     * @param jobConfig 作业配置 (pipeline job configuration)
+     * @param processContext 处理上下文 (process context)
+     * @param progressContext 进度上下文 (consistency check job item progress context)
      * @return all logic tables check result
      * @throws UnsupportedOperationException unsupported operation exception
      */
@@ -67,9 +71,17 @@ public interface PipelineJobType<T extends PipelineJobConfiguration> extends Typ
         throw new UnsupportedOperationException("Build data consistency checker is not supported.");
     }
     
+    /**
+     * 取得类型.
+     *
+     * @see TypedSPI#getType
+     */
     @Override
     String getType();
     
+    /**
+     * 此方法实现 {@link TypedSPI#getTypeAliases} 定义的契约.
+     */
     @Override
     default Collection<Object> getTypeAliases() {
         return Collections.singleton(getOption().getCode());

@@ -32,15 +32,17 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
+ * 从 {@link #convert} 可进入读写分离的处理逻辑。
  * Readwrite-splitting rule statement converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ReadwriteSplittingRuleStatementConverter {
     
     /**
+     * 在处理过程中构造 {@link ReadwriteSplittingRuleConfiguration}。
      * Convert readwrite-splitting rule segments to readwrite-splitting rule configuration.
      *
-     * @param ruleSegments readwrite-splitting rule segments
+     * @param ruleSegments 规则片段集合 (readwrite-splitting rule segments)
      * @return readwrite-splitting rule configuration
      */
     public static ReadwriteSplittingRuleConfiguration convert(final Collection<ReadwriteSplittingRuleSegment> ruleSegments) {
@@ -58,6 +60,13 @@ public final class ReadwriteSplittingRuleStatementConverter {
         return new ReadwriteSplittingRuleConfiguration(dataSourceGroups, loadBalancers);
     }
     
+    /**
+     * 创建数据源分组规则配置.构造过程使用 {@link ReadwriteSplittingDataSourceGroupRuleConfiguration}.
+     *
+     * @param segment 语句片段
+     * @param loadBalancerName load balancer name
+     * @return {@code ReadwriteSplittingDataSourceGroupRuleConfiguration} 类型的结果
+     */
     private static ReadwriteSplittingDataSourceGroupRuleConfiguration createDataSourceGroupRuleConfiguration(final ReadwriteSplittingRuleSegment segment, final String loadBalancerName) {
         return null == segment.getTransactionalReadQueryStrategy()
                 ? new ReadwriteSplittingDataSourceGroupRuleConfiguration(segment.getName(), segment.getWriteDataSource(), new LinkedList<>(segment.getReadDataSources()), loadBalancerName)
@@ -65,10 +74,23 @@ public final class ReadwriteSplittingRuleStatementConverter {
                         TransactionalReadQueryStrategy.valueOf(segment.getTransactionalReadQueryStrategy().toUpperCase(Locale.ROOT)), loadBalancerName);
     }
     
+    /**
+     * 创建 {@link AlgorithmConfiguration} 作为返回值.
+     *
+     * @param ruleSegment 规则片段
+     * @return {@code AlgorithmConfiguration} 类型的结果
+     */
     private static AlgorithmConfiguration createLoadBalancer(final ReadwriteSplittingRuleSegment ruleSegment) {
         return new AlgorithmConfiguration(ruleSegment.getLoadBalancer().getName(), ruleSegment.getLoadBalancer().getProps());
     }
     
+    /**
+     * 取 {@code String.format} 的返回值作为本次调用结果.
+     *
+     * @param ruleName 规则名称
+     * @param type 类型
+     * @return {@code String} 类型的结果
+     */
     private static String getLoadBalancerName(final String ruleName, final String type) {
         return String.format("%s_%s", ruleName, type);
     }

@@ -26,6 +26,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 数据库方言适配中的{@code GlobalDataSourceRegistry}，保存{@code cachedDataSources}、{@code cachedDatabaseTables}。
  * Global data source registry.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -39,6 +40,7 @@ public final class GlobalDataSourceRegistry {
     private final Map<String, String> cachedDatabaseTables = new ConcurrentHashMap<>();
     
     /**
+     * 返回当前保存的 {@code INSTANCE}。
      * Get instance of global data source registry.
      *
      * @return got instance

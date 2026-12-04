@@ -31,6 +31,7 @@ import java.util.Arrays;
 import java.util.Collections;
 
 /**
+ * 从 {@link #convert} 可进入联邦查询的处理逻辑。
  * Parameter marker expression converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

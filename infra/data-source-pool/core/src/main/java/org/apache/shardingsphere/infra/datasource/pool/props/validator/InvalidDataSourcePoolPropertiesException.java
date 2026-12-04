@@ -20,6 +20,7 @@ package org.apache.shardingsphere.infra.datasource.pool.props.validator;
 import org.apache.shardingsphere.infra.exception.internal.ShardingSphereInternalException;
 
 /**
+ * 报告 {@code InvalidDataSourcePoolProperties} 错误。可从 {@link DataSourcePoolPropertiesValidator#validateConnection} 的构造位置查看触发条件。
  * Invalid data source pool properties exception.
  */
 public final class InvalidDataSourcePoolPropertiesException extends ShardingSphereInternalException {

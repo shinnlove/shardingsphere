@@ -35,17 +35,19 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #validate} 可进入MCP 服务的处理逻辑。
  * Validator for MCP completion targets.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class MCPCompletionTargetDescriptorValidator {
     
     /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因。
      * Validate completion targets against declared prompt and resource descriptors.
      *
      * @param descriptors completion target descriptors
      * @param prompts prompt descriptors
-     * @param resources resource descriptors
+     * @param resources 资源集合 (resource descriptors)
      */
     public static void validate(final Collection<MCPCompletionTargetDescriptor> descriptors, final Collection<MCPPromptDescriptor> prompts,
                                 final Collection<MCPResourceDescriptor> resources) {
@@ -66,6 +68,11 @@ public final class MCPCompletionTargetDescriptorValidator {
         }
     }
     
+    /**
+     * 值为空时提前结束本次处理.
+     *
+     * @param descriptor 描述符
+     */
     private static void validateCompletionRequiredContextArguments(final MCPCompletionTargetDescriptor descriptor) {
         Object value = descriptor.getMeta().get(MCPShardingSphereMetadataKeys.REQUIRED_CONTEXT_ARGUMENTS);
         if (null == value) {
@@ -91,6 +98,12 @@ public final class MCPCompletionTargetDescriptorValidator {
         }
     }
     
+    /**
+     * 满足 {@code !"prompt".equals(descriptor.getReferenceType())}时提前结束本次处理.
+     *
+     * @param descriptor 描述符
+     * @param promptArguments prompt arguments
+     */
     private static void validatePromptCompletionArguments(final MCPCompletionTargetDescriptor descriptor, final Map<String, Set<String>> promptArguments) {
         if (!"prompt".equals(descriptor.getReferenceType())) {
             return;
@@ -102,6 +115,12 @@ public final class MCPCompletionTargetDescriptorValidator {
         }
     }
     
+    /**
+     * 满足 {@code !"resource".equals(descriptor.getReferenceType())}时提前结束本次处理.
+     *
+     * @param descriptor 描述符
+     * @param resources 资源集合
+     */
     private static void validateResourceCompletionArguments(final MCPCompletionTargetDescriptor descriptor, final Map<String, MCPResourceDescriptor> resources) {
         if (!"resource".equals(descriptor.getReferenceType())) {
             return;
@@ -116,6 +135,13 @@ public final class MCPCompletionTargetDescriptorValidator {
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因.
+     *
+     * @param descriptor 描述符
+     * @param promptNames prompt names
+     * @param resourceUris resource uris
+     */
     private static void validateCompletionReference(final MCPCompletionTargetDescriptor descriptor, final Set<String> promptNames, final Set<String> resourceUris) {
         if ("prompt".equals(descriptor.getReferenceType())) {
             ShardingSpherePreconditions.checkState(promptNames.contains(descriptor.getReference()),

@@ -27,6 +27,7 @@ import java.sql.SQLException;
 import java.util.Optional;
 
 /**
+ * 运行模式与元数据治理中的{@code ExclusiveOperatorEngine}，保存{@code context}。
  * Exclusive operator engine.
  */
 @RequiredArgsConstructor
@@ -50,11 +51,12 @@ public final class ExclusiveOperatorEngine {
     }
     
     /**
+     * 处理 {@code operateWithResult} 时使用 {@link ExclusiveOperationNodePath}。
      * Operate with exclusive operation and return result.
      *
      * @param operation exclusive operation
      * @param timeoutMillis timeout millis
-     * @param callback callback
+     * @param callback 执行回调 (callback)
      * @param <T> type of return value
      * @return execution result
      * @throws SQLException SQL exception

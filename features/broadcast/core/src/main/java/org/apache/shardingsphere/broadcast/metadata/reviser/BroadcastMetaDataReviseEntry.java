@@ -27,20 +27,34 @@ import org.apache.shardingsphere.infra.metadata.database.schema.reviser.MetaData
 import java.util.Optional;
 
 /**
+ * 通过 {@link MetaDataReviseEntry} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code BroadcastRule.class}。
  * Broadcast meta data revise entry.
  */
 public final class BroadcastMetaDataReviseEntry implements MetaDataReviseEntry<BroadcastRule> {
     
+    /**
+     * 此方法实现 {@link MetaDataReviseEntry#getSchemaTableAggregationReviser} 定义的契约.
+     */
     @Override
     public Optional<BroadcastSchemaTableAggregationReviser> getSchemaTableAggregationReviser(final ConfigurationProperties props) {
         return Optional.of(new BroadcastSchemaTableAggregationReviser(props.getValue(ConfigurationPropertyKey.CHECK_TABLE_METADATA_ENABLED)));
     }
     
+    /**
+     * 排序值为 {@code BroadcastOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return BroadcastOrder.ORDER;
     }
     
+    /**
+     * 匹配的目标类型为 {@code BroadcastRule.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<BroadcastRule> getTypeClass() {
         return BroadcastRule.class;

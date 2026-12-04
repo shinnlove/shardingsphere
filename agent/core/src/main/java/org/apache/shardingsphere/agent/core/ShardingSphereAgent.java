@@ -36,6 +36,7 @@ import java.util.Map;
 import java.util.jar.JarFile;
 
 /**
+ * 从 {@link #premain} 可进入Agent 插件的处理逻辑。
  * ShardingSphere agent.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

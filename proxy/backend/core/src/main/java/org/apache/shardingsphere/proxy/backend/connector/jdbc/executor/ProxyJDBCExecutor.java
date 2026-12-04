@@ -39,6 +39,7 @@ import java.util.Optional;
 import java.util.function.Function;
 
 /**
+ * Proxy 后端执行中的{@code ProxyJDBCExecutor}，保存类型、客户端连接会话、{@code databaseProxyConnector}。
  * Proxy JDBC executor.
  */
 @RequiredArgsConstructor
@@ -46,6 +47,7 @@ public final class ProxyJDBCExecutor {
     
     private final JDBCDriverType type;
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
     private final DatabaseProxyConnector databaseProxyConnector;

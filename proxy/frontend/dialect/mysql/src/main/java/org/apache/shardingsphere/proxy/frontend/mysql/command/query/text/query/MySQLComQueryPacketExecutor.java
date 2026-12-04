@@ -47,10 +47,12 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * MySQL 文本协议 COM_QUERY 的前端入口。调用后端处理器得到查询或更新响应头，再按协议需要逐行编码结果。
  * COM_QUERY command packet executor for MySQL.
  */
 public final class MySQLComQueryPacketExecutor implements QueryCommandExecutor {
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
     private final ProxyBackendHandler proxyBackendHandler;
@@ -70,6 +72,11 @@ public final class MySQLComQueryPacketExecutor implements QueryCommandExecutor {
         characterSet = connectionSession.getAttributeMap().attr(MySQLConstants.CHARACTER_SET_ATTRIBUTE_KEY).get().getId();
     }
     
+    /**
+     * 此方法实现 {@link org.apache.shardingsphere.proxy.frontend.command.executor.CommandExecutor#execute} 定义的契约.
+     *
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     @Override
     public Collection<DatabasePacket> execute() throws SQLException {
         ResponseHeader responseHeader = proxyBackendHandler.execute();
@@ -83,6 +90,13 @@ public final class MySQLComQueryPacketExecutor implements QueryCommandExecutor {
         return processUpdate((UpdateResponseHeader) responseHeader);
     }
     
+    /**
+     * 上层入口见 {@link #execute}.
+     *
+     * @param queryResponseHeader 查询响应头
+     * @return 结果集合，元素类型为 {@code DatabasePacket}
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     @HighFrequencyInvocation
     private Collection<DatabasePacket> processQuery(final QueryResponseHeader queryResponseHeader) throws SQLException {
         queryHeaders = queryResponseHeader.getQueryHeaders();
@@ -95,6 +109,12 @@ public final class MySQLComQueryPacketExecutor implements QueryCommandExecutor {
         return ResponsePacketBuilder.buildUpdateResponsePackets(updateResponseHeader, ServerStatusFlagCalculator.calculateFor(connectionSession, true));
     }
     
+    /**
+     * 上层入口见 {@link #execute}.
+     *
+     * @param responseHeader 响应头
+     * @return 结果
+     */
     private Collection<DatabasePacket> processMultiStatementsUpdate(final MultiStatementsUpdateResponseHeader responseHeader) {
         Collection<DatabasePacket> result = new LinkedList<>();
         int index = 0;
@@ -105,11 +125,23 @@ public final class MySQLComQueryPacketExecutor implements QueryCommandExecutor {
         return result;
     }
     
+    /**
+     * 取 {@code proxyBackendHandler.next} 的返回值作为本次调用结果.
+     *
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     * @see QueryCommandExecutor#next
+     */
     @Override
     public boolean next() throws SQLException {
         return proxyBackendHandler.next();
     }
     
+    /**
+     * 取得查询行协议包.
+     *
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     * @see QueryCommandExecutor#getQueryRowPacket
+     */
     @Override
     @HighFrequencyInvocation
     public MySQLPacket getQueryRowPacket() throws SQLException {
@@ -125,6 +157,12 @@ public final class MySQLComQueryPacketExecutor implements QueryCommandExecutor {
         return new MySQLTextResultSetRowPacket(data);
     }
     
+    /**
+     * 将调用交给 {@code proxyBackendHandler.close}.
+     *
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     * @see org.apache.shardingsphere.proxy.frontend.command.executor.CommandExecutor#close
+     */
     @Override
     public void close() throws SQLException {
         proxyBackendHandler.close();

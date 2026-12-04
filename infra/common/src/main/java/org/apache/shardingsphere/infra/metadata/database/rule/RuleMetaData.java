@@ -41,6 +41,7 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.metadata.database.ShardingSphereDatabase#reloadRules} 构造。
  * Rule meta data.
  */
 public final class RuleMetaData {
@@ -54,6 +55,11 @@ public final class RuleMetaData {
     @Getter
     private final Collection<ShardingSphereRule> rules;
     
+    /**
+     * 初始化 {@code rules}，由 {@code CacheInvalidatingCopyOnWriteArrayList} 承担该对象内的相应职责.
+     *
+     * @param rules 已启用的规则
+     */
     public RuleMetaData(final Collection<ShardingSphereRule> rules) {
         this.rules = new CacheInvalidatingCopyOnWriteArrayList(rules);
     }
@@ -104,6 +110,7 @@ public final class RuleMetaData {
     }
     
     /**
+     * 取得配置集合。
      * Get rule configurations.
      *
      * @return got rule configurations
@@ -113,6 +120,7 @@ public final class RuleMetaData {
     }
     
     /**
+     * 查找规则集合。
      * Find rules by class.
      *
      * @param clazz target class
@@ -155,6 +163,7 @@ public final class RuleMetaData {
     }
     
     /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因。
      * Get single rule by class.
      *
      * @param clazz target class
@@ -238,9 +247,10 @@ public final class RuleMetaData {
     }
     
     /**
+     * 取得属性集合。
      * Get rule attributes.
      *
-     * @param attributeClass rule attribute class
+     * @param attributeClass 属性类型 (rule attribute class)
      * @param <T> type of rule attributes
      * @return rule attributes
      */
@@ -262,9 +272,10 @@ public final class RuleMetaData {
     }
     
     /**
+     * 查找属性。
      * Find rule attribute.
      *
-     * @param attributeClass rule attribute class
+     * @param attributeClass 属性类型 (rule attribute class)
      * @param <T> type of rule attributes
      * @return rule attribute
      */
@@ -273,6 +284,9 @@ public final class RuleMetaData {
         return attributes.isEmpty() ? Optional.empty() : Optional.of(attributes.iterator().next());
     }
     
+    /**
+     * 从 {@link #invalidateCache} 可进入该类型的处理逻辑.
+     */
     private final class CacheInvalidatingCopyOnWriteArrayList extends CopyOnWriteArrayList<ShardingSphereRule> {
         
         private static final long serialVersionUID = 4649605887075508397L;

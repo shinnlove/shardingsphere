@@ -32,6 +32,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 从 {@link #newInstance} 可进入Proxy 后端执行的处理逻辑。
  * Select admin executor factory for MySQL.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -57,6 +58,13 @@ public final class MySQLSelectAdminExecutorFactory {
         return getSchemaName(databaseName, metaData).flatMap(optional -> MySQLSystemSchemaQueryExecutorFactory.newInstance(selectStatementContext, sql, parameters, optional));
     }
     
+    /**
+     * 取得Schema名.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param metaData 元数据
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<String> getSchemaName(final String databaseName, final ShardingSphereMetaData metaData) {
         return SYSTEM_SCHEMAS.contains(databaseName) && !metaData.getDatabase(databaseName).isComplete() ? Optional.of(databaseName) : Optional.empty();
     }

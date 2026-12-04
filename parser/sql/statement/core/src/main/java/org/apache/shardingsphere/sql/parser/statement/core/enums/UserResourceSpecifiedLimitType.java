@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.sql.parser.statement.core.enums;
 
 /**
+ * 枚举 SQL 解析中的{@code UserResourceSpecifiedLimitType} 取值。
  * User resource specified limit type.
  */
 public enum UserResourceSpecifiedLimitType {

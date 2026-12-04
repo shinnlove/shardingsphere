@@ -29,6 +29,7 @@ import org.apache.shardingsphere.sqlfederation.config.SQLFederationRuleConfigura
 import java.util.Collection;
 
 /**
+ * 继承 {@link TypedSPI}，声明更具体的接口契约。
  * SQL federation provider owned by a global SQL federation rule.
  */
 public interface SQLFederationProvider extends TypedSPI {
@@ -49,6 +50,7 @@ public interface SQLFederationProvider extends TypedSPI {
     void refresh(Collection<ShardingSphereDatabase> databases);
     
     /**
+     * 此实现对 {@code isSQLFederationEnabled} 的判断固定为 {@code true}。
      * Judge whether this provider enables SQL federation.
      *
      * @return whether SQL federation is enabled
@@ -67,13 +69,14 @@ public interface SQLFederationProvider extends TypedSPI {
     boolean isSupportedSQLStatement(SQLStatement sqlStatement);
     
     /**
+     * 创建执行器。
      * Create SQL federation executor.
      *
-     * @param currentDatabaseName current database name
-     * @param currentSchemaName current schema name
+     * @param currentDatabaseName 会话当前选用的数据库名 (current database name)
+     * @param currentSchemaName 当前Schema 名称 (current schema name)
      * @param statistics statistics
      * @param jdbcExecutor JDBC executor
-     * @param processEngine process engine
+     * @param processEngine 处理引擎 (process engine)
      * @return SQL federation executor
      */
     SQLFederationExecutor createExecutor(String currentDatabaseName, String currentSchemaName, ShardingSphereStatistics statistics, JDBCExecutor jdbcExecutor, ProcessEngine processEngine);
@@ -89,6 +92,11 @@ public interface SQLFederationProvider extends TypedSPI {
      */
     SQLFederationExecutor createPreviewExecutor(String currentDatabaseName, String currentSchemaName, ShardingSphereStatistics statistics, ProcessEngine processEngine);
     
+    /**
+     * 取得类型.
+     *
+     * @see TypedSPI#getType
+     */
     @Override
     String getType();
 }

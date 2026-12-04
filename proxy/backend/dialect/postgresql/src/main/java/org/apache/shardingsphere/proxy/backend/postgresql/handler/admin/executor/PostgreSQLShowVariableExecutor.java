@@ -41,6 +41,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.backend.postgresql.handler.admin.PostgreSQLAdminExecutorCreator#create} 构造。调用方可通过 {@link DatabaseAdminQueryExecutor} 的契约使用该实现。
  * Executor for PostgreSQL show statement.
  */
 @RequiredArgsConstructor
@@ -67,9 +68,15 @@ public final class PostgreSQLShowVariableExecutor implements DatabaseAdminQueryE
     @Getter
     private QueryResultMetaData queryResultMetaData;
     
+    /** 归并后的结果游标.  */
     @Getter
     private MergedResult mergedResult;
     
+    /**
+     * 本方法包含 {@link RawQueryResultMetaData}、{@link RawQueryResultColumnMetaData}、{@link LocalDataMergedResult} 的构造逻辑.
+     *
+     * @see org.apache.shardingsphere.proxy.backend.handler.admin.executor.DatabaseAdminExecutor#execute
+     */
     @Override
     public void execute(final ConnectionSession connectionSession, final ShardingSphereMetaData metaData) {
         String name = showStatement.getName().toLowerCase(Locale.ROOT);
@@ -82,6 +89,11 @@ public final class PostgreSQLShowVariableExecutor implements DatabaseAdminQueryE
         mergedResult = new LocalDataMergedResult(Collections.singletonList(new LocalDataQueryResultRow(variableRowDataGenerator.getVariable(connectionSession)[1])));
     }
     
+    /**
+     * 处理 {@code executeShowAll} 时使用 {@link RawQueryResultMetaData}、{@link RawQueryResultColumnMetaData}.
+     *
+     * @param connectionSession 客户端连接会话
+     */
     private void executeShowAll(final ConnectionSession connectionSession) {
         queryResultMetaData = new RawQueryResultMetaData(Arrays.asList(
                 new RawQueryResultColumnMetaData("", "", "name", Types.VARCHAR, "VARCHAR", -1, 0),
@@ -91,6 +103,9 @@ public final class PostgreSQLShowVariableExecutor implements DatabaseAdminQueryE
                 .collect(Collectors.toList()));
     }
     
+    /**
+     * 定义 Proxy 后端执行中的{@code VariableRowDataGenerator} 契约.
+     */
     private interface VariableRowDataGenerator {
         
         Object[] getVariable(ConnectionSession connectionSession);

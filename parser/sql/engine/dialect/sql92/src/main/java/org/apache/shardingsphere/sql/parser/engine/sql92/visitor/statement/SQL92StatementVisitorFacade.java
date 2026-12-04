@@ -31,40 +31,76 @@ import org.apache.shardingsphere.sql.parser.engine.sql92.visitor.statement.type.
 import org.apache.shardingsphere.sql.parser.spi.SQLStatementVisitorFacade;
 
 /**
+ * 通过 {@link SQLStatementVisitorFacade} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "SQL92"}。
  * Statement visitor facade for SQL92.
  */
 public final class SQL92StatementVisitorFacade implements SQLStatementVisitorFacade {
     
+    /**
+     * 返回固定值 {@code SQL92DMLStatementVisitor.class}.
+     *
+     * @see SQLStatementVisitorFacade#getDMLVisitorClass
+     */
     @Override
     public Class<? extends DMLStatementVisitor> getDMLVisitorClass() {
         return SQL92DMLStatementVisitor.class;
     }
     
+    /**
+     * 返回固定值 {@code SQL92DDLStatementVisitor.class}.
+     *
+     * @see SQLStatementVisitorFacade#getDDLVisitorClass
+     */
     @Override
     public Class<? extends DDLStatementVisitor> getDDLVisitorClass() {
         return SQL92DDLStatementVisitor.class;
     }
     
+    /**
+     * 返回固定值 {@code SQL92TCLStatementVisitor.class}.
+     *
+     * @see SQLStatementVisitorFacade#getTCLVisitorClass
+     */
     @Override
     public Class<? extends TCLStatementVisitor> getTCLVisitorClass() {
         return SQL92TCLStatementVisitor.class;
     }
     
+    /**
+     * 此实现抛出 {@code UnsupportedOperationException}.
+     *
+     * @see SQLStatementVisitorFacade#getLCLVisitorClass
+     */
     @Override
     public Class<? extends LCLStatementVisitor> getLCLVisitorClass() {
         throw new UnsupportedOperationException("");
     }
     
+    /**
+     * 返回固定值 {@code SQL92DCLStatementVisitor.class}.
+     *
+     * @see SQLStatementVisitorFacade#getDCLVisitorClass
+     */
     @Override
     public Class<? extends DCLStatementVisitor> getDCLVisitorClass() {
         return SQL92DCLStatementVisitor.class;
     }
     
+    /**
+     * 返回固定值 {@code SQL92DALStatementVisitor.class}.
+     *
+     * @see SQLStatementVisitorFacade#getDALVisitorClass
+     */
     @Override
     public Class<? extends DALStatementVisitor> getDALVisitorClass() {
         return SQL92DALStatementVisitor.class;
     }
     
+    /**
+     * 适用的数据库方言为 {@code "SQL92"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "SQL92";

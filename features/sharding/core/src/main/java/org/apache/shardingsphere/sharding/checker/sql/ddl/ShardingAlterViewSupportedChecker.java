@@ -35,15 +35,24 @@ import java.util.Arrays;
 import java.util.Optional;
 
 /**
+ * 扩展 {@link SupportedSQLChecker}，提供 {@code ShardingAlterViewSupportedChecker} 的专用实现。
  * Alter view supported checker for sharding.
  */
 public final class ShardingAlterViewSupportedChecker implements SupportedSQLChecker<AlterViewStatementContext, ShardingRule> {
     
+    /**
+     * 最终按 {@code sqlStatementContext instanceof AlterViewStatementContext} 判断.
+     *
+     * @see SupportedSQLChecker#isCheck
+     */
     @Override
     public boolean isCheck(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext instanceof AlterViewStatementContext;
     }
     
+    /**
+     * 此方法实现 {@link SupportedSQLChecker#check} 定义的契约.
+     */
     @Override
     public void check(final ShardingRule rule, final ShardingSphereDatabase database, final ShardingSphereSchema currentSchema, final AlterViewStatementContext sqlStatementContext) {
         AlterViewStatement alterViewStatement = sqlStatementContext.getSqlStatement();
@@ -53,6 +62,13 @@ public final class ShardingAlterViewSupportedChecker implements SupportedSQLChec
         alterViewStatement.getRenameView().ifPresent(optional -> checkBroadcastShardingView(rule, originView, optional.getTableName().getIdentifier().getValue()));
     }
     
+    /**
+     * 校验失败的分支使用 {@code EngagedViewException} 说明失败原因.
+     *
+     * @param shardingRule 运行时分片规则
+     * @param selectStatement 选择语句
+     * @param viewName view name
+     */
     private void checkAlterViewShardingTables(final ShardingRule shardingRule, final SelectStatement selectStatement, final String viewName) {
         TableExtractor extractor = new TableExtractor();
         extractor.extractTablesFromSelect(selectStatement);
@@ -60,6 +76,13 @@ public final class ShardingAlterViewSupportedChecker implements SupportedSQLChec
                 () -> new EngagedViewException("sharding"));
     }
     
+    /**
+     * 将调用交给 {@code ShardingSpherePreconditions.checkState}.
+     *
+     * @param shardingRule 运行时分片规则
+     * @param originView origin view
+     * @param targetView target view
+     */
     private void checkBroadcastShardingView(final ShardingRule shardingRule, final String originView, final String targetView) {
         ShardingSpherePreconditions.checkState(!shardingRule.isShardingTable(originView) && !shardingRule.isShardingTable(targetView)
                 || shardingRule.isAllConfigBindingTables(Arrays.asList(originView, targetView)), () -> new RenamedViewWithoutSameConfigurationException(originView, targetView));

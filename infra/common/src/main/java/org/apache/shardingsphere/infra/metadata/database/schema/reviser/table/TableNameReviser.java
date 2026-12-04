@@ -20,6 +20,7 @@ package org.apache.shardingsphere.infra.metadata.database.schema.reviser.table;
 import org.apache.shardingsphere.infra.rule.ShardingSphereRule;
 
 /**
+ * 定义 {@code TableNameReviser} 契约。
  * Table name reviser.
  * 
  * @param <T> type of rule
@@ -36,11 +37,12 @@ public interface TableNameReviser<T extends ShardingSphereRule> {
     String revise(String originalName, T rule);
     
     /**
+     * 取 {@code revise} 的返回值作为本次调用结果。
      * Revise table meta data with storage unit name for disambiguation.
      *
-     * @param originalName original table name
-     * @param rule rule
-     * @param storageUnitName storage unit name
+     * @param originalName 原始名称 (original table name)
+     * @param rule 当前规则 (rule)
+     * @param storageUnitName 存储单元名称 (storage unit name)
      * @return revised table name
      */
     default String revise(final String originalName, final T rule, final String storageUnitName) {

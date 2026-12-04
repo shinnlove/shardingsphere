@@ -34,6 +34,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.ingest.dumper.inventory.InventoryDumper#dumpByCalculator} 构造。
  * Table inventory calculate parameter.
  */
 @RequiredArgsConstructor
@@ -71,6 +72,7 @@ public final class TableInventoryCalculateParameter {
     private final String queryCondition;
     
     /**
+     * 委托给 {@code dataSource.getDatabaseType} 并返回其结果。
      * Get database type.
      *
      * @return database type
@@ -80,6 +82,7 @@ public final class TableInventoryCalculateParameter {
     }
     
     /**
+     * 取 {@code uniqueKeys.get} 的返回值作为本次调用结果。
      * Get first unique key.
      *
      * @return first unique key
@@ -89,6 +92,7 @@ public final class TableInventoryCalculateParameter {
     }
     
     /**
+     * 取 {@code calculationContext.get} 的返回值作为本次调用结果。
      * Get calculation context.
      *
      * @return calculation context
@@ -107,6 +111,7 @@ public final class TableInventoryCalculateParameter {
     }
     
     /**
+     * 取得唯一键集合名称集合。
      * Get unique keys names.
      *
      * @return unique keys names
@@ -116,6 +121,7 @@ public final class TableInventoryCalculateParameter {
     }
     
     /**
+     * 取 {@code uniqueKeysValues.get} 的返回值作为本次调用结果。
      * Get unique keys values.
      *
      * @return unique keys values
@@ -125,15 +131,17 @@ public final class TableInventoryCalculateParameter {
     }
     
     /**
+     * 设置唯一键集合值集合。
      * Set unique keys values.
      *
-     * @param uniqueKeysValues unique keys values
+     * @param uniqueKeysValues 唯一键集合值集合 (unique keys values)
      */
     public void setUniqueKeysValues(final Collection<Object> uniqueKeysValues) {
         this.uniqueKeysValues.set(uniqueKeysValues);
     }
     
     /**
+     * 取 {@code uniqueKeysValuesRange.get} 的返回值作为本次调用结果。
      * Get range.
      *
      * @return range
@@ -143,15 +151,17 @@ public final class TableInventoryCalculateParameter {
     }
     
     /**
+     * 将调用交给 {@code uniqueKeysValuesRange.set}。
      * Set range.
      *
-     * @param range range
+     * @param range 范围 (range)
      */
     public void setRange(final Range<?> range) {
         uniqueKeysValuesRange.set(range);
     }
     
     /**
+     * 返回值取自 {@code orElse} 的调用结果，类型为 {@code List<String>}.
      * Get sharding columns names.
      *
      * @return sharding columns names
@@ -161,15 +171,17 @@ public final class TableInventoryCalculateParameter {
     }
     
     /**
+     * 设置分片各列名称集合。
      * Set sharding columns names.
      *
-     * @param shardingColumnsNames sharding columns names
+     * @param shardingColumnsNames 分片各列名称集合 (sharding columns names)
      */
     public void setShardingColumnsNames(final List<String> shardingColumnsNames) {
         this.shardingColumnsNames.set(shardingColumnsNames);
     }
     
     /**
+     * 返回值取自 {@code orElse} 的调用结果，类型为 {@code List<Object>}.
      * Get sharding columns values.
      *
      * @return sharding columns values
@@ -179,9 +191,10 @@ public final class TableInventoryCalculateParameter {
     }
     
     /**
+     * 设置分片各列值集合。
      * Set sharding columns values.
      *
-     * @param shardingColumnsValues sharding columns values
+     * @param shardingColumnsValues 分片各列值集合 (sharding columns values)
      */
     public void setShardingColumnsValues(final List<Object> shardingColumnsValues) {
         this.shardingColumnsValues.set(shardingColumnsValues);

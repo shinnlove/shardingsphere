@@ -23,14 +23,16 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.Expr
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.complex.ComplexExpressionSegment;
 
 /**
+ * 从 {@link #isNowExpression} 可进入数据分片的处理逻辑。
  * Expression judgment tool for route.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ExpressionConditionUtils {
     
     /**
+     * 以 {@code segment instanceof ComplexExpressionSegment && "now()".equalsIgnoreCase(segment.getText())} 的结果判断当前条件。
      * Judge now() expression.
-     * @param segment ExpressionSegment
+     * @param segment 语句片段 (ExpressionSegment)
      * @return true or false
      */
     public static boolean isNowExpression(final ExpressionSegment segment) {

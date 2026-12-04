@@ -42,6 +42,7 @@ import java.util.Optional;
 import java.util.function.Function;
 
 /**
+ * MCP 服务中的{@code RuntimeDatabaseValidationService}，保存{@code profileLoader}、{@code metadataLoader}。
  * Runtime database validation service.
  */
 public final class RuntimeDatabaseValidationService {
@@ -107,6 +108,12 @@ public final class RuntimeDatabaseValidationService {
         return database.isEmpty() ? Optional.empty() : runtimeDatabaseResolver.apply(database);
     }
     
+    /**
+     * 上层入口见 {@link #validate}.
+     *
+     * @param checks checks
+     * @param ex ex
+     */
     private void appendProfileFailureChecks(final List<RuntimeDatabaseValidationCheckResult> checks, final RuntimeDatabaseConnectionException ex) {
         if (RuntimeDatabaseConnectionException.CATEGORY_MISSING_JDBC_DRIVER.equals(ex.getCategory())) {
             checks.add(RuntimeDatabaseValidationCheckResult.failed("jdbc_driver", ex.getCategory(), "Failed to load the configured JDBC driver."));
@@ -117,10 +124,26 @@ public final class RuntimeDatabaseValidationService {
         checks.add(RuntimeDatabaseValidationCheckResult.failed("jdbc_connectivity", ex.getCategory(), "Failed to open a JDBC connection or resolve the database type from the JDBC URL."));
     }
     
+    /**
+     * 将调用交给 {@code checks.add}.
+     *
+     * @param checks checks
+     * @param name 名称
+     * @param reason reason
+     */
     private void appendSkippedChecks(final List<RuntimeDatabaseValidationCheckResult> checks, final String name, final String reason) {
         checks.add(RuntimeDatabaseValidationCheckResult.skipped(name, String.format("Skipped because %s.", reason)));
     }
     
+    /**
+     * 满足 {@code containsVisibleSchema(schemas, database, identifierContext)}时提前结束本次处理.
+     *
+     * @param database 数据库
+     * @param runtimeDatabaseConfig runtime database config
+     * @param schemas Schema集合
+     * @param databaseType 数据库方言类型
+     * @param identifierContext 标识符上下文
+     */
     private void validateDatabaseVisibility(final String database, final RuntimeDatabaseConfiguration runtimeDatabaseConfig, final Collection<ShardingSphereSchema> schemas,
                                             final String databaseType, final DatabaseIdentifierContext identifierContext) {
         if (containsVisibleSchema(schemas, database, identifierContext)) {
@@ -137,6 +160,14 @@ public final class RuntimeDatabaseValidationService {
                 new IllegalStateException(String.format("Requested database `%s` is not visible to the configured JDBC connection.", database)));
     }
     
+    /**
+     * 上层入口见 {@link #validateDatabaseVisibility}.
+     *
+     * @param schemas Schema集合
+     * @param database 数据库
+     * @param identifierContext 标识符上下文
+     * @return 条件满足时返回 true
+     */
     private boolean containsVisibleSchema(final Collection<ShardingSphereSchema> schemas, final String database, final DatabaseIdentifierContext identifierContext) {
         for (ShardingSphereSchema each : schemas) {
             if (matches(each.getName(), database, identifierContext, IdentifierScope.SCHEMA)) {
@@ -153,6 +184,15 @@ public final class RuntimeDatabaseValidationService {
                 || containsSchema(connection.getMetaData(), database, identifierContext);
     }
     
+    /**
+     * 上层入口见 {@link #isVisibleDatabase}.
+     *
+     * @param databaseMetaData 数据库元数据
+     * @param database 数据库
+     * @param identifierContext 标识符上下文
+     * @return 条件满足时返回 true
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private boolean containsCatalog(final DatabaseMetaData databaseMetaData, final String database, final DatabaseIdentifierContext identifierContext) throws SQLException {
         try (ResultSet resultSet = databaseMetaData.getCatalogs()) {
             while (resultSet.next()) {
@@ -164,6 +204,15 @@ public final class RuntimeDatabaseValidationService {
         return false;
     }
     
+    /**
+     * 检查是否包含Schema.
+     *
+     * @param databaseMetaData 数据库元数据
+     * @param database 数据库
+     * @param identifierContext 标识符上下文
+     * @return 条件满足时返回 true
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private boolean containsSchema(final DatabaseMetaData databaseMetaData, final String database, final DatabaseIdentifierContext identifierContext) throws SQLException {
         try (ResultSet resultSet = databaseMetaData.getSchemas()) {
             while (resultSet.next()) {
@@ -175,6 +224,15 @@ public final class RuntimeDatabaseValidationService {
         return false;
     }
     
+    /**
+     * 处理 {@code matches} 时使用 {@link IdentifierValue}.
+     *
+     * @param storedName stored name
+     * @param identifier 标识符
+     * @param identifierContext 标识符上下文
+     * @param identifierScope identifier scope
+     * @return 条件满足时返回 true
+     */
     private boolean matches(final String storedName, final String identifier, final DatabaseIdentifierContext identifierContext, final IdentifierScope identifierScope) {
         String actualStoredName = Objects.toString(storedName, "").trim();
         return !actualStoredName.isEmpty() && identifierContext.matchesMetaData(identifierScope, actualStoredName, new IdentifierValue(identifier));

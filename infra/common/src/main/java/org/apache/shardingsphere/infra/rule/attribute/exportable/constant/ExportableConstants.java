@@ -21,6 +21,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
+ * 集中定义ExportableConstants使用的常量，例如 {@code EXPORT_SINGLE_TABLES}。
  * Exportable constants.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

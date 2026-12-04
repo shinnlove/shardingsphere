@@ -25,6 +25,8 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.readwritesplitting.rule.ReadwriteSplittingDataSourceGroupRule#createStaticReadwriteSplittingGroup} 构造。调用方可通过 {@link ReadwriteSplittingGroup}
+ * 的契约使用该实现。
  * Static readwrite-splitting group.
  */
 @RequiredArgsConstructor
@@ -34,16 +36,29 @@ public final class StaticReadwriteSplittingGroup implements ReadwriteSplittingGr
     
     private final List<String> readDataSourceNames;
     
+    /**
+     * 返回写入数据源名称.
+     *
+     * @see ReadwriteSplittingGroup#getWriteDataSource
+     */
     @Override
     public String getWriteDataSource() {
         return writeDataSourceName;
     }
     
+    /**
+     * 返回读取数据源名称集合.
+     *
+     * @see ReadwriteSplittingGroup#getReadDataSources
+     */
     @Override
     public List<String> getReadDataSources() {
         return readDataSourceNames;
     }
     
+    /**
+     * 此方法实现 {@link ReadwriteSplittingGroup#getAllDataSources} 定义的契约.
+     */
     @Override
     public Collection<String> getAllDataSources() {
         Collection<String> result = new LinkedList<>();

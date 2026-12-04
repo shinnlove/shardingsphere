@@ -71,6 +71,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitCall} 处理 {@code Call} 语法分支。
  * DML statement visitor for MySQL.
  */
 public final class MySQLDMLStatementVisitor extends MySQLStatementVisitor implements DMLStatementVisitor {
@@ -79,6 +80,9 @@ public final class MySQLDMLStatementVisitor extends MySQLStatementVisitor implem
         super(databaseType);
     }
     
+    /**
+     * 访问 {@code Call} 语法节点，构造 {@code CallStatement}.
+     */
     @Override
     public ASTNode visitCall(final CallContext ctx) {
         String procedureName = null == ctx.owner() ? ctx.identifier().getText() : ctx.owner().getText() + "." + ctx.identifier().getText();
@@ -86,26 +90,41 @@ public final class MySQLDMLStatementVisitor extends MySQLStatementVisitor implem
         return new CallStatement(getDatabaseType(), procedureName, params);
     }
     
+    /**
+     * 访问 {@code DoStatement} 语法节点，构造 {@code DoStatement}.
+     */
     @Override
     public ASTNode visitDoStatement(final DoStatementContext ctx) {
         return new DoStatement(getDatabaseType(), ctx.expr().stream().map(each -> (ExpressionSegment) visit(each)).collect(Collectors.toList()));
     }
     
+    /**
+     * 访问 {@code HandlerStatement} 语法节点，构造 {@code MySQLHandlerStatement}.
+     */
     @Override
     public ASTNode visitHandlerStatement(final HandlerStatementContext ctx) {
         return new MySQLHandlerStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code ImportStatement} 语法节点，构造 {@code MySQLImportStatement}.
+     */
     @Override
     public ASTNode visitImportStatement(final ImportStatementContext ctx) {
         return new MySQLImportStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code LoadStatement} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitLoadStatement(final LoadStatementContext ctx) {
         return null == ctx.loadDataStatement() ? visit(ctx.loadXmlStatement()) : visit(ctx.loadDataStatement());
     }
     
+    /**
+     * 访问 {@code LoadDataStatement} 语法节点，构造 {@code MySQLLoadDataStatement}、{@code PartitionSegment}.
+     */
     @Override
     public ASTNode visitLoadDataStatement(final LoadDataStatementContext ctx) {
         MySQLLoadDataStatement result = new MySQLLoadDataStatement(getDatabaseType(), (SimpleTableSegment) visit(ctx.tableName()));
@@ -121,11 +140,17 @@ public final class MySQLDMLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code LoadXmlStatement} 语法节点，构造 {@code MySQLLoadXMLStatement}.
+     */
     @Override
     public ASTNode visitLoadXmlStatement(final LoadXmlStatementContext ctx) {
         return new MySQLLoadXMLStatement(getDatabaseType(), (SimpleTableSegment) visit(ctx.tableName()));
     }
     
+    /**
+     * 访问 {@code IndexHint} 语法节点，构造 {@code IndexHintSegment}.
+     */
     @Override
     public ASTNode visitIndexHint(final IndexHintContext ctx) {
         Collection<String> indexNames = new LinkedList<>();
@@ -162,6 +187,11 @@ public final class MySQLDMLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code WindowClause} 语法节点，构造 {@code WindowSegment}.
+     *
+     * @see MySQLStatementVisitor#visitWindowClause
+     */
     @Override
     public ASTNode visitWindowClause(final WindowClauseContext ctx) {
         WindowSegment result = new WindowSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex());
@@ -171,6 +201,11 @@ public final class MySQLDMLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code WindowItem} 语法节点，构造 {@code WindowItemSegment}、{@code IdentifierValue}.
+     *
+     * @see MySQLStatementVisitor#visitWindowItem
+     */
     @Override
     public ASTNode visitWindowItem(final WindowItemContext ctx) {
         WindowItemSegment result = new WindowItemSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex());
@@ -182,6 +217,11 @@ public final class MySQLDMLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code WindowSpecification} 语法节点，构造 {@code WindowItemSegment}、{@code CommonExpressionSegment}.
+     *
+     * @see MySQLStatementVisitor#visitWindowSpecification
+     */
     @Override
     public ASTNode visitWindowSpecification(final WindowSpecificationContext ctx) {
         WindowItemSegment result = new WindowItemSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex());
@@ -200,6 +240,11 @@ public final class MySQLDMLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code OverClause} 语法节点，构造 {@code WindowItemSegment}、{@code IdentifierValue}.
+     *
+     * @see MySQLStatementVisitor#visitOverClause
+     */
     @Override
     public ASTNode visitOverClause(final OverClauseContext ctx) {
         WindowItemSegment result = new WindowItemSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex());
@@ -214,6 +259,11 @@ public final class MySQLDMLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code WindowFunction} 语法节点，构造 {@code FunctionSegment}.
+     *
+     * @see MySQLStatementVisitor#visitWindowFunction
+     */
     @Override
     public ASTNode visitWindowFunction(final WindowFunctionContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.funcName.getText(), getOriginalText(ctx));
@@ -234,6 +284,12 @@ public final class MySQLDMLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 当前语法规则的解析上下文为空时提前结束本次处理.
+     *
+     * @param parameters 参数列表
+     * @param ctx 当前语法规则的解析上下文
+     */
     private void appendWindowFunctionLeadLagParameters(final Collection<ExpressionSegment> parameters, final LeadLagInfoContext ctx) {
         if (null == ctx) {
             return;
@@ -253,6 +309,11 @@ public final class MySQLDMLStatementVisitor extends MySQLStatementVisitor implem
         }
     }
     
+    /**
+     * 访问 {@code WindowingClause} 语法节点，构造 {@code WindowItemSegment}.
+     *
+     * @see MySQLStatementVisitor#visitWindowingClause
+     */
     @Override
     public ASTNode visitWindowingClause(final WindowingClauseContext ctx) {
         WindowItemSegment result = new WindowItemSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex());
@@ -268,6 +329,9 @@ public final class MySQLDMLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code ReturningClause} 语法节点，构造 {@code ProjectionsSegment}、{@code ReturningSegment}.
+     */
     @Override
     public ASTNode visitReturningClause(final ReturningClauseContext ctx) {
         TargetListContext targetList = ctx.targetList();

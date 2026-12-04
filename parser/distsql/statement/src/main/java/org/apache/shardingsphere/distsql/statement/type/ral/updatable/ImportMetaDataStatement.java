@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import java.util.Optional;
 
 /**
+ * 解析后的 DistSQL 语句节点 {@code ImportMetaDataStatement}。解析结果中的{@code metaDataValue}、{@code filePath} 由这个节点保存。
  * Import meta data statement.
  */
 @RequiredArgsConstructor
@@ -34,6 +35,7 @@ public final class ImportMetaDataStatement extends UpdatableRALStatement {
     private final String filePath;
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get file path.
      *
      * @return file path

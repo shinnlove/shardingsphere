@@ -32,6 +32,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #validate} 可进入MCP 服务的处理逻辑。
  * Validator for MCP prompt descriptors and their internal templates.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -42,6 +43,7 @@ public final class MCPPromptDescriptorValidator {
     private static final Pattern SINGLE_BRACE_PLACEHOLDER_PATTERN = Pattern.compile("(?<!\\{)\\{\\s*([a-zA-Z0-9_.-]+)\\s*}(?!})");
     
     /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因。
      * Validate prompt descriptors against their internal templates.
      *
      * @param descriptors prompt descriptors
@@ -60,6 +62,12 @@ public final class MCPPromptDescriptorValidator {
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因.
+     *
+     * @param descriptor 描述符
+     * @param binding 绑定
+     */
     private static void validatePromptTemplate(final MCPPromptDescriptor descriptor, final MCPPromptTemplateBinding binding) {
         String template = MCPPromptTemplateLoader.load(binding.getTemplateResource());
         validateNoUnsupportedModelFacingPlaceholders(binding, template);
@@ -78,6 +86,13 @@ public final class MCPPromptDescriptorValidator {
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因.
+     *
+     * @param binding 绑定
+     * @param line line
+     * @throws IllegalStateException 当前状态无法完成该操作
+     */
     private static void validateNoUnsupportedModelFacingPlaceholderInLine(final MCPPromptTemplateBinding binding, final String line) {
         Matcher matcher = SINGLE_BRACE_PLACEHOLDER_PATTERN.matcher(line);
         while (matcher.find()) {
@@ -88,12 +103,26 @@ public final class MCPPromptDescriptorValidator {
         }
     }
     
+    /**
+     * 为 {@link #validateNoUnsupportedModelFacingPlaceholderInLine} 计算所需结果，返回路径使用 {@code resourceUriStartIndex >= tokenStartIndex}.
+     *
+     * @param line line
+     * @param placeholderStartIndex placeholder start index
+     * @return 条件满足时返回 true
+     */
     private static boolean isResourceUriTemplateVariable(final String line, final int placeholderStartIndex) {
         int tokenStartIndex = findTokenStartIndex(line, placeholderStartIndex);
         int resourceUriStartIndex = line.lastIndexOf("shardingsphere://", placeholderStartIndex);
         return resourceUriStartIndex >= tokenStartIndex;
     }
     
+    /**
+     * 查找改写标记片段起始位置.
+     *
+     * @param line line
+     * @param index 下标
+     * @return {@code int} 类型的结果
+     */
     private static int findTokenStartIndex(final String line, final int index) {
         for (int i = index - 1; i >= 0; i--) {
             if (Character.isWhitespace(line.charAt(i))) {
@@ -103,6 +132,14 @@ public final class MCPPromptDescriptorValidator {
         return 0;
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因.
+     *
+     * @param descriptor 描述符
+     * @param binding 绑定
+     * @param declaredArguments declared arguments
+     * @param renderedArguments rendered arguments
+     */
     private static void validateDeclaredPromptArgumentsRendered(final MCPPromptDescriptor descriptor, final MCPPromptTemplateBinding binding,
                                                                 final Set<String> declaredArguments, final Set<String> renderedArguments) {
         Set<String> clientFormOnlyArguments = getClientFormOnlyArguments(descriptor);
@@ -113,6 +150,12 @@ public final class MCPPromptDescriptorValidator {
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因.
+     *
+     * @param descriptor 描述符
+     * @return 结果集合，元素类型为 {@code String}
+     */
     private static Set<String> getClientFormOnlyArguments(final MCPPromptDescriptor descriptor) {
         Object value = descriptor.getMeta().get(CLIENT_FORM_ONLY_ARGUMENTS);
         if (null == value) {

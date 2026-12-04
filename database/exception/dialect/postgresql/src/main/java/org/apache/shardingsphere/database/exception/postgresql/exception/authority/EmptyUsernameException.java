@@ -20,6 +20,7 @@ package org.apache.shardingsphere.database.exception.postgresql.exception.author
 import org.apache.shardingsphere.database.exception.core.exception.SQLDialectException;
 
 /**
+ * 报告 {@code EmptyUsername} 错误。
  * Empty username exception.
  */
 public final class EmptyUsernameException extends SQLDialectException {

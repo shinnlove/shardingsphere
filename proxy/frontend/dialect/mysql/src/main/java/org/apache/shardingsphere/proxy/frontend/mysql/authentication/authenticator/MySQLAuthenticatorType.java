@@ -25,6 +25,7 @@ import org.apache.shardingsphere.proxy.frontend.mysql.authentication.authenticat
 import org.apache.shardingsphere.proxy.frontend.mysql.authentication.authenticator.impl.MySQLNativePasswordAuthenticator;
 
 /**
+ * 枚举 Proxy 前端协议中的{@code MySQLAuthenticatorType} 取值。
  * Authenticator type for MySQL.
  */
 @RequiredArgsConstructor

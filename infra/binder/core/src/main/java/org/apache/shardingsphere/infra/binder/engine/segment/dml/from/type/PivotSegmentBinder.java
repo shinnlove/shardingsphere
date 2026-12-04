@@ -32,16 +32,18 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 为 {@code PIVOT} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Pivot segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class PivotSegmentBinder {
     
     /**
+     * 结合绑定上下文处理 {@code PIVOT}，为下游补齐能够从元数据取得的语义信息。
      * Bind pivot segment.
      *
-     * @param segment pivot segment
-     * @param binderContext SQL statement binder context
+     * @param segment 语句片段 (pivot segment)
+     * @param binderContext 名称绑定上下文 (SQL statement binder context)
      * @param tableBinderContexts table binder contexts
      * @param outerTableBinderContexts outer table binder contexts
      * @return bound pivot segment
@@ -62,6 +64,15 @@ public final class PivotSegmentBinder {
         return result;
     }
     
+    /**
+     * 结合绑定上下文处理 {@code PIVOT}，为下游补齐能够从元数据取得的语义信息.
+     *
+     * @param segments 片段集合
+     * @param binderContext 名称绑定上下文
+     * @param tableBinderContexts table binder contexts
+     * @param outerTableBinderContexts outer table binder contexts
+     * @return 结果
+     */
     private static Collection<ColumnSegment> bind(final Collection<ColumnSegment> segments, final SQLStatementBinderContext binderContext,
                                                   final Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts,
                                                   final Multimap<CaseInsensitiveString, TableSegmentBinderContext> outerTableBinderContexts) {
@@ -80,6 +91,12 @@ public final class PivotSegmentBinder {
         return result;
     }
     
+    /**
+     * 在处理过程中构造 {@link ColumnSegment}.
+     *
+     * @param segment 语句片段
+     * @return 结果
+     */
     private static ColumnSegment copy(final ColumnSegment segment) {
         ColumnSegment result = new ColumnSegment(segment.getStartIndex(), segment.getStopIndex(), segment.getIdentifier());
         result.setNestedObjectAttributes(segment.getNestedObjectAttributes());

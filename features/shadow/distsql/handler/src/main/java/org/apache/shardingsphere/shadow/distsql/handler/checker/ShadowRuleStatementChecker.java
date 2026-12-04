@@ -34,16 +34,18 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #checkStorageUnitsExist} 可进入影子库的处理逻辑。
  * Shadow rule statement checker.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ShadowRuleStatementChecker {
     
     /**
+     * 校验失败的分支使用 {@code MissingRequiredStorageUnitsException} 说明失败原因。
      * Check if storage units exist in meta data.
      *
-     * @param requiredStorageUnits required storage units
-     * @param database database
+     * @param requiredStorageUnits 必需存储单元集合 (required storage units)
+     * @param database 数据库 (database)
      */
     public static void checkStorageUnitsExist(final Collection<String> requiredStorageUnits, final ShardingSphereDatabase database) {
         Collection<String> notExistedStorageUnits = database.getResourceMetaData().getNotExistedDataSources(requiredStorageUnits);
@@ -99,10 +101,11 @@ public final class ShadowRuleStatementChecker {
     }
     
     /**
+     * 校验失败的分支使用 {@code InvalidRuleConfigurationException} 说明失败原因。
      * Check if there are duplicated names with logical data sources.
      *
      * @param toBeCreatedRuleNames rule names
-     * @param database ShardingSphere database
+     * @param database 数据库 (ShardingSphere database)
      */
     public static void checkDuplicatedWithLogicDataSource(final Collection<String> toBeCreatedRuleNames, final ShardingSphereDatabase database) {
         Collection<String> logicDataSources = getLogicDataSources(database);
@@ -113,6 +116,12 @@ public final class ShadowRuleStatementChecker {
         }
     }
     
+    /**
+     * 取得逻辑数据源集合.
+     *
+     * @param database 数据库
+     * @return 逻辑数据源集合
+     */
     private static Collection<String> getLogicDataSources(final ShardingSphereDatabase database) {
         Collection<String> result = new LinkedHashSet<>();
         for (DataSourceMapperRuleAttribute each : database.getRuleMetaData().getAttributes(DataSourceMapperRuleAttribute.class)) {

@@ -21,12 +21,16 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.SyntaxSQLException;
 
 /**
+ * 报告 {@code UnsupportedDropCascadeTable} 错误。
  * Unsupported drop cascade table exception.
  */
 public final class UnsupportedDropCascadeTableException extends SyntaxSQLException {
     
     private static final long serialVersionUID = -5995575055241171117L;
     
+    /**
+     * 以 {@code XOpenSQLState.FEATURE_NOT_SUPPORTED} 标记该异常所属的 SQL 错误类别.
+     */
     public UnsupportedDropCascadeTableException() {
         super(XOpenSQLState.FEATURE_NOT_SUPPORTED, 300, "DROP TABLE ... CASCADE is not supported.");
     }

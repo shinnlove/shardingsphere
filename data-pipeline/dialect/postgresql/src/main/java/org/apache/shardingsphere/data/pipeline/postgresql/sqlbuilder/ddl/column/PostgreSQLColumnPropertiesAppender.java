@@ -36,6 +36,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.postgresql.sqlbuilder.PostgreSQLPipelineSQLBuilder#loadMaterials} 构造。
  * Column properties appender for PostgreSQL.
  */
 public final class PostgreSQLColumnPropertiesAppender {
@@ -88,6 +89,13 @@ public final class PostgreSQLColumnPropertiesAppender {
         context.put("columns", allColumns);
     }
     
+    /**
+     * 满足 {@code null == context.get("coll_inherits")}时返回 {@code Collections.emptyList()}.
+     *
+     * @param context 上下文
+     * @return 结果集合，元素类型为 {@code Map<String,Object>}
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Collection<Map<String, Object>> getTypeAndInheritedColumns(final Map<String, Object> context) throws SQLException {
         if (null != context.get("typoid")) {
             return getColumnFromType(context);
@@ -100,16 +108,35 @@ public final class PostgreSQLColumnPropertiesAppender {
         return collInherits.isEmpty() ? Collections.emptyList() : getColumnFromInherits(collInherits);
     }
     
+    /**
+     * 上层入口见 {@link #getTypeAndInheritedColumns}.
+     *
+     * @param context 上下文
+     * @return 列来源于类型
+     */
     private Collection<Map<String, Object>> getColumnFromType(final Map<String, Object> context) {
         Map<String, Object> params = new LinkedHashMap<>();
         params.put("tid", context.get("typoid"));
         return templateExecutor.executeByTemplate(params, "component/table/%s/get_columns_for_table.ftl");
     }
     
+    /**
+     * 可从本类的 {@link #getTypeAndInheritedColumns} 跟入此方法.
+     *
+     * @param array array
+     * @return 结果集合，元素类型为 {@code String}
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Collection<String> toCollection(final Array array) throws SQLException {
         return Arrays.stream((String[]) array.getArray()).collect(Collectors.toCollection(ArrayList::new));
     }
     
+    /**
+     * 上层入口见 {@link #getTypeAndInheritedColumns}.
+     *
+     * @param collInherits coll inherits
+     * @return 结果
+     */
     private Collection<Map<String, Object>> getColumnFromInherits(final Collection<String> collInherits) {
         Collection<Map<String, Object>> result = new LinkedList<>();
         for (Map<String, Object> each : templateExecutor.executeByTemplate(new LinkedHashMap<>(), "component/table/%s/get_inherits.ftl")) {
@@ -122,12 +149,25 @@ public final class PostgreSQLColumnPropertiesAppender {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #append}.
+     *
+     * @param context 上下文
+     * @return 结果
+     */
     private String getInheritedFromTableOrType(final Map<String, Object> context) {
         String result = "inheritedfrom";
         result += null == context.get("typoid") ? "table" : "type";
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #append}.
+     *
+     * @param allColumns all columns
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Map<String, Collection<String>> getEditTypes(final Collection<Map<String, Object>> allColumns) throws SQLException {
         Map<String, Collection<String>> result = new LinkedHashMap<>();
         Map<String, Object> params = new LinkedHashMap<>();
@@ -153,6 +193,11 @@ public final class PostgreSQLColumnPropertiesAppender {
         column.put("cltype", parseTypeName(column.get("cltype").toString()));
     }
     
+    /**
+     * 上层入口见 {@link #columnFormatter}.
+     *
+     * @param column 列
+     */
     private void normalizeSequenceValues(final Map<String, Object> column) {
         normalizeSequenceValue(column, "seqincrement");
         normalizeSequenceValue(column, "seqstart");
@@ -161,6 +206,12 @@ public final class PostgreSQLColumnPropertiesAppender {
         normalizeSequenceValue(column, "seqcache");
     }
     
+    /**
+     * 满足 {@code !column.containsKey(key)}时提前结束本次处理.
+     *
+     * @param column 列
+     * @param key 键
+     */
     private void normalizeSequenceValue(final Map<String, Object> column, final String key) {
         if (!column.containsKey(key)) {
             return;
@@ -189,6 +240,11 @@ public final class PostgreSQLColumnPropertiesAppender {
         }
     }
     
+    /**
+     * 满足 {@code null == column.get("attnum") || null == column.get("indkey")}时提前结束本次处理.
+     *
+     * @param column 列
+     */
     private void handlePrimaryColumn(final Map<String, Object> column) {
         if (null == column.get("attnum") || null == column.get("indkey")) {
             return;
@@ -222,6 +278,12 @@ public final class PostgreSQLColumnPropertiesAppender {
         }
     }
     
+    /**
+     * 上层入口见 {@link #handleLengthPrecision}.
+     *
+     * @param column 列
+     * @param fullType full type
+     */
     private void setColumnPrecision(final Map<String, Object> column, final String fullType) {
         Matcher matcher = LENGTH_PRECISION_PATTERN.matcher(fullType);
         if (matcher.find()) {
@@ -230,6 +292,12 @@ public final class PostgreSQLColumnPropertiesAppender {
         }
     }
     
+    /**
+     * 设置列长度.
+     *
+     * @param column 列
+     * @param fullType full type
+     */
     private static void setColumnLength(final Map<String, Object> column, final String fullType) {
         Matcher matcher = LENGTH_PATTERN.matcher(fullType);
         if (matcher.find()) {
@@ -238,6 +306,12 @@ public final class PostgreSQLColumnPropertiesAppender {
         }
     }
     
+    /**
+     * 上层入口见 {@link #fetchLengthPrecision}.
+     *
+     * @param column 列
+     * @return {@code String} 类型的结果
+     */
     private String getFullDataType(final Map<String, Object> column) {
         String namespace = (String) column.get("typnspname");
         String typeName = (String) column.get("typname");
@@ -264,6 +338,13 @@ public final class PostgreSQLColumnPropertiesAppender {
         return getFullTypeValue(name, schema, length, numdims == 1 ? "[]" : "");
     }
     
+    /**
+     * 检查Schema中名称.
+     *
+     * @param typname typname
+     * @param schema Schema
+     * @return {@code String} 类型的结果
+     */
     private String checkSchemaInName(final String typname, final String schema) {
         if (typname.contains(schema + "\".")) {
             return typname.substring(schema.length() + 3);
@@ -274,6 +355,15 @@ public final class PostgreSQLColumnPropertiesAppender {
         return typname;
     }
     
+    /**
+     * 为 {@link #getFullDataType} 计算所需结果，返回路径使用 {@code name + length + array}.
+     *
+     * @param name 名称
+     * @param schema Schema
+     * @param length 长度
+     * @param array array
+     * @return {@code String} 类型的结果
+     */
     private String getFullTypeValue(final String name, final String schema, final String length, final String array) {
         if ("char".equals(name) && "pg_catalog".equals(schema)) {
             return "\"char\"" + array;
@@ -293,6 +383,13 @@ public final class PostgreSQLColumnPropertiesAppender {
         return name + length + array;
     }
     
+    /**
+     * 上层入口见 {@link #getFullDataType}.
+     *
+     * @param typmod typmod
+     * @param name 名称
+     * @return 结果
+     */
     private String checkTypmod(final Integer typmod, final String name) {
         String result = "(";
         if ("numeric".equals(name)) {
@@ -318,6 +415,12 @@ public final class PostgreSQLColumnPropertiesAppender {
         return result;
     }
     
+    /**
+     * 满足 {@code null == column.get("attoptions")}时提前结束本次处理.
+     *
+     * @param column 列
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void formatColumnVariables(final Map<String, Object> column) throws SQLException {
         if (null == column.get("attoptions")) {
             return;
@@ -333,6 +436,12 @@ public final class PostgreSQLColumnPropertiesAppender {
         column.put("attoptions", attOptions);
     }
     
+    /**
+     * 解析类型名称.
+     *
+     * @param name 名称
+     * @return 结果
+     */
     private String parseTypeName(final String name) {
         String result = name;
         boolean isArray = false;

@@ -30,6 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 表示 {@code FirebirdPrepareStatement} 协议包。本类型的 {@link #write} 为空实现。
  * Firebird allocate statement packet.
  */
 @Getter
@@ -51,6 +52,11 @@ public final class FirebirdPrepareStatementPacket extends FirebirdCommandPacket 
     
     private final int maxLength;
     
+    /**
+     * 由 {@code payload.readInt4()} 初始化 {@code transactionId}.
+     *
+     * @param payload 协议负载
+     */
     public FirebirdPrepareStatementPacket(final FirebirdPacketPayload payload) {
         payload.skipReserved(4);
         transactionId = payload.readInt4();
@@ -63,12 +69,22 @@ public final class FirebirdPrepareStatementPacket extends FirebirdCommandPacket 
         maxLength = payload.readInt4();
     }
     
+    /**
+     * 解析信息.
+     *
+     * @param buffer 缓冲区
+     */
     private void parseInfo(final ByteBuf buffer) {
         while (buffer.isReadable()) {
             infoItems.add(FirebirdSQLInfoPacketType.valueOf(buffer.readByte()));
         }
     }
     
+    /**
+     * 最终按 {@code statementId != 0xFFFF} 判断.
+     *
+     * @return 条件满足时返回 true
+     */
     public boolean isValidStatementHandle() {
         return statementId != 0xFFFF;
     }
@@ -83,23 +99,39 @@ public final class FirebirdPrepareStatementPacket extends FirebirdCommandPacket 
         return currentItemIdx < infoItems.size();
     }
     
+    /**
+     * 取 {@code infoItems.get} 的返回值作为本次调用结果.
+     *
+     * @return 当前条目
+     */
     public FirebirdSQLInfoPacketType getCurrentItem() {
         return infoItems.get(currentItemIdx);
     }
     
+    /**
+     * 返回SQL.
+     *
+     * @see SQLReceivedPacket#getSQL
+     */
     @Override
     public String getSQL() {
         return sql;
     }
     
+    /**
+     * 此包的写方法为空，调用时不向协议负载追加字段.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final FirebirdPacketPayload payload) {
     }
     
     /**
+     * 取得长度。
      * Get length of packet.
      *
-     * @param payload Firebird packet payload
+     * @param payload 协议负载 (Firebird packet payload)
      * @return Length of packet
      */
     public static int getLength(final FirebirdPacketPayload payload) {

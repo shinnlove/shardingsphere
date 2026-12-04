@@ -21,6 +21,7 @@ import org.apache.shardingsphere.database.protocol.packet.command.CommandPacket;
 import org.apache.shardingsphere.database.protocol.postgresql.packet.identifier.PostgreSQLIdentifierPacket;
 
 /**
+ * 表示 {@code PostgreSQLCommand} 协议包。
  * Command packet for PostgreSQL.
  */
 public abstract class PostgreSQLCommandPacket extends PostgreSQLIdentifierPacket implements CommandPacket {

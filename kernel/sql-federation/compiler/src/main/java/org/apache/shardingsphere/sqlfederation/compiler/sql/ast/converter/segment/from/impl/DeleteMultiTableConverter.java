@@ -32,15 +32,17 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #convert} 可进入联邦查询的处理逻辑。
  * Delete multi table converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class DeleteMultiTableConverter {
     
     /**
+     * 语句片段为空时返回 {@code Optional.empty()}。
      * Convert delete multi table segment to SQL node.
      *
-     * @param segment delete multi table segment
+     * @param segment 语句片段 (delete multi table segment)
      * @return SQL node
      */
     public static Optional<SqlNode> convert(final DeleteMultiTableSegment segment) {

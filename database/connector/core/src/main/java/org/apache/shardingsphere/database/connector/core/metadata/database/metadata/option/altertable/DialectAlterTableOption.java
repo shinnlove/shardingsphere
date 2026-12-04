@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import java.util.Optional;
 
 /**
+ * 数据库方言适配中的{@code DialectAlterTableOption}，保存{@code isSupportMergeDropColumns}、{@code containsParenthesesOnMergeDropColumns}、{@code containsParenthesesOnColumnsClause}。
  * Dialect alter table option.
  */
 @RequiredArgsConstructor
@@ -38,6 +39,7 @@ public final class DialectAlterTableOption {
     private final DialectAddColumnOption addColumnOption;
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get add column option.
      *
      * @return add column option

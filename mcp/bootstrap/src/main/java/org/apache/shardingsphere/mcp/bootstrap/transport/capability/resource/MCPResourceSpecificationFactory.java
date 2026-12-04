@@ -37,6 +37,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code MCPResourceSpecificationFactory}，保存{@code descriptors}、{@code controller}。
  * MCP resource specification factory.
  */
 public final class MCPResourceSpecificationFactory {
@@ -47,6 +48,11 @@ public final class MCPResourceSpecificationFactory {
     
     private final MCPResourceController controller;
     
+    /**
+     * 初始化 {@code controller}，由 {@code MCPResourceController} 承担该对象内的相应职责.
+     *
+     * @param runtimeContext runtime context
+     */
     public MCPResourceSpecificationFactory(final MCPRuntimeContext runtimeContext) {
         descriptors = ResourceDefinitionRegistry.getSupportedResourceDescriptors();
         controller = new MCPResourceController(runtimeContext);
@@ -63,6 +69,12 @@ public final class MCPResourceSpecificationFactory {
                 .map(each -> new SyncResourceSpecification(createResource(each), (exchange, request) -> readResource(exchange.sessionId(), request))).toList();
     }
     
+    /**
+     * 创建资源.
+     *
+     * @param descriptor 描述符
+     * @return {@code McpSchema.Resource} 类型的结果
+     */
     private McpSchema.Resource createResource(final MCPResourceDescriptor descriptor) {
         McpSchema.Resource.Builder result = McpSchema.Resource.builder()
                 .uri(descriptor.getUriTemplate())
@@ -90,6 +102,12 @@ public final class MCPResourceSpecificationFactory {
                 .map(each -> new SyncResourceTemplateSpecification(createResourceTemplate(each), (exchange, request) -> readResource(exchange.sessionId(), request))).toList();
     }
     
+    /**
+     * 创建资源模板.
+     *
+     * @param descriptor 描述符
+     * @return {@code McpSchema.ResourceTemplate} 类型的结果
+     */
     private McpSchema.ResourceTemplate createResourceTemplate(final MCPResourceDescriptor descriptor) {
         McpSchema.ResourceTemplate.Builder result = McpSchema.ResourceTemplate.builder()
                 .uriTemplate(descriptor.getUriTemplate())
@@ -106,11 +124,24 @@ public final class MCPResourceSpecificationFactory {
         return result.build();
     }
     
+    /**
+     * 由 {@link #createResource} 和 {@link #createResourceTemplate} 复用该处理步骤.
+     *
+     * @param annotations annotations
+     * @return {@code McpSchema.Annotations} 类型的结果
+     */
     private McpSchema.Annotations createAnnotations(final MCPResourceAnnotations annotations) {
         List<McpSchema.Role> audience = annotations.getAudience().stream().map(each -> McpSchema.Role.valueOf(each.toUpperCase(Locale.ENGLISH))).toList();
         return new McpSchema.Annotations(audience, annotations.getPriority(), annotations.getLastModified());
     }
     
+    /**
+     * 读取资源.
+     *
+     * @param sessionId 会话标识
+     * @param request 请求
+     * @return {@code ReadResourceResult} 类型的结果
+     */
     private ReadResourceResult readResource(final String sessionId, final McpSchema.ReadResourceRequest request) {
         try {
             Map<String, Object> payload = controller.handle(sessionId, request.uri()).toPayload();

@@ -23,12 +23,14 @@ import org.apache.shardingsphere.sql.parser.api.parser.SQLLexer;
 import org.apache.shardingsphere.sql.parser.api.parser.SQLParser;
 
 /**
+ * 继承 {@link DatabaseTypedSPI}，声明更具体的接口契约。
  * Dialect SQL parser facade.
  */
 @SingletonSPI
 public interface DialectSQLParserFacade extends DatabaseTypedSPI {
     
     /**
+     * 提供本方言使用的词法分析器类型。
      * Get SQL lexer class type.
      *
      * @return SQL lexer class type
@@ -36,6 +38,7 @@ public interface DialectSQLParserFacade extends DatabaseTypedSPI {
     Class<? extends SQLLexer> getLexerClass();
     
     /**
+     * 提供本方言使用的语法分析器类型。
      * Get SQL parser class type.
      *
      * @return SQL parser class type

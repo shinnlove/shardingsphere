@@ -38,6 +38,7 @@ import javax.transaction.TransactionManager;
 import java.util.concurrent.ConcurrentMap;
 
 /**
+ * 通过 {@link XATransactionManagerProvider} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "Narayana"}。
  * Narayana transaction manager provider.
  */
 public final class NarayanaXATransactionManagerProvider implements XATransactionManagerProvider {
@@ -49,6 +50,9 @@ public final class NarayanaXATransactionManagerProvider implements XATransaction
     
     private RecoveryManagerService recoveryManagerService;
     
+    /**
+     * 此方法实现 {@link XATransactionManagerProvider#init} 定义的契约.
+     */
     @Override
     public void init() {
         transactionManager = jtaPropertyManager.getJTAEnvironmentBean().getTransactionManager();
@@ -58,6 +62,11 @@ public final class NarayanaXATransactionManagerProvider implements XATransaction
         recoveryManagerService.start();
     }
     
+    /**
+     * 在此实现中调用 {@code addXAResourceRecoveryHelper}.
+     *
+     * @see XATransactionManagerProvider#registerRecoveryResource
+     */
     @Override
     public void registerRecoveryResource(final String dataSourceName, final XADataSource xaDataSource) {
         if (null != xaRecoveryModule) {
@@ -65,6 +74,11 @@ public final class NarayanaXATransactionManagerProvider implements XATransaction
         }
     }
     
+    /**
+     * 在此实现中调用 {@code removeXAResourceRecoveryHelper}.
+     *
+     * @see XATransactionManagerProvider#removeRecoveryResource
+     */
     @Override
     public void removeRecoveryResource(final String dataSourceName, final XADataSource xaDataSource) {
         if (null != xaRecoveryModule) {
@@ -72,12 +86,22 @@ public final class NarayanaXATransactionManagerProvider implements XATransaction
         }
     }
     
+    /**
+     * 在此实现中调用 {@code enlistResource}.
+     *
+     * @see XATransactionManagerProvider#enlistResource
+     */
     @SneakyThrows({SystemException.class, RollbackException.class})
     @Override
     public void enlistResource(final SingleXAResource singleXAResource) {
         transactionManager.getTransaction().enlistResource(singleXAResource.getDelegate());
     }
     
+    /**
+     * 校验失败的分支使用 {@code CloseTransactionManagerFailedException} 说明失败原因.
+     *
+     * @see XATransactionManagerProvider#close
+     */
     @Override
     public void close() {
         try {
@@ -95,6 +119,9 @@ public final class NarayanaXATransactionManagerProvider implements XATransaction
         cleanStoreManager();
     }
     
+    /**
+     * 将调用交给 {@code ReflectionUtils.setStaticFieldValue}.
+     */
     private void cleanPropertiesFactory() {
         ReflectionUtils.setStaticFieldValue(PropertiesFactory.class, "delegatePropertiesFactory", null);
     }
@@ -103,10 +130,16 @@ public final class NarayanaXATransactionManagerProvider implements XATransaction
         ReflectionUtils.<ConcurrentMap<String, Object>>getStaticFieldValue(BeanPopulator.class, "beanInstances").clear();
     }
     
+    /**
+     * 将调用交给 {@code ReflectionUtils.setStaticFieldValue}.
+     */
     private void cleanAtomicActionRecovery() {
         ReflectionUtils.setStaticFieldValue(AtomicActionRecoveryModule.class, "_recoveryStore", null);
     }
     
+    /**
+     * 将调用交给 {@code ReflectionUtils.setStaticFieldValue}.
+     */
     private void cleanXARecoveryModule() {
         ReflectionUtils.setStaticFieldValue(XARecoveryModule.class, "registeredXARecoveryModule", null);
     }
@@ -117,6 +150,11 @@ public final class NarayanaXATransactionManagerProvider implements XATransaction
         ReflectionUtils.setStaticFieldValue(StoreManager.class, "communicationStore", null);
     }
     
+    /**
+     * 此实现的类型标识为 {@code "Narayana"}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#getType
+     */
     @Override
     public String getType() {
         return "Narayana";

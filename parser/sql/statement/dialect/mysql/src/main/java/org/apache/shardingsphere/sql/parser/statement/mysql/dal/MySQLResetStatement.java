@@ -27,6 +27,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DA
 import java.util.List;
 
 /**
+ * 表示 {@code RESET} 的语句模型。解析结果中的{@code options}、{@code attributes} 由这个节点保存。
  * Reset statement for MySQL.
  */
 @Getter
@@ -36,6 +37,12 @@ public final class MySQLResetStatement extends DALStatement {
     
     private final SQLStatementAttributes attributes;
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param options 选项
+     */
     public MySQLResetStatement(final DatabaseType databaseType, final List<ResetOptionSegment> options) {
         super(databaseType);
         this.options = options;

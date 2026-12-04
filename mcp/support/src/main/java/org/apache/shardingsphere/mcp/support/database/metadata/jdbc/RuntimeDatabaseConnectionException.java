@@ -24,6 +24,7 @@ import org.apache.shardingsphere.mcp.support.database.exception.MCPJDBCException
 import java.sql.SQLException;
 
 /**
+ * 在 MCP 服务 路径上报告 {@code RuntimeDatabaseConnection} 错误。
  * Runtime database connection exception with safe model-facing category.
  */
 @Getter
@@ -58,9 +59,10 @@ public final class RuntimeDatabaseConnectionException extends RuntimeException {
     }
     
     /**
+     * 创建 {@link RuntimeDatabaseConnectionException} 作为返回值。
      * Create missing JDBC driver exception.
      *
-     * @param databaseName database name
+     * @param databaseName 逻辑数据库名称 (database name)
      * @param cause cause
      * @return runtime database connection exception
      */
@@ -69,9 +71,10 @@ public final class RuntimeDatabaseConnectionException extends RuntimeException {
     }
     
     /**
+     * 创建 {@link RuntimeDatabaseConnectionException} 作为返回值。
      * Create invalid runtime database configuration exception.
      *
-     * @param databaseName database name
+     * @param databaseName 逻辑数据库名称 (database name)
      * @param cause cause
      * @return runtime database connection exception
      */
@@ -80,9 +83,10 @@ public final class RuntimeDatabaseConnectionException extends RuntimeException {
     }
     
     /**
+     * 创建 {@link RuntimeDatabaseConnectionException} 作为返回值。
      * Create connection failure exception.
      *
-     * @param databaseName database name
+     * @param databaseName 逻辑数据库名称 (database name)
      * @param cause cause
      * @return runtime database connection exception
      */
@@ -91,10 +95,11 @@ public final class RuntimeDatabaseConnectionException extends RuntimeException {
     }
     
     /**
+     * 创建 {@link RuntimeDatabaseConnectionException} 作为返回值。
      * Create connection failure exception for a database type.
      *
-     * @param databaseName database name
-     * @param databaseType database type
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param databaseType 数据库方言类型 (database type)
      * @param cause cause
      * @return runtime database connection exception
      */
@@ -103,9 +108,10 @@ public final class RuntimeDatabaseConnectionException extends RuntimeException {
     }
     
     /**
+     * 创建 {@link RuntimeDatabaseConnectionException} 作为返回值。
      * Create database not visible exception.
      *
-     * @param databaseName database name
+     * @param databaseName 逻辑数据库名称 (database name)
      * @param cause cause
      * @return runtime database connection exception
      */

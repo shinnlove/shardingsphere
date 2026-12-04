@@ -20,11 +20,13 @@ package org.apache.shardingsphere.data.pipeline.core.consistencycheck.result;
 import java.util.Optional;
 
 /**
+ * 定义 数据管道中的扩展契约。可从实现 {@link RecordTableInventoryCheckCalculatedResult} 进入具体处理。
  * Table inventory check calculated result.
  */
 public interface TableInventoryCheckCalculatedResult {
     
     /**
+     * 取得最大唯一键值。
      * Get max unique key value.
      *
      * @return max unique key value
@@ -32,6 +34,7 @@ public interface TableInventoryCheckCalculatedResult {
     Optional<Object> getMaxUniqueKeyValue();
     
     /**
+     * 取得记录集合数量。
      * Get records count.
      *
      * @return records count

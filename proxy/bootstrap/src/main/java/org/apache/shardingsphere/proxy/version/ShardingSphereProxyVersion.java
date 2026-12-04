@@ -36,6 +36,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #setVersion} 可进入该类型的处理逻辑。
  * ShardingSphere-Proxy version.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -43,15 +44,21 @@ import java.util.stream.Collectors;
 public final class ShardingSphereProxyVersion {
     
     /**
+     * 设置版本。
      * Set version.
      *
-     * @param contextManager context manager
+     * @param contextManager 管理当前实例元数据和运行状态的上下文 (context manager)
      */
     public static void setVersion(final ContextManager contextManager) {
         CommonConstants.PROXY_VERSION.set(getProxyVersion());
         contextManager.getMetaDataContexts().getMetaData().getAllDatabases().forEach(ShardingSphereProxyVersion::setDatabaseVersion);
     }
     
+    /**
+     * 上层入口见 {@link #setVersion}.
+     *
+     * @return 结果
+     */
     private static String getProxyVersion() {
         String result = ShardingSphereVersion.VERSION;
         if (!ShardingSphereVersion.IS_SNAPSHOT || Strings.isNullOrEmpty(ShardingSphereVersion.BUILD_COMMIT_ID_ABBREV)) {
@@ -62,6 +69,11 @@ public final class ShardingSphereProxyVersion {
         return result;
     }
     
+    /**
+     * 满足 {@code !dataSource.isPresent()}时提前结束本次处理.
+     *
+     * @param database 数据库
+     */
     private static void setDatabaseVersion(final ShardingSphereDatabase database) {
         Optional<DataSource> dataSource = findDataSourceByProtocolType(database);
         if (!dataSource.isPresent()) {
@@ -72,6 +84,12 @@ public final class ShardingSphereProxyVersion {
         DatabaseProtocolServerInfo.setProtocolVersion(database.getName(), databaseServerInfo.getDatabaseVersion());
     }
     
+    /**
+     * 上层入口见 {@link #setDatabaseVersion}.
+     *
+     * @param database 数据库
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<DataSource> findDataSourceByProtocolType(final ShardingSphereDatabase database) {
         Optional<String> dataSourceName = database.getResourceMetaData().getStorageUnits().entrySet()
                 .stream().filter(entry -> entry.getValue().getStorageType().equals(database.getProtocolType())).map(Entry::getKey).findFirst();

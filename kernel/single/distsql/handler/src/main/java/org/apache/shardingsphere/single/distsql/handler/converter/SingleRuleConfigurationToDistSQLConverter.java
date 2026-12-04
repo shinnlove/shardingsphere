@@ -22,10 +22,14 @@ import org.apache.shardingsphere.distsql.handler.executor.configuration.convert.
 import org.apache.shardingsphere.single.config.SingleRuleConfiguration;
 
 /**
+ * 通过 {@link RuleConfigurationToDistSQLConverter} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code SingleRuleConfiguration.class}。
  * Single rule configuration to DistSQL converter.
  */
 public final class SingleRuleConfigurationToDistSQLConverter implements RuleConfigurationToDistSQLConverter<SingleRuleConfiguration> {
     
+    /**
+     * 此方法实现 {@link RuleConfigurationToDistSQLConverter#convert} 定义的契约.
+     */
     @Override
     public String convert(final SingleRuleConfiguration ruleConfig) {
         StringBuilder result = new StringBuilder();
@@ -49,6 +53,11 @@ public final class SingleRuleConfigurationToDistSQLConverter implements RuleConf
         return String.format(SingleConvertDistSQLConstants.SET_DEFAULT_SQL_PATTERN, defaultStorageUnitName);
     }
     
+    /**
+     * 此实现的类型标识为 {@code SingleRuleConfiguration.class}.
+     *
+     * @see RuleConfigurationToDistSQLConverter#getType
+     */
     @Override
     public Class<SingleRuleConfiguration> getType() {
         return SingleRuleConfiguration.class;

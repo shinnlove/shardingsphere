@@ -20,6 +20,7 @@ package org.apache.shardingsphere.database.exception.firebird.exception.protocol
 import org.apache.shardingsphere.database.exception.core.exception.SQLDialectException;
 
 /**
+ * 报告 {@code InvalidBatchStatementType} 错误。
  * Invalid type of statement used in Firebird batch.
  */
 public final class InvalidBatchStatementTypeException extends SQLDialectException {

@@ -37,6 +37,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
+ * 由 {@link ProcessEngine#completeSQLExecution} 构造。
  * Process.
  */
 @RequiredArgsConstructor
@@ -75,6 +76,13 @@ public final class Process {
         this(sql, executionGroupContext, false);
     }
     
+    /**
+     * 初始化 {@code totalUnitCount}，由 {@code AtomicInteger} 承担该对象内的相应职责.
+     *
+     * @param sql SQL
+     * @param executionGroupContext 执行分组上下文
+     * @param idle idle
+     */
     private Process(final String sql, final ExecutionGroupContext<? extends SQLExecutionUnit> executionGroupContext, final boolean idle) {
         id = executionGroupContext.getReportContext().getProcessId();
         startMillis = System.currentTimeMillis();
@@ -112,6 +120,7 @@ public final class Process {
     }
     
     /**
+     * 将调用交给 {@code completedUnitCount.incrementAndGet}。
      * Complete execution unit.
      */
     @HighFrequencyInvocation
@@ -120,6 +129,7 @@ public final class Process {
     }
     
     /**
+     * 取 {@code interrupted.get} 的返回值作为本次调用结果。
      * Is interrupted.
      *
      * @return interrupted
@@ -139,6 +149,7 @@ public final class Process {
     }
     
     /**
+     * 取 {@code idle.get} 的返回值作为本次调用结果。
      * Is idle.
      *
      * @return idle
@@ -149,9 +160,10 @@ public final class Process {
     }
     
     /**
+     * 将调用交给 {@code processStatements.remove}。
      * Remove process statement.
      *
-     * @param executionUnit execution unit
+     * @param executionUnit 目标数据源及其物理 SQL 单元 (execution unit)
      */
     @HighFrequencyInvocation
     public void removeProcessStatement(final ExecutionUnit executionUnit) {

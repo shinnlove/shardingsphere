@@ -18,12 +18,18 @@
 package org.apache.shardingsphere.data.pipeline.cdc.client.exception;
 
 /**
+ * 在 数据管道 路径上报告 {@code GetResultTimeout} 错误。可从 {@link org.apache.shardingsphere.data.pipeline.cdc.client.util.ResponseFuture#waitResponseResult} 的构造位置查看触发条件。
  * Get result timeout exception.
  */
 public final class GetResultTimeoutException extends RuntimeException {
     
     private static final long serialVersionUID = 8473381735246753765L;
     
+    /**
+     * 把错误信息传给 {@code RuntimeException}，使捕获方可读取这次失败的信息.
+     *
+     * @param message 消息
+     */
     public GetResultTimeoutException(final String message) {
         super(message);
     }

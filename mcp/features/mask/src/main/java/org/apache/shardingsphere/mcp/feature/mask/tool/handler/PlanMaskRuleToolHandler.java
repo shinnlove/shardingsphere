@@ -37,6 +37,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.feature.mask.MaskMCPHandlerProvider#getToolHandlers} 构造。调用方可通过 {@link MCPToolHandler} 的契约使用该实现。
  * Tool handler for mask workflow planning.
  */
 public final class PlanMaskRuleToolHandler implements MCPToolHandler<MCPFeatureRequestContext> {
@@ -45,16 +46,31 @@ public final class PlanMaskRuleToolHandler implements MCPToolHandler<MCPFeatureR
     
     private final MaskAlgorithmPropertyTemplateService propertyTemplateService = new MaskAlgorithmPropertyTemplateService();
     
+    /**
+     * 匹配的上下文类型为 {@code MCPFeatureRequestContext.class}.
+     *
+     * @see MCPToolHandler#getContextType
+     */
     @Override
     public Class<MCPFeatureRequestContext> getContextType() {
         return MCPFeatureRequestContext.class;
     }
     
+    /**
+     * 工具注册名为 {@code MaskFeatureDefinition.PLAN_TOOL_NAME}.
+     *
+     * @see MCPToolHandler#getToolName
+     */
     @Override
     public String getToolName() {
         return MaskFeatureDefinition.PLAN_TOOL_NAME;
     }
     
+    /**
+     * 在处理过程中构造 {@link MCPMapPayload}.
+     *
+     * @see MCPToolHandler#handle
+     */
     @Override
     public MCPSuccessPayload handle(final MCPFeatureRequestContext requestContext, final Map<String, Object> arguments) {
         WorkflowRequest request = WorkflowRequestBinder.bindPlanningRequest(arguments, this::bindFeatureArguments);
@@ -63,6 +79,12 @@ public final class PlanMaskRuleToolHandler implements MCPToolHandler<MCPFeatureR
         return new MCPMapPayload(buildPlanResponse(snapshot));
     }
     
+    /**
+     * 上层入口见 {@link #handle}.
+     *
+     * @param snapshot 快照
+     * @return 结果
+     */
     private Map<String, Object> buildPlanResponse(final WorkflowContextSnapshot snapshot) {
         WorkflowRequest request = snapshot.getRequest();
         Map<String, Object> result = WorkflowPlanPayloadBuilder.buildWithArtifacts(snapshot, request);

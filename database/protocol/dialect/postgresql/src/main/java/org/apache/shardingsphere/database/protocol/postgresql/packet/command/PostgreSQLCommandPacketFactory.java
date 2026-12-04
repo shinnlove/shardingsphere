@@ -36,16 +36,18 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 从 {@link #newInstance} 可进入数据库线协议的处理逻辑。
  * Command packet factory for PostgreSQL.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class PostgreSQLCommandPacketFactory {
     
     /**
+     * 本方法包含 {@link PostgreSQLPacketPayload}、{@link PostgreSQLAggregatedCommandPacket} 的构造逻辑。
      * Create new instance of command packet.
      *
      * @param commandPacketType command packet type for PostgreSQL
-     * @param payload packet payload for PostgreSQL
+     * @param payload 协议负载 (packet payload for PostgreSQL)
      * @return created instance
      */
     public static PostgreSQLCommandPacket newInstance(final PostgreSQLCommandPacketType commandPacketType, final PostgreSQLPacketPayload payload) {

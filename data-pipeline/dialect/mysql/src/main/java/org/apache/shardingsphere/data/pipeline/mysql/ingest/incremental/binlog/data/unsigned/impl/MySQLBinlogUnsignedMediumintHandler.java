@@ -20,12 +20,16 @@ package org.apache.shardingsphere.data.pipeline.mysql.ingest.incremental.binlog.
 import org.apache.shardingsphere.data.pipeline.mysql.ingest.incremental.binlog.data.unsigned.MySQLBinlogUnsignedNumberHandler;
 
 /**
+ * 扩展 {@link MySQLBinlogUnsignedNumberHandler}，提供 {@code MySQLBinlogUnsignedMediumintHandler} 的专用实现。
  * MySQL binlog unsigned mediumint handler.
  */
 public final class MySQLBinlogUnsignedMediumintHandler implements MySQLBinlogUnsignedNumberHandler<Integer> {
     
     private static final int MEDIUMINT_MODULO = 16777216;
     
+    /**
+     * 此方法实现 {@link MySQLBinlogUnsignedNumberHandler#handle} 定义的契约.
+     */
     @Override
     public Number handle(final Integer value) {
         return value < 0 ? MEDIUMINT_MODULO + value : value;

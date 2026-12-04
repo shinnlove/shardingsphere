@@ -27,6 +27,7 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 /**
+ * 枚举 Proxy 后端执行中的{@code PostgreSQLCharacterSets} 取值。
  * Character sets defined in PostgreSQL.
  * <a href="https://www.postgresql.org/docs/14/multibyte.html">24.3. Character Set Support</a>
  */
@@ -103,9 +104,10 @@ public enum PostgreSQLCharacterSets {
     }
     
     /**
+     * 查找字符集。
      * Find corresponding {@link Charset} by charset name defined in PostgreSQL.
      *
-     * @param charsetName charset name defined in PostgreSQL
+     * @param charsetName 字符集名 (charset name defined in PostgreSQL)
      * @return corresponding {@link Charset}
      */
     public static Charset findCharacterSet(final String charsetName) {

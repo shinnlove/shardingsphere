@@ -27,6 +27,7 @@ import org.apache.shardingsphere.infra.spi.type.typed.TypedSPILoader;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.globalclock.rule.builder.GlobalClockRuleBuilder#build} 构造。调用方可通过 {@link GlobalRule} 的契约使用该实现。
  * Global clock rule.
  */
 @Getter
@@ -44,6 +45,7 @@ public final class GlobalClockRule implements GlobalRule {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get global clock provider.
      *
      * @return global clock provider
@@ -52,6 +54,11 @@ public final class GlobalClockRule implements GlobalRule {
         return Optional.ofNullable(globalClockProvider);
     }
     
+    /**
+     * 排序值为 {@code GlobalClockOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.rule.ShardingSphereRule#getOrder
+     */
     @Override
     public int getOrder() {
         return GlobalClockOrder.ORDER;

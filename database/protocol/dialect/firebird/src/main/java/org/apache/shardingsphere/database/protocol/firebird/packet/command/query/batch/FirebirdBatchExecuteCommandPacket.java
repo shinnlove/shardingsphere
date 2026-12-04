@@ -21,6 +21,9 @@ import lombok.Getter;
 import org.apache.shardingsphere.database.protocol.firebird.packet.command.FirebirdCommandPacket;
 import org.apache.shardingsphere.database.protocol.firebird.payload.FirebirdPacketPayload;
 
+/**
+ * 表示 {@code FirebirdBatchExecuteCommand} 协议包.写出时的字段顺序可从 {@link #write} 核对.
+ */
 @Getter
 public class FirebirdBatchExecuteCommandPacket extends FirebirdCommandPacket {
     
@@ -28,17 +31,28 @@ public class FirebirdBatchExecuteCommandPacket extends FirebirdCommandPacket {
     
     private final int transactionHandle;
     
+    /**
+     * 由 {@code payload.readInt4()} 初始化 {@code statementHandle}.
+     *
+     * @param payload 协议负载
+     */
     public FirebirdBatchExecuteCommandPacket(final FirebirdPacketPayload payload) {
         payload.skipReserved(4);
         statementHandle = payload.readInt4();
         transactionHandle = payload.readInt4();
     }
     
+    /**
+     * 此包的写方法为空，调用时不向协议负载追加字段.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final FirebirdPacketPayload payload) {
     }
     
     /**
+     * 返回固定值 {@code 12}。
      * Get length of packet.
      *
      * @return length of packet

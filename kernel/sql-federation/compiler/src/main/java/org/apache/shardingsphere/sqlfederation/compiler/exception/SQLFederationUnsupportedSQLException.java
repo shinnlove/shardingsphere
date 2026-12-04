@@ -20,12 +20,19 @@ package org.apache.shardingsphere.sqlfederation.compiler.exception;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 在 联邦查询 路径上报告 {@code SQLFederationUnsupportedSQL} 错误。
  * SQL federation unsupported SQL exception.
  */
 public final class SQLFederationUnsupportedSQLException extends SQLFederationSQLException {
     
     private static final long serialVersionUID = -8571244162760408846L;
     
+    /**
+     * 以 {@code XOpenSQLState.SYNTAX_ERROR} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param sql SQL
+     * @param reason reason
+     */
     public SQLFederationUnsupportedSQLException(final String sql, final String reason) {
         super(XOpenSQLState.SYNTAX_ERROR, 1, reason.replace("%", "%%"), "SQL federation does not support SQL '" + sql + "'.");
     }

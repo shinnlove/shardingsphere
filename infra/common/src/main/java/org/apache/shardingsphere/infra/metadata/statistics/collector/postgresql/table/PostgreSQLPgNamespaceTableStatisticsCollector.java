@@ -29,6 +29,7 @@ import java.util.LinkedList;
 import java.util.Map;
 
 /**
+ * 通过 {@link PostgreSQLTableStatisticsCollector} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "pg_catalog.pg_namespace"}。
  * Table statistics collector for pg_catalog.pg_namespace of PostgreSQL.
  */
 public final class PostgreSQLPgNamespaceTableStatisticsCollector implements PostgreSQLTableStatisticsCollector {
@@ -37,6 +38,11 @@ public final class PostgreSQLPgNamespaceTableStatisticsCollector implements Post
     
     private static final Long PUBLIC_SCHEMA_OID = 0L;
     
+    /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因.
+     *
+     * @see org.apache.shardingsphere.infra.metadata.statistics.collector.DialectTableStatisticsCollector#collect
+     */
     @Override
     public Collection<Map<String, Object>> collect(final String databaseName, final String schemaName, final String tableName, final ShardingSphereMetaData metaData) {
         ShardingSphereDatabase database = metaData.getDatabase(databaseName);
@@ -52,16 +58,31 @@ public final class PostgreSQLPgNamespaceTableStatisticsCollector implements Post
         return result;
     }
     
+    /**
+     * 返回固定值 {@code "pg_catalog"}.
+     *
+     * @see org.apache.shardingsphere.infra.metadata.statistics.collector.DialectTableStatisticsCollector#getSchemaName
+     */
     @Override
     public String getSchemaName() {
         return "pg_catalog";
     }
     
+    /**
+     * 返回固定值 {@code "pg_namespace"}.
+     *
+     * @see org.apache.shardingsphere.infra.metadata.statistics.collector.DialectTableStatisticsCollector#getTableName
+     */
     @Override
     public String getTableName() {
         return "pg_namespace";
     }
     
+    /**
+     * 此实现的类型标识为 {@code "pg_catalog.pg_namespace"}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#getType
+     */
     @Override
     public String getType() {
         return "pg_catalog.pg_namespace";

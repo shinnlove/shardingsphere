@@ -33,6 +33,7 @@ import java.util.LinkedHashSet;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link ShowUnusedShardingAuditorsStatement} 对应的 DistSQL 查询操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Show unused sharding auditors executor.
  */
 @Setter
@@ -40,11 +41,21 @@ public final class ShowUnusedShardingAuditorsExecutor implements DistSQLQueryExe
     
     private ShardingRule rule;
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ShowUnusedShardingAuditorsStatement sqlStatement) {
         return Arrays.asList("name", "type", "props");
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ShowUnusedShardingAuditorsStatement sqlStatement, final ContextManager contextManager) {
         ShardingRuleConfiguration shardingRuleConfig = rule.getConfiguration();
@@ -53,6 +64,12 @@ public final class ShowUnusedShardingAuditorsExecutor implements DistSQLQueryExe
                 .map(entry -> new LocalDataQueryResultRow(entry.getKey(), entry.getValue().getType(), entry.getValue().getProps())).collect(Collectors.toList());
     }
     
+    /**
+     * 上层入口见 {@link #getRows}.
+     *
+     * @param shardingRuleConfig 运行时分片规则配置
+     * @return 结果
+     */
     private Collection<String> getUsedAuditors(final ShardingRuleConfiguration shardingRuleConfig) {
         Collection<String> result = new LinkedHashSet<>();
         shardingRuleConfig.getTables().stream().filter(each -> null != each.getAuditStrategy()).forEach(each -> result.addAll(each.getAuditStrategy().getAuditorNames()));
@@ -64,11 +81,21 @@ public final class ShowUnusedShardingAuditorsExecutor implements DistSQLQueryExe
         return result;
     }
     
+    /**
+     * 适用的规则类型为 {@code ShardingRule.class}.
+     *
+     * @see DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<ShardingRule> getRuleClass() {
         return ShardingRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShowUnusedShardingAuditorsStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ShowUnusedShardingAuditorsStatement> getType() {
         return ShowUnusedShardingAuditorsStatement.class;

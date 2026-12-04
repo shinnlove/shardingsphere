@@ -38,6 +38,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.encrypt.merge.dal.EncryptDALResultDecorator#decorate} 构造。调用方可通过 {@link DecoratorMergedResult} 的契约使用该实现。
  * Encrypt show create table merged result.
  */
 public final class EncryptShowCreateTableMergedResult extends DecoratorMergedResult {
@@ -52,6 +53,14 @@ public final class EncryptShowCreateTableMergedResult extends DecoratorMergedRes
     
     private final SQLParserEngine sqlParserEngine;
     
+    /**
+     * 由 {@code attribute.getNameResultSetIndex()} 初始化 {@code tableNameResultSetIndex}.
+     *
+     * @param globalRuleMetaData 全局规则元数据
+     * @param mergedResult 归并后的结果游标
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param rule 当前规则
+     */
     public EncryptShowCreateTableMergedResult(final RuleMetaData globalRuleMetaData, final MergedResult mergedResult, final SQLStatementContext sqlStatementContext, final EncryptRule rule) {
         super(mergedResult);
         ShardingSpherePreconditions.checkState(1 == sqlStatementContext.getTablesContext().getSimpleTables().size(),
@@ -63,6 +72,11 @@ public final class EncryptShowCreateTableMergedResult extends DecoratorMergedRes
         sqlParserEngine = globalRuleMetaData.getSingleRule(SQLParserRule.class).getSQLParserEngine(sqlStatementContext.getSqlStatement().getDatabaseType());
     }
     
+    /**
+     * 满足 {@code !encryptTable.isPresent() || !createTableSQL.contains("(")}时返回 {@code createTableSQL}.
+     *
+     * @see DecoratorMergedResult#getValue
+     */
     @Override
     public Object getValue(final int columnIndex, final Class<?> type) throws SQLException {
         if (tableNameResultSetIndex != columnIndex) {
@@ -84,6 +98,14 @@ public final class EncryptShowCreateTableMergedResult extends DecoratorMergedRes
         return result.toString();
     }
     
+    /**
+     * 满足 {@code encryptTable.isDerivedColumn(columnName)}时返回 {@code Optional.empty()}.
+     *
+     * @param columnDefinition 列定义
+     * @param encryptTable 加密表
+     * @param createTableSQL 创建表SQL
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<String> findLogicColumnDefinition(final ColumnDefinitionSegment columnDefinition, final EncryptTable encryptTable, final String createTableSQL) {
         ColumnSegment columnSegment = columnDefinition.getColumnName();
         String columnName = columnSegment.getIdentifier().getValue();

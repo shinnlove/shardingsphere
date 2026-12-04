@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 数据库方言适配中的{@code DialectAddColumnOption}，保存{@code beforeEachAddColumn}。
  * Dialect add column option.
  */
 @RequiredArgsConstructor

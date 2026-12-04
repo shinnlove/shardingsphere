@@ -26,6 +26,7 @@ import java.util.Collections;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.support.database.metadata.jdbc.MCPJdbcMetadataLoader.DatabaseMetadataAccumulator#build} 构造。
  * MCP metadata snapshot.
  */
 @RequiredArgsConstructor

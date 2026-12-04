@@ -38,6 +38,7 @@ import java.util.Optional;
 import java.util.Properties;
 
 /**
+ * 由 {@link ShardingSpherePipelineDataSourceConfiguration#getActualDataSourceConfiguration} 构造。调用方可通过 {@link PipelineDataSourceConfiguration} 的契约使用该实现。
  * Pipeline data source configuration for standard JDBC.
  */
 @Getter
@@ -66,6 +67,11 @@ public final class StandardPipelineDataSourceConfiguration implements PipelineDa
         this(YamlEngine.unmarshal(poolYamlContent, Map.class));
     }
     
+    /**
+     * 由 {@code YamlEngine.marshal(poolProps)} 初始化 {@code parameter}.
+     *
+     * @param poolProps pool props
+     */
     public StandardPipelineDataSourceConfiguration(final Map<String, Object> poolProps) {
         parameter = YamlEngine.marshal(poolProps);
         Map<String, Object> newPoolProps = new HashMap<>(poolProps);
@@ -86,6 +92,11 @@ public final class StandardPipelineDataSourceConfiguration implements PipelineDa
         dataSourcePoolProps = new YamlDataSourceConfigurationSwapper().swapToDataSourcePoolProperties(newPoolProps);
     }
     
+    /**
+     * 满足 {@code !extension.isPresent()}时提前结束本次处理.
+     *
+     * @param poolProps pool props
+     */
     private void appendJdbcQueryProperties(final Map<String, Object> poolProps) {
         Optional<JdbcQueryPropertiesExtension> extension = DatabaseTypedSPILoader.findService(JdbcQueryPropertiesExtension.class, databaseType);
         if (!extension.isPresent()) {
@@ -98,11 +109,21 @@ public final class StandardPipelineDataSourceConfiguration implements PipelineDa
         poolProps.put("url", url);
     }
     
+    /**
+     * 返回当前保存的 {@code dataSourcePoolProps}.
+     *
+     * @see PipelineDataSourceConfiguration#getDataSourceConfiguration
+     */
     @Override
     public Object getDataSourceConfiguration() {
         return dataSourcePoolProps;
     }
     
+    /**
+     * 此实现的类型标识为 {@code TYPE}.
+     *
+     * @see PipelineDataSourceConfiguration#getType
+     */
     @Override
     public String getType() {
         return TYPE;

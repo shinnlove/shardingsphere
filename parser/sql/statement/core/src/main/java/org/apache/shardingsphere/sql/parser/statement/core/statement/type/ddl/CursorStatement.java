@@ -25,6 +25,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.t
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.SelectStatement;
 
 /**
+ * 表示 {@code CURSOR} 的语句模型。解析结果中的{@code cursorName}、{@code select}、{@code attributes} 由这个节点保存。
  * Cursor statement.
  */
 @Getter
@@ -36,6 +37,13 @@ public final class CursorStatement extends DDLStatement {
     
     private final SQLStatementAttributes attributes;
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param cursorName cursor name
+     * @param select 选择
+     */
     public CursorStatement(final DatabaseType databaseType, final CursorNameSegment cursorName, final SelectStatement select) {
         super(databaseType);
         this.cursorName = cursorName;

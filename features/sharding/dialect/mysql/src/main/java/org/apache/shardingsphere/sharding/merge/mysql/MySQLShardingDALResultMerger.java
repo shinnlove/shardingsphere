@@ -45,10 +45,16 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 通过 {@link DialectShardingDALResultMerger} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "MySQL"}。
  * Sharding DAL result merger for MySQL.
  */
 public final class MySQLShardingDALResultMerger implements DialectShardingDALResultMerger {
     
+    /**
+     * 处理 {@code merge} 时使用 {@link IteratorStreamMergedResult}、{@link LocalDataMergedResult}.
+     *
+     * @see DialectShardingDALResultMerger#merge
+     */
     @Override
     public Optional<MergedResult> merge(final String databaseName, final ShardingRule rule,
                                         final SQLStatementContext sqlStatementContext, final ShardingSphereSchema schema, final List<QueryResult> queryResults) throws SQLException {
@@ -74,6 +80,11 @@ public final class MySQLShardingDALResultMerger implements DialectShardingDALRes
         return Optional.empty();
     }
     
+    /**
+     * 适用的数据库方言为 {@code "MySQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "MySQL";

@@ -44,6 +44,7 @@ import java.util.Properties;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link ShowShardingTableRulesStatement} 对应的 DistSQL 查询操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Show sharding table rules executor.
  */
 @Setter
@@ -51,6 +52,11 @@ public final class ShowShardingTableRuleExecutor implements DistSQLQueryExecutor
     
     private ShardingRule rule;
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ShowShardingTableRulesStatement sqlStatement) {
         return Arrays.asList("table", "actual_data_nodes", "actual_data_sources", "database_strategy_type", "database_sharding_column", "database_sharding_algorithm_type",
@@ -58,6 +64,11 @@ public final class ShowShardingTableRuleExecutor implements DistSQLQueryExecutor
                 "key_generate_column", "key_generator_type", "key_generator_props", "auditor_types", "allow_hint_disable");
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ShowShardingTableRulesStatement sqlStatement, final ContextManager contextManager) {
         String tableName = sqlStatement.getTableName();
@@ -80,6 +91,13 @@ public final class ShowShardingTableRuleExecutor implements DistSQLQueryExecutor
         return result;
     }
     
+    /**
+     * 构建表行数据.构造过程使用 {@link LocalDataQueryResultRow}.
+     *
+     * @param ruleConfig 规则配置
+     * @param shardingTableRuleConfig 逻辑表的分片拓扑规则配置
+     * @return {@code LocalDataQueryResultRow} 类型的结果
+     */
     private LocalDataQueryResultRow buildTableRowData(final ShardingRuleConfiguration ruleConfig, final ShardingTableRuleConfiguration shardingTableRuleConfig) {
         Optional<ShardingStrategyConfiguration> databaseShardingStrategyConfig = getDatabaseShardingStrategy(ruleConfig, shardingTableRuleConfig);
         Optional<ShardingStrategyConfiguration> tableShardingStrategyConfig = getTableShardingStrategy(ruleConfig, shardingTableRuleConfig.getTableShardingStrategy());
@@ -96,6 +114,13 @@ public final class ShowShardingTableRuleExecutor implements DistSQLQueryExecutor
                 getAllowHintDisable(ruleConfig, shardingTableRuleConfig.getAuditStrategy()));
     }
     
+    /**
+     * 构建自动表行数据.构造过程使用 {@link LocalDataQueryResultRow}.
+     *
+     * @param ruleConfig 规则配置
+     * @param shardingAutoTableRuleConfig 分片自动表规则配置
+     * @return {@code LocalDataQueryResultRow} 类型的结果
+     */
     private LocalDataQueryResultRow buildAutoTableRowData(final ShardingRuleConfiguration ruleConfig, final ShardingAutoTableRuleConfiguration shardingAutoTableRuleConfig) {
         Optional<ShardingStrategyConfiguration> tableShardingStrategyConfig = getTableShardingStrategy(ruleConfig, shardingAutoTableRuleConfig.getShardingStrategy());
         KeyGenerateStrategyConfiguration keyGenerateStrategyConfig = getTableKeyGenerateStrategyConfiguration(ruleConfig, shardingAutoTableRuleConfig.getLogicTable()).orElse(null);
@@ -108,6 +133,12 @@ public final class ShowShardingTableRuleExecutor implements DistSQLQueryExecutor
                 getAllowHintDisable(ruleConfig, shardingAutoTableRuleConfig.getAuditStrategy()));
     }
     
+    /**
+     * 取得分片列.
+     *
+     * @param shardingStrategyConfig 分片策略配置
+     * @return 分片列
+     */
     private String getShardingColumn(final ShardingStrategyConfiguration shardingStrategyConfig) {
         if (shardingStrategyConfig instanceof StandardShardingStrategyConfiguration) {
             return ((StandardShardingStrategyConfiguration) shardingStrategyConfig).getShardingColumn();
@@ -118,61 +149,144 @@ public final class ShowShardingTableRuleExecutor implements DistSQLQueryExecutor
         return "";
     }
     
+    /**
+     * 取得算法类型.
+     *
+     * @param ruleConfig 规则配置
+     * @param shardingStrategyConfig 分片策略配置
+     * @return 算法类型
+     */
     private String getAlgorithmType(final ShardingRuleConfiguration ruleConfig, final ShardingStrategyConfiguration shardingStrategyConfig) {
         return shardingStrategyConfig instanceof NoneShardingStrategyConfiguration ? "" : getAlgorithmConfiguration(ruleConfig, shardingStrategyConfig.getShardingAlgorithmName()).getType();
     }
     
+    /**
+     * 取得算法属性集合.
+     *
+     * @param ruleConfig 规则配置
+     * @param shardingStrategyConfig 分片策略配置
+     * @return 配置属性
+     */
     private Properties getAlgorithmProperties(final ShardingRuleConfiguration ruleConfig, final ShardingStrategyConfiguration shardingStrategyConfig) {
         return shardingStrategyConfig instanceof NoneShardingStrategyConfiguration
                 ? new Properties()
                 : getAlgorithmConfiguration(ruleConfig, shardingStrategyConfig.getShardingAlgorithmName()).getProps();
     }
     
+    /**
+     * 取得分库策略.
+     *
+     * @param ruleConfig 规则配置
+     * @param shardingTableRuleConfig 逻辑表的分片拓扑规则配置
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<ShardingStrategyConfiguration> getDatabaseShardingStrategy(final ShardingRuleConfiguration ruleConfig, final ShardingTableRuleConfiguration shardingTableRuleConfig) {
         return null == shardingTableRuleConfig.getDatabaseShardingStrategy()
                 ? Optional.ofNullable(ruleConfig.getDefaultDatabaseShardingStrategy())
                 : Optional.of(shardingTableRuleConfig.getDatabaseShardingStrategy());
     }
     
+    /**
+     * 取得算法配置.
+     *
+     * @param ruleConfig 规则配置
+     * @param algorithmName 配置中引用的算法名
+     * @return 算法配置
+     */
     private AlgorithmConfiguration getAlgorithmConfiguration(final ShardingRuleConfiguration ruleConfig, final String algorithmName) {
         return ruleConfig.getShardingAlgorithms().get(algorithmName);
     }
     
+    /**
+     * 取 {@code shardingStrategyConfig.getType} 的返回值作为本次调用结果.
+     *
+     * @param shardingStrategyConfig 分片策略配置
+     * @return 策略类型
+     */
     private String getStrategyType(final ShardingStrategyConfiguration shardingStrategyConfig) {
         return shardingStrategyConfig.getType();
     }
     
+    /**
+     * 取得分表策略.
+     *
+     * @param ruleConfig 规则配置
+     * @param shardingStrategyConfig 分片策略配置
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<ShardingStrategyConfiguration> getTableShardingStrategy(final ShardingRuleConfiguration ruleConfig, final ShardingStrategyConfiguration shardingStrategyConfig) {
         return null == shardingStrategyConfig ? Optional.ofNullable(ruleConfig.getDefaultTableShardingStrategy()) : Optional.of(shardingStrategyConfig);
     }
     
+    /**
+     * 由 {@link #buildTableRowData} 和 {@link #buildAutoTableRowData} 复用该处理步骤.
+     *
+     * @param ruleConfig 规则配置
+     * @param keyGenerateStrategyConfig key generate strategy config
+     * @return {@code String} 类型的结果
+     */
     private String getKeyGenerateColumn(final ShardingRuleConfiguration ruleConfig, final KeyGenerateStrategyConfiguration keyGenerateStrategyConfig) {
         return getKeyGenerateStrategyConfiguration(ruleConfig, keyGenerateStrategyConfig).isPresent()
                 ? getKeyGenerateStrategyConfiguration(ruleConfig, keyGenerateStrategyConfig).get().getColumn()
                 : "";
     }
     
+    /**
+     * 取得主键生成器类型.
+     *
+     * @param ruleConfig 规则配置
+     * @param originalKeyGenerateStrategyConfig original key generate strategy config
+     * @return 主键生成器类型
+     */
     private String getKeyGeneratorType(final ShardingRuleConfiguration ruleConfig, final KeyGenerateStrategyConfiguration originalKeyGenerateStrategyConfig) {
         Optional<KeyGenerateStrategyConfiguration> keyGenerateStrategyConfig = getKeyGenerateStrategyConfiguration(ruleConfig, originalKeyGenerateStrategyConfig);
         return keyGenerateStrategyConfig.isPresent() ? ruleConfig.getKeyGenerators().get(keyGenerateStrategyConfig.get().getKeyGeneratorName()).getType() : "";
     }
     
+    /**
+     * 由 {@link #buildTableRowData} 和 {@link #buildAutoTableRowData} 复用该处理步骤.
+     *
+     * @param ruleConfig 规则配置
+     * @param keyGenerateStrategyConfig key generate strategy config
+     * @return 配置属性
+     */
     private Properties getKeyGeneratorProps(final ShardingRuleConfiguration ruleConfig, final KeyGenerateStrategyConfiguration keyGenerateStrategyConfig) {
         return getKeyGenerateStrategyConfiguration(ruleConfig, keyGenerateStrategyConfig)
                 .map(optional -> ruleConfig.getKeyGenerators().get(optional.getKeyGeneratorName()).getProps()).orElse(new Properties());
     }
     
+    /**
+     * 由 {@link #getKeyGenerateColumn} 和 {@link #getKeyGeneratorType} 复用该处理步骤.
+     *
+     * @param ruleConfig 规则配置
+     * @param keyGenerateStrategyConfig key generate strategy config
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<KeyGenerateStrategyConfiguration> getKeyGenerateStrategyConfiguration(final ShardingRuleConfiguration ruleConfig,
                                                                                            final KeyGenerateStrategyConfiguration keyGenerateStrategyConfig) {
         return null == keyGenerateStrategyConfig ? Optional.ofNullable(ruleConfig.getDefaultKeyGenerateStrategy()) : Optional.of(keyGenerateStrategyConfig);
     }
     
+    /**
+     * 由 {@link #buildTableRowData} 和 {@link #buildAutoTableRowData} 复用该处理步骤.
+     *
+     * @param ruleConfig 规则配置
+     * @param logicTable 逻辑表
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<KeyGenerateStrategyConfiguration> getTableKeyGenerateStrategyConfiguration(final ShardingRuleConfiguration ruleConfig, final String logicTable) {
         return ruleConfig.getKeyGenerateStrategies().values().stream().filter(ColumnKeyGenerateStrategiesRuleConfiguration.class::isInstance)
                 .map(ColumnKeyGenerateStrategiesRuleConfiguration.class::cast).filter(each -> logicTable.equalsIgnoreCase(each.getLogicTable())).findFirst()
                 .map(each -> new KeyGenerateStrategyConfiguration(each.getKeyGenerateColumn(), each.getKeyGeneratorName()));
     }
     
+    /**
+     * 由 {@link #buildTableRowData} 和 {@link #buildAutoTableRowData} 复用该处理步骤.
+     *
+     * @param ruleConfig 规则配置
+     * @param shardingAuditStrategyConfig 分片审计策略配置
+     * @return {@code String} 类型的结果
+     */
     private String getAuditorTypes(final ShardingRuleConfiguration ruleConfig, final ShardingAuditStrategyConfiguration shardingAuditStrategyConfig) {
         Optional<ShardingAuditStrategyConfiguration> auditStrategyConfig = getShardingAuditStrategyConfiguration(ruleConfig, shardingAuditStrategyConfig);
         Collection<String> auditorTypes = new LinkedList<>();
@@ -184,22 +298,46 @@ public final class ShowShardingTableRuleExecutor implements DistSQLQueryExecutor
         return auditorTypes.isEmpty() ? "" : String.join(",", auditorTypes);
     }
     
+    /**
+     * 由 {@link #buildTableRowData} 和 {@link #buildAutoTableRowData} 复用该处理步骤.
+     *
+     * @param ruleConfig 规则配置
+     * @param shardingAuditStrategyConfig 分片审计策略配置
+     * @return {@code String} 类型的结果
+     */
     private String getAllowHintDisable(final ShardingRuleConfiguration ruleConfig, final ShardingAuditStrategyConfiguration shardingAuditStrategyConfig) {
         return getShardingAuditStrategyConfiguration(ruleConfig, shardingAuditStrategyConfig).isPresent()
                 ? Boolean.toString(getShardingAuditStrategyConfiguration(ruleConfig, shardingAuditStrategyConfig).get().isAllowHintDisable())
                 : "";
     }
     
+    /**
+     * 取得分片审计策略配置.
+     *
+     * @param ruleConfig 规则配置
+     * @param shardingAuditStrategyConfig 分片审计策略配置
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<ShardingAuditStrategyConfiguration> getShardingAuditStrategyConfiguration(final ShardingRuleConfiguration ruleConfig,
                                                                                                final ShardingAuditStrategyConfiguration shardingAuditStrategyConfig) {
         return null == shardingAuditStrategyConfig ? Optional.ofNullable(ruleConfig.getDefaultAuditStrategy()) : Optional.of(shardingAuditStrategyConfig);
     }
     
+    /**
+     * 适用的规则类型为 {@code ShardingRule.class}.
+     *
+     * @see DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<ShardingRule> getRuleClass() {
         return ShardingRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShowShardingTableRulesStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ShowShardingTableRulesStatement> getType() {
         return ShowShardingTableRulesStatement.class;

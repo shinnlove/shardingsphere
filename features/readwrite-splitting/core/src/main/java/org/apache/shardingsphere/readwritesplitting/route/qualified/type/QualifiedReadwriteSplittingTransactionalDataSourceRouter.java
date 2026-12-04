@@ -26,20 +26,28 @@ import org.apache.shardingsphere.readwritesplitting.route.standard.StandardReadw
 import org.apache.shardingsphere.readwritesplitting.rule.ReadwriteSplittingDataSourceGroupRule;
 
 /**
+ * 读写分离中的{@code QualifiedReadwriteSplittingTransactionalDataSourceRouter}，保存连接级上下文、{@code standardRouter}。
  * Qualified data source transactional router for readwrite-splitting.
  */
 @RequiredArgsConstructor
 public final class QualifiedReadwriteSplittingTransactionalDataSourceRouter implements QualifiedReadwriteSplittingDataSourceRouter {
     
+    /** 连接级上下文.  */
     private final ConnectionContext connectionContext;
     
     private final StandardReadwriteSplittingDataSourceRouter standardRouter = new StandardReadwriteSplittingDataSourceRouter();
     
+    /**
+     * 此方法实现 {@link QualifiedReadwriteSplittingDataSourceRouter#isQualified} 定义的契约.
+     */
     @Override
     public boolean isQualified(final SQLStatementContext sqlStatementContext, final ReadwriteSplittingDataSourceGroupRule rule, final HintValueContext hintValueContext) {
         return connectionContext.getTransactionContext().isInTransaction();
     }
     
+    /**
+     * 此方法实现 {@link QualifiedReadwriteSplittingDataSourceRouter#route} 定义的契约.
+     */
     @Override
     public String route(final ReadwriteSplittingDataSourceGroupRule rule) {
         switch (rule.getTransactionalReadQueryStrategy()) {

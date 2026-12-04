@@ -21,12 +21,18 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.TransactionSQLException;
 
 /**
+ * 在 事务管理 路径上报告 {@code ResourceNameLengthExceeded} 错误。
  * Resource name length exceeded exception.
  */
 public final class ResourceNameLengthExceededException extends TransactionSQLException {
     
     private static final long serialVersionUID = 6190231034576044165L;
     
+    /**
+     * 以 {@code XOpenSQLState.CHECK_OPTION_VIOLATION} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param uniqueResourceName 唯一资源名称
+     */
     public ResourceNameLengthExceededException(final String uniqueResourceName) {
         super(XOpenSQLState.CHECK_OPTION_VIOLATION, 2, "Max length of unique resource name '%s' exceeded, should be less than 45.", uniqueResourceName);
     }

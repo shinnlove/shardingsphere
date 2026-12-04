@@ -24,12 +24,18 @@ import org.apache.shardingsphere.sql.parser.engine.core.ParseASTNode;
 import org.apache.shardingsphere.sql.parser.engine.core.database.parser.SQLParserExecutor;
 
 /**
+ * 由 {@link ParseTreeCacheBuilder#build} 构造。
  * Parse context cache loader.
  */
 public final class ParseTreeCacheLoader implements CacheLoader<String, ParseASTNode> {
     
     private final SQLParserExecutor sqlParserExecutor;
     
+    /**
+     * 初始化 {@code sqlParserExecutor}，由 {@code SQLParserExecutor} 承担该对象内的相应职责.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public ParseTreeCacheLoader(final DatabaseType databaseType) {
         sqlParserExecutor = new SQLParserExecutor(databaseType);
     }

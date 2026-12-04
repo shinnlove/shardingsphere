@@ -22,6 +22,7 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.SQLState;
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.SyntaxSQLException;
 
 /**
+ * 在 SQL 解析 路径上报告 {@code ParseSQL} 错误。
  * Parse SQL exception.
  */
 public abstract class ParseSQLException extends SyntaxSQLException {
@@ -30,10 +31,24 @@ public abstract class ParseSQLException extends SyntaxSQLException {
     
     private static final int PARSE_CODE = 1;
     
+    /**
+     * 把SQL 状态码传给 {@code SyntaxSQLException}，使捕获方可读取这次失败的信息.
+     *
+     * @param sqlState SQL状态
+     * @param errorCode 错误编码
+     * @param reason reason
+     * @param messageArgs message args
+     */
     protected ParseSQLException(final SQLState sqlState, final int errorCode, final String reason, final Object... messageArgs) {
         super(sqlState, getErrorCode(errorCode), reason, messageArgs);
     }
     
+    /**
+     * 取得错误编码.
+     *
+     * @param errorCode 错误编码
+     * @return 错误编码
+     */
     private static int getErrorCode(final int errorCode) {
         Preconditions.checkArgument(errorCode >= 0 && errorCode < 100, "The value range of error code should be [0, 100).");
         return PARSE_CODE * 100 + errorCode;

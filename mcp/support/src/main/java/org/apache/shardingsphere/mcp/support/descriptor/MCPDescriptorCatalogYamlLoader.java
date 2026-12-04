@@ -30,6 +30,9 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.stream.Stream;
 
+/**
+ * 从 {@link #load} 可进入MCP 服务的处理逻辑.
+ */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 final class MCPDescriptorCatalogYamlLoader {
     
@@ -43,6 +46,13 @@ final class MCPDescriptorCatalogYamlLoader {
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因.
+     *
+     * @param resourceUrl resource url
+     * @return {@code YamlMCPDescriptorCatalog} 类型的结果
+     * @throws IllegalStateException 当前状态无法完成该操作
+     */
     private static YamlMCPDescriptorCatalog loadYamlCatalog(final URL resourceUrl) {
         String resourceName = resourceUrl.toExternalForm();
         try (InputStream inputStream = resourceUrl.openStream()) {

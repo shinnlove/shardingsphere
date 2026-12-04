@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.database.protocol.mysql.constant;
 
 /**
+ * 枚举 数据库线协议中的{@code MySQLConnectionPhase} 取值。
  * MySQL connection phase.
  *
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/page_protocol_connection_phase.html">Connection Phase</a>

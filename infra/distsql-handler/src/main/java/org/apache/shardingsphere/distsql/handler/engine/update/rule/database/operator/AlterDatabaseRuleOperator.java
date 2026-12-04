@@ -30,6 +30,7 @@ import org.apache.shardingsphere.mode.manager.ContextManager;
 import org.apache.shardingsphere.mode.persist.service.MetaDataManagerPersistService;
 
 /**
+ * 由 {@link org.apache.shardingsphere.distsql.handler.engine.update.rule.database.DatabaseRuleOperatorFactory#newInstance} 构造。调用方可通过 {@link DatabaseRuleOperator} 的契约使用该实现。
  * Alter database rule operator.
  */
 @RequiredArgsConstructor
@@ -40,6 +41,9 @@ public final class AlterDatabaseRuleOperator implements DatabaseRuleOperator {
     @SuppressWarnings("rawtypes")
     private final DatabaseRuleAlterExecutor executor;
     
+    /**
+     * 此方法实现 {@link DatabaseRuleOperator#operate} 定义的契约.
+     */
     @Override
     @SuppressWarnings("unchecked")
     public void operate(final DatabaseRuleDefinitionStatement sqlStatement, final ShardingSphereDatabase database, final RuleConfiguration currentRuleConfig) {

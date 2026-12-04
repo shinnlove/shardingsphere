@@ -26,6 +26,7 @@ import lombok.RequiredArgsConstructor;
 import java.util.Properties;
 
 /**
+ * {@code ShardingSphereURL}，保存{@code sourceType}、{@code configurationSubject}、{@code queryProps}。
  * ShardingSphere URL.
  */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
@@ -39,9 +40,10 @@ public final class ShardingSphereURL {
     private final Properties queryProps;
     
     /**
+     * 在处理过程中构造 {@link ShardingSphereURL}。
      * Parse ShardingSphere URL.
      *
-     * @param url URL
+     * @param url 连接地址 (URL)
      * @return ShardingSphere URL
      */
     public static ShardingSphereURL parse(final String url) {
@@ -49,16 +51,34 @@ public final class ShardingSphereURL {
         return new ShardingSphereURL(sourceType, parseConfigurationSubject(url.substring(sourceType.length())), parseProperties(url));
     }
     
+    /**
+     * 解析来源类型.
+     *
+     * @param url 连接地址
+     * @return {@code String} 类型的结果
+     */
     private static String parseSourceType(final String url) {
         return url.substring(0, url.indexOf(':') + 1);
     }
     
+    /**
+     * 上层入口见 {@link #parse}.
+     *
+     * @param url 连接地址
+     * @return 结果
+     */
     private static String parseConfigurationSubject(final String url) {
         String result = url.substring(0, url.contains("?") ? url.indexOf('?') : url.length());
         Preconditions.checkArgument(!result.isEmpty(), "Configuration subject is required in URL.");
         return result;
     }
     
+    /**
+     * 解析属性集合.
+     *
+     * @param url 连接地址
+     * @return 配置属性
+     */
     private static Properties parseProperties(final String url) {
         if (!url.contains("?")) {
             return new Properties();

@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.function.IntFunction;
 
 /**
+ * 表示 {@code FirebirdInfo} 协议包。本类型的 {@link #write} 为空实现。
  * Information command packet for Firebird.
  */
 @RequiredArgsConstructor
@@ -43,6 +44,12 @@ public final class FirebirdInfoPacket extends FirebirdCommandPacket {
     
     private final int maxLength;
     
+    /**
+     * 由 {@code payload.readInt4()} 初始化 {@code handle}.
+     *
+     * @param payload 协议负载
+     * @param valueOf 值的
+     */
     public FirebirdInfoPacket(final FirebirdPacketPayload payload, final IntFunction<FirebirdInfoPacketType> valueOf) {
         payload.skipReserved(4);
         handle = payload.readInt4();
@@ -51,6 +58,12 @@ public final class FirebirdInfoPacket extends FirebirdCommandPacket {
         maxLength = payload.readInt4();
     }
     
+    /**
+     * 解析信息.
+     *
+     * @param buffer 缓冲区
+     * @param valueOf 值的
+     */
     private void parseInfo(final ByteBuf buffer, final IntFunction<FirebirdInfoPacketType> valueOf) {
         while (buffer.isReadable()) {
             int code = buffer.readByte();
@@ -59,14 +72,20 @@ public final class FirebirdInfoPacket extends FirebirdCommandPacket {
         }
     }
     
+    /**
+     * 此包的写方法为空，调用时不向协议负载追加字段.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final FirebirdPacketPayload payload) {
     }
     
     /**
+     * 取得长度。
      * Get length of packet.
      *
-     * @param payload Firebird packet payload
+     * @param payload 协议负载 (Firebird packet payload)
      * @return Length of packet
      */
     public static int getLength(final FirebirdPacketPayload payload) {

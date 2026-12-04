@@ -20,6 +20,7 @@ package org.apache.shardingsphere.infra.binder.context.aware;
 import java.util.List;
 
 /**
+ * 定义 SQL 绑定中的扩展契约。可从实现 {@link org.apache.shardingsphere.infra.binder.context.statement.type.dml.InsertStatementContext} 进入具体处理。
  * Parameter aware.
  */
 public interface ParameterAware {

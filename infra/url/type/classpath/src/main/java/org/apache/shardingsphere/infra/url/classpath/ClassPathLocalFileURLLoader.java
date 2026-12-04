@@ -30,10 +30,14 @@ import java.util.Properties;
 import java.util.stream.Collectors;
 
 /**
+ * 通过 {@link ShardingSphereLocalFileURLLoader} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "classpath:"}。
  * Class path URL loader.
  */
 public final class ClassPathLocalFileURLLoader implements ShardingSphereLocalFileURLLoader {
     
+    /**
+     * 此方法实现 {@link ShardingSphereLocalFileURLLoader#load} 定义的契约.
+     */
     @Override
     @SneakyThrows(IOException.class)
     public String load(final String configSubject, final Properties queryProps) {
@@ -45,6 +49,11 @@ public final class ClassPathLocalFileURLLoader implements ShardingSphereLocalFil
         }
     }
     
+    /**
+     * 此实现的类型标识为 {@code "classpath:"}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#getType
+     */
     @Override
     public String getType() {
         return "classpath:";

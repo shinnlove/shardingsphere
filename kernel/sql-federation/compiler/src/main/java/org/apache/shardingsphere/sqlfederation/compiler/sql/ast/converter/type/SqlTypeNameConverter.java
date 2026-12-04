@@ -25,6 +25,7 @@ import org.apache.calcite.sql.type.SqlTypeName;
 import java.util.Map;
 
 /**
+ * 从 {@link #registerDataType} 可进入联邦查询的处理逻辑。
  * SQL type name converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -36,6 +37,9 @@ public final class SqlTypeNameConverter {
         registerDataType();
     }
     
+    /**
+     * 对 {@code REGISTRY} 执行写入键值映射操作.
+     */
     private static void registerDataType() {
         REGISTRY.put("INT", SqlTypeName.INTEGER);
         REGISTRY.put("INT2", SqlTypeName.SMALLINT);

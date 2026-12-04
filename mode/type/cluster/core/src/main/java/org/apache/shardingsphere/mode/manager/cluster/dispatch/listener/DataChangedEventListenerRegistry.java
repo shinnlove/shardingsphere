@@ -29,6 +29,7 @@ import org.apache.shardingsphere.mode.repository.cluster.ClusterPersistRepositor
 import java.util.Collection;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mode.manager.cluster.ClusterContextManagerBuilder#registerOnline} 构造。
  * Data changed event listener registry.
  */
 public final class DataChangedEventListenerRegistry {
@@ -53,10 +54,20 @@ public final class DataChangedEventListenerRegistry {
         ShardingSphereServiceLoader.getServiceInstances(GlobalDataChangedEventHandler.class).forEach(this::registerGlobalListeners);
     }
     
+    /**
+     * 将调用交给 {@code repository.watch}.
+     *
+     * @param databaseName 逻辑数据库名称
+     */
     private void registerDatabaseListeners(final String databaseName) {
         repository.watch(NodePathGenerator.toPath(new DatabaseMetaDataNodePath(databaseName)), new DatabaseMetaDataChangedListener(contextManager));
     }
     
+    /**
+     * 将调用交给 {@code repository.watch}.
+     *
+     * @param handler 处理器
+     */
     private void registerGlobalListeners(final GlobalDataChangedEventHandler handler) {
         repository.watch(NodePathGenerator.toPath(handler.getSubscribedNodePath()), new GlobalMetaDataChangedListener(contextManager, handler));
     }

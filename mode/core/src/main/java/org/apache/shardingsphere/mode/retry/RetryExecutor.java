@@ -23,6 +23,7 @@ import lombok.SneakyThrows;
 import java.util.function.Predicate;
 
 /**
+ * 运行模式与元数据治理中的{@code RetryExecutor}，保存{@code timeoutMillis}、{@code intervalMillis}、{@code elapsedMillis}。
  * Retry executor.
  */
 @RequiredArgsConstructor
@@ -51,6 +52,11 @@ public final class RetryExecutor {
         return false;
     }
     
+    /**
+     * 满足 {@code timeoutMillis >= 0L && elapsedMillis >= timeoutMillis}时返回 {@code true}.
+     *
+     * @return 条件满足时返回 true
+     */
     @SneakyThrows(InterruptedException.class)
     private boolean isTimeout() {
         if (timeoutMillis >= 0L && elapsedMillis >= timeoutMillis) {

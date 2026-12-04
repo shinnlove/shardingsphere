@@ -28,10 +28,16 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.vi
 import java.util.Collections;
 
 /**
+ * 通过 {@link FederationMetaDataRefresher} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code CreateViewStatement.class}。
  * Create view federation meta data refresher.
  */
 public final class CreateViewFederationMetaDataRefresher implements FederationMetaDataRefresher<CreateViewStatement> {
     
+    /**
+     * 处理 {@code refresh} 时使用 {@link ShardingSphereView}.
+     *
+     * @see FederationMetaDataRefresher#refresh
+     */
     @Override
     public void refresh(final MetaDataManagerPersistService metaDataManagerPersistService,
                         final DatabaseType databaseType, final ShardingSphereDatabase database, final String schemaName, final CreateViewStatement sqlStatement) {
@@ -39,6 +45,11 @@ public final class CreateViewFederationMetaDataRefresher implements FederationMe
         metaDataManagerPersistService.alterViews(database, schemaName, Collections.singleton(new ShardingSphereView(viewName, sqlStatement.getViewDefinition())));
     }
     
+    /**
+     * 此实现的类型标识为 {@code CreateViewStatement.class}.
+     *
+     * @see FederationMetaDataRefresher#getType
+     */
     @Override
     public Class<CreateViewStatement> getType() {
         return CreateViewStatement.class;

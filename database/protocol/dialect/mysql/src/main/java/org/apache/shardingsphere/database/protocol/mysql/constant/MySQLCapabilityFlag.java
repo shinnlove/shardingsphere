@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 枚举 数据库线协议中的{@code MySQLCapabilityFlag} 取值。
  * Capability flag for MySQL.
  * 
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/group__group__cs__capabilities__flags.html">Capabilities Flags</a>
@@ -101,6 +102,7 @@ public enum MySQLCapabilityFlag {
     }
     
     /**
+     * 完成 {@code calculateCapabilityFlags} 后返回 {@code result}.
      * Calculate capability flags.
      *
      * @param capabilities single capabilities of need to be calculated

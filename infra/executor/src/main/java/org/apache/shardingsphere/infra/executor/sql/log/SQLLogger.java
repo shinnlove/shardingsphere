@@ -29,6 +29,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
+ * 从 {@link #logSQL} 可进入物理 SQL 执行的处理逻辑。
  * SQL logger.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

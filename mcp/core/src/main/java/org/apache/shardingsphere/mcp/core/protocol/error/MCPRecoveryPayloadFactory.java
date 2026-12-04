@@ -44,6 +44,7 @@ import java.util.Map;
 import java.util.function.Function;
 
 /**
+ * 从 {@link #create} 可进入MCP 服务的处理逻辑。
  * MCP recovery payload factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -92,12 +93,29 @@ final class MCPRecoveryPayloadFactory {
         return Map.of();
     }
     
+    /**
+     * 从 {@link #matches} 可进入MCP 服务的处理逻辑.
+     * @param causeType 记录组件 causeType
+     * @param payloadFactory 记录组件 payloadFactory
+     */
     private record RecoveryMapping(Class<? extends Throwable> causeType, Function<Throwable, Map<String, Object>> payloadFactory) {
         
+        /**
+         * 取 {@code causeType.isInstance} 的返回值作为本次调用结果.
+         *
+         * @param cause cause
+         * @return 条件满足时返回 true
+         */
         private boolean matches(final Throwable cause) {
             return causeType.isInstance(cause);
         }
         
+        /**
+         * 取 {@code payloadFactory.apply} 的返回值作为本次调用结果.
+         *
+         * @param cause cause
+         * @return 按键组织的结果映射
+         */
         private Map<String, Object> create(final Throwable cause) {
             return payloadFactory.apply(cause);
         }

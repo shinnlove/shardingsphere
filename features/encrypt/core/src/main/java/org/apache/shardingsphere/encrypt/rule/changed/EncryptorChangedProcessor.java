@@ -28,6 +28,7 @@ import java.util.LinkedList;
 import java.util.Map;
 
 /**
+ * 通过 {@link org.apache.shardingsphere.mode.spi.rule.RuleItemConfigurationChangedProcessor} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code new RuleChangedItemType("encrypt", "encryptors")}。
  * Encryptor changed processor.
  */
 public final class EncryptorChangedProcessor extends AlgorithmChangedProcessor<EncryptRuleConfiguration> {
@@ -36,16 +37,31 @@ public final class EncryptorChangedProcessor extends AlgorithmChangedProcessor<E
         super(EncryptRule.class);
     }
     
+    /**
+     * 创建空规则配置.构造过程使用 {@link EncryptRuleConfiguration}.
+     *
+     * @see AlgorithmChangedProcessor#createEmptyRuleConfiguration
+     */
     @Override
     protected EncryptRuleConfiguration createEmptyRuleConfiguration() {
         return new EncryptRuleConfiguration(new LinkedList<>(), new LinkedHashMap<>());
     }
     
+    /**
+     * 取 {@code currentRuleConfig.getEncryptors} 的返回值作为本次调用结果.
+     *
+     * @see AlgorithmChangedProcessor#getAlgorithmConfigurations
+     */
     @Override
     protected Map<String, AlgorithmConfiguration> getAlgorithmConfigurations(final EncryptRuleConfiguration currentRuleConfig) {
         return currentRuleConfig.getEncryptors();
     }
     
+    /**
+     * 创建 {@link RuleChangedItemType} 作为返回值.
+     *
+     * @see org.apache.shardingsphere.mode.spi.rule.RuleItemConfigurationChangedProcessor#getType
+     */
     @Override
     public RuleChangedItemType getType() {
         return new RuleChangedItemType("encrypt", "encryptors");

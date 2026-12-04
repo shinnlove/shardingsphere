@@ -58,6 +58,9 @@ import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.locks.StampedLock;
 
+/**
+ * MCP 服务中的{@code StreamableHttpMCPServlet}，保存{@code delegate}、{@code securityValidator}、{@code sessionManager}.
+ */
 @Slf4j
 final class StreamableHttpMCPServlet extends HttpServlet implements McpStreamableServerTransportProvider {
     
@@ -85,6 +88,13 @@ final class StreamableHttpMCPServlet extends HttpServlet implements McpStreamabl
     
     private final StampedLock lifecycleLock;
     
+    /**
+     * 初始化 {@code sessionAttributionResolver}，由 {@code SessionAttributionResolver} 承担该对象内的相应职责.
+     *
+     * @param sessionManager session manager
+     * @param jsonMapper json mapper
+     * @param config 配置对象
+     */
     StreamableHttpMCPServlet(final MCPSessionManager sessionManager, final McpJsonMapper jsonMapper, final HttpTransportConfiguration config) {
         sessionAttributionResolver = new SessionAttributionResolver(config.getSessionAttributionSource());
         securityValidator = new ShardingSphereServerTransportSecurityValidator(sessionManager,
@@ -106,6 +116,9 @@ final class StreamableHttpMCPServlet extends HttpServlet implements McpStreamabl
         return MCPTransportConstants.SUPPORTED_PROTOCOL_VERSIONS;
     }
     
+    /**
+     * 将调用交给 {@code delegate.setSessionFactory}.
+     */
     @Override
     public void setSessionFactory(final McpStreamableServerSession.Factory sessionFactory) {
         delegate.setSessionFactory(initializeRequest -> {
@@ -114,6 +127,12 @@ final class StreamableHttpMCPServlet extends HttpServlet implements McpStreamabl
         });
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalArgumentException} 说明失败原因.
+     *
+     * @param initializeRequest initialize request
+     * @return {@code McpSchema.InitializeRequest} 类型的结果
+     */
     private McpSchema.InitializeRequest negotiateInitializeRequest(final McpSchema.InitializeRequest initializeRequest) {
         String requestedProtocolVersion = Objects.toString(initializeRequest.protocolVersion(), "").trim();
         ShardingSpherePreconditions.checkNotEmpty(requestedProtocolVersion, () -> new IllegalArgumentException("protocolVersion is required."));
@@ -123,16 +142,25 @@ final class StreamableHttpMCPServlet extends HttpServlet implements McpStreamabl
                 : new McpSchema.InitializeRequest(negotiatedProtocolVersion, initializeRequest.capabilities(), initializeRequest.clientInfo(), initializeRequest.meta());
     }
     
+    /**
+     * 取 {@code delegate.notifyClients} 的返回值作为本次调用结果.
+     */
     @Override
     public Mono<Void> notifyClients(final String method, final Object params) {
         return delegate.notifyClients(method, params);
     }
     
+    /**
+     * 取 {@code delegate.notifyClient} 的返回值作为本次调用结果.
+     */
     @Override
     public Mono<Void> notifyClient(final String sessionId, final String method, final Object params) {
         return delegate.notifyClient(sessionId, method, params);
     }
     
+    /**
+     * 满足 {@code 0L == lifecycleStamp}时提前结束本次处理.
+     */
     @Override
     protected void service(final HttpServletRequest request, final HttpServletResponse response) throws ServletException, IOException {
         long lifecycleStamp = enterRequest(response);
@@ -153,6 +181,9 @@ final class StreamableHttpMCPServlet extends HttpServlet implements McpStreamabl
         }
     }
     
+    /**
+     * 满足 {@code !validateTransportSecurity(request, response)}时提前结束本次处理.
+     */
     @Override
     protected void doGet(final HttpServletRequest request, final HttpServletResponse response) throws IOException {
         setUtf8Encoding(request, response);
@@ -171,6 +202,12 @@ final class StreamableHttpMCPServlet extends HttpServlet implements McpStreamabl
         response.sendError(HttpServletResponse.SC_METHOD_NOT_ALLOWED, "HTTP GET event streams are not supported.");
     }
     
+    /**
+     * 上层入口见 {@link #doGet}.
+     *
+     * @param request 请求
+     * @return 条件满足时返回 true
+     */
     private boolean isEventStreamAccepted(final HttpServletRequest request) {
         String acceptHeader = Objects.toString(request.getHeader(HttpHeaders.ACCEPT), "");
         for (String each : acceptHeader.split(",")) {
@@ -191,6 +228,9 @@ final class StreamableHttpMCPServlet extends HttpServlet implements McpStreamabl
         }
     }
     
+    /**
+     * 满足 {@code !validateTransportSecurity(request, response)}时提前结束本次处理.
+     */
     @Override
     protected void doPost(final HttpServletRequest request, final HttpServletResponse response) throws IOException, ServletException {
         setUtf8Encoding(request, response);
@@ -213,11 +253,25 @@ final class StreamableHttpMCPServlet extends HttpServlet implements McpStreamabl
         }
     }
     
+    /**
+     * 上层入口见 {@link #doPost}.
+     *
+     * @param request 请求
+     * @return 条件满足时返回 true
+     */
     private boolean isJsonContentType(final HttpServletRequest request) {
         String contentType = Objects.toString(request.getContentType(), "").trim();
         return contentType.isEmpty() || JSON_CONTENT_TYPE.equalsIgnoreCase(contentType.split(";", 2)[0].trim());
     }
     
+    /**
+     * 由 {@link #doGet} 和 {@link #doPost} 复用该处理步骤.
+     *
+     * @param request 请求
+     * @param response 响应
+     * @return 条件满足时返回 true
+     * @throws IOException 处理过程中抛出此异常
+     */
     private boolean validateTransportSecurity(final HttpServletRequest request, final HttpServletResponse response) throws IOException {
         try {
             securityValidator.validateHeaders(extractHeaders(request));
@@ -231,6 +285,13 @@ final class StreamableHttpMCPServlet extends HttpServlet implements McpStreamabl
         }
     }
     
+    /**
+     * 上层入口见 {@link #validateTransportSecurity}.
+     *
+     * @param response 响应
+     * @param cause cause
+     * @throws IOException 处理过程中抛出此异常
+     */
     private void writeTransportSecurityError(final HttpServletResponse response, final MCPTransportSecurityException cause) throws IOException {
         McpError error = MCPTransportErrorFactory.createError(cause);
         response.setStatus(cause.getStatusCode());
@@ -238,6 +299,12 @@ final class StreamableHttpMCPServlet extends HttpServlet implements McpStreamabl
         response.getWriter().write(JsonEngine.marshal(Map.of("jsonrpc", McpSchema.JSONRPC_VERSION, "error", error.getJsonRpcError())));
     }
     
+    /**
+     * 上层入口见 {@link #validateTransportSecurity}.
+     *
+     * @param request 请求
+     * @return 结果
+     */
     private Map<String, List<String>> extractHeaders(final HttpServletRequest request) {
         Enumeration<String> headerNames = request.getHeaderNames();
         if (null == headerNames) {
@@ -251,6 +318,9 @@ final class StreamableHttpMCPServlet extends HttpServlet implements McpStreamabl
         return result;
     }
     
+    /**
+     * 满足 {@code !validateTransportSecurity(request, response)}时提前结束本次处理.
+     */
     @Override
     protected void doDelete(final HttpServletRequest request, final HttpServletResponse response) throws IOException, ServletException {
         setUtf8Encoding(request, response);
@@ -264,11 +334,21 @@ final class StreamableHttpMCPServlet extends HttpServlet implements McpStreamabl
         }
     }
     
+    /**
+     * 由 {@link #doGet} 和 {@link #doPost} 复用该处理步骤.
+     *
+     * @param request 请求
+     * @param response 响应
+     * @throws IOException 处理过程中抛出此异常
+     */
     private void setUtf8Encoding(final HttpServletRequest request, final HttpServletResponse response) throws IOException {
         request.setCharacterEncoding(StandardCharsets.UTF_8.name());
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
     }
     
+    /**
+     * 实现中调用 {@code compareAndSet}.
+     */
     @Override
     public Mono<Void> closeGracefully() {
         return closed.compareAndSet(false, true)
@@ -282,6 +362,9 @@ final class StreamableHttpMCPServlet extends HttpServlet implements McpStreamabl
                 : Mono.empty();
     }
     
+    /**
+     * 实现中调用 {@code block}.
+     */
     @Override
     public void destroy() {
         try {
@@ -291,6 +374,13 @@ final class StreamableHttpMCPServlet extends HttpServlet implements McpStreamabl
         }
     }
     
+    /**
+     * 满足 {@code !closed.get()}时返回 {@code result}.
+     *
+     * @param response 响应
+     * @return {@code long} 类型的结果
+     * @throws IOException 处理过程中抛出此异常
+     */
     private long enterRequest(final HttpServletResponse response) throws IOException {
         long result = lifecycleLock.readLock();
         if (!closed.get()) {
@@ -320,6 +410,14 @@ final class StreamableHttpMCPServlet extends HttpServlet implements McpStreamabl
         };
     }
     
+    /**
+     * 满足 {@code !SESSION_HEADER.equalsIgnoreCase(name)}时提前结束本次处理.
+     *
+     * @param request 请求
+     * @param response 响应
+     * @param name 名称
+     * @param sessionId 会话标识
+     */
     private void registerSession(final HttpServletRequest request, final SessionAwareHttpServletResponse response, final String name, final String sessionId) {
         if (!SESSION_HEADER.equalsIgnoreCase(name)) {
             return;
@@ -341,6 +439,9 @@ final class StreamableHttpMCPServlet extends HttpServlet implements McpStreamabl
         }
     }
     
+    /**
+     * MCP 服务中的{@code SessionAwareHttpServletResponse}，保存{@code sessionId}.
+     */
     private abstract static class SessionAwareHttpServletResponse extends HttpServletResponseWrapper {
         
         private String sessionId = "";
@@ -349,10 +450,20 @@ final class StreamableHttpMCPServlet extends HttpServlet implements McpStreamabl
             super(response);
         }
         
+        /**
+         * 返回会话标识.
+         *
+         * @return 会话标识
+         */
         protected final String getSessionId() {
             return sessionId;
         }
         
+        /**
+         * 设置会话标识.
+         *
+         * @param sessionId 会话标识
+         */
         protected final void setSessionId(final String sessionId) {
             this.sessionId = Objects.toString(sessionId, "");
         }

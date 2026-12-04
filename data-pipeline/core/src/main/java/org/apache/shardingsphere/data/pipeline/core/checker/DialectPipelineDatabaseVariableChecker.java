@@ -23,6 +23,7 @@ import org.apache.shardingsphere.infra.spi.annotation.SingletonSPI;
 import javax.sql.DataSource;
 
 /**
+ * 继承 {@link DatabaseTypedSPI}，声明更具体的接口契约。
  * Dialect pipeline database variable checker.
  */
 @SingletonSPI

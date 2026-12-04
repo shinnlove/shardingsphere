@@ -31,6 +31,7 @@ import java.util.LinkedList;
 import java.util.Map.Entry;
 
 /**
+ * 从 {@link #audit} 可进入物理 SQL 执行的处理逻辑。
  * SQL audit engine.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.infra.props.TypedPropertyKey;
 
 /**
+ * 枚举 运行模式与元数据治理中的{@code EtcdPropertyKey} 取值。
  * Typed property key of Etcd.
  */
 @RequiredArgsConstructor

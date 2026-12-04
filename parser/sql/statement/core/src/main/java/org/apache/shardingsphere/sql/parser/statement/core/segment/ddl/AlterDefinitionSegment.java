@@ -20,6 +20,7 @@ package org.apache.shardingsphere.sql.parser.statement.core.segment.ddl;
 import org.apache.shardingsphere.sql.parser.statement.core.segment.SQLSegment;
 
 /**
+ * 语法树中的 {@code ALTER DEFINITION} 节点。
  * Alter definition segment.
  */
 public interface AlterDefinitionSegment extends SQLSegment {

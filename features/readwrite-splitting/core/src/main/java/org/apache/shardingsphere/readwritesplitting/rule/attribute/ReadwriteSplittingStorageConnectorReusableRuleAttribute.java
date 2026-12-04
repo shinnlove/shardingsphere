@@ -20,6 +20,7 @@ package org.apache.shardingsphere.readwritesplitting.rule.attribute;
 import org.apache.shardingsphere.infra.rule.attribute.resoure.StorageConnectorReusableRuleAttribute;
 
 /**
+ * 扩展 {@link StorageConnectorReusableRuleAttribute}，提供 {@code ReadwriteSplittingStorageConnectorReusableRuleAttribute} 的专用实现。
  * Readwrite-splitting storage connector reusable rule attribute.
  */
 public final class ReadwriteSplittingStorageConnectorReusableRuleAttribute implements StorageConnectorReusableRuleAttribute {

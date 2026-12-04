@@ -34,10 +34,16 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 扩展 {@link ConditionValueGenerator}，提供 {@code ConditionValueInOperatorGenerator} 的专用实现。
  * Condition value generator for in operator.
  */
 public final class ConditionValueInOperatorGenerator implements ConditionValueGenerator<InExpression> {
     
+    /**
+     * 满足 {@code predicate.isNot()}时返回 {@code Optional.empty()}.
+     *
+     * @see ConditionValueGenerator#generate
+     */
     @Override
     public Optional<ShardingConditionValue> generate(final InExpression predicate, final HashColumn column, final List<Object> params, final TimestampServiceRule timestampServiceRule) {
         if (predicate.isNot()) {

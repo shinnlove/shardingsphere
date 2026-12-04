@@ -20,6 +20,7 @@ package org.apache.shardingsphere.database.connector.core.metadata.database.meta
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 数据库方言适配中的{@code DefaultGeneratedKeyOption}，保存列名。
  * Default generated key option.
  */
 @RequiredArgsConstructor
@@ -27,11 +28,21 @@ public final class DefaultGeneratedKeyOption implements DialectGeneratedKeyOptio
     
     private final String columnName;
     
+    /**
+     * 返回列名.
+     *
+     * @see DialectGeneratedKeyOption#getColumnName
+     */
     @Override
     public String getColumnName() {
         return columnName;
     }
     
+    /**
+     * 此实现对 {@code isGeneratedKeyTriggerValue} 的判断固定为 {@code false}.
+     *
+     * @see DialectGeneratedKeyOption#isGeneratedKeyTriggerValue
+     */
     @Override
     public boolean isGeneratedKeyTriggerValue(final Object value) {
         return false;

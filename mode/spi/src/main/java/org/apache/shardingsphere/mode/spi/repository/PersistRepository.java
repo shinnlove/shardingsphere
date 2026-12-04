@@ -22,6 +22,7 @@ import org.apache.shardingsphere.infra.spi.type.typed.TypedSPI;
 import java.util.List;
 
 /**
+ * 继承 {@link TypedSPI}，声明更具体的接口契约。
  * Persist repository.
  */
 public interface PersistRepository extends TypedSPI, AutoCloseable {
@@ -40,9 +41,10 @@ public interface PersistRepository extends TypedSPI, AutoCloseable {
     String query(String key);
     
     /**
+     * 取得子节点键集合。
      * Get names of sub-node.
      *
-     * @param key key of data
+     * @param key 键 (key of data)
      * @return sub-node names
      */
     List<String> getChildrenKeys(String key);

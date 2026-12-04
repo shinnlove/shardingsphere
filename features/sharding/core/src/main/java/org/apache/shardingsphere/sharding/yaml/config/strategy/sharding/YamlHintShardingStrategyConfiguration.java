@@ -21,6 +21,8 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
+ * 保存 {@code HintShardingStrategy} 的 YAML 配置形态。可在
+ * {@link org.apache.shardingsphere.sharding.yaml.swapper.strategy.YamlShardingStrategyConfigurationSwapper#createYamlHintShardingStrategyConfiguration} 查看构造位置。
  * Hint sharding strategy configuration for YAML.
  */
 @Getter

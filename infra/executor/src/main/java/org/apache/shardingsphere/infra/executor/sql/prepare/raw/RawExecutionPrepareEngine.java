@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
+ * 扩展 {@link AbstractExecutionPrepareEngine}，提供 {@code RawExecutionPrepareEngine} 的专用实现。
  * Raw execution prepare engine.
  */
 @HighFrequencyInvocation
@@ -39,12 +40,22 @@ public final class RawExecutionPrepareEngine extends AbstractExecutionPrepareEng
         super(maxConnectionsSizePerQuery, rules);
     }
     
+    /**
+     * 实现中调用 {@code map}.
+     */
     @Override
     protected List<ExecutionGroup<RawSQLExecutionUnit>> group(final String databaseName, final String dataSourceName, final int connectionOffset, final List<List<ExecutionUnit>> executionUnitGroups,
                                                               final ConnectionMode connectionMode) {
         return executionUnitGroups.stream().map(each -> createExecutionGroup(each, connectionMode)).collect(Collectors.toList());
     }
     
+    /**
+     * 创建执行分组.
+     *
+     * @param executionUnitGroup 执行单元分组
+     * @param connectionMode 连接模式
+     * @return {@code ExecutionGroup<RawSQLExecutionUnit>} 类型的结果
+     */
     private ExecutionGroup<RawSQLExecutionUnit> createExecutionGroup(final List<ExecutionUnit> executionUnitGroup, final ConnectionMode connectionMode) {
         return new ExecutionGroup<>(executionUnitGroup.stream().map(each -> new RawSQLExecutionUnit(each, connectionMode)).collect(Collectors.toList()));
     }

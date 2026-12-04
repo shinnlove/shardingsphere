@@ -21,6 +21,8 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.database.protocol.parameter.TypeUnspecifiedSQLParameter;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.protocol.postgresql.packet.command.query.extended.bind.protocol.text.impl.PostgreSQLUnspecifiedValueParser#parse} 构造。调用方可通过
+ * {@link TypeUnspecifiedSQLParameter} 的契约使用该实现。
  * Type unspecified SQL parameter for PostgreSQL.
  */
 @RequiredArgsConstructor
@@ -28,6 +30,9 @@ public final class PostgreSQLTypeUnspecifiedSQLParameter implements TypeUnspecif
     
     private final String parameterValue;
     
+    /**
+     * 返回当前保存的 {@code parameterValue}.
+     */
     @Override
     public String toString() {
         return parameterValue;

@@ -20,11 +20,13 @@ package org.apache.shardingsphere.data.pipeline.core.job.config;
 import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 
 /**
+ * 定义 数据管道中的{@code PipelineJobConfiguration} 契约。
  * Pipeline job configuration.
  */
 public interface PipelineJobConfiguration {
     
     /**
+     * 取得作业标识。
      * Get job id.
      *
      * @return job id
@@ -32,6 +34,7 @@ public interface PipelineJobConfiguration {
     String getJobId();
     
     /**
+     * 取得作业配置的分片数。
      * Get job sharding count.
      *
      * @return job sharding count
@@ -39,6 +42,7 @@ public interface PipelineJobConfiguration {
     int getJobShardingCount();
     
     /**
+     * 取得来源数据库方言类型。
      * Get source database type.
      *
      * @return source database type

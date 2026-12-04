@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.proxy.backend.response.header;
 
 /**
+ * 定义 Proxy 后端执行中的扩展契约。可从实现 {@link org.apache.shardingsphere.proxy.backend.response.header.query.QueryResponseHeader} 进入具体处理。
  * Response header.
  */
 public interface ResponseHeader {

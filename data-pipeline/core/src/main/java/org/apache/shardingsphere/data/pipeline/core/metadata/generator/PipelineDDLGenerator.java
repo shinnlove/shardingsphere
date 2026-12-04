@@ -30,6 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 从 {@link #generateLogicDDL} 可进入数据管道的处理逻辑。
  * Pipeline DDL generator.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -37,13 +38,14 @@ import java.util.List;
 public final class PipelineDDLGenerator {
     
     /**
+     * 生成逻辑DDL。
      * Generate logic DDL.
      *
-     * @param databaseType database type
-     * @param sourceDataSource source data source
-     * @param schemaName schema name
-     * @param sourceTableName source table name
-     * @param targetTableName target table name
+     * @param databaseType 数据库方言类型 (database type)
+     * @param sourceDataSource 来源数据源 (source data source)
+     * @param schemaName Schema 名称 (schema name)
+     * @param sourceTableName 来源表名 (source table name)
+     * @param targetTableName 目标表名 (target table name)
      * @return DDL SQL
      * @throws SQLException SQL exception 
      */

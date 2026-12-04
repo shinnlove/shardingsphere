@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.rewrite.engine.GenericSQLRewriteEngine#rewrite} 构造。调用方可通过 {@link SQLRewriteResult} 的契约使用该实现。
  * Generic SQL rewrite result.
  */
 @RequiredArgsConstructor

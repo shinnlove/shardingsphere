@@ -36,6 +36,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #validate} 可进入MCP 服务的处理逻辑。
  * Validator for MCP tool descriptors and their runtime bindings.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -44,6 +45,7 @@ public final class MCPToolDescriptorCatalogValidator {
     private static final Collection<String> SECRET_WORKFLOW_OUTPUT_FIELDS = List.of("masked_property_preview", "secret_reference_summary");
     
     /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因。
      * Validate tool descriptors in one descriptor catalog.
      *
      * @param catalog descriptor catalog
@@ -71,6 +73,11 @@ public final class MCPToolDescriptorCatalogValidator {
         validatePlanningToolRuntimeDescriptors(registered, runtimeDescriptors);
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因.
+     *
+     * @param runtimeDescriptors runtime descriptors
+     */
     private static void validateToolRuntimeDescriptors(final Collection<MCPToolRuntimeDescriptor> runtimeDescriptors) {
         for (MCPToolRuntimeDescriptor each : runtimeDescriptors) {
             ShardingSpherePreconditions.checkState(each.getWorkflowRole().isBlank() || "plan".equals(each.getWorkflowRole()),
@@ -78,6 +85,12 @@ public final class MCPToolDescriptorCatalogValidator {
         }
     }
     
+    /**
+     * 上层入口见 {@link #validate}.
+     *
+     * @param descriptor 描述符
+     * @param runtimeDescriptor runtime descriptor
+     */
     private static void validateToolDescriptorContract(final MCPToolDescriptor descriptor, final MCPToolRuntimeDescriptor runtimeDescriptor) {
         if (CoreToolNames.SEARCH_METADATA.equals(descriptor.getName())) {
             validateSearchMetadataDescriptor(descriptor);
@@ -113,6 +126,11 @@ public final class MCPToolDescriptorCatalogValidator {
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因.
+     *
+     * @param descriptor 描述符
+     */
     private static void validateSearchMetadataDescriptor(final MCPToolDescriptor descriptor) {
         MCPToolDescriptorValidationUtils.validateRequiredOutputFields(descriptor,
                 List.of("response_mode", MCPPayloadFieldNames.ITEMS, "count", "search_context", "total_match_count"));
@@ -129,6 +147,11 @@ public final class MCPToolDescriptorCatalogValidator {
         validateSearchMetadataItemFields((Map<?, ?>) itemProperties);
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因.
+     *
+     * @param properties 属性集合
+     */
     private static void validateSearchMetadataItemFields(final Map<?, ?> properties) {
         for (String each : List.of("database", "schema", "objectType", "table", "view", "name", MCPPayloadFieldNames.RESOURCE, MCPPayloadFieldNames.PARENT_RESOURCE,
                 MCPPayloadFieldNames.NEXT_RESOURCES, "derivation_status", "match_kind", "matched_fields", "matched_value")) {
@@ -143,11 +166,21 @@ public final class MCPToolDescriptorCatalogValidator {
         }
     }
     
+    /**
+     * 将调用交给 {@code MCPToolDescriptorValidationUtils.validateRequiredOutputFields}.
+     *
+     * @param descriptor 描述符
+     */
     private static void validateExecuteQueryDescriptor(final MCPToolDescriptor descriptor) {
         MCPToolDescriptorValidationUtils.validateRequiredOutputFields(descriptor, List.of("response_mode", "result_kind", "statement_class", "statement_type", "status", "returned_row_count",
                 "applied_max_rows", "applied_timeout_ms", "truncated", MCPPayloadFieldNames.NEXT_ACTIONS));
     }
     
+    /**
+     * 上层入口见 {@link #validateToolDescriptorContract}.
+     *
+     * @param descriptor 描述符
+     */
     private static void validateExecuteExplainDescriptor(final MCPToolDescriptor descriptor) {
         validateRequiredInput(descriptor, "database");
         validateRequiredInput(descriptor, "sql");
@@ -155,6 +188,12 @@ public final class MCPToolDescriptorCatalogValidator {
         validateExecuteQueryDescriptor(descriptor);
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因.
+     *
+     * @param descriptor 描述符
+     * @param fieldName 字段名称
+     */
     private static void validateRequiredInput(final MCPToolDescriptor descriptor, final String fieldName) {
         ShardingSpherePreconditions.checkState(MCPToolDescriptorValidationUtils.findToolInputProperty(descriptor, fieldName).isPresent(),
                 () -> new IllegalStateException(String.format("Tool `%s` must declare `%s`.", descriptor.getName(), fieldName)));
@@ -162,6 +201,11 @@ public final class MCPToolDescriptorCatalogValidator {
                 () -> new IllegalStateException(String.format("Tool `%s` `%s` must be required.", descriptor.getName(), fieldName)));
     }
     
+    /**
+     * 校验执行更新描述符.
+     *
+     * @param descriptor 描述符
+     */
     private static void validateExecuteUpdateDescriptor(final MCPToolDescriptor descriptor) {
         MCPToolDescriptorValidationUtils.validateRequiredOutputFields(descriptor, List.of("response_mode", "result_kind", "statement_class", "statement_type", "status", "columns", "rows",
                 "returned_row_count", "applied_max_rows", "applied_timeout_ms", "suggested_arguments", MCPPayloadFieldNames.NEXT_ACTIONS));
@@ -174,6 +218,11 @@ public final class MCPToolDescriptorCatalogValidator {
                 () -> new IllegalStateException("Tool `database_gateway_execute_update` execution_mode must allow execute and preview."));
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因.
+     *
+     * @param descriptor 描述符
+     */
     private static void validateRuntimeDatabaseDescriptor(final MCPToolDescriptor descriptor) {
         MCPToolDescriptorValidationUtils.validateRequiredOutputFields(descriptor, List.of("response_mode", "status", "database", "checks", "category", MCPPayloadFieldNames.RECOVERY));
         Map<?, ?> responseMode = MCPToolDescriptorValidationUtils.findToolOutputProperty(descriptor, "response_mode").orElseThrow(
@@ -192,6 +241,11 @@ public final class MCPToolDescriptorCatalogValidator {
         validateRuntimeDatabaseChecks(descriptor);
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因.
+     *
+     * @param descriptor 描述符
+     */
     private static void validateRuntimeDatabaseChecks(final MCPToolDescriptor descriptor) {
         Map<?, ?> properties = (Map<?, ?>) descriptor.getOutputSchema().get("properties");
         Object checks = properties.get("checks");
@@ -209,17 +263,32 @@ public final class MCPToolDescriptorCatalogValidator {
         }
     }
     
+    /**
+     * 将调用交给 {@code MCPToolDescriptorValidationUtils.validateRequiredOutputFields}.
+     *
+     * @param descriptor 描述符
+     */
     private static void validateApplyWorkflowDescriptor(final MCPToolDescriptor descriptor) {
         MCPToolDescriptorValidationUtils.validateRequiredOutputFields(descriptor,
                 List.of("response_mode", MCPPayloadFieldNames.SUMMARY, WorkflowFieldNames.PLAN_ID, "status", WorkflowFieldNames.EXECUTION_MODE, MCPPayloadFieldNames.NEXT_ACTIONS,
                         "manual_artifact_summary", "category", "secret_reference_summary"));
     }
     
+    /**
+     * 将调用交给 {@code MCPToolDescriptorValidationUtils.validateRequiredOutputFields}.
+     *
+     * @param descriptor 描述符
+     */
     private static void validateValidateWorkflowDescriptor(final MCPToolDescriptor descriptor) {
         MCPToolDescriptorValidationUtils.validateRequiredOutputFields(descriptor,
                 List.of("response_mode", MCPPayloadFieldNames.SUMMARY, WorkflowFieldNames.PLAN_ID, "status", "overall_status", "issues", MCPPayloadFieldNames.NEXT_ACTIONS));
     }
     
+    /**
+     * 上层入口见 {@link #validateToolDescriptorContract}.
+     *
+     * @param descriptor 描述符
+     */
     private static void validatePlanningWorkflowDescriptor(final MCPToolDescriptor descriptor) {
         Map<?, ?> properties = (Map<?, ?>) descriptor.getOutputSchema().get("properties");
         if (properties.containsKey("masked_property_preview") || properties.containsKey("secret_reference_summary")) {
@@ -230,6 +299,13 @@ public final class MCPToolDescriptorCatalogValidator {
         MCPToolDescriptorValidationUtils.validateRequiredWorkflowPlanMetaFields(descriptor);
     }
     
+    /**
+     * 值为空时提前结束本次处理.
+     *
+     * @param descriptor 描述符
+     * @param resourceIdentifiers resource identifiers
+     * @param shardingSphereResourceIdentifiers sharding sphere resource identifiers
+     */
     private static void validateRelatedResourceUris(final MCPToolDescriptor descriptor, final Set<String> resourceIdentifiers, final Set<String> shardingSphereResourceIdentifiers) {
         Object value = descriptor.getMeta().get(MCPShardingSphereMetadataKeys.RELATED_RESOURCE_URIS);
         if (null == value) {
@@ -248,6 +324,12 @@ public final class MCPToolDescriptorCatalogValidator {
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因.
+     *
+     * @param descriptors descriptors
+     * @param runtimeDescriptors runtime descriptors
+     */
     private static void validatePlanningToolRuntimeDescriptors(final Map<String, MCPToolDescriptor> descriptors, final Collection<MCPToolRuntimeDescriptor> runtimeDescriptors) {
         Map<String, String> workflowKinds = new LinkedHashMap<>(runtimeDescriptors.size(), 1F);
         for (MCPToolRuntimeDescriptor each : runtimeDescriptors) {
@@ -266,6 +348,11 @@ public final class MCPToolDescriptorCatalogValidator {
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因.
+     *
+     * @param descriptor 描述符
+     */
     private static void validatePlanningToolAnnotations(final MCPToolDescriptor descriptor) {
         MCPToolAnnotations annotations = descriptor.getAnnotations();
         ShardingSpherePreconditions.checkState(!annotations.isReadOnlyHint(),
@@ -276,6 +363,11 @@ public final class MCPToolDescriptorCatalogValidator {
                 () -> new IllegalStateException(String.format("Planning tool `%s` annotations.idempotentHint must be false.", descriptor.getName())));
     }
     
+    /**
+     * 满足 {@code !descriptor.getAnnotations().isDestructiveHint()}时提前结束本次处理.
+     *
+     * @param descriptor 描述符
+     */
     private static void validateDestructiveToolDescriptor(final MCPToolDescriptor descriptor) {
         if (!descriptor.getAnnotations().isDestructiveHint()) {
             return;
@@ -291,6 +383,11 @@ public final class MCPToolDescriptorCatalogValidator {
                 () -> new IllegalStateException(String.format("Destructive tool `%s` execution_mode must not expose auto-execute.", descriptor.getName())));
     }
     
+    /**
+     * 满足 {@code descriptor.getAnnotations().isDestructiveHint()}时提前结束本次处理.
+     *
+     * @param descriptor 描述符
+     */
     private static void validateNonDestructiveExecutionMode(final MCPToolDescriptor descriptor) {
         if (descriptor.getAnnotations().isDestructiveHint()) {
             return;

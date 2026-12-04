@@ -21,6 +21,7 @@ import org.apache.shardingsphere.distsql.statement.type.rql.rule.database.ShowDa
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dal.FromDatabaseSegment;
 
 /**
+ * 扩展 {@link ShowDatabaseRulesStatement}，提供 {@code ShowUnusedShardingAuditorsStatement} 的专用实现。
  * Show unused sharding auditors statement.
  */
 public final class ShowUnusedShardingAuditorsStatement extends ShowDatabaseRulesStatement {

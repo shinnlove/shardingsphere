@@ -34,11 +34,13 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #merge} 可进入数据管道的处理逻辑。
  * Data Record group engine.
  */
 public final class DataRecordGroupEngine {
     
     /**
+     * 为 {@link #group} 计算所需结果，返回路径使用 {@code new ArrayList<>(result.values())}。
      * Merge data record.
      * <pre>
      * insert + insert -&gt; exception
@@ -52,7 +54,7 @@ public final class DataRecordGroupEngine {
      * delete + delete -&gt; exception
      * </pre>
      *
-     * @param dataRecords data records
+     * @param dataRecords 数据记录集合 (data records)
      * @return merged data records
      */
     public List<DataRecord> merge(final List<DataRecord> dataRecords) {
@@ -70,9 +72,10 @@ public final class DataRecordGroupEngine {
     }
     
     /**
+     * 校验失败的分支使用 {@code IllegalArgumentException} 说明失败原因。
      * Group by table and type.
      *
-     * @param dataRecords data records, related table must have primary key or unique key
+     * @param dataRecords 数据记录集合 (data records, related table must have primary key or unique key)
      * @return grouped data records
      * @throws IllegalArgumentException if related table has no primary key or unique key
      */
@@ -90,6 +93,12 @@ public final class DataRecordGroupEngine {
         return result;
     }
     
+    /**
+     * 合并插入.
+     *
+     * @param dataRecord 数据记录
+     * @param dataRecords 数据记录集合
+     */
     private void mergeInsert(final DataRecord dataRecord, final Map<DataRecord.Key, DataRecord> dataRecords) {
         DataRecord beforeDataRecord = dataRecords.get(dataRecord.getKey());
         ShardingSpherePreconditions.checkState(null == beforeDataRecord || PipelineSQLOperationType.DELETE == beforeDataRecord.getType(),
@@ -97,6 +106,12 @@ public final class DataRecordGroupEngine {
         dataRecords.put(dataRecord.getKey(), dataRecord);
     }
     
+    /**
+     * 合并更新.
+     *
+     * @param dataRecord 数据记录
+     * @param dataRecords 数据记录集合
+     */
     private void mergeUpdate(final DataRecord dataRecord, final Map<DataRecord.Key, DataRecord> dataRecords) {
         DataRecord beforeDataRecord = dataRecords.get(dataRecord.getOldKey());
         if (null == beforeDataRecord) {
@@ -118,6 +133,12 @@ public final class DataRecordGroupEngine {
         }
     }
     
+    /**
+     * 合并删除.
+     *
+     * @param dataRecord 数据记录
+     * @param dataRecords 数据记录集合
+     */
     private void mergeDelete(final DataRecord dataRecord, final Map<DataRecord.Key, DataRecord> dataRecords) {
         DataRecord beforeDataRecord = dataRecords.get(dataRecord.getOldKey());
         ShardingSpherePreconditions.checkState(null == beforeDataRecord || PipelineSQLOperationType.DELETE != beforeDataRecord.getType(),
@@ -137,12 +158,24 @@ public final class DataRecordGroupEngine {
         }
     }
     
+    /**
+     * 由 {@link #mergeDelete} 和 {@link #mergeUpdateColumn} 复用该处理步骤.
+     *
+     * @param sourceRecord 来源记录
+     * @param targetRecord 目标记录
+     */
     private void mergeBaseFields(final DataRecord sourceRecord, final DataRecord targetRecord) {
         targetRecord.setActualTableName(sourceRecord.getActualTableName());
         targetRecord.setCsn(sourceRecord.getCsn());
         targetRecord.setCommitTime(sourceRecord.getCommitTime());
     }
     
+    /**
+     * 由 {@link #mergeUpdate} 和 {@link #mergeDelete} 复用该处理步骤.
+     *
+     * @param dataRecord 数据记录
+     * @return 条件满足时返回 true
+     */
     private boolean isUniqueKeyUpdated(final DataRecord dataRecord) {
         // TODO Compatible with multiple unique indexes
         for (Column each : dataRecord.getColumns()) {
@@ -153,6 +186,15 @@ public final class DataRecordGroupEngine {
         return false;
     }
     
+    /**
+     * 合并更新列.
+     *
+     * @param type 类型
+     * @param tableName 表名
+     * @param preDataRecord pre data record
+     * @param curDataRecord cur data record
+     * @return 结果
+     */
     private DataRecord mergeUpdateColumn(final PipelineSQLOperationType type, final String tableName, final DataRecord preDataRecord, final DataRecord curDataRecord) {
         DataRecord result = new DataRecord(type, tableName, curDataRecord.getPosition(), curDataRecord.getColumnCount());
         mergeBaseFields(curDataRecord, result);

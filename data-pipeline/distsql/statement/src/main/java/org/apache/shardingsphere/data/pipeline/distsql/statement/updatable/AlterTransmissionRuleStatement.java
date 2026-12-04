@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.distsql.segment.TransmissionRuleSegment;
 
 /**
+ * 数据管道中的{@code AlterTransmissionRuleStatement}，保存{@code jobTypeName}、{@code processConfigSegment}。
  * Alter transmission rule statement.
  */
 @RequiredArgsConstructor

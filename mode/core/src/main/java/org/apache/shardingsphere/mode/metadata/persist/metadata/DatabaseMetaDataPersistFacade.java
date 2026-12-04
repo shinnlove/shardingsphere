@@ -41,6 +41,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 
 /**
+ * 运行模式与元数据治理中的{@code DatabaseMetaDataPersistFacade}，保存数据库、Schema、表。
  * Database meta data persist facade.
  */
 @Getter
@@ -54,6 +55,12 @@ public final class DatabaseMetaDataPersistFacade {
     
     private final ViewMetaDataPersistService view;
     
+    /**
+     * 初始化 {@code database}，由 {@code DatabaseMetaDataPersistService} 承担该对象内的相应职责.
+     *
+     * @param repository 持久化仓库
+     * @param versionPersistService version persist service
+     */
     public DatabaseMetaDataPersistFacade(final PersistRepository repository, final VersionPersistService versionPersistService) {
         database = new DatabaseMetaDataPersistService(repository);
         table = new TableMetaDataPersistService(repository, versionPersistService);
@@ -95,9 +102,10 @@ public final class DatabaseMetaDataPersistFacade {
     }
     
     /**
+     * 校验失败的分支使用 {@code LoadTableMetaDataFailedException} 说明失败原因。
      * Register storage units.
      *
-     * @param databaseName database name
+     * @param databaseName 逻辑数据库名称 (database name)
      * @param reloadMetaDataContexts reload meta data contexts
      * @throws LoadTableMetaDataFailedException if an error occurs while loading table metadata
      */
@@ -117,9 +125,10 @@ public final class DatabaseMetaDataPersistFacade {
     }
     
     /**
+     * 校验失败的分支使用 {@code LoadTableMetaDataFailedException} 说明失败原因。
      * Persist altered tables.
      *
-     * @param databaseName database name
+     * @param databaseName 逻辑数据库名称 (database name)
      * @param reloadMetaDataContexts reload meta data contexts
      * @param needReloadTables need reload tables
      * @return altered schema and tables map

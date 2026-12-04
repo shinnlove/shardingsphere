@@ -43,6 +43,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
+ * 由 {@link AgentBuilderFactory#create} 构造。
  * Agent transformer.
  */
 @RequiredArgsConstructor
@@ -60,6 +61,9 @@ public final class AgentTransformer implements Transformer {
     
     private final boolean isEnhancedForProxy;
     
+    /**
+     * 处理 {@code transform} 时使用 {@link ClassLoaderContext}、{@link TargetAdviceObjectBuilderInterceptor}.
+     */
     @SuppressWarnings("NullableProblems")
     @Override
     public Builder<?> transform(final Builder<?> builder, final TypeDescription typeDescription, final ClassLoader classLoader, final JavaModule module, final ProtectionDomain protectionDomain) {
@@ -69,6 +73,13 @@ public final class AgentTransformer implements Transformer {
                 new MethodAdvisorBuilderInterceptor(typeDescription, classLoaderContext, filterInvalidAdviceClass(advisorConfigs.get(typeDescription.getTypeName()), classLoaderContext)));
     }
     
+    /**
+     * 处理 {@code filterInvalidAdviceClass} 时使用 {@link AdvisorConfiguration}.
+     *
+     * @param advisorConfig advisor config
+     * @param classLoaderContext class loader context
+     * @return 结果
+     */
     private AdvisorConfiguration filterInvalidAdviceClass(final AdvisorConfiguration advisorConfig, final ClassLoaderContext classLoaderContext) {
         AdvisorConfiguration result = new AdvisorConfiguration(advisorConfig.getTargetClassName());
         for (MethodAdvisorConfiguration each : advisorConfig.getAdvisors()) {
@@ -81,6 +92,13 @@ public final class AgentTransformer implements Transformer {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #filterInvalidAdviceClass}.
+     *
+     * @param adviceClassName advice class name
+     * @param pluginClassLoader plugin class loader
+     * @return 条件满足时返回 true
+     */
     private boolean isExist(final String adviceClassName, final AgentPluginClassLoader pluginClassLoader) {
         TypePool typePool = TYPE_POOL_MAP.get(pluginClassLoader);
         return null == typePool ? TYPE_POOL_MAP.computeIfAbsent(pluginClassLoader, Default::of).describe(adviceClassName).isResolved() : typePool.describe(adviceClassName).isResolved();

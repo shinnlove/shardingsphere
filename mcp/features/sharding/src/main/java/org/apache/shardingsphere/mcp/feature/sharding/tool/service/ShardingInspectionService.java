@@ -28,6 +28,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code ShardingInspectionService}，保存{@code algorithmPropertyTemplateService}。
  * Sharding inspection service.
  */
 public final class ShardingInspectionService {
@@ -282,6 +283,12 @@ public final class ShardingInspectionService {
         return queryFacade.query(databaseName, String.format("COUNT SHARDING RULE FROM %s", format(databaseName)));
     }
     
+    /**
+     * 取 {@code WorkflowSQLUtils.formatDistSQLIdentifier} 的返回值作为本次调用结果.
+     *
+     * @param value 值
+     * @return {@code String} 类型的结果
+     */
     private String format(final String value) {
         return WorkflowSQLUtils.formatDistSQLIdentifier(value);
     }
@@ -298,6 +305,12 @@ public final class ShardingInspectionService {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #appendShardingAlgorithmGuidance}.
+     *
+     * @param algorithmType 算法类型
+     * @return {@code String} 类型的结果
+     */
     private String resolveShardingAlgorithmGuidance(final String algorithmType) {
         Collection<String> requiredProperties = algorithmPropertyTemplateService.findAlgorithmRequirements(algorithmType).stream()
                 .filter(AlgorithmPropertyRequirement::isRequired).map(AlgorithmPropertyRequirement::getPropertyKey).toList();
@@ -306,6 +319,12 @@ public final class ShardingInspectionService {
                 : String.format("Usually requires %s.", String.join(", ", requiredProperties));
     }
     
+    /**
+     * 上层入口见 {@link #appendKeyGeneratorGuidance}.
+     *
+     * @param algorithmType 算法类型
+     * @return {@code String} 类型的结果
+     */
     private String resolveKeyGeneratorGuidance(final String algorithmType) {
         String actualType = algorithmType.trim().toUpperCase(Locale.ENGLISH);
         if ("SNOWFLAKE".equals(actualType)) {

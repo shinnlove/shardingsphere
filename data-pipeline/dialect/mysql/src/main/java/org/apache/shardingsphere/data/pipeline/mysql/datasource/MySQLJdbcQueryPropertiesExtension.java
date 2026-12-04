@@ -24,6 +24,7 @@ import org.apache.shardingsphere.data.pipeline.spi.JdbcQueryPropertiesExtension;
 import java.util.Properties;
 
 /**
+ * 通过 {@link JdbcQueryPropertiesExtension} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "MySQL"}。
  * JDBC query properties extension of MySQL.
  */
 @Slf4j
@@ -60,6 +61,9 @@ public final class MySQLJdbcQueryPropertiesExtension implements JdbcQueryPropert
         }
     }
     
+    /**
+     * 此方法实现 {@link JdbcQueryPropertiesExtension#extendQueryProperties} 定义的契约.
+     */
     @Override
     public void extendQueryProperties(final Properties props) {
         for (String each : toBeOverrideQueryProps.stringPropertyNames()) {
@@ -72,6 +76,11 @@ public final class MySQLJdbcQueryPropertiesExtension implements JdbcQueryPropert
         }
     }
     
+    /**
+     * 适用的数据库方言为 {@code "MySQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "MySQL";

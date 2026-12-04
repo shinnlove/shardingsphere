@@ -43,6 +43,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 表示 {@code CREATE FUNCTION} 的语句模型。解析结果中的{@code functionName}、{@code routineBody}、{@code sqlStatements} 由这个节点保存。
  * Create function statement.
  */
 @Getter
@@ -66,6 +67,14 @@ public class CreateFunctionStatement extends DDLStatement {
     
     private final SQLStatementAttributes attributes;
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param functionName 函数名称
+     * @param routineBody routine body
+     * @param dynamicSqlStatementExpressions dynamic sql statement expressions
+     */
     public CreateFunctionStatement(final DatabaseType databaseType,
                                    final FunctionNameSegment functionName, final RoutineBodySegment routineBody, final List<ExpressionSegment> dynamicSqlStatementExpressions) {
         super(databaseType);
@@ -79,6 +88,17 @@ public class CreateFunctionStatement extends DDLStatement {
                 new PackageTypeNamesSQLStatementAttribute());
     }
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param functionName 函数名称
+     * @param routineBody routine body
+     * @param sqlStatements SQL语句集合
+     * @param procedureCallNames procedure call names
+     * @param functionBodyEndNameSegments function body end name segments
+     * @param dynamicSqlStatementExpressions dynamic sql statement expressions
+     */
     public CreateFunctionStatement(final DatabaseType databaseType, final FunctionNameSegment functionName, final RoutineBodySegment routineBody,
                                    final List<SQLStatementSegment> sqlStatements, final List<ProcedureCallNameSegment> procedureCallNames,
                                    final List<ProcedureBodyEndNameSegment> functionBodyEndNameSegments, final List<ExpressionSegment> dynamicSqlStatementExpressions) {
@@ -93,6 +113,18 @@ public class CreateFunctionStatement extends DDLStatement {
                 new PackageTypeNamesSQLStatementAttribute());
     }
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param functionName 函数名称
+     * @param routineBody routine body
+     * @param sqlStatements SQL语句集合
+     * @param procedureCallNames procedure call names
+     * @param functionBodyEndNameSegments function body end name segments
+     * @param tables 表集合
+     * @param dynamicSqlStatementExpressions dynamic sql statement expressions
+     */
     public CreateFunctionStatement(final DatabaseType databaseType, final FunctionNameSegment functionName, final RoutineBodySegment routineBody,
                                    final List<SQLStatementSegment> sqlStatements, final List<ProcedureCallNameSegment> procedureCallNames,
                                    final List<ProcedureBodyEndNameSegment> functionBodyEndNameSegments, final Collection<SimpleTableSegment> tables,
@@ -108,6 +140,13 @@ public class CreateFunctionStatement extends DDLStatement {
                 new PackageTypeNamesSQLStatementAttribute());
     }
     
+    /**
+     * 取得表集合.
+     *
+     * @param routineBody routine body
+     * @param tables 表集合
+     * @return 表集合
+     */
     private Collection<SimpleTableSegment> getTables(final RoutineBodySegment routineBody, final Collection<SimpleTableSegment> tables) {
         Collection<SimpleTableSegment> result = new LinkedList<>(null == routineBody ? Collections.emptyList() : new TableExtractor().extractExistTableFromRoutineBody(routineBody));
         result.addAll(tables);
@@ -115,6 +154,7 @@ public class CreateFunctionStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get function name segment.
      *
      * @return function name segment
@@ -124,6 +164,7 @@ public class CreateFunctionStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get routine body.
      *
      * @return routine body

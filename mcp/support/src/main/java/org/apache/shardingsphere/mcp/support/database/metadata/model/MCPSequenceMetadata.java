@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.support.database.metadata.jdbc.MCPJdbcMetadataLoader.SchemaMetadataAccumulator#addSequence} 构造。
  * MCP sequence metadata.
  */
 @RequiredArgsConstructor

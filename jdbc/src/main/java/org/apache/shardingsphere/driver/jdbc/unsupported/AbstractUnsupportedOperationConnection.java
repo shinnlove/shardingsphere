@@ -35,100 +35,158 @@ import java.util.Properties;
 import java.util.concurrent.Executor;
 
 /**
+ * 扩展 {@link WrapperAdapter}，提供 {@code AbstractUnsupportedOperationConnection} 的专用实现。
  * Unsupported {@code Connection} methods.
  */
 public abstract class AbstractUnsupportedOperationConnection extends WrapperAdapter implements Connection {
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final CallableStatement prepareCall(final String sql) throws SQLException {
         throw new SQLFeatureNotSupportedException("prepareCall");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final CallableStatement prepareCall(final String sql, final int resultSetType, final int resultSetConcurrency) throws SQLException {
         throw new SQLFeatureNotSupportedException("prepareCall");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final CallableStatement prepareCall(final String sql, final int resultSetType, final int resultSetConcurrency, final int resultSetHoldability) throws SQLException {
         throw new SQLFeatureNotSupportedException("prepareCall");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final String nativeSQL(final String sql) throws SQLException {
         throw new SQLFeatureNotSupportedException("nativeSQL");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final void abort(final Executor executor) throws SQLException {
         throw new SQLFeatureNotSupportedException("abort");
     }
     
+    /**
+     * 取得类型映射.
+     */
     @Override
     public final Map<String, Class<?>> getTypeMap() throws SQLException {
         throw new SQLFeatureNotSupportedException("getTypeMap");
     }
     
+    /**
+     * 设置类型映射.
+     */
     @Override
     public final void setTypeMap(final Map<String, Class<?>> map) throws SQLException {
         throw new SQLFeatureNotSupportedException("setTypeMap");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public int getNetworkTimeout() throws SQLException {
         throw new SQLFeatureNotSupportedException("getNetworkTimeout");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public void setNetworkTimeout(final Executor executor, final int milliseconds) throws SQLException {
         throw new SQLFeatureNotSupportedException("setNetworkTimeout");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public Array createArrayOf(final String typeName, final Object[] elements) throws SQLException {
         throw new SQLFeatureNotSupportedException("createArrayOf");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final Blob createBlob() throws SQLException {
         throw new SQLFeatureNotSupportedException("createBlob");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public Clob createClob() throws SQLException {
         throw new SQLFeatureNotSupportedException("createClob");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final NClob createNClob() throws SQLException {
         throw new SQLFeatureNotSupportedException("createNClob");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final SQLXML createSQLXML() throws SQLException {
         throw new SQLFeatureNotSupportedException("createSQLXML");
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public final Struct createStruct(final String typeName, final Object[] attributes) throws SQLException {
         throw new SQLFeatureNotSupportedException("createStruct");
     }
     
+    /**
+     * 取得客户端信息.
+     */
     @Override
     public final Properties getClientInfo() throws SQLException {
         throw new SQLFeatureNotSupportedException("getClientInfo");
     }
     
+    /**
+     * 取得客户端信息.
+     */
     @Override
     public final String getClientInfo(final String name) throws SQLException {
         throw new SQLFeatureNotSupportedException("getClientInfo name");
     }
     
+    /**
+     * 设置客户端信息.
+     */
     @Override
     public final void setClientInfo(final String name, final String value) {
         throw new UnsupportedSQLOperationException("setClientInfo name value");
     }
     
+    /**
+     * 设置客户端信息.
+     */
     @Override
     public final void setClientInfo(final Properties props) {
         throw new UnsupportedSQLOperationException("setClientInfo properties");

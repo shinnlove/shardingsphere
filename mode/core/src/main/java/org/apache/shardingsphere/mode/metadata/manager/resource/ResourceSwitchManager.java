@@ -36,14 +36,16 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #switchByRegisterStorageUnit} 可进入运行模式与元数据治理的处理逻辑。
  * Resource switch manager.
  */
 public final class ResourceSwitchManager {
     
     /**
+     * 处理 {@code switchByRegisterStorageUnit} 时使用 {@link SwitchingResource}。
      * Switch resource by register storage unit.
      *
-     * @param resourceMetaData resource meta data
+     * @param resourceMetaData 存储资源元数据 (resource meta data)
      * @param toBeRegisteredProps to be registered storage unit grouped data source pool properties map
      * @param isInstanceConnectionEnabled is instance connection enabled
      * @return created switching resource
@@ -58,6 +60,14 @@ public final class ResourceSwitchManager {
         return new SwitchingResource(getNewDataSources(resourceMetaData, toBeCreatedStorageUintNodeMap, dataSourcePoolPropsMap), Collections.emptyMap(), Collections.emptyList(), mergedPropsMap);
     }
     
+    /**
+     * 取得新数据源集合.
+     *
+     * @param resourceMetaData 存储资源元数据
+     * @param storageUintNodeMap storage uint node map
+     * @param dataSourcePoolPropsMap 按名称索引的连接池属性
+     * @return 新数据源集合
+     */
     private Map<StorageNode, DataSource> getNewDataSources(final ResourceMetaData resourceMetaData,
                                                            final Map<String, StorageNode> storageUintNodeMap, final Map<StorageNode, DataSourcePoolProperties> dataSourcePoolPropsMap) {
         Map<StorageNode, DataSource> result = new LinkedHashMap<>(storageUintNodeMap.size(), 1F);
@@ -70,9 +80,10 @@ public final class ResourceSwitchManager {
     }
     
     /**
+     * 处理 {@code switchByAlterStorageUnit} 时使用 {@link SwitchingResource}。
      * Switch resource by alter storage unit.
      *
-     * @param resourceMetaData resource meta data
+     * @param resourceMetaData 存储资源元数据 (resource meta data)
      * @param toBeAlteredProps to be altered data source pool properties map
      * @param isInstanceConnectionEnabled is instance connection enabled
      * @return created switching resource
@@ -88,6 +99,13 @@ public final class ResourceSwitchManager {
                 getStaleDataSources(resourceMetaData, toBeAlteredStorageUintNodeMap.values()), new LinkedHashSet<>(toBeAlteredStorageUintNodeMap.keySet()), mergedDataSourcePoolPropsMap);
     }
     
+    /**
+     * 取得变更新数据源集合.
+     *
+     * @param storageUintNodeMap storage uint node map
+     * @param dataSourcePoolPropsMap 按名称索引的连接池属性
+     * @return 变更新数据源集合
+     */
     private Map<StorageNode, DataSource> getAlterNewDataSources(final Map<String, StorageNode> storageUintNodeMap, final Map<StorageNode, DataSourcePoolProperties> dataSourcePoolPropsMap) {
         Map<StorageNode, DataSource> result = new LinkedHashMap<>(storageUintNodeMap.size(), 1F);
         for (StorageNode each : storageUintNodeMap.values()) {
@@ -96,6 +114,13 @@ public final class ResourceSwitchManager {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #switchByAlterStorageUnit}.
+     *
+     * @param resourceMetaData 存储资源元数据
+     * @param storageNodes 存储节点集合
+     * @return 结果
+     */
     private Map<StorageNode, DataSource> getStaleDataSources(final ResourceMetaData resourceMetaData, final Collection<StorageNode> storageNodes) {
         Map<StorageNode, DataSource> result = new LinkedHashMap<>(storageNodes.size(), 1F);
         for (Entry<StorageNode, DataSource> entry : resourceMetaData.getDataSources().entrySet()) {
@@ -107,10 +132,11 @@ public final class ResourceSwitchManager {
     }
     
     /**
+     * 处理 {@code switchByUnregisterStorageUnit} 时使用 {@link SwitchingResource}。
      * Switch resource by unregister storage unit.
      *
-     * @param resourceMetaData resource meta data
-     * @param storageUnitNames storage unit names
+     * @param resourceMetaData 存储资源元数据 (resource meta data)
+     * @param storageUnitNames 存储单元名称集合 (storage unit names)
      * @return created switching resource
      */
     public SwitchingResource switchByUnregisterStorageUnit(final ResourceMetaData resourceMetaData, final Collection<String> storageUnitNames) {
@@ -126,10 +152,11 @@ public final class ResourceSwitchManager {
     }
     
     /**
+     * 处理 {@code createByUnregisterStorageUnit} 时使用 {@link SwitchingResource}。
      * Create switching resource by unregister storage unit.
      *
-     * @param resourceMetaData resource meta data
-     * @param storageUnitNames storage unit names
+     * @param resourceMetaData 存储资源元数据 (resource meta data)
+     * @param storageUnitNames 存储单元名称集合 (storage unit names)
      * @return created switching resource
      */
     public SwitchingResource createByUnregisterStorageUnit(final ResourceMetaData resourceMetaData, final Collection<String> storageUnitNames) {
@@ -139,6 +166,13 @@ public final class ResourceSwitchManager {
         return new SwitchingResource(Collections.emptyMap(), getToBeRemovedStaleDataSource(resourceMetaData, storageUnitNames), storageUnitNames, mergedDataSourcePoolPropertiesMap);
     }
     
+    /**
+     * 由 {@link #switchByUnregisterStorageUnit} 和 {@link #createByUnregisterStorageUnit} 复用该处理步骤.
+     *
+     * @param resourceMetaData 存储资源元数据
+     * @param storageUnitNames 存储单元名称集合
+     * @return 结果
+     */
     private Map<StorageNode, DataSource> getToBeRemovedStaleDataSource(final ResourceMetaData resourceMetaData, final Collection<String> storageUnitNames) {
         Map<StorageNode, DataSource> result = new LinkedHashMap<>(storageUnitNames.size(), 1F);
         Map<String, StorageUnit> reservedStorageUnits = getReservedStorageUnits(resourceMetaData, storageUnitNames);
@@ -155,6 +189,13 @@ public final class ResourceSwitchManager {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #getToBeRemovedStaleDataSource}.
+     *
+     * @param resourceMetaData 存储资源元数据
+     * @param storageUnitNames 存储单元名称集合
+     * @return 结果
+     */
     private Map<String, StorageUnit> getReservedStorageUnits(final ResourceMetaData resourceMetaData, final Collection<String> storageUnitNames) {
         Map<String, StorageUnit> result = new HashMap<>(resourceMetaData.getStorageUnits());
         result.keySet().removeIf(storageUnitNames::contains);

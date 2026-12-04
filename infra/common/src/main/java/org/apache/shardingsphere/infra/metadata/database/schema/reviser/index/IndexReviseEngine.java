@@ -28,6 +28,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * {@code IndexReviseEngine}，保存当前规则、{@code reviseEntry}。
  * Index revise engine.
  *
  * @param <T> type of rule

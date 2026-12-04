@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.infra.config.rule.validator.group;
 
 /**
+ * 定义 {@code RuleConfigurationTypeValidationGroup} 契约。
  * Rule configuration type validation group.
  */
 public interface RuleConfigurationTypeValidationGroup {

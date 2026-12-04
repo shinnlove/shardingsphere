@@ -30,12 +30,18 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 通过 {@link DatabaseAdminExecutorCreator} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "openGauss"}。
  * Database admin executor creator for openGauss.
  */
 public final class OpenGaussAdminExecutorCreator implements DatabaseAdminExecutorCreator {
     
     private final PostgreSQLAdminExecutorCreator delegate = new PostgreSQLAdminExecutorCreator();
     
+    /**
+     * 在处理过程中构造 {@link OpenGaussShowVariableExecutor}.
+     *
+     * @see DatabaseAdminExecutorCreator#create
+     */
     @Override
     public Optional<DatabaseAdminExecutor> create(final SQLStatementContext sqlStatementContext, final String sql, final String databaseName, final List<Object> parameters) {
         if (sqlStatementContext instanceof SelectStatementContext) {
@@ -47,6 +53,11 @@ public final class OpenGaussAdminExecutorCreator implements DatabaseAdminExecuto
         return delegate.create(sqlStatementContext, sql, databaseName, parameters);
     }
     
+    /**
+     * 适用的数据库方言为 {@code "openGauss"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "openGauss";

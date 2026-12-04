@@ -25,6 +25,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DD
 import java.util.Optional;
 
 /**
+ * 表示 {@code CLUSTER} 的语句模型。解析结果中的{@code simpleTable}、{@code index} 由这个节点保存。
  * Cluster statement for PostgreSQL.
  */
 public final class PostgreSQLClusterStatement extends DDLStatement {
@@ -33,6 +34,13 @@ public final class PostgreSQLClusterStatement extends DDLStatement {
     
     private final IndexSegment index;
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param simpleTable simple table
+     * @param index 下标
+     */
     public PostgreSQLClusterStatement(final DatabaseType databaseType, final SimpleTableSegment simpleTable, final IndexSegment index) {
         super(databaseType);
         this.simpleTable = simpleTable;
@@ -40,6 +48,7 @@ public final class PostgreSQLClusterStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get simple table.
      *
      * @return simple table
@@ -49,6 +58,7 @@ public final class PostgreSQLClusterStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get index.
      *
      * @return index segment

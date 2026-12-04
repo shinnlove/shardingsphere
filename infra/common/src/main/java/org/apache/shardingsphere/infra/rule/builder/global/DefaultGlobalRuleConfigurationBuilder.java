@@ -22,6 +22,7 @@ import org.apache.shardingsphere.infra.rule.builder.DefaultRuleConfigurationBuil
 import org.apache.shardingsphere.infra.spi.annotation.SingletonSPI;
 
 /**
+ * 继承 {@link DefaultRuleConfigurationBuilder}，声明更具体的接口契约。
  * Default global rule configuration builder.
  * 
  * @param <T> type of global rule configuration

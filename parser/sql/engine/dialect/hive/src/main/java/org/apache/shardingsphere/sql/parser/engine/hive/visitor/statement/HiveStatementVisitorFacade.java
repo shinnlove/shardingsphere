@@ -30,40 +30,76 @@ import org.apache.shardingsphere.sql.parser.engine.hive.visitor.statement.type.H
 import org.apache.shardingsphere.sql.parser.spi.SQLStatementVisitorFacade;
 
 /**
+ * 通过 {@link SQLStatementVisitorFacade} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "Hive"}。
  * Statement visitor facade for hive.
  */
 public final class HiveStatementVisitorFacade implements SQLStatementVisitorFacade {
     
+    /**
+     * 返回固定值 {@code HiveDMLStatementVisitor.class}.
+     *
+     * @see SQLStatementVisitorFacade#getDMLVisitorClass
+     */
     @Override
     public Class<? extends DMLStatementVisitor> getDMLVisitorClass() {
         return HiveDMLStatementVisitor.class;
     }
     
+    /**
+     * 返回固定值 {@code HiveDDLStatementVisitor.class}.
+     *
+     * @see SQLStatementVisitorFacade#getDDLVisitorClass
+     */
     @Override
     public Class<? extends DDLStatementVisitor> getDDLVisitorClass() {
         return HiveDDLStatementVisitor.class;
     }
     
+    /**
+     * 返回固定值 {@code HiveTCLStatementVisitor.class}.
+     *
+     * @see SQLStatementVisitorFacade#getTCLVisitorClass
+     */
     @Override
     public Class<? extends TCLStatementVisitor> getTCLVisitorClass() {
         return HiveTCLStatementVisitor.class;
     }
     
+    /**
+     * 此实现抛出 {@code UnsupportedOperationException}.
+     *
+     * @see SQLStatementVisitorFacade#getLCLVisitorClass
+     */
     @Override
     public Class<? extends LCLStatementVisitor> getLCLVisitorClass() {
         throw new UnsupportedOperationException("");
     }
     
+    /**
+     * 取得DCL访问器类型.
+     *
+     * @see SQLStatementVisitorFacade#getDCLVisitorClass
+     */
     @Override
     public Class<? extends DCLStatementVisitor> getDCLVisitorClass() {
         throw new UnsupportedOperationException("");
     }
     
+    /**
+     * 返回固定值 {@code HiveDALStatementVisitor.class}.
+     *
+     * @see SQLStatementVisitorFacade#getDALVisitorClass
+     */
     @Override
     public Class<? extends DALStatementVisitor> getDALVisitorClass() {
         return HiveDALStatementVisitor.class;
     }
     
+    /**
+     * 适用的数据库方言为 {@code "Hive"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "Hive";

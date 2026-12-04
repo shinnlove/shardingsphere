@@ -22,6 +22,7 @@ import lombok.Setter;
 import lombok.ToString;
 
 /**
+ * 数据管道中的{@code AbstractRowEvent}，保存Schema 名称、表名、{@code csn}。
  * Abstract row event.
  */
 @Getter

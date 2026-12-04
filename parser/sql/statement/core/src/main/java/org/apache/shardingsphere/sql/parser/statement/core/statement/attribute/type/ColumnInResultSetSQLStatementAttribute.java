@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.SQLStatementAttribute;
 
 /**
+ * SQL 解析中的{@code ColumnInResultSetSQLStatementAttribute}，保存{@code nameResultSetIndex}。
  * Column in result set SQL statement attribute.
  */
 @RequiredArgsConstructor

@@ -37,6 +37,7 @@ import java.security.spec.InvalidKeySpecException;
 import java.util.Locale;
 
 /**
+ * 从 {@link #requestServerMac} 可进入数据库线协议的处理逻辑。
  * MAC calculator for openGauss.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -88,6 +89,13 @@ public final class OpenGaussMacCalculator {
         return sha256(xor(h3, h2));
     }
     
+    /**
+     * 由 {@link #requestServerMac} 和 {@link #requestClientMac} 复用该处理步骤.
+     *
+     * @param key 键
+     * @param data 待转换的数据
+     * @return {@code byte[]} 类型的结果
+     */
     @SneakyThrows({NoSuchAlgorithmException.class, InvalidKeyException.class})
     private static byte[] getMacResult(final byte[] key, final byte[] data) {
         Mac mac = Mac.getInstance(MAC_REQUEST_ALGORITHM);
@@ -95,12 +103,26 @@ public final class OpenGaussMacCalculator {
         return mac.doFinal(data);
     }
     
+    /**
+     * 由 {@link #requestServerMac} 和 {@link #requestClientMac} 复用该处理步骤.
+     *
+     * @param password 密码
+     * @param salt salt
+     * @param serverIteration server iteration
+     * @return {@code byte[]} 类型的结果
+     */
     @SneakyThrows({NoSuchAlgorithmException.class, InvalidKeySpecException.class})
     private static byte[] generateSecretKey(final String password, final String salt, final int serverIteration) {
         PBEKeySpec keySpec = new PBEKeySpec(password.toCharArray(), toHexBytes(salt), serverIteration, 32 * 8);
         return SecretKeyFactory.getInstance(SECRET_KEY_REQUEST_ALGORITHM).generateSecret(keySpec).getEncoded();
     }
     
+    /**
+     * 由 {@link #requestServerMac} 和 {@link #calculateClientMac} 复用该处理步骤.
+     *
+     * @param hexString hex string
+     * @return 结果
+     */
     private static byte[] toHexBytes(final String hexString) {
         if (Strings.isNullOrEmpty(hexString)) {
             return new byte[0];
@@ -136,6 +158,9 @@ public final class OpenGaussMacCalculator {
         return messageDigest.digest();
     }
     
+    /**
+     * 枚举 数据库线协议中的{@code MacType} 取值.
+     */
     @RequiredArgsConstructor
     private enum MacType {
         

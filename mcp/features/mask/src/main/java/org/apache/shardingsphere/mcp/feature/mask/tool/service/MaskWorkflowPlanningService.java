@@ -40,6 +40,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code MaskWorkflowPlanningService}，保存{@code planningSupport}、{@code ruleInspectionService}、{@code algorithmRecommendationService}。
  * Mask workflow planning service.
  */
 public final class MaskWorkflowPlanningService {
@@ -107,6 +108,13 @@ public final class MaskWorkflowPlanningService {
         return workflowSessionContext.persist(result, WorkflowLifecycle.STEP_REVIEW, WorkflowLifecycle.STATUS_PLANNED);
     }
     
+    /**
+     * 上层入口见 {@link #plan}.
+     *
+     * @param snapshot 快照
+     * @param request 请求
+     * @return {@code WorkflowRequest} 类型的结果
+     */
     private WorkflowRequest prepareSnapshot(final WorkflowContextSnapshot snapshot, final WorkflowRequest request) {
         WorkflowRequest result = WorkflowRequest.merge(snapshot.getRequest(), request);
         return planningSupport.prepareSnapshot(snapshot, MaskFeatureDefinition.WORKFLOW_KIND, result, null,
@@ -114,6 +122,16 @@ public final class MaskWorkflowPlanningService {
                 "Mask workflow plan.", INTERACTION_STEPS, VALIDATION_LAYERS);
     }
     
+    /**
+     * 上层入口见 {@link #plan}.
+     *
+     * @param clarifiedIntent clarified intent
+     * @param request 请求
+     * @param maskRules 脱敏规则集合
+     * @param snapshot 快照
+     * @param queryFacade query facade
+     * @return 条件满足时返回 true
+     */
     private boolean ensureLifecycleState(final ClarifiedIntent clarifiedIntent, final WorkflowRequest request,
                                          final List<Map<String, Object>> maskRules, final WorkflowContextSnapshot snapshot, final MCPFeatureQueryFacade queryFacade) {
         boolean ruleExists = maskRules.stream().anyMatch(each -> queryFacade.isSameIdentifier(
@@ -121,6 +139,16 @@ public final class MaskWorkflowPlanningService {
         return planningSupport.ensureLifecycleState("Mask rule", clarifiedIntent, ruleExists, snapshot);
     }
     
+    /**
+     * 上层入口见 {@link #plan}.
+     *
+     * @param clarifiedIntent clarified intent
+     * @param request 请求
+     * @param maskRules 脱敏规则集合
+     * @param snapshot 快照
+     * @param queryFacade query facade
+     * @return 条件满足时返回 true
+     */
     private boolean ensureSupportedRuleMutation(final ClarifiedIntent clarifiedIntent, final WorkflowRequest request,
                                                 final List<Map<String, Object>> maskRules, final WorkflowContextSnapshot snapshot, final MCPFeatureQueryFacade queryFacade) {
         if (isDropWorkflow(clarifiedIntent)) {
@@ -134,6 +162,15 @@ public final class MaskWorkflowPlanningService {
                 request.getDatabase(), IdentifierScope.COLUMN, request.getColumn(), WorkflowRuleValueUtils.getRuleValue(each, "column")));
     }
     
+    /**
+     * 处理 {@code rejectExistingTableRuleMutation} 时使用 {@link WorkflowIssue}.
+     *
+     * @param clarifiedIntent clarified intent
+     * @param request 请求
+     * @param maskRules 脱敏规则集合
+     * @param snapshot 快照
+     * @return 条件满足时返回 true
+     */
     private boolean rejectExistingTableRuleMutation(final ClarifiedIntent clarifiedIntent, final WorkflowRequest request,
                                                     final List<Map<String, Object>> maskRules, final WorkflowContextSnapshot snapshot) {
         snapshot.getClarifiedIntent().getClarificationMessages().add(
@@ -145,6 +182,12 @@ public final class MaskWorkflowPlanningService {
         return false;
     }
     
+    /**
+     * 上层入口见 {@link #rejectExistingTableRuleMutation}.
+     *
+     * @param maskRules 脱敏规则集合
+     * @return 结果
+     */
     private List<String> createExistingRuleColumns(final List<Map<String, Object>> maskRules) {
         List<String> result = new LinkedList<>();
         for (Map<String, Object> each : maskRules) {
@@ -153,6 +196,12 @@ public final class MaskWorkflowPlanningService {
         return result;
     }
     
+    /**
+     * 由 {@link #plan} 和 {@link #ensureSupportedRuleMutation} 复用该处理步骤.
+     *
+     * @param clarifiedIntent clarified intent
+     * @return 条件满足时返回 true
+     */
     private boolean isDropWorkflow(final ClarifiedIntent clarifiedIntent) {
         return WorkflowLifecycle.OPERATION_DROP.equalsIgnoreCase(clarifiedIntent.getOperationType());
     }
@@ -179,6 +228,13 @@ public final class MaskWorkflowPlanningService {
         return algorithmPropertyTemplateService.findRequirements(request.getAlgorithmType());
     }
     
+    /**
+     * 处理 {@code planArtifacts} 时使用 {@link RuleWorkflowFeatureData}.
+     *
+     * @param clarifiedIntent clarified intent
+     * @param request 请求
+     * @param snapshot 快照
+     */
     private void planArtifacts(final ClarifiedIntent clarifiedIntent, final WorkflowRequest request, final WorkflowContextSnapshot snapshot) {
         snapshot.getRuleArtifacts().add(isDropWorkflow(clarifiedIntent)
                 ? ruleDistSQLPlanningService.planMaskDropRule(request)
@@ -186,6 +242,12 @@ public final class MaskWorkflowPlanningService {
         snapshot.setFeatureData(new RuleWorkflowFeatureData(isDropWorkflow(clarifiedIntent) ? List.of() : List.of(createExpectedTargetRule(request))));
     }
     
+    /**
+     * 上层入口见 {@link #planArtifacts}.
+     *
+     * @param request 请求
+     * @return 结果
+     */
     private Map<String, Object> createExpectedTargetRule(final WorkflowRequest request) {
         Map<String, Object> result = new LinkedHashMap<>(3, 1F);
         result.put("column", request.getColumn());

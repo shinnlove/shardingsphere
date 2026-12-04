@@ -20,6 +20,7 @@ package org.apache.shardingsphere.distsql.statement.type.rdl.rule.global;
 import org.apache.shardingsphere.distsql.statement.type.rdl.rule.RuleDefinitionStatement;
 
 /**
+ * 解析后的 DistSQL 语句节点 {@code GlobalRuleDefinitionStatement}。
  * Global rule definition statement.
  */
 public abstract class GlobalRuleDefinitionStatement extends RuleDefinitionStatement {

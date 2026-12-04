@@ -25,10 +25,14 @@ import org.apache.shardingsphere.proxy.frontend.opengauss.authentication.authent
 import java.util.Arrays;
 
 /**
+ * 扩展 {@link OpenGaussAuthenticator}，提供 {@code OpenGaussSCRAMSha256PasswordAuthenticator} 的专用实现。
  * SCRAM Sha256 password authenticator for openGauss.
  */
 public final class OpenGaussSCRAMSha256PasswordAuthenticator implements OpenGaussAuthenticator {
     
+    /**
+     * 此方法实现 {@link org.apache.shardingsphere.authentication.Authenticator#authenticate} 定义的契约.
+     */
     @Override
     public boolean authenticate(final ShardingSphereUser user, final Object[] authInfo) {
         String h3HexString = (String) authInfo[0];
@@ -40,6 +44,11 @@ public final class OpenGaussSCRAMSha256PasswordAuthenticator implements OpenGaus
         return Arrays.equals(clientCalculatedStoredKey, serverStoredKey);
     }
     
+    /**
+     * 取 {@code OpenGaussAuthenticationMethod.SCRAM_SHA256.getMethodName} 的返回值作为本次调用结果.
+     *
+     * @see org.apache.shardingsphere.authentication.Authenticator#getAuthenticationMethodName
+     */
     @Override
     public String getAuthenticationMethodName() {
         return OpenGaussAuthenticationMethod.SCRAM_SHA256.getMethodName();

@@ -26,6 +26,7 @@ import org.apache.shardingsphere.data.pipeline.core.task.PipelineTask;
 import java.util.Collection;
 
 /**
+ * 继承 {@link PipelineJobItemContext}，声明更具体的接口契约。
  * Transmission job item context.
  */
 public interface TransmissionJobItemContext extends PipelineJobItemContext, PipelineJobProgressListener {
@@ -89,6 +90,11 @@ public interface TransmissionJobItemContext extends PipelineJobItemContext, Pipe
     @Override
     TransmissionProcessContext getJobProcessContext();
     
+    /**
+     * 创建 {@link TransmissionJobItemProgress} 作为返回值.
+     *
+     * @see PipelineJobItemContext#toProgress
+     */
     @Override
     default TransmissionJobItemProgress toProgress() {
         return new TransmissionJobItemProgress(this);

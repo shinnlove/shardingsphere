@@ -26,6 +26,9 @@ import org.apache.shardingsphere.mcp.support.database.capability.SupportedMCPSta
 
 import java.util.Set;
 
+/**
+ * 由 {@link MCPSQLExecutionFacade#executeExplain} 构造.
+ */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ExplainSQLCandidateValidator {
     
@@ -38,6 +41,14 @@ final class ExplainSQLCandidateValidator {
     
     private final MCPStatementAnalyzer statementAnalyzer;
     
+    /**
+     * 校验失败的分支使用 {@code MCPInvalidRequestException} 说明失败原因.
+     *
+     * @param sql SQL
+     * @param explainSql explain sql
+     * @param databaseCapability database capability
+     * @return {@code ClassificationResult} 类型的结果
+     */
     ClassificationResult validate(final String sql, final String explainSql, final MCPDatabaseCapability databaseCapability) {
         ClassificationResult explainedStatement = statementAnalyzer.analyze(sql, databaseCapability);
         ShardingSpherePreconditions.checkState(SupportedMCPStatement.QUERY == explainedStatement.getStatementClass(),
@@ -60,6 +71,13 @@ final class ExplainSQLCandidateValidator {
         return new ClassificationResult(SupportedMCPStatement.EXPLAIN, "EXPLAIN", actualExplainSql, "", explainedStatement.getReferencedObjects(), false);
     }
     
+    /**
+     * 校验失败的分支使用 {@code MCPInvalidRequestException} 说明失败原因.
+     *
+     * @param explainSql explain sql
+     * @param sql SQL
+     * @return {@code String} 类型的结果
+     */
     private String extractExplainPrefix(final String explainSql, final String sql) {
         ShardingSpherePreconditions.checkState(explainSql.endsWith(sql),
                 () -> new MCPInvalidRequestException("explain_sql must include the original sql argument without rewriting it."));

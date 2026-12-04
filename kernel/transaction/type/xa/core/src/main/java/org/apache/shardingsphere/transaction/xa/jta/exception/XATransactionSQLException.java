@@ -22,6 +22,7 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.SQLState;
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.TransactionSQLException;
 
 /**
+ * 在 事务管理 路径上报告 {@code XATransactionSQL} 错误。
  * XA transaction SQL exception.
  */
 public abstract class XATransactionSQLException extends TransactionSQLException {
@@ -30,10 +31,24 @@ public abstract class XATransactionSQLException extends TransactionSQLException 
     
     private static final int XA_CODE = 2;
     
+    /**
+     * 把SQL 状态码传给 {@code TransactionSQLException}，使捕获方可读取这次失败的信息.
+     *
+     * @param sqlState SQL状态
+     * @param errorCode 错误编码
+     * @param reason reason
+     * @param messageArgs message args
+     */
     protected XATransactionSQLException(final SQLState sqlState, final int errorCode, final String reason, final Object... messageArgs) {
         super(sqlState, getErrorCode(errorCode), reason, messageArgs);
     }
     
+    /**
+     * 取得错误编码.
+     *
+     * @param errorCode 错误编码
+     * @return 错误编码
+     */
     private static int getErrorCode(final int errorCode) {
         Preconditions.checkArgument(errorCode >= 0 && errorCode < 100, "The value range of error code should be [0, 100).");
         return XA_CODE * 100 + errorCode;

@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.StringJoiner;
 
 /**
+ * SQL 改写中的{@code InsertColumnsToken}，保存列集合、{@code quoteCharacter}。
  * Insert columns token.
  */
 public final class InsertColumnsToken extends SQLToken implements Attachable {
@@ -55,6 +56,11 @@ public final class InsertColumnsToken extends SQLToken implements Attachable {
         return result.toString();
     }
     
+    /**
+     * 取得片段结束位置.
+     *
+     * @see SQLToken#getStopIndex
+     */
     @Override
     public int getStopIndex() {
         return getStartIndex();

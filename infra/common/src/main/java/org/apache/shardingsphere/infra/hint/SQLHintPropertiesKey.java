@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.infra.props.TypedPropertyKey;
 
 /**
+ * 枚举 {@code SQLHintPropertiesKey} 取值。
  * Typed property key of SQL Hint.
  */
 @RequiredArgsConstructor

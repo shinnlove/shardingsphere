@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.database.connector.core.metadata.database.metadata.option.transaction;
 
 /**
+ * 枚举 数据库方言适配中的{@code DDLCommitPolicy} 取值。
  * DDL commit policy applied by ShardingSphere after DDL execution.
  */
 public enum DDLCommitPolicy {

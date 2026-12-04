@@ -18,11 +18,13 @@
 package org.apache.shardingsphere.infra.instance.metadata;
 
 /**
+ * 定义 扩展契约。可从实现 {@link org.apache.shardingsphere.infra.instance.metadata.jdbc.JDBCInstanceMetaData} 进入具体处理。
  * Instance meta data.
  */
 public interface InstanceMetaData {
     
     /**
+     * 取得标识。
      * Get instance ID.
      *
      * @return instance ID
@@ -30,6 +32,7 @@ public interface InstanceMetaData {
     String getId();
     
     /**
+     * 取得类型。
      * Get instance type.
      *
      * @return instance type
@@ -44,6 +47,7 @@ public interface InstanceMetaData {
     String getIp();
     
     /**
+     * 取得属性集合。
      * Get attributes.
      *
      * @return attributes
@@ -51,6 +55,7 @@ public interface InstanceMetaData {
     String getAttributes();
     
     /**
+     * 取得版本。
      * Get version.
      *
      * @return version
@@ -58,6 +63,7 @@ public interface InstanceMetaData {
     String getVersion();
     
     /**
+     * 返回固定值 {@code ""}。
      * Get database name.
      *
      * @return database name

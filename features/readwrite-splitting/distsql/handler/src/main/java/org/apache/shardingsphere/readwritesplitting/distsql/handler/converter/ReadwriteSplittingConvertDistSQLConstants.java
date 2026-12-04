@@ -21,6 +21,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
+ * 集中定义读写分离使用的常量，例如 {@code CREATE_READWRITE_SPLITTING_RULE}。
  * Readwrite-splitting convert DistSQL constants.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

@@ -29,10 +29,16 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
+ * 为 {@code RENAME TABLE} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.engine.type.DDLStatementBindEngine#bind} 查看构造位置。
  * Rename table statement binder.
  */
 public final class RenameTableStatementBinder implements SQLStatementBinder<RenameTableStatement> {
     
+    /**
+     * 结合绑定上下文处理 {@code RENAME TABLE}，为下游补齐能够从元数据取得的语义信息.
+     *
+     * @see SQLStatementBinder#bind
+     */
     @Override
     public RenameTableStatement bind(final RenameTableStatement sqlStatement, final SQLStatementBinderContext binderContext) {
         Collection<RenameTableDefinitionSegment> boundRenameTables = sqlStatement.getRenameTables().stream()
@@ -40,6 +46,13 @@ public final class RenameTableStatementBinder implements SQLStatementBinder<Rena
         return copy(sqlStatement, boundRenameTables);
     }
     
+    /**
+     * 在处理过程中构造 {@link RenameTableStatement}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param boundRenameTables bound rename tables
+     * @return 结果
+     */
     private static RenameTableStatement copy(final RenameTableStatement sqlStatement, final Collection<RenameTableDefinitionSegment> boundRenameTables) {
         RenameTableStatement result = new RenameTableStatement(sqlStatement.getDatabaseType(), boundRenameTables);
         SQLStatementCopyUtils.copyAttributes(sqlStatement, result);

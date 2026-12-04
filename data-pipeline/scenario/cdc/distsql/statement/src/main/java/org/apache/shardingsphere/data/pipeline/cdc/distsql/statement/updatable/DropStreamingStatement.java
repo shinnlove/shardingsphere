@@ -22,11 +22,13 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.data.pipeline.distsql.statement.updatable.UpdatablePipelineRALStatement;
 
 /**
+ * 数据管道中的{@code DropStreamingStatement}，保存作业标识。
  * Drop streaming statement.
  */
 @RequiredArgsConstructor
 @Getter
 public final class DropStreamingStatement extends UpdatablePipelineRALStatement {
     
+    /** 作业标识.  */
     private final String jobId;
 }

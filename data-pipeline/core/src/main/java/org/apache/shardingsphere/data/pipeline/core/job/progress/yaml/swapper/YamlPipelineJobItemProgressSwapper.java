@@ -22,6 +22,7 @@ import org.apache.shardingsphere.data.pipeline.core.job.progress.yaml.config.Yam
 import org.apache.shardingsphere.infra.util.yaml.swapper.YamlConfigurationSwapper;
 
 /**
+ * 处理 YAML 表示和配置对象之间的映射。
  * YAML pipeline job configuration swapper.
  *
  * @param <Y> type of YAML pipeline job item progress configuration

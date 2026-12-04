@@ -27,6 +27,7 @@ import org.apache.shardingsphere.parser.constant.SQLParserOrder;
 import org.apache.shardingsphere.sql.parser.engine.api.CacheOption;
 
 /**
+ * 由 {@link org.apache.shardingsphere.parser.rule.builder.SQLParserRuleBuilder#build} 构造。调用方可通过 {@link GlobalRule} 的契约使用该实现。
  * SQL parser rule.
  */
 @Getter
@@ -38,6 +39,11 @@ public final class SQLParserRule implements GlobalRule {
     
     private final CacheOption parseTreeCache;
     
+    /**
+     * 由 {@code ruleConfig.getSqlStatementCache()} 初始化 {@code sqlStatementCache}.
+     *
+     * @param ruleConfig 规则配置
+     */
     public SQLParserRule(final SQLParserRuleConfiguration ruleConfig) {
         configuration = ruleConfig;
         sqlStatementCache = ruleConfig.getSqlStatementCache();
@@ -45,15 +51,21 @@ public final class SQLParserRule implements GlobalRule {
     }
     
     /**
+     * 创建 {@link ShardingSphereSQLParserEngine} 作为返回值。
      * Get SQL parser engine.
      *
-     * @param databaseType database type
+     * @param databaseType 数据库方言类型 (database type)
      * @return SQL parser engine
      */
     public SQLParserEngine getSQLParserEngine(final DatabaseType databaseType) {
         return new ShardingSphereSQLParserEngine(databaseType, sqlStatementCache, parseTreeCache);
     }
     
+    /**
+     * 排序值为 {@code SQLParserOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.rule.ShardingSphereRule#getOrder
+     */
     @Override
     public int getOrder() {
         return SQLParserOrder.ORDER;

@@ -31,6 +31,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 从 {@link #findTopProjection} 可进入SQL 绑定的处理逻辑。
  * Top projection extractor.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -51,6 +52,12 @@ public final class TopProjectionExtractor {
         return findTopProjection0(selectStatement);
     }
     
+    /**
+     * 为 {@link #findTopProjection} 计算所需结果，返回路径使用 {@code Optional.empty()}.
+     *
+     * @param selectStatement 选择语句
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<TopProjectionSegment> findTopProjection0(final SelectStatement selectStatement) {
         for (ProjectionSegment each : selectStatement.getProjections().getProjections()) {
             if (each instanceof TopProjectionSegment) {

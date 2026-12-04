@@ -33,6 +33,7 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 
 /**
+ * 通过 {@link DialectPipelineDatabaseVariableChecker} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "MySQL"}。
  * Pipeline database variable checker for MySQL.
  */
 public final class MySQLPipelineDatabaseVariableChecker implements DialectPipelineDatabaseVariableChecker {
@@ -49,6 +50,11 @@ public final class MySQLPipelineDatabaseVariableChecker implements DialectPipeli
         SHOW_VARIABLES_SQL = String.format("SHOW VARIABLES WHERE Variable_name IN (%s)", REQUIRED_VARIABLES.keySet().stream().map(each -> "?").collect(Collectors.joining(",")));
     }
     
+    /**
+     * 异常分支抛出 {@code CheckDatabaseEnvironmentFailedException}.
+     *
+     * @see DialectPipelineDatabaseVariableChecker#check
+     */
     @Override
     public void check(final DataSource dataSource) {
         try (
@@ -71,6 +77,11 @@ public final class MySQLPipelineDatabaseVariableChecker implements DialectPipeli
         }
     }
     
+    /**
+     * 适用的数据库方言为 {@code "MySQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "MySQL";

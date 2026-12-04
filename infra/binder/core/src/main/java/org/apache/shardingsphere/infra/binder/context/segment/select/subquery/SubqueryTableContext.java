@@ -24,6 +24,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.binder.context.segment.select.subquery.engine.SubqueryTableContextEngine#createSubqueryTableContexts} 创建，用于在该次处理过程中传递上下文。
  * Subquery table context.
  */
 @RequiredArgsConstructor

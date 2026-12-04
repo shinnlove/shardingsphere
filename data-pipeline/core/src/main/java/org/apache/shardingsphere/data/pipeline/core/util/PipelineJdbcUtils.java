@@ -24,6 +24,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 
 /**
+ * 从 {@link #cancelStatement} 可进入数据管道的处理逻辑。
  * Pipeline JDBC utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

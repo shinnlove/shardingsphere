@@ -22,6 +22,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
+ * 表示 {@code CANCEL MATERIALIZED VIEW TASK} 的语句模型。解析结果中的{@code taskId}、{@code mvName} 由这个节点保存。
  * Cancel materialized view task statement for Doris.
  */
 @Getter
@@ -31,6 +32,13 @@ public final class DorisCancelMaterializedViewTaskStatement extends DDLStatement
     
     private final String mvName;
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param taskId 任务标识
+     * @param mvName mv name
+     */
     public DorisCancelMaterializedViewTaskStatement(final DatabaseType databaseType, final long taskId, final String mvName) {
         super(databaseType);
         this.taskId = taskId;

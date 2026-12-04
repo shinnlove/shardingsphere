@@ -36,6 +36,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * SQL 绑定中的{@code GeneratedKeyContextEngine}，保存{@code insertStatement}、Schema。
  * Generated key context.
  */
 @RequiredArgsConstructor
@@ -46,11 +47,12 @@ public final class GeneratedKeyContextEngine {
     private final ShardingSphereSchema schema;
     
     /**
+     * 处理 {@code createGenerateKeyContext} 时使用 {@link IdentifierValue}、{@link GeneratedKeyContext}。
      * Create generate key context.
      *
-     * @param insertColumnNamesAndIndexes insert column names and indexes
-     * @param insertValueContexts insert value contexts
-     * @param params SQL parameters
+     * @param insertColumnNamesAndIndexes 插入列名集合和索引集合 (insert column names and indexes)
+     * @param insertValueContexts 插入值上下文集合 (insert value contexts)
+     * @param params 当前调用的参数列表 (SQL parameters)
      * @return generate key context
      */
     public Optional<GeneratedKeyContext> createGenerateKeyContext(final Map<String, Integer> insertColumnNamesAndIndexes,
@@ -61,6 +63,12 @@ public final class GeneratedKeyContextEngine {
                 : new GeneratedKeyContext(optional, true));
     }
     
+    /**
+     * 满足 {@code !schema.containsTable(tableName)}时返回 {@code Optional.empty()}.
+     *
+     * @param tableName 表名
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<String> findGenerateKeyColumn(final IdentifierValue tableName) {
         if (!schema.containsTable(tableName)) {
             return Optional.empty();
@@ -77,6 +85,11 @@ public final class GeneratedKeyContextEngine {
         return insertColumnNamesAndIndexes.isEmpty() ? schema.getVisibleColumnNames(tableName).size() == getValueCountForPerGroup() : insertColumnNamesAndIndexes.containsKey(generateKeyColumnName);
     }
     
+    /**
+     * 为 {@link #containsGenerateKey} 计算所需结果，返回路径使用 {@code 0}.
+     *
+     * @return {@code int} 类型的结果
+     */
     private int getValueCountForPerGroup() {
         if (!insertStatement.getValues().isEmpty()) {
             return insertStatement.getValues().iterator().next().getValues().size();
@@ -91,6 +104,15 @@ public final class GeneratedKeyContextEngine {
         return 0;
     }
     
+    /**
+     * 查找生成的键.
+     *
+     * @param insertColumnNamesAndIndexes 插入列名集合和索引集合
+     * @param insertValueContexts 插入值上下文集合
+     * @param params 当前调用的参数列表
+     * @param generateKeyColumnName 生成键列名
+     * @return 结果
+     */
     private GeneratedKeyContext findGeneratedKey(final Map<String, Integer> insertColumnNamesAndIndexes, final List<InsertValueContext> insertValueContexts,
                                                  final List<Object> params, final String generateKeyColumnName) {
         int generateKeyIndex = findGenerateKeyIndex(insertColumnNamesAndIndexes, generateKeyColumnName);
@@ -105,11 +127,25 @@ public final class GeneratedKeyContextEngine {
         return result;
     }
     
+    /**
+     * 处理 {@code findGenerateKeyIndex} 时使用 {@link IdentifierValue}.
+     *
+     * @param insertColumnNamesAndIndexes 插入列名集合和索引集合
+     * @param generateKeyColumnName 生成键列名
+     * @return {@code int} 类型的结果
+     */
     private int findGenerateKeyIndex(final Map<String, Integer> insertColumnNamesAndIndexes, final String generateKeyColumnName) {
         IdentifierValue tableName = insertStatement.getTable().map(optional -> optional.getTableName().getIdentifier()).orElseGet(() -> new IdentifierValue(""));
         return insertColumnNamesAndIndexes.isEmpty() ? schema.getVisibleColumnAndIndexMap(tableName).get(generateKeyColumnName) : insertColumnNamesAndIndexes.get(generateKeyColumnName);
     }
     
+    /**
+     * 取得生成的值.
+     *
+     * @param params 当前调用的参数列表
+     * @param expression 表达式
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<Comparable<?>> getGeneratedValue(final List<Object> params, final ExpressionSegment expression) {
         if (expression instanceof ParameterMarkerExpressionSegment) {
             if (params.size() > ((ParameterMarkerExpressionSegment) expression).getParameterMarkerIndex()

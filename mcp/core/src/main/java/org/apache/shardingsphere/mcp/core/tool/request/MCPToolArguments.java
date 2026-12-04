@@ -33,6 +33,7 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.core.tool.handler.execute.ExecuteQueryToolHandler#handle} 构造。
  * MCP tool arguments.
  */
 @RequiredArgsConstructor
@@ -41,6 +42,7 @@ public final class MCPToolArguments {
     private final Map<String, Object> arguments;
     
     /**
+     * {@code rawValue}为空时返回 {@code Collections.emptySet()}。
      * Get object types.
      *
      * @param supportedObjectTypes supported object types
@@ -66,6 +68,15 @@ public final class MCPToolArguments {
         return result;
     }
     
+    /**
+     * {@code actualValue}为空时抛出 {@code MCPInvalidRequestException}.
+     *
+     * @param objectType 对象类型
+     * @param supportedObjectTypes supported object types
+     * @return {@code SupportedMCPMetadataObjectType} 类型的结果
+     * @throws MCPInvalidRequestException 命中方法体中的异常分支
+     * @throws MCPInvalidMetadataObjectTypesException 命中方法体中的异常分支
+     */
     private SupportedMCPMetadataObjectType resolveObjectType(final Object objectType, final Set<SupportedMCPMetadataObjectType> supportedObjectTypes) {
         String actualValue = Objects.toString(objectType, "").trim();
         if (actualValue.isEmpty()) {
@@ -86,9 +97,10 @@ public final class MCPToolArguments {
     }
     
     /**
+     * 取得字符串参数。
      * Get string argument.
      *
-     * @param name argument name
+     * @param name 名称 (argument name)
      * @return argument value
      */
     public String getStringArgument(final String name) {
@@ -96,12 +108,13 @@ public final class MCPToolArguments {
     }
     
     /**
+     * 满足 {@code result < minValue || result > maxValue}时抛出 {@code MCPInvalidRequestException}。
      * Get bounded integer argument.
      *
-     * @param name argument name
-     * @param defaultValue default value
-     * @param minValue minimum accepted value
-     * @param maxValue maximum accepted value
+     * @param name 名称 (argument name)
+     * @param defaultValue 默认值 (default value)
+     * @param minValue 最小值 (minimum accepted value)
+     * @param maxValue 最大值 (maximum accepted value)
      * @return argument value
      * @throws MCPInvalidRequestException when value is not an integer or is outside the accepted range
      */
@@ -114,6 +127,15 @@ public final class MCPToolArguments {
         return result;
     }
     
+    /**
+     * 值为空时返回 {@code defaultValue}.
+     *
+     * @param name 名称
+     * @param value 值
+     * @param defaultValue 默认值
+     * @return {@code int} 类型的结果
+     * @throws MCPInvalidRequestException 命中方法体中的异常分支
+     */
     private int parseIntegerArgument(final String name, final Object value, final int defaultValue) {
         if (null == value) {
             return defaultValue;
@@ -130,9 +152,10 @@ public final class MCPToolArguments {
     }
     
     /**
+     * 满足 {@code !(rawValue instanceof Collection)}时返回 {@code Collections.emptyList()}。
      * Get string collection argument.
      *
-     * @param name argument name
+     * @param name 名称 (argument name)
      * @return string collection
      */
     public List<String> getStringCollectionArgument(final String name) {

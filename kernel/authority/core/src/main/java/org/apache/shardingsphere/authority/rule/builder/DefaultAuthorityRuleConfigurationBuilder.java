@@ -30,10 +30,16 @@ import java.util.LinkedHashSet;
 import java.util.Properties;
 
 /**
+ * 通过 {@link DefaultGlobalRuleConfigurationBuilder} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code AuthorityRuleBuilder.class}。
  * Default authority rule configuration builder.
  */
 public final class DefaultAuthorityRuleConfigurationBuilder implements DefaultGlobalRuleConfigurationBuilder<AuthorityRuleConfiguration, AuthorityRuleBuilder> {
     
+    /**
+     * 本方法包含 {@link UserConfiguration}、{@link AlgorithmConfiguration}、{@link AuthorityRuleConfiguration} 的构造逻辑.
+     *
+     * @see org.apache.shardingsphere.infra.rule.builder.DefaultRuleConfigurationBuilder#build
+     */
     @Override
     public AuthorityRuleConfiguration build() {
         Collection<UserConfiguration> defaultUserConfigs = new LinkedHashSet<>(
@@ -42,11 +48,21 @@ public final class DefaultAuthorityRuleConfigurationBuilder implements DefaultGl
         return new AuthorityRuleConfiguration(defaultUserConfigs, authorityProviderConfig, new LinkedHashMap<>(), null);
     }
     
+    /**
+     * 排序值为 {@code AuthorityOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return AuthorityOrder.ORDER;
     }
     
+    /**
+     * 匹配的目标类型为 {@code AuthorityRuleBuilder.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<AuthorityRuleBuilder> getTypeClass() {
         return AuthorityRuleBuilder.class;

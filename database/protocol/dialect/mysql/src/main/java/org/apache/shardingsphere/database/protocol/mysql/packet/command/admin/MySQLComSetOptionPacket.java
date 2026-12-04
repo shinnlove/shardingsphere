@@ -23,6 +23,7 @@ import org.apache.shardingsphere.database.protocol.mysql.packet.command.MySQLCom
 import org.apache.shardingsphere.database.protocol.mysql.payload.MySQLPacketPayload;
 
 /**
+ * 表示 {@code MySQLComSetOption} 协议包。
  * COM_SET_OPTION command packet for MySQL.
  *
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/page_protocol_com_set_option.html">COM_SET_OPTION</a>
@@ -36,6 +37,11 @@ public final class MySQLComSetOptionPacket extends MySQLCommandPacket {
     
     private final int value;
     
+    /**
+     * 由 {@code payload.readInt2()} 初始化 {@code value}.
+     *
+     * @param payload 协议负载
+     */
     public MySQLComSetOptionPacket(final MySQLPacketPayload payload) {
         super(MySQLCommandPacketType.COM_SET_OPTION);
         value = payload.readInt2();

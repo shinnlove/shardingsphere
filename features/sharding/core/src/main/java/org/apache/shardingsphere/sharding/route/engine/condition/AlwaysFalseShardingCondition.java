@@ -20,6 +20,8 @@ package org.apache.shardingsphere.sharding.route.engine.condition;
 import lombok.ToString;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.route.engine.condition.engine.WhereClauseShardingConditionEngine#createShardingCondition} 构造。调用方可通过 {@link ShardingCondition} 的契约使用该实现
+ * 。
  * Always false sharding condition.
  */
 @ToString

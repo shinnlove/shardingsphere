@@ -30,6 +30,7 @@ import org.apache.shardingsphere.mode.spi.rule.RuleItemConfigurationChangedProce
 import java.util.Map;
 
 /**
+ * {@code AlgorithmChangedProcessor}，保存规则类型。
  * Algorithm changed processor.
  * 
  * @param <T> type of rule configuration
@@ -39,28 +40,59 @@ public abstract class AlgorithmChangedProcessor<T extends RuleConfiguration> imp
     
     private final Class<? extends ShardingSphereRule> ruleClass;
     
+    /**
+     * 由 {@link YamlAlgorithmConfigurationSwapper} 发起调用，最终取 {@code swapToObject} 的结果，返回类型为 {@code AlgorithmConfiguration}.
+     *
+     * @see RuleItemConfigurationChangedProcessor#swapRuleItemConfiguration
+     */
     @Override
     public final AlgorithmConfiguration swapRuleItemConfiguration(final String itemName, final String yamlContent) {
         return new YamlAlgorithmConfigurationSwapper().swapToObject(YamlEngine.unmarshal(yamlContent, YamlAlgorithmConfiguration.class));
     }
     
+    /**
+     * 查找规则配置.
+     *
+     * @see RuleItemConfigurationChangedProcessor#findRuleConfiguration
+     */
     @SuppressWarnings("unchecked")
     @Override
     public final T findRuleConfiguration(final ShardingSphereDatabase database) {
         return (T) database.getRuleMetaData().findSingleRule(ruleClass).map(ShardingSphereRule::getConfiguration).orElseGet(this::createEmptyRuleConfiguration);
     }
     
+    /**
+     * 在此实现中调用 {@code put}.
+     *
+     * @see RuleItemConfigurationChangedProcessor#changeRuleItemConfiguration
+     */
     @Override
     public final void changeRuleItemConfiguration(final String itemName, final T currentRuleConfig, final AlgorithmConfiguration toBeChangedItemConfig) {
         getAlgorithmConfigurations(currentRuleConfig).put(itemName, toBeChangedItemConfig);
     }
     
+    /**
+     * 在此实现中调用 {@code remove}.
+     *
+     * @see RuleItemConfigurationChangedProcessor#dropRuleItemConfiguration
+     */
     @Override
     public final void dropRuleItemConfiguration(final String itemName, final T currentRuleConfig) {
         getAlgorithmConfigurations(currentRuleConfig).remove(itemName);
     }
     
+    /**
+     * 创建空规则配置.
+     *
+     * @return {@code T} 类型的结果
+     */
     protected abstract T createEmptyRuleConfiguration();
     
+    /**
+     * 取得算法配置集合.
+     *
+     * @param currentRuleConfig 当前规则配置
+     * @return 算法配置集合
+     */
     protected abstract Map<String, AlgorithmConfiguration> getAlgorithmConfigurations(T currentRuleConfig);
 }

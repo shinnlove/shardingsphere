@@ -28,10 +28,14 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 从 {@link #isValid} 可进入数据分片的处理逻辑。
  * Sharding table rule configuration validator.
  */
 public final class ShardingTableRuleConfigurationValidator implements ConstraintValidator<ValidShardingTableRuleConfiguration, ShardingTableRuleConfiguration> {
     
+    /**
+     * 处理 {@code isValid} 时使用 {@link DataNode}.
+     */
     @Override
     public boolean isValid(final ShardingTableRuleConfiguration value, final ConstraintValidatorContext context) {
         Collection<String> actualDataNodes = InlineExpressionParserFactory.newInstance(value.getActualDataNodes()).splitAndEvaluate();

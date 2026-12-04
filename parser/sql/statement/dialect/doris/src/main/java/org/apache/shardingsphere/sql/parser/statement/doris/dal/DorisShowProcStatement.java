@@ -22,6 +22,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DALStatement;
 
 /**
+ * 表示 {@code SHOW PROC} 的语句模型。解析结果中的{@code procPath} 由这个节点保存。
  * Show proc statement for Doris.
  */
 @Getter
@@ -29,6 +30,12 @@ public final class DorisShowProcStatement extends DALStatement {
     
     private final String procPath;
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param procPath proc path
+     */
     public DorisShowProcStatement(final DatabaseType databaseType, final String procPath) {
         super(databaseType);
         this.procPath = procPath;

@@ -29,6 +29,7 @@ import java.util.Collection;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.encrypt.rewrite.parameter.EncryptParameterRewritersRegistry#getParameterRewriters} 构造。调用方可通过 {@link ParameterRewriter} 的契约使用该实现。
  * Insert predicate parameter rewriter for encrypt.
  */
 @RequiredArgsConstructor
@@ -38,12 +39,20 @@ public final class EncryptInsertPredicateParameterRewriter implements ParameterR
     
     private final Collection<EncryptCondition> encryptConditions;
     
+    /**
+     * 此方法实现 {@link ParameterRewriter#isNeedRewrite} 定义的契约.
+     */
     @Override
     public boolean isNeedRewrite(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext instanceof InsertStatementContext && null != ((InsertStatementContext) sqlStatementContext).getInsertSelectContext()
                 && !((InsertStatementContext) sqlStatementContext).getInsertSelectContext().getSelectStatementContext().getWhereSegments().isEmpty() && !encryptConditions.isEmpty();
     }
     
+    /**
+     * 在处理过程中构造 {@link EncryptPredicateParameterRewriter}.
+     *
+     * @see ParameterRewriter#rewrite
+     */
     @Override
     public void rewrite(final ParameterBuilder paramBuilder, final SQLStatementContext sqlStatementContext, final List<Object> params) {
         EncryptPredicateParameterRewriter rewriter = new EncryptPredicateParameterRewriter(rule, encryptConditions);

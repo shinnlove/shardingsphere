@@ -25,6 +25,7 @@ import org.apache.shardingsphere.distsql.statement.type.rdl.resource.unit.Storag
 import java.util.Collection;
 
 /**
+ * 解析后的 DistSQL 语句节点 {@code RegisterStorageUnitStatement}。解析结果中的{@code ifNotExists}、{@code storageUnits}、{@code expectedPrivileges} 由这个节点保存。
  * Register storage unit statement.
  */
 @RequiredArgsConstructor

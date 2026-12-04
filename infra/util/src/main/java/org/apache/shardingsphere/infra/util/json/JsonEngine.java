@@ -27,6 +27,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
+ * 从 {@link #initDefaultMapper} 可进入该类型的处理逻辑。
  * JSON engine.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -49,6 +50,7 @@ public final class JsonEngine {
     }
     
     /**
+     * 异常分支抛出 {@code JsonException}。
      * Serialize object as json string.
      *
      * @param obj object
@@ -64,6 +66,7 @@ public final class JsonEngine {
     }
     
     /**
+     * 异常分支抛出 {@code JsonException}。
      * Serialize object as pretty JSON string.
      *
      * @param obj object
@@ -79,9 +82,10 @@ public final class JsonEngine {
     }
     
     /**
+     * 异常分支抛出 {@code JsonException}。
      * Deserialize from json string to object.
      *
-     * @param value json string
+     * @param value 值 (json string)
      * @param clazz target object type
      * @param <T> the type of target object
      * @return object
@@ -96,10 +100,11 @@ public final class JsonEngine {
     }
     
     /**
+     * 异常分支抛出 {@code JsonException}。
      * Deserialize from JSON string to object.
      *
-     * @param value JSON string
-     * @param typeReference target object type reference
+     * @param value 值 (JSON string)
+     * @param typeReference 类型引用 (target object type reference)
      * @param <T> the type of target object
      * @return object
      * @throws JsonException when JSON cannot be deserialized

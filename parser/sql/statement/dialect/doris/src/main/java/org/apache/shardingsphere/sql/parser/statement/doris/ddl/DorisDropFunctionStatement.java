@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 表示 {@code DROP FUNCTION} 的语句模型。解析结果中的{@code functionName}、{@code global}、{@code parameterDataTypes} 由这个节点保存。
  * Drop function statement for Doris.
  */
 @Getter
@@ -41,11 +42,17 @@ public final class DorisDropFunctionStatement extends DDLStatement {
     
     private final List<DataTypeSegment> parameterDataTypes = new LinkedList<>();
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public DorisDropFunctionStatement(final DatabaseType databaseType) {
         super(databaseType);
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get function name segment.
      *
      * @return function name segment

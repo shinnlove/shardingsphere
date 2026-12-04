@@ -37,6 +37,7 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 通过 {@link ProxyClusterStateChecker} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code ShardingSphereState.UNAVAILABLE}。
  * Unavailable proxy state.
  */
 public final class UnavailableProxyStateChecker implements ProxyClusterStateChecker {
@@ -46,6 +47,11 @@ public final class UnavailableProxyStateChecker implements ProxyClusterStateChec
     
     private static final Collection<Class<? extends SQLStatement>> UNSUPPORTED_SQL_STATEMENT_TYPES = Collections.singleton(SQLStatement.class);
     
+    /**
+     * 校验失败的分支使用 {@code ShardingSphereStateException} 说明失败原因.
+     *
+     * @see ProxyClusterStateChecker#check
+     */
     @Override
     public void check(final SQLStatement sqlStatement, final DatabaseType databaseType) {
         Collection<Class<? extends SQLStatement>> supportedDialectSQLStatementTypes = DatabaseTypedSPILoader.findService(DialectProxyStateSupportedSQLProvider.class, databaseType)
@@ -55,6 +61,11 @@ public final class UnavailableProxyStateChecker implements ProxyClusterStateChec
         ShardingSpherePreconditions.checkState(judgeEngine.isSupported(sqlStatement), () -> new ShardingSphereStateException(getType(), sqlStatement));
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShardingSphereState.UNAVAILABLE}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#getType
+     */
     @Override
     public ShardingSphereState getType() {
         return ShardingSphereState.UNAVAILABLE;

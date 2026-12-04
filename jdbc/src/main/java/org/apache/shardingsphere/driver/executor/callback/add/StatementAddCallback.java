@@ -22,6 +22,7 @@ import java.util.Collection;
 import java.util.List;
 
 /**
+ * 定义 JDBC 驱动中的{@code StatementAddCallback} 契约。
  * Statement add callback.
  *
  * @param <T> type of statement

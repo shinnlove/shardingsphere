@@ -24,6 +24,7 @@ import org.apache.shardingsphere.data.pipeline.core.ingest.record.Record;
 import java.util.List;
 
 /**
+ * 由 {@link CDCImporter#prepareWhenQueueIsEmpty} 构造。
  * CSN records.
  */
 @RequiredArgsConstructor

@@ -32,6 +32,7 @@ import java.util.Map.Entry;
 import java.util.Objects;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.core.handler.core.CoreResourceHandlers#createHandlers} 构造。
  * Query governance metadata exposed by existing DistSQL.
  */
 public final class GovernanceMetadataQueryService {
@@ -120,6 +121,13 @@ public final class GovernanceMetadataQueryService {
         return result;
     }
     
+    /**
+     * 满足 {@code isSensitiveKey(key)}时返回 {@code REDACTED_VALUE}.
+     *
+     * @param key 键
+     * @param value 值
+     * @return 值
+     */
     private Object redactValue(final String key, final Object value) {
         if (isSensitiveKey(key)) {
             return REDACTED_VALUE;
@@ -130,6 +138,12 @@ public final class GovernanceMetadataQueryService {
         return value;
     }
     
+    /**
+     * 满足 {@code containsSensitiveKeyToken(text)}时返回 {@code REDACTED_VALUE}.
+     *
+     * @param value 值
+     * @return 值
+     */
     private Object redactOtherAttributes(final Object value) {
         RedactedValue result = redactNested(value);
         if (result.redacted()) {
@@ -198,20 +212,45 @@ public final class GovernanceMetadataQueryService {
         }
     }
     
+    /**
+     * 由 {@link #redactValue} 和 {@link #redactMap} 复用该处理步骤.
+     *
+     * @param key 键
+     * @return 条件满足时返回 true
+     */
     private boolean isSensitiveKey(final String key) {
         String actualKey = key.toLowerCase(Locale.ENGLISH);
         return actualKey.contains("password") || actualKey.contains("token") || actualKey.contains("secret") || actualKey.contains("credential");
     }
     
+    /**
+     * 上层入口见 {@link #redactOtherAttributes}.
+     *
+     * @param value 值
+     * @return 条件满足时返回 true
+     */
     private boolean containsSensitiveKeyToken(final String value) {
         String actualValue = value.toLowerCase(Locale.ENGLISH);
         return actualValue.contains("password") || actualValue.contains("token") || actualValue.contains("secret") || actualValue.contains("credential");
     }
     
+    /**
+     * 取得值.
+     *
+     * @param row 数据行
+     * @param key 键
+     * @return 值
+     */
     private String getValue(final Map<String, Object> row, final String key) {
         return Objects.toString(row.get(key), "");
     }
     
+    /**
+     * 取 {@code WorkflowSQLUtils.formatDistSQLIdentifier} 的返回值作为本次调用结果.
+     *
+     * @param identifier 标识符
+     * @return {@code String} 类型的结果
+     */
     private String format(final String identifier) {
         return WorkflowSQLUtils.formatDistSQLIdentifier(identifier);
     }

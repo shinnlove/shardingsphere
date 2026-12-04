@@ -74,6 +74,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link MigrationJobType#buildDataConsistencyChecker} 构造。调用方可通过 {@link PipelineDataConsistencyChecker} 的契约使用该实现。
  * Data consistency checker for migration job.
  */
 @Slf4j
@@ -89,12 +90,24 @@ public final class MigrationDataConsistencyChecker implements PipelineDataConsis
     
     private final AtomicBoolean canceling = new AtomicBoolean(false);
     
+    /**
+     * 由 {@code processContext.getReadRateLimitAlgorithm()} 初始化 {@code readRateLimitAlgorithm}.
+     *
+     * @param jobConfig 作业配置
+     * @param processContext 处理上下文
+     * @param progressContext 进度上下文
+     */
     public MigrationDataConsistencyChecker(final MigrationJobConfiguration jobConfig, final TransmissionProcessContext processContext, final ConsistencyCheckJobItemProgressContext progressContext) {
         this.jobConfig = jobConfig;
         readRateLimitAlgorithm = processContext.getReadRateLimitAlgorithm();
         this.progressContext = progressContext;
     }
     
+    /**
+     * 处理 {@code check} 时使用 {@link QualifiedTable}、{@link PipelineJobUpdateProgress}.
+     *
+     * @see PipelineDataConsistencyChecker#check
+     */
     @Override
     public Map<String, TableDataConsistencyCheckResult> check(final String algorithmType, final Properties algorithmProps) {
         List<String> sourceTableNames = new LinkedList<>();
@@ -137,6 +150,11 @@ public final class MigrationDataConsistencyChecker implements PipelineDataConsis
         return checkResultMap.entrySet().stream().collect(Collectors.toMap(entry -> entry.getKey().format(), Entry::getValue));
     }
     
+    /**
+     * 处理 {@code transformDataSourceConfigurations} 时使用 {@link PipelineDataSourcePersistService}、{@link MigrationJobType}.
+     *
+     * @param targetStorageUnits 目标存储单元集合
+     */
     private void transformDataSourceConfigurations(final Map<String, StorageUnit> targetStorageUnits) {
         Map<String, DataSourcePoolProperties> sourceDataSourcePoolProps =
                 new PipelineDataSourcePersistService().load(PipelineJobIdUtils.parseContextKey(jobConfig.getJobId()), new MigrationJobType().getType());
@@ -149,11 +167,21 @@ public final class MigrationDataConsistencyChecker implements PipelineDataConsis
         PipelineDataSourceConfigurationUtils.transformPipelineDataSourceConfiguration(jobConfig.getJobId(), (ShardingSpherePipelineDataSourceConfiguration) jobConfig.getTarget(), targetStorageUnits);
     }
     
+    /**
+     * 取得记录集合数量.
+     *
+     * @return 记录集合数量
+     */
     private long getRecordsCount() {
         Map<Integer, TransmissionJobItemProgress> jobProgress = new TransmissionJobManager(new MigrationJobType()).getJobProgress(jobConfig);
         return jobProgress.values().stream().filter(Objects::nonNull).mapToLong(TransmissionJobItemProgress::getInventoryRecordsCount).sum();
     }
     
+    /**
+     * 处理 {@code splitCrossTables} 时使用 {@link TableCheckRangePosition}.
+     *
+     * @return 结果
+     */
     private List<TableCheckRangePosition> splitCrossTables() {
         List<TableCheckRangePosition> result = new LinkedList<>();
         int splittingItem = 0;
@@ -168,6 +196,14 @@ public final class MigrationDataConsistencyChecker implements PipelineDataConsis
         return result;
     }
     
+    /**
+     * 对 {@code currentTableInventoryChecker} 执行更新取值操作.
+     *
+     * @param checkRangePosition 检查范围位置
+     * @param tableChecker table checker
+     * @param dataSourceManager data source manager
+     * @return 结果
+     */
     private TableDataConsistencyCheckResult checkSingleTableInventoryData(final TableCheckRangePosition checkRangePosition,
                                                                           final TableDataConsistencyChecker tableChecker, final PipelineDataSourceManager dataSourceManager) {
         log.info("checkSingleTableInventoryData, jobId: {}, checkRangePosition: {}", jobConfig.getJobId(), checkRangePosition);
@@ -203,12 +239,24 @@ public final class MigrationDataConsistencyChecker implements PipelineDataConsis
         return result;
     }
     
+    /**
+     * 取得目标列元数据.
+     *
+     * @param targetColumnIdentifierPolicy target column identifier policy
+     * @param sourceColumnMetaData 来源列元数据
+     * @return 目标列元数据
+     */
     private PipelineColumnMetaData getTargetColumnMetaData(final IdentifierCasePolicy targetColumnIdentifierPolicy, final PipelineColumnMetaData sourceColumnMetaData) {
         return new PipelineColumnMetaData(sourceColumnMetaData.getOrdinalPosition(), IdentifierNormalizeEngine.normalize(targetColumnIdentifierPolicy, sourceColumnMetaData.getName()),
                 sourceColumnMetaData.getDataType(), sourceColumnMetaData.getDataTypeName(), sourceColumnMetaData.isNullable(),
                 sourceColumnMetaData.isPrimaryKey(), sourceColumnMetaData.isUniqueKey());
     }
     
+    /**
+     * 对 {@code canceling} 执行更新取值操作.
+     *
+     * @see org.apache.shardingsphere.data.pipeline.core.consistencycheck.PipelineCancellable#cancel
+     */
     @Override
     public void cancel() {
         canceling.set(true);
@@ -216,6 +264,11 @@ public final class MigrationDataConsistencyChecker implements PipelineDataConsis
         currentTableInventoryChecker.set(null);
     }
     
+    /**
+     * 取 {@code canceling.get} 的返回值作为本次调用结果.
+     *
+     * @see org.apache.shardingsphere.data.pipeline.core.consistencycheck.PipelineCancellable#isCanceling
+     */
     @Override
     public boolean isCanceling() {
         return canceling.get();

@@ -27,6 +27,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 /**
+ * 枚举 数据库线协议中的{@code FirebirdArchType} 取值。
  * Firebird architecture type.
  */
 @RequiredArgsConstructor
@@ -128,6 +129,7 @@ public enum FirebirdArchType {
     }
     
     /**
+     * 最终按 {@code arch == ARCH_GENERIC || arch == ARCHITECTURE} 判断。
      * Determines if the architecture is valid.
      *
      * @param arch architecture type

@@ -21,6 +21,7 @@ import org.apache.shardingsphere.infra.metadata.statistics.collector.DialectTabl
 import org.apache.shardingsphere.infra.spi.annotation.SingletonSPI;
 
 /**
+ * 定义 扩展契约。可从实现 {@link org.apache.shardingsphere.infra.metadata.statistics.collector.postgresql.table.PostgreSQLPgClassTableStatisticsCollector} 进入具体处理。
  * Statistics collector for PostgreSQL table.
  */
 @SingletonSPI

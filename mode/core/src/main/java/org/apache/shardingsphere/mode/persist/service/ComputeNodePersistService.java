@@ -22,6 +22,7 @@ import org.apache.shardingsphere.infra.instance.ComputeNodeInstance;
 import java.util.Collection;
 
 /**
+ * 定义 运行模式与元数据治理中的{@code ComputeNodePersistService} 契约。
  * Compute node persist service.
  */
 public interface ComputeNodePersistService {

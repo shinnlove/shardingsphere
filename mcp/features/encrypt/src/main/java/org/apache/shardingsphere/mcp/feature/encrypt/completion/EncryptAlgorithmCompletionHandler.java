@@ -30,6 +30,7 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.feature.encrypt.EncryptMCPHandlerProvider#getCompletionHandlers} 构造。调用方可通过 {@link MCPCompletionHandler} 的契约使用该实现。
  * Encrypt algorithm completion handler.
  */
 public final class EncryptAlgorithmCompletionHandler implements MCPCompletionHandler<MCPFeatureRequestContext> {
@@ -38,27 +39,50 @@ public final class EncryptAlgorithmCompletionHandler implements MCPCompletionHan
     
     private final EncryptRuleInspectionService ruleInspectionService = new EncryptRuleInspectionService();
     
+    /**
+     * 匹配的上下文类型为 {@code MCPFeatureRequestContext.class}.
+     *
+     * @see MCPCompletionHandler#getContextType
+     */
     @Override
     public Class<MCPFeatureRequestContext> getContextType() {
         return MCPFeatureRequestContext.class;
     }
     
+    /**
+     * 此方法实现 {@link MCPCompletionHandler#supports} 定义的契约.
+     */
     @Override
     public boolean supports(final MCPCompletionRequest request) {
         return SUPPORTED_ARGUMENTS.contains(request.getArgumentName()) && isEncryptReference(request);
     }
     
+    /**
+     * 上层入口见 {@link #supports}.
+     *
+     * @param request 请求
+     * @return 条件满足时返回 true
+     */
     private boolean isEncryptReference(final MCPCompletionRequest request) {
         String reference = request.getDescriptor().getReference();
         return EncryptFeatureDefinition.PLAN_PROMPT_NAME.equals(reference) || EncryptFeatureDefinition.ALGORITHMS_RESOURCE_URI.equals(reference);
     }
     
+    /**
+     * 此方法实现 {@link MCPCompletionHandler#complete} 定义的契约.
+     */
     @Override
     public MCPCompletionHandlerResult complete(final MCPFeatureRequestContext handlerContext, final MCPCompletionRequest request) {
         return new MCPCompletionHandlerResult(ruleInspectionService.queryEncryptAlgorithms(handlerContext.getQueryFacade()).stream()
                 .map(this::createAlgorithmCandidate).filter(each -> !each.getValue().isEmpty()).toList());
     }
     
+    /**
+     * 处理 {@code createAlgorithmCandidate} 时使用 {@link MCPCompletionCandidate}.
+     *
+     * @param row 数据行
+     * @return {@code MCPCompletionCandidate} 类型的结果
+     */
     private MCPCompletionCandidate createAlgorithmCandidate(final Map<String, Object> row) {
         String value = Objects.toString(row.get("type"), "").trim();
         String label = Objects.toString(row.getOrDefault("description", "algorithm"), "algorithm");

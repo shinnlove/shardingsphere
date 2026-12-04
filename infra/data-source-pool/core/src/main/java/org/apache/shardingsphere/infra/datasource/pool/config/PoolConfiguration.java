@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import java.util.Properties;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.datasource.pool.props.creator.DataSourcePoolPropertiesCreator#getPoolConfiguration} 构造。
  * Pool configuration.
  */
 @RequiredArgsConstructor

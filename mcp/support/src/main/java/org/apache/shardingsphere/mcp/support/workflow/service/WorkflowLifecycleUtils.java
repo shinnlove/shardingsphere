@@ -23,6 +23,7 @@ import org.apache.shardingsphere.mcp.support.workflow.model.WorkflowContextSnaps
 import org.apache.shardingsphere.mcp.support.workflow.model.WorkflowLifecycle;
 
 /**
+ * 从 {@link #isOwnedBySession} 可进入MCP 服务的处理逻辑。
  * Workflow lifecycle utility methods.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

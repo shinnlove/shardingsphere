@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.mode.node.path.type.global.state.coordinator;
 
 /**
+ * 枚举 运行模式与元数据治理中的{@code CoordinatorType} 取值。
  * Coordinator type.
  */
 public enum CoordinatorType {

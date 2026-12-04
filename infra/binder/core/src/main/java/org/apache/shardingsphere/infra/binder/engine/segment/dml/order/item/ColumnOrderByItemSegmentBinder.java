@@ -28,19 +28,21 @@ import org.apache.shardingsphere.infra.binder.engine.statement.SQLStatementBinde
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.order.item.ColumnOrderByItemSegment;
 
 /**
+ * 为 {@code COLUMN ORDER BY ITEM} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Column order by item segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ColumnOrderByItemSegmentBinder {
     
     /**
+     * 结合绑定上下文处理 {@code COLUMN ORDER BY ITEM}，为下游补齐能够从元数据取得的语义信息。
      * Bind column order by item segment.
      *
-     * @param segment column order by item segment
-     * @param binderContext SQL statement binder context
+     * @param segment 语句片段 (column order by item segment)
+     * @param binderContext 名称绑定上下文 (SQL statement binder context)
      * @param tableBinderContexts table binder contexts
      * @param outerTableBinderContexts outer table binder contexts
-     * @param segmentType segment type
+     * @param segmentType 片段类型 (segment type)
      * @return bound column order by item segment
      */
     public static ColumnOrderByItemSegment bind(final ColumnOrderByItemSegment segment, final SQLStatementBinderContext binderContext,

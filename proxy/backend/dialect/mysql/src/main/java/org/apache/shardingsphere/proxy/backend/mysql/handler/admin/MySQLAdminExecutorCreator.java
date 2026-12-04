@@ -36,10 +36,16 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 通过 {@link DatabaseAdminExecutorCreator} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "MySQL"}。
  * Database admin executor creator for MySQL.
  */
 public final class MySQLAdminExecutorCreator implements DatabaseAdminExecutorCreator {
     
+    /**
+     * 满足 {@code showExecutor.isPresent()}时返回 {@code showExecutor}.
+     *
+     * @see DatabaseAdminExecutorCreator#create
+     */
     @Override
     public Optional<DatabaseAdminExecutor> create(final SQLStatementContext sqlStatementContext, final String sql, final String databaseName, final List<Object> parameters) {
         if (sqlStatementContext instanceof SelectStatementContext) {
@@ -63,6 +69,11 @@ public final class MySQLAdminExecutorCreator implements DatabaseAdminExecutorCre
         return Optional.empty();
     }
     
+    /**
+     * 适用的数据库方言为 {@code "MySQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "MySQL";

@@ -49,6 +49,8 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 识别 {@code EncryptPredicateValue} 对应的改写位置，向 SQL 改写上下文提供替换或插入所需的标记。可在 {@link org.apache.shardingsphere.encrypt.rewrite.token.EncryptTokenGenerateBuilder#getSQLTokenGenerators}
+ * 查看构造位置。
  * Predicate value token generator for encrypt.
  */
 @HighFrequencyInvocation
@@ -62,13 +64,22 @@ public final class EncryptPredicateValueTokenGenerator implements CollectionSQLT
     
     private final Collection<EncryptCondition> encryptConditions;
     
+    /** 参数列表.  */
     private List<Object> parameters;
     
+    /**
+     * 判定当前语句片段是否需要生成本类负责的改写标记.
+     *
+     * @see org.apache.shardingsphere.infra.rewrite.sql.token.common.generator.SQLTokenGenerator#isGenerateSQLToken
+     */
     @Override
     public boolean isGenerateSQLToken(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext instanceof WhereContextAvailable && !encryptConditions.isEmpty();
     }
     
+    /**
+     * 此方法实现 {@link CollectionSQLTokenGenerator#generateSQLTokens} 定义的契约.
+     */
     @Override
     public Collection<SQLToken> generateSQLTokens(final SQLStatementContext sqlStatementContext) {
         Collection<SQLToken> result = new LinkedHashSet<>(encryptConditions.size(), 1F);
@@ -81,6 +92,14 @@ public final class EncryptPredicateValueTokenGenerator implements CollectionSQLT
         return result;
     }
     
+    /**
+     * 生成改写标记.
+     *
+     * @param schemaName Schema 名称
+     * @param encryptTable 加密表
+     * @param encryptCondition 加密条件
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<SQLToken> generateSQLToken(final String schemaName, final EncryptTable encryptTable, final EncryptCondition encryptCondition) {
         int startIndex = encryptCondition.getStartIndex();
         int stopIndex = encryptCondition.getStopIndex();
@@ -96,6 +115,16 @@ public final class EncryptPredicateValueTokenGenerator implements CollectionSQLT
         return Optional.of(new EncryptPredicateEqualRightValueToken(startIndex, stopIndex, indexValues, parameterMarkerIndexes));
     }
     
+    /**
+     * 处理 {@code generateBinarySQLTokens} 时使用 {@link EncryptPredicateFunctionRightValueToken}、{@link EncryptPredicateEqualRightValueToken}.
+     *
+     * @param encryptCondition 加密条件
+     * @param startIndex 片段起始位置
+     * @param stopIndex 片段结束位置
+     * @param indexValues 索引值集合
+     * @param parameterMarkerIndexes parameter marker indexes
+     * @return {@code SQLToken} 类型的结果
+     */
     private SQLToken generateBinarySQLTokens(final EncryptBinaryCondition encryptCondition, final int startIndex, final int stopIndex,
                                              final Map<Integer, Object> indexValues, final Collection<Integer> parameterMarkerIndexes) {
         if (encryptCondition.getExpressionSegment() instanceof FunctionSegment) {
@@ -106,6 +135,15 @@ public final class EncryptPredicateValueTokenGenerator implements CollectionSQLT
         return new EncryptPredicateEqualRightValueToken(startIndex, stopIndex, indexValues, parameterMarkerIndexes);
     }
     
+    /**
+     * 上层入口见 {@link #generateSQLToken}.
+     *
+     * @param schemaName Schema 名称
+     * @param encryptTable 加密表
+     * @param encryptCondition 加密条件
+     * @param originalValues 原始值集合
+     * @return 结果集合，元素类型为 {@code Object}
+     */
     private List<Object> getEncryptedValues(final String schemaName, final EncryptTable encryptTable, final EncryptCondition encryptCondition, final List<Object> originalValues) {
         String columnName = encryptCondition.getColumnSegment().getColumnBoundInfo().getOriginalColumn().getValue();
         EncryptColumn encryptColumn = encryptTable.getEncryptColumn(columnName);
@@ -118,6 +156,17 @@ public final class EncryptPredicateValueTokenGenerator implements CollectionSQLT
                 .orElseGet(() -> encryptColumn.getCipher().encrypt(database.getName(), schemaName, tableName, encryptCondition.getColumnSegment().getIdentifier().getValue(), originalValues));
     }
     
+    /**
+     * 校验失败的分支使用 {@code MissingMatchedEncryptQueryAlgorithmException} 说明失败原因.
+     *
+     * @param schemaName Schema 名称
+     * @param encryptCondition 加密条件
+     * @param originalValues 原始值集合
+     * @param encryptColumn 加密列
+     * @param tableName 表名
+     * @param columnName 列名
+     * @return 结果集合，元素类型为 {@code Object}
+     */
     private List<Object> getLikeQueryEncryptedValues(final String schemaName, final EncryptCondition encryptCondition,
                                                      final List<Object> originalValues, final EncryptColumn encryptColumn, final String tableName, final String columnName) {
         ShardingSpherePreconditions.checkState(encryptColumn.getLikeQuery().isPresent() || encryptColumn.getCipher().getEncryptor().getMetaData().isSupportLike(),
@@ -128,6 +177,13 @@ public final class EncryptPredicateValueTokenGenerator implements CollectionSQLT
         return encryptColumn.getCipher().encrypt(database.getName(), schemaName, tableName, columnName, originalValues);
     }
     
+    /**
+     * 取得位置值集合.
+     *
+     * @param valuePositions value positions
+     * @param encryptValues 加密值集合
+     * @return 位置值集合
+     */
     private Map<Integer, Object> getPositionValues(final Collection<Integer> valuePositions, final List<Object> encryptValues) {
         Map<Integer, Object> result = new LinkedHashMap<>(valuePositions.size(), 1F);
         for (int each : valuePositions) {

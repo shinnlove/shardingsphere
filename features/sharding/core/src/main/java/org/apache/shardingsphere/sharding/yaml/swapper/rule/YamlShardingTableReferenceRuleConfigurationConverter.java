@@ -25,6 +25,7 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
+ * 保存 {@code ShardingTableReferenceRuleConverter} 的 YAML 配置形态。
  * YAML sharding table reference rule configuration converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -43,21 +44,34 @@ public final class YamlShardingTableReferenceRuleConfigurationConverter {
     }
     
     /**
+     * 转换到对象。
      * Convert from YAML configuration to object.
      *
-     * @param referenceConfig reference config
+     * @param referenceConfig 引用配置 (reference config)
      * @return converted object
      */
     public static ShardingTableReferenceRuleConfiguration convertToObject(final String referenceConfig) {
         return referenceConfig.contains(":") ? convertYamlConfigurationWithName(referenceConfig) : convertYamlConfigurationWithoutName(referenceConfig);
     }
     
+    /**
+     * 处理 {@code convertYamlConfigurationWithName} 时使用 {@link ShardingTableReferenceRuleConfiguration}.
+     *
+     * @param referenceConfig 引用配置
+     * @return {@code ShardingTableReferenceRuleConfiguration} 类型的结果
+     */
     private static ShardingTableReferenceRuleConfiguration convertYamlConfigurationWithName(final String referenceConfig) {
         String name = referenceConfig.substring(0, referenceConfig.indexOf(':'));
         String reference = referenceConfig.substring(referenceConfig.indexOf(':') + 1);
         return new ShardingTableReferenceRuleConfiguration(name, reference);
     }
     
+    /**
+     * 处理 {@code convertYamlConfigurationWithoutName} 时使用 {@link ShardingTableReferenceRuleConfiguration}.
+     *
+     * @param referenceConfig 引用配置
+     * @return {@code ShardingTableReferenceRuleConfiguration} 类型的结果
+     */
     private static ShardingTableReferenceRuleConfiguration convertYamlConfigurationWithoutName(final String referenceConfig) {
         ThreadLocalRandom threadLocalRandom = ThreadLocalRandom.current();
         String name = new UUID(threadLocalRandom.nextLong(), threadLocalRandom.nextLong()).toString().replace("-", "").substring(0, GENERATE_NAME_LENGTH);

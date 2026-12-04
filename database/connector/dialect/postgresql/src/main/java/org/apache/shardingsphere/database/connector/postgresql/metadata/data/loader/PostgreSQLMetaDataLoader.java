@@ -48,6 +48,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
+ * 通过 {@link DialectMetaDataLoader} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "PostgreSQL"}。
  * Meta data loader for PostgreSQL.
  */
 public final class PostgreSQLMetaDataLoader implements DialectMetaDataLoader {
@@ -87,6 +88,11 @@ public final class PostgreSQLMetaDataLoader implements DialectMetaDataLoader {
     
     private static final String VIEW_META_DATA_SQL = "SELECT table_schema, table_name FROM information_schema.views WHERE table_schema IN (%s) and table_name IN (%s)";
     
+    /**
+     * 本方法包含 {@link SchemaMetaDataLoader}、{@link SchemaMetaData} 的构造逻辑.
+     *
+     * @see DialectMetaDataLoader#load
+     */
     @Override
     public Collection<SchemaMetaData> load(final MetaDataLoaderMaterial material) throws SQLException {
         try (Connection connection = material.getDataSource().getConnection()) {
@@ -107,6 +113,14 @@ public final class PostgreSQLMetaDataLoader implements DialectMetaDataLoader {
         }
     }
     
+    /**
+     * 加载索引元数据映射.
+     *
+     * @param connection 数据库连接
+     * @param schemaNames Schema名称集合
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Map<String, Multimap<String, IndexMetaData>> loadIndexMetaDataMap(final Connection connection, final Collection<String> schemaNames) throws SQLException {
         Map<String, Multimap<String, IndexMetaData>> result = new LinkedHashMap<>(schemaNames.size(), 1F);
         try (
@@ -143,6 +157,12 @@ public final class PostgreSQLMetaDataLoader implements DialectMetaDataLoader {
         return result;
     }
     
+    /**
+     * 取得索引元数据SQL.
+     *
+     * @param schemaNames Schema名称集合
+     * @return 索引元数据SQL
+     */
     private String getIndexMetaDataSQL(final Collection<String> schemaNames) {
         return String.format(BASIC_INDEX_META_DATA_SQL, schemaNames.stream().map(each -> String.format("'%s'", each)).collect(Collectors.joining(",")));
     }
@@ -151,6 +171,15 @@ public final class PostgreSQLMetaDataLoader implements DialectMetaDataLoader {
         return String.format(ADVANCE_INDEX_META_DATA_SQL, schemaNames.stream().map(each -> String.format("'%s'", each)).collect(Collectors.joining(",")));
     }
     
+    /**
+     * 加载列元数据映射.
+     *
+     * @param connection 数据库连接
+     * @param tables 表集合
+     * @param schemaNames Schema名称集合
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Map<String, Map<String, Collection<ColumnMetaData>>> loadColumnMetaDataMap(final Connection connection, final Collection<String> tables,
                                                                                        final Collection<String> schemaNames) throws SQLException {
         Map<String, Map<String, Collection<ColumnMetaData>>> result = new LinkedHashMap<>(schemaNames.size(), 1F);
@@ -193,12 +222,27 @@ public final class PostgreSQLMetaDataLoader implements DialectMetaDataLoader {
                 : String.format(LOAD_FILTERED_ROLE_TABLE_GRANTS_SQL, tables.stream().map(each -> String.format("'%s'", each)).collect(Collectors.joining(",")));
     }
     
+    /**
+     * 取得列元数据SQL.
+     *
+     * @param schemaNames Schema名称集合
+     * @param tables 表集合
+     * @return 列元数据SQL
+     */
     private String getColumnMetaDataSQL(final Collection<String> schemaNames, final Collection<String> tables) {
         String schemaNameParam = schemaNames.stream().map(each -> String.format("'%s'", each)).collect(Collectors.joining(","));
         return tables.isEmpty() ? String.format(TABLE_META_DATA_SQL_WITHOUT_TABLES, schemaNameParam)
                 : String.format(TABLE_META_DATA_SQL_WITH_TABLES, schemaNameParam, tables.stream().map(each -> String.format("'%s'", each)).collect(Collectors.joining(",")));
     }
     
+    /**
+     * 加载主键键集合.
+     *
+     * @param connection 数据库连接
+     * @param schemaNames Schema名称集合
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Set<String> loadPrimaryKeys(final Connection connection, final Collection<String> schemaNames) throws SQLException {
         Set<String> result = new HashSet<>();
         try (
@@ -214,10 +258,24 @@ public final class PostgreSQLMetaDataLoader implements DialectMetaDataLoader {
         return result;
     }
     
+    /**
+     * 取得主键键元数据SQL.
+     *
+     * @param schemaNames Schema名称集合
+     * @return 主键键元数据SQL
+     */
     private String getPrimaryKeyMetaDataSQL(final Collection<String> schemaNames) {
         return String.format(PRIMARY_KEY_META_DATA_SQL, schemaNames.stream().map(each -> String.format("'%s'", each)).collect(Collectors.joining(",")));
     }
     
+    /**
+     * 加载列元数据.
+     *
+     * @param primaryKeys 主键键集合
+     * @param resultSet JDBC 结果集
+     * @return {@code ColumnMetaData} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private ColumnMetaData loadColumnMetaData(final Collection<String> primaryKeys, final ResultSet resultSet) throws SQLException {
         String schemaName = resultSet.getString("table_schema");
         String tableName = resultSet.getString("table_name");
@@ -232,6 +290,13 @@ public final class PostgreSQLMetaDataLoader implements DialectMetaDataLoader {
         return new ColumnMetaData(columnName, DataTypeRegistry.getDataType(getDatabaseType(), dataType).orElse(Types.OTHER), isPrimaryKey, generated, caseSensitive, true, false, isNullable);
     }
     
+    /**
+     * {@code unavailableTables}为空时提前结束本次处理.
+     *
+     * @param connection 数据库连接
+     * @param schemaColumnMetaDataMap Schema列元数据映射
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void removeUnavailableTables(final Connection connection, final Map<String, Map<String, Collection<ColumnMetaData>>> schemaColumnMetaDataMap) throws SQLException {
         Map<String, Collection<String>> unavailableTables = new LinkedHashMap<>();
         for (Entry<String, Map<String, Collection<ColumnMetaData>>> entry : schemaColumnMetaDataMap.entrySet()) {
@@ -258,6 +323,14 @@ public final class PostgreSQLMetaDataLoader implements DialectMetaDataLoader {
         }
     }
     
+    /**
+     * 加载约束元数据映射.
+     *
+     * @param connection 数据库连接
+     * @param schemaNames Schema名称集合
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Map<String, Multimap<String, ConstraintMetaData>> loadConstraintMetaDataMap(final Connection connection, final Collection<String> schemaNames) throws SQLException {
         Map<String, Multimap<String, ConstraintMetaData>> result = new LinkedHashMap<>(schemaNames.size(), 1F);
         try (
@@ -275,10 +348,25 @@ public final class PostgreSQLMetaDataLoader implements DialectMetaDataLoader {
         return result;
     }
     
+    /**
+     * 取得约束键元数据SQL.
+     *
+     * @param schemaNames Schema名称集合
+     * @return 约束键元数据SQL
+     */
     private String getConstraintKeyMetaDataSQL(final Collection<String> schemaNames) {
         return String.format(FOREIGN_KEY_META_DATA_SQL, schemaNames.stream().map(each -> String.format("'%s'", each)).collect(Collectors.joining(",")));
     }
     
+    /**
+     * 上层入口见 {@link #load}.
+     *
+     * @param connection 数据库连接
+     * @param schemaNames Schema名称集合
+     * @param tables 表集合
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Map<String, Collection<String>> loadViewNames(final Connection connection, final Collection<String> schemaNames, final Collection<String> tables) throws SQLException {
         Map<String, Collection<String>> result = new LinkedHashMap<>(schemaNames.size(), 1F);
         try (
@@ -299,6 +387,15 @@ public final class PostgreSQLMetaDataLoader implements DialectMetaDataLoader {
                 tables.stream().map(each -> String.format("'%s'", each)).collect(Collectors.joining(",")));
     }
     
+    /**
+     * 创建表元数据列表.
+     *
+     * @param tableIndexMetaDataMap 表索引元数据映射
+     * @param tableColumnMetaDataMap 表列元数据映射
+     * @param tableConstraintMetaDataMap 表约束元数据映射
+     * @param viewNames view names
+     * @return 结果
+     */
     private Collection<TableMetaData> createTableMetaDataList(final Multimap<String, IndexMetaData> tableIndexMetaDataMap, final Map<String, Collection<ColumnMetaData>> tableColumnMetaDataMap,
                                                               final Multimap<String, ConstraintMetaData> tableConstraintMetaDataMap, final Collection<String> viewNames) {
         Collection<TableMetaData> result = new LinkedList<>();
@@ -311,6 +408,11 @@ public final class PostgreSQLMetaDataLoader implements DialectMetaDataLoader {
         return result;
     }
     
+    /**
+     * 适用的数据库方言为 {@code "PostgreSQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "PostgreSQL";

@@ -21,6 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.database.exception.core.exception.SQLDialectException;
 
 /**
+ * 报告 {@code InvalidStatementHandle} 错误。
  * Invalid statement handle exception for Firebird.
  */
 @Getter

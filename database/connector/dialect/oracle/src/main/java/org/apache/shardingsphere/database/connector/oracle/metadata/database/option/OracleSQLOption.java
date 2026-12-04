@@ -22,10 +22,16 @@ import org.apache.shardingsphere.database.connector.core.metadata.database.metad
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.connector.oracle.metadata.database.OracleDatabaseMetaData#getSQLOption} 构造。调用方可通过 {@link DialectSQLOption} 的契约使用该实现。
  * SQL option of Oracle.
  */
 public final class OracleSQLOption implements DialectSQLOption {
     
+    /**
+     * 取 {@code Optional.of} 的返回值作为本次调用结果.
+     *
+     * @see DialectSQLOption#getDummyTableName
+     */
     @Override
     public Optional<String> getDummyTableName() {
         return Optional.of("DUAL");

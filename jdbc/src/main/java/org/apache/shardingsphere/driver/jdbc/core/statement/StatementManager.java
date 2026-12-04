@@ -38,6 +38,7 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * JDBC 驱动中的{@code StatementManager}，保存{@code cachedStatements}、{@code forceExecuteTemplate}、{@code queryTimeout}。
  * Statement manager.
  */
 public final class StatementManager implements ExecutorJDBCStatementManager, AutoCloseable {
@@ -50,11 +51,17 @@ public final class StatementManager implements ExecutorJDBCStatementManager, Aut
     @Setter
     private int queryTimeout;
     
+    /**
+     * 取 {@code createStatement} 的返回值作为本次调用结果.
+     */
     @Override
     public Statement createStorageResource(final Connection connection, final ConnectionMode connectionMode, final StatementOption option, final DatabaseType databaseType) throws SQLException {
         return createStatement(connection, option);
     }
     
+    /**
+     * 创建JDBC 执行资源.
+     */
     @Override
     public Statement createStorageResource(final ExecutionUnit executionUnit, final Connection connection, final int connectionOffset,
                                            final ConnectionMode connectionMode, final StatementOption option, final DatabaseType databaseType) throws SQLException {
@@ -68,6 +75,14 @@ public final class StatementManager implements ExecutorJDBCStatementManager, Aut
         return result;
     }
     
+    /**
+     * 创建语句.
+     *
+     * @param connection 数据库连接
+     * @param option 选项
+     * @return JDBC 语句
+     * @throws SQLException 处理过程中抛出此异常
+     */
     @SuppressWarnings("MagicConstant")
     private Statement createStatement(final Connection connection, final StatementOption option) throws SQLException {
         Statement result;
@@ -103,6 +118,9 @@ public final class StatementManager implements ExecutorJDBCStatementManager, Aut
         return result;
     }
     
+    /**
+     * 实现中调用 {@code execute}.
+     */
     @Override
     public void close() throws SQLException {
         try {
@@ -112,6 +130,9 @@ public final class StatementManager implements ExecutorJDBCStatementManager, Aut
         }
     }
     
+    /**
+     * JDBC 驱动中的{@code CacheKey}，保存目标数据源及其物理 SQL 单元、{@code connectionMode}、{@code connectionOffset}.
+     */
     @RequiredArgsConstructor
     @EqualsAndHashCode
     private static final class CacheKey {

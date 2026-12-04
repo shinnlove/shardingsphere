@@ -33,6 +33,7 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * DistSQL 执行中的{@code DistSQLQueryExecuteEngine}，保存语法解析得到的语句对象、管理当前实例元数据和运行状态的上下文、{@code distsqlConnectionContext}。
  * DistSQL query execute engine.
  */
 public final class DistSQLQueryExecuteEngine {
@@ -51,6 +52,14 @@ public final class DistSQLQueryExecuteEngine {
     @Getter
     private Collection<LocalDataQueryResultRow> rows;
     
+    /**
+     * 构造时同时保存语法解析得到的语句对象与管理当前实例元数据和运行状态的上下文.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param currentDatabaseName 会话当前选用的数据库名
+     * @param contextManager 管理当前实例元数据和运行状态的上下文
+     * @param distsqlConnectionContext distsql connection context
+     */
     public DistSQLQueryExecuteEngine(final DistSQLStatement sqlStatement, final String currentDatabaseName,
                                      final ContextManager contextManager, final DistSQLConnectionContext distsqlConnectionContext) {
         this.sqlStatement = sqlStatement;
@@ -60,6 +69,7 @@ public final class DistSQLQueryExecuteEngine {
     }
     
     /**
+     * 在处理过程中构造 {@link DistSQLExecutorAwareSetter}。
      * Execute query.
      *
      * @throws SQLException SQL exception

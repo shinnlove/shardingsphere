@@ -20,6 +20,7 @@ package org.apache.shardingsphere.sqlfederation.compiler.implementor.enumerator;
 import org.apache.calcite.linq4j.Enumerator;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sqlfederation.compiler.metadata.schema.SQLFederationTable#createEmptyEnumerable} 构造。
  * Empty data row enumerator.
  */
 public final class EmptyDataRowEnumerator implements Enumerator<Object> {

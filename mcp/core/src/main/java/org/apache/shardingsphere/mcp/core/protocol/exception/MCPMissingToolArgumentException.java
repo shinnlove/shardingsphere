@@ -21,6 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.mcp.api.exception.MCPInvalidRequestException;
 
 /**
+ * 在 MCP 服务 路径上报告 {@code MCPMissingToolArgument} 错误。可从 {@link org.apache.shardingsphere.mcp.core.tool.handler.MCPToolArgumentContract#createMissingArgumentException} 的构造位置查看触发条件。
  * Exception for a missing MCP tool argument.
  */
 @Getter

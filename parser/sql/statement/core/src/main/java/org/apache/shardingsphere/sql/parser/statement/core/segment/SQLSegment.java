@@ -20,11 +20,13 @@ package org.apache.shardingsphere.sql.parser.statement.core.segment;
 import org.apache.shardingsphere.sql.parser.api.ASTNode;
 
 /**
+ * 定义 SQL 解析中的扩展契约。可从实现 {@link org.apache.shardingsphere.sql.parser.statement.core.segment.dcl.UserSegment} 进入具体处理。
  * SQL segment.
  */
 public interface SQLSegment extends ASTNode {
     
     /**
+     * 返回片段起始位置。
      * Get start index.
      *
      * @return start index
@@ -32,6 +34,7 @@ public interface SQLSegment extends ASTNode {
     int getStartIndex();
     
     /**
+     * 返回片段末尾在原始文本中的位置。
      * Get stop index.
      *
      * @return stop index

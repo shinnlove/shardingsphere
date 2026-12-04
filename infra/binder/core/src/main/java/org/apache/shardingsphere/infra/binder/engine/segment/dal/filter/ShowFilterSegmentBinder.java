@@ -27,16 +27,18 @@ import org.apache.shardingsphere.infra.binder.engine.statement.SQLStatementBinde
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dal.ShowFilterSegment;
 
 /**
+ * 为 {@code SHOW FILTER} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Show filter segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ShowFilterSegmentBinder {
     
     /**
+     * 结合绑定上下文处理 {@code SHOW FILTER}，为下游补齐能够从元数据取得的语义信息。
      * Bind show filter segment.
      *
-     * @param segment show filter segment
-     * @param binderContext SQL statement binder context
+     * @param segment 语句片段 (show filter segment)
+     * @param binderContext 名称绑定上下文 (SQL statement binder context)
      * @param tableBinderContexts table binder contexts
      * @param outerTableBinderContexts outer table binder contexts
      * @return bound show filter segment

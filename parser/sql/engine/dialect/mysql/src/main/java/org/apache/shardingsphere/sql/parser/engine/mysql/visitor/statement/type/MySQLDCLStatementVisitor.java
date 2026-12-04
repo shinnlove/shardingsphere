@@ -121,6 +121,7 @@ import java.util.Locale;
 import java.util.stream.Collectors;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitGrantRoleOrPrivilegeTo} 处理 {@code GrantRoleOrPrivilegeTo} 语法分支。
  * DCL statement visitor for MySQL.
  */
 public final class MySQLDCLStatementVisitor extends MySQLStatementVisitor implements DCLStatementVisitor {
@@ -129,6 +130,9 @@ public final class MySQLDCLStatementVisitor extends MySQLStatementVisitor implem
         super(databaseType);
     }
     
+    /**
+     * 访问 {@code GrantRoleOrPrivilegeTo} 语法节点，构造 {@code MySQLGrantStatement}.
+     */
     @Override
     public ASTNode visitGrantRoleOrPrivilegeTo(final GrantRoleOrPrivilegeToContext ctx) {
         MySQLGrantStatement result = new MySQLGrantStatement(getDatabaseType());
@@ -139,6 +143,9 @@ public final class MySQLDCLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code GrantRoleOrPrivilegeOnTo} 语法节点，构造 {@code MySQLGrantStatement}.
+     */
     @Override
     public ASTNode visitGrantRoleOrPrivilegeOnTo(final GrantRoleOrPrivilegeOnToContext ctx) {
         MySQLGrantStatement result = new MySQLGrantStatement(getDatabaseType());
@@ -159,6 +166,9 @@ public final class MySQLDCLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code GrantProxy} 语法节点，构造 {@code MySQLGrantStatement}、{@code PrivilegeSegment}.
+     */
     @Override
     public ASTNode visitGrantProxy(final GrantProxyContext ctx) {
         MySQLGrantStatement result = new MySQLGrantStatement(getDatabaseType());
@@ -170,18 +180,36 @@ public final class MySQLDCLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 执行 {@code fillRoleOrPrivileges} 负责的处理步骤.
+     *
+     * @param statement 语句
+     * @param ctx 当前语法规则的解析上下文
+     */
     private void fillRoleOrPrivileges(final MySQLGrantStatement statement, final RoleOrPrivilegesContext ctx) {
         for (RoleOrPrivilegeContext each : ctx.roleOrPrivilege()) {
             statement.getRoleOrPrivileges().add((RoleOrPrivilegeSegment) visit(each));
         }
     }
     
+    /**
+     * 执行 {@code fillRoleOrPrivileges} 负责的处理步骤.
+     *
+     * @param statement 语句
+     * @param ctx 当前语法规则的解析上下文
+     */
     private void fillRoleOrPrivileges(final MySQLRevokeStatement statement, final RoleOrPrivilegesContext ctx) {
         for (RoleOrPrivilegeContext each : ctx.roleOrPrivilege()) {
             statement.getRoleOrPrivileges().add((RoleOrPrivilegeSegment) visit(each));
         }
     }
     
+    /**
+     * 处理 {@code generateGrantLevel} 时使用 {@link GrantLevelSegment}、{@link IdentifierValue}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code GrantLevelSegment} 类型的结果
+     */
     private GrantLevelSegment generateGrantLevel(final GrantIdentifierContext ctx) {
         if (ctx instanceof GrantLevelGlobalContext) {
             return new GrantLevelSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), "*", "*");
@@ -199,6 +227,13 @@ public final class MySQLDCLStatementVisitor extends MySQLStatementVisitor implem
         return new GrantLevelSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), databaseName, tableName);
     }
     
+    /**
+     * 生成权限对象.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param objectType 对象类型
+     * @return 结果
+     */
     private PrivilegeObjectSegment generatePrivilegeObject(final GrantIdentifierContext ctx, final String objectType) {
         PrivilegeObjectSegment result = new PrivilegeObjectSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), objectType);
         if (ctx instanceof GrantLevelGlobalContext) {
@@ -217,12 +252,18 @@ public final class MySQLDCLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code RoleOrDynamicPrivilege} 语法节点，构造 {@code IdentifierValue}、{@code RoleOrPrivilegeSegment}.
+     */
     @Override
     public ASTNode visitRoleOrDynamicPrivilege(final RoleOrDynamicPrivilegeContext ctx) {
         String role = new IdentifierValue(ctx.roleIdentifierOrText().getText()).getValue();
         return new RoleOrPrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), role, null, null);
     }
     
+    /**
+     * 访问 {@code RoleAtHost} 语法节点，构造 {@code IdentifierValue}、{@code RoleOrPrivilegeSegment}.
+     */
     @Override
     public ASTNode visitRoleAtHost(final RoleAtHostContext ctx) {
         String role = new IdentifierValue(ctx.roleIdentifierOrText().getText()).getValue();
@@ -230,6 +271,9 @@ public final class MySQLDCLStatementVisitor extends MySQLStatementVisitor implem
         return new RoleOrPrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), role, host, null);
     }
     
+    /**
+     * 访问 {@code StaticPrivilegeSelect} 语法节点，构造 {@code PrivilegeSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitStaticPrivilegeSelect(final StaticPrivilegeSelectContext ctx) {
         PrivilegeSegment privilege = new PrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), "SELECT");
@@ -241,6 +285,9 @@ public final class MySQLDCLStatementVisitor extends MySQLStatementVisitor implem
         return new RoleOrPrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), null, null, privilege);
     }
     
+    /**
+     * 访问 {@code StaticPrivilegeInsert} 语法节点，构造 {@code PrivilegeSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitStaticPrivilegeInsert(final StaticPrivilegeInsertContext ctx) {
         PrivilegeSegment privilege = new PrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), "INSERT");
@@ -252,6 +299,9 @@ public final class MySQLDCLStatementVisitor extends MySQLStatementVisitor implem
         return new RoleOrPrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), null, null, privilege);
     }
     
+    /**
+     * 访问 {@code StaticPrivilegeUpdate} 语法节点，构造 {@code PrivilegeSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitStaticPrivilegeUpdate(final StaticPrivilegeUpdateContext ctx) {
         PrivilegeSegment privilege = new PrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), "UPDATE");
@@ -263,6 +313,9 @@ public final class MySQLDCLStatementVisitor extends MySQLStatementVisitor implem
         return new RoleOrPrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), null, null, privilege);
     }
     
+    /**
+     * 访问 {@code StaticPrivilegeReferences} 语法节点，构造 {@code PrivilegeSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitStaticPrivilegeReferences(final StaticPrivilegeReferencesContext ctx) {
         PrivilegeSegment privilege = new PrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), "REFERENCES");
@@ -274,174 +327,261 @@ public final class MySQLDCLStatementVisitor extends MySQLStatementVisitor implem
         return new RoleOrPrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), null, null, privilege);
     }
     
+    /**
+     * 访问 {@code StaticPrivilegeDelete} 语法节点，构造 {@code PrivilegeSegment}、{@code RoleOrPrivilegeSegment}.
+     */
     @Override
     public ASTNode visitStaticPrivilegeDelete(final StaticPrivilegeDeleteContext ctx) {
         PrivilegeSegment privilege = new PrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), "DELETE");
         return new RoleOrPrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), null, null, privilege);
     }
     
+    /**
+     * 访问 {@code StaticPrivilegeUsage} 语法节点，构造 {@code PrivilegeSegment}、{@code RoleOrPrivilegeSegment}.
+     */
     @Override
     public ASTNode visitStaticPrivilegeUsage(final StaticPrivilegeUsageContext ctx) {
         PrivilegeSegment privilege = new PrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), "USAGE");
         return new RoleOrPrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), null, null, privilege);
     }
     
+    /**
+     * 访问 {@code StaticPrivilegeIndex} 语法节点，构造 {@code PrivilegeSegment}、{@code RoleOrPrivilegeSegment}.
+     */
     @Override
     public ASTNode visitStaticPrivilegeIndex(final StaticPrivilegeIndexContext ctx) {
         PrivilegeSegment privilege = new PrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), "INDEX");
         return new RoleOrPrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), null, null, privilege);
     }
     
+    /**
+     * 访问 {@code StaticPrivilegeAlter} 语法节点，构造 {@code PrivilegeSegment}、{@code RoleOrPrivilegeSegment}.
+     */
     @Override
     public ASTNode visitStaticPrivilegeAlter(final StaticPrivilegeAlterContext ctx) {
         PrivilegeSegment privilege = new PrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), "ALTER");
         return new RoleOrPrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), null, null, privilege);
     }
     
+    /**
+     * 访问 {@code StaticPrivilegeCreate} 语法节点，构造 {@code PrivilegeSegment}、{@code RoleOrPrivilegeSegment}.
+     */
     @Override
     public ASTNode visitStaticPrivilegeCreate(final StaticPrivilegeCreateContext ctx) {
         PrivilegeSegment privilege = new PrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), "CREATE");
         return new RoleOrPrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), null, null, privilege);
     }
     
+    /**
+     * 访问 {@code StaticPrivilegeDrop} 语法节点，构造 {@code PrivilegeSegment}、{@code RoleOrPrivilegeSegment}.
+     */
     @Override
     public ASTNode visitStaticPrivilegeDrop(final StaticPrivilegeDropContext ctx) {
         PrivilegeSegment privilege = new PrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), "DROP");
         return new RoleOrPrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), null, null, privilege);
     }
     
+    /**
+     * 访问 {@code StaticPrivilegeExecute} 语法节点，构造 {@code PrivilegeSegment}、{@code RoleOrPrivilegeSegment}.
+     */
     @Override
     public ASTNode visitStaticPrivilegeExecute(final StaticPrivilegeExecuteContext ctx) {
         PrivilegeSegment privilege = new PrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), "EXECUTE");
         return new RoleOrPrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), null, null, privilege);
     }
     
+    /**
+     * 访问 {@code StaticPrivilegeReload} 语法节点，构造 {@code PrivilegeSegment}、{@code RoleOrPrivilegeSegment}.
+     */
     @Override
     public ASTNode visitStaticPrivilegeReload(final StaticPrivilegeReloadContext ctx) {
         PrivilegeSegment privilege = new PrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), "RELOAD");
         return new RoleOrPrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), null, null, privilege);
     }
     
+    /**
+     * 访问 {@code StaticPrivilegeShutdown} 语法节点，构造 {@code PrivilegeSegment}、{@code RoleOrPrivilegeSegment}.
+     */
     @Override
     public ASTNode visitStaticPrivilegeShutdown(final StaticPrivilegeShutdownContext ctx) {
         PrivilegeSegment privilege = new PrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), "SHUTDOWN");
         return new RoleOrPrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), null, null, privilege);
     }
     
+    /**
+     * 访问 {@code StaticPrivilegeProcess} 语法节点，构造 {@code PrivilegeSegment}、{@code RoleOrPrivilegeSegment}.
+     */
     @Override
     public ASTNode visitStaticPrivilegeProcess(final StaticPrivilegeProcessContext ctx) {
         PrivilegeSegment privilege = new PrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), "PROCESS");
         return new RoleOrPrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), null, null, privilege);
     }
     
+    /**
+     * 访问 {@code StaticPrivilegeFile} 语法节点，构造 {@code PrivilegeSegment}、{@code RoleOrPrivilegeSegment}.
+     */
     @Override
     public ASTNode visitStaticPrivilegeFile(final StaticPrivilegeFileContext ctx) {
         PrivilegeSegment privilege = new PrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), "FILE");
         return new RoleOrPrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), null, null, privilege);
     }
     
+    /**
+     * 访问 {@code StaticPrivilegeGrant} 语法节点，构造 {@code PrivilegeSegment}、{@code RoleOrPrivilegeSegment}.
+     */
     @Override
     public ASTNode visitStaticPrivilegeGrant(final StaticPrivilegeGrantContext ctx) {
         PrivilegeSegment privilege = new PrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), "GRANT");
         return new RoleOrPrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), null, null, privilege);
     }
     
+    /**
+     * 访问 {@code StaticPrivilegeShowDatabases} 语法节点，构造 {@code PrivilegeSegment}、{@code RoleOrPrivilegeSegment}.
+     */
     @Override
     public ASTNode visitStaticPrivilegeShowDatabases(final StaticPrivilegeShowDatabasesContext ctx) {
         PrivilegeSegment privilege = new PrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), "SHOW_DB");
         return new RoleOrPrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), null, null, privilege);
     }
     
+    /**
+     * 访问 {@code StaticPrivilegeSuper} 语法节点，构造 {@code PrivilegeSegment}、{@code RoleOrPrivilegeSegment}.
+     */
     @Override
     public ASTNode visitStaticPrivilegeSuper(final StaticPrivilegeSuperContext ctx) {
         PrivilegeSegment privilege = new PrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), "SUPER");
         return new RoleOrPrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), null, null, privilege);
     }
     
+    /**
+     * 访问 {@code StaticPrivilegeCreateTemporaryTables} 语法节点，构造 {@code PrivilegeSegment}、{@code RoleOrPrivilegeSegment}.
+     */
     @Override
     public ASTNode visitStaticPrivilegeCreateTemporaryTables(final StaticPrivilegeCreateTemporaryTablesContext ctx) {
         PrivilegeSegment privilege = new PrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), "CREATE_TMP");
         return new RoleOrPrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), null, null, privilege);
     }
     
+    /**
+     * 访问 {@code StaticPrivilegeLockTables} 语法节点，构造 {@code PrivilegeSegment}、{@code RoleOrPrivilegeSegment}.
+     */
     @Override
     public ASTNode visitStaticPrivilegeLockTables(final StaticPrivilegeLockTablesContext ctx) {
         PrivilegeSegment privilege = new PrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), "LOCK_TABLES");
         return new RoleOrPrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), null, null, privilege);
     }
     
+    /**
+     * 访问 {@code StaticPrivilegeReplicationSlave} 语法节点，构造 {@code PrivilegeSegment}、{@code RoleOrPrivilegeSegment}.
+     */
     @Override
     public ASTNode visitStaticPrivilegeReplicationSlave(final StaticPrivilegeReplicationSlaveContext ctx) {
         PrivilegeSegment privilege = new PrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), "REPL_SLAVE");
         return new RoleOrPrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), null, null, privilege);
     }
     
+    /**
+     * 访问 {@code StaticPrivilegeReplicationClient} 语法节点，构造 {@code PrivilegeSegment}、{@code RoleOrPrivilegeSegment}.
+     */
     @Override
     public ASTNode visitStaticPrivilegeReplicationClient(final StaticPrivilegeReplicationClientContext ctx) {
         PrivilegeSegment privilege = new PrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), "REPL_CLIENT");
         return new RoleOrPrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), null, null, privilege);
     }
     
+    /**
+     * 访问 {@code StaticPrivilegeCreateView} 语法节点，构造 {@code PrivilegeSegment}、{@code RoleOrPrivilegeSegment}.
+     */
     @Override
     public ASTNode visitStaticPrivilegeCreateView(final StaticPrivilegeCreateViewContext ctx) {
         PrivilegeSegment privilege = new PrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), "CREATE_VIEW");
         return new RoleOrPrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), null, null, privilege);
     }
     
+    /**
+     * 访问 {@code StaticPrivilegeShowView} 语法节点，构造 {@code PrivilegeSegment}、{@code RoleOrPrivilegeSegment}.
+     */
     @Override
     public ASTNode visitStaticPrivilegeShowView(final StaticPrivilegeShowViewContext ctx) {
         PrivilegeSegment privilege = new PrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), "SHOW_VIEW");
         return new RoleOrPrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), null, null, privilege);
     }
     
+    /**
+     * 访问 {@code StaticPrivilegeCreateRoutine} 语法节点，构造 {@code PrivilegeSegment}、{@code RoleOrPrivilegeSegment}.
+     */
     @Override
     public ASTNode visitStaticPrivilegeCreateRoutine(final StaticPrivilegeCreateRoutineContext ctx) {
         PrivilegeSegment privilege = new PrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), "CREATE_PROC");
         return new RoleOrPrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), null, null, privilege);
     }
     
+    /**
+     * 访问 {@code StaticPrivilegeAlterRoutine} 语法节点，构造 {@code PrivilegeSegment}、{@code RoleOrPrivilegeSegment}.
+     */
     @Override
     public ASTNode visitStaticPrivilegeAlterRoutine(final StaticPrivilegeAlterRoutineContext ctx) {
         PrivilegeSegment privilege = new PrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), "ALTER_PROC");
         return new RoleOrPrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), null, null, privilege);
     }
     
+    /**
+     * 访问 {@code StaticPrivilegeCreateUser} 语法节点，构造 {@code PrivilegeSegment}、{@code RoleOrPrivilegeSegment}.
+     */
     @Override
     public ASTNode visitStaticPrivilegeCreateUser(final StaticPrivilegeCreateUserContext ctx) {
         PrivilegeSegment privilege = new PrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), "CREATE_USER");
         return new RoleOrPrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), null, null, privilege);
     }
     
+    /**
+     * 访问 {@code StaticPrivilegeEvent} 语法节点，构造 {@code PrivilegeSegment}、{@code RoleOrPrivilegeSegment}.
+     */
     @Override
     public ASTNode visitStaticPrivilegeEvent(final StaticPrivilegeEventContext ctx) {
         PrivilegeSegment privilege = new PrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), "EVENT");
         return new RoleOrPrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), null, null, privilege);
     }
     
+    /**
+     * 访问 {@code StaticPrivilegeTrigger} 语法节点，构造 {@code PrivilegeSegment}、{@code RoleOrPrivilegeSegment}.
+     */
     @Override
     public ASTNode visitStaticPrivilegeTrigger(final StaticPrivilegeTriggerContext ctx) {
         PrivilegeSegment privilege = new PrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), "TRIGGER");
         return new RoleOrPrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), null, null, privilege);
     }
     
+    /**
+     * 访问 {@code StaticPrivilegeCreateTablespace} 语法节点，构造 {@code PrivilegeSegment}、{@code RoleOrPrivilegeSegment}.
+     */
     @Override
     public ASTNode visitStaticPrivilegeCreateTablespace(final StaticPrivilegeCreateTablespaceContext ctx) {
         PrivilegeSegment privilege = new PrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), "CREATE_TABLESPACE");
         return new RoleOrPrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), null, null, privilege);
     }
     
+    /**
+     * 访问 {@code StaticPrivilegeCreateRole} 语法节点，构造 {@code PrivilegeSegment}、{@code RoleOrPrivilegeSegment}.
+     */
     @Override
     public ASTNode visitStaticPrivilegeCreateRole(final StaticPrivilegeCreateRoleContext ctx) {
         PrivilegeSegment privilege = new PrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), "CREATE_ROLE");
         return new RoleOrPrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), null, null, privilege);
     }
     
+    /**
+     * 访问 {@code StaticPrivilegeDropRole} 语法节点，构造 {@code PrivilegeSegment}、{@code RoleOrPrivilegeSegment}.
+     */
     @Override
     public ASTNode visitStaticPrivilegeDropRole(final StaticPrivilegeDropRoleContext ctx) {
         PrivilegeSegment privilege = new PrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), "DROP_ROLE");
         return new RoleOrPrivilegeSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), null, null, privilege);
     }
     
+    /**
+     * 访问 {@code RevokeFrom} 语法节点，构造 {@code MySQLRevokeStatement}.
+     */
     @Override
     public ASTNode visitRevokeFrom(final RevokeFromContext ctx) {
         MySQLRevokeStatement result = new MySQLRevokeStatement(getDatabaseType(), Collections.emptyList());
@@ -456,6 +596,9 @@ public final class MySQLDCLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code RevokeOnFrom} 语法节点，构造 {@code MySQLRevokeStatement}、{@code PrivilegeSegment}.
+     */
     @Override
     public ASTNode visitRevokeOnFrom(final RevokeOnFromContext ctx) {
         MySQLRevokeStatement result = new MySQLRevokeStatement(getDatabaseType(), Collections.emptyList());
@@ -482,6 +625,9 @@ public final class MySQLDCLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code CreateUser} 语法节点，构造 {@code MySQLCreateUserStatement}.
+     */
     @Override
     public ASTNode visitCreateUser(final CreateUserContext ctx) {
         MySQLCreateUserStatement result = new MySQLCreateUserStatement(getDatabaseType());
@@ -505,6 +651,9 @@ public final class MySQLDCLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code RequireClause} 语法节点，构造 {@code TLSOptionSegment}.
+     */
     @Override
     public ASTNode visitRequireClause(final RequireClauseContext ctx) {
         TLSOptionSegment result = new TLSOptionSegment();
@@ -529,6 +678,9 @@ public final class MySQLDCLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code ConnectOptions} 语法节点，构造 {@code UserResourceSegment}、{@code NumberLiteralValue}.
+     */
     @Override
     public ASTNode visitConnectOptions(final ConnectOptionsContext ctx) {
         UserResourceSegment result = new UserResourceSegment();
@@ -555,6 +707,9 @@ public final class MySQLDCLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code CreateUserEntryNoOption} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitCreateUserEntryNoOption(final CreateUserEntryNoOptionContext ctx) {
         UserSegment result = (UserSegment) visit(ctx.username());
@@ -563,6 +718,9 @@ public final class MySQLDCLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code CreateUserEntryIdentifiedBy} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitCreateUserEntryIdentifiedBy(final CreateUserEntryIdentifiedByContext ctx) {
         UserSegment result = (UserSegment) visit(ctx.username());
@@ -583,6 +741,9 @@ public final class MySQLDCLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code CreateUserEntryIdentifiedWith} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitCreateUserEntryIdentifiedWith(final CreateUserEntryIdentifiedWithContext ctx) {
         UserSegment result = (UserSegment) visit(ctx.username());
@@ -621,6 +782,9 @@ public final class MySQLDCLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code AccountLockPasswordExpireOptions} 语法节点，构造 {@code PasswordOrLockOptionSegment}.
+     */
     @Override
     public ASTNode visitAccountLockPasswordExpireOptions(final AccountLockPasswordExpireOptionsContext ctx) {
         PasswordOrLockOptionSegment result = new PasswordOrLockOptionSegment();
@@ -723,6 +887,9 @@ public final class MySQLDCLStatementVisitor extends MySQLStatementVisitor implem
         }
     }
     
+    /**
+     * 访问 {@code Username} 语法节点，构造 {@code UserSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitUsername(final UsernameContext ctx) {
         UserSegment result = new UserSegment();
@@ -739,41 +906,65 @@ public final class MySQLDCLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code DropUser} 语法节点，构造 {@code DropUserStatement}.
+     */
     @Override
     public ASTNode visitDropUser(final DropUserContext ctx) {
         return new DropUserStatement(getDatabaseType(), ctx.username().stream().map(UsernameContext::getText).collect(Collectors.toList()));
     }
     
+    /**
+     * 访问 {@code AlterUser} 语法节点，构造 {@code AlterUserStatement}.
+     */
     @Override
     public ASTNode visitAlterUser(final AlterUserContext ctx) {
         return new AlterUserStatement(getDatabaseType(), null);
     }
     
+    /**
+     * 访问 {@code RenameUser} 语法节点，构造 {@code MySQLRenameUserStatement}.
+     */
     @Override
     public ASTNode visitRenameUser(final RenameUserContext ctx) {
         return new MySQLRenameUserStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateRole} 语法节点，构造 {@code CreateRoleStatement}.
+     */
     @Override
     public ASTNode visitCreateRole(final CreateRoleContext ctx) {
         return new CreateRoleStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropRole} 语法节点，构造 {@code DropRoleStatement}.
+     */
     @Override
     public ASTNode visitDropRole(final DropRoleContext ctx) {
         return new DropRoleStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code SetDefaultRole} 语法节点，构造 {@code MySQLSetDefaultRoleStatement}.
+     */
     @Override
     public ASTNode visitSetDefaultRole(final SetDefaultRoleContext ctx) {
         return new MySQLSetDefaultRoleStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code SetRole} 语法节点，构造 {@code SetRoleStatement}.
+     */
     @Override
     public ASTNode visitSetRole(final SetRoleContext ctx) {
         return new SetRoleStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code SetPassword} 语法节点，构造 {@code MySQLSetPasswordStatement}.
+     */
     @Override
     public ASTNode visitSetPassword(final SetPasswordContext ctx) {
         return new MySQLSetPasswordStatement(getDatabaseType());

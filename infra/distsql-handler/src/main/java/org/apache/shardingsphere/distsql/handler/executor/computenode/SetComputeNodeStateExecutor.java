@@ -27,11 +27,15 @@ import org.apache.shardingsphere.mode.manager.ContextManager;
 import org.apache.shardingsphere.mode.manager.cluster.persist.facade.ClusterPersistServiceFacade;
 
 /**
+ * 执行与 {@link SetComputeNodeStateStatement} 对应的 DistSQL 管理操作。通过 {@link DistSQLUpdateExecutor} 的 SPI 描述文件注册。
  * Set compute node state executor.
  */
 @DistSQLExecutorClusterModeRequired
 public final class SetComputeNodeStateExecutor implements DistSQLUpdateExecutor<SetComputeNodeStateStatement> {
     
+    /**
+     * 此方法实现 {@link DistSQLUpdateExecutor#executeUpdate} 定义的契约.
+     */
     @Override
     public void executeUpdate(final SetComputeNodeStateStatement sqlStatement, final ContextManager contextManager) {
         if ("DISABLE".equals(sqlStatement.getState())) {
@@ -43,11 +47,23 @@ public final class SetComputeNodeStateExecutor implements DistSQLUpdateExecutor<
         clusterPersistServiceFacade.getComputeNodeService().updateState(sqlStatement.getInstanceId(), "DISABLE".equals(sqlStatement.getState()) ? InstanceState.CIRCUIT_BREAK : InstanceState.OK);
     }
     
+    /**
+     * 将调用交给 {@code ShardingSpherePreconditions.checkState}.
+     *
+     * @param contextManager 管理当前实例元数据和运行状态的上下文
+     * @param instanceId instance id
+     */
     private void checkEnablingIsValid(final ContextManager contextManager, final String instanceId) {
         ShardingSpherePreconditions.checkState(contextManager.getComputeNodeInstanceContext().getClusterInstanceRegistry().find(instanceId).isPresent(),
                 () -> new UnsupportedSQLOperationException(String.format("`%s` does not exist", instanceId)));
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnsupportedSQLOperationException} 说明失败原因.
+     *
+     * @param contextManager 管理当前实例元数据和运行状态的上下文
+     * @param instanceId instance id
+     */
     private void checkDisablingIsValid(final ContextManager contextManager, final String instanceId) {
         ShardingSpherePreconditions.checkState(!contextManager.getComputeNodeInstanceContext().getInstance().getMetaData().getId().equals(instanceId),
                 () -> new UnsupportedSQLOperationException(String.format("`%s` is the currently in use instance and cannot be disabled", instanceId)));
@@ -58,6 +74,11 @@ public final class SetComputeNodeStateExecutor implements DistSQLUpdateExecutor<
                 () -> new UnsupportedSQLOperationException(String.format("`%s` compute node has been disabled", instanceId)));
     }
     
+    /**
+     * 此实现的类型标识为 {@code SetComputeNodeStateStatement.class}.
+     *
+     * @see DistSQLUpdateExecutor#getType
+     */
     @Override
     public Class<SetComputeNodeStateStatement> getType() {
         return SetComputeNodeStateStatement.class;

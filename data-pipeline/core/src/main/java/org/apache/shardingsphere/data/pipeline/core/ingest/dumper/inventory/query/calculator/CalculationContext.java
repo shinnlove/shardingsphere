@@ -24,6 +24,7 @@ import java.util.Deque;
 import java.util.LinkedList;
 
 /**
+ * 由 {@link AbstractRecordTableInventoryCalculator#prepareCalculationContext} 创建，用于在该次处理过程中传递上下文。
  * Calculation context.
  *
  * @param <C> the type of record
@@ -35,6 +36,9 @@ public final class CalculationContext<C> implements AutoCloseable {
     
     private final Deque<C> recordDeque = new LinkedList<>();
     
+    /**
+     * 对 {@code databaseResources} 执行关闭资源操作.
+     */
     @Override
     public void close() {
         databaseResources.close();

@@ -31,16 +31,18 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.Expr
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.predicate.HavingSegment;
 
 /**
+ * 为 {@code HAVING} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Having segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class HavingSegmentBinder {
     
     /**
+     * 创建 {@link HavingSegment} 作为返回值。
      * Bind having segment.
      *
-     * @param segment having segment
-     * @param binderContext SQL statement binder context
+     * @param segment 语句片段 (having segment)
+     * @param binderContext 名称绑定上下文 (SQL statement binder context)
      * @param currentTableBinderContexts current table binder contexts
      * @param tableBinderContexts table binder contexts
      * @param outerTableBinderContexts outer table binder contexts
@@ -53,6 +55,16 @@ public final class HavingSegmentBinder {
         return new HavingSegment(segment.getStartIndex(), segment.getStopIndex(), bind(binderContext, currentTableBinderContexts, tableBinderContexts, outerTableBinderContexts, segment.getExpr()));
     }
     
+    /**
+     * 结合绑定上下文处理 {@code HAVING}，为下游补齐能够从元数据取得的语义信息.
+     *
+     * @param binderContext 名称绑定上下文
+     * @param currentTableBinderContexts current table binder contexts
+     * @param tableBinderContexts table binder contexts
+     * @param outerTableBinderContexts outer table binder contexts
+     * @param expressionSegment 表达式片段
+     * @return {@code ExpressionSegment} 类型的结果
+     */
     private static ExpressionSegment bind(final SQLStatementBinderContext binderContext, final Multimap<CaseInsensitiveString, TableSegmentBinderContext> currentTableBinderContexts,
                                           final Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts,
                                           final Multimap<CaseInsensitiveString, TableSegmentBinderContext> outerTableBinderContexts, final ExpressionSegment expressionSegment) {

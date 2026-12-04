@@ -26,6 +26,7 @@ import java.util.Collection;
 import java.util.Map;
 
 /**
+ * 继承 {@link OrderedSPI}，声明更具体的接口契约。
  * Pipeline required columns extractor.
  * 
  * @param <T> type of rule configuration
@@ -34,10 +35,11 @@ import java.util.Map;
 public interface PipelineRequiredColumnsExtractor<T extends RuleConfiguration> extends OrderedSPI<T> {
     
     /**
+     * 取得表和必需各列映射。
      * Get table and required columns map.
      *
-     * @param ruleConfig rule configuration
-     * @param logicTableNames logic table names
+     * @param ruleConfig 规则配置 (rule configuration)
+     * @param logicTableNames 逻辑表名集合 (logic table names)
      * @return table and required columns map
      */
     Map<ShardingSphereIdentifier, Collection<String>> getTableAndRequiredColumnsMap(T ruleConfig, Collection<ShardingSphereIdentifier> logicTableNames);

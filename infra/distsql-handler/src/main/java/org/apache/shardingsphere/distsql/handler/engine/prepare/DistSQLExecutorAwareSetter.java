@@ -36,6 +36,7 @@ import org.apache.shardingsphere.mode.manager.ContextManager;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.distsql.handler.engine.query.DistSQLQueryExecuteEngine#executeQuery} 构造。
  * DistSQL executor aware setter.
  */
 @RequiredArgsConstructor
@@ -71,6 +72,14 @@ public final class DistSQLExecutorAwareSetter {
         }
     }
     
+    /**
+     * 设置规则.
+     *
+     * @param executor 执行器
+     * @param contextManager 管理当前实例元数据和运行状态的上下文
+     * @param database 数据库
+     * @throws UnsupportedSQLOperationException 处理过程中抛出此异常
+     */
     @SuppressWarnings({"rawtypes", "unchecked"})
     private void setRule(final DistSQLExecutorRuleAware executor, final ContextManager contextManager, final ShardingSphereDatabase database) throws UnsupportedSQLOperationException {
         Optional<ShardingSphereRule> rule = findRule(contextManager, database, executor.getRuleClass());
@@ -78,6 +87,14 @@ public final class DistSQLExecutorAwareSetter {
         executor.setRule(rule.get());
     }
     
+    /**
+     * 查找规则.
+     *
+     * @param contextManager 管理当前实例元数据和运行状态的上下文
+     * @param database 数据库
+     * @param ruleClass 规则类型
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<ShardingSphereRule> findRule(final ContextManager contextManager, final ShardingSphereDatabase database, final Class<ShardingSphereRule> ruleClass) {
         Optional<ShardingSphereRule> globalRule = contextManager.getMetaDataContexts().getMetaData().getGlobalRuleMetaData().findSingleRule(ruleClass);
         return globalRule.isPresent() ? globalRule : database.getRuleMetaData().findSingleRule(ruleClass);

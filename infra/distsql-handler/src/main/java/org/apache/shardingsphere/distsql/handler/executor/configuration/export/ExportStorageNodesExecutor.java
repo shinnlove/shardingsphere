@@ -41,15 +41,26 @@ import java.util.Map;
 import java.util.Map.Entry;
 
 /**
+ * 执行与 {@link ExportStorageNodesStatement} 对应的 DistSQL 管理操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Export storage nodes executor.
  */
 public final class ExportStorageNodesExecutor implements DistSQLQueryExecutor<ExportStorageNodesStatement> {
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ExportStorageNodesStatement sqlStatement) {
         return Arrays.asList("id", "create_time", "storage_nodes");
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ExportStorageNodesStatement sqlStatement, final ContextManager contextManager) {
         String exportedData = generateExportData(contextManager.getMetaDataContexts().getMetaData(), sqlStatement);
@@ -63,6 +74,13 @@ public final class ExportStorageNodesExecutor implements DistSQLQueryExecutor<Ex
                 new LocalDataQueryResultRow(contextManager.getComputeNodeInstanceContext().getInstance().getMetaData().getId(), LocalDateTime.now(), exportedData));
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalArgumentException} 说明失败原因.
+     *
+     * @param metaData 元数据
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return {@code String} 类型的结果
+     */
     private String generateExportData(final ShardingSphereMetaData metaData, final ExportStorageNodesStatement sqlStatement) {
         ExportedStorageNodes storageNodes = new ExportedStorageNodes();
         if (null == sqlStatement.getDatabaseName()) {
@@ -75,6 +93,12 @@ public final class ExportStorageNodesExecutor implements DistSQLQueryExecutor<Ex
         return JsonEngine.marshal(storageNodes);
     }
     
+    /**
+     * 为 {@link #generateExportData} 计算所需结果，返回路径使用 {@code storageNodes}.
+     *
+     * @param metaData 元数据
+     * @return 存储节点集合
+     */
     private Map<String, Collection<ExportedStorageNode>> getAllStorageNodes(final ShardingSphereMetaData metaData) {
         Map<String, Collection<ExportedStorageNode>> storageNodes = new LinkedHashMap<>();
         for (ShardingSphereDatabase each : metaData.getAllDatabases()) {
@@ -86,6 +110,12 @@ public final class ExportStorageNodesExecutor implements DistSQLQueryExecutor<Ex
         return storageNodes;
     }
     
+    /**
+     * 处理 {@code generateDatabaseExportStorageNodesData} 时使用 {@link ExportedStorageNode}.
+     *
+     * @param database 数据库
+     * @return 按键组织的结果映射
+     */
     private Map<String, Collection<ExportedStorageNode>> generateDatabaseExportStorageNodesData(final ShardingSphereDatabase database) {
         Map<String, ExportedStorageNode> storageNodes = new LinkedHashMap<>(database.getResourceMetaData().getStorageUnits().size(), 1F);
         for (Entry<String, StorageUnit> entry : database.getResourceMetaData().getStorageUnits().entrySet()) {
@@ -106,6 +136,11 @@ public final class ExportStorageNodesExecutor implements DistSQLQueryExecutor<Ex
         return String.format("%s:%s", connectionProps.getHostname(), connectionProps.getPort());
     }
     
+    /**
+     * 此实现的类型标识为 {@code ExportStorageNodesStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ExportStorageNodesStatement> getType() {
         return ExportStorageNodesStatement.class;

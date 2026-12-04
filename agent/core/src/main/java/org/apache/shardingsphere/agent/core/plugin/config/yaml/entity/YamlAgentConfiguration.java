@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
+ * 保存 {@code Agent} 的 YAML 配置形态。
  * YAML agent configuration.
  */
 @Getter

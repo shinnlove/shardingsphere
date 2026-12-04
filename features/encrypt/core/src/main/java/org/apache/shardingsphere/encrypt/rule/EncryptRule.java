@@ -50,12 +50,14 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.encrypt.rule.builder.EncryptRuleBuilder#build} 构造。调用方可通过 {@link DatabaseRule} 的契约使用该实现。
  * Encrypt rule.
  */
 public final class EncryptRule implements DatabaseRule, PartialRuleUpdateSupported<EncryptRuleConfiguration> {
     
     private final String databaseName;
     
+    /** 规则配置.  */
     private final AtomicReference<EncryptRuleConfiguration> ruleConfig = new AtomicReference<>();
     
     private final Map<String, EncryptAlgorithm> encryptors;
@@ -64,6 +66,12 @@ public final class EncryptRule implements DatabaseRule, PartialRuleUpdateSupport
     
     private final AtomicReference<RuleAttributes> attributes = new AtomicReference<>();
     
+    /**
+     * 由 {@code createEncryptors(ruleConfig)} 初始化 {@code encryptors}.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param ruleConfig 规则配置
+     */
     public EncryptRule(final String databaseName, final EncryptRuleConfiguration ruleConfig) {
         this.databaseName = databaseName;
         this.ruleConfig.set(ruleConfig);
@@ -75,6 +83,11 @@ public final class EncryptRule implements DatabaseRule, PartialRuleUpdateSupport
         attributes.set(buildRuleAttributes());
     }
     
+    /**
+     * 构建规则属性集合.构造过程使用 {@link EncryptTableMapperRuleAttribute}.
+     *
+     * @return {@code RuleAttributes} 类型的结果
+     */
     private RuleAttributes buildRuleAttributes() {
         List<RuleAttribute> ruleAttributes = new LinkedList<>();
         ruleAttributes.add(new EncryptTableMapperRuleAttribute(tables.keySet()));
@@ -89,6 +102,12 @@ public final class EncryptRule implements DatabaseRule, PartialRuleUpdateSupport
         return result;
     }
     
+    /**
+     * 校验失败的分支使用 {@code MismatchedEncryptAlgorithmTypeException} 说明失败原因.
+     *
+     * @param columnRuleConfig 列规则配置
+     * @param encryptors encryptors
+     */
     private void checkEncryptorType(final EncryptColumnRuleConfiguration columnRuleConfig, final Map<String, EncryptAlgorithm> encryptors) {
         ShardingSpherePreconditions.checkState(encryptors.containsKey(columnRuleConfig.getCipher().getEncryptorName())
                 && encryptors.get(columnRuleConfig.getCipher().getEncryptorName()).getMetaData().isSupportDecrypt(),
@@ -102,6 +121,7 @@ public final class EncryptRule implements DatabaseRule, PartialRuleUpdateSupport
     }
     
     /**
+     * 取 {@code tables.keySet} 的返回值作为本次调用结果。
      * Get all table names.
      *
      * @return all table names
@@ -111,9 +131,10 @@ public final class EncryptRule implements DatabaseRule, PartialRuleUpdateSupport
     }
     
     /**
+     * 使用 Optional 表示查找结果。底层值为空时返回 Optional.empty()。
      * Find encrypt table.
      *
-     * @param tableName table name
+     * @param tableName 表名 (table name)
      * @return encrypt table
      */
     @HighFrequencyInvocation
@@ -122,9 +143,10 @@ public final class EncryptRule implements DatabaseRule, PartialRuleUpdateSupport
     }
     
     /**
+     * 取得加密表。
      * Get encrypt table.
      *
-     * @param tableName table name
+     * @param tableName 表名 (table name)
      * @return encrypt table
      */
     @HighFrequencyInvocation
@@ -145,21 +167,41 @@ public final class EncryptRule implements DatabaseRule, PartialRuleUpdateSupport
         return findEncryptTable(tableName).flatMap(optional -> optional.findEncryptor(columnName, columnItemType));
     }
     
+    /**
+     * 取 {@code attributes.get} 的返回值作为本次调用结果.
+     *
+     * @see org.apache.shardingsphere.infra.rule.ShardingSphereRule#getAttributes
+     */
     @Override
     public RuleAttributes getAttributes() {
         return attributes.get();
     }
     
+    /**
+     * 取 {@code ruleConfig.get} 的返回值作为本次调用结果.
+     *
+     * @see org.apache.shardingsphere.infra.rule.ShardingSphereRule#getConfiguration
+     */
     @Override
     public EncryptRuleConfiguration getConfiguration() {
         return ruleConfig.get();
     }
     
+    /**
+     * 将调用交给 {@code ruleConfig.set}.
+     *
+     * @see PartialRuleUpdateSupported#updateConfiguration
+     */
     @Override
     public void updateConfiguration(final EncryptRuleConfiguration toBeUpdatedRuleConfig) {
         ruleConfig.set(toBeUpdatedRuleConfig);
     }
     
+    /**
+     * 处理 {@code partialUpdate} 时使用 {@link EncryptTable}.
+     *
+     * @see PartialRuleUpdateSupported#partialUpdate
+     */
     @Override
     public boolean partialUpdate(final EncryptRuleConfiguration toBeUpdatedRuleConfig) {
         Map<String, AlgorithmConfiguration> currentEncryptorConfigs = new CaseInsensitiveMap<>(ruleConfig.get().getEncryptors());
@@ -182,6 +224,13 @@ public final class EncryptRule implements DatabaseRule, PartialRuleUpdateSupport
         return true;
     }
     
+    /**
+     * 上层入口见 {@link #partialUpdate}.
+     *
+     * @param toBeUpdatedRuleConfig to be updated rule config
+     * @param currentEncryptorConfigs current encryptor configs
+     * @return 结果
+     */
     private Map<String, EncryptAlgorithm> createToBeUpdatedEncryptors(final EncryptRuleConfiguration toBeUpdatedRuleConfig,
                                                                       final Map<String, AlgorithmConfiguration> currentEncryptorConfigs) {
         Map<String, EncryptAlgorithm> result = new CaseInsensitiveMap<>(encryptors);
@@ -208,6 +257,11 @@ public final class EncryptRule implements DatabaseRule, PartialRuleUpdateSupport
                 .peek(entry -> encryptors.remove(entry.getKey())).findAny().isPresent();
     }
     
+    /**
+     * 排序值为 {@code EncryptOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.rule.ShardingSphereRule#getOrder
+     */
     @Override
     public int getOrder() {
         return EncryptOrder.ORDER;

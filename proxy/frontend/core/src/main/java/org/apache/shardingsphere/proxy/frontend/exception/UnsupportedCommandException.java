@@ -21,12 +21,18 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.type.generic.GenericSQLException;
 
 /**
+ * 在 Proxy 前端协议 路径上报告 {@code UnsupportedCommand} 错误。
  * Unsupported command exception.
  */
 public final class UnsupportedCommandException extends GenericSQLException {
     
     private static final long serialVersionUID = 8010680371699936338L;
     
+    /**
+     * 以 {@code XOpenSQLState.FEATURE_NOT_SUPPORTED} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param commandType command type
+     */
     public UnsupportedCommandException(final String commandType) {
         super(XOpenSQLState.FEATURE_NOT_SUPPORTED, 3, "Unsupported command: %s", commandType);
     }

@@ -33,23 +33,41 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link ShowMigrationListStatement} 对应的 DistSQL 查询操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Show migration list executor.
  */
 public final class ShowMigrationListExecutor implements DistSQLQueryExecutor<ShowMigrationListStatement> {
     
     private final PipelineJobManager pipelineJobManager = new PipelineJobManager(new MigrationJobType());
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ShowMigrationListStatement sqlStatement) {
         return Arrays.asList("id", "tables", "active", "create_time", "stop_time", "job_item_count", "job_sharding_nodes");
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ShowMigrationListStatement sqlStatement, final ContextManager contextManager) {
         PipelineContextKey contextKey = new PipelineContextKey(InstanceType.PROXY);
         return pipelineJobManager.getJobInfos(contextKey).stream().map(each -> getRow(contextKey, each)).collect(Collectors.toList());
     }
     
+    /**
+     * 取得行.
+     *
+     * @param contextKey 上下文键
+     * @param jobInfo 作业信息
+     * @return 行
+     */
     private LocalDataQueryResultRow getRow(final PipelineContextKey contextKey, final PipelineJobInfo jobInfo) {
         boolean active = jobInfo.getMetaData().isActive();
         String jobShardingNodes = active ? getJobShardingNodes(contextKey, jobInfo.getMetaData().getJobId()) : "";
@@ -57,6 +75,13 @@ public final class ShowMigrationListExecutor implements DistSQLQueryExecutor<Sho
                 jobInfo.getMetaData().getStopTime(), jobInfo.getMetaData().getJobItemCount(), jobShardingNodes);
     }
     
+    /**
+     * 取得作业分片节点集合.
+     *
+     * @param contextKey 上下文键
+     * @param jobId 作业标识
+     * @return 作业分片节点集合
+     */
     private String getJobShardingNodes(final PipelineContextKey contextKey, final String jobId) {
         Collection<ShardingInfo> shardingInfos;
         try {
@@ -69,12 +94,23 @@ public final class ShowMigrationListExecutor implements DistSQLQueryExecutor<Sho
         return shardingInfos.isEmpty() ? "" : getJobShardingNodes(shardingInfos);
     }
     
+    /**
+     * 取得作业分片节点集合.
+     *
+     * @param shardingInfos sharding infos
+     * @return 作业分片节点集合
+     */
     private String getJobShardingNodes(final Collection<ShardingInfo> shardingInfos) {
         return 1 == shardingInfos.size()
                 ? shardingInfos.iterator().next().getInstanceId()
                 : shardingInfos.stream().map(each -> each.getItem() + "=" + each.getInstanceId()).collect(Collectors.joining(","));
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShowMigrationListStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ShowMigrationListStatement> getType() {
         return ShowMigrationListStatement.class;

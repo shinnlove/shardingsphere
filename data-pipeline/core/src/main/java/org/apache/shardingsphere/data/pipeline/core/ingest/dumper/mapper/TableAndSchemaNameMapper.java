@@ -29,6 +29,7 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 
 /**
+ * 数据管道中的{@code TableAndSchemaNameMapper}，保存{@code mapping}。
  * Table and schema name mapper.
  */
 @ToString
@@ -40,11 +41,22 @@ public final class TableAndSchemaNameMapper {
         mapping = null == tableSchemaMap ? Collections.emptyMap() : getLogicTableNameMap(tableSchemaMap);
     }
     
+    /**
+     * 由 {@code getLogicTableNameMap(tableNameSchemaMap)} 初始化 {@code mapping}.
+     *
+     * @param tableNames 参与语句的表名集合
+     */
     public TableAndSchemaNameMapper(final Collection<String> tableNames) {
         Map<String, String> tableNameSchemaMap = tableNames.stream().map(each -> each.split("\\.")).filter(split -> split.length > 1).collect(Collectors.toMap(split -> split[1], split -> split[0]));
         mapping = getLogicTableNameMap(tableNameSchemaMap);
     }
     
+    /**
+     * 取得SQL 中使用的逻辑表名映射.
+     *
+     * @param tableSchemaMap 表Schema映射
+     * @return SQL 中使用的逻辑表名映射
+     */
     private Map<ShardingSphereIdentifier, String> getLogicTableNameMap(final Map<String, String> tableSchemaMap) {
         Map<ShardingSphereIdentifier, String> result = new HashMap<>(tableSchemaMap.size(), 1F);
         for (Entry<String, String> entry : tableSchemaMap.entrySet()) {
@@ -58,9 +70,10 @@ public final class TableAndSchemaNameMapper {
     }
     
     /**
+     * 取得Schema名。
      * Get schema name.
      *
-     * @param logicTableName logic table name
+     * @param logicTableName SQL 中使用的逻辑表名 (logic table name)
      * @return schema name
      */
     public String getSchemaName(final String logicTableName) {
@@ -68,9 +81,10 @@ public final class TableAndSchemaNameMapper {
     }
     
     /**
+     * 取 {@code mapping.get} 的返回值作为本次调用结果。
      * Get schema name.
      *
-     * @param logicTableName logic table name
+     * @param logicTableName SQL 中使用的逻辑表名 (logic table name)
      * @return schema name
      */
     public String getSchemaName(final ShardingSphereIdentifier logicTableName) {

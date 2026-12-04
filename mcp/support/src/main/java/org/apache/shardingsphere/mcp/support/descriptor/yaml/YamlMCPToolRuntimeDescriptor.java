@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
+ * MCP 服务中的{@code YamlMCPToolRuntimeDescriptor}，保存{@code workflowRole}。
  * YAML MCP tool runtime descriptor.
  */
 @Getter

@@ -33,6 +33,7 @@ import java.util.Objects;
 import java.util.stream.Stream;
 
 /**
+ * 从 {@link #load} 可进入运行模式与元数据治理的处理逻辑。
  * JDBC repository SQL Loader.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -74,6 +75,11 @@ public final class JDBCRepositorySQLLoader {
         return result;
     }
     
+    /**
+     * 校验失败的分支使用 {@code XMLStreamException} 说明失败原因.
+     *
+     * @return 结果
+     */
     private static XMLInputFactory createXMLInputFactory() {
         XMLInputFactory result = XMLInputFactory.newFactory();
         result.setProperty(XMLInputFactory.SUPPORT_DTD, false);
@@ -87,6 +93,14 @@ public final class JDBCRepositorySQLLoader {
         return result;
     }
     
+    /**
+     * 异常分支抛出 {@code IOException}.
+     *
+     * @param factory factory
+     * @param inputStream input stream
+     * @return {@code JDBCRepositorySQL} 类型的结果
+     * @throws IOException 处理过程中抛出此异常
+     */
     private static JDBCRepositorySQL parse(final XMLInputFactory factory, final InputStream inputStream) throws IOException {
         try {
             XMLStreamReader reader = factory.createXMLStreamReader(inputStream);
@@ -100,6 +114,13 @@ public final class JDBCRepositorySQLLoader {
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code XMLStreamException} 说明失败原因.
+     *
+     * @param reader reader
+     * @return {@code JDBCRepositorySQL} 类型的结果
+     * @throws XMLStreamException 处理过程中抛出此异常
+     */
     private static JDBCRepositorySQL parse(final XMLStreamReader reader) throws XMLStreamException {
         while (reader.hasNext()) {
             int event = reader.next();
@@ -116,6 +137,12 @@ public final class JDBCRepositorySQLLoader {
         throw new XMLStreamException("JDBC repository SQL root element is missing.");
     }
     
+    /**
+     * 满足 {@code !"sql".equals(reader.getLocalName())}时抛出 {@code XMLStreamException}.
+     *
+     * @param reader reader
+     * @throws XMLStreamException 处理过程中抛出此异常
+     */
     private static void validateRootElement(final XMLStreamReader reader) throws XMLStreamException {
         if (!"sql".equals(reader.getLocalName())) {
             throw new XMLStreamException("Unexpected JDBC repository SQL root element: " + reader.getLocalName());
@@ -128,6 +155,12 @@ public final class JDBCRepositorySQLLoader {
         }
     }
     
+    /**
+     * 创建JDBC仓库SQL.
+     *
+     * @param reader reader
+     * @return 结果
+     */
     private static JDBCRepositorySQL createJDBCRepositorySQL(final XMLStreamReader reader) {
         JDBCRepositorySQL result = new JDBCRepositorySQL();
         result.setType(reader.getAttributeValue(null, "type"));
@@ -136,6 +169,13 @@ public final class JDBCRepositorySQLLoader {
         return result;
     }
     
+    /**
+     * 校验失败的分支使用 {@code XMLStreamException} 说明失败原因.
+     *
+     * @param reader reader
+     * @param result 结果
+     * @throws XMLStreamException 处理过程中抛出此异常
+     */
     private static void parseSQLElements(final XMLStreamReader reader, final JDBCRepositorySQL result) throws XMLStreamException {
         while (reader.hasNext()) {
             int event = reader.next();
@@ -152,6 +192,13 @@ public final class JDBCRepositorySQLLoader {
         throw new XMLStreamException("JDBC repository SQL root element is not closed.");
     }
     
+    /**
+     * 满足 {@code 0 != reader.getAttributeCount()}时抛出 {@code XMLStreamException}.
+     *
+     * @param reader reader
+     * @param result 结果
+     * @throws XMLStreamException 处理过程中抛出此异常
+     */
     private static void parseSQLElement(final XMLStreamReader reader, final JDBCRepositorySQL result) throws XMLStreamException {
         String elementName = reader.getLocalName();
         if (0 != reader.getAttributeCount()) {
@@ -181,6 +228,12 @@ public final class JDBCRepositorySQLLoader {
         }
     }
     
+    /**
+     * 异常分支抛出 {@code XMLStreamException}.
+     *
+     * @param reader reader
+     * @throws XMLStreamException 处理过程中抛出此异常
+     */
     private static void validateDocumentEnd(final XMLStreamReader reader) throws XMLStreamException {
         while (reader.hasNext()) {
             int event = reader.next();

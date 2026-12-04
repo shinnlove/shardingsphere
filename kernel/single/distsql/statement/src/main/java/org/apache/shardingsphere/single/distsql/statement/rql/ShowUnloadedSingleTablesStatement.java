@@ -23,6 +23,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dal.FromDatab
 import java.util.Optional;
 
 /**
+ * 单表规则中的{@code ShowUnloadedSingleTablesStatement}，保存存储单元名称、Schema 名称。
  * Show unloaded single tables statement.
  */
 public final class ShowUnloadedSingleTablesStatement extends ShowTablesStatement {
@@ -31,6 +32,13 @@ public final class ShowUnloadedSingleTablesStatement extends ShowTablesStatement
     
     private final String schemaName;
     
+    /**
+     * 构造时同时保存存储单元名称与Schema 名称.
+     *
+     * @param fromDatabase 来源于数据库
+     * @param storageUnitName 存储单元名称
+     * @param schemaName Schema 名称
+     */
     public ShowUnloadedSingleTablesStatement(final FromDatabaseSegment fromDatabase, final String storageUnitName, final String schemaName) {
         // TODO support like later
         super(fromDatabase, null);
@@ -39,6 +47,7 @@ public final class ShowUnloadedSingleTablesStatement extends ShowTablesStatement
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get storage unit name.
      *
      * @return storage unit name
@@ -48,6 +57,7 @@ public final class ShowUnloadedSingleTablesStatement extends ShowTablesStatement
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get schema name.
      *
      * @return schema name

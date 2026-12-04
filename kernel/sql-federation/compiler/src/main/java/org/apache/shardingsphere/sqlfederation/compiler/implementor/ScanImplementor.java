@@ -21,6 +21,7 @@ import org.apache.calcite.linq4j.Enumerable;
 import org.apache.shardingsphere.infra.metadata.database.schema.model.ShardingSphereTable;
 
 /**
+ * 定义 联邦查询中的{@code ScanImplementor} 契约。
  * Scan implementor interface.
  */
 public interface ScanImplementor {

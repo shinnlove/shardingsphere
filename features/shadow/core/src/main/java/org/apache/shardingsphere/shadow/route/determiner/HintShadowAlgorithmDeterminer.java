@@ -26,6 +26,7 @@ import org.apache.shardingsphere.shadow.spi.hint.HintShadowAlgorithm;
 import org.apache.shardingsphere.shadow.spi.hint.PreciseHintShadowValue;
 
 /**
+ * 从 {@link #isShadow} 可进入影子库的处理逻辑。
  * Hint shadow algorithm determiner.
  */
 @HighFrequencyInvocation
@@ -33,6 +34,7 @@ import org.apache.shardingsphere.shadow.spi.hint.PreciseHintShadowValue;
 public final class HintShadowAlgorithmDeterminer {
     
     /**
+     * 处理 {@code isShadow} 时使用 {@link PreciseHintShadowValue}。
      * Is shadow in hint shadow algorithm.
      *
      * @param shadowAlgorithm hint shadow algorithm

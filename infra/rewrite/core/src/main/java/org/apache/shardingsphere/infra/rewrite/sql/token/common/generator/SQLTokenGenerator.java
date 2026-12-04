@@ -20,14 +20,16 @@ package org.apache.shardingsphere.infra.rewrite.sql.token.common.generator;
 import org.apache.shardingsphere.infra.binder.context.statement.SQLStatementContext;
 
 /**
+ * 识别 {@code SQL} 对应的改写位置，向 SQL 改写上下文提供替换或插入所需的标记。
  * SQL token generator.
  */
 public interface SQLTokenGenerator {
     
     /**
+     * 判定当前语句片段是否需要生成本类负责的改写标记。
      * Judge whether need to generate SQL token.
      *
-     * @param sqlStatementContext SQL statement context
+     * @param sqlStatementContext 已绑定的语句上下文 (SQL statement context)
      * @return is generate SQL token or not
      */
     boolean isGenerateSQLToken(SQLStatementContext sqlStatementContext);

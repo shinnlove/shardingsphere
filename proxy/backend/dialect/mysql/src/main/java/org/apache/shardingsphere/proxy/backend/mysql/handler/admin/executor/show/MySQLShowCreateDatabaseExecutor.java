@@ -41,6 +41,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.backend.mysql.handler.admin.factory.MySQLShowAdminExecutorFactory#newInstance} 构造。调用方可通过 {@link DatabaseAdminQueryExecutor} 的契约使用该实现。
  * Show create database executor for MySQL.
  */
 @RequiredArgsConstructor
@@ -49,13 +50,27 @@ public final class MySQLShowCreateDatabaseExecutor implements DatabaseAdminQuery
     
     private final MySQLShowCreateDatabaseStatement sqlStatement;
     
+    /** 归并后的结果游标.  */
     private MergedResult mergedResult;
     
+    /**
+     * 在处理过程中构造 {@link LocalDataMergedResult}.
+     *
+     * @see org.apache.shardingsphere.proxy.backend.handler.admin.executor.DatabaseAdminExecutor#execute
+     */
     @Override
     public void execute(final ConnectionSession connectionSession, final ShardingSphereMetaData metaData) {
         mergedResult = new LocalDataMergedResult(getQueryResultRows(connectionSession, sqlStatement.getDatabaseName(), metaData));
     }
     
+    /**
+     * 取得单个查询结果数据行.
+     *
+     * @param connectionSession 客户端连接会话
+     * @param databaseName 逻辑数据库名称
+     * @param metaData 元数据
+     * @return 单个查询结果数据行
+     */
     private Collection<LocalDataQueryResultRow> getQueryResultRows(final ConnectionSession connectionSession, final String databaseName, final ShardingSphereMetaData metaData) {
         ShardingSpherePreconditions.checkState(metaData.containsDatabase(databaseName), () -> new UnknownDatabaseException(databaseName));
         AuthorityRule authorityRule = metaData.getGlobalRuleMetaData().getSingleRule(AuthorityRule.class);
@@ -64,6 +79,11 @@ public final class MySQLShowCreateDatabaseExecutor implements DatabaseAdminQuery
         return Collections.singleton(new LocalDataQueryResultRow(databaseName, String.format("CREATE DATABASE `%s`;", databaseName)));
     }
     
+    /**
+     * 取得单个查询结果元数据.
+     *
+     * @see DatabaseAdminQueryExecutor#getQueryResultMetaData
+     */
     @Override
     public QueryResultMetaData getQueryResultMetaData() {
         List<RawQueryResultColumnMetaData> columnMetaData = Arrays.asList(

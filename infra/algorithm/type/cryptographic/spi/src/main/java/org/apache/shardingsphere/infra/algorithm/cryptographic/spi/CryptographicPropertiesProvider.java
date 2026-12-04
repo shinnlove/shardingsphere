@@ -20,6 +20,7 @@ package org.apache.shardingsphere.infra.algorithm.cryptographic.spi;
 import org.apache.shardingsphere.infra.algorithm.core.ShardingSphereAlgorithm;
 
 /**
+ * 继承 {@link ShardingSphereAlgorithm}，声明更具体的接口契约。
  * Provider of cryptographic properties.
  */
 public interface CryptographicPropertiesProvider extends ShardingSphereAlgorithm {
@@ -32,6 +33,7 @@ public interface CryptographicPropertiesProvider extends ShardingSphereAlgorithm
     byte[] getSecretKey();
     
     /**
+     * 取得模式。
      * Get mode.
      *
      * @return mode

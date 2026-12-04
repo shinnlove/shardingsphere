@@ -75,6 +75,7 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.scenario.migration.MigrationJobExecutorCallback#prepare} 构造。调用方可通过 {@link PipelineJobPreparer} 的契约使用该实现。
  * Migration job preparer.
  */
 @Slf4j
@@ -82,6 +83,11 @@ public final class MigrationJobPreparer implements PipelineJobPreparer<Migration
     
     private final PipelineJobItemManager<TransmissionJobItemProgress> jobItemManager = new PipelineJobItemManager<>(new MigrationJobType().getOption().getYamlJobItemProgressSwapper());
     
+    /**
+     * 本方法包含 {@link UnsupportedSQLOperationException}、{@link PipelineDataSourceCheckEngine} 的构造逻辑.
+     *
+     * @see PipelineJobPreparer#prepare
+     */
     @Override
     public void prepare(final MigrationJobItemContext jobItemContext) throws SQLException {
         ShardingSpherePreconditions.checkState(StandardPipelineDataSourceConfiguration.class.equals(
@@ -105,6 +111,12 @@ public final class MigrationJobPreparer implements PipelineJobPreparer<Migration
                 jobItemContext.getJobId(), jobItemContext.getShardingItem(), jobItemContext.getInventoryTasks(), jobItemContext.getIncrementalTasks());
     }
     
+    /**
+     * 处理 {@code prepareAndCheckTargetWithLock} 时使用 {@link MigrationPrepareOperation}、{@link JobOffsetInfo}.
+     *
+     * @param jobItemContext 作业分片上下文
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void prepareAndCheckTargetWithLock(final MigrationJobItemContext jobItemContext) throws SQLException {
         MigrationJobConfiguration jobConfig = jobItemContext.getJobConfig();
         String jobId = jobConfig.getJobId();
@@ -125,6 +137,13 @@ public final class MigrationJobPreparer implements PipelineJobPreparer<Migration
         });
     }
     
+    /**
+     * 处理 {@code prepareAndCheckTarget} 时使用 {@link PipelineDataSourceCheckEngine}.
+     *
+     * @param jobItemContext 作业分片上下文
+     * @param contextManager 管理当前实例元数据和运行状态的上下文
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void prepareAndCheckTarget(final MigrationJobItemContext jobItemContext, final ContextManager contextManager) throws SQLException {
         if (jobItemContext.isSourceTargetDatabaseTheSame()) {
             prepareTarget(jobItemContext, contextManager);
@@ -136,6 +155,13 @@ public final class MigrationJobPreparer implements PipelineJobPreparer<Migration
         }
     }
     
+    /**
+     * 处理 {@code prepareTarget} 时使用 {@link PipelineJobDataSourcePreparer}、{@link PrepareTargetSchemasParameter}.
+     *
+     * @param jobItemContext 作业分片上下文
+     * @param contextManager 管理当前实例元数据和运行状态的上下文
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void prepareTarget(final MigrationJobItemContext jobItemContext, final ContextManager contextManager) throws SQLException {
         MigrationJobConfiguration jobConfig = jobItemContext.getJobConfig();
         DatabaseType targetDatabaseType = jobItemContext.getJobConfig().getTargetDatabaseType();
@@ -148,6 +174,12 @@ public final class MigrationJobPreparer implements PipelineJobPreparer<Migration
         preparer.prepareTargetTables(new PrepareTargetTablesParameter(createTableConfigs, dataSourceManager, sqlParserEngine, jobConfig.getTargetDatabaseName()));
     }
     
+    /**
+     * 校验失败的分支使用 {@code PrepareJobWithGetBinlogPositionException} 说明失败原因.
+     *
+     * @param jobItemContext 作业分片上下文
+     * @throws PrepareJobWithGetBinlogPositionException 命中方法体中的异常分支
+     */
     private void prepareIncremental(final MigrationJobItemContext jobItemContext) {
         MigrationTaskConfiguration taskConfig = jobItemContext.getTaskConfig();
         JobItemIncrementalTasksProgress initIncremental = null == jobItemContext.getInitProgress() ? null : jobItemContext.getInitProgress().getIncremental();
@@ -160,12 +192,22 @@ public final class MigrationJobPreparer implements PipelineJobPreparer<Migration
         }
     }
     
+    /**
+     * 处理 {@code initInventoryTasks} 时使用 {@link InventoryDumperContext}、{@link InventoryTaskSplitter}.
+     *
+     * @param jobItemContext 作业分片上下文
+     */
     private void initInventoryTasks(final MigrationJobItemContext jobItemContext) {
         InventoryDumperContext inventoryDumperContext = new InventoryDumperContext(jobItemContext.getTaskConfig().getDumperContext().getCommonContext());
         InventoryTaskSplitter inventoryTaskSplitter = new InventoryTaskSplitter(jobItemContext.getSourceDataSource(), inventoryDumperContext, jobItemContext.getTaskConfig().getImporterConfig());
         jobItemContext.getInventoryTasks().addAll(inventoryTaskSplitter.split(jobItemContext));
     }
     
+    /**
+     * 处理 {@code initIncrementalTasks} 时使用 {@link CreateIncrementalDumperParameter}、{@link SingleChannelConsumerImporter}.
+     *
+     * @param jobItemContext 作业分片上下文
+     */
     private void initIncrementalTasks(final MigrationJobItemContext jobItemContext) {
         MigrationTaskConfiguration taskConfig = jobItemContext.getTaskConfig();
         IncrementalDumperContext dumperContext = taskConfig.getDumperContext();

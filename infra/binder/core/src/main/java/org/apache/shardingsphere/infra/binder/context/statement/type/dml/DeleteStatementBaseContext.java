@@ -38,6 +38,7 @@ import java.util.LinkedList;
 import java.util.Map;
 
 /**
+ * SQL 绑定中的{@code DeleteStatementBaseContext}，保存语法解析得到的语句对象、{@code dataModificationBaseContexts}、{@code tablesContext}。
  * Delete statement base context.
  */
 @Getter
@@ -59,6 +60,13 @@ public final class DeleteStatementBaseContext implements SQLStatementContext {
         this(sqlStatement, null, null);
     }
     
+    /**
+     * 初始化 {@code tablesContext}，由 {@code TablesContext} 承担该对象内的相应职责.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param metaData 元数据
+     * @param currentDatabaseName 会话当前选用的数据库名
+     */
     public DeleteStatementBaseContext(final DeleteStatement sqlStatement, final ShardingSphereMetaData metaData, final String currentDatabaseName) {
         this.sqlStatement = sqlStatement;
         dataModificationBaseContexts = null != metaData && sqlStatement.getWith().isPresent()
@@ -76,6 +84,11 @@ public final class DeleteStatementBaseContext implements SQLStatementContext {
         return result;
     }
     
+    /**
+     * 处理 {@code getAllSimpleTableSegments} 时使用 {@link TableExtractor}.
+     *
+     * @return 结果集合，元素类型为 {@code SimpleTableSegment}
+     */
     private Collection<SimpleTableSegment> getAllSimpleTableSegments() {
         TableExtractor tableExtractor = new TableExtractor();
         tableExtractor.extractTablesFromDelete(sqlStatement);
@@ -94,6 +107,12 @@ public final class DeleteStatementBaseContext implements SQLStatementContext {
         return result;
     }
     
+    /**
+     * 取得别名和表片段映射.
+     *
+     * @param tableSegments 表片段集合
+     * @return 别名和表片段映射
+     */
     private Map<String, SimpleTableSegment> getAliasAndTableSegmentMap(final Collection<SimpleTableSegment> tableSegments) {
         Map<String, SimpleTableSegment> result = new HashMap<>(tableSegments.size(), 1F);
         for (SimpleTableSegment each : tableSegments) {

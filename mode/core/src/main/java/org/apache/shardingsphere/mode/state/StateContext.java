@@ -20,17 +20,24 @@ package org.apache.shardingsphere.mode.state;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
+ * 运行模式与元数据治理中的{@code StateContext}，保存{@code state}。
  * State context.
  */
 public final class StateContext {
     
     private final AtomicReference<ShardingSphereState> state;
     
+    /**
+     * 初始化 {@code state}，由 {@code AtomicReference<>} 承担该对象内的相应职责.
+     *
+     * @param state 状态
+     */
     public StateContext(final ShardingSphereState state) {
         this.state = new AtomicReference<>(state);
     }
     
     /**
+     * 取 {@code state.get} 的返回值作为本次调用结果。
      * Get state.
      *
      * @return state

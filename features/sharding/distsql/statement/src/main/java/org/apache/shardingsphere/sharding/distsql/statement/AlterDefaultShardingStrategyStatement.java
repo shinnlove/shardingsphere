@@ -23,6 +23,7 @@ import org.apache.shardingsphere.distsql.segment.AlgorithmSegment;
 import org.apache.shardingsphere.distsql.statement.type.rdl.rule.database.type.AlterRuleStatement;
 
 /**
+ * 数据分片中的{@code AlterDefaultShardingStrategyStatement}，保存{@code defaultType}、{@code strategyType}、{@code shardingColumn}。
  * Alter default sharding strategy statement.
  */
 @RequiredArgsConstructor

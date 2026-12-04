@@ -25,6 +25,7 @@ import org.apache.shardingsphere.proxy.backend.context.ProxyContext;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
+ * Proxy 前端协议中的{@code ConnectionLimitContext}，保存{@code activeConnections}。
  * Connection limit context.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -35,6 +36,7 @@ public final class ConnectionLimitContext {
     private final AtomicInteger activeConnections = new AtomicInteger();
     
     /**
+     * 返回当前保存的 {@code INSTANCE}。
      * Get instance of ConnectionLimitContext.
      *
      * @return instance of ConnectionLimitContext.
@@ -53,6 +55,7 @@ public final class ConnectionLimitContext {
     }
     
     /**
+     * 将调用交给 {@code activeConnections.decrementAndGet}。
      * Channel inactive state.
      */
     public void connectionInactive() {
@@ -69,6 +72,7 @@ public final class ConnectionLimitContext {
     }
     
     /**
+     * 由 {@link #connectionAllowed} 和 {@link #limitsMaxConnections} 复用该处理步骤。
      * Get connection limit size.
      *
      * @return limit size.

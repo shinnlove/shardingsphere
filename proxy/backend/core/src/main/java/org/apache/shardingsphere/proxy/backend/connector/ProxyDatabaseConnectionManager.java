@@ -56,6 +56,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
+ * Proxy 后端执行中的{@code ProxyDatabaseConnectionManager}，保存客户端连接会话、{@code cachedConnections}、{@code proxyBackendHandlers}。
  * Database connection manager of ShardingSphere-Proxy.
  */
 @RequiredArgsConstructor
@@ -63,6 +64,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 @Slf4j
 public final class ProxyDatabaseConnectionManager implements DatabaseConnectionManager<Connection> {
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
     private final Multimap<String, Connection> cachedConnections = LinkedHashMultimap.create();
@@ -86,6 +88,11 @@ public final class ProxyDatabaseConnectionManager implements DatabaseConnectionM
     private final Map<ShardingSphereRule, TransactionHook> transactionHooks = OrderedSPILoader.getServices(
             TransactionHook.class, ProxyContext.getInstance().getContextManager().getMetaDataContexts().getMetaData().getGlobalRuleMetaData().getRules());
     
+    /**
+     * 完成 {@code getConnections} 后返回 {@code result}.
+     *
+     * @see DatabaseConnectionManager#getConnections
+     */
     @Override
     public List<Connection> getConnections(final String databaseName, final String dataSourceName, final int connectionOffset, final int connectionSize,
                                            final ConnectionMode connectionMode) throws SQLException {
@@ -120,10 +127,23 @@ public final class ProxyDatabaseConnectionManager implements DatabaseConnectionM
         return result;
     }
     
+    /**
+     * 取得键.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param dataSourceName 数据源名称
+     * @return 键
+     */
     private String getKey(final String databaseName, final String dataSourceName) {
         return databaseName.toLowerCase() + "." + dataSourceName;
     }
     
+    /**
+     * {@code pendingReplayConnections}为空时提前结束本次处理.
+     *
+     * @param connections connections
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void replaySessionVariablesIfNecessary(final List<Connection> connections) throws SQLException {
         if (pendingReplayConnections.isEmpty()) {
             return;
@@ -159,6 +179,16 @@ public final class ProxyDatabaseConnectionManager implements DatabaseConnectionM
         }
     }
     
+    /**
+     * 上层入口见 {@link #getConnections}.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param dataSourceName 数据源名称
+     * @param connectionSize 连接大小
+     * @param connectionMode 连接模式
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private List<Connection> createNewConnections(final String databaseName, final String dataSourceName, final int connectionSize, final ConnectionMode connectionMode) throws SQLException {
         List<Connection> result = ProxyContext.getInstance().getBackendDataSource()
                 .getConnections(databaseName.toLowerCase(), dataSourceName, connectionSize, connectionMode, this::replayTransactionOptions);
@@ -171,6 +201,12 @@ public final class ProxyDatabaseConnectionManager implements DatabaseConnectionM
         return result;
     }
     
+    /**
+     * 由 {@link #replaySessionVariablesIfNecessary} 和 {@link #createNewConnections} 复用该处理步骤.
+     *
+     * @param connections connections
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void setSessionVariablesIfNecessary(final List<Connection> connections) throws SQLException {
         if (connectionSession.getRequiredSessionVariableRecorder().isEmpty() || connections.isEmpty()) {
             return;
@@ -191,6 +227,12 @@ public final class ProxyDatabaseConnectionManager implements DatabaseConnectionM
         }
     }
     
+    /**
+     * 由 {@link #setSessionVariablesIfNecessary} 和 {@link #resetSessionVariablesIfNecessary} 复用该处理步骤.
+     *
+     * @param databaseType 数据库方言类型
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<String> getReplayDatabaseType(final String databaseType) {
         DatabaseType protocolType = connectionSession.getProtocolType();
         DatabaseType trunkProtocolType = protocolType.getTrunkDatabaseType().orElse(protocolType);
@@ -224,6 +266,12 @@ public final class ProxyDatabaseConnectionManager implements DatabaseConnectionM
         }
     }
     
+    /**
+     * 重放事务选项.
+     *
+     * @param connection 数据库连接
+     * @throws SQLException 处理过程中抛出此异常
+     */
     @SuppressWarnings("MagicConstant")
     private void replayTransactionOptions(final Connection connection) throws SQLException {
         if (connectionSession.isReadOnly()) {
@@ -254,6 +302,7 @@ public final class ProxyDatabaseConnectionManager implements DatabaseConnectionM
     }
     
     /**
+     * 取得连接大小。
      * Get connection size.
      *
      * @return connection size
@@ -272,36 +321,40 @@ public final class ProxyDatabaseConnectionManager implements DatabaseConnectionM
     }
     
     /**
+     * 将调用交给 {@code proxyBackendHandlers.add}。
      * Add handler.
      *
-     * @param handler handler to be added
+     * @param handler 处理器 (handler to be added)
      */
     public void add(final ProxyBackendHandler handler) {
         proxyBackendHandlers.add(handler);
     }
     
     /**
+     * 将调用交给 {@code inUseProxyBackendHandlers.add}。
      * Mark a handler as in use.
      *
-     * @param handler handler to be marked
+     * @param handler 处理器 (handler to be marked)
      */
     public void markResourceInUse(final ProxyBackendHandler handler) {
         inUseProxyBackendHandlers.add(handler);
     }
     
     /**
+     * 将调用交给 {@code inUseProxyBackendHandlers.remove}。
      * Unmark a in use proxy backend handler.
      *
-     * @param handler proxy backend handler to be added
+     * @param handler 处理器 (proxy backend handler to be added)
      */
     public void unmarkResourceInUse(final ProxyBackendHandler handler) {
         inUseProxyBackendHandlers.remove(handler);
     }
     
     /**
+     * 对 {@code proxyBackendHandlers} 执行移除对应条目操作。
      * Remove proxy backend handler resource.
      *
-     * @param handler proxy backend handler to be removed
+     * @param handler 处理器 (proxy backend handler to be removed)
      */
     public void removeResource(final ProxyBackendHandler handler) {
         proxyBackendHandlers.remove(handler);
@@ -319,6 +372,7 @@ public final class ProxyDatabaseConnectionManager implements DatabaseConnectionM
     }
     
     /**
+     * 异常分支抛出 {@code BackendConnectionException}。
      * Close resources used in execution.
      *
      * @throws BackendConnectionException backend connection exception
@@ -417,6 +471,12 @@ public final class ProxyDatabaseConnectionManager implements DatabaseConnectionM
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #closeConnections}.
+     *
+     * @param connection 数据库连接
+     * @return 条件满足时返回 true
+     */
     private boolean isClosed(final Connection connection) {
         try {
             if (connection.isClosed()) {

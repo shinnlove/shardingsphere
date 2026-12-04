@@ -24,6 +24,7 @@ import org.apache.shardingsphere.infra.exception.internal.ShardingSphereInternal
 import java.util.Collection;
 
 /**
+ * 在 Proxy 后端执行 路径上报告 {@code BackendConnection} 错误。可从 {@link org.apache.shardingsphere.proxy.backend.connector.ProxyDatabaseConnectionManager#closeExecutionResources} 的构造位置查看触发条件。
  * Exception causes by backend connection.
  */
 @RequiredArgsConstructor

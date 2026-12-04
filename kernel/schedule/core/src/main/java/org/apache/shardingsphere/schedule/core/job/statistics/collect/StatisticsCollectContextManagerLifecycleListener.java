@@ -23,11 +23,17 @@ import org.apache.shardingsphere.mode.manager.listener.ContextManagerLifecycleLi
 import org.apache.shardingsphere.mode.manager.listener.ContextManagerLifecycleListenerModeRequired;
 
 /**
+ * 通过 {@link ContextManagerLifecycleListener} 服务描述文件注册的提供者。
  * Statistics collect context manager lifecycle listener.
  */
 @ContextManagerLifecycleListenerModeRequired("Cluster")
 public final class StatisticsCollectContextManagerLifecycleListener implements ContextManagerLifecycleListener {
     
+    /**
+     * 在此实现中调用 {@code getType}.
+     *
+     * @see ContextManagerLifecycleListener#onInitialized
+     */
     @Override
     public void onInitialized(final ContextManager contextManager) {
         if (InstanceType.PROXY == contextManager.getComputeNodeInstanceContext().getInstance().getMetaData().getType()) {
@@ -35,6 +41,11 @@ public final class StatisticsCollectContextManagerLifecycleListener implements C
         }
     }
     
+    /**
+     * 在此实现中调用 {@code destroy}.
+     *
+     * @see ContextManagerLifecycleListener#onDestroyed
+     */
     @Override
     public void onDestroyed(final ContextManager contextManager) {
         new StatisticsCollectJobWorker().destroy();

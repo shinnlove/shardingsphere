@@ -29,6 +29,7 @@ import java.sql.SQLException;
 import java.sql.Types;
 
 /**
+ * 数据库方言适配中的{@code ResultSetMapper}，保存{@code dialectResultSetMapper}、{@code timeResultSet}、{@code timeValueReader}。
  * Result set mapper.
  */
 public final class ResultSetMapper {
@@ -110,10 +111,11 @@ public final class ResultSetMapper {
     }
     
     /**
+     * 取得时间值。
      * Read a TIME value, retaining {@code null} for SQL {@code NULL}.
      *
-     * @param resultSet result set
-     * @param columnIndex column index
+     * @param resultSet JDBC 结果集 (result set)
+     * @param columnIndex 列下标 (column index)
      * @return TIME value, or {@code null} for SQL {@code NULL}
      * @throws SQLException SQL exception
      */

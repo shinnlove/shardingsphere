@@ -30,6 +30,7 @@ import org.apache.shardingsphere.infra.util.yaml.YamlEngine;
 import java.util.Optional;
 
 /**
+ * 由 {@link PipelineJobManager#resume} 构造。
  * Pipeline job item manager.
  * 
  * @param <T> type of pipeline job item progress
@@ -45,11 +46,12 @@ public final class PipelineJobItemManager<T extends PipelineJobItemProgress> {
     }
     
     /**
+     * 更新状态。
      * Update job item status.
      *
-     * @param jobId job id
-     * @param shardingItem sharding item
-     * @param status status
+     * @param jobId 作业标识 (job id)
+     * @param shardingItem 分片条目 (sharding item)
+     * @param status 状态 (status)
      */
     public void updateStatus(final String jobId, final int shardingItem, final JobStatus status) {
         Optional<T> jobItemProgress = getProgress(jobId, shardingItem);
@@ -63,10 +65,11 @@ public final class PipelineJobItemManager<T extends PipelineJobItemProgress> {
     }
     
     /**
+     * 取得进度。
      * Get job item progress.
      *
-     * @param jobId job id
-     * @param shardingItem sharding item
+     * @param jobId 作业标识 (job id)
+     * @param shardingItem 分片条目 (sharding item)
      * @return job item progress
      */
     public Optional<T> getProgress(final String jobId, final int shardingItem) {
@@ -75,9 +78,10 @@ public final class PipelineJobItemManager<T extends PipelineJobItemProgress> {
     }
     
     /**
+     * 持久化进度。
      * Persist job item progress.
      *
-     * @param jobItemContext job item context
+     * @param jobItemContext 作业分片上下文 (job item context)
      */
     public void persistProgress(final PipelineJobItemContext jobItemContext) {
         PipelineAPIFactory.getPipelineGovernanceFacade(PipelineJobIdUtils.parseContextKey(jobItemContext.getJobId()))
@@ -85,15 +89,22 @@ public final class PipelineJobItemManager<T extends PipelineJobItemProgress> {
     }
     
     /**
+     * 更新进度。
      * Update job item progress.
      *
-     * @param jobItemContext job item context
+     * @param jobItemContext 作业分片上下文 (job item context)
      */
     public void updateProgress(final PipelineJobItemContext jobItemContext) {
         PipelineAPIFactory.getPipelineGovernanceFacade(PipelineJobIdUtils.parseContextKey(jobItemContext.getJobId()))
                 .getJobItemFacade().getProcess().update(jobItemContext.getJobId(), jobItemContext.getShardingItem(), convertProgressYamlContent(jobItemContext));
     }
     
+    /**
+     * 由 {@link #persistProgress} 和 {@link #updateProgress} 复用该处理步骤.
+     *
+     * @param jobItemContext 作业分片上下文
+     * @return {@code String} 类型的结果
+     */
     @SuppressWarnings("unchecked")
     private String convertProgressYamlContent(final PipelineJobItemContext jobItemContext) {
         return YamlEngine.marshal(swapper.swapToYamlConfiguration((T) jobItemContext.toProgress()));

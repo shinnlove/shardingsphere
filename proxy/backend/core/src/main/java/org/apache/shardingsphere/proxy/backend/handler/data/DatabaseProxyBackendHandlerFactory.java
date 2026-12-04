@@ -33,16 +33,18 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.Do
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.SelectStatement;
 
 /**
+ * 从 {@link #newInstance} 可进入Proxy 后端执行的处理逻辑。
  * Database proxy backend handler factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class DatabaseProxyBackendHandlerFactory {
     
     /**
+     * 本方法包含 {@link UpdateResponseHeader}、{@link UnicastDatabaseProxyBackendHandler} 的构造逻辑。
      * New instance of database proxy backend handler.
      *
-     * @param queryContext query context
-     * @param connectionSession connection session
+     * @param queryContext 本次查询的语句、实参及连接上下文 (query context)
+     * @param connectionSession 客户端连接会话 (connection session)
      * @param preferPreparedStatement use prepared statement as possible
      * @return created instance
      */

@@ -31,12 +31,14 @@ import java.util.Map;
 import java.util.jar.JarFile;
 
 /**
+ * 从 {@link #create} 可进入Agent 插件的处理逻辑。
  * Agent builder factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class AgentBuilderFactory {
     
     /**
+     * 本方法包含 {@link AgentJunction}、{@link AgentTransformer} 的构造逻辑。
      * Create agent builder.
      *
      * @param pluginConfigs plugin configurations

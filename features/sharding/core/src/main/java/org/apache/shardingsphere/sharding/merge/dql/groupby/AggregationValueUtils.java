@@ -32,15 +32,17 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 
 /**
+ * 从 {@link #getValue} 可进入数据分片的处理逻辑。
  * Aggregation value utilities.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 final class AggregationValueUtils {
     
     /**
+     * 取得值。
      * Read an aggregation value, preserving SQL {@code NULL}.
      *
-     * @param queryResult query result
+     * @param queryResult 单个查询结果 (query result)
      * @param aggregationProjection aggregation projection
      * @return aggregation value, or {@code null} for SQL {@code NULL}
      * @throws SQLException SQL exception

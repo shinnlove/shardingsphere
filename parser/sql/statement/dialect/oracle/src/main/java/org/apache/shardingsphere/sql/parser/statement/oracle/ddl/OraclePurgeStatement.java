@@ -24,6 +24,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.generic.table
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
+ * 表示 {@code PURGE} 的语句模型。解析结果中的{@code table}、{@code index} 由这个节点保存。
  * Purge statement for Oracle.
  */
 @Getter
@@ -33,6 +34,13 @@ public final class OraclePurgeStatement extends DDLStatement {
     
     private final IndexSegment index;
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param table 表
+     * @param index 下标
+     */
     public OraclePurgeStatement(final DatabaseType databaseType, final SimpleTableSegment table, final IndexSegment index) {
         super(databaseType);
         this.table = table;

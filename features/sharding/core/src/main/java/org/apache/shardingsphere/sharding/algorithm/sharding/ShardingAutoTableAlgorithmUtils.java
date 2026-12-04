@@ -26,6 +26,7 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
+ * 从 {@link #findMatchedTargetName} 可进入数据分片的处理逻辑。
  * Sharding auto table algorithm utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

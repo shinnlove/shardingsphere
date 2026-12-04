@@ -23,12 +23,21 @@ import org.apache.shardingsphere.infra.metadata.database.schema.QualifiedTable;
 import java.sql.SQLException;
 
 /**
+ * 在 数据管道 路径上报告 {@code SplitPipelineJobByUniqueKey} 错误。可从
+ * {@link org.apache.shardingsphere.data.pipeline.core.preparer.inventory.calculator.InventoryRecordsCountCalculator#getTableRecordsCount} 的构造位置查看触发条件。
  * Split pipeline job by unique key exception.
  */
 public final class SplitPipelineJobByUniqueKeyException extends PipelineJobException {
     
     private static final long serialVersionUID = -7804078676439253443L;
     
+    /**
+     * 以 {@code XOpenSQLState.GENERAL_ERROR} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param qualifiedTable qualified table
+     * @param uniqueKey 唯一键
+     * @param cause cause
+     */
     public SplitPipelineJobByUniqueKeyException(final QualifiedTable qualifiedTable, final String uniqueKey, final SQLException cause) {
         super(XOpenSQLState.GENERAL_ERROR, 4, String.format("Can not split by unique key '%s' for table '%s'.", uniqueKey, qualifiedTable.format()), cause);
     }

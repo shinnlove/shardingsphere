@@ -25,12 +25,14 @@ import org.apache.shardingsphere.sqlfederation.compiler.SQLFederationExecutionPl
 import org.apache.shardingsphere.sqlfederation.config.SQLFederationCacheOption;
 
 /**
+ * 从 {@link #build} 可进入联邦查询的处理逻辑。
  * Execution plan cache builder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ExecutionPlanCacheBuilder {
     
     /**
+     * 在处理过程中构造 {@link ExecutionPlanCacheLoader}。
      * Build execution plan cache.
      *
      * @param executionPlanCache execution plan cache option

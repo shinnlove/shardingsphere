@@ -26,6 +26,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.column.Co
 import java.util.Optional;
 
 /**
+ * SQL 解析中的{@code IndexOrderByItemSegment}，保存列下标、{@code boundColumn}。
  * Order by item segment for index.
  */
 @Getter
@@ -42,6 +43,7 @@ public final class IndexOrderByItemSegment extends OrderByItemSegment {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get bound column.
      *
      * @return bound column

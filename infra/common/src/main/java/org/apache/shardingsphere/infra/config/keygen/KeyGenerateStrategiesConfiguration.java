@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.infra.config.keygen;
 
 /**
+ * 定义 扩展契约。可从实现 {@link org.apache.shardingsphere.infra.config.keygen.impl.ColumnKeyGenerateStrategiesRuleConfiguration} 进入具体处理。
  * Key generate strategies configuration.
  */
 public interface KeyGenerateStrategiesConfiguration {
@@ -30,6 +31,7 @@ public interface KeyGenerateStrategiesConfiguration {
     String getKeyGenerateType();
     
     /**
+     * 取得主键生成器名称。
      * Get key generator name.
      *
      * @return key generator name

@@ -25,6 +25,7 @@ import org.apache.shardingsphere.infra.executor.sql.prepare.driver.jdbc.Statemen
 import java.sql.Connection;
 
 /**
+ * 定义 物理 SQL 执行中的扩展契约。可从实现 {@link StatementExecutionUnitBuilder} 进入具体处理。
  * JDBC execution unit builder.
  */
 public interface JDBCExecutionUnitBuilder extends SQLExecutionUnitBuilder<JDBCExecutionUnit, ExecutorJDBCStatementManager, Connection, StatementOption> {

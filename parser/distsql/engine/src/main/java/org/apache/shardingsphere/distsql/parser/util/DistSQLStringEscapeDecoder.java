@@ -21,15 +21,17 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
+ * 从 {@link #decode} 可进入DistSQL的处理逻辑。
  * DistSQL string escape decoder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class DistSQLStringEscapeDecoder {
     
     /**
+     * 满足 {@code !value.contains("\\")}时返回 {@code value}。
      * Decode standard escapes.
      *
-     * @param value value to be decoded
+     * @param value 值 (value to be decoded)
      * @return decoded value
      */
     public static String decode(final String value) {
@@ -64,6 +66,13 @@ public final class DistSQLStringEscapeDecoder {
         return result.toString();
     }
     
+    /**
+     * 上层入口见 {@link #decode}.
+     *
+     * @param value 值
+     * @param result 结果
+     * @return 条件满足时返回 true
+     */
     private static boolean appendStandardEscape(final char value, final StringBuilder result) {
         switch (value) {
             case 'b':

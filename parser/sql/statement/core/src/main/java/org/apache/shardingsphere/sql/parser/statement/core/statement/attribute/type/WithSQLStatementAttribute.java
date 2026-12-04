@@ -22,6 +22,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.generic.WithS
 import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.SQLStatementAttribute;
 
 /**
+ * SQL 解析中的{@code WithSQLStatementAttribute}，保存{@code with}。
  * With SQL statement attribute.
  */
 @RequiredArgsConstructor
@@ -30,6 +31,7 @@ public final class WithSQLStatementAttribute implements SQLStatementAttribute {
     private final WithSegment with;
     
     /**
+     * 最终按 {@code null != with} 判断。
      * Whether to contain with.
      *
      * @return contains with or not

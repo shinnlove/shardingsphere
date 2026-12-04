@@ -20,6 +20,7 @@ package org.apache.shardingsphere.data.pipeline.mysql.ingest.incremental.binlog.
 import java.io.Serializable;
 
 /**
+ * 定义 数据管道中的扩展契约。可从实现 {@link org.apache.shardingsphere.data.pipeline.mysql.ingest.incremental.binlog.data.unsigned.impl.MySQLBinlogUnsignedIntHandler} 进入具体处理。
  * MySQL binlog unsigned number handler.
  * 
  * @param <T> type of value

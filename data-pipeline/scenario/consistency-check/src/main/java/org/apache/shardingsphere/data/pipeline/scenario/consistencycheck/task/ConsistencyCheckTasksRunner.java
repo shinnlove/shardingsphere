@@ -50,6 +50,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.scenario.consistencycheck.ConsistencyCheckJobExecutorCallback#buildTasksRunner} 构造。调用方可通过 {@link PipelineTasksRunner} 的契约使用该实现。
  * Consistency check tasks runner.
  */
 @Slf4j
@@ -76,6 +77,11 @@ public final class ConsistencyCheckTasksRunner implements PipelineTasksRunner {
     
     private final AtomicReference<PipelineDataConsistencyChecker> consistencyChecker = new AtomicReference<>();
     
+    /**
+     * 初始化 {@code checkExecutor}，由 {@code CheckPipelineLifecycleRunnable} 承担该对象内的相应职责.
+     *
+     * @param jobItemContext 作业分片上下文
+     */
     public ConsistencyCheckTasksRunner(final ConsistencyCheckJobItemContext jobItemContext) {
         this.jobItemContext = jobItemContext;
         checkJobConfig = jobItemContext.getJobConfig();
@@ -84,6 +90,11 @@ public final class ConsistencyCheckTasksRunner implements PipelineTasksRunner {
         checkExecutor = new CheckPipelineLifecycleRunnable();
     }
     
+    /**
+     * 满足 {@code jobItemContext.isStopping()}时提前结束本次处理.
+     *
+     * @see PipelineTasksRunner#start
+     */
     @Override
     public void start() {
         if (jobItemContext.isStopping()) {
@@ -95,14 +106,25 @@ public final class ConsistencyCheckTasksRunner implements PipelineTasksRunner {
         PipelineExecuteEngine.trigger(Collections.singletonList(future), new CheckExecuteCallback());
     }
     
+    /**
+     * 此方法实现 {@link PipelineTasksRunner#stop} 定义的契约.
+     */
     @Override
     public void stop() {
         jobItemContext.setStopping(true);
         checkExecutor.stop();
     }
     
+    /**
+     * 扩展 {@link AbstractPipelineLifecycleRunnable}，提供 {@code CheckPipelineLifecycleRunnable} 的专用实现.
+     */
     private class CheckPipelineLifecycleRunnable extends AbstractPipelineLifecycleRunnable {
         
+        /**
+         * 处理 {@code runBlocking} 时使用 {@link PipelineJobConfigurationManager}、{@link TransmissionProcessContext}.
+         *
+         * @see AbstractPipelineLifecycleRunnable#runBlocking
+         */
         @SuppressWarnings("unchecked")
         @Override
         protected void runBlocking() {
@@ -127,6 +149,9 @@ public final class ConsistencyCheckTasksRunner implements PipelineTasksRunner {
             }
         }
         
+        /**
+         * 此方法实现 {@link AbstractPipelineLifecycleRunnable#doStop} 定义的契约.
+         */
         @Override
         protected void doStop() {
             PipelineDataConsistencyChecker checker = consistencyChecker.get();
@@ -136,8 +161,14 @@ public final class ConsistencyCheckTasksRunner implements PipelineTasksRunner {
         }
     }
     
+    /**
+     * 扩展 {@link ExecuteCallback}，提供 {@code CheckExecuteCallback} 的专用实现.
+     */
     private class CheckExecuteCallback implements ExecuteCallback {
         
+        /**
+         * 此方法实现 {@link ExecuteCallback#onSuccess} 定义的契约.
+         */
         @Override
         public void onSuccess() {
             if (jobItemContext.isStopping()) {
@@ -156,6 +187,9 @@ public final class ConsistencyCheckTasksRunner implements PipelineTasksRunner {
             jobManager.stop(checkJobId);
         }
         
+        /**
+         * 此方法实现 {@link ExecuteCallback#onFailure} 定义的契约.
+         */
         @Override
         public void onFailure(final Throwable throwable) {
             PipelineDataConsistencyChecker checker = consistencyChecker.get();

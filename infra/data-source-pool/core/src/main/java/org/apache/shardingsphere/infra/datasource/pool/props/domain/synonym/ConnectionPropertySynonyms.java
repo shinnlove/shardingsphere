@@ -24,6 +24,7 @@ import java.util.HashSet;
 import java.util.Map;
 
 /**
+ * 扩展 {@link PropertySynonyms}，提供 {@code ConnectionPropertySynonyms} 的专用实现。
  * Connection property synonyms.
  */
 @EqualsAndHashCode(callSuper = true)

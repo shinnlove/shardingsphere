@@ -33,6 +33,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 数据分片中的{@code ShardingIndexReviser}，保存逻辑表的分片拓扑。
  * Sharding index reviser.
  */
 @RequiredArgsConstructor
@@ -40,6 +41,11 @@ public final class ShardingIndexReviser implements IndexReviser<ShardingRule> {
     
     private final ShardingTable shardingTable;
     
+    /**
+     * 满足 {@code shardingTable.getActualDataNodes().isEmpty()}时返回 {@code Optional.empty()}.
+     *
+     * @see IndexReviser#revise
+     */
     @Override
     public Optional<IndexMetaData> revise(final String tableName, final IndexMetaData originalMetaData, final Collection<TableMetaData> originalTableMetaDataList,
                                           final Collection<TableMetaData> indexNameRecoveryCandidateTables, final ShardingRule rule) {
@@ -54,6 +60,14 @@ public final class ShardingIndexReviser implements IndexReviser<ShardingRule> {
         return Optional.of(result);
     }
     
+    /**
+     * 上层入口见 {@link #revise}.
+     *
+     * @param originalMetaData 原始元数据
+     * @param originalTableMetaDataList 原始表元数据列表
+     * @param indexNameRecoveryCandidateTables index name recovery candidate tables
+     * @return 结果
+     */
     private Collection<String> findCandidateLogicIndexNames(final IndexMetaData originalMetaData, final Collection<TableMetaData> originalTableMetaDataList,
                                                             final Collection<TableMetaData> indexNameRecoveryCandidateTables) {
         Collection<String> result = new LinkedHashSet<>();
@@ -71,6 +85,12 @@ public final class ShardingIndexReviser implements IndexReviser<ShardingRule> {
         return result;
     }
     
+    /**
+     * 完成 {@code findCandidateLogicIndexNames} 后返回 {@code result}.
+     *
+     * @param tableMetaData 表元数据
+     * @return 结果
+     */
     private Collection<String> findCandidateLogicIndexNames(final TableMetaData tableMetaData) {
         Collection<String> result = new LinkedHashSet<>();
         for (IndexMetaData each : tableMetaData.getIndexes()) {

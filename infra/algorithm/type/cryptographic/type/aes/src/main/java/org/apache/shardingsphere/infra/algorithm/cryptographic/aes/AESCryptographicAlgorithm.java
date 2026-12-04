@@ -31,17 +31,28 @@ import java.security.GeneralSecurityException;
 import java.util.Properties;
 
 /**
+ * 通过 {@link CryptographicAlgorithm} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "AES"}。
  * AES cryptographic algorithm.
  */
 public final class AESCryptographicAlgorithm implements CryptographicAlgorithm {
     
     private CryptographicPropertiesProvider propsProvider;
     
+    /**
+     * 从配置属性初始化本实现需要的运行参数.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#init
+     */
     @Override
     public void init(final Properties props) {
         propsProvider = TypedSPILoader.getService(CryptographicPropertiesProvider.class, "DEFAULT", props);
     }
     
+    /**
+     * {@code plainValue}为空时返回 {@code null}.
+     *
+     * @see CryptographicAlgorithm#encrypt
+     */
     @HighFrequencyInvocation
     @SneakyThrows(GeneralSecurityException.class)
     @Override
@@ -52,6 +63,11 @@ public final class AESCryptographicAlgorithm implements CryptographicAlgorithm {
         return getCipher(Cipher.ENCRYPT_MODE).doFinal(CryptographicAlgorithmValueUtils.convertToBytes(plainValue, cryptographicContext));
     }
     
+    /**
+     * {@code cipherValue}为空时返回 {@code null}.
+     *
+     * @see CryptographicAlgorithm#decrypt
+     */
     @HighFrequencyInvocation
     @SneakyThrows(GeneralSecurityException.class)
     @Override
@@ -63,6 +79,13 @@ public final class AESCryptographicAlgorithm implements CryptographicAlgorithm {
         return CryptographicAlgorithmValueUtils.convertToPlainValue(result, cryptographicContext);
     }
     
+    /**
+     * 由 {@link #encrypt} 和 {@link #decrypt} 复用该处理步骤.
+     *
+     * @param decryptMode decrypt mode
+     * @return 结果
+     * @throws GeneralSecurityException 处理过程中抛出此异常
+     */
     @HighFrequencyInvocation
     private Cipher getCipher(final int decryptMode) throws GeneralSecurityException {
         Cipher result = Cipher.getInstance(getType());
@@ -70,6 +93,11 @@ public final class AESCryptographicAlgorithm implements CryptographicAlgorithm {
         return result;
     }
     
+    /**
+     * 此实现的类型标识为 {@code "AES"}.
+     *
+     * @see org.apache.shardingsphere.infra.algorithm.core.ShardingSphereAlgorithm#getType
+     */
     @Override
     public String getType() {
         return "AES";

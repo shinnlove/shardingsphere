@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import java.util.List;
 
 /**
+ * {@code SQLTranslatorContext}，保存SQL、参数列表。
  * SQL translator context.
  */
 @RequiredArgsConstructor
@@ -31,5 +32,6 @@ public class SQLTranslatorContext {
     
     private final String sql;
     
+    /** 参数列表.  */
     private final List<Object> parameters;
 }

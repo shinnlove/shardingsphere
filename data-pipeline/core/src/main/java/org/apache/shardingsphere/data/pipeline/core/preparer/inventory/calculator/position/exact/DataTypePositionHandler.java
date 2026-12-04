@@ -25,6 +25,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 /**
+ * 定义 数据管道中的扩展契约。可从实现 {@link BinaryPositionHandler} 进入具体处理。
  * Data type position handler.
  *
  * @param <T> data type
@@ -32,21 +33,23 @@ import java.sql.SQLException;
 public interface DataTypePositionHandler<T> {
     
     /**
+     * 读取列值。
      * Read column value from result set.
      *
-     * @param resultSet result set
-     * @param columnIndex column index
+     * @param resultSet JDBC 结果集 (result set)
+     * @param columnIndex 列下标 (column index)
      * @return column value
      * @throws SQLException SQL exception
      */
     T readColumnValue(ResultSet resultSet, int columnIndex) throws SQLException;
     
     /**
+     * 设置预编译语句值。
      * Set prepared statement value.
      *
-     * @param preparedStatement prepared statement
-     * @param parameterIndex parameter index
-     * @param value value
+     * @param preparedStatement 预编译语句 (prepared statement)
+     * @param parameterIndex 参数位置 (parameter index)
+     * @param value 值 (value)
      * @throws SQLException SQL exception
      */
     void setPreparedStatementValue(PreparedStatement preparedStatement, int parameterIndex, T value) throws SQLException;

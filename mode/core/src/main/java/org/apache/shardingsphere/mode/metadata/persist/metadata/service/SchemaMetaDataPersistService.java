@@ -30,6 +30,7 @@ import java.util.Collections;
 import java.util.stream.Collectors;
 
 /**
+ * 运行模式与元数据治理中的{@code SchemaMetaDataPersistService}，保存持久化仓库、{@code tableMetaDataPersistService}、{@code viewMetaDataPersistService}。
  * Schema meta data persist service.
  */
 @RequiredArgsConstructor
@@ -42,30 +43,33 @@ public final class SchemaMetaDataPersistService {
     private final ViewMetaDataPersistService viewMetaDataPersistService;
     
     /**
+     * 将调用交给 {@code repository.persist}。
      * Add schema.
      *
-     * @param databaseName database name
-     * @param schemaName to be added schema name
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param schemaName Schema 名称 (to be added schema name)
      */
     public void add(final String databaseName, final String schemaName) {
         repository.persist(NodePathGenerator.toPath(new SchemaMetaDataNodePath(databaseName, schemaName)), "");
     }
     
     /**
+     * 将调用交给 {@code repository.delete}。
      * Drop schema.
      *
-     * @param databaseName database name
-     * @param schemaName to be dropped schema name
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param schemaName Schema 名称 (to be dropped schema name)
      */
     public void drop(final String databaseName, final String schemaName) {
         repository.delete(NodePathGenerator.toPath(new SchemaMetaDataNodePath(databaseName, schemaName)));
     }
     
     /**
+     * 处理 {@code alterByRefresh} 时使用 {@link ShardingSphereSchema}。
      * Alter schema by refresh.
      *
-     * @param databaseName to be altered database name
-     * @param schema to be altered schema
+     * @param databaseName 逻辑数据库名称 (to be altered database name)
+     * @param schema Schema (to be altered schema)
      */
     public void alterByRefresh(final String databaseName, final ShardingSphereSchema schema) {
         String schemaName = schema.getName();
@@ -78,10 +82,11 @@ public final class SchemaMetaDataPersistService {
     }
     
     /**
+     * 本方法包含 {@link SchemaMetaDataNodePath}、{@link ShardingSphereSchema} 的构造逻辑。
      * Load schemas.
      *
-     * @param databaseName database name
-     * @param protocolType protocol type
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param protocolType 对外使用的数据库协议类型 (protocol type)
      * @return schemas
      */
     public Collection<ShardingSphereSchema> load(final String databaseName, final DatabaseType protocolType) {

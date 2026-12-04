@@ -31,6 +31,7 @@ import java.util.LinkedList;
 import java.util.concurrent.CompletableFuture;
 
 /**
+ * 数据管道中的{@code IncrementalTask}，保存{@code taskId}、{@code incrementalExecuteEngine}、{@code dumper}。
  * Incremental task.
  */
 @RequiredArgsConstructor
@@ -49,6 +50,11 @@ public final class IncrementalTask implements PipelineTask {
     @Getter
     private final IncrementalTaskProgress taskProgress;
     
+    /**
+     * 处理 {@code start} 时使用 {@link TaskExecuteCallback}.
+     *
+     * @see PipelineTask#start
+     */
     @Override
     public Collection<CompletableFuture<?>> start() {
         taskProgress.getIncrementalTaskDelay().setLatestActiveTimeMillis(System.currentTimeMillis());
@@ -60,6 +66,9 @@ public final class IncrementalTask implements PipelineTask {
         return result;
     }
     
+    /**
+     * 此方法实现 {@link PipelineTask#stop} 定义的契约.
+     */
     @Override
     public void stop() {
         dumper.stop();

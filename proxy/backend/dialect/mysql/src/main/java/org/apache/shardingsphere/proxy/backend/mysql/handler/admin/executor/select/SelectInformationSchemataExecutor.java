@@ -43,6 +43,8 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.backend.mysql.handler.admin.factory.schema.type.MySQLSchemataQueryExecutorFactory#newInstance} 构造。调用方可通过 {@link DatabaseMetaDataExecutor}
+ *  的契约使用该实现。
  * Select information schemata executor.
  */
 public final class SelectInformationSchemataExecutor extends DatabaseMetaDataExecutor {
@@ -74,6 +76,11 @@ public final class SelectInformationSchemataExecutor extends DatabaseMetaDataExe
         this.sqlStatement = sqlStatement;
     }
     
+    /**
+     * 对 {@code EMPTY_DATABASES} 执行清空已有条目操作.
+     *
+     * @see DatabaseMetaDataExecutor#getDatabases
+     */
     @Override
     protected Collection<ShardingSphereDatabase> getDatabases(final ConnectionSession connectionSession, final ShardingSphereMetaData metaData) {
         AuthorityChecker authorityChecker = new AuthorityChecker(metaData.getGlobalRuleMetaData().getSingleRule(AuthorityRule.class), connectionSession.getConnectionContext().getGrantee());
@@ -95,6 +102,11 @@ public final class SelectInformationSchemataExecutor extends DatabaseMetaDataExe
         }
     }
     
+    /**
+     * 取得默认行数据.
+     *
+     * @return 默认行数据
+     */
     private Map<String, String> getDefaultRowData() {
         Collection<ProjectionSegment> projections = sqlStatement.getProjections().getProjections();
         return projections.stream().anyMatch(ShorthandProjectionSegment.class::isInstance)
@@ -111,6 +123,12 @@ public final class SelectInformationSchemataExecutor extends DatabaseMetaDataExe
         return projections.stream().filter(each -> each.getClass().isAssignableFrom(ColumnProjectionSegment.class)).map(ColumnProjectionSegment.class::cast).collect(Collectors.toList());
     }
     
+    /**
+     * 上层入口见 {@link #getDefaultRowData}.
+     *
+     * @param projections projections
+     * @return 结果
+     */
     private Map<String, String> getDefaultRowsFromColumnProjections(final Collection<ColumnProjectionSegment> projections) {
         Map<String, String> result = new LinkedHashMap<>(projections.size(), 1F);
         for (ColumnProjectionSegment each : projections) {
@@ -127,6 +145,9 @@ public final class SelectInformationSchemataExecutor extends DatabaseMetaDataExe
         return result;
     }
     
+    /**
+     * 此方法实现 {@link DatabaseMetaDataExecutor#preProcess} 定义的契约.
+     */
     @Override
     protected void preProcess(final ShardingSphereDatabase database, final Map<String, Object> rows, final Map<String, String> alias) throws SQLException {
         if (!rowsUpdated) {
@@ -144,6 +165,11 @@ public final class SelectInformationSchemataExecutor extends DatabaseMetaDataExe
         }
     }
     
+    /**
+     * 更新数据行.
+     *
+     * @param rows 数据行
+     */
     private void updateRows(final Map<String, Object> rows) {
         Map<String, String> newRow = rows.keySet().stream().collect(Collectors.toMap(each -> each, each -> "", (oldValue, currentValue) -> oldValue, LinkedHashMap::new));
         List<Map<String, Object>> newRows = new LinkedList<>();
@@ -157,6 +183,13 @@ public final class SelectInformationSchemataExecutor extends DatabaseMetaDataExe
         getRows().addAll(newRows);
     }
     
+    /**
+     * 满足 {@code !storageUnit.isPresent()}时返回 {@code Optional.empty()}.
+     *
+     * @param resourceMetaData 存储资源元数据
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Optional<String> findCatalog(final ResourceMetaData resourceMetaData) throws SQLException {
         Optional<StorageUnit> storageUnit = resourceMetaData.getStorageUnits().values().stream().findFirst();
         if (!storageUnit.isPresent()) {
@@ -167,6 +200,11 @@ public final class SelectInformationSchemataExecutor extends DatabaseMetaDataExe
         }
     }
     
+    /**
+     * 在此实现中调用 {@code removeDuplicatedRow}.
+     *
+     * @see DatabaseMetaDataExecutor#postProcess
+     */
     @Override
     protected void postProcess() {
         removeDuplicatedRow();

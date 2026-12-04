@@ -37,11 +37,17 @@ import java.util.List;
 import java.util.function.BiFunction;
 
 /**
+ * 从 {@link #createHandlers} 可进入MCP 服务的处理逻辑。
  * Core resource handlers.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 final class CoreResourceHandlers {
     
+    /**
+     * 处理 {@code createHandlers} 时使用 {@link GovernanceMetadataQueryService}.
+     *
+     * @return 结果
+     */
     static Collection<MCPResourceHandler<?>> createHandlers() {
         Collection<MCPResourceHandler<?>> result = new LinkedList<>();
         GovernanceMetadataQueryService governanceMetadataQueryService = new GovernanceMetadataQueryService();
@@ -52,6 +58,11 @@ final class CoreResourceHandlers {
         return result;
     }
     
+    /**
+     * 处理 {@code addTopLevelHandlers} 时使用 {@link ServerCapabilitiesHandler}、{@link ServerGuidanceHandler}.
+     *
+     * @param result 结果
+     */
     private static void addTopLevelHandlers(final Collection<MCPResourceHandler<?>> result) {
         result.add(new ServerCapabilitiesHandler());
         result.add(new ServerGuidanceHandler());
@@ -60,6 +71,11 @@ final class CoreResourceHandlers {
         result.add(new DatabaseCapabilitiesHandler());
     }
     
+    /**
+     * 上层入口见 {@link #createHandlers}.
+     *
+     * @param result 结果
+     */
     private static void addDatabaseHandlers(final Collection<MCPResourceHandler<?>> result) {
         result.add(createMetadataResourceHandler(
                 "shardingsphere://databases",
@@ -70,6 +86,12 @@ final class CoreResourceHandlers {
                         .map(CoreResourceHandlers::createSingletonList).orElse(Collections.emptyList())));
     }
     
+    /**
+     * 上层入口见 {@link #createHandlers}.
+     *
+     * @param result 结果
+     * @param governanceMetadataQueryService governance metadata query service
+     */
     private static void addGovernanceMetadataHandlers(final Collection<MCPResourceHandler<?>> result, final GovernanceMetadataQueryService governanceMetadataQueryService) {
         result.add(createMetadataResourceHandler(
                 "shardingsphere://databases/{database}/storage-units",
@@ -94,6 +116,11 @@ final class CoreResourceHandlers {
                 (requestContext, uriVariables) -> governanceMetadataQueryService.queryDefaultSingleTableStorageUnit(requestContext.getQueryFacade(), uriVariables.getValue("database"))));
     }
     
+    /**
+     * 上层入口见 {@link #createHandlers}.
+     *
+     * @param result 结果
+     */
     private static void addSchemaMetadataHandlers(final Collection<MCPResourceHandler<?>> result) {
         result.add(createMetadataResourceHandler(
                 "shardingsphere://databases/{database}/schemas",
@@ -155,10 +182,23 @@ final class CoreResourceHandlers {
                         .map(CoreResourceHandlers::createSingletonList).orElse(Collections.emptyList())));
     }
     
+    /**
+     * 取 {@code Collections.singletonList} 的返回值作为本次调用结果.
+     *
+     * @param metadata 元数据
+     * @return 结果集合，元素类型为 {@code ?}
+     */
     private static List<?> createSingletonList(final Object metadata) {
         return Collections.singletonList(metadata);
     }
     
+    /**
+     * 创建 {@link MetadataResourceHandler} 作为返回值.
+     *
+     * @param uriTemplate uri template
+     * @param metadataLoader metadata loader
+     * @return {@code MetadataResourceHandler} 类型的结果
+     */
     private static MetadataResourceHandler createMetadataResourceHandler(final String uriTemplate, final BiFunction<MCPFeatureRequestContext, MCPResourceURIVariables, List<?>> metadataLoader) {
         return new MetadataResourceHandler(uriTemplate, metadataLoader);
     }

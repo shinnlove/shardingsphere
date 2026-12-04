@@ -42,6 +42,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 执行与 {@link RegisterMigrationSourceStorageUnitStatement} 对应的 DistSQL 更新操作。通过 {@link DistSQLUpdateExecutor} 的 SPI 描述文件注册。
  * Register migration source storage unit executor.
  */
 @DistSQLExecutorClusterModeRequired
@@ -51,6 +52,11 @@ public final class RegisterMigrationSourceStorageUnitExecutor implements DistSQL
     
     private final DistSQLDataSourcePoolPropertiesValidator validateHandler = new DistSQLDataSourcePoolPropertiesValidator();
     
+    /**
+     * 在处理过程中构造 {@link PipelineContextKey}.
+     *
+     * @see DistSQLUpdateExecutor#executeUpdate
+     */
     @Override
     public void executeUpdate(final RegisterMigrationSourceStorageUnitStatement sqlStatement, final ContextManager contextManager) {
         checkDataSource(sqlStatement);
@@ -62,11 +68,21 @@ public final class RegisterMigrationSourceStorageUnitExecutor implements DistSQL
         jobAPI.registerMigrationSourceStorageUnits(new PipelineContextKey(InstanceType.PROXY), propsMap);
     }
     
+    /**
+     * 将调用交给 {@code ShardingSpherePreconditions.checkState}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private void checkDataSource(final RegisterMigrationSourceStorageUnitStatement sqlStatement) {
         ShardingSpherePreconditions.checkState(sqlStatement.getDataSources().stream().noneMatch(HostnameAndPortBasedDataSourceSegment.class::isInstance),
                 () -> new UnsupportedSQLOperationException("Not currently support add hostname and port, please use url"));
     }
     
+    /**
+     * 此实现的类型标识为 {@code RegisterMigrationSourceStorageUnitStatement.class}.
+     *
+     * @see DistSQLUpdateExecutor#getType
+     */
     @Override
     public Class<RegisterMigrationSourceStorageUnitStatement> getType() {
         return RegisterMigrationSourceStorageUnitStatement.class;

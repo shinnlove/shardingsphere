@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.data.pipeline.core.constant;
 
 /**
+ * 枚举 数据管道中的{@code PipelineSQLOperationType} 取值。
  * Pipeline SQL operation type.
  */
 public enum PipelineSQLOperationType {

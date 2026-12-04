@@ -27,6 +27,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 枚举 数据库线协议中的{@code FirebirdSQLInfoPacketType} 取值。
  * Firebird SQL info packet type.
  */
 @RequiredArgsConstructor
@@ -72,9 +73,10 @@ public enum FirebirdSQLInfoPacketType implements FirebirdInfoPacketType {
     }
     
     /**
+     * 取 {@code FIREBIRD_DATABASE_INFO_TYPE_CACHE.get} 的返回值作为本次调用结果。
      * Value of.
      *
-     * @param code arch type code
+     * @param code 编码 (arch type code)
      * @return Firebird dpb type
      */
     public static FirebirdSQLInfoPacketType valueOf(final int code) {
@@ -82,15 +84,21 @@ public enum FirebirdSQLInfoPacketType implements FirebirdInfoPacketType {
     }
     
     /**
+     * 创建 {@link FirebirdInfoPacket} 作为返回值。
      * Creates info packet of this type.
      *
-     * @param payload Firebird packet payload
+     * @param payload 协议负载 (Firebird packet payload)
      * @return Firebird database info packet
      */
     public static FirebirdInfoPacket createPacket(final FirebirdPacketPayload payload) {
         return new FirebirdInfoPacket(payload, FirebirdSQLInfoPacketType::valueOf);
     }
     
+    /**
+     * 此实现对 {@code isCommon} 的判断固定为 {@code false}.
+     *
+     * @see FirebirdInfoPacketType#isCommon
+     */
     @Override
     public boolean isCommon() {
         return false;

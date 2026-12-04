@@ -25,10 +25,14 @@ import org.apache.shardingsphere.single.rule.SingleRule;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.single.metadata.reviser.SingleMetaDataReviseEntry#getConstraintReviser} 构造。调用方可通过 {@link ConstraintReviser} 的契约使用该实现。
  * Single constraint reviser.
  */
 public final class SingleConstraintReviser implements ConstraintReviser<SingleRule> {
     
+    /**
+     * 此方法实现 {@link ConstraintReviser#revise} 定义的契约.
+     */
     @Override
     public Optional<ConstraintMetaData> revise(final String tableName, final ConstraintMetaData originalMetaData, final SingleRule rule) {
         return Optional.of(new ConstraintMetaData(IndexMetaDataUtils.getLogicIndexName(originalMetaData.getName(), tableName), originalMetaData.getReferencedTableName()));

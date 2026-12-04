@@ -39,6 +39,8 @@ import java.util.Collections;
 import java.util.LinkedHashSet;
 
 /**
+ * 执行与 {@link AlterShardingKeyGenerateStrategyStatement} 对应的 DistSQL 更新操作。通过 {@link org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor} 的 SPI
+ * 描述文件注册。
  * Alter sharding key generate strategy executor.
  */
 @DistSQLExecutorCurrentRuleRequired(ShardingRule.class)
@@ -51,6 +53,11 @@ public final class AlterShardingKeyGenerateStrategyExecutor
     
     private ShardingRule rule;
     
+    /**
+     * 执行更新前的规则约束检查.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#checkBeforeUpdate
+     */
     @Override
     public void checkBeforeUpdate(final AlterShardingKeyGenerateStrategyStatement sqlStatement) {
         ShardingSpherePreconditions.checkContains(rule.getConfiguration().getKeyGenerateStrategies().keySet(), sqlStatement.getName(),
@@ -62,6 +69,11 @@ public final class AlterShardingKeyGenerateStrategyExecutor
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code DuplicateRuleException} 说明失败原因.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private void checkDuplicateGeneratedKeyGenerator(final AlterShardingKeyGenerateStrategyStatement sqlStatement) {
         String keyGeneratorName = ShardingKeyGenerateStrategyStatementConverter.getKeyGeneratorName(sqlStatement.getName(), sqlStatement.getKeyGenerateStrategySegment());
         String currentKeyGeneratorName = rule.getConfiguration().getKeyGenerateStrategies().get(sqlStatement.getName()).getKeyGeneratorName();
@@ -70,11 +82,21 @@ public final class AlterShardingKeyGenerateStrategyExecutor
                 () -> new DuplicateRuleException("key generator", database.getName(), Collections.singleton(keyGeneratorName)));
     }
     
+    /**
+     * 将调用交给 {@code ShardingSpherePreconditions.checkContains}.
+     *
+     * @param keyGeneratorName 主键生成器名称
+     */
     private void checkReferencedKeyGenerator(final String keyGeneratorName) {
         ShardingSpherePreconditions.checkContains(rule.getConfiguration().getKeyGenerators().keySet(), keyGeneratorName,
                 () -> new UnregisteredAlgorithmException("Key generator", keyGeneratorName, new SQLExceptionIdentifier(database.getName())));
     }
     
+    /**
+     * 收集这条管理语句要求变更的规则配置.
+     *
+     * @see DatabaseRuleAlterExecutor#buildToBeAlteredRuleConfiguration
+     */
     @Override
     public ShardingRuleConfiguration buildToBeAlteredRuleConfiguration(final AlterShardingKeyGenerateStrategyStatement sqlStatement) {
         ShardingRuleConfiguration result = new ShardingRuleConfiguration();
@@ -85,6 +107,11 @@ public final class AlterShardingKeyGenerateStrategyExecutor
         return result;
     }
     
+    /**
+     * 计算该管理语句要求移除的规则配置.
+     *
+     * @see DatabaseRuleAlterExecutor#buildToBeDroppedRuleConfiguration
+     */
     @Override
     public ShardingRuleConfiguration buildToBeDroppedRuleConfiguration(final ShardingRuleConfiguration toBeAlteredRuleConfig) {
         ShardingRuleConfiguration result = new ShardingRuleConfiguration();
@@ -99,6 +126,12 @@ public final class AlterShardingKeyGenerateStrategyExecutor
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #buildToBeDroppedRuleConfiguration}.
+     *
+     * @param strategyNames 策略名称集合
+     * @return 结果
+     */
     private Collection<String> getInUsedKeyGeneratorsWithoutCurrentStrategies(final Collection<String> strategyNames) {
         ShardingRuleConfiguration currentRuleConfig = rule.getConfiguration();
         Collection<String> result = new LinkedHashSet<>(UnusedAlgorithmFinder.findInUsedKeyGenerator(currentRuleConfig));
@@ -106,11 +139,21 @@ public final class AlterShardingKeyGenerateStrategyExecutor
         return result;
     }
     
+    /**
+     * 适用的规则类型为 {@code ShardingRule.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.aware.DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<ShardingRule> getRuleClass() {
         return ShardingRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code AlterShardingKeyGenerateStrategyStatement.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#getType
+     */
     @Override
     public Class<AlterShardingKeyGenerateStrategyStatement> getType() {
         return AlterShardingKeyGenerateStrategyStatement.class;

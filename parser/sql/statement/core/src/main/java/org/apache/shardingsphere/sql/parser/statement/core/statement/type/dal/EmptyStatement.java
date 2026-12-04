@@ -20,10 +20,16 @@ package org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal;
 import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 
 /**
+ * 表示 {@code EMPTY} 的语句模型。
  * Empty statement.
  */
 public final class EmptyStatement extends DALStatement {
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public EmptyStatement(final DatabaseType databaseType) {
         super(databaseType);
     }

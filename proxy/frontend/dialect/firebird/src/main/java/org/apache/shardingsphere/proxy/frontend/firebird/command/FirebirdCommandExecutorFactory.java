@@ -72,6 +72,7 @@ import org.apache.shardingsphere.proxy.frontend.firebird.command.query.transacti
 import org.apache.shardingsphere.proxy.frontend.firebird.command.query.transaction.FirebirdStartTransactionCommandExecutor;
 
 /**
+ * 从 {@link #newInstance} 可进入Proxy 前端协议的处理逻辑。
  * Command executor factory for Firebird.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

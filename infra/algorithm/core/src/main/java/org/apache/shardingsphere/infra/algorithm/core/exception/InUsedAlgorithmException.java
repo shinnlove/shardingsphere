@@ -22,12 +22,20 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import java.util.Collection;
 
 /**
+ * 报告 {@code InUsedAlgorithm} 错误。
  * in used algorithm exception.
  */
 public final class InUsedAlgorithmException extends AlgorithmDefinitionException {
     
     private static final long serialVersionUID = -8735125626190637177L;
     
+    /**
+     * 以 {@code XOpenSQLState.CHECK_OPTION_VIOLATION} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param type 类型
+     * @param databaseName 逻辑数据库名称
+     * @param algorithmNames 算法名称集合
+     */
     public InUsedAlgorithmException(final String type, final String databaseName, final Collection<String> algorithmNames) {
         super(XOpenSQLState.CHECK_OPTION_VIOLATION, 3, "%s algorithms '%s' in database '%s' are still in used.", type, algorithmNames, databaseName);
     }

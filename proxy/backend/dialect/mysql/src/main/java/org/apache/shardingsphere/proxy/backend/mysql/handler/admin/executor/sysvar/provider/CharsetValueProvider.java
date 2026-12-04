@@ -26,15 +26,24 @@ import org.apache.shardingsphere.proxy.backend.session.ConnectionSession;
 import java.util.Optional;
 
 /**
+ * 扩展 {@link MySQLSystemVariableValueProvider}，提供 {@code CharsetValueProvider} 的专用实现。
  * Character set value provider.
  */
 public final class CharsetValueProvider implements MySQLSystemVariableValueProvider {
     
+    /**
+     * 此方法实现 {@link MySQLSystemVariableValueProvider#get} 定义的契约.
+     */
     @Override
     public String get(final MySQLSystemVariableScope scope, final ConnectionSession connectionSession, final MySQLSystemVariable variable) {
         return getOptional(scope, connectionSession, variable).orElse("NULL");
     }
     
+    /**
+     * 上层入口见 {@link #get}.
+     *
+     * @see MySQLSystemVariableValueProvider#getOptional
+     */
     @Override
     public Optional<String> getOptional(final MySQLSystemVariableScope scope, final ConnectionSession connectionSession, final MySQLSystemVariable variable) {
         MySQLSessionCharsetContext context = MySQLSessionCharsetContext.get(connectionSession.getAttributeMap());

@@ -26,6 +26,7 @@ import org.apache.shardingsphere.database.protocol.firebird.payload.FirebirdPack
 import java.nio.charset.StandardCharsets;
 
 /**
+ * 表示 {@code FirebirdAcceptData} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * Accept data packet for Firebird.
  */
 @RequiredArgsConstructor
@@ -42,6 +43,11 @@ public final class FirebirdAcceptDataPacket extends FirebirdPacket {
     
     private final String keys;
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final FirebirdPacketPayload payload) {
         if (salt.length != 0 && !publicKey.isEmpty()) {

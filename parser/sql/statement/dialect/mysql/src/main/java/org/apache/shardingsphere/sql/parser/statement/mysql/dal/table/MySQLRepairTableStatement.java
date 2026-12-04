@@ -25,6 +25,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DA
 import java.util.Collection;
 
 /**
+ * 表示 {@code REPAIR TABLE} 的语句模型。解析结果中的{@code tables} 由这个节点保存。
  * Repair table statement for MySQL.
  */
 @Getter
@@ -32,6 +33,12 @@ public final class MySQLRepairTableStatement extends DALStatement {
     
     private final Collection<SimpleTableSegment> tables;
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param tables 表集合
+     */
     public MySQLRepairTableStatement(final DatabaseType databaseType, final Collection<SimpleTableSegment> tables) {
         super(databaseType);
         this.tables = tables;

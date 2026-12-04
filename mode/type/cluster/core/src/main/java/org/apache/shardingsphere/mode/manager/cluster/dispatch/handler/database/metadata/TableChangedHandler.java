@@ -31,6 +31,7 @@ import org.apache.shardingsphere.mode.node.path.type.database.metadata.schema.Ta
 import java.util.Optional;
 
 /**
+ * 运行模式与元数据治理中的{@code TableChangedHandler}，保存管理当前实例元数据和运行状态的上下文、{@code statisticsRefreshEngine}。
  * Table changed handler.
  */
 public final class TableChangedHandler implements DatabaseLeafValueChangedHandler {
@@ -39,16 +40,29 @@ public final class TableChangedHandler implements DatabaseLeafValueChangedHandle
     
     private final StatisticsRefreshEngine statisticsRefreshEngine;
     
+    /**
+     * 初始化 {@code statisticsRefreshEngine}，由 {@code StatisticsRefreshEngine} 承担该对象内的相应职责.
+     *
+     * @param contextManager 管理当前实例元数据和运行状态的上下文
+     */
     public TableChangedHandler(final ContextManager contextManager) {
         this.contextManager = contextManager;
         statisticsRefreshEngine = new StatisticsRefreshEngine(contextManager);
     }
     
+    /**
+     * 创建 {@link TableMetaDataNodePath} 作为返回值.
+     *
+     * @see org.apache.shardingsphere.mode.manager.cluster.dispatch.handler.database.DatabaseChangedHandler#getSubscribedNodePath
+     */
     @Override
     public NodePath getSubscribedNodePath(final String databaseName) {
         return new TableMetaDataNodePath(databaseName, NodePathPattern.IDENTIFIER, NodePathPattern.IDENTIFIER);
     }
     
+    /**
+     * 此方法实现 {@link org.apache.shardingsphere.mode.manager.cluster.dispatch.handler.database.DatabaseChangedHandler#handle} 定义的契约.
+     */
     @Override
     public void handle(final String databaseName, final DataChangedEvent event) {
         String schemaName = NodePathSearcher.get(event.getKey(), SchemaMetaDataNodePath.createSchemaSearchCriteria(databaseName, true));
@@ -66,6 +80,13 @@ public final class TableChangedHandler implements DatabaseLeafValueChangedHandle
         }
     }
     
+    /**
+     * 上层入口见 {@link #handle}.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param schemaName Schema 名称
+     * @param tableName 表名
+     */
     private void handleCreatedOrAltered(final String databaseName, final String schemaName, final String tableName) {
         Optional<ShardingSphereTable> table = contextManager.getPersistServiceFacade().getMetaDataFacade().getDatabaseMetaDataFacade().getTable().load(databaseName, schemaName, tableName);
         if (table.isPresent()) {
@@ -74,6 +95,13 @@ public final class TableChangedHandler implements DatabaseLeafValueChangedHandle
         }
     }
     
+    /**
+     * 上层入口见 {@link #handle}.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param schemaName Schema 名称
+     * @param tableName 表名
+     */
     private void handleDropped(final String databaseName, final String schemaName, final String tableName) {
         contextManager.getMetaDataContextManager().getDatabaseMetaDataManager().dropTable(databaseName, schemaName, tableName);
         statisticsRefreshEngine.asyncRefresh();

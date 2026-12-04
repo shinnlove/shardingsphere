@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 从 {@link #split} 可进入该类型的处理逻辑。
  * GroovyShell expression common utility class. It mainly serves the use of the following classes.
  * - `org.apache.shardingsphere.infra.expr.espresso.EspressoInlineExpressionParser`
  * - `org.apache.shardingsphere.infra.expr.groovy.GroovyInlineExpressionParser`
@@ -73,6 +74,16 @@ public final class GroovyUtils {
         }
     }
     
+    /**
+     * 为 {@link #split} 计算所需结果，返回路径使用 {@code bracketsDepthResult}.
+     *
+     * @param inlineExpression inline expression
+     * @param i i
+     * @param bracketsDepth brackets depth
+     * @param segment 语句片段
+     * @param each each
+     * @return {@code int} 类型的结果
+     */
     private static int handleDollarSign(final String inlineExpression, final int i, final int bracketsDepth, final StringBuilder segment, final char each) {
         int bracketsDepthResult = bracketsDepth;
         if (inlineExpression.startsWith("{", i + 1)) {
@@ -85,6 +96,14 @@ public final class GroovyUtils {
         return bracketsDepthResult;
     }
     
+    /**
+     * 上层入口见 {@link #split}.
+     *
+     * @param bracketsDepth brackets depth
+     * @param segment 语句片段
+     * @param each each
+     * @return {@code int} 类型的结果
+     */
     private static int handleClosingBracket(final int bracketsDepth, final StringBuilder segment, final char each) {
         segment.append(each);
         return bracketsDepth > 0 ? bracketsDepth - 1 : bracketsDepth;

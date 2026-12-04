@@ -43,6 +43,7 @@ import java.util.Optional;
 public final class DatabaseRuleNodeGenerator {
     
     /**
+     * 在处理过程中构造 {@link DatabaseRuleNode}。
      * Generate database rule node.
      *
      * @param yamlRuleConfigClass YAML rule configuration class

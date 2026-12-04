@@ -23,6 +23,7 @@ import java.sql.Timestamp;
 import java.util.Calendar;
 
 /**
+ * 定义 数据管道中的扩展契约。可从实现 {@link PostgreSQLTimestampUtils} 进入具体处理。
  * Logical replication decoding plugin interface.
  */
 public interface BaseTimestampUtils {

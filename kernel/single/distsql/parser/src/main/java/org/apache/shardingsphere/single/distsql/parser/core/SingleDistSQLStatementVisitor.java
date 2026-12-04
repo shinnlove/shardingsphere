@@ -55,38 +55,57 @@ import java.util.Collections;
 import java.util.stream.Collectors;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitCountSingleTable} 处理 {@code CountSingleTable} 语法分支。
  * SQL statement visitor for single DistSQL.
  */
 public final class SingleDistSQLStatementVisitor extends SingleDistSQLStatementBaseVisitor<ASTNode> implements SQLVisitor<ASTNode> {
     
+    /**
+     * 访问 {@code CountSingleTable} 语法节点，构造 {@code CountRuleStatement}、{@code FromDatabaseSegment}.
+     */
     @Override
     public ASTNode visitCountSingleTable(final CountSingleTableContext ctx) {
         return new CountRuleStatement(null == ctx.databaseName() ? null : new FromDatabaseSegment(ctx.FROM().getSymbol().getStartIndex(), (DatabaseSegment) visit(ctx.databaseName())), "SINGLE");
     }
     
+    /**
+     * 访问 {@code SetDefaultSingleTableStorageUnit} 语法节点，构造 {@code SetDefaultSingleTableStorageUnitStatement}.
+     */
     @Override
     public ASTNode visitSetDefaultSingleTableStorageUnit(final SetDefaultSingleTableStorageUnitContext ctx) {
         return new SetDefaultSingleTableStorageUnitStatement(null == ctx.storageUnitName() ? null : IdentifierValueUtils.getValue(ctx.storageUnitName()));
     }
     
+    /**
+     * 访问 {@code ShowDefaultSingleTableStorageUnit} 语法节点，构造 {@code ShowDefaultSingleTableStorageUnitStatement}、{@code FromDatabaseSegment}.
+     */
     @Override
     public ASTNode visitShowDefaultSingleTableStorageUnit(final ShowDefaultSingleTableStorageUnitContext ctx) {
         return new ShowDefaultSingleTableStorageUnitStatement(
                 null == ctx.databaseName() ? null : new FromDatabaseSegment(ctx.FROM().getSymbol().getStartIndex(), (DatabaseSegment) visit(ctx.databaseName())));
     }
     
+    /**
+     * 访问 {@code ShowSingleTables} 语法节点，构造 {@code FromDatabaseSegment}、{@code ShowSingleTablesStatement}.
+     */
     @Override
     public ASTNode visitShowSingleTables(final ShowSingleTablesContext ctx) {
         FromDatabaseSegment fromDatabase = null == ctx.databaseName() ? null : new FromDatabaseSegment(ctx.FROM().getSymbol().getStartIndex(), (DatabaseSegment) visit(ctx.databaseName()));
         return new ShowSingleTablesStatement(fromDatabase, null == ctx.showLike() ? null : IdentifierValueUtils.getValue(ctx.showLike().likePattern()));
     }
     
+    /**
+     * 访问 {@code LoadSingleTable} 语法节点，构造 {@code LoadSingleTableStatement}.
+     */
     @Override
     public ASTNode visitLoadSingleTable(final LoadSingleTableContext ctx) {
         Collection<SingleTableSegment> tables = ctx.tableDefinition().tableIdentifier().stream().map(this::getSingleTableSegment).collect(Collectors.toSet());
         return new LoadSingleTableStatement(tables);
     }
     
+    /**
+     * 访问 {@code UnloadSingleTable} 语法节点，构造 {@code UnloadSingleTableStatement}.
+     */
     @Override
     public ASTNode visitUnloadSingleTable(final UnloadSingleTableContext ctx) {
         if (null != ctx.ALL() || null != ctx.ASTERISK_()) {
@@ -95,6 +114,12 @@ public final class SingleDistSQLStatementVisitor extends SingleDistSQLStatementB
         return new UnloadSingleTableStatement(false, ctx.tableNames().tableName().stream().map(IdentifierValueUtils::getValue).collect(Collectors.toSet()));
     }
     
+    /**
+     * 处理 {@code getSingleTableSegment} 时使用 {@link SingleTableSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code SingleTableSegment} 类型的结果
+     */
     private SingleTableSegment getSingleTableSegment(final TableIdentifierContext ctx) {
         if (ctx instanceof AllTablesFromStorageUnitContext) {
             return new SingleTableSegment(IdentifierValueUtils.getValue(((AllTablesFromStorageUnitContext) ctx).storageUnitName()), "*");
@@ -121,17 +146,30 @@ public final class SingleDistSQLStatementVisitor extends SingleDistSQLStatementB
         return new SingleTableSegment("*", "*", "*");
     }
     
+    /**
+     * 访问 {@code ShowUnloadedSingleTables} 语法节点，构造 {@code ShowUnloadedSingleTablesStatement}.
+     */
     @Override
     public ASTNode visitShowUnloadedSingleTables(final ShowUnloadedSingleTablesContext ctx) {
         return null == ctx.fromClause() ? new ShowUnloadedSingleTablesStatement(null, null, null) : visitShowUnloadedSingleTablesWithFromClause(ctx.FROM(), ctx.fromClause());
     }
     
+    /**
+     * 访问 {@code ShowUnloadedSingleTablesWithFromClause} 语法节点，构造 {@code FromDatabaseSegment}、{@code ShowUnloadedSingleTablesStatement}.
+     *
+     * @param fromCtx from ctx
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code ASTNode} 类型的结果
+     */
     private ASTNode visitShowUnloadedSingleTablesWithFromClause(final TerminalNode fromCtx, final FromClauseContext ctx) {
         FromDatabaseSegment fromDatabase = null == ctx.databaseName() ? null : new FromDatabaseSegment(fromCtx.getSymbol().getStartIndex(), (DatabaseSegment) visit(ctx.databaseName()));
         return new ShowUnloadedSingleTablesStatement(fromDatabase,
                 null == ctx.storageUnitName() ? null : IdentifierValueUtils.getValue(ctx.storageUnitName()), null == ctx.schemaName() ? null : IdentifierValueUtils.getValue(ctx.schemaName()));
     }
     
+    /**
+     * 访问 {@code DatabaseName} 语法节点，构造 {@code DatabaseSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitDatabaseName(final DatabaseNameContext ctx) {
         return new DatabaseSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), new IdentifierValue(ctx.getText()));

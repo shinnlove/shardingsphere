@@ -32,15 +32,17 @@ import java.util.Properties;
 import java.util.stream.Collectors;
 
 /**
+ * 处理 YAML 表示和配置对象之间的映射。
  * YAML plugins configuration swapper.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class YamlPluginsConfigurationSwapper {
     
     /**
+     * {@code plugins}为空时返回 {@code Collections.emptyMap()}。
      * Swap YAML agent configuration to plugin configurations.
      *
-     * @param yamlConfig YAML agent configuration
+     * @param yamlConfig YAML 配置对象 (YAML agent configuration)
      * @return plugin configurations
      */
     public static Map<String, PluginConfiguration> swap(final YamlAgentConfiguration yamlConfig) {

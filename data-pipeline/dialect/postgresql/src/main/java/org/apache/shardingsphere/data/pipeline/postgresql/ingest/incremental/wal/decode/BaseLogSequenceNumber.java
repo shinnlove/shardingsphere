@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.data.pipeline.postgresql.ingest.incremental.wal.decode;
 
 /**
+ * 定义 数据管道中的扩展契约。可从实现 {@link PostgreSQLLogSequenceNumber} 进入具体处理。
  * Log sequence number.
  */
 public interface BaseLogSequenceNumber {

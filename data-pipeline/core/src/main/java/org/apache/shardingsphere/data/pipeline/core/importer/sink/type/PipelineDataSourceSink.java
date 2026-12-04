@@ -51,6 +51,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 /**
+ * 数据管道中的{@code PipelineDataSourceSink}，保存{@code importerConfig}、数据源、{@code importSQLBuilder}。
  * Pipeline data source sink.
  */
 @Slf4j
@@ -66,6 +67,12 @@ public final class PipelineDataSourceSink implements PipelineSink {
     
     private final AtomicReference<PreparedStatement> runningStatement;
     
+    /**
+     * 初始化 {@code groupEngine}，由 {@code DataRecordGroupEngine} 承担该对象内的相应职责.
+     *
+     * @param importerConfig importer config
+     * @param dataSourceManager data source manager
+     */
     public PipelineDataSourceSink(final ImporterConfiguration importerConfig, final PipelineDataSourceManager dataSourceManager) {
         this.importerConfig = importerConfig;
         PipelineDataSource pipelineDataSource = dataSourceManager.getDataSource(importerConfig.getDataSourceConfig());
@@ -76,6 +83,11 @@ public final class PipelineDataSourceSink implements PipelineSink {
         runningStatement = new AtomicReference<>();
     }
     
+    /**
+     * 处理 {@code write} 时使用 {@link PipelineJobUpdateProgress}.
+     *
+     * @see PipelineSink#write
+     */
     @HighFrequencyInvocation
     @Override
     public PipelineJobUpdateProgress write(final String ackId, final Collection<Record> records) {
@@ -100,6 +112,12 @@ public final class PipelineDataSourceSink implements PipelineSink {
         return new PipelineJobUpdateProgress((int) dataRecords.stream().filter(each -> PipelineSQLOperationType.INSERT == each.getType()).count());
     }
     
+    /**
+     * 异常分支抛出 {@code PipelineImporterJobWriteException}.
+     *
+     * @param buffer 缓冲区
+     * @throws PipelineImporterJobWriteException 命中方法体中的异常分支
+     */
     private void sequentialWrite(final List<DataRecord> buffer) {
         // TODO It's better to use transaction, but delete operation may not take effect on PostgreSQL sometimes
         try {
@@ -111,6 +129,12 @@ public final class PipelineDataSourceSink implements PipelineSink {
         }
     }
     
+    /**
+     * 记录集合为空时提前结束本次处理.
+     *
+     * @param records 记录集合
+     * @throws PipelineImporterJobWriteException 命中方法体中的异常分支
+     */
     @SuppressWarnings("BusyWait")
     @SneakyThrows(InterruptedException.class)
     private void batchWrite(final Collection<DataRecord> records) {
@@ -131,6 +155,13 @@ public final class PipelineDataSourceSink implements PipelineSink {
         }
     }
     
+    /**
+     * 由 {@link #sequentialWrite} 和 {@link #batchWrite} 复用该处理步骤.
+     *
+     * @param records 记录集合
+     * @param firstTimeRun first time run
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void doWrite(final Collection<DataRecord> records, final boolean firstTimeRun) throws SQLException {
         switch (records.iterator().next().getType()) {
             case INSERT:
@@ -150,6 +181,13 @@ public final class PipelineDataSourceSink implements PipelineSink {
         }
     }
     
+    /**
+     * 上层入口见 {@link #doWrite}.
+     *
+     * @param dataRecords 数据记录集合
+     * @param firstTimeRun first time run
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void executeBatchInsert(final Collection<DataRecord> dataRecords, final boolean firstTimeRun) throws SQLException {
         DataRecord dataRecord = dataRecords.iterator().next();
         String sql = importSQLBuilder.buildInsertSQL(importerConfig.findSchemaName(dataRecord.getTableName()).orElse(null), dataRecord);
@@ -167,6 +205,14 @@ public final class PipelineDataSourceSink implements PipelineSink {
         }
     }
     
+    /**
+     * 上层入口见 {@link #executeBatchInsert}.
+     *
+     * @param connection 数据库连接
+     * @param preparedStatement 预编译语句
+     * @param dataRecords 数据记录集合
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void executeBatchInsertFirstTime(final Connection connection, final PreparedStatement preparedStatement, final Collection<DataRecord> dataRecords) throws SQLException {
         boolean transactionEnabled = dataRecords.size() > 1;
         if (transactionEnabled) {
@@ -194,6 +240,13 @@ public final class PipelineDataSourceSink implements PipelineSink {
         }
     }
     
+    /**
+     * 执行 {@code executeUpdate} 负责的处理步骤.
+     *
+     * @param dataRecords 数据记录集合
+     * @param firstTimeRun first time run
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void executeUpdate(final Collection<DataRecord> dataRecords, final boolean firstTimeRun) throws SQLException {
         try (Connection connection = dataSource.getConnection()) {
             boolean transactionEnabled = dataRecords.size() > 1 && firstTimeRun;
@@ -209,6 +262,13 @@ public final class PipelineDataSourceSink implements PipelineSink {
         }
     }
     
+    /**
+     * 执行 {@code executeUpdate} 负责的处理步骤.
+     *
+     * @param connection 数据库连接
+     * @param dataRecord 数据记录
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void executeUpdate(final Connection connection, final DataRecord dataRecord) throws SQLException {
         Collection<String> shardingColumns = importerConfig.getShardingColumns(dataRecord.getTableName());
         List<Column> conditionColumns = RecordUtils.extractConditionColumns(dataRecord, shardingColumns);
@@ -256,6 +316,14 @@ public final class PipelineDataSourceSink implements PipelineSink {
         }
     }
     
+    /**
+     * 执行 {@code executeBatchDelete} 负责的处理步骤.
+     *
+     * @param connection 数据库连接
+     * @param dataRecords 数据记录集合
+     * @param shardingColumns 分片各列
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void executeBatchDelete(final Connection connection, final Collection<DataRecord> dataRecords, final Collection<String> shardingColumns) throws SQLException {
         DataRecord dataRecord = dataRecords.iterator().next();
         String deleteSQL = importSQLBuilder.buildDeleteSQL(importerConfig.findSchemaName(dataRecord.getTableName()).orElse(null), dataRecord,
@@ -280,6 +348,9 @@ public final class PipelineDataSourceSink implements PipelineSink {
         }
     }
     
+    /**
+     * 实现中调用 {@code ifPresent}.
+     */
     @Override
     public void close() {
         Optional.ofNullable(runningStatement.get()).ifPresent(PipelineJdbcUtils::cancelStatement);

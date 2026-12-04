@@ -21,6 +21,7 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.SQLState;
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.KernelSQLException;
 
 /**
+ * 报告 {@code PipelineSQL} 错误。
  * Pipeline SQL exception.
  */
 public abstract class PipelineSQLException extends KernelSQLException {
@@ -29,10 +30,25 @@ public abstract class PipelineSQLException extends KernelSQLException {
     
     private static final int KERNEL_CODE = 8;
     
+    /**
+     * 把失败原因传给 {@code KernelSQLException}，使捕获方可读取这次失败的信息.
+     *
+     * @param sqlState SQL状态
+     * @param errorCode 错误编码
+     * @param reason reason
+     */
     protected PipelineSQLException(final SQLState sqlState, final int errorCode, final String reason) {
         super(reason, sqlState, KERNEL_CODE, errorCode, null);
     }
     
+    /**
+     * 把失败原因传给 {@code KernelSQLException}，使捕获方可读取这次失败的信息.
+     *
+     * @param sqlState SQL状态
+     * @param errorCode 错误编码
+     * @param reason reason
+     * @param cause cause
+     */
     protected PipelineSQLException(final SQLState sqlState, final int errorCode, final String reason, final Exception cause) {
         super(reason, sqlState, KERNEL_CODE, errorCode, cause);
     }

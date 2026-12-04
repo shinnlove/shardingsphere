@@ -23,14 +23,17 @@ import lombok.RequiredArgsConstructor;
 import java.util.Collection;
 
 /**
+ * 在语法树中表示 {@code CASE WHEN EXPRESSION} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Case when expression.
  */
 @RequiredArgsConstructor
 @Getter
 public final class CaseWhenExpression implements ExpressionSegment {
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     private final ExpressionSegment caseExpr;
@@ -43,6 +46,16 @@ public final class CaseWhenExpression implements ExpressionSegment {
     
     private final String text;
     
+    /**
+     * 构造时同时保存片段起始位置与片段结束位置.
+     *
+     * @param startIndex 片段起始位置
+     * @param stopIndex 片段结束位置
+     * @param caseExpr case expr
+     * @param whenExprs when exprs
+     * @param thenExprs then exprs
+     * @param elseExpr else expr
+     */
     public CaseWhenExpression(final int startIndex, final int stopIndex, final ExpressionSegment caseExpr, final Collection<ExpressionSegment> whenExprs,
                               final Collection<ExpressionSegment> thenExprs, final ExpressionSegment elseExpr) {
         this.startIndex = startIndex;

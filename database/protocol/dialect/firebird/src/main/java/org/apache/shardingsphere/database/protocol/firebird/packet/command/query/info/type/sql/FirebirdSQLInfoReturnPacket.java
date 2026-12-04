@@ -29,6 +29,7 @@ import org.apache.shardingsphere.infra.exception.ShardingSpherePreconditions;
 import java.util.List;
 
 /**
+ * 表示 {@code FirebirdSQLInfoReturn} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * SQL info return data packet for Firebird.
  */
 @RequiredArgsConstructor
@@ -51,6 +52,11 @@ public final class FirebirdSQLInfoReturnPacket extends FirebirdPacket {
     
     private final FirebirdSQLRecordsInfo recordsInfo;
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final FirebirdPacketPayload payload) {
         for (FirebirdInfoPacketType type : infoItems) {
@@ -62,12 +68,23 @@ public final class FirebirdSQLInfoReturnPacket extends FirebirdPacket {
         }
     }
     
+    /**
+     * 读取 RECORDS 信息项。输入为其他类型时按协议错误处理.
+     *
+     * @param payload 协议负载
+     * @param type 类型
+     */
     private void parseSQLInfo(final FirebirdPacketPayload payload, final FirebirdSQLInfoPacketType type) {
         // TODO implement other request types handle
         ShardingSpherePreconditions.checkState(FirebirdSQLInfoPacketType.RECORDS == type, () -> new DatabaseProtocolException("Unknown database information request type %d", type.getCode()));
         processRecords(payload);
     }
     
+    /**
+     * 上层入口见 {@link #parseSQLInfo}.
+     *
+     * @param payload 协议负载
+     */
     private void processRecords(final FirebirdPacketPayload payload) {
         payload.writeInt1(FirebirdSQLInfoPacketType.RECORDS.getCode());
         payload.writeInt2LE(RECORDS_CLUSTER_LENGTH);
@@ -77,6 +94,13 @@ public final class FirebirdSQLInfoReturnPacket extends FirebirdPacket {
         writeCount(payload, REQ_DELETE_COUNT, recordsInfo.getDeleteCount());
     }
     
+    /**
+     * 写入数量.
+     *
+     * @param payload 协议负载
+     * @param countType 统计类型
+     * @param count 数量
+     */
     private void writeCount(final FirebirdPacketPayload payload, final int countType, final long count) {
         payload.writeInt1(countType);
         payload.writeInt2LE(COUNT_VALUE_LENGTH);

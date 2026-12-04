@@ -34,15 +34,17 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #create} 可进入该类型的处理逻辑。
  * ShardingSphere statistics factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ShardingSphereStatisticsFactory {
     
     /**
+     * 满足 {@code metaData.getAllDatabases().isEmpty()}时返回 {@code result}。
      * Create statistics.
      *
-     * @param metaData meta data
+     * @param metaData 元数据 (meta data)
      * @param loadedStatistics loaded statistics
      * @return created statistics
      */

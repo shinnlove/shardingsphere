@@ -48,6 +48,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 
 /**
+ * 通过 {@link ShardingSphereDistributedTransactionManager} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code TransactionType.XA.name()}。
  * ShardingSphere Transaction manager for XA.
  */
 public final class XAShardingSphereTransactionManager implements ShardingSphereDistributedTransactionManager {
@@ -56,6 +57,9 @@ public final class XAShardingSphereTransactionManager implements ShardingSphereD
     
     private XATransactionManagerProvider xaTransactionManagerProvider;
     
+    /**
+     * 此方法实现 {@link ShardingSphereDistributedTransactionManager#init} 定义的契约.
+     */
     @Override
     public void init(final Map<String, DatabaseType> databaseTypes, final Map<String, DataSource> dataSources, final String providerType) {
         for (Entry<String, DataSource> entry : dataSources.entrySet()) {
@@ -68,6 +72,12 @@ public final class XAShardingSphereTransactionManager implements ShardingSphereD
         resourceDataSources.forEach((key, value) -> cachedDataSources.put(value.getOriginalName(), newXATransactionDataSource(databaseTypes.get(key), value)));
     }
     
+    /**
+     * 取得资源数据源集合.
+     *
+     * @param dataSourceMap 按名称索引的数据源
+     * @return 资源数据源集合
+     */
     private Map<String, ResourceDataSource> getResourceDataSources(final Map<String, DataSource> dataSourceMap) {
         Map<String, ResourceDataSource> result = new LinkedHashMap<>(dataSourceMap.size(), 1F);
         for (Entry<String, DataSource> entry : dataSourceMap.entrySet()) {
@@ -76,23 +86,43 @@ public final class XAShardingSphereTransactionManager implements ShardingSphereD
         return result;
     }
     
+    /**
+     * 处理 {@code newXATransactionDataSource} 时使用 {@link XATransactionDataSource}.
+     *
+     * @param databaseType 数据库方言类型
+     * @param resourceDataSource 资源数据源
+     * @return {@code XATransactionDataSource} 类型的结果
+     */
     private XATransactionDataSource newXATransactionDataSource(final DatabaseType databaseType, final ResourceDataSource resourceDataSource) {
         String resourceName = resourceDataSource.getUniqueResourceName();
         DataSource dataSource = resourceDataSource.getDataSource();
         return new XATransactionDataSource(databaseType, resourceName, dataSource, xaTransactionManagerProvider);
     }
     
+    /**
+     * 取得事务类型.
+     *
+     * @see ShardingSphereDistributedTransactionManager#getTransactionType
+     */
     @Override
     public TransactionType getTransactionType() {
         return TransactionType.XA;
     }
     
+    /**
+     * 此方法实现 {@link ShardingSphereDistributedTransactionManager#isInTransaction} 定义的契约.
+     */
     @SneakyThrows(SystemException.class)
     @Override
     public boolean isInTransaction() {
         return null != xaTransactionManagerProvider && Status.STATUS_NO_TRANSACTION != xaTransactionManagerProvider.getTransactionManager().getStatus();
     }
     
+    /**
+     * 取得连接.
+     *
+     * @see ShardingSphereDistributedTransactionManager#getConnection
+     */
     @Override
     public Connection getConnection(final String databaseName, final String dataSourceName, final TransactionOptionReplayCallback transactionOptionReplayCallback) throws SQLException {
         try {
@@ -102,6 +132,9 @@ public final class XAShardingSphereTransactionManager implements ShardingSphereD
         }
     }
     
+    /**
+     * 实现中调用 {@code begin}.
+     */
     @SneakyThrows({SystemException.class, NotSupportedException.class})
     @Override
     public void begin() {
@@ -117,6 +150,11 @@ public final class XAShardingSphereTransactionManager implements ShardingSphereD
         transactionManager.begin();
     }
     
+    /**
+     * 在此实现中调用 {@code rollback}.
+     *
+     * @see ShardingSphereDistributedTransactionManager#commit
+     */
     @SneakyThrows({SystemException.class, RollbackException.class, HeuristicMixedException.class, HeuristicRollbackException.class})
     @Override
     public void commit(final boolean rollbackOnly) {
@@ -127,17 +165,32 @@ public final class XAShardingSphereTransactionManager implements ShardingSphereD
         }
     }
     
+    /**
+     * 在此实现中调用 {@code rollback}.
+     *
+     * @see ShardingSphereDistributedTransactionManager#rollback
+     */
     @SneakyThrows(SystemException.class)
     @Override
     public void rollback() {
         xaTransactionManagerProvider.getTransactionManager().rollback();
     }
     
+    /**
+     * 取 {@code TypedSPILoader.containsService} 的返回值作为本次调用结果.
+     *
+     * @see ShardingSphereDistributedTransactionManager#containsProviderType
+     */
     @Override
     public boolean containsProviderType(final String providerType) {
         return TypedSPILoader.containsService(XATransactionManagerProvider.class, providerType);
     }
     
+    /**
+     * 对 {@code cachedDataSources} 执行清空已有条目操作.
+     *
+     * @see ShardingSphereDistributedTransactionManager#close
+     */
     @Override
     public void close() {
         for (XATransactionDataSource each : cachedDataSources.values()) {
@@ -149,6 +202,11 @@ public final class XAShardingSphereTransactionManager implements ShardingSphereD
         }
     }
     
+    /**
+     * 取 {@code TransactionType.XA.name} 的返回值作为本次调用结果.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#getType
+     */
     @Override
     public String getType() {
         return TransactionType.XA.name();

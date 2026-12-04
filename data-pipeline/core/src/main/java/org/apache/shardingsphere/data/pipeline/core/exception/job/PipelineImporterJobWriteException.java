@@ -20,12 +20,18 @@ package org.apache.shardingsphere.data.pipeline.core.exception.job;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 在 数据管道 路径上报告 {@code PipelineImporterJobWrite} 错误。可从 {@link org.apache.shardingsphere.data.pipeline.core.importer.sink.type.PipelineDataSourceSink#batchWrite} 的构造位置查看触发条件。
  * Pipeline importer job write exception.
  */
 public final class PipelineImporterJobWriteException extends PipelineJobException {
     
     private static final long serialVersionUID = -7924663094479253130L;
     
+    /**
+     * 以 {@code XOpenSQLState.GENERAL_ERROR} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param cause cause
+     */
     public PipelineImporterJobWriteException(final Exception cause) {
         super(XOpenSQLState.GENERAL_ERROR, 10, "Importer job write data failed.", cause);
     }

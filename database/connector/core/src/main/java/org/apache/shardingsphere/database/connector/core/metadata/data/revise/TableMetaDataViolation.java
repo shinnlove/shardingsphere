@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.database.connector.core.metadata.data.model.TableMetaData;
 
 /**
+ * 由 {@link SchemaTableMetaDataAggregator#checkUniformed} 构造。
  * Table meta data violation.
  */
 @RequiredArgsConstructor

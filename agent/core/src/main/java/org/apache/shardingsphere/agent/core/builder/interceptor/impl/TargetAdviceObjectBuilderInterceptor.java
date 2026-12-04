@@ -24,12 +24,16 @@ import org.apache.shardingsphere.agent.api.advice.TargetAdviceObject;
 import org.apache.shardingsphere.agent.core.builder.interceptor.AgentBuilderInterceptor;
 
 /**
+ * 由 {@link org.apache.shardingsphere.agent.core.builder.AgentTransformer#transform} 构造。调用方可通过 {@link AgentBuilderInterceptor} 的契约使用该实现。
  * Target advice object builder interceptor.
  */
 public final class TargetAdviceObjectBuilderInterceptor implements AgentBuilderInterceptor {
     
     private static final String EXTRA_DATA = "_$EXTRA_DATA$_";
     
+    /**
+     * 此方法实现 {@link AgentBuilderInterceptor#intercept} 定义的契约.
+     */
     @Override
     public Builder<?> intercept(final Builder<?> builder) {
         return builder.defineField(EXTRA_DATA, Object.class, Opcodes.ACC_PRIVATE | Opcodes.ACC_VOLATILE).implement(TargetAdviceObject.class).intercept(FieldAccessor.ofField(EXTRA_DATA));

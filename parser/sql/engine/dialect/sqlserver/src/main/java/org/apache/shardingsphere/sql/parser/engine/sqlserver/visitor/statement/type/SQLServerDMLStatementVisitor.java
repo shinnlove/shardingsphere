@@ -22,6 +22,7 @@ import org.apache.shardingsphere.sql.parser.api.visitor.statement.type.DMLStatem
 import org.apache.shardingsphere.sql.parser.engine.sqlserver.visitor.statement.SQLServerStatementVisitor;
 
 /**
+ * 扩展 {@link SQLServerStatementVisitor}，提供 {@code SQLServerDMLStatementVisitor} 的专用实现。
  * DML statement visitor for SQLServer.
  */
 public final class SQLServerDMLStatementVisitor extends SQLServerStatementVisitor implements DMLStatementVisitor {

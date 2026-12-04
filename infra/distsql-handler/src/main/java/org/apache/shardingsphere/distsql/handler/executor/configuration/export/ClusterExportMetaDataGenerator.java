@@ -39,6 +39,7 @@ import java.util.Map.Entry;
 import java.util.Properties;
 
 /**
+ * 由 {@link ExportMetaDataExecutor#getRows} 构造。
  * Cluster export metadata generator.
  */
 @RequiredArgsConstructor
@@ -47,6 +48,7 @@ public final class ClusterExportMetaDataGenerator {
     private final ContextManager contextManager;
     
     /**
+     * 处理 {@code generateJsonFormat} 时使用 {@link ExportedMetaData}、{@link ExportedClusterInfo}。
      * Generate JSON format.
      *
      * @return export data
@@ -63,6 +65,11 @@ public final class ClusterExportMetaDataGenerator {
         return JsonEngine.marshal(exportedClusterInfo);
     }
     
+    /**
+     * 处理 {@code generatorDatabasesExportData} 时使用 {@link DatabaseExportMetaDataGenerator}.
+     *
+     * @return 结果
+     */
     private Map<String, String> generatorDatabasesExportData() {
         Map<String, String> result = new LinkedHashMap<>(contextManager.getMetaDataContexts().getMetaData().getAllDatabases().size(), 1F);
         for (ShardingSphereDatabase each : contextManager.getMetaDataContexts().getMetaData().getAllDatabases()) {
@@ -78,6 +85,12 @@ public final class ClusterExportMetaDataGenerator {
         return props.isEmpty() ? "" : YamlEngine.marshal(Collections.singletonMap("props", props));
     }
     
+    /**
+     * 生成规则集合数据.
+     *
+     * @param rules 已启用的规则
+     * @return {@code String} 类型的结果
+     */
     @SuppressWarnings({"rawtypes", "unchecked"})
     private String generateRulesData(final Collection<RuleConfiguration> rules) {
         if (rules.isEmpty()) {
@@ -91,6 +104,12 @@ public final class ClusterExportMetaDataGenerator {
         return result.toString();
     }
     
+    /**
+     * 生成快照信息.
+     *
+     * @param metaData 元数据
+     * @param exportedClusterInfo exported cluster info
+     */
     private void generateSnapshotInfo(final ShardingSphereMetaData metaData, final ExportedClusterInfo exportedClusterInfo) {
         for (ExportedSnapshotInfoGenerator each : ShardingSphereServiceLoader.getServiceInstances(ExportedSnapshotInfoGenerator.class)) {
             each.generate(metaData).ifPresent(exportedClusterInfo::setSnapshotInfo);

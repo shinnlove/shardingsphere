@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.readwritesplitting.constant;
 
 /**
+ * 枚举 读写分离中的{@code ReadwriteSplittingDataSourceType} 取值。
  * Readwrite-splitting data source type.
  */
 public enum ReadwriteSplittingDataSourceType {

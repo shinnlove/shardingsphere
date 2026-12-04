@@ -25,6 +25,7 @@ import java.util.Optional;
 import java.util.Properties;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.datasource.pool.creator.DataSourcePoolCreator#appendJdbcUrlProperties} 构造。
  * Data source pool meta data reflection.
  */
 @RequiredArgsConstructor

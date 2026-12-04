@@ -28,6 +28,7 @@ import java.util.Collections;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #decodeInt2Array} 可进入数据库线协议的处理逻辑。
  * PostgreSQL array parameter decoder.
  */
 public final class PostgreSQLArrayParameterDecoder {
@@ -35,9 +36,10 @@ public final class PostgreSQLArrayParameterDecoder {
     private static final String[] EMPTY_STRING_ARRAY = new String[0];
     
     /**
+     * 校验失败的分支使用 {@code UnsupportedSQLOperationException} 说明失败原因。
      * Decode int2 array parameter.
      *
-     * @param parameterBytes protocol parameter value
+     * @param parameterBytes 字节数组 (protocol parameter value)
      * @param isBinary whether parameter value is binary or not
      * @return int array
      */
@@ -54,9 +56,10 @@ public final class PostgreSQLArrayParameterDecoder {
     }
     
     /**
+     * 校验失败的分支使用 {@code UnsupportedSQLOperationException} 说明失败原因。
      * Decode int4 array parameter.
      *
-     * @param parameterBytes protocol parameter value
+     * @param parameterBytes 字节数组 (protocol parameter value)
      * @param isBinary whether parameter value is binary or not
      * @return int array
      */
@@ -73,9 +76,10 @@ public final class PostgreSQLArrayParameterDecoder {
     }
     
     /**
+     * 校验失败的分支使用 {@code UnsupportedSQLOperationException} 说明失败原因。
      * Decode int8 array parameter.
      *
-     * @param parameterBytes protocol parameter value
+     * @param parameterBytes 字节数组 (protocol parameter value)
      * @param isBinary whether parameter value is binary or not
      * @return int array
      */
@@ -92,9 +96,10 @@ public final class PostgreSQLArrayParameterDecoder {
     }
     
     /**
+     * 校验失败的分支使用 {@code UnsupportedSQLOperationException} 说明失败原因。
      * Decode float4 array parameter.
      *
-     * @param parameterBytes protocol parameter value
+     * @param parameterBytes 字节数组 (protocol parameter value)
      * @param isBinary whether parameter value is binary or not
      * @return int array
      */
@@ -111,9 +116,10 @@ public final class PostgreSQLArrayParameterDecoder {
     }
     
     /**
+     * 校验失败的分支使用 {@code UnsupportedSQLOperationException} 说明失败原因。
      * Decode float8 array parameter.
      *
-     * @param parameterBytes protocol parameter value
+     * @param parameterBytes 字节数组 (protocol parameter value)
      * @param isBinary whether parameter value is binary or not
      * @return int array
      */
@@ -130,9 +136,10 @@ public final class PostgreSQLArrayParameterDecoder {
     }
     
     /**
+     * 校验失败的分支使用 {@code UnsupportedSQLOperationException} 说明失败原因。
      * Decode bool array parameter.
      *
-     * @param parameterBytes protocol parameter value
+     * @param parameterBytes 字节数组 (protocol parameter value)
      * @param isBinary whether parameter value is binary or not
      * @return int array
      */
@@ -149,9 +156,10 @@ public final class PostgreSQLArrayParameterDecoder {
     }
     
     /**
+     * 校验失败的分支使用 {@code UnsupportedSQLOperationException} 说明失败原因。
      * Decode string array parameter.
      *
-     * @param parameterBytes protocol parameter value
+     * @param parameterBytes 字节数组 (protocol parameter value)
      * @param isBinary whether parameter value is binary or not
      * @return int array
      */
@@ -163,9 +171,10 @@ public final class PostgreSQLArrayParameterDecoder {
     }
     
     /**
+     * {@code content}为空时返回 {@code Collections.emptyList()}。
      * Decode parameter in text mode.
      *
-     * @param value protocol parameter value
+     * @param value 值 (protocol parameter value)
      * @return decoded parameter value elements
      */
     private Collection<String> decodeText(final String value) {

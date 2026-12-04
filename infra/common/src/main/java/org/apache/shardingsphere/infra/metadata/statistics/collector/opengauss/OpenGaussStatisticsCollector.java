@@ -26,22 +26,38 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 通过 {@link DialectDatabaseStatisticsCollector} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "openGauss"}。
  * Statistics collector for openGauss.
  */
 public final class OpenGaussStatisticsCollector implements DialectDatabaseStatisticsCollector {
     
     private final PostgreSQLStatisticsCollector delegate = new PostgreSQLStatisticsCollector();
     
+    /**
+     * 取 {@code delegate.collectRowColumnValues} 的返回值作为本次调用结果.
+     *
+     * @see DialectDatabaseStatisticsCollector#collectRowColumnValues
+     */
     @Override
     public Optional<Collection<Map<String, Object>>> collectRowColumnValues(final String databaseName, final String schemaName, final String tableName, final ShardingSphereMetaData metaData) {
         return delegate.collectRowColumnValues(databaseName, schemaName, tableName, metaData);
     }
     
+    /**
+     * 取 {@code delegate.isStatisticsTables} 的返回值作为本次调用结果.
+     *
+     * @see DialectDatabaseStatisticsCollector#isStatisticsTables
+     */
     @Override
     public boolean isStatisticsTables(final Map<String, Collection<String>> schemaTables) {
         return delegate.isStatisticsTables(schemaTables);
     }
     
+    /**
+     * 适用的数据库方言为 {@code "openGauss"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "openGauss";

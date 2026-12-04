@@ -23,6 +23,7 @@ import org.apache.shardingsphere.agent.plugin.core.advice.AbstractInstanceMethod
 import org.apache.shardingsphere.agent.plugin.tracing.core.RootSpanContext;
 
 /**
+ * 扩展 {@link AbstractInstanceMethodAdvice}，提供 {@code TracingSQLParserEngineAdvice} 的专用实现。
  * Tracing SQL parser engine advice executor.
  * 
  * @param <T> type of root span
@@ -31,6 +32,11 @@ public abstract class TracingSQLParserEngineAdvice<T> extends AbstractInstanceMe
     
     protected static final String OPERATION_NAME = "/ShardingSphere/parseSQL/";
     
+    /**
+     * 在此实现中调用 {@code recordSQLParseInfo}.
+     *
+     * @see org.apache.shardingsphere.agent.api.advice.type.InstanceMethodAdvice#beforeMethod
+     */
     @Override
     public final void beforeMethod(final TargetAdviceObject target, final TargetAdviceMethod method, final Object[] args, final String pluginType) {
         recordSQLParseInfo(RootSpanContext.get(), target, String.valueOf(args[0]));

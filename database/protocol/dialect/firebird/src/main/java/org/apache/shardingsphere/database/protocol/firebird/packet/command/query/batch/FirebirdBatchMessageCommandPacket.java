@@ -31,6 +31,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 表示 {@code FirebirdBatchMessageCommand} 协议包。本类型的 {@link #write} 为空实现。
  * Firebird batch message command packet.
  */
 @Getter
@@ -48,6 +49,11 @@ public final class FirebirdBatchMessageCommandPacket extends FirebirdCommandPack
     
     private final Charset charset;
     
+    /**
+     * 由 {@code payload.readInt4()} 初始化 {@code statementHandle}.
+     *
+     * @param payload 协议负载
+     */
     public FirebirdBatchMessageCommandPacket(final FirebirdPacketPayload payload) {
         payload.skipReserved(4);
         statementHandle = payload.readInt4();
@@ -58,10 +64,11 @@ public final class FirebirdBatchMessageCommandPacket extends FirebirdCommandPack
     }
     
     /**
+     * 取得长度。
      * Get length of batch message packet by parsing every message.
      *
-     * @param payload Firebird packet payload
-     * @param connectionId connection ID
+     * @param payload 协议负载 (Firebird packet payload)
+     * @param connectionId 连接标识 (connection ID)
      * @return length of packet
      */
     public static int getLength(final FirebirdPacketPayload payload, final int connectionId) {
@@ -77,9 +84,10 @@ public final class FirebirdBatchMessageCommandPacket extends FirebirdCommandPack
     }
     
     /**
+     * 取得长度。
      * Get length of batch message packet by parsing every message with the supplied BLR column descriptors.
      *
-     * @param payload Firebird packet payload
+     * @param payload 协议负载 (Firebird packet payload)
      * @param columnDescriptors BLR column descriptors
      * @return length of packet, or {@code -1} when the packet is incomplete
      */
@@ -92,6 +100,15 @@ public final class FirebirdBatchMessageCommandPacket extends FirebirdCommandPack
         return parseBatchMessages(payload, startReaderIndex, payload.readInt4Unsigned(), columnDescriptors);
     }
     
+    /**
+     * 解析批量消息集合.
+     *
+     * @param payload 协议负载
+     * @param startReaderIndex start reader index
+     * @param messageCount 消息数量
+     * @param columnDescriptors column descriptors
+     * @return {@code int} 类型的结果
+     */
     private static int parseBatchMessages(final FirebirdPacketPayload payload, final int startReaderIndex, final long messageCount, final List<FirebirdBatchColumnDescriptor> columnDescriptors) {
         for (long each = 0; each < messageCount; each++) {
             int messageStartIndex = payload.getByteBuf().readerIndex();
@@ -108,6 +125,7 @@ public final class FirebirdBatchMessageCommandPacket extends FirebirdCommandPack
     }
     
     /**
+     * 读取参数值集合。
      * Read batch parameter values from packet data.
      *
      * @param columnDescriptors column descriptors
@@ -122,6 +140,13 @@ public final class FirebirdBatchMessageCommandPacket extends FirebirdCommandPack
         return result;
     }
     
+    /**
+     * 由 {@link #parseBatchMessages} 和 {@link #readParameterValues} 复用该处理步骤.
+     *
+     * @param payload 协议负载
+     * @param columnDescriptors column descriptors
+     * @return 结果
+     */
     private static List<Object> parseSingleMessage(final FirebirdPacketPayload payload, final List<FirebirdBatchColumnDescriptor> columnDescriptors) {
         int messageStartIndex = payload.getByteBuf().readerIndex();
         List<Integer> nullBits = readNullBits(payload, columnDescriptors.size());
@@ -137,6 +162,13 @@ public final class FirebirdBatchMessageCommandPacket extends FirebirdCommandPack
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #parseSingleMessage}.
+     *
+     * @param payload 协议负载
+     * @param columnCount 列数量
+     * @return 结果
+     */
     private static List<Integer> readNullBits(final FirebirdPacketPayload payload, final int columnCount) {
         int nullBitsLength = (columnCount + 7) / 8;
         List<Integer> result = new ArrayList<>(nullBitsLength);
@@ -147,6 +179,13 @@ public final class FirebirdBatchMessageCommandPacket extends FirebirdCommandPack
         return result;
     }
     
+    /**
+     * 读取值.
+     *
+     * @param payload 协议负载
+     * @param descriptor 描述符
+     * @return {@code Object} 类型的结果
+     */
     private static Object readValue(final FirebirdPacketPayload payload, final FirebirdBatchColumnDescriptor descriptor) {
         if (FirebirdBinaryColumnType.TEXT == descriptor.getType() || FirebirdBinaryColumnType.LEGACY_TEXT == descriptor.getType()) {
             String result = payload.readBytes(descriptor.getLength()).toString(payload.getCharset());
@@ -156,6 +195,11 @@ public final class FirebirdBatchMessageCommandPacket extends FirebirdCommandPack
         return FirebirdBinaryProtocolValueFactory.getBinaryProtocolValue(descriptor.getType()).read(payload);
     }
     
+    /**
+     * 此包的写方法为空，调用时不向协议负载追加字段.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final FirebirdPacketPayload payload) {
     }

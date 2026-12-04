@@ -22,6 +22,7 @@ import org.apache.shardingsphere.proxy.backend.session.ConnectionSession;
 import java.util.Optional;
 
 /**
+ * 定义 Proxy 后端执行中的扩展契约。可从实现 {@link org.apache.shardingsphere.proxy.backend.mysql.handler.admin.executor.sysvar.provider.CharsetValueProvider} 进入具体处理。
  * System variable value provider for MySQL.
  */
 public interface MySQLSystemVariableValueProvider {
@@ -30,10 +31,11 @@ public interface MySQLSystemVariableValueProvider {
     };
     
     /**
+     * 取 {@code variable.getDefaultValue} 的返回值作为本次调用结果。
      * Get variable.
      *
      * @param scope scope
-     * @param connectionSession connection session
+     * @param connectionSession 客户端连接会话 (connection session)
      * @param variable variable
      * @return value of variable
      */

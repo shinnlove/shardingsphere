@@ -26,6 +26,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.connector.core.metadata.data.loader.type.IndexMetaDataLoader#load} 构造。
  * Index meta data.
  */
 @RequiredArgsConstructor
@@ -40,6 +41,12 @@ public final class IndexMetaData {
     
     private boolean unique;
     
+    /**
+     * 构造时同时保存名称与列集合.
+     *
+     * @param name 名称
+     * @param columns 列集合
+     */
     public IndexMetaData(final String name, final Collection<String> columns) {
         this.name = name;
         this.columns = columns;

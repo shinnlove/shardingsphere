@@ -24,12 +24,18 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
+ * 数据管道中的{@code PipelineInventoryDumpSQLBuilder}，保存{@code sqlSegmentBuilder}。
  * Pipeline inventory dump SQL builder.
  */
 public final class PipelineInventoryDumpSQLBuilder {
     
     private final PipelineSQLSegmentBuilder sqlSegmentBuilder;
     
+    /**
+     * 初始化 {@code sqlSegmentBuilder}，由 {@code PipelineSQLSegmentBuilder} 承担该对象内的相应职责.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public PipelineInventoryDumpSQLBuilder(final DatabaseType databaseType) {
         sqlSegmentBuilder = new PipelineSQLSegmentBuilder(databaseType);
     }

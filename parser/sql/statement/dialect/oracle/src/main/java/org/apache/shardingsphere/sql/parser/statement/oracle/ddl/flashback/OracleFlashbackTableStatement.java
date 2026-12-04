@@ -23,6 +23,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.generic.table
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
+ * 表示 {@code FLASHBACK TABLE} 的语句模型。解析结果中的{@code table}、{@code renameTable} 由这个节点保存。
  * Flashback table statement for Oracle.
  */
 @Getter
@@ -32,6 +33,13 @@ public final class OracleFlashbackTableStatement extends DDLStatement {
     
     private final SimpleTableSegment renameTable;
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param table 表
+     * @param renameTable rename table
+     */
     public OracleFlashbackTableStatement(final DatabaseType databaseType, final SimpleTableSegment table, final SimpleTableSegment renameTable) {
         super(databaseType);
         this.table = table;

@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import javax.validation.constraints.NotBlank;
 
 /**
+ * 数据分片中的{@code KeyGenerateStrategyConfiguration}，保存列、{@code keyGeneratorName}。
  * Key generate strategy configuration.
 */
 @RequiredArgsConstructor

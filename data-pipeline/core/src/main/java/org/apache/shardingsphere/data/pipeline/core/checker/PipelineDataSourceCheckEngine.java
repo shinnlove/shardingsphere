@@ -35,6 +35,7 @@ import java.sql.SQLException;
 import java.util.Collection;
 
 /**
+ * 数据管道中的{@code PipelineDataSourceCheckEngine}，保存数据库方言类型、{@code sqlBuilder}。
  * Pipeline data source check engine.
  */
 public final class PipelineDataSourceCheckEngine {
@@ -43,15 +44,21 @@ public final class PipelineDataSourceCheckEngine {
     
     private final PipelinePrepareSQLBuilder sqlBuilder;
     
+    /**
+     * 初始化 {@code sqlBuilder}，由 {@code PipelinePrepareSQLBuilder} 承担该对象内的相应职责.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public PipelineDataSourceCheckEngine(final DatabaseType databaseType) {
         this.databaseType = databaseType;
         sqlBuilder = new PipelinePrepareSQLBuilder(databaseType);
     }
     
     /**
+     * 检查连接。
      * Check data source connections.
      *
-     * @param dataSource data source
+     * @param dataSource 数据源 (data source)
      * @throws SQLWrapperException SQL wrapper exception
      */
     public void checkConnection(final DataSource dataSource) {
@@ -63,9 +70,10 @@ public final class PipelineDataSourceCheckEngine {
     }
     
     /**
+     * 检查来源数据源。
      * Check source data source.
      *
-     * @param dataSource to be checked source data source
+     * @param dataSource 数据源 (to be checked source data source)
      */
     public void checkSourceDataSource(final DataSource dataSource) {
         checkConnection(dataSource);
@@ -74,9 +82,10 @@ public final class PipelineDataSourceCheckEngine {
     }
     
     /**
+     * 检查目标数据源。
      * Check target data source.
      *
-     * @param dataSource to be checked target data sources
+     * @param dataSource 数据源 (to be checked target data sources)
      * @param qualifiedTables qualified tables
      */
     public void checkTargetDataSource(final DataSource dataSource, final Collection<QualifiedTable> qualifiedTables) {
@@ -84,6 +93,13 @@ public final class PipelineDataSourceCheckEngine {
         checkEmptyTable(dataSource, qualifiedTables);
     }
     
+    /**
+     * 检查空表.
+     *
+     * @param dataSource 数据源
+     * @param qualifiedTables qualified tables
+     * @throws SQLWrapperException 命中方法体中的异常分支
+     */
     private void checkEmptyTable(final DataSource dataSource, final Collection<QualifiedTable> qualifiedTables) {
         try {
             for (QualifiedTable qualifiedTable : qualifiedTables) {
@@ -95,9 +111,10 @@ public final class PipelineDataSourceCheckEngine {
     }
     
     /**
+     * 检查空表。
      * Check whether empty table.
      *
-     * @param dataSource data source
+     * @param dataSource 数据源 (data source)
      * @param qualifiedTable qualified table
      * @return empty or not
      * @throws SQLException if there's database operation failure

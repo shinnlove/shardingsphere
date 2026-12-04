@@ -32,18 +32,28 @@ import java.util.PriorityQueue;
 import java.util.Queue;
 
 /**
+ * 用优先队列维护各分片当前候选行。每次消费队首后只推进对应分片的游标，利用各结果集已有的排序完成多路归并。
  * Stream merged result for order by.
  */
 public class OrderByStreamMergedResult extends StreamMergedResult {
     
     private final Collection<OrderByItem> orderByItems;
     
+    /** 队列中每个活跃分片至多贡献一个当前候选值.  */
     @Getter(AccessLevel.PROTECTED)
     private final Queue<OrderByValue> orderByValuesQueue;
     
     @Getter(AccessLevel.PROTECTED)
     private boolean isFirstNext;
     
+    /**
+     * 初始化 {@code orderByValuesQueue}，由 {@code PriorityQueue<>} 承担该对象内的相应职责.
+     *
+     * @param queryResults 各目标返回的查询结果
+     * @param selectStatementContext 选择语句上下文
+     * @param schema Schema
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     public OrderByStreamMergedResult(final List<QueryResult> queryResults, final SelectStatementContext selectStatementContext, final ShardingSphereSchema schema) throws SQLException {
         orderByItems = selectStatementContext.getOrderByContext().getItems();
         orderByValuesQueue = new PriorityQueue<>(queryResults.size());
@@ -51,6 +61,14 @@ public class OrderByStreamMergedResult extends StreamMergedResult {
         isFirstNext = true;
     }
     
+    /**
+     * 处理 {@code orderResultSetsToQueue} 时使用 {@link OrderByValue}.
+     *
+     * @param queryResults 各目标返回的查询结果
+     * @param selectStatementContext 选择语句上下文
+     * @param schema Schema
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     private void orderResultSetsToQueue(final List<QueryResult> queryResults, final SelectStatementContext selectStatementContext, final ShardingSphereSchema schema) throws SQLException {
         for (QueryResult each : queryResults) {
             OrderByValue orderByValue = new OrderByValue(each, orderByItems, selectStatementContext, schema);
@@ -61,6 +79,12 @@ public class OrderByStreamMergedResult extends StreamMergedResult {
         setCurrentQueryResult(orderByValuesQueue.isEmpty() ? queryResults.get(0) : orderByValuesQueue.peek().getQueryResult());
     }
     
+    /**
+     * {@code orderByValuesQueue}为空时返回 {@code false}.
+     *
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     * @see org.apache.shardingsphere.infra.merge.result.MergedResult#next
+     */
     @Override
     public boolean next() throws SQLException {
         if (orderByValuesQueue.isEmpty()) {
@@ -70,6 +94,7 @@ public class OrderByStreamMergedResult extends StreamMergedResult {
             isFirstNext = false;
             return true;
         }
+        // 只推进刚刚贡献队首行的分片，其余分片的候选行留在堆中。
         OrderByValue firstOrderByValue = orderByValuesQueue.poll();
         if (firstOrderByValue.next()) {
             orderByValuesQueue.offer(firstOrderByValue);

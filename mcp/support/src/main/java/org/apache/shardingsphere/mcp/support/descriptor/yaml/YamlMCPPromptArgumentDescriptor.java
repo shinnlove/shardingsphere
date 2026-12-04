@@ -24,6 +24,7 @@ import org.apache.shardingsphere.mcp.support.descriptor.yaml.validator.MCPDescri
 import javax.validation.constraints.NotBlank;
 
 /**
+ * MCP 服务中的{@code YamlMCPPromptArgumentDescriptor}，保存名称、{@code title}、{@code description}。
  * YAML MCP prompt argument descriptor.
  */
 @Getter

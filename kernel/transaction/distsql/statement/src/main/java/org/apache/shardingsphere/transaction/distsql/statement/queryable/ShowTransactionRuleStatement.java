@@ -20,6 +20,7 @@ package org.apache.shardingsphere.transaction.distsql.statement.queryable;
 import org.apache.shardingsphere.distsql.statement.type.rql.rule.global.ShowGlobalRulesStatement;
 
 /**
+ * 扩展 {@link ShowGlobalRulesStatement}，提供 {@code ShowTransactionRuleStatement} 的专用实现。
  * Show transaction rule statement.
  */
 public final class ShowTransactionRuleStatement extends ShowGlobalRulesStatement {

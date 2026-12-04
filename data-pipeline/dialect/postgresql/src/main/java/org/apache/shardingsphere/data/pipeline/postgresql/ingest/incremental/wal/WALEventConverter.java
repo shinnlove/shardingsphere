@@ -46,6 +46,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 
 /**
+ * 数据管道中的{@code WALEventConverter}，保存{@code dumperContext}、{@code metaDataLoader}、{@code schemaIdentifierCasePolicy}。
  * WAL event converter.
  */
 public final class WALEventConverter {
@@ -63,6 +64,7 @@ public final class WALEventConverter {
     private final Map<String, ShardingSphereIdentifier> unquotedTableNameMap;
     
     /**
+     * 由 {@code new HashMap<>(tableNameMap.size(), 1F)} 初始化 {@code quotedTableNameMap}。
      * Create a WAL event converter.
      *
      * @param dumperContext incremental dumper context
@@ -88,9 +90,10 @@ public final class WALEventConverter {
     }
     
     /**
+     * 在处理过程中构造 {@link UnsupportedSQLOperationException}。
      * Convert WAL event to {@code Record}.
      *
-     * @param event WAL event
+     * @param event 事件 (WAL event)
      * @return record
      * @throws UnsupportedSQLOperationException unsupported SQL operation exception
      */
@@ -122,6 +125,13 @@ public final class WALEventConverter {
         throw new UnsupportedSQLOperationException("");
     }
     
+    /**
+     * 取得SQL 中使用的逻辑表名.
+     *
+     * @param actualTableName 实际表名
+     * @param quoteCharacter quote character
+     * @return SQL 中使用的逻辑表名
+     */
     private ShardingSphereIdentifier getLogicTableName(final String actualTableName, final QuoteCharacter quoteCharacter) {
         Map<String, ShardingSphereIdentifier> tableNameMap = QuoteCharacter.NONE == quoteCharacter ? unquotedTableNameMap : quotedTableNameMap;
         return tableNameMap.get(getLookupKey(actualTableName, quoteCharacter));
@@ -131,6 +141,13 @@ public final class WALEventConverter {
         return LookupMode.EXACT == tableIdentifierCasePolicy.getLookupMode(quoteCharacter) ? identifier : tableIdentifierCasePolicy.normalizeForLookup(identifier);
     }
     
+    /**
+     * 满足 {@code !isConcreteSchemaName(expectedSchemaName)}时返回 {@code false}.
+     *
+     * @param event 事件
+     * @param expectedSchemaName expected schema name
+     * @return 条件满足时返回 true
+     */
     private boolean isDifferentSchemaName(final AbstractRowEvent event, final String expectedSchemaName) {
         if (!isConcreteSchemaName(expectedSchemaName)) {
             return false;
@@ -144,6 +161,12 @@ public final class WALEventConverter {
         return !schemaIdentifierCasePolicy.matches(expectedSchemaName, quoteCharacter.unwrap(actualSchemaName), quoteCharacter);
     }
     
+    /**
+     * 最终按 {@code null != schemaName && !schemaName.isEmpty() && !"*".equals(schemaName)} 判断.
+     *
+     * @param schemaName Schema 名称
+     * @return 条件满足时返回 true
+     */
     private static boolean isConcreteSchemaName(final String schemaName) {
         return null != schemaName && !schemaName.isEmpty() && !"*".equals(schemaName);
     }
@@ -152,18 +175,42 @@ public final class WALEventConverter {
         return new PlaceholderRecord(new WALPosition(event.getLogSequenceNumber()));
     }
     
+    /**
+     * 上层入口见 {@link #convert}.
+     *
+     * @param writeRowEvent 写入行事件
+     * @param tableMetaData 表元数据
+     * @param logicTableName SQL 中使用的逻辑表名
+     * @return 结果
+     */
     private DataRecord handleWriteRowEvent(final WriteRowEvent writeRowEvent, final PipelineTableMetaData tableMetaData, final ShardingSphereIdentifier logicTableName) {
         DataRecord result = createDataRecord(PipelineSQLOperationType.INSERT, writeRowEvent, logicTableName, writeRowEvent.getAfterRow().size());
         putColumnsIntoDataRecord(result, tableMetaData, writeRowEvent.getAfterRow());
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #convert}.
+     *
+     * @param updateRowEvent 更新行事件
+     * @param tableMetaData 表元数据
+     * @param logicTableName SQL 中使用的逻辑表名
+     * @return 结果
+     */
     private DataRecord handleUpdateRowEvent(final UpdateRowEvent updateRowEvent, final PipelineTableMetaData tableMetaData, final ShardingSphereIdentifier logicTableName) {
         DataRecord result = createDataRecord(PipelineSQLOperationType.UPDATE, updateRowEvent, logicTableName, updateRowEvent.getAfterRow().size());
         putColumnsIntoDataRecord(result, tableMetaData, updateRowEvent.getAfterRow());
         return result;
     }
     
+    /**
+     * 处理 {@code handleDeleteRowEvent} 时使用 {@link NormalColumn}.
+     *
+     * @param event 事件
+     * @param tableMetaData 表元数据
+     * @param logicTableName SQL 中使用的逻辑表名
+     * @return 结果
+     */
     private DataRecord handleDeleteRowEvent(final DeleteRowEvent event, final PipelineTableMetaData tableMetaData, final ShardingSphereIdentifier logicTableName) {
         // TODO completion columns
         DataRecord result = createDataRecord(PipelineSQLOperationType.DELETE, event, logicTableName, event.getPrimaryKeys().size());
@@ -175,6 +222,15 @@ public final class WALEventConverter {
         return result;
     }
     
+    /**
+     * 创建数据记录.
+     *
+     * @param type 类型
+     * @param rowsEvent 数据行事件
+     * @param logicTableName SQL 中使用的逻辑表名
+     * @param columnCount 列数量
+     * @return 结果
+     */
     private DataRecord createDataRecord(final PipelineSQLOperationType type, final AbstractRowEvent rowsEvent, final ShardingSphereIdentifier logicTableName, final int columnCount) {
         DataRecord result = new DataRecord(type, rowsEvent.getSchemaName(), logicTableName.toString(), new WALPosition(rowsEvent.getLogSequenceNumber()), columnCount);
         result.setActualTableName(rowsEvent.getTableName());

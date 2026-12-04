@@ -26,30 +26,56 @@ import org.apache.shardingsphere.database.connector.core.metadata.database.metad
 import org.apache.shardingsphere.database.connector.core.metadata.database.metadata.option.schema.DialectSchemaSemantics;
 
 /**
+ * 通过 {@link DialectDatabaseMetaData} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "ClickHouse"}。
  * Database meta data of ClickHouse.
  */
 public final class ClickHouseDatabaseMetaData implements DialectDatabaseMetaData {
     
+    /**
+     * 从 {@code QuoteCharacter.QUOTE} 取得结果.
+     *
+     * @see DialectDatabaseMetaData#getQuoteCharacter
+     */
     @Override
     public QuoteCharacter getQuoteCharacter() {
         return QuoteCharacter.QUOTE;
     }
     
+    /**
+     * 取得标识符匹配模式类型.
+     *
+     * @see DialectDatabaseMetaData#getIdentifierPatternType
+     */
     @Override
     public IdentifierPatternType getIdentifierPatternType() {
         return IdentifierPatternType.KEEP_ORIGIN;
     }
     
+    /**
+     * 从 {@code NullsOrderType.LAST} 取得结果.
+     *
+     * @see DialectDatabaseMetaData#getDefaultNullsOrderType
+     */
     @Override
     public NullsOrderType getDefaultNullsOrderType() {
         return NullsOrderType.LAST;
     }
     
+    /**
+     * 创建 {@link DefaultSchemaOption} 作为返回值.
+     *
+     * @see DialectDatabaseMetaData#getSchemaOption
+     */
     @Override
     public DialectSchemaOption getSchemaOption() {
         return new DefaultSchemaOption(false, null, DialectSchemaSemantics.DATABASE_AS_SCHEMA);
     }
     
+    /**
+     * 适用的数据库方言为 {@code "ClickHouse"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "ClickHouse";

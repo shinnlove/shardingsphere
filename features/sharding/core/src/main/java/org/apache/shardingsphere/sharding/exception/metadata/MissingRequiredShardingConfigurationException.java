@@ -21,16 +21,28 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.sharding.exception.ShardingSQLException;
 
 /**
+ * 在 数据分片 路径上报告 {@code MissingRequiredShardingConfiguration} 错误。可从 {@link org.apache.shardingsphere.sharding.rule.builder.ShardingRuleBuilder#build} 的构造位置查看触发条件。
  * Missing required sharding configuration exception.
  */
 public final class MissingRequiredShardingConfigurationException extends ShardingSQLException {
     
     private static final long serialVersionUID = -7307832800220432407L;
     
+    /**
+     * 以 {@code XOpenSQLState.NOT_FOUND} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param configKey 配置键
+     */
     public MissingRequiredShardingConfigurationException(final String configKey) {
         super(XOpenSQLState.NOT_FOUND, 0, "%s configuration does not exist.", configKey);
     }
     
+    /**
+     * 以 {@code XOpenSQLState.NOT_FOUND} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param configKey 配置键
+     * @param databaseName 逻辑数据库名称
+     */
     public MissingRequiredShardingConfigurationException(final String configKey, final String databaseName) {
         super(XOpenSQLState.NOT_FOUND, 0, "%s configuration does not exist in database '%s'.", configKey, databaseName);
     }

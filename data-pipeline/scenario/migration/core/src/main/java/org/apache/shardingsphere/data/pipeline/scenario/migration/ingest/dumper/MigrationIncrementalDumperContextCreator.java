@@ -28,6 +28,8 @@ import org.apache.shardingsphere.data.pipeline.core.ingest.dumper.mapper.TableAn
 import org.apache.shardingsphere.data.pipeline.scenario.migration.config.MigrationJobConfiguration;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.scenario.migration.MigrationJobExecutorCallback#buildTaskConfiguration} 构造。调用方可通过 {@link IncrementalDumperContextCreator}
+ * 的契约使用该实现。
  * Migration incremental dumper context creator.
  */
 @RequiredArgsConstructor
@@ -35,6 +37,11 @@ public final class MigrationIncrementalDumperContextCreator implements Increment
     
     private final MigrationJobConfiguration jobConfig;
     
+    /**
+     * 处理 {@code createDumperContext} 时使用 {@link TableAndSchemaNameMapper}、{@link DumperCommonContext}.
+     *
+     * @see IncrementalDumperContextCreator#createDumperContext
+     */
     @Override
     public IncrementalDumperContext createDumperContext(final JobDataNodeLine jobDataNodeLine) {
         String dataSourceName = jobDataNodeLine.getEntries().iterator().next().getDataNodes().iterator().next().getDataSourceName();

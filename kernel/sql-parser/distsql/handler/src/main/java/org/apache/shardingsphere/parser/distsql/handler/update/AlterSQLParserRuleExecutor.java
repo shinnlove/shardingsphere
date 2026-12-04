@@ -26,6 +26,7 @@ import org.apache.shardingsphere.parser.rule.SQLParserRule;
 import org.apache.shardingsphere.sql.parser.engine.api.CacheOption;
 
 /**
+ * 执行与 {@link AlterSQLParserRuleStatement} 对应的 DistSQL 更新操作。通过 {@link GlobalRuleDefinitionExecutor} 的 SPI 描述文件注册。
  * Alter SQL parser rule executor.
  */
 @Setter
@@ -33,6 +34,11 @@ public final class AlterSQLParserRuleExecutor implements GlobalRuleDefinitionExe
     
     private SQLParserRule rule;
     
+    /**
+     * 收集这条管理语句要求变更的规则配置.
+     *
+     * @see GlobalRuleDefinitionExecutor#buildToBeAlteredRuleConfiguration
+     */
     @Override
     public SQLParserRuleConfiguration buildToBeAlteredRuleConfiguration(final AlterSQLParserRuleStatement sqlStatement) {
         CacheOption parseTreeCache = null == sqlStatement.getParseTreeCache()
@@ -44,17 +50,34 @@ public final class AlterSQLParserRuleExecutor implements GlobalRuleDefinitionExe
         return new SQLParserRuleConfiguration(parseTreeCache, sqlStatementCache);
     }
     
+    /**
+     * 创建缓存选项.
+     *
+     * @param cacheOption 缓存选项
+     * @param segment 语句片段
+     * @return {@code CacheOption} 类型的结果
+     */
     private CacheOption createCacheOption(final CacheOption cacheOption, final CacheOptionSegment segment) {
         int initialCapacity = null == segment.getInitialCapacity() ? cacheOption.getInitialCapacity() : segment.getInitialCapacity();
         long maximumSize = null == segment.getMaximumSize() ? cacheOption.getMaximumSize() : segment.getMaximumSize();
         return new CacheOption(initialCapacity, maximumSize);
     }
     
+    /**
+     * 适用的规则类型为 {@code SQLParserRule.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.aware.DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<SQLParserRule> getRuleClass() {
         return SQLParserRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code AlterSQLParserRuleStatement.class}.
+     *
+     * @see GlobalRuleDefinitionExecutor#getType
+     */
     @Override
     public Class<AlterSQLParserRuleStatement> getType() {
         return AlterSQLParserRuleStatement.class;

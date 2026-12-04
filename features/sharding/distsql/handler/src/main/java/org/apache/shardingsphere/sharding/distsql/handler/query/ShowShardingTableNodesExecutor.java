@@ -34,6 +34,7 @@ import java.util.Collections;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link ShowShardingTableNodesStatement} 对应的 DistSQL 查询操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Show sharding table nodes executor.
  */
 @Setter
@@ -43,11 +44,21 @@ public final class ShowShardingTableNodesExecutor implements DistSQLQueryExecuto
     
     private ShardingSphereDatabase database;
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ShowShardingTableNodesStatement sqlStatement) {
         return Arrays.asList("name", "nodes");
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ShowShardingTableNodesStatement sqlStatement, final ContextManager contextManager) {
         String tableName = sqlStatement.getTableName();
@@ -56,15 +67,31 @@ public final class ShowShardingTableNodesExecutor implements DistSQLQueryExecuto
                 : Collections.singleton(new LocalDataQueryResultRow(tableName, getTableNodes(rule.getShardingTable(tableName))));
     }
     
+    /**
+     * 取得表节点集合.
+     *
+     * @param shardingTable 逻辑表的分片拓扑
+     * @return 表节点集合
+     */
     private String getTableNodes(final ShardingTable shardingTable) {
         return shardingTable.getActualDataNodes().stream().map(each -> each.format(database.getProtocolType())).collect(Collectors.joining(", "));
     }
     
+    /**
+     * 适用的规则类型为 {@code ShardingRule.class}.
+     *
+     * @see DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<ShardingRule> getRuleClass() {
         return ShardingRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShowShardingTableNodesStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ShowShardingTableNodesStatement> getType() {
         return ShowShardingTableNodesStatement.class;

@@ -42,6 +42,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.merge.mysql.MySQLShardingDALResultMerger#merge} 构造。调用方可通过 {@link MySQLShardingLogicTablesMergedResult} 的契约使用该实现。
  * Sharding merged result for show create table for MySQL.
  */
 public final class MySQLShardingShowCreateTableMergedResult extends MySQLShardingLogicTablesMergedResult {
@@ -51,6 +52,9 @@ public final class MySQLShardingShowCreateTableMergedResult extends MySQLShardin
         super(rule, sqlStatementContext, schema, queryResults);
     }
     
+    /**
+     * 此方法实现 {@link MySQLShardingLogicTablesMergedResult#setCellValue} 定义的契约.
+     */
     @Override
     protected void setCellValue(final MemoryQueryResultRow memoryResultSetRow, final String logicTableName, final String actualTableName,
                                 final ShardingSphereTable table, final ShardingRule rule) {
@@ -60,10 +64,25 @@ public final class MySQLShardingShowCreateTableMergedResult extends MySQLShardin
         replaceConstraints(memoryResultSetRow, actualTableName, table, rule);
     }
     
+    /**
+     * 将调用交给 {@code memoryResultSetRow.setCell}.
+     *
+     * @param memoryResultSetRow memory result set row
+     * @param logicTableName SQL 中使用的逻辑表名
+     * @param actualTableName 实际表名
+     */
     private void replaceTables(final MemoryQueryResultRow memoryResultSetRow, final String logicTableName, final String actualTableName) {
         memoryResultSetRow.setCell(2, memoryResultSetRow.getCell(2).toString().replaceFirst(Pattern.quote(actualTableName), Matcher.quoteReplacement(logicTableName)));
     }
     
+    /**
+     * 满足 {@code !shardingTable.isPresent() || !bindingTableRule.isPresent()}时提前结束本次处理.
+     *
+     * @param memoryResultSetRow memory result set row
+     * @param logicTableName SQL 中使用的逻辑表名
+     * @param actualTableName 实际表名
+     * @param rule 当前规则
+     */
     private void replaceBindingTables(final MemoryQueryResultRow memoryResultSetRow, final String logicTableName, final String actualTableName, final ShardingRule rule) {
         Optional<ShardingTable> shardingTable = rule.findShardingTable(logicTableName);
         Optional<BindingTableRule> bindingTableRule = rule.findBindingTableRule(logicTableName);

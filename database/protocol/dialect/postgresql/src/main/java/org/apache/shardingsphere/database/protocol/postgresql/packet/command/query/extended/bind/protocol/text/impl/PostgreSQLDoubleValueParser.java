@@ -20,10 +20,16 @@ package org.apache.shardingsphere.database.protocol.postgresql.packet.command.qu
 import org.apache.shardingsphere.database.protocol.postgresql.packet.command.query.extended.bind.protocol.text.PostgreSQLTextValueParser;
 
 /**
+ * 扩展 {@link PostgreSQLTextValueParser}，提供 {@code PostgreSQLDoubleValueParser} 的专用实现。
  * Double value parser of PostgreSQL.
  */
 public final class PostgreSQLDoubleValueParser implements PostgreSQLTextValueParser<Double> {
     
+    /**
+     * 取 {@code Double.parseDouble} 的返回值作为本次调用结果.
+     *
+     * @see PostgreSQLTextValueParser#parse
+     */
     @Override
     public Double parse(final String value) {
         return Double.parseDouble(value);

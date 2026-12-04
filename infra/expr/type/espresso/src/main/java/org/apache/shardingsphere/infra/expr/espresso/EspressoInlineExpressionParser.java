@@ -34,6 +34,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
+ * 通过 {@link InlineExpressionParser} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "ESPRESSO"}。
  * Espresso inline expression parser.
  */
 public final class EspressoInlineExpressionParser implements InlineExpressionParser {
@@ -47,17 +48,28 @@ public final class EspressoInlineExpressionParser implements InlineExpressionPar
         JAVA_CLASSPATH = Objects.requireNonNull(groovyJarUrl).getPath();
     }
     
+    /**
+     * 从配置属性初始化本实现需要的运行参数.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#init
+     */
     @Override
     public void init(final Properties props) {
         inlineExpression = props.getProperty(INLINE_EXPRESSION_KEY);
     }
     
+    /**
+     * 取 {@code handlePlaceHolder} 的返回值作为本次调用结果.
+     *
+     * @see InlineExpressionParser#handlePlaceHolder
+     */
     @Override
     public String handlePlaceHolder() {
         return handlePlaceHolder(inlineExpression);
     }
     
     /**
+     * 委托给 {@code inlineExpression.replace} 并返回其结果。
      * Replace all inline expression placeholders.
      *
      * @param inlineExpression inline expression with {@code $->}
@@ -67,6 +79,9 @@ public final class EspressoInlineExpressionParser implements InlineExpressionPar
         return inlineExpression.replace("$->{", "${");
     }
     
+    /**
+     * 此方法实现 {@link InlineExpressionParser#splitAndEvaluate} 定义的契约.
+     */
     @Override
     public List<String> splitAndEvaluate() {
         try (ReflectContext context = new ReflectContext(JAVA_CLASSPATH)) {
@@ -135,9 +150,10 @@ public final class EspressoInlineExpressionParser implements InlineExpressionPar
     }
     
     /**
+     * 为 {@link #assemblyCartesianSegments} 计算所需结果，返回路径使用 {@code Sets.cartesianProduct(result)}。
      * Get cartesian values.
      *
-     * @param segment Actually corresponds to a class instance of `groovy.lang.GString`.
+     * @param segment 语句片段 (Actually corresponds to a class instance of `groovy.lang.GString`.)
      * @return A Set consisting of a List of Strings
      */
     @SuppressWarnings("unchecked")
@@ -176,6 +192,11 @@ public final class EspressoInlineExpressionParser implements InlineExpressionPar
         return result.toString();
     }
     
+    /**
+     * 此实现的类型标识为 {@code "ESPRESSO"}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#getType
+     */
     @Override
     public String getType() {
         return "ESPRESSO";

@@ -21,12 +21,16 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.ConnectionSQLException;
 
 /**
+ * 报告 {@code SQLExecutionInterrupted} 错误。
  * SQL execution interrupted exception.
  */
 public final class SQLExecutionInterruptedException extends ConnectionSQLException {
     
     private static final long serialVersionUID = 3394283296623445981L;
     
+    /**
+     * 以 {@code XOpenSQLState.CONNECTION_EXCEPTION} 标记该异常所属的 SQL 错误类别.
+     */
     public SQLExecutionInterruptedException() {
         super(XOpenSQLState.CONNECTION_EXCEPTION, 1, "SQL execution has been interrupted.");
     }

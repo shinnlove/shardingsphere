@@ -23,6 +23,7 @@ import org.apache.shardingsphere.infra.executor.kernel.thread.ExecutorServiceMan
 import java.util.concurrent.ExecutorService;
 
 /**
+ * Proxy 前端协议中的{@code UserExecutorGroup}，保存{@code executorService}。
  * User executor group.
  */
 public final class UserExecutorGroup {
@@ -34,12 +35,16 @@ public final class UserExecutorGroup {
     @Getter
     private final ExecutorService executorService;
     
+    /**
+     * 由 {@code executorServiceManager.getExecutorService()} 初始化 {@code executorService}.
+     */
     private UserExecutorGroup() {
         ExecutorServiceManager executorServiceManager = new ExecutorServiceManager(0, NAME_FORMAT);
         executorService = executorServiceManager.getExecutorService();
     }
     
     /**
+     * 返回当前保存的 {@code INSTANCE}。
      * Get instance of user executor group.
      *
      * @return user executor group

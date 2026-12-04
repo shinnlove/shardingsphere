@@ -34,16 +34,18 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 为 {@code GROUP BY} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Group by segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class GroupBySegmentBinder {
     
     /**
+     * 结合绑定上下文处理 {@code GROUP BY}，为下游补齐能够从元数据取得的语义信息。
      * Bind group by segment.
      *
-     * @param segment group by segment
-     * @param binderContext SQL statement binder context
+     * @param segment 语句片段 (group by segment)
+     * @param binderContext 名称绑定上下文 (SQL statement binder context)
      * @param currentTableBinderContexts current table binder contexts
      * @param tableBinderContexts table binder contexts
      * @param outerTableBinderContexts outer table binder contexts
@@ -60,6 +62,16 @@ public final class GroupBySegmentBinder {
         return new GroupBySegment(segment.getStartIndex(), segment.getStopIndex(), boundGroupByItems, segment.isWithRollup(), segment.isContainsGroupingExtension());
     }
     
+    /**
+     * 结合绑定上下文处理 {@code GROUP BY}，为下游补齐能够从元数据取得的语义信息.
+     *
+     * @param binderContext 名称绑定上下文
+     * @param currentTableBinderContexts current table binder contexts
+     * @param tableBinderContexts table binder contexts
+     * @param outerTableBinderContexts outer table binder contexts
+     * @param groupByItemSegment 分组依据条目片段
+     * @return {@code OrderByItemSegment} 类型的结果
+     */
     private static OrderByItemSegment bind(final SQLStatementBinderContext binderContext, final Multimap<CaseInsensitiveString, TableSegmentBinderContext> currentTableBinderContexts,
                                            final Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts,
                                            final Multimap<CaseInsensitiveString, TableSegmentBinderContext> outerTableBinderContexts, final OrderByItemSegment groupByItemSegment) {

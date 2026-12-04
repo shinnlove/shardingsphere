@@ -29,6 +29,7 @@ import java.util.Collections;
 import java.util.Optional;
 
 /**
+ * Agent 插件中的{@code ProxyStateExporter}，保存配置对象。
  * Proxy state exporter.
  */
 public final class ProxyStateExporter implements MetricsExporter {
@@ -36,6 +37,11 @@ public final class ProxyStateExporter implements MetricsExporter {
     private final MetricConfiguration config = new MetricConfiguration("proxy_state",
             MetricCollectorType.GAUGE_METRIC_FAMILY, "State of ShardingSphere-Proxy. 0 is OK; 1 is CIRCUIT BREAK", Collections.emptyList(), Collections.emptyMap());
     
+    /**
+     * 满足 {@code null == ProxyContext.getInstance().getContextManager()}时返回 {@code Optional.empty()}.
+     *
+     * @see MetricsExporter#export
+     */
     @Override
     public Optional<GaugeMetricFamilyMetricsCollector> export(final String pluginType) {
         if (null == ProxyContext.getInstance().getContextManager()) {

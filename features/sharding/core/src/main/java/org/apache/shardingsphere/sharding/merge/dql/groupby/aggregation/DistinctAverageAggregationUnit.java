@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
+ * 由 {@link AggregationUnitFactory#create} 构造。调用方可通过 {@link AggregationUnit} 的契约使用该实现。
  * Distinct average aggregation unit.
  */
 @RequiredArgsConstructor
@@ -37,6 +38,11 @@ public final class DistinctAverageAggregationUnit implements AggregationUnit {
     
     private final Set<Comparable<?>> distinctValues = new LinkedHashSet<>();
     
+    /**
+     * 满足 {@code null == values || null == values.get(0) || null == values.get(1)}时提前结束本次处理.
+     *
+     * @see AggregationUnit#merge
+     */
     @Override
     public void merge(final List<Comparable<?>> values) {
         if (null == values || null == values.get(0) || null == values.get(1)) {
@@ -54,6 +60,11 @@ public final class DistinctAverageAggregationUnit implements AggregationUnit {
         }
     }
     
+    /**
+     * 数量为空时返回 {@code count}.
+     *
+     * @see AggregationUnit#getResult
+     */
     @Override
     public Comparable<?> getResult() {
         if (null == count) {

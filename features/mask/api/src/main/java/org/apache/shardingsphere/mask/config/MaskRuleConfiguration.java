@@ -37,6 +37,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
+ * 数据脱敏中的{@code MaskRuleConfiguration}，保存{@code tables}、{@code maskAlgorithms}。
  * Mask rule configuration.
  */
 @RequiredArgsConstructor
@@ -54,6 +55,11 @@ public final class MaskRuleConfiguration implements DatabaseRuleConfiguration, E
     @SPITypeExists(spiClassName = "org.apache.shardingsphere.mask.spi.MaskAlgorithm", groups = RuleConfigurationTypeValidationGroup.class)
     private final Map<@NotBlank String, @NotNull AlgorithmConfiguration> maskAlgorithms;
     
+    /**
+     * 创建 {@code CaseInsensitiveSet} 作为返回值.
+     *
+     * @see org.apache.shardingsphere.infra.config.rule.RuleConfiguration#getLogicTableNames
+     */
     @Override
     public Collection<String> getLogicTableNames() {
         return new CaseInsensitiveSet<>(tables.stream().map(MaskTableRuleConfiguration::getName).collect(Collectors.toList()));

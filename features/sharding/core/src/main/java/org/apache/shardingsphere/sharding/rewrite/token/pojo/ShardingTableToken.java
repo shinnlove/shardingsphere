@@ -27,19 +27,33 @@ import org.apache.shardingsphere.sharding.rule.ShardingRule;
 import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.IdentifierValue;
 
 /**
+ * 标记原 SQL 中表标识符所在的区间。生成物理 SQL 时根据当前 RouteUnit 选择实际表名，允许同一段逻辑 SQL 面向多张物理表。
  * Sharding table token.
  */
 public final class ShardingTableToken extends SQLToken implements Substitutable, RouteUnitAware {
     
+    /** 片段结束位置.  */
     @Getter
     private final int stopIndex;
     
+    /** 表名.  */
     private final IdentifierValue tableName;
     
+    /** 已绑定的语句上下文.  */
     private final SQLStatementContext sqlStatementContext;
     
+    /** 运行时分片规则.  */
     private final ShardingRule shardingRule;
     
+    /**
+     * 构造时同时保存片段结束位置与表名.
+     *
+     * @param startIndex 片段起始位置
+     * @param stopIndex 片段结束位置
+     * @param tableSegment 表片段
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param shardingRule 运行时分片规则
+     */
     public ShardingTableToken(final int startIndex, final int stopIndex, final IdentifierValue tableSegment, final SQLStatementContext sqlStatementContext, final ShardingRule shardingRule) {
         super(startIndex);
         this.stopIndex = stopIndex;
@@ -48,11 +62,23 @@ public final class ShardingTableToken extends SQLToken implements Substitutable,
         this.shardingRule = shardingRule;
     }
     
+    /**
+     * 取 {@code getActualTableName} 的返回值作为本次调用结果.
+     *
+     * @param routeUnit 一个目标数据源及其表映射
+     * @see RouteUnitAware#toString
+     */
     @Override
     public String toString(final RouteUnit routeUnit) {
         return getActualTableName(routeUnit);
     }
     
+    /**
+     * 取得实际表名.
+     *
+     * @param routeUnit 一个目标数据源及其表映射
+     * @return 实际表名
+     */
     private String getActualTableName(final RouteUnit routeUnit) {
         String actualTableName = ShardingTokenUtils.getLogicAndActualTableMap(routeUnit, sqlStatementContext, shardingRule).get(tableName.getValue());
         actualTableName = null == actualTableName ? tableName.getValue() : actualTableName;

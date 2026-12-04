@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.infra.spi;
 
 /**
+ * 定义 扩展契约。可从实现 {@link org.apache.shardingsphere.infra.spi.type.typed.TypedSPI} 进入具体处理。
  * ShardingSphere SPI.
  */
 public interface ShardingSphereSPI {

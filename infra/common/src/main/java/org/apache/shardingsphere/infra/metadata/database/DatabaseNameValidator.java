@@ -24,6 +24,7 @@ import lombok.NoArgsConstructor;
 import java.util.regex.Pattern;
 
 /**
+ * 从 {@link #validate} 可进入该类型的处理逻辑。
  * Database name validator.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -32,9 +33,10 @@ public final class DatabaseNameValidator {
     private static final Pattern DATABASE_NAME_PATTERN = Pattern.compile("[A-Za-z]\\w*");
     
     /**
+     * 将调用交给 {@code Preconditions.checkArgument}。
      * Validate database name.
      *
-     * @param databaseName database name
+     * @param databaseName 逻辑数据库名称 (database name)
      */
     public static void validate(final String databaseName) {
         Preconditions.checkArgument(null == databaseName || databaseName.isEmpty() || DATABASE_NAME_PATTERN.matcher(databaseName).matches(),

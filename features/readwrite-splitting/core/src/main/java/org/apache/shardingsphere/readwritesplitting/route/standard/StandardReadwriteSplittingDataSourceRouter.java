@@ -28,6 +28,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.readwritesplitting.route.ReadwriteSplittingDataSourceRouter#route} 构造。
  * Standard data source router for readwrite-splitting.
  */
 public final class StandardReadwriteSplittingDataSourceRouter {
@@ -35,9 +36,10 @@ public final class StandardReadwriteSplittingDataSourceRouter {
     private static final Collection<ReadDataSourcesFilter> FILTERS = Collections.singleton(new DisabledReadDataSourcesFilter());
     
     /**
+     * 校验失败的分支使用 {@code NoAvailableReadwriteSplittingReadDataSourceException} 说明失败原因。
      * Route to data source.
      *
-     * @param rule Readwrite-splitting data source rule
+     * @param rule 当前规则 (Readwrite-splitting data source rule)
      * @return routed data source name
      */
     public String route(final ReadwriteSplittingDataSourceGroupRule rule) {
@@ -46,6 +48,12 @@ public final class StandardReadwriteSplittingDataSourceRouter {
         return rule.getLoadBalancer().getTargetName(rule.getName(), availableReadDataSources);
     }
     
+    /**
+     * 上层入口见 {@link #route}.
+     *
+     * @param rule 当前规则
+     * @return 结果
+     */
     private List<String> getFilteredReadDataSources(final ReadwriteSplittingDataSourceGroupRule rule) {
         List<String> result = rule.getReadwriteSplittingGroup().getReadDataSources();
         for (ReadDataSourcesFilter each : FILTERS) {

@@ -54,6 +54,7 @@ import java.util.Properties;
 import java.util.stream.Collectors;
 
 /**
+ * 运行模式与元数据治理中的{@code ClusterMetaDataManagerPersistService}，保存{@code metaDataContextManager}、{@code metaDataPersistFacade}、{@code clusterDatabaseListenerPersistCoordinator}。
  * Cluster meta data manager persist service.
  */
 public final class ClusterMetaDataManagerPersistService implements MetaDataManagerPersistService {
@@ -64,12 +65,23 @@ public final class ClusterMetaDataManagerPersistService implements MetaDataManag
     
     private final ClusterDatabaseListenerPersistCoordinator clusterDatabaseListenerPersistCoordinator;
     
+    /**
+     * 初始化 {@code clusterDatabaseListenerPersistCoordinator}，由 {@code ClusterDatabaseListenerPersistCoordinator} 承担该对象内的相应职责.
+     *
+     * @param metaDataContextManager meta data context manager
+     * @param repository 持久化仓库
+     */
     public ClusterMetaDataManagerPersistService(final MetaDataContextManager metaDataContextManager, final ClusterPersistRepository repository) {
         this.metaDataContextManager = metaDataContextManager;
         metaDataPersistFacade = metaDataContextManager.getMetaDataPersistFacade();
         clusterDatabaseListenerPersistCoordinator = new ClusterDatabaseListenerPersistCoordinator(repository);
     }
     
+    /**
+     * 创建数据库.构造过程使用 {@link MetaDataContexts}.
+     *
+     * @see MetaDataManagerPersistService#createDatabase
+     */
     @Override
     public void createDatabase(final String databaseName) {
         MetaDataContexts originalMetaDataContexts = new MetaDataContexts(metaDataContextManager.getMetaDataContexts().getMetaData(), metaDataContextManager.getMetaDataContexts().getStatistics());
@@ -83,6 +95,9 @@ public final class ClusterMetaDataManagerPersistService implements MetaDataManag
         }
     }
     
+    /**
+     * 此方法实现 {@link MetaDataManagerPersistService#dropDatabase} 定义的契约.
+     */
     @Override
     public void dropDatabase(final ShardingSphereDatabase database) {
         clusterDatabaseListenerPersistCoordinator.persist(database.getName(), ClusterDatabaseListenerCoordinatorType.DROP);
@@ -93,16 +108,31 @@ public final class ClusterMetaDataManagerPersistService implements MetaDataManag
         }
     }
     
+    /**
+     * 创建Schema.
+     *
+     * @see MetaDataManagerPersistService#createSchema
+     */
     @Override
     public void createSchema(final ShardingSphereDatabase database, final String schemaName) {
         metaDataPersistFacade.getDatabaseMetaDataFacade().getSchema().add(database.getName(), schemaName);
     }
     
+    /**
+     * 在此实现中调用 {@code renameSchema}.
+     *
+     * @see MetaDataManagerPersistService#renameSchema
+     */
     @Override
     public void renameSchema(final ShardingSphereDatabase database, final String schemaName, final String renameSchemaName) {
         metaDataPersistFacade.getDatabaseMetaDataFacade().renameSchema(metaDataContextManager.getMetaDataContexts().getMetaData(), database, schemaName, renameSchemaName);
     }
     
+    /**
+     * 将调用交给 {@code schemaNames.forEach}.
+     *
+     * @see MetaDataManagerPersistService#dropSchema
+     */
     @Override
     public void dropSchema(final ShardingSphereDatabase database, final Collection<String> schemaNames) {
         schemaNames.forEach(each -> dropSchema(database.getName(), each));
@@ -112,6 +142,11 @@ public final class ClusterMetaDataManagerPersistService implements MetaDataManag
         metaDataPersistFacade.getDatabaseMetaDataFacade().getSchema().drop(databaseName, schemaName);
     }
     
+    /**
+     * 创建表.
+     *
+     * @see MetaDataManagerPersistService#createTable
+     */
     @Override
     public void createTable(final ShardingSphereDatabase database, final String schemaName, final ShardingSphereTable table) {
         metaDataPersistFacade.getDatabaseMetaDataFacade().getTable().persist(database.getName(), schemaName, Collections.singleton(table));
@@ -120,6 +155,9 @@ public final class ClusterMetaDataManagerPersistService implements MetaDataManag
         }
     }
     
+    /**
+     * 此方法实现 {@link MetaDataManagerPersistService#dropTables} 定义的契约.
+     */
     @Override
     public void dropTables(final ShardingSphereDatabase database, final String schemaName, final Collection<String> tableNames) {
         boolean isNeedRefresh = TableRefreshUtils.isNeedRefresh(database.getRuleMetaData(), schemaName, tableNames);
@@ -129,21 +167,41 @@ public final class ClusterMetaDataManagerPersistService implements MetaDataManag
         }
     }
     
+    /**
+     * 在此实现中调用 {@code persist}.
+     *
+     * @see MetaDataManagerPersistService#alterTables
+     */
     @Override
     public void alterTables(final ShardingSphereDatabase database, final String schemaName, final Collection<ShardingSphereTable> alteredTables) {
         metaDataPersistFacade.getDatabaseMetaDataFacade().getTable().persist(database.getName(), schemaName, alteredTables);
     }
     
+    /**
+     * 在此实现中调用 {@code persist}.
+     *
+     * @see MetaDataManagerPersistService#alterViews
+     */
     @Override
     public void alterViews(final ShardingSphereDatabase database, final String schemaName, final Collection<ShardingSphereView> alteredViews) {
         metaDataPersistFacade.getDatabaseMetaDataFacade().getView().persist(database.getName(), schemaName, alteredViews);
     }
     
+    /**
+     * 将调用交给 {@code droppedViews.forEach}.
+     *
+     * @see MetaDataManagerPersistService#dropViews
+     */
     @Override
     public void dropViews(final ShardingSphereDatabase database, final String schemaName, final Collection<String> droppedViews) {
         droppedViews.forEach(each -> metaDataPersistFacade.getDatabaseMetaDataFacade().getView().drop(database.getName(), schemaName, each));
     }
     
+    /**
+     * 注册存储单元集合.
+     *
+     * @see MetaDataManagerPersistService#registerStorageUnits
+     */
     @Override
     public void registerStorageUnits(final String databaseName, final Map<String, DataSourcePoolProperties> toBeRegisteredProps) {
         MetaDataContexts originalMetaDataContexts = new MetaDataContexts(metaDataContextManager.getMetaDataContexts().getMetaData(), metaDataContextManager.getMetaDataContexts().getStatistics());
@@ -155,6 +213,11 @@ public final class ClusterMetaDataManagerPersistService implements MetaDataManag
         afterStorageUnitsAltered(databaseName, originalMetaDataContexts, metaDataContextManager.getMetaDataContexts());
     }
     
+    /**
+     * 处理 {@code alterStorageUnits} 时使用 {@link MetaDataContexts}.
+     *
+     * @see MetaDataManagerPersistService#alterStorageUnits
+     */
     @Override
     public void alterStorageUnits(final ShardingSphereDatabase database, final Map<String, DataSourcePoolProperties> toBeUpdatedProps) {
         MetaDataContexts originalMetaDataContexts = new MetaDataContexts(metaDataContextManager.getMetaDataContexts().getMetaData(), metaDataContextManager.getMetaDataContexts().getStatistics());
@@ -170,6 +233,11 @@ public final class ClusterMetaDataManagerPersistService implements MetaDataManag
         metaDataPersistFacade.getDatabaseMetaDataFacade().persistReloadDatabase(databaseName, reloadedDatabase, originalMetaDataContexts.getMetaData().getDatabase(databaseName));
     }
     
+    /**
+     * 在此实现中调用 {@code getToBeDroppedResourceNames}.
+     *
+     * @see MetaDataManagerPersistService#unregisterStorageUnits
+     */
     @Override
     public void unregisterStorageUnits(final ShardingSphereDatabase database, final Collection<String> toBeDroppedStorageUnitNames) {
         for (String each : getToBeDroppedResourceNames(database.getName(), toBeDroppedStorageUnitNames)) {
@@ -188,17 +256,32 @@ public final class ClusterMetaDataManagerPersistService implements MetaDataManag
         }
     }
     
+    /**
+     * 上层入口见 {@link #unregisterStorageUnits}.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param toBeDroppedResourceNames to be dropped resource names
+     * @return 结果集合，元素类型为 {@code String}
+     */
     private Collection<String> getToBeDroppedResourceNames(final String databaseName, final Collection<String> toBeDroppedResourceNames) {
         Map<String, DataSourcePoolProperties> propsMap = metaDataPersistFacade.getDataSourceUnitService().load(databaseName);
         return toBeDroppedResourceNames.stream().filter(propsMap::containsKey).collect(Collectors.toList());
     }
     
+    /**
+     * 此方法实现 {@link MetaDataManagerPersistService#alterSingleRuleConfiguration} 定义的契约.
+     */
     @Override
     public void alterSingleRuleConfiguration(final ShardingSphereDatabase database, final RuleMetaData ruleMetaData) {
         SingleRuleConfiguration singleRuleConfig = ruleMetaData.getSingleRule(SingleRule.class).getConfiguration();
         metaDataPersistFacade.getDatabaseRuleService().persist(database.getName(), Collections.singleton(singleRuleConfig));
     }
     
+    /**
+     * {@code toBeAlteredRuleConfig}为空时提前结束本次处理.
+     *
+     * @see MetaDataManagerPersistService#alterRuleConfiguration
+     */
     @Override
     public void alterRuleConfiguration(final ShardingSphereDatabase database, final RuleConfiguration toBeAlteredRuleConfig) {
         if (null == toBeAlteredRuleConfig) {
@@ -222,6 +305,11 @@ public final class ClusterMetaDataManagerPersistService implements MetaDataManag
                 originalMetaDataContexts.getMetaData().getDatabase(database.getName()));
     }
     
+    /**
+     * {@code toBeRemovedRuleItemConfig}为空时提前结束本次处理.
+     *
+     * @see MetaDataManagerPersistService#removeRuleConfigurationItem
+     */
     @Override
     public void removeRuleConfigurationItem(final ShardingSphereDatabase database, final RuleConfiguration toBeRemovedRuleItemConfig) {
         if (null == toBeRemovedRuleItemConfig) {
@@ -242,6 +330,11 @@ public final class ClusterMetaDataManagerPersistService implements MetaDataManag
         persistReloadDatabaseByUnloadSingleTable(database, originalMetaDataContexts);
     }
     
+    /**
+     * 移除规则配置.
+     *
+     * @see MetaDataManagerPersistService#removeRuleConfiguration
+     */
     @Override
     public void removeRuleConfiguration(final ShardingSphereDatabase database, final RuleConfiguration toBeRemovedRuleConfig, final String ruleType) {
         MetaDataContexts originalMetaDataContexts = new MetaDataContexts(metaDataContextManager.getMetaDataContexts().getMetaData(), metaDataContextManager.getMetaDataContexts().getStatistics());
@@ -265,16 +358,32 @@ public final class ClusterMetaDataManagerPersistService implements MetaDataManag
                 originalMetaDataContexts.getMetaData().getDatabase(database.getName()));
     }
     
+    /**
+     * 在此实现中调用 {@code persist}.
+     *
+     * @see MetaDataManagerPersistService#alterGlobalRuleConfiguration
+     */
     @Override
     public void alterGlobalRuleConfiguration(final RuleConfiguration toBeAlteredRuleConfig) {
         metaDataPersistFacade.getGlobalRuleService().persist(Collections.singleton(toBeAlteredRuleConfig));
     }
     
+    /**
+     * 在此实现中调用 {@code persist}.
+     *
+     * @see MetaDataManagerPersistService#alterProperties
+     */
     @Override
     public void alterProperties(final Properties props) {
         metaDataPersistFacade.getPropsService().persist(props);
     }
     
+    /**
+     * 处理 {@code getReloadedMetaDataContexts} 时使用 {@link RetryExecutor}.
+     *
+     * @param originalMetaDataContexts 原始元数据上下文集合
+     * @return {@code MetaDataContexts} 类型的结果
+     */
     @SneakyThrows(InterruptedException.class)
     private MetaDataContexts getReloadedMetaDataContexts(final MetaDataContexts originalMetaDataContexts) {
         Thread.sleep(3000L);
@@ -287,6 +396,13 @@ public final class ClusterMetaDataManagerPersistService implements MetaDataManag
         return metaDataContextManager.getMetaDataContexts();
     }
     
+    /**
+     * 处理 {@code rebuildDatabaseSchemaIndex} 时使用 {@link GenericSchemaBuilderMaterial}、{@link ShardingSphereDatabase}.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param reloadMetaDataContexts reload meta data contexts
+     * @return 逻辑数据库
+     */
     @SneakyThrows(SQLException.class)
     private ShardingSphereDatabase rebuildDatabaseSchemaIndex(final String databaseName, final MetaDataContexts reloadMetaDataContexts) {
         ShardingSphereDatabase database = reloadMetaDataContexts.getMetaData().getDatabase(databaseName);

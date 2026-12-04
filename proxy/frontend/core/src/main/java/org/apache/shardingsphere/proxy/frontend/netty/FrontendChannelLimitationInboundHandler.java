@@ -26,6 +26,7 @@ import org.apache.shardingsphere.proxy.frontend.connection.ConnectionLimitContex
 import org.apache.shardingsphere.proxy.frontend.spi.DatabaseProtocolFrontendEngine;
 
 /**
+ * 由 {@link ServerHandlerInitializer#initChannel} 构造。
  * Frontend channel limitation inbound handler.
  */
 @RequiredArgsConstructor

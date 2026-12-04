@@ -26,6 +26,7 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
+ * 数据分片中的{@code AlterShardingTableReferenceRuleStatement}，保存已启用的规则。
  * Alter sharding table reference rule statement.
  */
 @RequiredArgsConstructor
@@ -35,6 +36,7 @@ public final class AlterShardingTableReferenceRuleStatement extends AlterRuleSta
     private final Collection<TableReferenceRuleSegment> rules;
     
     /**
+     * 取得参与语句的表名集合。
      * Get table names.
      *
      * @return table names

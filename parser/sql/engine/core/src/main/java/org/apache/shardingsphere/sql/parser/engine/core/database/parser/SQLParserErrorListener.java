@@ -25,6 +25,7 @@ import org.antlr.v4.runtime.Recognizer;
 import org.apache.shardingsphere.sql.parser.engine.exception.SQLParsingException;
 
 /**
+ * 从 {@link #getInstance} 可进入SQL 解析的处理逻辑。
  * SQL parser error listener.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -33,6 +34,7 @@ public final class SQLParserErrorListener extends BaseErrorListener {
     private static final SQLParserErrorListener INSTANCE = new SQLParserErrorListener();
     
     /**
+     * 返回当前保存的 {@code INSTANCE}。
      * Get instance.
      *
      * @return instance
@@ -41,6 +43,9 @@ public final class SQLParserErrorListener extends BaseErrorListener {
         return INSTANCE;
     }
     
+    /**
+     * 此实现抛出 {@code SQLParsingException}.
+     */
     @Override
     public void syntaxError(final Recognizer<?, ?> recognizer, final Object offendingSymbol, final int line, final int charPositionInLine,
                             final String message, final RecognitionException e) {

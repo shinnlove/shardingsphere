@@ -23,6 +23,7 @@ import org.apache.shardingsphere.infra.spi.type.typed.TypedSPI;
 import java.util.Optional;
 
 /**
+ * 定义 MCP 服务中的扩展契约。可从实现 {@link org.apache.shardingsphere.mcp.support.database.capability.dialect.HiveMCPDatabaseCapabilityOption} 进入具体处理。
  * MCP database capability option.
  */
 @SingletonSPI
@@ -36,6 +37,7 @@ public interface MCPDatabaseCapabilityOption extends TypedSPI {
     boolean isExplainSupported();
     
     /**
+     * 取 {@code Optional.empty} 的返回值作为本次调用结果。
      * Get sequence metadata query.
      *
      * @return sequence metadata query
@@ -44,6 +46,11 @@ public interface MCPDatabaseCapabilityOption extends TypedSPI {
         return Optional.empty();
     }
     
+    /**
+     * 取得类型.
+     *
+     * @see TypedSPI#getType
+     */
     @Override
     String getType();
 }

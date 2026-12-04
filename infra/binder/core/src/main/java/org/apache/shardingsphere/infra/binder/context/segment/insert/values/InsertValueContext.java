@@ -33,6 +33,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.binder.context.statement.type.dml.InsertStatementBindingContext#getInsertValueContexts} 创建，用于在该次处理过程中传递上下文。
  * Insert value context.
  */
 @Getter
@@ -45,10 +46,18 @@ public final class InsertValueContext {
     
     private final List<ParameterMarkerSegment> parameterMarkerExpressions;
     
+    /** 参数列表.  */
     private final List<Object> parameters;
     
     private final int parametersOffset;
     
+    /**
+     * 由 {@code getValueExpressions(assignments)} 初始化 {@code valueExpressions}.
+     *
+     * @param assignments assignments
+     * @param params 当前调用的参数列表
+     * @param parametersOffset 参数列表偏移量
+     */
     public InsertValueContext(final Collection<ExpressionSegment> assignments, final List<Object> params, final int parametersOffset) {
         valueExpressions = getValueExpressions(assignments);
         parameterMarkerExpressions = new ArrayList<>(ExpressionExtractor.getParameterMarkerExpressions(assignments));
@@ -57,12 +66,25 @@ public final class InsertValueContext {
         parameters = getParameters(params, parametersOffset);
     }
     
+    /**
+     * 取得值表达式集合.
+     *
+     * @param assignments assignments
+     * @return 值表达式集合
+     */
     private List<ExpressionSegment> getValueExpressions(final Collection<ExpressionSegment> assignments) {
         List<ExpressionSegment> result = new ArrayList<>(assignments.size());
         result.addAll(assignments);
         return result;
     }
     
+    /**
+     * 满足 {@code params.isEmpty() || 0 == parameterCount}时返回 {@code Collections.emptyList()}.
+     *
+     * @param params 当前调用的参数列表
+     * @param paramsOffset params offset
+     * @return 参数列表
+     */
     private List<Object> getParameters(final List<Object> params, final int paramsOffset) {
         if (params.isEmpty() || 0 == parameterCount) {
             return Collections.emptyList();
@@ -73,9 +95,10 @@ public final class InsertValueContext {
     }
     
     /**
+     * 取得字面量值。
      * Get literal value.
      *
-     * @param index index
+     * @param index 下标 (index)
      * @return literal value
      */
     public Optional<Object> getLiteralValue(final int index) {
@@ -90,9 +113,10 @@ public final class InsertValueContext {
     }
     
     /**
+     * 取得参数位置。
      * Get parameter index via column index.
      *
-     * @param index column index
+     * @param index 下标 (column index)
      * @return parameter index
      */
     public int getParameterIndex(final int index) {
@@ -100,6 +124,12 @@ public final class InsertValueContext {
         return valueExpression instanceof ParameterMarkerExpressionSegment ? getParameterIndex((ParameterMarkerExpressionSegment) valueExpression) : -1;
     }
     
+    /**
+     * 满足 {@code result >= 0}时返回 {@code result}.
+     *
+     * @param paramMarkerExpression param marker expression
+     * @return 参数位置
+     */
     private int getParameterIndex(final ParameterMarkerExpressionSegment paramMarkerExpression) {
         int result = getParameterMarkerIndex(paramMarkerExpression.getParameterMarkerIndex());
         if (result >= 0) {

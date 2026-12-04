@@ -26,6 +26,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 /**
+ * 从 {@link #bindTableRule} 可进入MCP 服务的处理逻辑。
  * Sharding planning request binder.
  */
 public final class ShardingPlanningRequestBinder {
@@ -146,6 +147,12 @@ public final class ShardingPlanningRequestBinder {
         }
     }
     
+    /**
+     * 创建字符串列表.
+     *
+     * @param value 值
+     * @return 结果集合，元素类型为 {@code String}
+     */
     private Collection<String> createStringList(final String value) {
         return Stream.of(value.split(",")).map(String::trim).filter(each -> !each.isEmpty()).toList();
     }

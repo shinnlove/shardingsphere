@@ -23,6 +23,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.Iden
 import java.util.Optional;
 
 /**
+ * 解析后的 DistSQL 语句节点 {@code RefreshTableMetaDataStatement}。解析结果中的{@code tableName}、{@code storageUnitName}、{@code schemaName} 由这个节点保存。
  * Refresh table meta data statement.
  */
 @RequiredArgsConstructor
@@ -39,6 +40,7 @@ public final class RefreshTableMetaDataStatement extends UpdatableRALStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get table name.
      *
      * @return table name
@@ -48,6 +50,7 @@ public final class RefreshTableMetaDataStatement extends UpdatableRALStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get storage unit name.
      *
      * @return storage unit name
@@ -57,6 +60,7 @@ public final class RefreshTableMetaDataStatement extends UpdatableRALStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get schema name.
      *
      * @return schema name

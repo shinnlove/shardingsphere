@@ -29,15 +29,17 @@ import java.util.ArrayList;
 import java.util.Collection;
 
 /**
+ * 从 {@link #build} 可进入Proxy 前端协议的处理逻辑。
  * Firebird binary row builder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class FirebirdBinaryRowBuilder {
     
     /**
+     * 本方法包含 {@link BinaryCell}、{@link BinaryRow} 的构造逻辑。
      * Build binary row.
      *
-     * @param row query response row
+     * @param row 数据行 (query response row)
      * @return binary row
      */
     public static BinaryRow build(final QueryResponseRow row) {

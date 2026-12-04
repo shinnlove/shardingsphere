@@ -22,6 +22,7 @@ import org.apache.shardingsphere.infra.spi.type.typed.TypedSPI;
 import org.yaml.snakeyaml.nodes.NodeTuple;
 
 /**
+ * 继承 {@link TypedSPI}，声明更具体的接口契约。
  * ShardingSphere YAML tuple processor.
  */
 @SingletonSPI
@@ -42,6 +43,11 @@ public interface ShardingSphereYamlTupleProcessor extends TypedSPI {
      */
     NodeTuple process(NodeTuple nodeTuple);
     
+    /**
+     * 取 {@code getTupleName} 的返回值作为本次调用结果.
+     *
+     * @see TypedSPI#getType
+     */
     @Override
     default String getType() {
         return getTupleName();

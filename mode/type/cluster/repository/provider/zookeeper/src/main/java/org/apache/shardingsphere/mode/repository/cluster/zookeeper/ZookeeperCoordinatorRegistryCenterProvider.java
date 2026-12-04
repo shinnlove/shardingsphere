@@ -26,10 +26,14 @@ import org.apache.shardingsphere.mode.repository.cluster.zookeeper.props.Zookeep
 import org.apache.shardingsphere.schedule.spi.CoordinatorRegistryCenterProvider;
 
 /**
+ * 通过 {@link CoordinatorRegistryCenterProvider} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "ZooKeeper"}。
  * ZooKeeper coordinator registry center provider.
  */
 public final class ZookeeperCoordinatorRegistryCenterProvider implements CoordinatorRegistryCenterProvider {
     
+    /**
+     * 此方法实现 {@link CoordinatorRegistryCenterProvider#create} 定义的契约.
+     */
     @Override
     public CoordinatorRegistryCenter create(final ClusterPersistRepositoryConfiguration repositoryConfig, final String namespaceRelativePath) {
         CoordinatorRegistryCenter result = new ZookeeperRegistryCenter(createConfiguration(repositoryConfig, namespaceRelativePath));
@@ -50,6 +54,13 @@ public final class ZookeeperCoordinatorRegistryCenterProvider implements Coordin
         }
     }
     
+    /**
+     * 创建配置.构造过程使用 {@link ZookeeperProperties}.
+     *
+     * @param repositoryConfig 仓库配置
+     * @param namespaceRelativePath namespace relative path
+     * @return 结果
+     */
     private ZookeeperConfiguration createConfiguration(final ClusterPersistRepositoryConfiguration repositoryConfig, final String namespaceRelativePath) {
         ZookeeperProperties zookeeperProps = new ZookeeperProperties(repositoryConfig.getProps());
         String namespace = repositoryConfig.getNamespace() + (null == namespaceRelativePath ? "" : namespaceRelativePath);
@@ -71,6 +82,11 @@ public final class ZookeeperCoordinatorRegistryCenterProvider implements Coordin
         return result;
     }
     
+    /**
+     * 此实现的类型标识为 {@code "ZooKeeper"}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#getType
+     */
     @Override
     public String getType() {
         return "ZooKeeper";

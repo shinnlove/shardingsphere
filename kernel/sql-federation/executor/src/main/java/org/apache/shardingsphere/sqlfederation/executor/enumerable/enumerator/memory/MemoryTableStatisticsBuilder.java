@@ -34,16 +34,18 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 从 {@link #buildTableStatistics} 可进入联邦查询的处理逻辑。
  * Memory table statistics builder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class MemoryTableStatisticsBuilder {
     
     /**
+     * 处理 {@code buildTableStatistics} 时使用 {@link TableStatistics}。
      * Build table statistics.
      *
-     * @param table table
-     * @param metaData meta data
+     * @param table 表 (table)
+     * @param metaData 元数据 (meta data)
      * @param driverQuerySystemCatalogOption driver query system catalog option
      * @return table statistics
      */
@@ -61,6 +63,14 @@ public final class MemoryTableStatisticsBuilder {
         return new TableStatistics(table.getName());
     }
     
+    /**
+     * 构建数据库数据.构造过程使用 {@link TableStatistics}.
+     *
+     * @param tableName 表名
+     * @param databases 数据库集合
+     * @param datCompatibility dat compatibility
+     * @return 结果
+     */
     private static TableStatistics buildDatabaseData(final String tableName, final Collection<ShardingSphereDatabase> databases, final String datCompatibility) {
         TableStatistics result = new TableStatistics(tableName);
         for (ShardingSphereDatabase each : databases) {
@@ -72,6 +82,13 @@ public final class MemoryTableStatisticsBuilder {
         return result;
     }
     
+    /**
+     * 构建表数据.构造过程使用 {@link TableStatistics}.
+     *
+     * @param tableName 表名
+     * @param metaData 元数据
+     * @return 结果
+     */
     private static TableStatistics buildTableData(final String tableName, final ShardingSphereMetaData metaData) {
         TableStatistics result = new TableStatistics(tableName);
         for (ShardingSphereDatabase each : metaData.getAllDatabases()) {
@@ -80,6 +97,12 @@ public final class MemoryTableStatisticsBuilder {
         return result;
     }
     
+    /**
+     * 构建表数据.构造过程使用 {@link RowStatistics}.
+     *
+     * @param schemas Schema集合
+     * @return 结果
+     */
     private static Collection<RowStatistics> buildTableData(final Collection<ShardingSphereSchema> schemas) {
         Collection<RowStatistics> result = new LinkedList<>();
         for (ShardingSphereSchema schema : schemas) {
@@ -93,6 +116,13 @@ public final class MemoryTableStatisticsBuilder {
         return result;
     }
     
+    /**
+     * 处理 {@code buildRoleData} 时使用 {@link TableStatistics}、{@link RowStatistics}.
+     *
+     * @param tableName 表名
+     * @param metaData 元数据
+     * @return 结果
+     */
     private static TableStatistics buildRoleData(final String tableName, final ShardingSphereMetaData metaData) {
         TableStatistics result = new TableStatistics(tableName);
         for (Grantee each : metaData.getGlobalRuleMetaData().getSingleRule(AuthorityRule.class).getGrantees()) {

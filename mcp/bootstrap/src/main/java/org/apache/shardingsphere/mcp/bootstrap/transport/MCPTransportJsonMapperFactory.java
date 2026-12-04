@@ -28,6 +28,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
+ * 从 {@link #create} 可进入MCP 服务的处理逻辑。
  * MCP transport JSON mapper factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

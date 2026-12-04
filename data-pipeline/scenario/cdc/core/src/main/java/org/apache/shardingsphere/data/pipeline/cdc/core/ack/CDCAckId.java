@@ -25,6 +25,7 @@ import org.apache.shardingsphere.data.pipeline.cdc.util.RandomStrings;
 import java.util.List;
 
 /**
+ * 数据管道中的{@code CDCAckId}，保存{@code importerId}、{@code random}。
  * CDC ack id.
  */
 @RequiredArgsConstructor
@@ -36,6 +37,7 @@ public final class CDCAckId {
     private final String random;
     
     /**
+     * 创建 {@link CDCAckId} 作为返回值。
      * Build ack id.
      *
      * @param importerId importer id

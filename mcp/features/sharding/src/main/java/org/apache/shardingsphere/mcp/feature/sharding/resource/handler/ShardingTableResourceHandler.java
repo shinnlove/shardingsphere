@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code ShardingTableResourceHandler}，保存{@code resourceKind}。
  * Sharding table resource handler.
  */
 public final class ShardingTableResourceHandler extends AbstractShardingResourceHandler {
@@ -37,6 +38,7 @@ public final class ShardingTableResourceHandler extends AbstractShardingResource
     }
     
     /**
+     * 创建 {@link ShardingTableResourceHandler} 作为返回值。
      * Create handler for sharding table rule resources.
      *
      * @return sharding table resource handler
@@ -46,6 +48,7 @@ public final class ShardingTableResourceHandler extends AbstractShardingResource
     }
     
     /**
+     * 创建 {@link ShardingTableResourceHandler} 作为返回值。
      * Create handler for a sharding table rule resource.
      *
      * @return sharding table resource handler
@@ -55,6 +58,7 @@ public final class ShardingTableResourceHandler extends AbstractShardingResource
     }
     
     /**
+     * 创建 {@link ShardingTableResourceHandler} 作为返回值。
      * Create handler for sharding table node resources.
      *
      * @return sharding table resource handler
@@ -64,6 +68,7 @@ public final class ShardingTableResourceHandler extends AbstractShardingResource
     }
     
     /**
+     * 创建 {@link ShardingTableResourceHandler} 作为返回值。
      * Create handler for a sharding table node resource.
      *
      * @return sharding table resource handler
@@ -73,6 +78,7 @@ public final class ShardingTableResourceHandler extends AbstractShardingResource
     }
     
     /**
+     * 创建 {@link ShardingTableResourceHandler} 作为返回值。
      * Create handler for sharding table reference rule resources.
      *
      * @return sharding table resource handler
@@ -82,6 +88,7 @@ public final class ShardingTableResourceHandler extends AbstractShardingResource
     }
     
     /**
+     * 创建 {@link ShardingTableResourceHandler} 作为返回值。
      * Create handler for a sharding table reference rule resource.
      *
      * @return sharding table resource handler
@@ -90,6 +97,9 @@ public final class ShardingTableResourceHandler extends AbstractShardingResource
         return new ShardingTableResourceHandler(ShardingFeatureDefinition.TABLE_REFERENCE_RULE_RESOURCE_URI, ResourceKind.TABLE_REFERENCE_RULE);
     }
     
+    /**
+     * 此方法实现 {@link AbstractShardingResourceHandler#query} 定义的契约.
+     */
     @Override
     protected List<Map<String, Object>> query(final MCPFeatureRequestContext requestContext, final MCPResourceURIVariables uriVariables) {
         String databaseName = uriVariables.getValue("database");
@@ -103,6 +113,9 @@ public final class ShardingTableResourceHandler extends AbstractShardingResource
         };
     }
     
+    /**
+     * 枚举 MCP 服务中的{@code ResourceKind} 取值.
+     */
     enum ResourceKind {
         
         TABLE_RULES, TABLE_RULE, TABLE_NODES, TABLE_NODE, TABLE_REFERENCE_RULES, TABLE_REFERENCE_RULE

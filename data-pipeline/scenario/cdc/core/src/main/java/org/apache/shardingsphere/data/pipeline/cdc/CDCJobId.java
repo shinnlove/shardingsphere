@@ -26,6 +26,7 @@ import org.apache.shardingsphere.data.pipeline.core.job.id.PipelineJobId;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.cdc.api.CDCJobAPI#buildJobConfiguration} 构造。调用方可通过 {@link PipelineJobId} 的契约使用该实现。
  * CDC job id.
  */
 @RequiredArgsConstructor

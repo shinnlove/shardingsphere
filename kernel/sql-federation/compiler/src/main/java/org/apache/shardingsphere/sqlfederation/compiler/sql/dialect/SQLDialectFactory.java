@@ -30,6 +30,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 从 {@link #getSQLDialect} 可进入联邦查询的处理逻辑。
  * SQL dialect factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -48,9 +49,10 @@ public final class SQLDialectFactory {
     }
     
     /**
+     * 取 {@code SQL_DIALECTS_REGISTRY.getOrDefault} 的返回值作为本次调用结果。
      * Get SQL dialect.
      *
-     * @param databaseType database type
+     * @param databaseType 数据库方言类型 (database type)
      * @return SQL dialect
      */
     public static SqlDialect getSQLDialect(final String databaseType) {

@@ -25,15 +25,17 @@ import java.util.Properties;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #appendQueryProperties} 可进入数据库方言适配的处理逻辑。
  * JDBC URL appender.
  */
 public final class JdbcUrlAppender {
     
     /**
+     * {@code queryProps}为空时返回 {@code jdbcUrl}。
      * Append query properties.
      *
      * @param jdbcUrl JDBC URL to be appended
-     * @param queryProps query properties to be appended
+     * @param queryProps 配置属性 (query properties to be appended)
      * @return appended JDBC URL
      */
     public String appendQueryProperties(final String jdbcUrl, final Properties queryProps) {
@@ -50,6 +52,13 @@ public final class JdbcUrlAppender {
         return toBeAppendedQueryProps.keySet().stream().anyMatch(currentQueryProps::containsKey);
     }
     
+    /**
+     * 上层入口见 {@link #appendQueryProperties}.
+     *
+     * @param currentQueryProps 配置属性
+     * @param toBeAppendedQueryProps 配置属性
+     * @return 配置属性
+     */
     private Properties getMergedProperties(final Properties currentQueryProps, final Properties toBeAppendedQueryProps) {
         Properties result = new Properties();
         result.putAll(currentQueryProps);

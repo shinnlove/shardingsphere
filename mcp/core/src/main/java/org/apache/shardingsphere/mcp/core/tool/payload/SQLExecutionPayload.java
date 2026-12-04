@@ -35,6 +35,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
+ * MCP 服务中的{@code SQLExecutionPayload}，保存{@code executionResult}、{@code responseMode}。
  * SQL execution payload.
  */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
@@ -52,9 +53,10 @@ public final class SQLExecutionPayload implements MCPSuccessPayload {
     private final String responseMode;
     
     /**
+     * 创建 {@link SQLExecutionPayload} 作为返回值。
      * Create a payload for a read-only query result.
      *
-     * @param executionResult SQL execution result
+     * @param executionResult 执行结果 (SQL execution result)
      * @return query payload
      */
     public static SQLExecutionPayload query(final SQLExecutionResult executionResult) {
@@ -62,15 +64,19 @@ public final class SQLExecutionPayload implements MCPSuccessPayload {
     }
     
     /**
+     * 创建 {@link SQLExecutionPayload} 作为返回值。
      * Create a payload for an executed side-effecting statement result.
      *
-     * @param executionResult SQL execution result
+     * @param executionResult 执行结果 (SQL execution result)
      * @return executed payload
      */
     public static SQLExecutionPayload executed(final SQLExecutionResult executionResult) {
         return new SQLExecutionPayload(executionResult, MCPResponseMode.EXECUTED);
     }
     
+    /**
+     * 此方法实现 {@link MCPSuccessPayload#toPayload} 定义的契约.
+     */
     @Override
     public Map<String, Object> toPayload() {
         Map<String, Object> result = new LinkedHashMap<>(33, 1F);
@@ -102,6 +108,11 @@ public final class SQLExecutionPayload implements MCPSuccessPayload {
         return result;
     }
     
+    /**
+     * 取 {@code MCPResponseMode.EXECUTED.equals} 的返回值作为本次调用结果.
+     *
+     * @return 条件满足时返回 true
+     */
     private boolean isExecuted() {
         return MCPResponseMode.EXECUTED.equals(responseMode);
     }
@@ -114,6 +125,11 @@ public final class SQLExecutionPayload implements MCPSuccessPayload {
         };
     }
     
+    /**
+     * 满足 {@code !executionResult.isTruncated()}时返回 {@code result}.
+     *
+     * @return {@code String} 类型的结果
+     */
     private String createResultSetSummary() {
         String result = isExecuted()
                 ? String.format("Executed side-effecting SQL (statement type %s) and returned %d row(s).", executionResult.getStatementType(), executionResult.getRows().size())
@@ -143,6 +159,11 @@ public final class SQLExecutionPayload implements MCPSuccessPayload {
         }
     }
     
+    /**
+     * 上层入口见 {@link #toPayload}.
+     *
+     * @param payload 协议负载
+     */
     private void appendRowObjects(final Map<String, Object> payload) {
         String rowObjectStatus = getRowObjectStatus();
         payload.put("row_object_status", rowObjectStatus);
@@ -151,6 +172,11 @@ public final class SQLExecutionPayload implements MCPSuccessPayload {
         }
     }
     
+    /**
+     * {@code unavailableStatus}非空时返回 {@code unavailableStatus}.
+     *
+     * @return 行对象状态
+     */
     private String getRowObjectStatus() {
         String unavailableStatus = getUnavailableRowObjectStatus();
         if (!unavailableStatus.isEmpty()) {
@@ -159,6 +185,11 @@ public final class SQLExecutionPayload implements MCPSuccessPayload {
         return ROW_OBJECT_LIMIT < executionResult.getRows().size() ? "omitted_large_result" : "available";
     }
     
+    /**
+     * 为 {@link #getRowObjectStatus} 计算所需结果，返回路径使用 {@code ""}.
+     *
+     * @return {@code String} 类型的结果
+     */
     private String getUnavailableRowObjectStatus() {
         if (executionResult.getColumns().isEmpty()) {
             return executionResult.getRows().isEmpty() ? "" : "unnamed_columns";
@@ -175,10 +206,21 @@ public final class SQLExecutionPayload implements MCPSuccessPayload {
         return "";
     }
     
+    /**
+     * 创建行对象集合.
+     *
+     * @return 结果集合，元素类型为 {@code Map<String,Object>}
+     */
     private List<Map<String, Object>> createRowObjects() {
         return executionResult.getRows().stream().map(this::createRowObject).toList();
     }
     
+    /**
+     * 创建行对象.
+     *
+     * @param row 数据行
+     * @return 结果
+     */
     private Map<String, Object> createRowObject(final List<Object> row) {
         Map<String, Object> result = new LinkedHashMap<>(executionResult.getColumns().size(), 1F);
         for (int i = 0; i < executionResult.getColumns().size(); i++) {
@@ -187,6 +229,11 @@ public final class SQLExecutionPayload implements MCPSuccessPayload {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #toPayload}.
+     *
+     * @return 结果集合，元素类型为 {@code Map<String,Object>}
+     */
     private List<Map<String, Object>> createNextActions() {
         if (SQLExecutionResultKind.RESULT_SET == executionResult.getResultKind() && executionResult.isTruncated()) {
             return isExecuted()

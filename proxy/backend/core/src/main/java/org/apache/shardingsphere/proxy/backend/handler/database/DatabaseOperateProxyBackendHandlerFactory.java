@@ -31,22 +31,32 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.da
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.database.DropDatabaseStatement;
 
 /**
+ * 从 {@link #newInstance} 可进入Proxy 后端执行的处理逻辑。
  * Database operate proxy backend handler factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class DatabaseOperateProxyBackendHandlerFactory {
     
     /**
+     * 取 {@code createProxyBackendHandler} 的返回值作为本次调用结果。
      * Create new instance of database operate backend handler.
      *
-     * @param sqlStatement SQL statement
-     * @param connectionSession connection session
+     * @param sqlStatement 语法解析得到的语句对象 (SQL statement)
+     * @param connectionSession 客户端连接会话 (connection session)
      * @return created instance
      */
     public static ProxyBackendHandler newInstance(final SQLStatement sqlStatement, final ConnectionSession connectionSession) {
         return createProxyBackendHandler(sqlStatement, connectionSession);
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnsupportedSQLOperationException} 说明失败原因.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param connectionSession 客户端连接会话
+     * @return {@code ProxyBackendHandler} 类型的结果
+     * @throws UnsupportedSQLOperationException 语句属于当前路径不支持的操作
+     */
     private static ProxyBackendHandler createProxyBackendHandler(final SQLStatement sqlStatement, final ConnectionSession connectionSession) {
         ContextManager contextManager = ProxyContext.getInstance().getContextManager();
         if (sqlStatement instanceof CreateDatabaseStatement) {

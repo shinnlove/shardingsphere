@@ -31,6 +31,7 @@ import java.util.HashSet;
 import java.util.Optional;
 
 /**
+ * {@code ConnectionContext}，保存{@code usedDataSourceProvider}、访问主体、{@code cursorContext}。
  * Connection context.
  */
 @RequiredArgsConstructor
@@ -68,6 +69,7 @@ public final class ConnectionContext implements AutoCloseable {
     }
     
     /**
+     * 将调用交给 {@code cursorContext.close}。
      * Clear cursor connection context.
      */
     public void clearCursorContext() {
@@ -75,6 +77,7 @@ public final class ConnectionContext implements AutoCloseable {
     }
     
     /**
+     * 将调用交给 {@code transactionContext.close}。
      * Clear transaction connection context.
      */
     public void clearTransactionContext() {
@@ -82,9 +85,10 @@ public final class ConnectionContext implements AutoCloseable {
     }
     
     /**
+     * 设置会话当前选用的数据库名。
      * Set current database name.
      *
-     * @param currentDatabaseName current database name
+     * @param currentDatabaseName 会话当前选用的数据库名 (current database name)
      */
     public void setCurrentDatabaseName(final String currentDatabaseName) {
         if (null != currentDatabaseName && !currentDatabaseName.equals(this.currentDatabaseName)) {
@@ -93,6 +97,7 @@ public final class ConnectionContext implements AutoCloseable {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get current database name.
      *
      * @return current database name

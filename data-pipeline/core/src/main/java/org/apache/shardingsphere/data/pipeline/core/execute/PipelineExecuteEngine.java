@@ -33,6 +33,7 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.function.BiConsumer;
 
 /**
+ * 数据管道中的{@code PipelineExecuteEngine}，保存{@code executorService}。
  * Pipeline executor engine.
  */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
@@ -70,6 +71,7 @@ public final class PipelineExecuteEngine {
     }
     
     /**
+     * 取 {@code CompletableFuture.runAsync} 的返回值作为本次调用结果。
      * Submit a {@code LifecycleExecutor} to execute.
      *
      * @param pipelineLifecycleRunnable lifecycle executor
@@ -108,6 +110,7 @@ public final class PipelineExecuteEngine {
     }
     
     /**
+     * 校验失败的分支使用 {@code PipelineInternalException} 说明失败原因。
      * Trigger.
      *
      * @param futures futures

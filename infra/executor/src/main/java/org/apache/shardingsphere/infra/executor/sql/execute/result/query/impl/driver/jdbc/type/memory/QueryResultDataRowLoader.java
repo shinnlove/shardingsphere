@@ -31,6 +31,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * 物理 SQL 执行中的{@code QueryResultDataRowLoader}，保存数据库方言类型。
  * Query result data row loader.
  */
 @RequiredArgsConstructor
@@ -39,10 +40,11 @@ public final class QueryResultDataRowLoader {
     private final DatabaseType databaseType;
     
     /**
+     * 满足 {@code !resultSet.next()}时返回 {@code result}。
      * Load query result data row.
      *
-     * @param columnCount column count
-     * @param resultSet result set
+     * @param columnCount 列数量 (column count)
+     * @param resultSet JDBC 结果集 (result set)
      * @return query result data row
      * @throws SQLException SQL exception
      */
@@ -59,6 +61,15 @@ public final class QueryResultDataRowLoader {
         return result;
     }
     
+    /**
+     * 加载行.
+     *
+     * @param columnCount 列数量
+     * @param resultSet JDBC 结果集
+     * @param resultSetMapper result set mapper
+     * @return {@code MemoryQueryResultDataRow} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private MemoryQueryResultDataRow loadRow(final int columnCount, final ResultSet resultSet, final ResultSetMapper resultSetMapper) throws SQLException {
         List<Object> rowData = new ArrayList<>(columnCount);
         for (int columnIndex = 1; columnIndex <= columnCount; columnIndex++) {

@@ -27,6 +27,7 @@ import org.apache.shardingsphere.data.pipeline.core.task.progress.IncrementalTas
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.channel.IncrementalChannelCreator#create} 构造。调用方可通过 {@link PipelineChannelAckCallback} 的契约使用该实现。
  * Incremental task acknowledged callback.
  */
 @RequiredArgsConstructor
@@ -34,6 +35,9 @@ public final class IncrementalTaskAckCallback implements PipelineChannelAckCallb
     
     private final IncrementalTaskProgress progress;
     
+    /**
+     * 此方法实现 {@link PipelineChannelAckCallback#onAck} 定义的契约.
+     */
     @Override
     public void onAck(final List<Record> records) {
         Record lastHandledRecord = records.get(records.size() - 1);

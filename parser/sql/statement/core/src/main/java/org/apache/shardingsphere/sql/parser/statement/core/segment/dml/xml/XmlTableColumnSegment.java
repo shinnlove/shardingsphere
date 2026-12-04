@@ -23,14 +23,17 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.Expr
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.complex.ComplexExpressionSegment;
 
 /**
+ * 在语法树中表示 {@code XML TABLE COLUMN} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Xml table column segment.
  */
 @RequiredArgsConstructor
 @Getter
 public final class XmlTableColumnSegment implements ComplexExpressionSegment {
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     private final String columnName;

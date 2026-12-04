@@ -30,6 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 数据库线协议中的{@code FirebirdParseBatchBlr}，保存{@code fields}、{@code messageLength}、{@code netLength}。
  * Firebird batch message format parser, port of {@code PARSE_msg_format} / {@code parse_format} from Firebird {@code parser.cpp}.
  */
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
@@ -60,6 +61,7 @@ public final class FirebirdParseBatchBlr {
     }
     
     /**
+     * 校验失败的分支使用 {@code IllegalArgumentException} 说明失败原因。
      * Parse a BLR message buffer into its message format for codec framing only, without semantic support validation.
      *
      * <p>Used by the packet codec to split a coalesced {@code BATCH_CREATE + BATCH_MSG} frame. Semantically unsupported
@@ -85,6 +87,14 @@ public final class FirebirdParseBatchBlr {
         return result;
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalArgumentException} 说明失败原因.
+     *
+     * @param buffer 缓冲区
+     * @param startReaderIndex start reader index
+     * @param blrLength blr length
+     * @throws IllegalArgumentException 传入值不符合方法检查的约束
+     */
     private static void validateTermination(final ByteBuf buffer, final int startReaderIndex, final int blrLength) {
         if (remainingWithinBlr(buffer, startReaderIndex, blrLength) < 1 || BlrConstants.blr_end != buffer.readUnsignedByte()) {
             throw new IllegalArgumentException("Expected blr_end");
@@ -99,6 +109,11 @@ public final class FirebirdParseBatchBlr {
         return blrLength - (buffer.readerIndex() - startReaderIndex);
     }
     
+    /**
+     * 校验失败的分支使用 {@code DatabaseProtocolException} 说明失败原因.
+     *
+     * @param fields 字段集合
+     */
     private static void validateSupported(final List<FirebirdBatchColumnDescriptor> fields) {
         for (FirebirdBatchColumnDescriptor each : fields) {
             // TODO Implement BATCH_REGBLOB, BATCH_BLOB_STREAM and BATCH_SET_BPB before accepting BLOB fields.
@@ -106,6 +121,12 @@ public final class FirebirdParseBatchBlr {
         }
     }
     
+    /**
+     * 解析格式.构造过程使用 {@link FirebirdParseBatchBlr}.
+     *
+     * @param buffer 缓冲区
+     * @return {@code FirebirdParseBatchBlr} 类型的结果
+     */
     private static FirebirdParseBatchBlr parseFormat(final ByteBuf buffer) {
         int count = buffer.readUnsignedByte();
         count += buffer.readUnsignedByte() << 8;
@@ -138,6 +159,14 @@ public final class FirebirdParseBatchBlr {
         return Integer.BYTES;
     }
     
+    /**
+     * 读取描述符.
+     *
+     * @param buffer 缓冲区
+     * @param blrType blr type
+     * @param offset 偏移量
+     * @return {@code FirebirdBatchColumnDescriptor} 类型的结果
+     */
     private static FirebirdBatchColumnDescriptor readDescriptor(final ByteBuf buffer, final int blrType, final int offset) {
         if (BlrConstants.blr_blob2 == blrType) {
             buffer.skipBytes(4);
@@ -167,6 +196,13 @@ public final class FirebirdParseBatchBlr {
         return new FirebirdBatchColumnDescriptor(type, fixedLengthOf(blrType), 0, offset);
     }
     
+    /**
+     * 满足 {@code BlrConstants.blr_short == blrType}时返回 {@code Short.BYTES}.
+     *
+     * @param blrType blr type
+     * @return {@code int} 类型的结果
+     * @throws IllegalArgumentException 传入值不符合方法检查的约束
+     */
     private static int fixedLengthOf(final int blrType) {
         if (BlrConstants.blr_short == blrType) {
             return Short.BYTES;
@@ -191,6 +227,13 @@ public final class FirebirdParseBatchBlr {
         return FirebirdBinaryColumnType.VARYING == type || FirebirdBinaryColumnType.LEGACY_VARYING == type;
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalArgumentException} 说明失败原因.
+     *
+     * @param buffer 缓冲区
+     * @param offset 偏移量
+     * @return {@code int} 类型的结果
+     */
     private static int appendNullIndicator(final ByteBuf buffer, final int offset) {
         int nullType = buffer.readUnsignedByte();
         buffer.skipBytes(1);

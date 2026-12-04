@@ -28,6 +28,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
+ * 从 {@link #parse} 可进入数据库方言适配的处理逻辑。
  * Standard JDBC URL parser.
  */
 public final class StandardJdbcUrlParser {
@@ -61,10 +62,11 @@ public final class StandardJdbcUrlParser {
     private static final String SCHEMA_KEY = "schema";
     
     /**
+     * 本方法包含 {@link UnrecognizedDatabaseURLException}、{@link ConnectionProperties} 的构造逻辑。
      * Parse JDBC URL.
      *
      * @param jdbcUrl JDBC URL to be parsed
-     * @param defaultPort default port
+     * @param defaultPort 默认端口 (default port)
      * @return parsed JDBC URL
      */
     public ConnectionProperties parse(final String jdbcUrl, final int defaultPort) {
@@ -87,14 +89,22 @@ public final class StandardJdbcUrlParser {
         return Optional.ofNullable(hostMatcher.group(IPV6_HOSTNAME_GROUP_KEY)).orElse(hostMatcher.group(HOSTNAME_GROUP_KEY));
     }
     
+    /**
+     * 解析端口.
+     *
+     * @param hostMatcher host matcher
+     * @param defaultPort 默认端口
+     * @return {@code int} 类型的结果
+     */
     private int parsePort(final Matcher hostMatcher, final int defaultPort) {
         return Optional.ofNullable(hostMatcher.group(PORT_GROUP_KEY)).map(Integer::parseInt).orElse(defaultPort);
     }
     
     /**
+     * 解析查询属性集合。
      * Parse query properties.
      *
-     * @param query query parameter
+     * @param query 查询 (query parameter)
      * @return query properties
      */
     public Properties parseQueryProperties(final String query) {

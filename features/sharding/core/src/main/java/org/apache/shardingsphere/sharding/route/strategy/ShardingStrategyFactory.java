@@ -33,17 +33,19 @@ import org.apache.shardingsphere.sharding.route.strategy.type.standard.StandardS
 import org.apache.shardingsphere.sharding.spi.ShardingAlgorithm;
 
 /**
+ * 根据策略配置和算法实现构造 Standard、Complex、Hint 等路由策略。库级和表级都可使用这一层，调用方提供的候选目标决定筛选范围。
  * Sharding strategy factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ShardingStrategyFactory {
     
     /**
+     * 本方法包含 {@link StandardShardingStrategy}、{@link ComplexShardingStrategy}、{@link HintShardingStrategy} 的构造逻辑。
      * Create sharding strategy.
      *
-     * @param shardingStrategyConfig sharding strategy configuration
-     * @param shardingAlgorithm sharding algorithm
-     * @param defaultShardingColumn default sharding column
+     * @param shardingStrategyConfig 分片策略配置 (sharding strategy configuration)
+     * @param shardingAlgorithm 执行分片计算的算法 (sharding algorithm)
+     * @param defaultShardingColumn 默认分片列 (default sharding column)
      * @return sharding strategy instance
      */
     @SuppressWarnings("rawtypes")

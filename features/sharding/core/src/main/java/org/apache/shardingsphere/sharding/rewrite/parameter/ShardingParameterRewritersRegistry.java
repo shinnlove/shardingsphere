@@ -28,13 +28,18 @@ import java.util.Arrays;
 import java.util.Collection;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.rewrite.context.ShardingSQLRewriteContextDecorator#decorate} 构造。调用方可通过 {@link ParameterRewritersRegistry} 的契约使用该实现。
  * Parameter rewriter registry for sharding.
  */
 @RequiredArgsConstructor
 public final class ShardingParameterRewritersRegistry implements ParameterRewritersRegistry {
     
+    /** 本次请求的路由映射.  */
     private final RouteContext routeContext;
     
+    /**
+     * 此方法实现 {@link ParameterRewritersRegistry#getParameterRewriters} 定义的契约.
+     */
     @Override
     public Collection<ParameterRewriter> getParameterRewriters() {
         return Arrays.asList(new GeneratedKeyInsertValueParameterRewriter(), new ShardingPaginationParameterRewriter(routeContext));

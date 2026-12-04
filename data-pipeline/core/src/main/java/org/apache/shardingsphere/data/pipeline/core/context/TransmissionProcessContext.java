@@ -31,6 +31,7 @@ import org.apache.shardingsphere.infra.algorithm.core.config.AlgorithmConfigurat
 import org.apache.shardingsphere.infra.spi.type.typed.TypedSPILoader;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.job.executor.DistributedPipelineJobExecutor#createTransmissionProcessContext} 创建，用于在该次处理过程中传递上下文。
  * Transmission process context.
  */
 public final class TransmissionProcessContext implements PipelineProcessContext {
@@ -82,6 +83,7 @@ public final class TransmissionProcessContext implements PipelineProcessContext 
     }
     
     /**
+     * 取 {@code inventoryDumperExecuteEngineLazyInitializer.get} 的返回值作为本次调用结果。
      * Get inventory dumper execute engine.
      *
      * @return inventory dumper execute engine
@@ -92,6 +94,7 @@ public final class TransmissionProcessContext implements PipelineProcessContext 
     }
     
     /**
+     * 取 {@code inventoryImporterExecuteEngineLazyInitializer.get} 的返回值作为本次调用结果。
      * Get inventory importer execute engine.
      *
      * @return inventory importer execute engine
@@ -102,6 +105,7 @@ public final class TransmissionProcessContext implements PipelineProcessContext 
     }
     
     /**
+     * 取 {@code incrementalExecuteEngineLazyInitializer.get} 的返回值作为本次调用结果。
      * Get incremental execute engine.
      *
      * @return incremental execute engine

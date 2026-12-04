@@ -25,6 +25,7 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 由 {@link FirebirdBatchedStatementsExecutor#createBatchCompletion} 构造。
  * Batch completion result for Firebird.
  */
 @RequiredArgsConstructor
@@ -44,6 +45,7 @@ public final class FirebirdBatchCompletion {
     }
     
     /**
+     * Proxy 前端协议中的{@code Failure}，保存{@code messageIndex}、{@code cause}。
      * Failure of a batch message.
      */
     @RequiredArgsConstructor

@@ -42,6 +42,8 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.feature.readwritesplitting.ReadwriteSplittingMCPHandlerProvider#getWorkflowDefinitions} 构造。调用方可通过 {@link MCPWorkflowRuntimeHandler}
+ * 的契约使用该实现。
  * Readwrite-splitting rule workflow validation service.
  */
 public final class ReadwriteSplittingRuleWorkflowValidationService implements MCPWorkflowRuntimeHandler, MCPWorkflowApplyArtifactValidator {
@@ -50,6 +52,11 @@ public final class ReadwriteSplittingRuleWorkflowValidationService implements MC
     
     private final ReadwriteSplittingInspectionService inspectionService = new ReadwriteSplittingInspectionService();
     
+    /**
+     * 处理 {@code validate} 时使用 {@link ValidationReport}.
+     *
+     * @see MCPWorkflowRuntimeHandler#validate
+     */
     @Override
     public ValidationReport validate(final WorkflowContextSnapshot snapshot, final MCPFeatureQueryFacade queryFacade) {
         ValidationReport result = new ValidationReport();
@@ -60,6 +67,9 @@ public final class ReadwriteSplittingRuleWorkflowValidationService implements MC
         return result;
     }
     
+    /**
+     * 此方法实现 {@link MCPWorkflowRuntimeHandler#validate} 定义的契约.
+     */
     @Override
     public List<Map<String, Object>> validate(final WorkflowContextSnapshot snapshot, final Collection<ExecutableWorkflowArtifact> artifacts) {
         List<Map<String, Object>> result = new LinkedList<>();
@@ -77,11 +87,24 @@ public final class ReadwriteSplittingRuleWorkflowValidationService implements MC
         addWeightIssues(issues, request, displaySql);
     }
     
+    /**
+     * 上层入口见 {@link #addRuleDistSQLIssues}.
+     *
+     * @param sql SQL
+     * @return 条件满足时返回 true
+     */
     private boolean isReadwriteSplittingRuleDistSQL(final String sql) {
         String actualSQL = sql.trim().toUpperCase(Locale.ENGLISH);
         return actualSQL.startsWith("CREATE READWRITE_SPLITTING RULE") || actualSQL.startsWith("ALTER READWRITE_SPLITTING RULE");
     }
     
+    /**
+     * 满足 {@code request.getLoadBalancerType().isEmpty()}时提前结束本次处理.
+     *
+     * @param issues issues
+     * @param request 请求
+     * @param displaySql display sql
+     */
     private void addLoadBalancerIssue(final List<Map<String, Object>> issues, final ReadwriteSplittingRuleWorkflowRequest request, final String displaySql) {
         if (request.getLoadBalancerType().isEmpty()) {
             return;
@@ -92,6 +115,13 @@ public final class ReadwriteSplittingRuleWorkflowValidationService implements MC
         }
     }
     
+    /**
+     * 满足 {@code !"WEIGHT".equalsIgnoreCase(request.getLoadBalancerType())}时提前结束本次处理.
+     *
+     * @param issues issues
+     * @param request 请求
+     * @param displaySql display sql
+     */
     private void addWeightIssues(final List<Map<String, Object>> issues, final ReadwriteSplittingRuleWorkflowRequest request, final String displaySql) {
         if (!"WEIGHT".equalsIgnoreCase(request.getLoadBalancerType())) {
             return;
@@ -114,6 +144,15 @@ public final class ReadwriteSplittingRuleWorkflowValidationService implements MC
         }
     }
     
+    /**
+     * 校验规则集合.
+     *
+     * @param snapshot 快照
+     * @param rules 已启用的规则
+     * @param validationReport validation report
+     * @param queryFacade query facade
+     * @return {@code ValidationSection} 类型的结果
+     */
     private ValidationSection validateRules(final WorkflowContextSnapshot snapshot, final List<Map<String, Object>> rules,
                                             final ValidationReport validationReport, final MCPFeatureQueryFacade queryFacade) {
         ReadwriteSplittingRuleWorkflowRequest request = (ReadwriteSplittingRuleWorkflowRequest) snapshot.getRequest();
@@ -131,6 +170,15 @@ public final class ReadwriteSplittingRuleWorkflowValidationService implements MC
         return new ValidationSection(WorkflowLifecycle.STATUS_PASSED, rules, "Readwrite-splitting rule state matches the planned DistSQL artifact.");
     }
     
+    /**
+     * 检查是否包含规则.
+     *
+     * @param rules 已启用的规则
+     * @param queryFacade query facade
+     * @param databaseName 逻辑数据库名称
+     * @param ruleName 规则名称
+     * @return 条件满足时返回 true
+     */
     private boolean containsRule(final List<Map<String, Object>> rules, final MCPFeatureQueryFacade queryFacade, final String databaseName, final String ruleName) {
         return rules.stream().anyMatch(each -> queryFacade.isSameIdentifier(databaseName, IdentifierScope.TABLE, ruleName, WorkflowRuleValueUtils.getRuleValue(each, "name")));
     }

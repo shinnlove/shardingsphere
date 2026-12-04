@@ -26,10 +26,16 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.Ex
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.DMLStatement;
 
 /**
+ * 为 {@code EXPLAIN} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.engine.type.DALStatementBindEngine#bind} 查看构造位置。
  * Explain statement binder.
  */
 public final class ExplainStatementBinder implements SQLStatementBinder<ExplainStatement> {
     
+    /**
+     * 结合绑定上下文处理 {@code EXPLAIN}，为下游补齐能够从元数据取得的语义信息.
+     *
+     * @see SQLStatementBinder#bind
+     */
     @Override
     public ExplainStatement bind(final ExplainStatement sqlStatement, final SQLStatementBinderContext binderContext) {
         SQLStatement boundSQLStatement = sqlStatement.getExplainableSQLStatement() instanceof DMLStatement
@@ -38,6 +44,13 @@ public final class ExplainStatementBinder implements SQLStatementBinder<ExplainS
         return copy(sqlStatement, boundSQLStatement);
     }
     
+    /**
+     * 在处理过程中构造 {@link ExplainStatement}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param boundSQLStatement 绑定后的SQL语句
+     * @return 结果
+     */
     private ExplainStatement copy(final ExplainStatement sqlStatement, final SQLStatement boundSQLStatement) {
         ExplainStatement result = new ExplainStatement(sqlStatement.getDatabaseType(), boundSQLStatement);
         SQLStatementCopyUtils.copyAttributes(sqlStatement, result);

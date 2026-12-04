@@ -56,6 +56,7 @@ import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.preparer.datasource.PipelineJobDataSourcePreparer#decorateTargetTableSQL} 构造。
  * Pipeline DDL decorator.
  */
 @AllArgsConstructor
@@ -66,14 +67,15 @@ public final class PipelineDDLDecorator {
     private final ShardingSphereMetaData metaData;
     
     /**
+     * 满足 {@code Strings.isNullOrEmpty(sql)}时返回 {@code Optional.empty()}。
      * Decorate SQL.
      *
-     * @param databaseType database type
-     * @param targetDatabaseName target database name
-     * @param schemaName schema name
-     * @param targetTableName target table name
-     * @param parserEngine parser engine
-     * @param sql SQL
+     * @param databaseType 数据库方言类型 (database type)
+     * @param targetDatabaseName 目标逻辑数据库名称 (target database name)
+     * @param schemaName Schema 名称 (schema name)
+     * @param targetTableName 目标表名 (target table name)
+     * @param parserEngine 解析器引擎 (parser engine)
+     * @param sql SQL (SQL)
      * @return decorated SQL
      */
     public Optional<String> decorate(final DatabaseType databaseType, final String targetDatabaseName, final String schemaName, final String targetTableName,
@@ -111,10 +113,27 @@ public final class PipelineDDLDecorator {
         return doDecorateActualTable(replaceMap, sql);
     }
     
+    /**
+     * 解析SQL.
+     *
+     * @param currentDatabaseName 会话当前选用的数据库名
+     * @param parserEngine 解析器引擎
+     * @param sql SQL
+     * @return 已绑定的语句上下文
+     */
     private SQLStatementContext parseSQL(final String currentDatabaseName, final SQLParserEngine parserEngine, final String sql) {
         return SQLStatementContextFactory.newInstance(metaData, parserEngine.parse(sql, true), currentDatabaseName);
     }
     
+    /**
+     * 上层入口见 {@link #decorateActualSQL}.
+     *
+     * @param replaceMap 替换映射
+     * @param databaseName 逻辑数据库名称
+     * @param schemaName Schema 名称
+     * @param targetTableName 目标表名
+     * @param sqlStatementContext 已绑定的语句上下文
+     */
     private void appendFromIndexAndConstraint(final Map<SQLSegment, String> replaceMap, final String databaseName, final String schemaName,
                                               final String targetTableName, final SQLStatementContext sqlStatementContext) {
         if (sqlStatementContext.getTablesContext().getSimpleTables().isEmpty()) {
@@ -137,6 +156,14 @@ public final class PipelineDDLDecorator {
         }
     }
     
+    /**
+     * 满足 {@code Strings.isNullOrEmpty(databaseName)}时返回 {@code Collections.emptyList()}.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param schemaName Schema 名称
+     * @param targetTableName 目标表名
+     * @return 结果集合，元素类型为 {@code String}
+     */
     private Collection<String> findCandidateLogicIndexNames(final String databaseName, final String schemaName, final String targetTableName) {
         if (Strings.isNullOrEmpty(databaseName)) {
             return Collections.emptyList();
@@ -155,6 +182,14 @@ public final class PipelineDDLDecorator {
                 .map(each -> each.getName()).collect(Collectors.toList()) : Collections.emptyList();
     }
     
+    /**
+     * {@code tables}为空时提前结束本次处理.
+     *
+     * @param replaceMap 替换映射
+     * @param schemaName Schema 名称
+     * @param targetTableName 目标表名
+     * @param sqlStatementContext 已绑定的语句上下文
+     */
     private void appendFromTable(final Map<SQLSegment, String> replaceMap, final String schemaName, final String targetTableName, final SQLStatementContext sqlStatementContext) {
         Collection<SimpleTableSegment> tables = sqlStatementContext.getTablesContext().getSimpleTables();
         if (tables.isEmpty()) {
@@ -175,11 +210,26 @@ public final class PipelineDDLDecorator {
         }
     }
     
+    /**
+     * 由 {@link #appendFromTable} 和 {@link #appendConstraintColumnReferences} 复用该处理步骤.
+     *
+     * @param sourceTable 来源表
+     * @param referencedTable referenced table
+     * @return 条件满足时返回 true
+     */
     private boolean isSameTable(final SimpleTableSegment sourceTable, final SimpleTableSegment referencedTable) {
         return sourceTable.getTableName().getIdentifier().getValue().equals(referencedTable.getTableName().getIdentifier().getValue())
                 && sourceTable.getOwner().map(optional -> optional.getIdentifier().getValue()).equals(referencedTable.getOwner().map(optional -> optional.getIdentifier().getValue()));
     }
     
+    /**
+     * 满足 {@code !"PostgreSQL".equals(sqlStatement.getDatabaseType().getType())}时提前结束本次处理.
+     *
+     * @param replaceMap 替换映射
+     * @param databaseName 逻辑数据库名称
+     * @param targetTableName 目标表名
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private void appendFromColumns(final Map<SQLSegment, String> replaceMap, final String databaseName, final String targetTableName, final SQLStatement sqlStatement) {
         if (!"PostgreSQL".equals(sqlStatement.getDatabaseType().getType())) {
             return;
@@ -227,6 +277,13 @@ public final class PipelineDDLDecorator {
                 : sqlSegmentBuilder.getEscapedIdentifier(IdentifierScope.COLUMN, new IdentifierValue(column.getIdentifier().getValue(), QuoteCharacter.NONE));
     }
     
+    /**
+     * 由 {@link #decorateActualSQL} 和 {@link #replaceTableNameWithPrefix} 复用该处理步骤.
+     *
+     * @param replaceMap 替换映射
+     * @param sql SQL
+     * @return {@code String} 类型的结果
+     */
     private String doDecorateActualTable(final Map<SQLSegment, String> replaceMap, final String sql) {
         StringBuilder result = new StringBuilder();
         int lastStopIndex = 0;
@@ -242,6 +299,14 @@ public final class PipelineDDLDecorator {
     }
     
     // TODO remove it after set search_path is supported.
+    /**
+     * 满足 {@code queryContext.toLowerCase().startsWith(SET_SEARCH_PATH_PREFIX)}时返回 {@code Optional.empty()}.
+     *
+     * @param schemaName Schema 名称
+     * @param queryContext 本次查询的语句、实参及连接上下文
+     * @param parserEngine 解析器引擎
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<String> decorateOpenGauss(final String schemaName, final String queryContext, final SQLParserEngine parserEngine) {
         if (queryContext.toLowerCase().startsWith(SET_SEARCH_PATH_PREFIX)) {
             return Optional.empty();
@@ -249,6 +314,14 @@ public final class PipelineDDLDecorator {
         return Optional.of(replaceTableNameWithPrefix(queryContext, schemaName, parserEngine));
     }
     
+    /**
+     * 处理 {@code replaceTableNameWithPrefix} 时使用 {@link TableExtractor}.
+     *
+     * @param sql SQL
+     * @param schemaName Schema 名称
+     * @param parserEngine 解析器引擎
+     * @return SQL
+     */
     private String replaceTableNameWithPrefix(final String sql, final String schemaName, final SQLParserEngine parserEngine) {
         SQLStatement sqlStatement = parserEngine.parse(sql, true);
         if (sqlStatement instanceof CreateTableStatement || sqlStatement instanceof CreateIndexStatement

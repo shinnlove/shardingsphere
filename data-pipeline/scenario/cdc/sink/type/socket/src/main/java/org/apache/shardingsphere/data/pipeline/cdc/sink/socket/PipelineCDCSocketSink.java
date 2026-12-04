@@ -39,6 +39,7 @@ import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
+ * 由 {@link CDCSocketSinkFactory#create} 构造。调用方可通过 {@link CDCSink} 的契约使用该实现。
  * Pipeline CDC socket sink.
  */
 public final class PipelineCDCSocketSink implements CDCSink {
@@ -54,11 +55,23 @@ public final class PipelineCDCSocketSink implements CDCSink {
     
     private final CDCRecordPreparer recordPreparer;
     
+    /**
+     * 初始化 {@code recordPreparer}，由 {@code CDCRecordPreparer} 承担该对象内的相应职责.
+     *
+     * @param channel 通信通道
+     * @param database 数据库
+     * @param schemaTableNames Schema参与语句的表名集合
+     */
     public PipelineCDCSocketSink(final Channel channel, final ShardingSphereDatabase database, final Collection<String> schemaTableNames) {
         this.channel = channel;
         recordPreparer = new CDCRecordPreparer(database, schemaTableNames);
     }
     
+    /**
+     * 处理 {@code write} 时使用 {@link PipelineJobUpdateProgress}.
+     *
+     * @see org.apache.shardingsphere.data.pipeline.core.importer.sink.PipelineSink#write
+     */
     @Override
     @HighFrequencyInvocation
     public PipelineJobUpdateProgress write(final String ackId, final Collection<Record> records) {
@@ -77,6 +90,9 @@ public final class PipelineCDCSocketSink implements CDCSink {
         return new PipelineJobUpdateProgress(resultRecords.size());
     }
     
+    /**
+     * 上层入口见 {@link #write}.
+     */
     @SneakyThrows(InterruptedException.class)
     private void doAwait() {
         lock.lock();
@@ -93,11 +109,19 @@ public final class PipelineCDCSocketSink implements CDCSink {
         }
     }
     
+    /**
+     * 将调用交给 {@code channel.writeAndFlush}.
+     *
+     * @see CDCSink#onFailure
+     */
     @Override
     public void onFailure(final Throwable cause) {
         channel.writeAndFlush(CDCResponseUtils.failed("", "", Strings.nullToEmpty(cause.getMessage())));
     }
     
+    /**
+     * 将调用交给 {@code channel.writeAndFlush}.
+     */
     @Override
     public void close() {
         channel.writeAndFlush(CDCResponseUtils.failed("", XOpenSQLState.GENERAL_ERROR.getValue(), "The socket channel is closed."));

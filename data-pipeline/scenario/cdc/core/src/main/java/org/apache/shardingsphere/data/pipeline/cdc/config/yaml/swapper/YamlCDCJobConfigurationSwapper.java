@@ -35,12 +35,18 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
+ * 将 YAML 节点转换为 {@code CDCJobConfiguration}，供规则或配置的 Java API 使用。可在 {@link org.apache.shardingsphere.data.pipeline.cdc.CDCJobType#getOption} 查看构造位置。
  * YAML CDC job configuration swapper.
  */
 public final class YamlCDCJobConfigurationSwapper implements YamlPipelineJobConfigurationSwapper<YamlCDCJobConfiguration, CDCJobConfiguration> {
     
     private final YamlPipelineDataSourceConfigurationSwapper dataSourceConfigSwapper = new YamlPipelineDataSourceConfigurationSwapper();
     
+    /**
+     * 将 Java 配置写成对应的 YAML 配置节点.
+     *
+     * @see org.apache.shardingsphere.infra.util.yaml.swapper.YamlConfigurationSwapper#swapToYamlConfiguration
+     */
     @Override
     public YamlCDCJobConfiguration swapToYamlConfiguration(final CDCJobConfiguration data) {
         YamlCDCJobConfiguration result = new YamlCDCJobConfiguration();
@@ -60,6 +66,12 @@ public final class YamlCDCJobConfigurationSwapper implements YamlPipelineJobConf
         return result;
     }
     
+    /**
+     * 处理 {@code swapToYamlSinkConfiguration} 时使用 {@link YamlSinkConfiguration}.
+     *
+     * @param sinkConfig sink config
+     * @return 结果
+     */
     private YamlSinkConfiguration swapToYamlSinkConfiguration(final SinkConfiguration sinkConfig) {
         YamlSinkConfiguration result = new YamlSinkConfiguration();
         result.setSinkType(sinkConfig.getSinkType().name());
@@ -67,6 +79,11 @@ public final class YamlCDCJobConfigurationSwapper implements YamlPipelineJobConf
         return result;
     }
     
+    /**
+     * 从 YAML 节点还原对应的 Java 配置对象.
+     *
+     * @see YamlPipelineJobConfigurationSwapper#swapToObject
+     */
     @Override
     public CDCJobConfiguration swapToObject(final YamlCDCJobConfiguration yamlConfig) {
         List<JobDataNodeLine> jobShardingDataNodes = null == yamlConfig.getJobShardingDataNodes()
@@ -81,6 +98,11 @@ public final class YamlCDCJobConfigurationSwapper implements YamlPipelineJobConf
                 jobShardingDataNodes, yamlConfig.isDecodeWithTX(), sinkConfig, yamlConfig.getConcurrency(), yamlConfig.getRetryTimes());
     }
     
+    /**
+     * 从 YAML 节点还原对应的 Java 配置对象.
+     *
+     * @see YamlPipelineJobConfigurationSwapper#swapToObject
+     */
     @Override
     public CDCJobConfiguration swapToObject(final String jobParam) {
         return null == jobParam ? null : swapToObject(YamlEngine.unmarshal(jobParam, YamlCDCJobConfiguration.class, true));

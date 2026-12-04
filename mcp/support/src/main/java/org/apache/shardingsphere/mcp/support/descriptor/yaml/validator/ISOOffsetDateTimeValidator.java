@@ -23,10 +23,14 @@ import java.time.OffsetDateTime;
 import java.time.format.DateTimeParseException;
 
 /**
+ * 从 {@link #isValid} 可进入MCP 服务的处理逻辑。
  * ISO offset date time validator.
  */
 public final class ISOOffsetDateTimeValidator implements ConstraintValidator<ISOOffsetDateTime, String> {
     
+    /**
+     * 值为空时返回 {@code true}.
+     */
     @Override
     public boolean isValid(final String value, final ConstraintValidatorContext context) {
         if (null == value) {

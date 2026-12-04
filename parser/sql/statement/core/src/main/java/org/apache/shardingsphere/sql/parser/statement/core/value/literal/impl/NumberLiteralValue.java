@@ -25,6 +25,7 @@ import java.math.BigDecimal;
 import java.math.BigInteger;
 
 /**
+ * SQL 解析中的{@code NumberLiteralValue}，保存值。
  * Number literal value.
  */
 @Getter
@@ -32,10 +33,21 @@ public final class NumberLiteralValue implements LiteralValue<Number> {
     
     private final Number value;
     
+    /**
+     * 由 {@code getNumber(value)} 初始化 {@code value}.
+     *
+     * @param value 值
+     */
     public NumberLiteralValue(final String value) {
         this.value = getNumber(value);
     }
     
+    /**
+     * 取得编号.
+     *
+     * @param value 值
+     * @return 编号
+     */
     private Number getNumber(final String value) {
         try {
             return SQLUtils.getExactlyNumber(new BigInteger(value));

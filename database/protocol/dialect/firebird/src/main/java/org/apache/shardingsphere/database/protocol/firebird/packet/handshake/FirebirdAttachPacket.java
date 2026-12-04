@@ -24,6 +24,7 @@ import org.apache.shardingsphere.database.protocol.firebird.packet.FirebirdPacke
 import org.apache.shardingsphere.database.protocol.firebird.payload.FirebirdPacketPayload;
 
 /**
+ * 表示 {@code FirebirdAttach} 协议包。本类型的 {@link #write} 为空实现。
  * Attach packet for Firebird.
  */
 @Getter
@@ -35,36 +36,67 @@ public final class FirebirdAttachPacket extends FirebirdPacket {
     
     private final FirebirdParameterBuffer dpb = FirebirdDatabaseParameterBufferType.createBuffer();
     
+    /**
+     * 由 {@code payload.readInt4()} 初始化 {@code id}.
+     *
+     * @param payload 协议负载
+     */
     public FirebirdAttachPacket(final FirebirdPacketPayload payload) {
         id = payload.readInt4();
         database = payload.readString();
         dpb.parseBuffer(payload.readBuffer());
     }
     
+    /**
+     * 取 {@code dpb.getValue} 的返回值作为本次调用结果.
+     *
+     * @return {@code String} 类型的结果
+     */
     public String getEncoding() {
         return dpb.getValue(FirebirdDatabaseParameterBufferType.LC_CTYPE);
     }
     
+    /**
+     * 取 {@code dpb.getValue} 的返回值作为本次调用结果.
+     *
+     * @return {@code String} 类型的结果
+     */
     public String getAuthData() {
         return dpb.getValue(FirebirdDatabaseParameterBufferType.SPECIFIC_AUTH_DATA);
     }
     
+    /**
+     * 取 {@code dpb.getValue} 的返回值作为本次调用结果.
+     *
+     * @return 用户名
+     */
     public String getUsername() {
         return dpb.getValue(FirebirdDatabaseParameterBufferType.USER_NAME);
     }
     
+    /**
+     * 取 {@code dpb.getValue} 的返回值作为本次调用结果.
+     *
+     * @return {@code String} 类型的结果
+     */
     public String getEncPassword() {
         return dpb.getValue(FirebirdDatabaseParameterBufferType.PASSWORD_ENC);
     }
     
+    /**
+     * 此包的写方法为空，调用时不向协议负载追加字段.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final FirebirdPacketPayload payload) {
     }
     
     /**
+     * 取得长度。
      * Get length of packet.
      *
-     * @param payload Firebird packet payload
+     * @param payload 协议负载 (Firebird packet payload)
      * @return length of packet
      */
     public static int getLength(final FirebirdPacketPayload payload) {

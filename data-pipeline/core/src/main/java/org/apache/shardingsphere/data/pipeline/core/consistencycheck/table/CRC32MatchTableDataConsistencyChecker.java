@@ -27,36 +27,63 @@ import org.apache.shardingsphere.infra.spi.annotation.SPIDescription;
 import java.util.Collection;
 
 /**
+ * 通过 {@link TableDataConsistencyChecker} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "CRC32_MATCH"}。
  * CRC32 match table data consistency checker.
  */
 @SPIDescription("Match CRC32 of records.")
 public final class CRC32MatchTableDataConsistencyChecker implements TableDataConsistencyChecker {
     
+    /**
+     * 创建 {@code CRC32MatchTableInventoryChecker} 作为返回值.
+     *
+     * @see TableDataConsistencyChecker#buildTableInventoryChecker
+     */
     @Override
     public TableInventoryChecker buildTableInventoryChecker(final TableInventoryCheckParameter param) {
         return new CRC32MatchTableInventoryChecker(param);
     }
     
+    /**
+     * 取 {@code DatabaseTypeUtils.getTypeAndBranchTypes} 的返回值作为本次调用结果.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseSupportedTypedSPI#getSupportedDatabaseTypes
+     */
     @Override
     public Collection<DatabaseType> getSupportedDatabaseTypes() {
         return DatabaseTypeUtils.getTypeAndBranchTypes("MySQL");
     }
     
+    /**
+     * 此实现的关闭钩子为空，调用时不释放其他资源.
+     */
     @Override
     public void close() {
     }
     
+    /**
+     * 此实现的类型标识为 {@code "CRC32_MATCH"}.
+     *
+     * @see org.apache.shardingsphere.infra.algorithm.core.ShardingSphereAlgorithm#getType
+     */
     @Override
     public String getType() {
         return "CRC32_MATCH";
     }
     
+    /**
+     * 扩展 {@link MatchingTableInventoryChecker}，提供 {@code CRC32MatchTableInventoryChecker} 的专用实现.
+     */
     private static final class CRC32MatchTableInventoryChecker extends MatchingTableInventoryChecker {
         
         CRC32MatchTableInventoryChecker(final TableInventoryCheckParameter param) {
             super(param);
         }
         
+        /**
+         * 创建 {@link CRC32TableInventoryCheckCalculator} 作为返回值.
+         *
+         * @see MatchingTableInventoryChecker#buildSingleTableInventoryCalculator
+         */
         @Override
         protected TableInventoryCalculator<TableInventoryCheckCalculatedResult> buildSingleTableInventoryCalculator() {
             return new CRC32TableInventoryCheckCalculator();

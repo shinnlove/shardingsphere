@@ -27,6 +27,7 @@ import org.apache.shardingsphere.database.protocol.postgresql.payload.PostgreSQL
 import java.util.List;
 
 /**
+ * 表示 {@code PostgreSQLParameterDescription} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * Parameter description packet for PostgreSQL.
  */
 @RequiredArgsConstructor
@@ -34,6 +35,11 @@ public final class PostgreSQLParameterDescriptionPacket extends PostgreSQLIdenti
     
     private final List<PostgreSQLBinaryColumnType> parameterTypes;
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final PostgreSQLPacketPayload payload) {
         payload.writeInt2(parameterTypes.size());
@@ -42,6 +48,11 @@ public final class PostgreSQLParameterDescriptionPacket extends PostgreSQLIdenti
         }
     }
     
+    /**
+     * 取得标识符.
+     *
+     * @see PostgreSQLIdentifierPacket#getIdentifier
+     */
     @Override
     public PostgreSQLIdentifierTag getIdentifier() {
         return PostgreSQLMessagePacketType.PARAMETER_DESCRIPTION;

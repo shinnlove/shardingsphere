@@ -22,12 +22,18 @@ import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.catego
 import org.apache.shardingsphere.transaction.api.TransactionType;
 
 /**
+ * 在 事务管理 路径上报告 {@code TransactionManagerNotFound} 错误。可从 {@link org.apache.shardingsphere.transaction.ShardingSphereTransactionManagerEngine#getTransactionManager} 的构造位置查看触发条件。
  * Transaction manager not found exception.
  */
 public final class TransactionManagerNotFoundException extends TransactionSQLException {
     
     private static final long serialVersionUID = 3831707403758598143L;
     
+    /**
+     * 以 {@code XOpenSQLState.NOT_FOUND} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param transactionType 事务类型
+     */
     public TransactionManagerNotFoundException(final TransactionType transactionType) {
         super(XOpenSQLState.NOT_FOUND, 1, "Can not find transaction manager of '%s'.", transactionType);
     }

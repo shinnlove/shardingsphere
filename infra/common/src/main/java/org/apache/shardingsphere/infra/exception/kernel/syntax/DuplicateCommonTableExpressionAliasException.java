@@ -21,12 +21,18 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.SyntaxSQLException;
 
 /**
+ * 报告 {@code DuplicateCommonTableExpressionAlias} 错误。
  * Duplicate common table expression alias exception.
  */
 public final class DuplicateCommonTableExpressionAliasException extends SyntaxSQLException {
     
     private static final long serialVersionUID = -8206891094419297634L;
     
+    /**
+     * 以 {@code XOpenSQLState.SYNTAX_ERROR} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param alias 别名
+     */
     public DuplicateCommonTableExpressionAliasException(final String alias) {
         super(XOpenSQLState.SYNTAX_ERROR, 500, "Not unique table/alias: '%s'", alias);
     }

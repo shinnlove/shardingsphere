@@ -24,6 +24,7 @@ import java.sql.SQLException;
 import java.util.Optional;
 
 /**
+ * 通过 {@link MCPDialectSQLExceptionClassifier} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "SQLServer"}。
  * MCP SQL exception classifier for SQL Server.
  */
 public final class SQLServerMCPDialectSQLExceptionClassifier implements MCPDialectSQLExceptionClassifier {
@@ -48,6 +49,9 @@ public final class SQLServerMCPDialectSQLExceptionClassifier implements MCPDiale
     
     private static final int DATABASE_ACCESS_DENIED = 916;
     
+    /**
+     * 此方法实现 {@link MCPDialectSQLExceptionClassifier#classify} 定义的契约.
+     */
     @Override
     public Optional<MCPJDBCErrorCategory> classify(final SQLException cause) {
         return switch (cause.getErrorCode()) {
@@ -59,6 +63,11 @@ public final class SQLServerMCPDialectSQLExceptionClassifier implements MCPDiale
         };
     }
     
+    /**
+     * 此实现的类型标识为 {@code "SQLServer"}.
+     *
+     * @see MCPDialectSQLExceptionClassifier#getType
+     */
     @Override
     public String getType() {
         return "SQLServer";

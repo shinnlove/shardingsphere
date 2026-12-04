@@ -26,6 +26,8 @@ import java.io.Serializable;
 import java.sql.Timestamp;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.protocol.mysql.packet.binlog.row.column.value.MySQLBinlogProtocolValueFactory#registerTimeTypeValue} 构造。调用方可通过
+ * {@link MySQLBinlogProtocolValue} 的契约使用该实现。
  * MySQL TIMESTAMP binlog protocol value.
  * Stored as a 4 byte UNIX timestamp (number of seconds since 00:00, Jan 1 1970 UTC).
  *
@@ -33,6 +35,11 @@ import java.sql.Timestamp;
  */
 public final class MySQLTimestampBinlogProtocolValue implements MySQLBinlogProtocolValue {
     
+    /**
+     * 从协议负载解码当前值.
+     *
+     * @see MySQLBinlogProtocolValue#read
+     */
     @Override
     public Serializable read(final MySQLBinlogColumnDef columnDef, final MySQLPacketPayload payload) {
         int seconds = payload.readInt4();

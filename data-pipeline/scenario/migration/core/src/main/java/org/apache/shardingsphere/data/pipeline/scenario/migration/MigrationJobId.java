@@ -25,6 +25,7 @@ import org.apache.shardingsphere.data.pipeline.core.job.id.PipelineJobId;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.scenario.migration.api.MigrationJobAPI#buildJobConfiguration} 构造。调用方可通过 {@link PipelineJobId} 的契约使用该实现。
  * Migration job id.
  */
 @RequiredArgsConstructor

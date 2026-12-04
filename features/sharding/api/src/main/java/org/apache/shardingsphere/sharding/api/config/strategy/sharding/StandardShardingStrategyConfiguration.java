@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import javax.validation.constraints.NotBlank;
 
 /**
+ * 数据分片中的{@code StandardShardingStrategyConfiguration}，保存{@code shardingColumn}、{@code shardingAlgorithmName}。
  * Standard strategy configuration.
  */
 @RequiredArgsConstructor
@@ -34,6 +35,11 @@ public final class StandardShardingStrategyConfiguration implements ShardingStra
     @NotBlank
     private final String shardingAlgorithmName;
     
+    /**
+     * 此实现的类型标识为 {@code "STANDARD"}.
+     *
+     * @see ShardingStrategyConfiguration#getType
+     */
     @Override
     public String getType() {
         return "STANDARD";

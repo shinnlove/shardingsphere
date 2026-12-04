@@ -31,6 +31,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.preparer.inventory.splitter.InventoryDumperContextSplitter#createPrimaryKeySplitDumperContext} 创建，用于在该次处理过程中传递上下文。
  * Inventory dumper context.
  */
 @Getter
@@ -42,6 +43,7 @@ public final class InventoryDumperContext {
     
     private String actualTableName;
     
+    /** SQL 中使用的逻辑表名.  */
     private String logicTableName;
     
     private List<PipelineColumnMetaData> uniqueKeyColumns;
@@ -62,9 +64,10 @@ public final class InventoryDumperContext {
     }
     
     /**
+     * 设置唯一键各列。
      * Set unique key columns.
      *
-     * @param uniqueKeyColumns unique key columns
+     * @param uniqueKeyColumns 唯一键各列 (unique key columns)
      */
     public void setUniqueKeyColumns(final List<PipelineColumnMetaData> uniqueKeyColumns) {
         this.uniqueKeyColumns = uniqueKeyColumns;
@@ -74,6 +77,7 @@ public final class InventoryDumperContext {
     }
     
     /**
+     * 最终按 {@code null != uniqueKeyColumns && !uniqueKeyColumns.isEmpty()} 判断。
      * Has unique key or not.
      *
      * @return true when there's unique key, else false
@@ -83,6 +87,7 @@ public final class InventoryDumperContext {
     }
     
     /**
+     * 返回值取自 {@code orElse} 的调用结果，类型为 {@code List<String>}.
      * Get query column names.
      *
      * @return query column names

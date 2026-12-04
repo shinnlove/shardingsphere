@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.database.connector.core.metadata.identifier;
 
 /**
+ * 枚举 数据库方言适配中的{@code IdentifierScope} 取值。
  * Scope of metadata identifier.
  */
 public enum IdentifierScope {

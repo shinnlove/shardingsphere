@@ -23,6 +23,7 @@ import net.bytebuddy.description.method.MethodDescription;
 import net.bytebuddy.matcher.ElementMatcher;
 
 /**
+ * 由 {@link org.apache.shardingsphere.agent.core.advisor.config.yaml.swapper.YamlAdvisorConfigurationSwapper#swap} 构造。
  * Constructor advisor configuration.
  */
 @RequiredArgsConstructor

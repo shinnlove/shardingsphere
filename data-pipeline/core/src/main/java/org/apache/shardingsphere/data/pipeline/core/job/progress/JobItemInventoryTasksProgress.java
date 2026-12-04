@@ -28,6 +28,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link TransmissionJobItemProgress#getInventoryTasksProgress} 构造。
  * Job item inventory tasks progress.
  */
 @RequiredArgsConstructor

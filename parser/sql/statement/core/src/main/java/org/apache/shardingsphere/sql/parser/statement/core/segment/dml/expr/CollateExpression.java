@@ -24,25 +24,38 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.simp
 import java.util.Optional;
 
 /**
+ * 在语法树中表示 {@code COLLATE EXPRESSION} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Collate expression.
  */
 @RequiredArgsConstructor
 @Getter
 public final class CollateExpression implements ExpressionSegment {
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     private final SimpleExpressionSegment collateName;
     
     private final ExpressionSegment expr;
     
+    /**
+     * 取 {@code collateName.getText} 的返回值作为本次调用结果.
+     *
+     * @see ExpressionSegment#getText
+     */
     @Override
     public String getText() {
         return collateName.getText();
     }
     
+    /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果.
+     *
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     public Optional<ExpressionSegment> getExpr() {
         return Optional.ofNullable(expr);
     }

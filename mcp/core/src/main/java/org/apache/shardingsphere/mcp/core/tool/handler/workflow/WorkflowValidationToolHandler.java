@@ -34,6 +34,7 @@ import org.apache.shardingsphere.mcp.support.workflow.spi.MCPWorkflowRuntimeHand
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.core.handler.core.CoreHandlerProvider#getToolHandlers} 构造。调用方可通过 {@link MCPToolHandler} 的契约使用该实现。
  * Generic workflow validation tool handler.
  */
 @RequiredArgsConstructor
@@ -43,16 +44,31 @@ public final class WorkflowValidationToolHandler implements MCPToolHandler<MCPFe
     
     private final WorkflowRuntimeDefinitionRegistry workflowRuntimeDefinitionRegistry;
     
+    /**
+     * 匹配的上下文类型为 {@code MCPFeatureRequestContext.class}.
+     *
+     * @see MCPToolHandler#getContextType
+     */
     @Override
     public Class<MCPFeatureRequestContext> getContextType() {
         return MCPFeatureRequestContext.class;
     }
     
+    /**
+     * 工具注册名为 {@code WorkflowToolDescriptors.VALIDATE_TOOL_NAME}.
+     *
+     * @see MCPToolHandler#getToolName
+     */
     @Override
     public String getToolName() {
         return WorkflowToolDescriptors.VALIDATE_TOOL_NAME;
     }
     
+    /**
+     * 本方法包含 {@link MCPToolArguments}、{@link MCPMapPayload} 的构造逻辑.
+     *
+     * @see MCPToolHandler#handle
+     */
     @Override
     public MCPSuccessPayload handle(final MCPFeatureRequestContext requestContext, final Map<String, Object> arguments) {
         MCPToolArguments toolArguments = new MCPToolArguments(arguments);

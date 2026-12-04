@@ -39,6 +39,7 @@ import java.util.Collections;
 import java.util.stream.Collectors;
 
 /**
+ * 运行模式与元数据治理中的{@code StatisticsPersistService}，保存持久化仓库、{@code tableRowDataPersistService}。
  * Statistics persist service.
  */
 public final class StatisticsPersistService {
@@ -47,15 +48,21 @@ public final class StatisticsPersistService {
     
     private final TableRowDataPersistService tableRowDataPersistService;
     
+    /**
+     * 初始化 {@code tableRowDataPersistService}，由 {@code TableRowDataPersistService} 承担该对象内的相应职责.
+     *
+     * @param repository 持久化仓库
+     */
     public StatisticsPersistService(final PersistRepository repository) {
         this.repository = repository;
         tableRowDataPersistService = new TableRowDataPersistService(repository);
     }
     
     /**
+     * 本方法包含 {@link StatisticsDatabaseNodePath}、{@link ShardingSphereStatistics} 的构造逻辑。
      * Load statistics.
      *
-     * @param metaData meta data
+     * @param metaData 元数据 (meta data)
      * @return statistics
      */
     public ShardingSphereStatistics load(final ShardingSphereMetaData metaData) {
@@ -70,6 +77,12 @@ public final class StatisticsPersistService {
         return result;
     }
     
+    /**
+     * 本方法包含 {@link DatabaseStatistics}、{@link StatisticsSchemaNodePath} 的构造逻辑.
+     *
+     * @param database 数据库
+     * @return 结果
+     */
     private DatabaseStatistics load(final ShardingSphereDatabase database) {
         DatabaseStatistics result = new DatabaseStatistics();
         for (String each : repository.getChildrenKeys(NodePathGenerator.toPath(new StatisticsSchemaNodePath(database.getName(), null))).stream()
@@ -79,6 +92,13 @@ public final class StatisticsPersistService {
         return result;
     }
     
+    /**
+     * 本方法包含 {@link SchemaStatistics}、{@link StatisticsTableNodePath} 的构造逻辑.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param schema Schema
+     * @return 结果
+     */
     private SchemaStatistics load(final String databaseName, final ShardingSphereSchema schema) {
         SchemaStatistics result = new SchemaStatistics();
         for (String each : repository.getChildrenKeys(NodePathGenerator.toPath(new StatisticsTableNodePath(databaseName, schema.getName(), null))).stream()
@@ -103,10 +123,23 @@ public final class StatisticsPersistService {
         persistTableData(database, schemaName, schemaStatistics);
     }
     
+    /**
+     * 将调用交给 {@code repository.persist}.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param schemaName Schema 名称
+     */
     private void persistSchema(final String databaseName, final String schemaName) {
         repository.persist(NodePathGenerator.toPath(new StatisticsSchemaNodePath(databaseName, schemaName)), "");
     }
     
+    /**
+     * 持久化表数据.
+     *
+     * @param database 数据库
+     * @param schemaName Schema 名称
+     * @param schemaStatistics schema statistics
+     */
     private void persistTableData(final ShardingSphereDatabase database, final String schemaName, final SchemaStatistics schemaStatistics) {
         schemaStatistics.getTableStatisticsMap().values().forEach(each -> {
             Collection<ShardingSphereColumn> columns = database.getSchema(schemaName)
@@ -117,6 +150,14 @@ public final class StatisticsPersistService {
         });
     }
     
+    /**
+     * 将调用交给 {@code tableRowDataPersistService.persist}.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param schemaName Schema 名称
+     * @param tableName 表名
+     * @param rows 数据行
+     */
     private void persistTableData(final String databaseName, final String schemaName, final String tableName, final Collection<YamlRowStatistics> rows) {
         tableRowDataPersistService.persist(databaseName, schemaName, tableName, rows);
     }
@@ -136,9 +177,10 @@ public final class StatisticsPersistService {
     }
     
     /**
+     * 将调用交给 {@code repository.delete}。
      * Delete sharding sphere database data.
      *
-     * @param databaseName database name
+     * @param databaseName 逻辑数据库名称 (database name)
      */
     public void delete(final String databaseName) {
         repository.delete(NodePathGenerator.toPath(new StatisticsDatabaseNodePath(databaseName)));

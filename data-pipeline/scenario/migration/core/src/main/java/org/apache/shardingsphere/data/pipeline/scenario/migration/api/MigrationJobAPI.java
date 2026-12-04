@@ -88,6 +88,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
+ * 通过 {@link TransmissionJobAPI} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "MIGRATION"}。
  * Migration job API.
  */
 @Slf4j
@@ -99,6 +100,9 @@ public final class MigrationJobAPI implements TransmissionJobAPI {
     
     private final PipelineDataSourcePersistService dataSourcePersistService;
     
+    /**
+     * 初始化 {@code jobManager}，由 {@code PipelineJobManager} 承担该对象内的相应职责.
+     */
     public MigrationJobAPI() {
         MigrationJobType jobType = new MigrationJobType();
         jobManager = new PipelineJobManager(jobType);
@@ -122,6 +126,11 @@ public final class MigrationJobAPI implements TransmissionJobAPI {
         return jobConfig.getJobId();
     }
     
+    /**
+     * 检查来源参与语句的表名集合.
+     *
+     * @param sourceTargetEntries 来源目标条目集合
+     */
     private void checkSourceTableNames(final Collection<MigrationSourceTargetEntry> sourceTargetEntries) {
         Map<String, Set<ShardingSphereIdentifier>> actualTableNames = new HashMap<>(sourceTargetEntries.size(), 1F);
         for (MigrationSourceTargetEntry each : sourceTargetEntries) {
@@ -132,6 +141,14 @@ public final class MigrationJobAPI implements TransmissionJobAPI {
         }
     }
     
+    /**
+     * 构建作业配置.构造过程使用 {@link YamlDataSourceConfigurationSwapper}.
+     *
+     * @param contextKey 上下文键
+     * @param sourceTargetEntries 来源目标条目集合
+     * @param targetDatabaseName 目标逻辑数据库名称
+     * @return {@code MigrationJobConfiguration} 类型的结果
+     */
     private MigrationJobConfiguration buildJobConfiguration(final PipelineContextKey contextKey, final Collection<MigrationSourceTargetEntry> sourceTargetEntries, final String targetDatabaseName) {
         Map<String, DataSourcePoolProperties> metaDataDataSource = dataSourcePersistService.load(contextKey, "MIGRATION");
         Map<String, List<DataNode>> sourceDataNodes = new LinkedHashMap<>(sourceTargetEntries.size(), 1F);
@@ -171,6 +188,12 @@ public final class MigrationJobAPI implements TransmissionJobAPI {
                 targetTableNames, buildTargetTableSchemaMap(sourceDataNodes), new JobDataNodeLine(tablesFirstDataNodes), jobShardingDataNodes, 3, 3);
     }
     
+    /**
+     * 处理 {@code buildTargetPipelineDataSourceConfiguration} 时使用 {@link YamlDataSourceConfigurationSwapper}、{@link ShardingSpherePipelineDataSourceConfiguration}.
+     *
+     * @param targetDatabase 目标数据库
+     * @return {@code PipelineDataSourceConfiguration} 类型的结果
+     */
     private PipelineDataSourceConfiguration buildTargetPipelineDataSourceConfiguration(final ShardingSphereDatabase targetDatabase) {
         Map<String, Map<String, Object>> targetPoolProps = new HashMap<>(targetDatabase.getResourceMetaData().getStorageUnits().size(), 1F);
         YamlDataSourceConfigurationSwapper dataSourceConfigSwapper = new YamlDataSourceConfigurationSwapper();
@@ -181,6 +204,14 @@ public final class MigrationJobAPI implements TransmissionJobAPI {
         return new ShardingSpherePipelineDataSourceConfiguration(targetRootConfig);
     }
     
+    /**
+     * 校验失败的分支使用 {@code EmptyRuleException} 说明失败原因.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param yamlDataSources yaml data sources
+     * @param rules 已启用的规则
+     * @return 结果
+     */
     private YamlRootConfiguration buildYamlRootConfiguration(final String databaseName, final Map<String, Map<String, Object>> yamlDataSources, final Collection<RuleConfiguration> rules) {
         ShardingSpherePreconditions.checkNotEmpty(rules, () -> new EmptyRuleException(databaseName));
         YamlRootConfiguration result = new YamlRootConfiguration();
@@ -190,6 +221,12 @@ public final class MigrationJobAPI implements TransmissionJobAPI {
         return result;
     }
     
+    /**
+     * 处理 {@code getYamlRuleConfigurations} 时使用 {@link YamlRuleConfigurationSwapperEngine}、{@link YamlSingleRuleConfiguration}.
+     *
+     * @param rules 已启用的规则
+     * @return 结果
+     */
     private Collection<YamlRuleConfiguration> getYamlRuleConfigurations(final Collection<RuleConfiguration> rules) {
         Collection<YamlRuleConfiguration> result = new YamlRuleConfigurationSwapperEngine().swapToYamlRuleConfigurations(rules);
         Optional<YamlSingleRuleConfiguration> originalSingleRuleConfig = result.stream()
@@ -203,6 +240,12 @@ public final class MigrationJobAPI implements TransmissionJobAPI {
         return result;
     }
     
+    /**
+     * 构建目标表Schema映射.
+     *
+     * @param sourceDataNodes 来源实际数据节点集合
+     * @return 结果
+     */
     private Map<String, String> buildTargetTableSchemaMap(final Map<String, List<DataNode>> sourceDataNodes) {
         Map<String, String> result = new LinkedHashMap<>(sourceDataNodes.size(), 1F);
         sourceDataNodes.forEach((tableName, dataNodes) -> result.put(tableName, dataNodes.get(0).getSchemaName()));
@@ -210,9 +253,10 @@ public final class MigrationJobAPI implements TransmissionJobAPI {
     }
     
     /**
+     * 校验失败的分支使用 {@code DuplicateStorageUnitException} 说明失败原因。
      * Register migration source storage units.
      *
-     * @param contextKey context key
+     * @param contextKey 上下文键 (context key)
      * @param propsMap data source pool properties map
      */
     public void registerMigrationSourceStorageUnits(final PipelineContextKey contextKey, final Map<String, DataSourcePoolProperties> propsMap) {
@@ -230,10 +274,11 @@ public final class MigrationJobAPI implements TransmissionJobAPI {
     }
     
     /**
+     * 校验失败的分支使用 {@code MissingRequiredStorageUnitsException} 说明失败原因。
      * Drop migration source resources.
      *
-     * @param contextKey context key
-     * @param resourceNames resource names
+     * @param contextKey 上下文键 (context key)
+     * @param resourceNames 资源名称集合 (resource names)
      */
     public void dropMigrationSourceResources(final PipelineContextKey contextKey, final Collection<String> resourceNames) {
         Map<String, DataSourcePoolProperties> metaDataDataSource = dataSourcePersistService.load(contextKey, getType());
@@ -284,6 +329,9 @@ public final class MigrationJobAPI implements TransmissionJobAPI {
         return standardProps.containsKey(key) && null != standardProps.get(key) ? standardProps.get(key).toString() : "";
     }
     
+    /**
+     * 此方法实现 {@link TransmissionJobAPI#commit} 定义的契约.
+     */
     @Override
     public void commit(final String jobId) {
         log.info("Commit job {}", jobId);
@@ -300,6 +348,12 @@ public final class MigrationJobAPI implements TransmissionJobAPI {
         jobManager.drop(jobId);
     }
     
+    /**
+     * 刷新表元数据.
+     *
+     * @param jobId 作业标识
+     * @param databaseName 逻辑数据库名称
+     */
     private void refreshTableMetadata(final String jobId, final String databaseName) {
         // TODO use origin database name for now. It can be reduce metadata refresh scope after reloadDatabaseMetaData case-sensitive problem fixed.
         ContextManager contextManager = PipelineContextManager.getContext(PipelineJobIdUtils.parseContextKey(jobId));
@@ -307,6 +361,9 @@ public final class MigrationJobAPI implements TransmissionJobAPI {
         contextManager.reloadDatabase(database);
     }
     
+    /**
+     * 此方法实现 {@link TransmissionJobAPI#rollback} 定义的契约.
+     */
     @Override
     public void rollback(final String jobId) throws SQLException {
         long startTimeMillis = System.currentTimeMillis();
@@ -320,6 +377,11 @@ public final class MigrationJobAPI implements TransmissionJobAPI {
         jobManager.drop(jobId);
     }
     
+    /**
+     * {@code checkJobIds}为空时提前结束本次处理.
+     *
+     * @param jobId 作业标识
+     */
     private void dropCheckJobs(final String jobId) {
         Collection<String> checkJobIds = PipelineAPIFactory.getPipelineGovernanceFacade(PipelineJobIdUtils.parseContextKey(jobId)).getJobFacade().getCheck().listCheckJobIds(jobId);
         if (checkJobIds.isEmpty()) {
@@ -336,6 +398,12 @@ public final class MigrationJobAPI implements TransmissionJobAPI {
         }
     }
     
+    /**
+     * 处理 {@code cleanTempTableOnRollback} 时使用 {@link PipelineJobConfigurationManager}、{@link PipelinePrepareSQLBuilder}.
+     *
+     * @param jobId 作业标识
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void cleanTempTableOnRollback(final String jobId) throws SQLException {
         MigrationJobConfiguration jobConfig = new PipelineJobConfigurationManager(TypedSPILoader.getService(PipelineJobType.class, getType()).getOption()).getJobConfiguration(jobId);
         ContextManager contextManager = PipelineContextManager.getContext(PipelineJobIdUtils.parseContextKey(jobId));
@@ -360,6 +428,11 @@ public final class MigrationJobAPI implements TransmissionJobAPI {
         }
     }
     
+    /**
+     * 此实现的类型标识为 {@code "MIGRATION"}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#getType
+     */
     @Override
     public String getType() {
         return "MIGRATION";

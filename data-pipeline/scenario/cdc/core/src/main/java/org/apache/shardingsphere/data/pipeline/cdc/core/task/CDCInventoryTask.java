@@ -37,6 +37,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.cdc.core.prepare.CDCJobPreparer#initInventoryTasks} 构造。调用方可通过 {@link PipelineTask} 的契约使用该实现。
  * CDC inventory task.
  */
 @RequiredArgsConstructor
@@ -57,6 +58,11 @@ public final class CDCInventoryTask implements PipelineTask {
     
     private final AtomicReference<IngestPosition> position;
     
+    /**
+     * 满足 {@code position.get() instanceof IngestFinishedPosition}时返回 {@code Collections.emptyList()}.
+     *
+     * @see PipelineTask#start
+     */
     @Override
     public Collection<CompletableFuture<?>> start() {
         if (position.get() instanceof IngestFinishedPosition) {
@@ -70,6 +76,9 @@ public final class CDCInventoryTask implements PipelineTask {
         return result;
     }
     
+    /**
+     * 此方法实现 {@link PipelineTask#stop} 定义的契约.
+     */
     @Override
     public void stop() {
         dumper.stop();
@@ -78,6 +87,11 @@ public final class CDCInventoryTask implements PipelineTask {
         }
     }
     
+    /**
+     * 创建 {@link InventoryTaskProgress} 作为返回值.
+     *
+     * @see PipelineTask#getTaskProgress
+     */
     @Override
     public InventoryTaskProgress getTaskProgress() {
         return new InventoryTaskProgress(position.get());

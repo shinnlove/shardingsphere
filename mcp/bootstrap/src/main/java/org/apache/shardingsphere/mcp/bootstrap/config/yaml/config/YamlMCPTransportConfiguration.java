@@ -26,6 +26,8 @@ import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 
 /**
+ * 保存 {@code MCPTransport} 的 YAML 配置形态。可在 {@link org.apache.shardingsphere.mcp.bootstrap.config.yaml.swapper.YamlMCPLaunchConfigurationSwapper#createYamlTransportConfiguration}
+ * 查看构造位置。
  * YAML MCP transport configuration.
  */
 @Getter

@@ -23,15 +23,26 @@ import org.apache.shardingsphere.database.protocol.postgresql.packet.identifier.
 import org.apache.shardingsphere.database.protocol.postgresql.payload.PostgreSQLPacketPayload;
 
 /**
+ * 表示 {@code PostgreSQLAuthenticationOK} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * Authentication OK packet for PostgreSQL.
  */
 public final class PostgreSQLAuthenticationOKPacket extends PostgreSQLIdentifierPacket {
     
+    /**
+     * 将调用交给 {@code payload.writeInt4}.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final PostgreSQLPacketPayload payload) {
         payload.writeInt4(0);
     }
     
+    /**
+     * 取得标识符.
+     *
+     * @see PostgreSQLIdentifierPacket#getIdentifier
+     */
     @Override
     public PostgreSQLIdentifierTag getIdentifier() {
         return PostgreSQLMessagePacketType.AUTHENTICATION_REQUEST;

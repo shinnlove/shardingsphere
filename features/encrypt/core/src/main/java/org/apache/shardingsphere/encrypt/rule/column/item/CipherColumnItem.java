@@ -27,6 +27,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.encrypt.rule.table.EncryptTable#createEncryptColumn} 构造。
  * Cipher column item.
  */
 @Getter
@@ -39,6 +40,12 @@ public final class CipherColumnItem {
     @Getter(AccessLevel.NONE)
     private final String encoder;
     
+    /**
+     * 由 {@code EncryptAlgorithmEngine.findEncoder(encryptor).orElse(null)} 初始化 {@code encoder}.
+     *
+     * @param name 名称
+     * @param encryptor encryptor
+     */
     public CipherColumnItem(final String name, final EncryptAlgorithm encryptor) {
         this.name = name;
         this.encryptor = encryptor;
@@ -46,13 +53,14 @@ public final class CipherColumnItem {
     }
     
     /**
+     * {@code originalValue}为空时返回 {@code null}。
      * Encrypt.
      *
-     * @param databaseName database name
-     * @param schemaName schema name
-     * @param tableName table name
-     * @param logicColumnName logic column name
-     * @param originalValue original value
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param schemaName Schema 名称 (schema name)
+     * @param tableName 表名 (table name)
+     * @param logicColumnName 逻辑列名 (logic column name)
+     * @param originalValue 原始值 (original value)
      * @return encrypted value
      */
     public Object encrypt(final String databaseName, final String schemaName, final String tableName, final String logicColumnName, final Object originalValue) {
@@ -63,13 +71,14 @@ public final class CipherColumnItem {
     }
     
     /**
+     * 处理 {@code encrypt} 时使用 {@link AlgorithmSQLContext}。
      * Encrypt.
      *
-     * @param databaseName database name
-     * @param schemaName schema name
-     * @param tableName table name
-     * @param logicColumnName logic column name
-     * @param originalValues original values
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param schemaName Schema 名称 (schema name)
+     * @param tableName 表名 (table name)
+     * @param logicColumnName 逻辑列名 (logic column name)
+     * @param originalValues 原始值集合 (original values)
      * @return encrypted values
      */
     public List<Object> encrypt(final String databaseName, final String schemaName, final String tableName, final String logicColumnName, final List<Object> originalValues) {
@@ -82,12 +91,13 @@ public final class CipherColumnItem {
     }
     
     /**
+     * {@code cipherValue}为空时返回 {@code null}。
      * Decrypt.
      *
-     * @param databaseName database name
-     * @param schemaName schema name
-     * @param tableName table name
-     * @param logicColumnName logic column name
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param schemaName Schema 名称 (schema name)
+     * @param tableName 表名 (table name)
+     * @param logicColumnName 逻辑列名 (logic column name)
      * @param cipherValue cipher value
      * @return decrypted value
      */

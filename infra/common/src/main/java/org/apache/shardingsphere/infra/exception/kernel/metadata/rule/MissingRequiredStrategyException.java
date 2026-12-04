@@ -22,12 +22,19 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import java.util.Collection;
 
 /**
+ * 报告 {@code MissingRequiredStrategy} 错误。
  * Missing required strategy exception.
  */
 public final class MissingRequiredStrategyException extends RuleDefinitionException {
     
     private static final long serialVersionUID = 1206159066784894689L;
     
+    /**
+     * 以 {@code XOpenSQLState.NOT_FOUND} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param strategyType 策略类型
+     * @param ruleNames 规则名称集合
+     */
     public MissingRequiredStrategyException(final String strategyType, final Collection<String> ruleNames) {
         super(XOpenSQLState.NOT_FOUND, 10, "%s strategies '%s' do not exist.", strategyType, ruleNames);
     }

@@ -53,6 +53,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 通过 {@link DialectMetaDataLoader} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "Oracle"}。
  * Meta data loader for Oracle.
  */
 public final class OracleMetaDataLoader implements DialectMetaDataLoader {
@@ -89,6 +90,11 @@ public final class OracleMetaDataLoader implements DialectMetaDataLoader {
     
     private final DialectDataTypeOption dataTypeOption = new OracleDataTypeOption();
     
+    /**
+     * 本方法包含 {@link MetaDataLoaderConnection}、{@link SchemaMetaData} 的构造逻辑.
+     *
+     * @see DialectMetaDataLoader#load
+     */
     @Override
     public Collection<SchemaMetaData> load(final MetaDataLoaderMaterial material) throws SQLException {
         Collection<TableMetaData> tableMetaDataList = new LinkedList<>();
@@ -98,6 +104,15 @@ public final class OracleMetaDataLoader implements DialectMetaDataLoader {
         return Collections.singletonList(new SchemaMetaData(material.getDefaultSchemaName(), tableMetaDataList));
     }
     
+    /**
+     * 取得表元数据列表.
+     *
+     * @param connection 数据库连接
+     * @param schema Schema
+     * @param tableNames 参与语句的表名集合
+     * @return 表元数据列表
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Collection<TableMetaData> getTableMetaDataList(final Connection connection, final String schema, final Collection<String> tableNames) throws SQLException {
         Collection<String> viewNames = new LinkedList<>();
         Map<String, Collection<ColumnMetaData>> columnMetaDataMap = new HashMap<>(tableNames.size(), 1F);
@@ -116,6 +131,15 @@ public final class OracleMetaDataLoader implements DialectMetaDataLoader {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #getTableMetaDataList}.
+     *
+     * @param connection 数据库连接
+     * @param tables 表集合
+     * @param schema Schema
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Collection<String> loadViewNames(final Connection connection, final Collection<String> tables, final String schema) throws SQLException {
         Collection<String> result = new LinkedList<>();
         String viewMetaDataSQL = getViewMetaDataSQL(tables);
@@ -134,6 +158,15 @@ public final class OracleMetaDataLoader implements DialectMetaDataLoader {
         return String.format(VIEW_META_DATA_SQL, tableNames.stream().map(each -> String.format("'%s'", each)).collect(Collectors.joining(",")));
     }
     
+    /**
+     * 加载列元数据映射.
+     *
+     * @param connection 数据库连接
+     * @param tables 表集合
+     * @param schema Schema
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Map<String, Collection<ColumnMetaData>> loadColumnMetaDataMap(final Connection connection, final Collection<String> tables, final String schema) throws SQLException {
         Map<String, Collection<ColumnMetaData>> result = new HashMap<>(tables.size(), 1F);
         String tableMetaDataSQL = getTableMetaDataSQL(tables, connection.getMetaData());
@@ -154,6 +187,15 @@ public final class OracleMetaDataLoader implements DialectMetaDataLoader {
         return result;
     }
     
+    /**
+     * 加载列元数据.
+     *
+     * @param resultSet JDBC 结果集
+     * @param primaryKeys 主键键集合
+     * @param databaseMetaData 数据库元数据
+     * @return {@code ColumnMetaData} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private ColumnMetaData loadColumnMetaData(final ResultSet resultSet, final Collection<String> primaryKeys, final DatabaseMetaData databaseMetaData) throws SQLException {
         String columnName = resultSet.getString("COLUMN_NAME");
         String dataTypeName = getOriginalDataType(resultSet.getString("DATA_TYPE"));
@@ -172,6 +214,12 @@ public final class OracleMetaDataLoader implements DialectMetaDataLoader {
         return collationSupported ? null != collation && isCaseSensitive(collation) : dataTypeOption.isStringDataType(dataType);
     }
     
+    /**
+     * 返回值取自 {@code noneMatch} 的调用结果，类型为 {@code boolean}.
+     *
+     * @param collation collation
+     * @return 条件满足时返回 true
+     */
     private boolean isCaseSensitive(final String collation) {
         if ("USING_NLS_COMP".equals(collation) || "USING_NLS_SORT".equals(collation)) {
             return false;
@@ -179,6 +227,12 @@ public final class OracleMetaDataLoader implements DialectMetaDataLoader {
         return Arrays.stream(collation.split("_")).noneMatch(each -> "CI".equals(each) || "AI".equals(each) || "S1".equals(each) || "S2".equals(each));
     }
     
+    /**
+     * 取得原始数据类型.
+     *
+     * @param dataType 数据类型
+     * @return 原始数据类型
+     */
     private String getOriginalDataType(final String dataType) {
         int index = dataType.indexOf('(');
         if (index > 0) {
@@ -187,6 +241,14 @@ public final class OracleMetaDataLoader implements DialectMetaDataLoader {
         return dataType;
     }
     
+    /**
+     * 取得表元数据SQL.
+     *
+     * @param tables 表集合
+     * @param databaseMetaData 数据库元数据
+     * @return 表元数据SQL
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private String getTableMetaDataSQL(final Collection<String> tables, final DatabaseMetaData databaseMetaData) throws SQLException {
         StringBuilder stringBuilder = new StringBuilder(28);
         if (versionContainsIdentityColumn(databaseMetaData)) {
@@ -207,11 +269,29 @@ public final class OracleMetaDataLoader implements DialectMetaDataLoader {
         return isVersionAtLeast(databaseMetaData, COLLATION_START_MAJOR_VERSION, IDENTITY_COLUMN_START_MINOR_VERSION);
     }
     
+    /**
+     * 由 {@link #versionContainsCollation} 和 {@link #versionContainsIdentityColumn} 复用该处理步骤.
+     *
+     * @param databaseMetaData 数据库元数据
+     * @param major major
+     * @param minor minor
+     * @return 条件满足时返回 true
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private boolean isVersionAtLeast(final DatabaseMetaData databaseMetaData, final int major, final int minor) throws SQLException {
         int majorVersion = databaseMetaData.getDatabaseMajorVersion();
         return majorVersion > major || majorVersion == major && databaseMetaData.getDatabaseMinorVersion() >= minor;
     }
     
+    /**
+     * 加载索引元数据.
+     *
+     * @param connection 数据库连接
+     * @param tableNames 参与语句的表名集合
+     * @param schema Schema
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Map<String, Collection<IndexMetaData>> loadIndexMetaData(final Connection connection, final Collection<String> tableNames, final String schema) throws SQLException {
         Map<String, Collection<IndexMetaData>> result = new HashMap<>(tableNames.size(), 1F);
         String indexMetaDataSQL = getIndexMetaDataSQL(tableNames);
@@ -235,6 +315,13 @@ public final class OracleMetaDataLoader implements DialectMetaDataLoader {
         return result;
     }
     
+    /**
+     * {@code quotedIndexNames}为空时提前结束本次处理.
+     *
+     * @param connection 数据库连接
+     * @param tableIndexMetaDataMap 表索引元数据映射
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void loadIndexColumnNames(final Connection connection, final Map<String, Collection<IndexMetaData>> tableIndexMetaDataMap) throws SQLException {
         List<String> quotedIndexNames =
                 tableIndexMetaDataMap.values().stream().flatMap(Collection::stream).map(IndexMetaData::getName).map(QuoteCharacter.SINGLE_QUOTE::wrap).collect(Collectors.toList());
@@ -259,15 +346,37 @@ public final class OracleMetaDataLoader implements DialectMetaDataLoader {
         }
     }
     
+    /**
+     * 取得索引元数据SQL.
+     *
+     * @param tableNames 参与语句的表名集合
+     * @return 索引元数据SQL
+     */
     private String getIndexMetaDataSQL(final Collection<String> tableNames) {
         return String.format(INDEX_META_DATA_SQL, tableNames.stream().map(each -> String.format("'%s'", each)).collect(Collectors.joining(",")));
     }
     
+    /**
+     * 加载表主键键集合.
+     *
+     * @param connection 数据库连接
+     * @param tableNames 参与语句的表名集合
+     * @return 按键组织的结果映射
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Map<String, Collection<String>> loadTablePrimaryKeys(final Connection connection, final Collection<String> tableNames) throws SQLException {
         Collection<String> constraintNames = loadPrimaryKeyConstraints(connection, tableNames);
         return constraintNames.isEmpty() ? Collections.emptyMap() : loadPrimaryKeyColumns(connection, tableNames, constraintNames);
     }
     
+    /**
+     * 上层入口见 {@link #loadTablePrimaryKeys}.
+     *
+     * @param connection 数据库连接
+     * @param tableNames 参与语句的表名集合
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Collection<String> loadPrimaryKeyConstraints(final Connection connection, final Collection<String> tableNames) throws SQLException {
         Collection<String> result = new LinkedList<>();
         try (PreparedStatement preparedStatement = connection.prepareStatement(getPrimaryKeyConstraintMetaDataSQL(tableNames))) {
@@ -281,10 +390,25 @@ public final class OracleMetaDataLoader implements DialectMetaDataLoader {
         return result;
     }
     
+    /**
+     * 取得主键键约束元数据SQL.
+     *
+     * @param tableNames 参与语句的表名集合
+     * @return 主键键约束元数据SQL
+     */
     private String getPrimaryKeyConstraintMetaDataSQL(final Collection<String> tableNames) {
         return String.format(PRIMARY_KEY_CONSTRAINT_META_DATA_SQL_IN_TABLES, tableNames.stream().map(QuoteCharacter.SINGLE_QUOTE::wrap).collect(Collectors.joining(",")));
     }
     
+    /**
+     * 加载主键键各列.
+     *
+     * @param connection 数据库连接
+     * @param tableNames 参与语句的表名集合
+     * @param constraintNames 约束名称集合
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Map<String, Collection<String>> loadPrimaryKeyColumns(final Connection connection, final Collection<String> tableNames,
                                                                   final Collection<String> constraintNames) throws SQLException {
         Map<String, Collection<String>> result = new HashMap<>();
@@ -305,11 +429,23 @@ public final class OracleMetaDataLoader implements DialectMetaDataLoader {
         return result;
     }
     
+    /**
+     * 取得主键键列元数据SQL.
+     *
+     * @param tableNames 参与语句的表名集合
+     * @param constraintNames 约束名称集合
+     * @return 主键键列元数据SQL
+     */
     private String getPrimaryKeyColumnMetaDataSQL(final Collection<String> tableNames, final Collection<String> constraintNames) {
         return String.format(PRIMARY_KEY_COLUMN_META_DATA_SQL, tableNames.stream().map(QuoteCharacter.SINGLE_QUOTE::wrap).collect(Collectors.joining(",")),
                 Joiner.on(",").join(Collections.nCopies(constraintNames.size(), "?")));
     }
     
+    /**
+     * 适用的数据库方言为 {@code "Oracle"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "Oracle";

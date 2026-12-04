@@ -31,20 +31,36 @@ import java.util.Arrays;
 import java.util.Collection;
 
 /**
+ * 通过 {@link GlobalDataChangedEventHandler} 服务描述文件注册的提供者。
  * Show process list handler.
  */
 public final class ShowProcessListHandler implements GlobalDataChangedEventHandler {
     
+    /**
+     * 创建 {@link ShowProcessListTriggerNodePath} 作为返回值.
+     *
+     * @see GlobalDataChangedEventHandler#getSubscribedNodePath
+     */
     @Override
     public NodePath getSubscribedNodePath() {
         return new ShowProcessListTriggerNodePath(null);
     }
     
+    /**
+     * 取 {@code Arrays.asList} 的返回值作为本次调用结果.
+     *
+     * @see GlobalDataChangedEventHandler#getSubscribedTypes
+     */
     @Override
     public Collection<Type> getSubscribedTypes() {
         return Arrays.asList(Type.ADDED, Type.DELETED);
     }
     
+    /**
+     * 在处理过程中构造 {@link ClusterProcessPersistCoordinator}.
+     *
+     * @see GlobalDataChangedEventHandler#handle
+     */
     @Override
     public void handle(final ContextManager contextManager, final DataChangedEvent event) {
         if (!NodePathSearcher.isMatchedPath(event.getKey(), ShowProcessListTriggerNodePath.createProcessIdSearchCriteria())) {

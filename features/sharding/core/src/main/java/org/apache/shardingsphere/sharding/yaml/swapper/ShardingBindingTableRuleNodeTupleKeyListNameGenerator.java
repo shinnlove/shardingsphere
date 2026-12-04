@@ -21,10 +21,14 @@ import org.apache.shardingsphere.mode.node.rule.tuple.annotation.RuleNodeTupleKe
 import org.apache.shardingsphere.sharding.yaml.swapper.rule.YamlShardingTableReferenceRuleConfigurationConverter;
 
 /**
+ * 从 {@link #generate} 可进入数据分片的处理逻辑。
  * Sharding binding table rule node tuple key list name generator.
  */
 public final class ShardingBindingTableRuleNodeTupleKeyListNameGenerator implements RuleNodeTupleKeyListNameGenerator.Generator {
     
+    /**
+     * 实现中调用 {@code getName}.
+     */
     @Override
     public String generate(final Object tupleValue) {
         return YamlShardingTableReferenceRuleConfigurationConverter.convertToObject(tupleValue.toString()).getName();

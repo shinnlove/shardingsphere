@@ -44,6 +44,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * MCP 服务中的{@code WorkflowProxyQueryService}，保存{@code sessionManager}、{@code databaseCapabilityProvider}。
  * Direct query service for Proxy-backed workflow reads.
  */
 @RequiredArgsConstructor
@@ -53,6 +54,9 @@ public final class WorkflowProxyQueryService implements MCPFeatureQueryFacade {
     
     private final MCPDatabaseCapabilityProvider databaseCapabilityProvider;
     
+    /**
+     * 此方法实现 {@link MCPFeatureQueryFacade#query} 定义的契约.
+     */
     @Override
     public List<Map<String, Object>> query(final String databaseName, final String sql) {
         String actualDatabaseName = WorkflowSQLUtils.normalizeIdentifier(databaseName);
@@ -66,6 +70,9 @@ public final class WorkflowProxyQueryService implements MCPFeatureQueryFacade {
         }
     }
     
+    /**
+     * 此方法实现 {@link MCPFeatureQueryFacade#queryWithAnyDatabase} 定义的契约.
+     */
     @Override
     public List<Map<String, Object>> queryWithAnyDatabase(final String sql) {
         String databaseName = sessionManager.getTransactionResourceManager().getRuntimeDatabases().keySet().stream().findFirst()
@@ -73,16 +80,31 @@ public final class WorkflowProxyQueryService implements MCPFeatureQueryFacade {
         return query(databaseName, sql);
     }
     
+    /**
+     * 在此实现中调用 {@code getDatabaseCapability}.
+     *
+     * @see MCPFeatureQueryFacade#checkDatabaseCapability
+     */
     @Override
     public void checkDatabaseCapability(final String databaseName) {
         getDatabaseCapability(databaseName);
     }
     
+    /**
+     * 此方法实现 {@link MCPFeatureQueryFacade#isSameIdentifier} 定义的契约.
+     */
     @Override
     public boolean isSameIdentifier(final String databaseName, final IdentifierScope identifierScope, final String identifier, final String existingIdentifier) {
         return WorkflowSQLUtils.isSameIdentifier(getDatabaseCapability(databaseName).getIdentifierContext(), identifierScope, identifier, existingIdentifier);
     }
     
+    /**
+     * 为 {@link #query} 计算所需结果，返回路径使用 {@code new MCPDatabaseQueryFailedException(category, cause)}.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param cause cause
+     * @return {@code MCPDatabaseQueryFailedException} 类型的结果
+     */
     private MCPDatabaseQueryFailedException createQueryFailedException(final String databaseName, final SQLException cause) {
         Optional<MCPDatabaseCapability> databaseCapability = databaseCapabilityProvider.provide(databaseName);
         MCPJDBCErrorCategory category = databaseCapability.isPresent()
@@ -91,6 +113,14 @@ public final class WorkflowProxyQueryService implements MCPFeatureQueryFacade {
         return new MCPDatabaseQueryFailedException(category, cause);
     }
     
+    /**
+     * {@code runtimeDatabaseConfig}为空时抛出 {@code MCPUnavailableException}.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @return 数据库连接
+     * @throws SQLException 处理过程中抛出此异常
+     * @throws MCPUnavailableException 命中方法体中的异常分支
+     */
     private Connection openConnection(final String databaseName) throws SQLException {
         RuntimeDatabaseConfiguration runtimeDatabaseConfig = sessionManager.getTransactionResourceManager().getRuntimeDatabases().get(databaseName);
         if (null == runtimeDatabaseConfig) {
@@ -99,10 +129,23 @@ public final class WorkflowProxyQueryService implements MCPFeatureQueryFacade {
         return runtimeDatabaseConfig.openConnection(databaseName);
     }
     
+    /**
+     * 由 {@link #checkDatabaseCapability} 和 {@link #isSameIdentifier} 复用该处理步骤.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @return {@code MCPDatabaseCapability} 类型的结果
+     */
     private MCPDatabaseCapability getDatabaseCapability(final String databaseName) {
         return databaseCapabilityProvider.provide(WorkflowSQLUtils.normalizeIdentifier(databaseName)).orElseThrow(DatabaseCapabilityNotFoundException::new);
     }
     
+    /**
+     * 提取数据行.
+     *
+     * @param resultSet JDBC 结果集
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private List<Map<String, Object>> extractRows(final ResultSet resultSet) throws SQLException {
         ResultSetMetaData resultSetMetaData = resultSet.getMetaData();
         List<Map<String, Object>> result = new LinkedList<>();

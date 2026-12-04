@@ -20,6 +20,7 @@ package org.apache.shardingsphere.infra.state.instance;
 import java.util.Optional;
 
 /**
+ * 枚举 {@code InstanceState} 取值。
  * Instance state.
  */
 public enum InstanceState {

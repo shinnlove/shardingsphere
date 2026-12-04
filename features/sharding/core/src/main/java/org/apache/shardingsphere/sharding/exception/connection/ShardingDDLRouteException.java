@@ -23,12 +23,21 @@ import org.apache.shardingsphere.sharding.exception.ShardingSQLException;
 import java.util.Collection;
 
 /**
+ * 在 数据分片 路径上报告 {@code ShardingDDLRoute} 错误。可从 {@link org.apache.shardingsphere.sharding.route.engine.checker.ddl.ShardingDropIndexRouteContextChecker#validateDropIndexRouteUnit}
+ * 的构造位置查看触发条件。
  * Sharding DDL route exception.
  */
 public final class ShardingDDLRouteException extends ShardingSQLException {
     
     private static final long serialVersionUID = 1611718269096645289L;
     
+    /**
+     * 以 {@code XOpenSQLState.GENERAL_ERROR} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param operation operation
+     * @param objectType 对象类型
+     * @param objectNames 对象名称集合
+     */
     public ShardingDDLRouteException(final String operation, final String objectType, final Collection<String> objectNames) {
         super(XOpenSQLState.GENERAL_ERROR, 40, "'%s %s' can not route correctly for %s '%s'.", operation, objectType, objectType, objectNames);
     }

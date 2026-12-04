@@ -24,6 +24,7 @@ import org.apache.shardingsphere.infra.util.yaml.YamlConfiguration;
 import java.util.Map;
 
 /**
+ * 保存 {@code ShardingSphereSchema} 的 YAML 配置形态。
  * ShardingSphere schema meta data for YAML.
  */
 @Getter

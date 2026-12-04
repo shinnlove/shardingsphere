@@ -21,12 +21,18 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 在 数据管道 路径上报告 {@code UnsupportedPipelineDatabaseType} 错误。
  * Unsupported pipeline database type exception.
  */
 public final class UnsupportedPipelineDatabaseTypeException extends PipelineDataException {
     
     private static final long serialVersionUID = -4100671584682823997L;
     
+    /**
+     * 以 {@code XOpenSQLState.FEATURE_NOT_SUPPORTED} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public UnsupportedPipelineDatabaseTypeException(final DatabaseType databaseType) {
         super(XOpenSQLState.FEATURE_NOT_SUPPORTED, 2, String.format("Unsupported pipeline database type '%s'.", databaseType.getType()));
     }

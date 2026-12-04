@@ -34,6 +34,7 @@ import java.util.Map.Entry;
 import java.util.Optional;
 
 /**
+ * 运行模式与元数据治理中的{@code DataSourceUnitPersistService}，保存持久化仓库、{@code versionPersistService}、{@code yamlDataSourceConfigurationSwapper}。
  * Data source unit persist service.
  */
 public final class DataSourceUnitPersistService {
@@ -44,6 +45,11 @@ public final class DataSourceUnitPersistService {
     
     private final YamlDataSourceConfigurationSwapper yamlDataSourceConfigurationSwapper;
     
+    /**
+     * 初始化 {@code versionPersistService}，由 {@code VersionPersistService} 承担该对象内的相应职责.
+     *
+     * @param repository 持久化仓库
+     */
     public DataSourceUnitPersistService(final PersistRepository repository) {
         this.repository = repository;
         versionPersistService = new VersionPersistService(repository);
@@ -51,9 +57,10 @@ public final class DataSourceUnitPersistService {
     }
     
     /**
+     * 在处理过程中构造 {@link StorageUnitNodePath}。
      * Load data source pool properties map.
      *
-     * @param databaseName database name
+     * @param databaseName 逻辑数据库名称 (database name)
      * @return data source pool properties map
      */
     public Map<String, DataSourcePoolProperties> load(final String databaseName) {
@@ -66,10 +73,11 @@ public final class DataSourceUnitPersistService {
     }
     
     /**
+     * 满足 {@code Strings.isNullOrEmpty(activeVersion)}时返回 {@code Optional.empty()}。
      * Load data source pool properties.
      *
-     * @param databaseName database name
-     * @param dataSourceName data source name
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param dataSourceName 数据源名称 (data source name)
      * @return data source pool properties
      */
     @SuppressWarnings("unchecked")
@@ -100,10 +108,11 @@ public final class DataSourceUnitPersistService {
     }
     
     /**
+     * 将调用交给 {@code repository.delete}。
      * Delete data source pool configurations.
      *
-     * @param databaseName database name
-     * @param dataSourceName data source name
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param dataSourceName 数据源名称 (data source name)
      */
     public void delete(final String databaseName, final String dataSourceName) {
         repository.delete(NodePathGenerator.toPath(new StorageUnitNodePath(databaseName, dataSourceName)));

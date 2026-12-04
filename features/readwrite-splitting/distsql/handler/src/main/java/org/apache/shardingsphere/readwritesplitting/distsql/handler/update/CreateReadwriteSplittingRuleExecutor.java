@@ -33,6 +33,8 @@ import java.util.LinkedList;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link CreateReadwriteSplittingRuleStatement} 对应的 DistSQL 更新操作。通过 {@link org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor} 的 SPI 描述文件注册
+ * 。
  * Create readwrite-splitting rule executor.
  */
 @Setter
@@ -42,11 +44,19 @@ public final class CreateReadwriteSplittingRuleExecutor implements DatabaseRuleC
     
     private ReadwriteSplittingRule rule;
     
+    /**
+     * 执行更新前的规则约束检查.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#checkBeforeUpdate
+     */
     @Override
     public void checkBeforeUpdate(final CreateReadwriteSplittingRuleStatement sqlStatement) {
         ReadwriteSplittingRuleStatementChecker.checkCreation(database, sqlStatement.getRules(), null == rule ? null : rule.getConfiguration(), sqlStatement.isIfNotExists());
     }
     
+    /**
+     * 此方法实现 {@link DatabaseRuleCreateExecutor#buildToBeCreatedRuleConfiguration} 定义的契约.
+     */
     @Override
     public ReadwriteSplittingRuleConfiguration buildToBeCreatedRuleConfiguration(final CreateReadwriteSplittingRuleStatement sqlStatement) {
         Collection<ReadwriteSplittingRuleSegment> segments = sqlStatement.getRules();
@@ -57,6 +67,12 @@ public final class CreateReadwriteSplittingRuleExecutor implements DatabaseRuleC
         return ReadwriteSplittingRuleStatementConverter.convert(segments);
     }
     
+    /**
+     * 上层入口见 {@link #buildToBeCreatedRuleConfiguration}.
+     *
+     * @param segments 片段集合
+     * @return 结果集合，元素类型为 {@code String}
+     */
     private Collection<String> getDuplicatedRuleNames(final Collection<ReadwriteSplittingRuleSegment> segments) {
         Collection<String> currentRuleNames = new LinkedList<>();
         if (null != rule) {
@@ -65,11 +81,21 @@ public final class CreateReadwriteSplittingRuleExecutor implements DatabaseRuleC
         return segments.stream().map(ReadwriteSplittingRuleSegment::getName).filter(currentRuleNames::contains).collect(Collectors.toList());
     }
     
+    /**
+     * 适用的规则类型为 {@code ReadwriteSplittingRule.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.aware.DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<ReadwriteSplittingRule> getRuleClass() {
         return ReadwriteSplittingRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code CreateReadwriteSplittingRuleStatement.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#getType
+     */
     @Override
     public Class<CreateReadwriteSplittingRuleStatement> getType() {
         return CreateReadwriteSplittingRuleStatement.class;

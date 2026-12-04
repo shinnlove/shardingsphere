@@ -23,12 +23,19 @@ import org.apache.shardingsphere.readwritesplitting.exception.ReadwriteSplitting
 import org.apache.shardingsphere.readwritesplitting.exception.ReadwriteSplittingSQLException;
 
 /**
+ * 在 读写分离 路径上报告 {@code MissingRequiredReadwriteSplittingActualDataSource} 错误。
  * Missing readwrite-splitting required actual data source exception.
  */
 public final class MissingRequiredReadwriteSplittingActualDataSourceException extends ReadwriteSplittingSQLException {
     
     private static final long serialVersionUID = 3795576963060485964L;
     
+    /**
+     * 以 {@code XOpenSQLState.NOT_FOUND} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param dataSourceType 数据源类型
+     * @param exceptionIdentifier 异常标识符
+     */
     public MissingRequiredReadwriteSplittingActualDataSourceException(final ReadwriteSplittingDataSourceType dataSourceType, final ReadwriteSplittingRuleExceptionIdentifier exceptionIdentifier) {
         super(XOpenSQLState.NOT_FOUND, 2, "Readwrite-splitting %s data source is required in %s.", dataSourceType, exceptionIdentifier);
     }

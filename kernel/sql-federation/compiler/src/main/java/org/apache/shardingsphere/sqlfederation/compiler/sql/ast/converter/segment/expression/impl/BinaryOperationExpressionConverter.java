@@ -42,6 +42,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 从 {@link #registerAlias} 可进入联邦查询的处理逻辑。
  * Binary operation expression converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -96,10 +97,18 @@ public final class BinaryOperationExpressionConverter {
         register(SQLExtensionOperatorTable.RLIKE);
     }
     
+    /**
+     * 将调用交给 {@code REGISTRY.put}.
+     *
+     * @param sqlOperator SQL运算符
+     */
     private static void register(final SqlOperator sqlOperator) {
         REGISTRY.put(sqlOperator.getName(), sqlOperator);
     }
     
+    /**
+     * 对 {@code REGISTRY} 执行写入键值映射操作.
+     */
     private static void registerAlias() {
         REGISTRY.put("!=", SqlStdOperatorTable.NOT_EQUALS);
         REGISTRY.put("~", SqlStdOperatorTable.POSIX_REGEX_CASE_SENSITIVE);
@@ -109,9 +118,10 @@ public final class BinaryOperationExpressionConverter {
     }
     
     /**
+     * 完成 {@code convert} 后返回 {@code new SqlBasicCall(operator, sqlNodes, SqlParserPos.ZERO)}.
      * Convert binary operation expression to SQL node.
      *
-     * @param segment binary operation expression
+     * @param segment 语句片段 (binary operation expression)
      * @return SQL node
      */
     public static SqlBasicCall convert(final BinaryOperationExpression segment) {
@@ -120,12 +130,24 @@ public final class BinaryOperationExpressionConverter {
         return new SqlBasicCall(operator, sqlNodes, SqlParserPos.ZERO);
     }
     
+    /**
+     * 转换运算符.
+     *
+     * @param segment 语句片段
+     * @return {@code SqlOperator} 类型的结果
+     */
     private static SqlOperator convertOperator(final BinaryOperationExpression segment) {
         String operator = getOperator(segment);
         Preconditions.checkState(REGISTRY.containsKey(operator), "Unsupported SQL operator: `%s`", operator);
         return REGISTRY.get(operator);
     }
     
+    /**
+     * 取得运算符.
+     *
+     * @param segment 语句片段
+     * @return 运算符
+     */
     private static String getOperator(final BinaryOperationExpression segment) {
         String result = null;
         if ("IS".equalsIgnoreCase(segment.getOperator())) {
@@ -137,6 +159,12 @@ public final class BinaryOperationExpressionConverter {
         return null == result ? segment.getOperator() : result;
     }
     
+    /**
+     * 为 {@link #getOperator} 计算所需结果，返回路径使用 {@code Optional.empty()}.
+     *
+     * @param segment 语句片段
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<String> findIsOperator(final BinaryOperationExpression segment) {
         String literals = String.valueOf(((LiteralExpressionSegment) segment.getRight()).getLiterals());
         if ("NULL".equalsIgnoreCase(literals)) {
@@ -155,6 +183,13 @@ public final class BinaryOperationExpressionConverter {
         return Optional.empty();
     }
     
+    /**
+     * 为 {@link #getOperator} 计算所需结果，返回路径使用 {@code Optional.empty()}.
+     *
+     * @param operator 运算符
+     * @param quantifySubquery quantify subquery
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<String> findQuantifyOperator(final String operator, final QuantifySubqueryExpression quantifySubquery) {
         if ("=".equals(operator)) {
             return "ALL".equalsIgnoreCase(quantifySubquery.getQuantifyOperator()) ? Optional.of(SqlStdOperatorTable.ALL_EQ.getName()) : Optional.of(SqlStdOperatorTable.SOME_EQ.getName());
@@ -172,6 +207,13 @@ public final class BinaryOperationExpressionConverter {
         return Optional.empty();
     }
     
+    /**
+     * 转换SQL节点集合.
+     *
+     * @param segment 语句片段
+     * @param operator 运算符
+     * @return 结果
+     */
     private static List<SqlNode> convertSqlNodes(final BinaryOperationExpression segment, final SqlOperator operator) {
         SqlNode left = ExpressionConverter.convert(segment.getLeft()).orElseThrow(IllegalStateException::new);
         List<SqlNode> result = new LinkedList<>();

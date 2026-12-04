@@ -24,6 +24,8 @@ import org.apache.shardingsphere.data.pipeline.core.consistencycheck.position.ya
 import java.util.List;
 
 /**
+ * 保存 {@code ConsistencyCheckJobItemProgress} 的 YAML 配置形态。可在
+ * {@link org.apache.shardingsphere.data.pipeline.core.job.progress.yaml.swapper.YamlConsistencyCheckJobItemProgressSwapper#swapToYamlConfiguration} 查看构造位置。
  * Yaml data consistency check job item progress.
  */
 @Getter

@@ -21,12 +21,16 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.ClusterSQLException;
 
 /**
+ * 在 运行模式与元数据治理 路径上报告 {@code ReloadMetaDataContextFailed} 错误。
  * Reload meta data context failed exception.
  */
 public final class ReloadMetaDataContextFailedException extends ClusterSQLException {
     
     private static final long serialVersionUID = -2058668714389031484L;
     
+    /**
+     * 以 {@code XOpenSQLState.GENERAL_ERROR} 标记该异常所属的 SQL 错误类别.
+     */
     public ReloadMetaDataContextFailedException() {
         super(XOpenSQLState.GENERAL_ERROR, 11, "Failed to reload meta data context.");
     }

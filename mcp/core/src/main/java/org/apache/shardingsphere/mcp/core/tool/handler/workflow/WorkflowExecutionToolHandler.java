@@ -38,6 +38,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.core.handler.core.CoreHandlerProvider#getToolHandlers} 构造。调用方可通过 {@link MCPToolHandler} 的契约使用该实现。
  * Generic workflow execution tool handler.
  */
 @RequiredArgsConstructor
@@ -47,16 +48,31 @@ public final class WorkflowExecutionToolHandler implements MCPToolHandler<MCPFea
     
     private final WorkflowRuntimeDefinitionRegistry workflowRuntimeDefinitionRegistry;
     
+    /**
+     * 匹配的上下文类型为 {@code MCPFeatureRequestContext.class}.
+     *
+     * @see MCPToolHandler#getContextType
+     */
     @Override
     public Class<MCPFeatureRequestContext> getContextType() {
         return MCPFeatureRequestContext.class;
     }
     
+    /**
+     * 工具注册名为 {@code WorkflowToolDescriptors.APPLY_TOOL_NAME}.
+     *
+     * @see MCPToolHandler#getToolName
+     */
     @Override
     public String getToolName() {
         return WorkflowToolDescriptors.APPLY_TOOL_NAME;
     }
     
+    /**
+     * {@code executionMode}为空时抛出 {@code MCPExecutionModeRequiredException}.
+     *
+     * @see MCPToolHandler#handle
+     */
     @Override
     public MCPSuccessPayload handle(final MCPFeatureRequestContext requestContext, final Map<String, Object> arguments) {
         MCPToolArguments toolArguments = new MCPToolArguments(arguments);
@@ -75,6 +91,12 @@ public final class WorkflowExecutionToolHandler implements MCPToolHandler<MCPFea
                 snapshot, toolArguments.getStringCollectionArgument(WorkflowFieldNames.APPROVED_STEPS), executionMode));
     }
     
+    /**
+     * 上层入口见 {@link #handle}.
+     *
+     * @param arguments 参数列表
+     * @return 结果
+     */
     private static Map<String, Object> createPreviewSuggestedArguments(final Map<String, Object> arguments) {
         Map<String, Object> result = new LinkedHashMap<>(arguments);
         result.remove(WorkflowFieldNames.EXECUTION_MODE);

@@ -42,16 +42,18 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
+ * 从 {@link #appendPlanningGuidance} 可进入MCP 服务的处理逻辑。
  * Workflow guidance payload builder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class WorkflowGuidancePayloadBuilder {
     
     /**
+     * 处理 {@code appendPlanningGuidance} 时使用 {@link WorkflowGuidanceResourceHintProvider}。
      * Append model-facing next action guidance to a planning response.
      *
-     * @param payload response payload
-     * @param snapshot workflow snapshot
+     * @param payload 协议负载 (response payload)
+     * @param snapshot 快照 (workflow snapshot)
      */
     public static void appendPlanningGuidance(final Map<String, Object> payload, final WorkflowContextSnapshot snapshot) {
         List<String> missingRequiredInputs = createMissingRequiredInputs(snapshot);
@@ -63,6 +65,12 @@ public final class WorkflowGuidancePayloadBuilder {
         payload.put(MCPPayloadFieldNames.NEXT_ACTIONS, createPlanningNextActions(snapshot, missingRequiredInputs));
     }
     
+    /**
+     * 上层入口见 {@link #appendPlanningGuidance}.
+     *
+     * @param snapshot 快照
+     * @return 结果
+     */
     private static Map<String, Object> createProxyTopologyHint(final WorkflowContextSnapshot snapshot) {
         Map<String, Object> result = new LinkedHashMap<>(4, 1F);
         result.put("expected_runtime_view", "proxy_rule_distsql");
@@ -96,6 +104,12 @@ public final class WorkflowGuidancePayloadBuilder {
         payload.put(MCPPayloadFieldNames.NEXT_ACTIONS, nextActions);
     }
     
+    /**
+     * 上层入口见 {@link #appendApplyGuidance}.
+     *
+     * @param payload 协议负载
+     * @return 条件满足时返回 true
+     */
     private static boolean isSecretReferenceRecovery(final Map<String, Object> payload) {
         Object category = payload.get("category");
         return MCPDiagnosticCategory.SECRET_REFERENCE_MALFORMED.equals(category)
@@ -122,6 +136,12 @@ public final class WorkflowGuidancePayloadBuilder {
                 : "Inspect mismatches, adjust the plan or runtime state, then run database_gateway_validate_workflow again.";
     }
     
+    /**
+     * 上层入口见 {@link #appendValidationGuidance}.
+     *
+     * @param snapshot 快照
+     * @return 结果集合，元素类型为 {@code Map<String,Object>}
+     */
     private static List<Map<String, Object>> createValidationFailureActions(final WorkflowContextSnapshot snapshot) {
         if (isManualOnlyWorkflow(snapshot)) {
             return List.of(MCPNextActionUtils.askUser(
@@ -134,10 +154,22 @@ public final class WorkflowGuidancePayloadBuilder {
                         planningTool, "Re-plan with corrected metadata or algorithm choices.", Map.of(WorkflowFieldNames.PLAN_ID, snapshot.getPlanId())));
     }
     
+    /**
+     * 由 {@link #createValidationRecovery} 和 {@link #createValidationFailureActions} 复用该处理步骤.
+     *
+     * @param snapshot 快照
+     * @return 条件满足时返回 true
+     */
     private static boolean isManualOnlyWorkflow(final WorkflowContextSnapshot snapshot) {
         return null != snapshot.getRequest() && WorkflowLifecycle.EXECUTION_MODE_MANUAL_ONLY.equalsIgnoreCase(snapshot.getRequest().getExecutionMode());
     }
     
+    /**
+     * 上层入口见 {@link #appendPlanningGuidance}.
+     *
+     * @param snapshot 快照
+     * @return 结果
+     */
     private static List<String> createMissingRequiredInputs(final WorkflowContextSnapshot snapshot) {
         List<String> result = new LinkedList<>();
         ClarifiedIntent clarifiedIntent = snapshot.getClarifiedIntent();
@@ -156,6 +188,13 @@ public final class WorkflowGuidancePayloadBuilder {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #appendPlanningGuidance}.
+     *
+     * @param snapshot 快照
+     * @param missingRequiredInputs missing required inputs
+     * @return 结果
+     */
     private static List<Map<String, Object>> createClarificationQuestions(final WorkflowContextSnapshot snapshot, final List<String> missingRequiredInputs) {
         List<Map<String, Object>> result = new LinkedList<>();
         List<String> clarificationMessages = snapshot.getClarifiedIntent().getClarificationMessages();
@@ -166,6 +205,14 @@ public final class WorkflowGuidancePayloadBuilder {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #createClarificationQuestions}.
+     *
+     * @param snapshot 快照
+     * @param fieldName 字段名称
+     * @param clarificationMessage clarification message
+     * @return 结果
+     */
     private static Map<String, Object> createClarificationQuestion(final WorkflowContextSnapshot snapshot, final String fieldName, final String clarificationMessage) {
         Map<String, Object> result = new LinkedHashMap<>(6, 1F);
         boolean secret = isSecretClarificationField(snapshot, fieldName);
@@ -181,6 +228,13 @@ public final class WorkflowGuidancePayloadBuilder {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #createClarificationQuestion}.
+     *
+     * @param fieldName 字段名称
+     * @param secret secret
+     * @return {@code String} 类型的结果
+     */
     private static String resolveClarificationInputType(final String fieldName, final boolean secret) {
         if (secret) {
             return "secret";
@@ -188,6 +242,13 @@ public final class WorkflowGuidancePayloadBuilder {
         return fieldName.startsWith("requires_") ? "boolean" : "string";
     }
     
+    /**
+     * {@code propertyKey}为空时返回 {@code false}.
+     *
+     * @param snapshot 快照
+     * @param fieldName 字段名称
+     * @return 条件满足时返回 true
+     */
     private static boolean isSecretClarificationField(final WorkflowContextSnapshot snapshot, final String fieldName) {
         String propertyKey = resolveAlgorithmPropertyKey(fieldName);
         if (propertyKey.isEmpty()) {
@@ -201,6 +262,13 @@ public final class WorkflowGuidancePayloadBuilder {
         return true;
     }
     
+    /**
+     * 上层入口见 {@link #createMissingRequiredInputs}.
+     *
+     * @param missingInputs missing inputs
+     * @param snapshot 快照
+     * @param issue issue
+     */
     private static void addMissingInputsFromIssue(final Collection<String> missingInputs, final WorkflowContextSnapshot snapshot, final WorkflowIssue issue) {
         addRequiredIdentifierInput(missingInputs, issue, WorkflowIssueCode.DATABASE_REQUIRED, WorkflowFieldNames.DATABASE);
         addRequiredIdentifierInput(missingInputs, issue, WorkflowIssueCode.TABLE_REQUIRED, WorkflowFieldNames.TABLE);
@@ -231,6 +299,13 @@ public final class WorkflowGuidancePayloadBuilder {
         }
     }
     
+    /**
+     * 满足 {@code !fieldName.startsWith("algorithm_properties.")}时返回 {@code fieldName}.
+     *
+     * @param snapshot 快照
+     * @param fieldName 字段名称
+     * @return {@code String} 类型的结果
+     */
     private static String normalizeMissingInput(final WorkflowContextSnapshot snapshot, final String fieldName) {
         if (!fieldName.startsWith("algorithm_properties.")) {
             return fieldName;
@@ -238,6 +313,13 @@ public final class WorkflowGuidancePayloadBuilder {
         return resolveAlgorithmPropertyInput(snapshot, fieldName.substring("algorithm_properties.".length()));
     }
     
+    /**
+     * 由 {@link #addMissingInputsFromIssue} 和 {@link #normalizeMissingInput} 复用该处理步骤.
+     *
+     * @param snapshot 快照
+     * @param propertyKey 属性键
+     * @return {@code String} 类型的结果
+     */
     private static String resolveAlgorithmPropertyInput(final WorkflowContextSnapshot snapshot, final String propertyKey) {
         for (AlgorithmPropertyRequirement each : snapshot.getPropertyRequirements()) {
             if (propertyKey.equals(each.getPropertyKey())) {
@@ -247,6 +329,12 @@ public final class WorkflowGuidancePayloadBuilder {
         return String.format("%s.%s", WorkflowFieldNames.PRIMARY_ALGORITHM_PROPERTIES, propertyKey);
     }
     
+    /**
+     * 满足 {@code "assisted_query".equals(algorithmRole)}时返回 {@code WorkflowFieldNames.ASSISTED_QUERY_ALGORITHM_PROPERTIES}.
+     *
+     * @param algorithmRole algorithm role
+     * @return {@code String} 类型的结果
+     */
     private static String resolveAlgorithmPropertiesArgument(final String algorithmRole) {
         if ("assisted_query".equals(algorithmRole)) {
             return WorkflowFieldNames.ASSISTED_QUERY_ALGORITHM_PROPERTIES;
@@ -257,6 +345,12 @@ public final class WorkflowGuidancePayloadBuilder {
         return WorkflowFieldNames.PRIMARY_ALGORITHM_PROPERTIES;
     }
     
+    /**
+     * 为 {@link #isSecretClarificationField} 计算所需结果，返回路径使用 {@code ""}.
+     *
+     * @param fieldName 字段名称
+     * @return {@code String} 类型的结果
+     */
     private static String resolveAlgorithmPropertyKey(final String fieldName) {
         int separatorIndex = fieldName.indexOf('.');
         if (-1 == separatorIndex) {
@@ -269,6 +363,13 @@ public final class WorkflowGuidancePayloadBuilder {
         return "";
     }
     
+    /**
+     * 为 {@link #appendPlanningGuidance} 计算所需结果，返回路径使用 {@code List.of()}.
+     *
+     * @param snapshot 快照
+     * @param missingRequiredInputs missing required inputs
+     * @return 结果集合，元素类型为 {@code Map<String,Object>}
+     */
     private static List<Map<String, Object>> createPlanningNextActions(final WorkflowContextSnapshot snapshot, final List<String> missingRequiredInputs) {
         if (WorkflowLifecycle.STATUS_CLARIFYING.equals(snapshot.getStatus())) {
             return List.of(MCPNextActionUtils.askUser("Ask for the missing inputs, then call the same planning tool with the existing plan_id.", missingRequiredInputs));
@@ -283,6 +384,12 @@ public final class WorkflowGuidancePayloadBuilder {
         return List.of();
     }
     
+    /**
+     * 上层入口见 {@link #createPlanningNextActions}.
+     *
+     * @param snapshot 快照
+     * @return 结果集合，元素类型为 {@code Map<String,Object>}
+     */
     private static List<Map<String, Object>> createRecoveryPlanningActions(final WorkflowContextSnapshot snapshot) {
         if (hasIssue(snapshot, WorkflowIssueCode.CLUSTER_MODE_REQUIRED)) {
             return List.of(MCPNextActionUtils.stop("Connect to a Cluster-mode ShardingSphere Proxy, then start a new workflow plan."));
@@ -309,10 +416,22 @@ public final class WorkflowGuidancePayloadBuilder {
         return MCPNextActionUtils.stop("Validation passed. Report the confirmed workflow result to the user.");
     }
     
+    /**
+     * 由 {@link #createValidationFailureActions} 和 {@link #createRecoveryPlanningActions} 复用该处理步骤.
+     *
+     * @param snapshot 快照
+     * @return {@code String} 类型的结果
+     */
     private static String resolvePlanningTool(final WorkflowContextSnapshot snapshot) {
         return MCPDescriptorCatalogIndex.findPlanningToolNameByWorkflowKind(resolveWorkflowKind(snapshot)).orElse("");
     }
     
+    /**
+     * 由 {@link #createProxyTopologyHint} 和 {@link #resolvePlanningTool} 复用该处理步骤.
+     *
+     * @param snapshot 快照
+     * @return {@code String} 类型的结果
+     */
     private static String resolveWorkflowKind(final WorkflowContextSnapshot snapshot) {
         WorkflowKind workflowKind = snapshot.getWorkflowKind();
         return null == workflowKind ? "" : workflowKind.getValue();

@@ -47,16 +47,18 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 从 {@link #resolveColumnsForParameterMarkers} 可进入Proxy 前端协议的处理逻辑。
  * Parameter marker extractor for MySQL COM_STMT_PREPARE.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class MySQLComStmtPrepareParameterMarkerExtractor {
     
     /**
+     * 满足 {@code 0 == parameterCount}时返回 {@code Collections.emptyList()}。
      * Resolve columns for parameter markers.
      *
-     * @param sqlStatementContext SQL statement context
-     * @param schema schema
+     * @param sqlStatementContext 已绑定的语句上下文 (SQL statement context)
+     * @param schema Schema (schema)
      * @return corresponding columns of parameter markers
      */
     public static List<ShardingSphereColumn> resolveColumnsForParameterMarkers(final SQLStatementContext sqlStatementContext, final ShardingSphereSchema schema) {
@@ -77,6 +79,13 @@ public final class MySQLComStmtPrepareParameterMarkerExtractor {
         return result;
     }
     
+    /**
+     * 满足 {@code !tableName.isPresent() || !schema.containsTable(tableName.get())}时提前结束本次处理.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param schema Schema
+     * @param columns 列集合
+     */
     private static void collectColumnsForInsert(final InsertStatementContext sqlStatementContext, final ShardingSphereSchema schema, final List<ShardingSphereColumn> columns) {
         Optional<String> tableName = sqlStatementContext.getSqlStatement().getTable().map(optional -> optional.getTableName().getIdentifier().getValue());
         if (!tableName.isPresent() || !schema.containsTable(tableName.get())) {
@@ -92,6 +101,14 @@ public final class MySQLComStmtPrepareParameterMarkerExtractor {
         }
     }
     
+    /**
+     * 上层入口见 {@link #collectColumnsForInsert}.
+     *
+     * @param insertValueContext 插入值上下文
+     * @param table 表
+     * @param insertColumnNames 插入列名集合
+     * @param columns 列集合
+     */
     private static void collectColumnsForInsertValue(final InsertValueContext insertValueContext, final ShardingSphereTable table,
                                                      final List<String> insertColumnNames, final List<ShardingSphereColumn> columns) {
         List<ExpressionSegment> valueExpressions = insertValueContext.getValueExpressions();
@@ -122,6 +139,14 @@ public final class MySQLComStmtPrepareParameterMarkerExtractor {
         }
     }
     
+    /**
+     * 上层入口见 {@link #collectColumnsForWhereSegments}.
+     *
+     * @param expression 表达式
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param schema Schema
+     * @param columns 列集合
+     */
     private static void collectColumnsForWhereExpression(final ExpressionSegment expression,
                                                          final SQLStatementContext sqlStatementContext, final ShardingSphereSchema schema, final List<ShardingSphereColumn> columns) {
         if (expression instanceof BinaryOperationExpression) {
@@ -152,10 +177,26 @@ public final class MySQLComStmtPrepareParameterMarkerExtractor {
         }
     }
     
+    /**
+     * 处理 {@code resolveColumn}，将结果作为 {@code ShardingSphereColumn} 交还调用方.
+     *
+     * @param schema Schema
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param expressionSegment 表达式片段
+     * @return {@code ShardingSphereColumn} 类型的结果
+     */
     private static ShardingSphereColumn resolveColumn(final ShardingSphereSchema schema, final SQLStatementContext sqlStatementContext, final ExpressionSegment expressionSegment) {
         return expressionSegment instanceof ColumnSegment ? resolveColumn(schema, sqlStatementContext, (ColumnSegment) expressionSegment) : null;
     }
     
+    /**
+     * 满足 {@code tableName.isEmpty() || !schema.containsTable(tableName)}时返回 {@code null}.
+     *
+     * @param schema Schema
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param columnSegment 列片段
+     * @return {@code ShardingSphereColumn} 类型的结果
+     */
     private static ShardingSphereColumn resolveColumn(final ShardingSphereSchema schema, final SQLStatementContext sqlStatementContext, final ColumnSegment columnSegment) {
         String tableName = Optional.ofNullable(columnSegment.getColumnBoundInfo()).map(optional -> optional.getOriginalTable().getValue()).orElse("");
         if (tableName.isEmpty()) {
@@ -177,11 +218,25 @@ public final class MySQLComStmtPrepareParameterMarkerExtractor {
         return 1 == tableNames.size() ? Optional.of(tableNames.iterator().next()) : Optional.empty();
     }
     
+    /**
+     * 取得列.
+     *
+     * @param table 表
+     * @param columnName 列名
+     * @return 列
+     */
     private static ShardingSphereColumn getColumn(final ShardingSphereTable table, final String columnName) {
         ShardingSpherePreconditions.checkState(table.containsColumn(columnName), () -> new ColumnNotFoundException(table.getName(), columnName));
         return table.getColumn(columnName);
     }
     
+    /**
+     * 列为空时提前结束本次处理.
+     *
+     * @param columns 列集合
+     * @param expression 表达式
+     * @param column 列
+     */
     private static void setParameterMarkerColumns(final List<ShardingSphereColumn> columns, final ExpressionSegment expression, final ShardingSphereColumn column) {
         if (null == column) {
             return;

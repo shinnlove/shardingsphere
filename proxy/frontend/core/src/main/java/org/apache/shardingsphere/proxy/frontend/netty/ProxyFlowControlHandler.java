@@ -22,6 +22,7 @@ import io.netty.handler.flow.FlowControlHandler;
 import org.apache.shardingsphere.proxy.frontend.event.WriteCompleteEvent;
 
 /**
+ * 由 {@link ServerHandlerInitializer#initChannel} 构造。
  * Flow control handler for ShardingSphere-Proxy.
  */
 public final class ProxyFlowControlHandler extends FlowControlHandler {

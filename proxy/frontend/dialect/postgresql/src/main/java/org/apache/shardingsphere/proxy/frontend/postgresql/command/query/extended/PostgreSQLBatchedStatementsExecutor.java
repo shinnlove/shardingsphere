@@ -65,6 +65,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 由 {@link PostgreSQLAggregatedBatchedStatementsCommandExecutor#execute} 构造。
  * Batched statements executor for PostgreSQL.
  */
 public final class PostgreSQLBatchedStatementsExecutor {
@@ -73,6 +74,7 @@ public final class PostgreSQLBatchedStatementsExecutor {
     
     private final JDBCExecutor jdbcExecutor;
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
     private final MetaDataContexts metaDataContexts;
@@ -105,6 +107,13 @@ public final class PostgreSQLBatchedStatementsExecutor {
         prepareForRestOfParametersSet(parameterSetsIterator, sqlStatementContext, preparedStatement.getHintValueContext());
     }
     
+    /**
+     * 创建SQL语句上下文.构造过程使用 {@link SQLBindEngine}.
+     *
+     * @param params 当前调用的参数列表
+     * @param hintValueContext 从 SQL 提取的 Hint 信息
+     * @return 已绑定的语句上下文
+     */
     private SQLStatementContext createSQLStatementContext(final List<Object> params, final HintValueContext hintValueContext) {
         SQLStatementContext result = new SQLBindEngine(
                 metaDataContexts.getMetaData(), connectionSession.getCurrentDatabaseName(), hintValueContext).bind(preparedStatement.getSqlStatementContext().getSqlStatement());
@@ -127,10 +136,24 @@ public final class PostgreSQLBatchedStatementsExecutor {
         }
     }
     
+    /**
+     * 创建 {@link QueryContext} 作为返回值.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param params 当前调用的参数列表
+     * @param hintValueContext 从 SQL 提取的 Hint 信息
+     * @return 本次查询的语句、实参及连接上下文
+     */
     private QueryContext createQueryContext(final SQLStatementContext sqlStatementContext, final List<Object> params, final HintValueContext hintValueContext) {
         return new QueryContext(sqlStatementContext, preparedStatement.getSql(), params, hintValueContext, connectionSession.getConnectionContext(), metaDataContexts.getMetaData());
     }
     
+    /**
+     * 创建下推执行上下文.
+     *
+     * @param queryContext 本次查询的语句、实参及连接上下文
+     * @return 可下推的执行上下文
+     */
     private ExecutionContext createExecutionContext(final QueryContext queryContext) {
         ShardingSphereDatabase currentDatabase = metaDataContexts.getMetaData().getDatabase(connectionSession.getCurrentDatabaseName());
         SQLAuditEngine.audit(queryContext, currentDatabase);
@@ -149,6 +172,11 @@ public final class PostgreSQLBatchedStatementsExecutor {
         return executeBatchedPreparedStatements();
     }
     
+    /**
+     * 处理 {@code addBatchedParametersToPreparedStatements} 时使用 {@link DriverExecutionPrepareEngine}、{@link StatementOption}.
+     *
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void addBatchedParametersToPreparedStatements() throws SQLException {
         Collection<ShardingSphereRule> rules = metaDataContexts.getMetaData().getDatabase(connectionSession.getUsedDatabaseName()).getRuleMetaData().getRules();
         int maxConnectionsSizePerQuery = metaDataContexts.getMetaData().getProps().<Integer>getValue(ConfigurationPropertyKey.MAX_CONNECTIONS_SIZE_PER_QUERY);
@@ -163,6 +191,12 @@ public final class PostgreSQLBatchedStatementsExecutor {
         }
     }
     
+    /**
+     * 上层入口见 {@link #addBatchedParametersToPreparedStatements}.
+     *
+     * @param jdbcExecutionUnit jdbc execution unit
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void prepareJDBCExecutionUnit(final JDBCExecutionUnit jdbcExecutionUnit) throws SQLException {
         PreparedStatement preparedStatement = (PreparedStatement) jdbcExecutionUnit.getStorageResource();
         for (List<Object> eachGroupParam : executionUnitParams.getOrDefault(jdbcExecutionUnit.getExecutionUnit(), Collections.emptyList())) {
@@ -179,6 +213,12 @@ public final class PostgreSQLBatchedStatementsExecutor {
         }
     }
     
+    /**
+     * 上层入口见 {@link #executeBatch}.
+     *
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private int executeBatchedPreparedStatements() throws SQLException {
         boolean isExceptionThrown = SQLExecutorExceptionHandler.isExceptionThrown();
         ShardingSphereDatabase database = metaDataContexts.getMetaData().getDatabase(connectionSession.getUsedDatabaseName());
@@ -195,6 +235,9 @@ public final class PostgreSQLBatchedStatementsExecutor {
         return result;
     }
     
+    /**
+     * 扩展 {@link JDBCExecutorCallback}，提供 {@code BatchedStatementsJDBCExecutorCallback} 的专用实现.
+     */
     private static final class BatchedStatementsJDBCExecutorCallback extends JDBCExecutorCallback<int[]> {
         
         private BatchedStatementsJDBCExecutorCallback(final DatabaseType protocolType, final ResourceMetaData resourceMetaData, final SQLStatement sqlStatement,
@@ -202,6 +245,9 @@ public final class PostgreSQLBatchedStatementsExecutor {
             super(protocolType, resourceMetaData, sqlStatement, isExceptionThrown);
         }
         
+        /**
+         * 此方法实现 {@link JDBCExecutorCallback#executeSQL} 定义的契约.
+         */
         @Override
         protected int[] executeSQL(final String sql, final Statement statement, final ConnectionMode connectionMode, final DatabaseType storageType) throws SQLException {
             try {
@@ -211,6 +257,11 @@ public final class PostgreSQLBatchedStatementsExecutor {
             }
         }
         
+        /**
+         * 取 {@code Optional.empty} 的返回值作为本次调用结果.
+         *
+         * @see JDBCExecutorCallback#getSaneResult
+         */
         @SuppressWarnings("OptionalContainsCollection")
         @Override
         protected Optional<int[]> getSaneResult(final SQLStatement sqlStatement, final SQLException ex) {

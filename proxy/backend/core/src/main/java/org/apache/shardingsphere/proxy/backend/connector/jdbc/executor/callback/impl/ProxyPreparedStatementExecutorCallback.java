@@ -31,6 +31,8 @@ import java.util.Optional;
 import java.util.function.Function;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.backend.connector.jdbc.executor.callback.ProxyJDBCExecutorCallbackFactory#newInstance} 构造。调用方可通过 {@link ProxyJDBCExecutorCallback}
+ * 的契约使用该实现。
  * Prepared statement executor callback for proxy.
  */
 public final class ProxyPreparedStatementExecutorCallback extends ProxyJDBCExecutorCallback {
@@ -42,6 +44,9 @@ public final class ProxyPreparedStatementExecutorCallback extends ProxyJDBCExecu
         super(protocolType, resourceMetaData, sqlStatement, databaseProxyConnector, isReturnGeneratedKeys, isExceptionThrown, fetchMetaData, queryResultFactorySelector);
     }
     
+    /**
+     * 此方法实现 {@link ProxyJDBCExecutorCallback#execute} 定义的契约.
+     */
     @Override
     protected boolean execute(final String sql, final Statement statement, final boolean isReturnGeneratedKeys) throws SQLException {
         return ((PreparedStatement) statement).execute();

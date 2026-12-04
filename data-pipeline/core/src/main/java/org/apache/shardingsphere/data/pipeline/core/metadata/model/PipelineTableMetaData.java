@@ -33,6 +33,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 数据管道中的{@code PipelineTableMetaData}，保存名称、{@code columnMetaDataMap}、列名集合。
  * Pipeline table meta data.
  */
 @EqualsAndHashCode(of = "name")
@@ -54,6 +55,13 @@ public final class PipelineTableMetaData {
     @Getter
     private final Collection<PipelineIndexMetaData> uniqueIndexes;
     
+    /**
+     * 由 {@code Collections.unmodifiableCollection(uniqueIndexes)} 初始化 {@code uniqueIndexes}.
+     *
+     * @param name 名称
+     * @param columnMetaDataMap 列元数据映射
+     * @param uniqueIndexes 唯一索引集合
+     */
     public PipelineTableMetaData(@NonNull final String name, final Map<ShardingSphereIdentifier, PipelineColumnMetaData> columnMetaDataMap, final Collection<PipelineIndexMetaData> uniqueIndexes) {
         this.name = name;
         this.columnMetaDataMap = columnMetaDataMap;
@@ -68,9 +76,10 @@ public final class PipelineTableMetaData {
     }
     
     /**
+     * 取得列元数据。
      * Get column meta data.
      *
-     * @param columnIndex the first column is 1, the second is 2, ...
+     * @param columnIndex 列下标 (the first column is 1, the second is 2, ...)
      * @return column meta data
      */
     public PipelineColumnMetaData getColumnMetaData(final int columnIndex) {
@@ -78,9 +87,10 @@ public final class PipelineTableMetaData {
     }
     
     /**
+     * 取得列元数据。
      * Get column meta data.
      *
-     * @param columnName column name
+     * @param columnName 列名 (column name)
      * @return column meta data
      */
     public PipelineColumnMetaData getColumnMetaData(final String columnName) {

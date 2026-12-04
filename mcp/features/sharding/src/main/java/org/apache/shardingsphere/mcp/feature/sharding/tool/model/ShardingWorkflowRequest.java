@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code ShardingWorkflowRequest}，保存规则名称、实际数据节点集合、存储单元集合。
  * Sharding workflow request.
  */
 @Getter
@@ -82,6 +83,11 @@ public final class ShardingWorkflowRequest extends WorkflowRequest {
         return previous instanceof ShardingWorkflowRequest request ? request.copy() : copyFieldsTo(previous, new ShardingWorkflowRequest());
     }
     
+    /**
+     * 在处理过程中构造 {@link ShardingWorkflowRequest}.
+     *
+     * @see WorkflowRequest#copy
+     */
     @Override
     public ShardingWorkflowRequest copy() {
         ShardingWorkflowRequest result = copyFieldsTo(this, new ShardingWorkflowRequest());
@@ -105,58 +111,128 @@ public final class ShardingWorkflowRequest extends WorkflowRequest {
         return result;
     }
     
+    /**
+     * 设置规则名称.
+     *
+     * @param ruleName 规则名称
+     */
     public void setRuleName(final String ruleName) {
         this.ruleName = normalizeShardingValue(ruleName);
     }
     
+    /**
+     * 设置数据节点集合.
+     *
+     * @param dataNodes 实际数据节点集合
+     */
     public void setDataNodes(final String dataNodes) {
         this.dataNodes = normalizeShardingValue(dataNodes);
     }
     
+    /**
+     * 设置存储单元集合.
+     *
+     * @param storageUnits 存储单元集合
+     */
     public void setStorageUnits(final String storageUnits) {
         this.storageUnits = normalizeShardingValue(storageUnits);
     }
     
+    /**
+     * 设置策略类型.
+     *
+     * @param strategyType 策略类型
+     */
     public void setStrategyType(final String strategyType) {
         this.strategyType = normalizeShardingValue(strategyType);
     }
     
+    /**
+     * 设置分片各列.
+     *
+     * @param shardingColumns 分片各列
+     */
     public void setShardingColumns(final String shardingColumns) {
         this.shardingColumns = normalizeShardingValue(shardingColumns);
     }
     
+    /**
+     * 设置默认策略类型.
+     *
+     * @param defaultStrategyType 默认策略类型
+     */
     public void setDefaultStrategyType(final String defaultStrategyType) {
         this.defaultStrategyType = normalizeShardingValue(defaultStrategyType);
     }
     
+    /**
+     * 执行 {@code setKeyGenerateColumn} 负责的处理步骤.
+     *
+     * @param keyGenerateColumn key generate column
+     */
     public void setKeyGenerateColumn(final String keyGenerateColumn) {
         this.keyGenerateColumn = normalizeShardingValue(keyGenerateColumn);
     }
     
+    /**
+     * 设置主键生成器名称.
+     *
+     * @param keyGeneratorName 主键生成器名称
+     */
     public void setKeyGeneratorName(final String keyGeneratorName) {
         this.keyGeneratorName = normalizeShardingValue(keyGeneratorName);
     }
     
+    /**
+     * 设置主键生成器类型.
+     *
+     * @param keyGeneratorType 主键生成器类型
+     */
     public void setKeyGeneratorType(final String keyGeneratorType) {
         this.keyGeneratorType = normalizeShardingValue(keyGeneratorType);
     }
     
+    /**
+     * 设置序列名称.
+     *
+     * @param sequenceName 序列名称
+     */
     public void setSequenceName(final String sequenceName) {
         this.sequenceName = normalizeShardingValue(sequenceName);
     }
     
+    /**
+     * 执行 {@code setKeyGenerateStrategyName} 负责的处理步骤.
+     *
+     * @param keyGenerateStrategyName key generate strategy name
+     */
     public void setKeyGenerateStrategyName(final String keyGenerateStrategyName) {
         this.keyGenerateStrategyName = normalizeShardingValue(keyGenerateStrategyName);
     }
     
+    /**
+     * 执行 {@code setComponentType} 负责的处理步骤.
+     *
+     * @param componentType component type
+     */
     public void setComponentType(final String componentType) {
         this.componentType = normalizeShardingValue(componentType);
     }
     
+    /**
+     * 执行 {@code setComponentName} 负责的处理步骤.
+     *
+     * @param componentName component name
+     */
     public void setComponentName(final String componentName) {
         this.componentName = normalizeShardingValue(componentName);
     }
     
+    /**
+     * 执行 {@code setAllowHintDisable} 负责的处理步骤.
+     *
+     * @param allowHintDisable allow hint disable
+     */
     public void setAllowHintDisable(final String allowHintDisable) {
         this.allowHintDisable = normalizeShardingValue(allowHintDisable);
     }
@@ -171,14 +247,20 @@ public final class ShardingWorkflowRequest extends WorkflowRequest {
     }
     
     /**
+     * 将调用交给 {@code keyGeneratorProperties.putAll}。
      * Put sharding key generator properties.
      *
-     * @param props key generator properties
+     * @param props 配置属性 (key generator properties)
      */
     public void putKeyGeneratorProperties(final Map<String, String> props) {
         keyGeneratorProperties.putAll(props);
     }
     
+    /**
+     * 取得算法属性集合.
+     *
+     * @see WorkflowRequest#getAlgorithmProperties
+     */
     @Override
     public Map<String, String> getAlgorithmProperties(final String algorithmRole) {
         return "key_generator".equals(algorithmRole) ? keyGeneratorProperties : super.getAlgorithmProperties(algorithmRole);
@@ -215,6 +297,12 @@ public final class ShardingWorkflowRequest extends WorkflowRequest {
         return currentValue.isEmpty() ? previousValue : currentValue;
     }
     
+    /**
+     * 由 {@link #setRuleName} 和 {@link #setDataNodes} 复用该处理步骤.
+     *
+     * @param value 值
+     * @return {@code String} 类型的结果
+     */
     private String normalizeShardingValue(final String value) {
         return null == value ? "" : value.trim();
     }

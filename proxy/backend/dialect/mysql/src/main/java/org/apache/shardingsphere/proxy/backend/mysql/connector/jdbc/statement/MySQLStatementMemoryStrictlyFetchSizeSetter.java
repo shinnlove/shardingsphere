@@ -25,10 +25,14 @@ import java.sql.SQLException;
 import java.sql.Statement;
 
 /**
+ * 通过 {@link StatementMemoryStrictlyFetchSizeSetter} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "MySQL"}。
  * Statement memory strictly fetch size setter for MySQL.
  */
 public final class MySQLStatementMemoryStrictlyFetchSizeSetter implements StatementMemoryStrictlyFetchSizeSetter {
     
+    /**
+     * 此方法实现 {@link StatementMemoryStrictlyFetchSizeSetter#setFetchSize} 定义的契约.
+     */
     @Override
     public void setFetchSize(final Statement statement) throws SQLException {
         int configuredFetchSize = ProxyContext.getInstance()
@@ -36,6 +40,11 @@ public final class MySQLStatementMemoryStrictlyFetchSizeSetter implements Statem
         statement.setFetchSize(ConfigurationPropertyKey.PROXY_BACKEND_QUERY_FETCH_SIZE.getDefaultValue().equals(String.valueOf(configuredFetchSize)) ? Integer.MIN_VALUE : configuredFetchSize);
     }
     
+    /**
+     * 适用的数据库方言为 {@code "MySQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "MySQL";

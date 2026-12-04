@@ -28,16 +28,25 @@ import org.apache.shardingsphere.sharding.checker.sql.common.ShardingSupportedCo
 import org.apache.shardingsphere.sharding.rule.ShardingRule;
 
 /**
+ * 扩展 {@link SupportedSQLChecker}，提供 {@code ShardingMultipleTablesSupportedChecker} 的专用实现。
  * Multiple tables supported checker for sharding.
  */
 @HighFrequencyInvocation
 public final class ShardingMultipleTablesSupportedChecker implements SupportedSQLChecker<SQLStatementContext, ShardingRule> {
     
+    /**
+     * 此方法实现 {@link SupportedSQLChecker#isCheck} 定义的契约.
+     */
     @Override
     public boolean isCheck(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext instanceof UpdateStatementContext || sqlStatementContext instanceof DeleteStatementContext;
     }
     
+    /**
+     * 将调用交给 {@code ShardingSupportedCommonChecker.checkMultipleTable}.
+     *
+     * @see SupportedSQLChecker#check
+     */
     @Override
     public void check(final ShardingRule rule, final ShardingSphereDatabase database, final ShardingSphereSchema currentSchema, final SQLStatementContext sqlStatementContext) {
         ShardingSupportedCommonChecker.checkMultipleTable(rule, sqlStatementContext);

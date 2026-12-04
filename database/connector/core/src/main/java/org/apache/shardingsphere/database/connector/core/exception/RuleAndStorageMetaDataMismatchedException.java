@@ -21,12 +21,19 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.MetaDataSQLException;
 
 /**
+ * 在 数据库方言适配 路径上报告 {@code RuleAndStorageMetaDataMismatched} 错误。可从
+ * {@link org.apache.shardingsphere.database.connector.core.metadata.data.revise.SchemaTableMetaDataAggregator#checkUniformed} 的构造位置查看触发条件。
  * Rule and storage metadata mismatched exception.
  */
 public final class RuleAndStorageMetaDataMismatchedException extends MetaDataSQLException {
     
     private static final long serialVersionUID = -1931359961875820757L;
     
+    /**
+     * 以 {@code XOpenSQLState.GENERAL_ERROR} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param reason reason
+     */
     public RuleAndStorageMetaDataMismatchedException(final String reason) {
         super(XOpenSQLState.GENERAL_ERROR, 10, "Rule and storage meta data mismatched, reason is: %s.", reason);
     }

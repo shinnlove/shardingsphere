@@ -108,6 +108,7 @@ import java.util.OptionalInt;
 import java.util.function.Supplier;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.frontend.firebird.command.FirebirdCommandExecutorFactory#newInstance} 构造。调用方可通过 {@link CommandExecutor} 的契约使用该实现。
  * Firebird prepare transaction command executor.
  */
 @RequiredArgsConstructor
@@ -117,10 +118,16 @@ public final class FirebirdPrepareStatementCommandExecutor implements CommandExe
     
     private final FirebirdPrepareStatementPacket packet;
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
     private ReturningSegment returningSegment;
     
+    /**
+     * 本方法包含 {@link SQLBindEngine}、{@link FirebirdServerPreparedStatement} 的构造逻辑.
+     *
+     * @see CommandExecutor#execute
+     */
     @Override
     public Collection<DatabasePacket> execute() throws SQLException {
         MetaDataContexts metaDataContexts = ProxyContext.getInstance().getContextManager().getMetaDataContexts();
@@ -137,6 +144,12 @@ public final class FirebirdPrepareStatementCommandExecutor implements CommandExe
         return createResponse(sqlStatementContext);
     }
     
+    /**
+     * 处理 {@code resolveCurrentDatabase} 时使用 {@link DropDatabaseStatement}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 已解析的 SQL 语句
+     */
     private SQLStatement resolveCurrentDatabase(final SQLStatement sqlStatement) {
         if (!(sqlStatement instanceof DropDatabaseStatement) || null != ((DropDatabaseStatement) sqlStatement).getDatabaseName()) {
             return sqlStatement;
@@ -146,10 +159,22 @@ public final class FirebirdPrepareStatementCommandExecutor implements CommandExe
         return new DropDatabaseStatement(sqlStatement.getDatabaseType(), currentDatabaseName, ((DropDatabaseStatement) sqlStatement).isIfExists());
     }
     
+    /**
+     * 取得语句标识.
+     *
+     * @return 语句标识
+     */
     private int getStatementId() {
         return packet.isValidStatementHandle() ? packet.getStatementId() : FirebirdStatementIdGenerator.getInstance().getStatementId(connectionSession.getConnectionId());
     }
     
+    /**
+     * 根据 Firebird 客户端请求的信息项构造预编译响应，语句不受支持或信息项未知时报告错误.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @return 结果集合，元素类型为 {@code DatabasePacket}
+     * @throws DatabaseProtocolException 命中方法体中的异常分支
+     */
     private Collection<DatabasePacket> createResponse(final SQLStatementContext sqlStatementContext) {
         FirebirdSQLInfoReturnValue statementType = getFirebirdStatementType(sqlStatementContext.getSqlStatement());
         ShardingSpherePreconditions.checkNotNull(statementType, () -> new UnsupportedSQLOperationException(
@@ -181,6 +206,12 @@ public final class FirebirdPrepareStatementCommandExecutor implements CommandExe
         return Collections.singleton(new FirebirdGenericResponsePacket().setData(returnPacket));
     }
     
+    /**
+     * 语句 属于 {@code SelectStatement}时返回 {@code FirebirdSQLInfoReturnValue.SELECT}.
+     *
+     * @param statement 语句
+     * @return Firebird语句类型
+     */
     private FirebirdSQLInfoReturnValue getFirebirdStatementType(final SQLStatement statement) {
         if (statement instanceof SelectStatement) {
             return FirebirdSQLInfoReturnValue.SELECT;
@@ -221,6 +252,13 @@ public final class FirebirdPrepareStatementCommandExecutor implements CommandExe
         }
     }
     
+    /**
+     * 上层入口见 {@link #createResponse}.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param describeColumns describe columns
+     * @param returnAll return all
+     */
     private void processDescribe(final SQLStatementContext sqlStatementContext, final Collection<FirebirdReturnColumnPacket> describeColumns, final boolean returnAll) {
         // TODO add exception if the first item is not DESCRIBE_VARS
         packet.nextItem();
@@ -240,6 +278,15 @@ public final class FirebirdPrepareStatementCommandExecutor implements CommandExe
         }
     }
     
+    /**
+     * 上层入口见 {@link #processDescribe}.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param database 数据库
+     * @param schema Schema
+     * @param describeColumns describe columns
+     * @param requestedItems requested items
+     */
     private void processReturnValues(final SQLStatementContext sqlStatementContext, final Supplier<ShardingSphereDatabase> database,
                                      final Supplier<Optional<ShardingSphereSchema>> schema, final Collection<FirebirdReturnColumnPacket> describeColumns,
                                      final Collection<FirebirdSQLInfoPacketType> requestedItems) {
@@ -262,6 +309,14 @@ public final class FirebirdPrepareStatementCommandExecutor implements CommandExe
         }
     }
     
+    /**
+     * {@code returningSegment}为空时返回 {@code Collections.emptyList()}.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param database 数据库
+     * @param schema Schema
+     * @return 结果
+     */
     private Collection<Projection> getProjections(final SQLStatementContext sqlStatementContext, final Supplier<ShardingSphereDatabase> database,
                                                   final Supplier<Optional<ShardingSphereSchema>> schema) {
         if (sqlStatementContext instanceof SelectStatementContext) {
@@ -296,6 +351,14 @@ public final class FirebirdPrepareStatementCommandExecutor implements CommandExe
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #getProjections}.
+     *
+     * @param selectStatementContext 选择语句上下文
+     * @param database 数据库
+     * @param schema Schema
+     * @return 结果
+     */
     private Collection<Projection> resolveUnexpandedShorthandProjections(final SelectStatementContext selectStatementContext, final Supplier<ShardingSphereDatabase> database,
                                                                          final Supplier<Optional<ShardingSphereSchema>> schema) {
         Collection<Projection> result = new LinkedList<>();
@@ -309,6 +372,15 @@ public final class FirebirdPrepareStatementCommandExecutor implements CommandExe
         return result;
     }
     
+    /**
+     * 处理 {@code resolveShorthandColumns} 时使用 {@link ColumnSegmentBoundInfo}、{@link IdentifierValue}.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param database 数据库
+     * @param schema Schema
+     * @param projection 投影
+     * @return 结果
+     */
     private Collection<Projection> resolveShorthandColumns(final SQLStatementContext sqlStatementContext, final Supplier<ShardingSphereDatabase> database,
                                                            final Supplier<Optional<ShardingSphereSchema>> schema, final ShorthandProjection projection) {
         if (!projection.getActualColumns().isEmpty()) {
@@ -330,6 +402,14 @@ public final class FirebirdPrepareStatementCommandExecutor implements CommandExe
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #resolveShorthandColumns}.
+     *
+     * @param alias 别名
+     * @param tableName 表名
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @return 条件满足时返回 true
+     */
     private boolean isAliasOf(final String alias, final String tableName, final SQLStatementContext sqlStatementContext) {
         for (SimpleTableSegment each : sqlStatementContext.getTablesContext().getSimpleTables()) {
             if (each.getAlias().isPresent() && each.getAlias().get().getValue().equalsIgnoreCase(alias) && each.getTableName().getIdentifier().getValue().equalsIgnoreCase(tableName)) {
@@ -339,11 +419,28 @@ public final class FirebirdPrepareStatementCommandExecutor implements CommandExe
         return false;
     }
     
+    /**
+     * 取 {@code resolveShorthandColumns} 的返回值作为本次调用结果.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param database 数据库
+     * @param schema Schema
+     * @param projection 投影
+     * @return 结果集合，元素类型为 {@code Projection}
+     */
     private Collection<Projection> processShorthandProjection(final SQLStatementContext sqlStatementContext, final Supplier<ShardingSphereDatabase> database,
                                                               final Supplier<Optional<ShardingSphereSchema>> schema, final ShorthandProjection projection) {
         return resolveShorthandColumns(sqlStatementContext, database, schema, projection);
     }
     
+    /**
+     * 取得表.
+     *
+     * @param tableName 表名
+     * @param database 数据库
+     * @param schema Schema
+     * @return 表
+     */
     @HighFrequencyInvocation
     private ShardingSphereTable getTable(final String tableName, final Supplier<ShardingSphereDatabase> database, final Supplier<Optional<ShardingSphereSchema>> schema) {
         ShardingSphereTable result = schema.get().map(optional -> optional.getTable(tableName)).orElse(null);
@@ -354,6 +451,15 @@ public final class FirebirdPrepareStatementCommandExecutor implements CommandExe
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #processDescribe}.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param database 数据库
+     * @param schema Schema
+     * @param describeColumns describe columns
+     * @param requestedItems requested items
+     */
     private void processParameters(final SQLStatementContext sqlStatementContext, final Supplier<ShardingSphereDatabase> database,
                                    final Supplier<Optional<ShardingSphereSchema>> schema, final Collection<FirebirdReturnColumnPacket> describeColumns,
                                    final Collection<FirebirdSQLInfoPacketType> requestedItems) {
@@ -374,6 +480,15 @@ public final class FirebirdPrepareStatementCommandExecutor implements CommandExe
         }
     }
     
+    /**
+     * 上层入口见 {@link #processParameters}.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param database 数据库
+     * @param schema Schema
+     * @param describeColumns describe columns
+     * @param requestedItems requested items
+     */
     private void processInsertStatement(final InsertStatementContext sqlStatementContext, final Supplier<ShardingSphereDatabase> database,
                                         final Supplier<Optional<ShardingSphereSchema>> schema, final Collection<FirebirdReturnColumnPacket> describeColumns,
                                         final Collection<FirebirdSQLInfoPacketType> requestedItems) {
@@ -392,6 +507,13 @@ public final class FirebirdPrepareStatementCommandExecutor implements CommandExe
         }
     }
     
+    /**
+     * 上层入口见 {@link #processInsertStatement}.
+     *
+     * @param context 上下文
+     * @param valueContext 值上下文
+     * @return 结果
+     */
     private Collection<String> processInsertValueContext(final InsertStatementContext context, final InsertValueContext valueContext) {
         Collection<String> result = new LinkedList<>();
         for (int i = 0; i < valueContext.getValueExpressions().size(); i++) {
@@ -402,11 +524,23 @@ public final class FirebirdPrepareStatementCommandExecutor implements CommandExe
         return result;
     }
     
+    /**
+     * 取得参与语句的表名集合.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @return 参与语句的表名集合
+     */
     private Collection<String> getTableNames(final SQLStatementContext sqlStatementContext) {
         TablesContext tablesContext = sqlStatementContext.getTablesContext();
         return null == tablesContext ? Collections.emptyList() : tablesContext.getTableNames();
     }
     
+    /**
+     * 上层入口见 {@link #processParameters}.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @return 结果
+     */
     private Collection<ColumnSegment> findAffectedColumns(final SQLStatementContext sqlStatementContext) {
         Collection<ColumnSegment> result = new LinkedList<>();
         if (sqlStatementContext instanceof UpdateStatementContext) {
@@ -424,6 +558,12 @@ public final class FirebirdPrepareStatementCommandExecutor implements CommandExe
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #findAffectedColumns}.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @return 结果
+     */
     @HighFrequencyInvocation
     private Collection<WhereSegment> getWhereSegments(final WhereContextAvailable sqlStatementContext) {
         if (!(sqlStatementContext instanceof SelectStatementContext) || !((SelectStatementContext) sqlStatementContext).isContainsCombine()) {
@@ -435,6 +575,12 @@ public final class FirebirdPrepareStatementCommandExecutor implements CommandExe
         return result;
     }
     
+    /**
+     * 由 {@link #getWhereSegments} 和 {@link #appendBranchWhereSegments} 复用该处理步骤.
+     *
+     * @param selectStatement 选择语句
+     * @param whereSegments where segments
+     */
     private void appendCombineWhereSegments(final SelectStatement selectStatement, final Collection<WhereSegment> whereSegments) {
         selectStatement.getCombine().ifPresent(combine -> {
             appendBranchWhereSegments(combine.getLeft().getSelect(), whereSegments);
@@ -442,11 +588,24 @@ public final class FirebirdPrepareStatementCommandExecutor implements CommandExe
         });
     }
     
+    /**
+     * 上层入口见 {@link #appendCombineWhereSegments}.
+     *
+     * @param branch branch
+     * @param whereSegments where segments
+     */
     private void appendBranchWhereSegments(final SelectStatement branch, final Collection<WhereSegment> whereSegments) {
         branch.getWhere().filter(whereSegment -> !whereSegments.contains(whereSegment)).ifPresent(whereSegments::add);
         appendCombineWhereSegments(branch, whereSegments);
     }
     
+    /**
+     * 上层入口见 {@link #findAffectedColumns}.
+     *
+     * @param expr expr
+     * @param affectedColumns affected columns
+     * @return 条件满足时返回 true
+     */
     private boolean processExpr(final ExpressionSegment expr, final Collection<ColumnSegment> affectedColumns) {
         if (!(expr instanceof BinaryOperationExpression)) {
             return expr instanceof ParameterMarkerExpressionSegment;
@@ -460,6 +619,14 @@ public final class FirebirdPrepareStatementCommandExecutor implements CommandExe
         return false;
     }
     
+    /**
+     * 上层入口见 {@link #processReturnValues}.
+     *
+     * @param expr expr
+     * @param describeColumns describe columns
+     * @param requestedItems requested items
+     * @param columnCount 列数量
+     */
     private void processExpressionProjection(final ExpressionProjection expr, final Collection<FirebirdReturnColumnPacket> describeColumns, final Collection<FirebirdSQLInfoPacketType> requestedItems,
                                              final int columnCount) {
         ExpressionSegment exprSegment = expr.getExpressionSegment().getExpr();
@@ -486,6 +653,12 @@ public final class FirebirdPrepareStatementCommandExecutor implements CommandExe
         }
     }
     
+    /**
+     * 取得函数类型.
+     *
+     * @param functionName 函数名称
+     * @return 函数类型
+     */
     private int getFunctionType(final String functionName) {
         // TODO add proper coalesce and other conditional functions return types
         switch (functionName.toLowerCase(Locale.ENGLISH)) {
@@ -512,6 +685,16 @@ public final class FirebirdPrepareStatementCommandExecutor implements CommandExe
         return "||".equals(operationType) ? Types.VARCHAR : Types.INTEGER;
     }
     
+    /**
+     * 处理 {@code processLiteralColumn} 时使用 {@link ShardingSphereColumn}、{@link FirebirdReturnColumnPacket}.
+     *
+     * @param value 值
+     * @param columnAlias 列别名
+     * @param dataType 数据类型
+     * @param describeColumns describe columns
+     * @param requestedItems requested items
+     * @param columnCount 列数量
+     */
     @HighFrequencyInvocation
     private void processLiteralColumn(@Nullable final Object value, @Nullable final IdentifierValue columnAlias, final int dataType, final Collection<FirebirdReturnColumnPacket> describeColumns,
                                       final Collection<FirebirdSQLInfoPacketType> requestedItems, final int columnCount) {
@@ -522,11 +705,28 @@ public final class FirebirdPrepareStatementCommandExecutor implements CommandExe
         describeColumns.add(new FirebirdReturnColumnPacket(requestedItems, columnCount, LITERAL_TABLE, column, null, columnAliasString, owner, columnLength, false, null));
     }
     
+    /**
+     * 取得字符串字面量长度.
+     *
+     * @param value 值
+     * @return 字符串字面量长度
+     */
     private int getStringLiteralLength(final String value) {
         String text = value.replace("''", "'");
         return text.codePointCount(0, text.length());
     }
     
+    /**
+     * 处理 {@code processCustomColumn} 时使用 {@link ShardingSphereTable}、{@link ShardingSphereColumn}.
+     *
+     * @param tableName 表名
+     * @param columnName 列名
+     * @param columnAlias 列别名
+     * @param dataType 数据类型
+     * @param describeColumns describe columns
+     * @param requestedItems requested items
+     * @param columnCount 列数量
+     */
     private void processCustomColumn(final String tableName, final String columnName, final IdentifierValue columnAlias, final int dataType,
                                      final Collection<FirebirdReturnColumnPacket> describeColumns, final Collection<FirebirdSQLInfoPacketType> requestedItems, final int columnCount) {
         ShardingSphereTable table = new ShardingSphereTable(tableName, Collections.emptyList(), Collections.emptyList(), Collections.emptyList());
@@ -534,6 +734,17 @@ public final class FirebirdPrepareStatementCommandExecutor implements CommandExe
         processColumn(describeColumns, requestedItems, table, column, null, columnAlias, columnCount);
     }
     
+    /**
+     * 处理 {@code processColumn} 时使用 {@link FirebirdReturnColumnPacket}.
+     *
+     * @param describeColumns describe columns
+     * @param requestedItems requested items
+     * @param table 表
+     * @param column 列
+     * @param tableAlias 表别名
+     * @param columnAlias 列别名
+     * @param idx idx
+     */
     private void processColumn(final Collection<FirebirdReturnColumnPacket> describeColumns, final Collection<FirebirdSQLInfoPacketType> requestedItems, final ShardingSphereTable table,
                                final ShardingSphereColumn column, final IdentifierValue tableAlias, final IdentifierValue columnAlias, final int idx) {
         String tableAliasString = null == tableAlias ? table.getName() : tableAlias.getValue();
@@ -545,6 +756,13 @@ public final class FirebirdPrepareStatementCommandExecutor implements CommandExe
         describeColumns.add(new FirebirdReturnColumnPacket(requestedItems, idx, table, column, tableAliasString, columnAliasString, owner, columnLength, blobColumn, blobSubtype));
     }
     
+    /**
+     * 满足 {@code null == table || null == column}时返回 {@code false}.
+     *
+     * @param table 表
+     * @param column 列
+     * @return 条件满足时返回 true
+     */
     private boolean isBlobColumn(final ShardingSphereTable table, final ShardingSphereColumn column) {
         if (null == table || null == column) {
             return false;
@@ -555,6 +773,12 @@ public final class FirebirdPrepareStatementCommandExecutor implements CommandExe
         return Types.BLOB == column.getDataType();
     }
     
+    /**
+     * 取得实际表名.
+     *
+     * @param logicTableName SQL 中使用的逻辑表名
+     * @return 实际表名
+     */
     @HighFrequencyInvocation
     private String getActualTableName(final String logicTableName) {
         ShardingSphereDatabase database = ProxyContext.getInstance().getContextManager().getDatabase(connectionSession.getCurrentDatabaseName());
@@ -567,11 +791,25 @@ public final class FirebirdPrepareStatementCommandExecutor implements CommandExe
         return logicTableName;
     }
     
+    /**
+     * 上层入口见 {@link #processColumn}.
+     *
+     * @param table 表
+     * @param column 列
+     * @return {@code Integer} 类型的结果
+     */
     private Integer resolveBlobSubtype(final ShardingSphereTable table, final ShardingSphereColumn column) {
         OptionalInt subtype = FirebirdBlobInfoRegistry.findBlobSubtype(connectionSession.getCurrentDatabaseName(), getActualTableName(table.getName()), column.getName());
         return subtype.isPresent() ? subtype.getAsInt() : null;
     }
     
+    /**
+     * 上层入口见 {@link #processColumn}.
+     *
+     * @param table 表
+     * @param column 列
+     * @return {@code Integer} 类型的结果
+     */
     private Integer resolveColumnLength(final ShardingSphereTable table, final ShardingSphereColumn column) {
         if (null == table || null == column || !isDynamicLengthType(column.getDataType())) {
             return null;

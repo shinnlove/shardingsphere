@@ -36,16 +36,18 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.tcl.xa
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.tcl.xa.XAStatement;
 
 /**
+ * 从 {@link #newInstance} 可进入Proxy 后端执行的处理逻辑。
  * XA TCL proxy backend handler factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class XATCLProxyBackendHandlerFactory {
     
     /**
+     * 处理 {@code newInstance} 时使用 {@link XARecoveryProxyBackendHandler}、{@link XABeginProxyBackendHandler}。
      * New instance of XA TCL proxy backend handler.
      *
-     * @param queryContext query context
-     * @param connectionSession connection session
+     * @param queryContext 本次查询的语句、实参及连接上下文 (query context)
+     * @param connectionSession 客户端连接会话 (connection session)
      * @return created instance
      */
     public static ProxyBackendHandler newInstance(final QueryContext queryContext, final ConnectionSession connectionSession) {

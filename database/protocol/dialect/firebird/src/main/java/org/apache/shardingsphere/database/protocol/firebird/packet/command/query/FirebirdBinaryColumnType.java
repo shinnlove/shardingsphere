@@ -28,6 +28,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 枚举 数据库线协议中的{@code FirebirdBinaryColumnType} 取值。
  * Column type for Firebird.
  */
 @RequiredArgsConstructor

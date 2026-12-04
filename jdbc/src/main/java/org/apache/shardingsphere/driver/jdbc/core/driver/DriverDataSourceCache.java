@@ -30,19 +30,22 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 以完整 URL 为键延迟构造逻辑数据源。连接的生命周期属于调用方，规则和连接池的生命周期属于缓存中的数据源。
  * Driver data source cache.
  */
 @Getter
 public final class DriverDataSourceCache {
     
+    /** 按完整 JDBC URL 缓存逻辑数据源.  */
     private final Map<String, DataSource> dataSourceMap = new ConcurrentHashMap<>();
     
     /**
+     * 命中完整 URL 时直接返回缓存对象。首次访问该 URL 才解析配置并创建数据源，同一键的并发初始化由 computeIfAbsent 协调。
      * Get data source.
      *
-     * @param url URL
-     * @param urlPrefix URL prefix
-     * @return got data source
+     * @param url 连接地址 (URL)
+     * @param urlPrefix 驱动 URL 前缀 (URL prefix)
+     * @return 数据源 (got data source)
      */
     public DataSource get(final String url, final String urlPrefix) {
         if (dataSourceMap.containsKey(url)) {
@@ -51,6 +54,14 @@ public final class DriverDataSourceCache {
         return dataSourceMap.computeIfAbsent(url, driverUrl -> createDataSource(ShardingSphereURL.parse(driverUrl.substring(urlPrefix.length()))));
     }
     
+    /**
+     * 按 URL 加载器的返回类型选择工厂.模式配置走 Java 工厂，配置文件内容走 YAML 工厂.
+     *
+     * @param url 连接地址
+     * @param <T> 此调用使用的类型参数
+     * @return 数据源
+     * @throws T 处理过程中抛出此异常
+     */
     @SuppressWarnings("unchecked")
     private <T extends Throwable> DataSource createDataSource(final ShardingSphereURL url) throws T {
         try {

@@ -47,6 +47,7 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
+ * 从 {@link #registerIntegerTypeValue} 可进入数据库线协议的处理逻辑。
  * Binlog protocol value factory of MySQL.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -62,6 +63,9 @@ public final class MySQLBinlogProtocolValueFactory {
         registerBlobTypeValue();
     }
     
+    /**
+     * 对 {@code BINLOG_PROTOCOL_VALUES} 执行写入键值映射操作.
+     */
     private static void registerIntegerTypeValue() {
         BINLOG_PROTOCOL_VALUES.put(MySQLBinaryColumnType.BIT, new MySQLBitBinlogProtocolValue());
         BINLOG_PROTOCOL_VALUES.put(MySQLBinaryColumnType.TINY, new MySQLTinyBinlogProtocolValue());
@@ -71,12 +75,18 @@ public final class MySQLBinlogProtocolValueFactory {
         BINLOG_PROTOCOL_VALUES.put(MySQLBinaryColumnType.LONGLONG, new MySQLLongLongBinlogProtocolValue());
     }
     
+    /**
+     * 对 {@code BINLOG_PROTOCOL_VALUES} 执行写入键值映射操作.
+     */
     private static void registerDecimalTypeValue() {
         BINLOG_PROTOCOL_VALUES.put(MySQLBinaryColumnType.NEWDECIMAL, new MySQLDecimalBinlogProtocolValue());
         BINLOG_PROTOCOL_VALUES.put(MySQLBinaryColumnType.DOUBLE, new MySQLDoubleBinlogProtocolValue());
         BINLOG_PROTOCOL_VALUES.put(MySQLBinaryColumnType.FLOAT, new MySQLFloatBinlogProtocolValue());
     }
     
+    /**
+     * 对 {@code BINLOG_PROTOCOL_VALUES} 执行写入键值映射操作.
+     */
     private static void registerTimeTypeValue() {
         BINLOG_PROTOCOL_VALUES.put(MySQLBinaryColumnType.YEAR, new MySQLYearBinlogProtocolValue());
         BINLOG_PROTOCOL_VALUES.put(MySQLBinaryColumnType.DATE, new MySQLDateBinlogProtocolValue());
@@ -88,6 +98,9 @@ public final class MySQLBinlogProtocolValueFactory {
         BINLOG_PROTOCOL_VALUES.put(MySQLBinaryColumnType.DATETIME2, new MySQLDatetime2BinlogProtocolValue());
     }
     
+    /**
+     * 对 {@code BINLOG_PROTOCOL_VALUES} 执行写入键值映射操作.
+     */
     private static void registerStringTypeValue() {
         BINLOG_PROTOCOL_VALUES.put(MySQLBinaryColumnType.STRING, new MySQLStringBinlogProtocolValue());
         BINLOG_PROTOCOL_VALUES.put(MySQLBinaryColumnType.VARCHAR, new MySQLVarcharBinlogProtocolValue());
@@ -95,6 +108,9 @@ public final class MySQLBinlogProtocolValueFactory {
         BINLOG_PROTOCOL_VALUES.put(MySQLBinaryColumnType.JSON, new MySQLJsonBinlogProtocolValue());
     }
     
+    /**
+     * 将调用交给 {@code BINLOG_PROTOCOL_VALUES.put}.
+     */
     private static void registerBlobTypeValue() {
         BINLOG_PROTOCOL_VALUES.put(MySQLBinaryColumnType.BLOB, new MySQLBlobBinlogProtocolValue());
     }

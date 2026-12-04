@@ -24,6 +24,7 @@ import java.sql.SQLException;
 import java.util.Optional;
 
 /**
+ * 通过 {@link MCPDialectSQLExceptionClassifier} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "Presto"}。
  * MCP SQL exception classifier for Presto.
  */
 public final class PrestoMCPDialectSQLExceptionClassifier implements MCPDialectSQLExceptionClassifier {
@@ -46,6 +47,9 @@ public final class PrestoMCPDialectSQLExceptionClassifier implements MCPDialectS
     
     private static final int EXCEEDED_TIME_LIMIT = 131075;
     
+    /**
+     * 此方法实现 {@link MCPDialectSQLExceptionClassifier#classify} 定义的契约.
+     */
     @Override
     public Optional<MCPJDBCErrorCategory> classify(final SQLException cause) {
         return switch (cause.getErrorCode()) {
@@ -58,6 +62,11 @@ public final class PrestoMCPDialectSQLExceptionClassifier implements MCPDialectS
         };
     }
     
+    /**
+     * 此实现的类型标识为 {@code "Presto"}.
+     *
+     * @see MCPDialectSQLExceptionClassifier#getType
+     */
     @Override
     public String getType() {
         return "Presto";

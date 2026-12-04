@@ -23,6 +23,7 @@ import org.apache.shardingsphere.infra.rule.ShardingSphereRule;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.SQLStatement;
 
 /**
+ * 在 DistSQL 更新阶段由 {@code DatabaseRuleCreateExecutor} 执行请求。
  * Database rule create executor.
  *
  * @param <T> type of SQL statement

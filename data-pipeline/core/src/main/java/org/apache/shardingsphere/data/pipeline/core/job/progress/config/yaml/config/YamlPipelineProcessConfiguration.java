@@ -23,6 +23,8 @@ import org.apache.shardingsphere.infra.algorithm.core.yaml.YamlAlgorithmConfigur
 import org.apache.shardingsphere.infra.util.yaml.YamlConfiguration;
 
 /**
+ * 保存 {@code PipelineProcess} 的 YAML 配置形态。可在
+ * {@link org.apache.shardingsphere.data.pipeline.core.job.progress.config.yaml.swapper.YamlPipelineProcessConfigurationSwapper#swapToYamlConfiguration} 查看构造位置。
  * YAML pipeline process configuration.
  */
 @Getter

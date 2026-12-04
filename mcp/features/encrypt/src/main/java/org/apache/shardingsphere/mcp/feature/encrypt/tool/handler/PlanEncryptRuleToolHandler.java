@@ -39,6 +39,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.feature.encrypt.EncryptMCPHandlerProvider#getToolHandlers} 构造。调用方可通过 {@link MCPToolHandler} 的契约使用该实现。
  * Tool handler for encrypt workflow planning.
  */
 public final class PlanEncryptRuleToolHandler implements MCPToolHandler<MCPFeatureRequestContext> {
@@ -47,16 +48,31 @@ public final class PlanEncryptRuleToolHandler implements MCPToolHandler<MCPFeatu
     
     private final EncryptAlgorithmPropertyTemplateService propertyTemplateService = new EncryptAlgorithmPropertyTemplateService();
     
+    /**
+     * 匹配的上下文类型为 {@code MCPFeatureRequestContext.class}.
+     *
+     * @see MCPToolHandler#getContextType
+     */
     @Override
     public Class<MCPFeatureRequestContext> getContextType() {
         return MCPFeatureRequestContext.class;
     }
     
+    /**
+     * 工具注册名为 {@code EncryptFeatureDefinition.PLAN_TOOL_NAME}.
+     *
+     * @see MCPToolHandler#getToolName
+     */
     @Override
     public String getToolName() {
         return EncryptFeatureDefinition.PLAN_TOOL_NAME;
     }
     
+    /**
+     * 在处理过程中构造 {@link MCPMapPayload}.
+     *
+     * @see MCPToolHandler#handle
+     */
     @Override
     public MCPSuccessPayload handle(final MCPFeatureRequestContext requestContext, final Map<String, Object> arguments) {
         EncryptWorkflowRequest request = WorkflowRequestBinder.bindPlanningRequest(EncryptWorkflowRequest::new, arguments, this::bindFeatureArguments);
@@ -65,6 +81,12 @@ public final class PlanEncryptRuleToolHandler implements MCPToolHandler<MCPFeatu
         return new MCPMapPayload(buildPlanResponse(snapshot));
     }
     
+    /**
+     * 上层入口见 {@link #handle}.
+     *
+     * @param snapshot 快照
+     * @return 结果
+     */
     private Map<String, Object> buildPlanResponse(final WorkflowContextSnapshot snapshot) {
         WorkflowRequest request = snapshot.getRequest();
         Map<String, Object> result = WorkflowPlanPayloadBuilder.buildWithArtifacts(snapshot, request);
@@ -72,6 +94,13 @@ public final class PlanEncryptRuleToolHandler implements MCPToolHandler<MCPFeatu
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #buildPlanResponse}.
+     *
+     * @param snapshot 快照
+     * @param request 请求
+     * @return 结果
+     */
     private Map<String, Object> createMaskedPropertyPreview(final WorkflowContextSnapshot snapshot, final WorkflowRequest request) {
         List<AlgorithmPropertyRequirement> requirements = createPropertyRequirements(snapshot, request);
         Map<String, Object> result = new LinkedHashMap<>(4, 1F);
@@ -87,6 +116,13 @@ public final class PlanEncryptRuleToolHandler implements MCPToolHandler<MCPFeatu
         target.put(role, WorkflowArtifactMaskUtils.maskPropertyMap(request.getAlgorithmProperties(role), roleRequirements, request, role));
     }
     
+    /**
+     * 为 {@link #createMaskedPropertyPreview} 计算所需结果，返回路径使用 {@code snapshot.getPropertyRequirements()}.
+     *
+     * @param snapshot 快照
+     * @param request 请求
+     * @return 结果集合，元素类型为 {@code AlgorithmPropertyRequirement}
+     */
     private List<AlgorithmPropertyRequirement> createPropertyRequirements(final WorkflowContextSnapshot snapshot, final WorkflowRequest request) {
         if (snapshot.getPropertyRequirements().isEmpty() && request instanceof EncryptWorkflowRequest encryptRequest) {
             return propertyTemplateService.findRequirements(encryptRequest.getAlgorithmType(), encryptRequest.getOptions().getAssistedQueryAlgorithmType(),

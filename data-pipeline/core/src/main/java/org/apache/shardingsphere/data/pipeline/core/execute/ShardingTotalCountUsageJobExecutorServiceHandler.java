@@ -25,6 +25,7 @@ import org.apache.shardingsphere.elasticjob.infra.pojo.JobConfigurationPOJO;
 import java.util.concurrent.ExecutorService;
 
 /**
+ * 从 {@link #createExecutorService} 可进入数据管道的处理逻辑。
  * Sharding total count usage job executor service handler.
  */
 public final class ShardingTotalCountUsageJobExecutorServiceHandler implements JobExecutorServiceHandler {
@@ -45,6 +46,9 @@ public final class ShardingTotalCountUsageJobExecutorServiceHandler implements J
         return new ElasticJobExecutorService("elasticjob-" + jobName, poolSize).createExecutorService();
     }
     
+    /**
+     * 此实现的类型标识为 {@code TYPE}.
+     */
     @Override
     public String getType() {
         return TYPE;

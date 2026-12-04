@@ -48,6 +48,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.cdc.core.prepare.CDCJobPreparer#initIncrementalTask} 构造。调用方可通过 {@link AbstractPipelineLifecycleRunnable} 的契约使用该实现。
  * CDC importer.
  */
 @RequiredArgsConstructor
@@ -73,6 +74,11 @@ public final class CDCImporter extends AbstractPipelineLifecycleRunnable impleme
     
     private final Cache<String, List<Pair<CDCChannelProgressPair, CDCAckPosition>>> ackCache = Caffeine.newBuilder().maximumSize(10000L).expireAfterAccess(5L, TimeUnit.MINUTES).build();
     
+    /**
+     * 处理 {@code runBlocking} 时使用 {@link PipelineJobUpdateProgress}.
+     *
+     * @see AbstractPipelineLifecycleRunnable#runBlocking
+     */
     @Override
     protected void runBlocking() {
         CDCImporterManager.putImporter(this);
@@ -91,6 +97,9 @@ public final class CDCImporter extends AbstractPipelineLifecycleRunnable impleme
         }
     }
     
+    /**
+     * 上层入口见 {@link #runBlocking}.
+     */
     @SneakyThrows(InterruptedException.class)
     private void doWithSorting() {
         if (null != rateLimitAlgorithm) {
@@ -110,6 +119,11 @@ public final class CDCImporter extends AbstractPipelineLifecycleRunnable impleme
         }
     }
     
+    /**
+     * 上层入口见 {@link #doWithSorting}.
+     *
+     * @return 结果
+     */
     private List<CSNRecords> getCsnRecordsList() {
         List<CSNRecords> result = new LinkedList<>();
         CSNRecords firstRecords = null;
@@ -176,10 +190,23 @@ public final class CDCImporter extends AbstractPipelineLifecycleRunnable impleme
         }
     }
     
+    /**
+     * 取得数据记录集合数量.
+     *
+     * @param records 记录集合
+     * @return 数据记录集合数量
+     */
     private int getDataRecordsCount(final List<Record> records) {
         return (int) records.stream().filter(DataRecord.class::isInstance).count();
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因.
+     *
+     * @param records 记录集合
+     * @return {@code DataRecord} 类型的结果
+     * @throws IllegalStateException 当前状态无法完成该操作
+     */
     private DataRecord findFirstDataRecord(final List<Record> records) {
         for (Record each : records) {
             if (each instanceof DataRecord) {
@@ -189,12 +216,24 @@ public final class CDCImporter extends AbstractPipelineLifecycleRunnable impleme
         throw new IllegalStateException("No data record found");
     }
     
+    /**
+     * 对 {@code ackCache} 执行写入键值映射操作.
+     *
+     * @param csnRecords csn records
+     * @param ackId ack id
+     */
     private void processCSNRecords(final CSNRecords csnRecords, final String ackId) {
         List<Record> records = csnRecords.getRecords();
         ackCache.put(ackId, Collections.singletonList(Pair.of(csnRecords.getChannelProgressPair(), new CDCAckPosition(records.get(records.size() - 1), getDataRecordsCount(records)))));
         sink.write(ackId, filterDataRecords(records));
     }
     
+    /**
+     * 对 {@code ackCache} 执行写入键值映射操作.
+     *
+     * @param csnRecordsList csn records list
+     * @param ackId ack id
+     */
     private void processCSNRecordsList(final List<CSNRecords> csnRecordsList, final String ackId) {
         List<Pair<CDCChannelProgressPair, CDCAckPosition>> ackValue = csnRecordsList.stream().map(each -> Pair.of(each.getChannelProgressPair(),
                 new CDCAckPosition(each.getRecords().get(each.getRecords().size() - 1), getDataRecordsCount(each.getRecords())))).collect(Collectors.toList());
@@ -214,6 +253,11 @@ public final class CDCImporter extends AbstractPipelineLifecycleRunnable impleme
         }
     }
     
+    /**
+     * 记录集合为空时提前结束本次处理.
+     *
+     * @param channelProgressPair channel progress pair
+     */
     private void doWithoutSorting(final CDCChannelProgressPair channelProgressPair) {
         PipelineChannel channel = channelProgressPair.getChannel();
         List<Record> records = channel.fetch(batchSize, timeoutMillis);
@@ -238,6 +282,7 @@ public final class CDCImporter extends AbstractPipelineLifecycleRunnable impleme
     }
     
     /**
+     * 处理 {@code ack} 时使用 {@link PipelineJobUpdateProgress}。
      * Ack.
      *
      * @param ackId ack id
@@ -260,6 +305,11 @@ public final class CDCImporter extends AbstractPipelineLifecycleRunnable impleme
         ackCache.invalidate(ackId);
     }
     
+    /**
+     * 将调用交给 {@code CDCImporterManager.removeImporter}.
+     *
+     * @see AbstractPipelineLifecycleRunnable#doStop
+     */
     @Override
     protected void doStop() {
         CDCImporterManager.removeImporter(importerId);

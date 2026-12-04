@@ -32,15 +32,28 @@ import java.util.LinkedHashSet;
 import java.util.Map;
 
 /**
+ * 通过 {@link DatabaseRuleConfigurationChecker} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code ShadowRuleConfiguration.class}。
  * Shadow rule configuration checker.
  */
 public final class ShadowRuleConfigurationChecker implements DatabaseRuleConfigurationChecker<ShadowRuleConfiguration> {
     
+    /**
+     * 在此实现中调用 {@code checkDataSources}.
+     *
+     * @see DatabaseRuleConfigurationChecker#check
+     */
     @Override
     public void check(final String databaseName, final ShadowRuleConfiguration ruleConfig, final Map<String, DataSource> dataSourceMap, final Collection<ShardingSphereRule> builtRules) {
         checkDataSources(ruleConfig.getDataSources(), dataSourceMap, databaseName);
     }
     
+    /**
+     * 检查数据源集合.
+     *
+     * @param shadowDataSources shadow data sources
+     * @param dataSourceMap 按名称索引的数据源
+     * @param databaseName 逻辑数据库名称
+     */
     private void checkDataSources(final Collection<ShadowDataSourceConfiguration> shadowDataSources, final Map<String, DataSource> dataSourceMap, final String databaseName) {
         for (ShadowDataSourceConfiguration each : shadowDataSources) {
             ShardingSpherePreconditions.checkContainsKey(dataSourceMap, each.getProductionDataSourceName(), () -> new MissingRequiredProductionDataSourceException(databaseName));
@@ -48,6 +61,11 @@ public final class ShadowRuleConfigurationChecker implements DatabaseRuleConfigu
         }
     }
     
+    /**
+     * 取得必需数据源名称集合.
+     *
+     * @see DatabaseRuleConfigurationChecker#getRequiredDataSourceNames
+     */
     @Override
     public Collection<String> getRequiredDataSourceNames(final ShadowRuleConfiguration ruleConfig) {
         Collection<String> result = new LinkedHashSet<>();
@@ -58,11 +76,21 @@ public final class ShadowRuleConfigurationChecker implements DatabaseRuleConfigu
         return result;
     }
     
+    /**
+     * 排序值为 {@code ShadowOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return ShadowOrder.ORDER;
     }
     
+    /**
+     * 匹配的目标类型为 {@code ShadowRuleConfiguration.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<ShadowRuleConfiguration> getTypeClass() {
         return ShadowRuleConfiguration.class;

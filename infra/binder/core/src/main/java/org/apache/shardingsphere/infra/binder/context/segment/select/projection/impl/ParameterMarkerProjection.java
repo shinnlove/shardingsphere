@@ -28,6 +28,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.Iden
 import java.util.Optional;
 
 /**
+ * SQL 绑定中的{@code ParameterMarkerProjection}，保存{@code parameterMarkerIndex}、{@code parameterMarkerType}、{@code alias}。
  * ParameterMarker projection.
  */
 @RequiredArgsConstructor
@@ -42,21 +43,41 @@ public final class ParameterMarkerProjection implements Projection {
     
     private final IdentifierValue alias;
     
+    /**
+     * 取 {@code getColumnLabel} 的返回值作为本次调用结果.
+     *
+     * @see Projection#getColumnName
+     */
     @Override
     public String getColumnName() {
         return getColumnLabel();
     }
     
+    /**
+     * 取得结果列标签.
+     *
+     * @see Projection#getColumnLabel
+     */
     @Override
     public String getColumnLabel() {
         return getAlias().map(IdentifierValue::getValue).orElseGet(() -> String.valueOf(parameterMarkerIndex));
     }
     
+    /**
+     * 取 {@code String.valueOf} 的返回值作为本次调用结果.
+     *
+     * @see Projection#getExpression
+     */
     @Override
     public String getExpression() {
         return String.valueOf(parameterMarkerIndex);
     }
     
+    /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果.
+     *
+     * @see Projection#getAlias
+     */
     @Override
     public Optional<IdentifierValue> getAlias() {
         return Optional.ofNullable(alias);

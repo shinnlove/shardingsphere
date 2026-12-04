@@ -27,10 +27,16 @@ import org.apache.shardingsphere.agent.plugin.metrics.prometheus.collector.type.
 import org.apache.shardingsphere.agent.plugin.metrics.prometheus.collector.type.PrometheusMetricsSummaryCollector;
 
 /**
+ * 通过 {@link MetricsCollectorFactory} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "Prometheus"}。
  * Metrics collector factory of Prometheus.
  */
 public final class PrometheusMetricsCollectorFactory implements MetricsCollectorFactory {
     
+    /**
+     * 异常分支抛出 {@code UnsupportedOperationException}.
+     *
+     * @see MetricsCollectorFactory#create
+     */
     @Override
     public MetricsCollector create(final MetricConfiguration metricConfig) {
         switch (metricConfig.getType()) {
@@ -49,6 +55,11 @@ public final class PrometheusMetricsCollectorFactory implements MetricsCollector
         }
     }
     
+    /**
+     * 此实现的类型标识为 {@code "Prometheus"}.
+     *
+     * @see org.apache.shardingsphere.agent.plugin.core.spi.PluginTypedSPI#getType
+     */
     @Override
     public String getType() {
         return "Prometheus";

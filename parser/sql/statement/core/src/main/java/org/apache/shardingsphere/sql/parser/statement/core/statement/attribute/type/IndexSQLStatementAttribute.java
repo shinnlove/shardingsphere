@@ -24,11 +24,13 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.S
 import java.util.Collection;
 
 /**
+ * 定义 SQL 解析中的扩展契约。可从实现 {@link org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.index.DropIndexStatement.DropIndexIndexSQLStatementAttribute} 进入具体处理。
  * Index SQL statement attribute.
  */
 public interface IndexSQLStatementAttribute extends SQLStatementAttribute {
     
     /**
+     * 取得索引集合。
      * Get index segments.
      *
      * @return index segments
@@ -36,6 +38,7 @@ public interface IndexSQLStatementAttribute extends SQLStatementAttribute {
     Collection<IndexSegment> getIndexes();
     
     /**
+     * 取得索引各列。
      * Get index columns.
      *
      * @return index columns

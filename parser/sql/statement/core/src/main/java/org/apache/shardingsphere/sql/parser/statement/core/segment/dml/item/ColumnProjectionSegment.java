@@ -28,6 +28,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.Iden
 import java.util.Optional;
 
 /**
+ * 语法树中的 {@code COLUMN PROJECTION} 节点。
  * Column projection segment.
  */
 @RequiredArgsConstructor
@@ -41,32 +42,58 @@ public final class ColumnProjectionSegment implements ProjectionSegment, AliasAv
     
     private boolean visible = true;
     
+    /**
+     * 取得结果列标签.
+     *
+     * @see ProjectionSegment#getColumnLabel
+     */
     @Override
     public String getColumnLabel() {
         return getAliasName().orElse(column.getIdentifier().getValue());
     }
     
+    /**
+     * 取得别名名称.
+     *
+     * @see AliasAvailable#getAliasName
+     */
     @Override
     public Optional<String> getAliasName() {
         return null == alias ? Optional.empty() : Optional.ofNullable(alias.getIdentifier().getValue());
     }
     
+    /**
+     * 使用 Optional 表示查找结果.底层值为空时返回 Optional.empty().
+     *
+     * @see AliasAvailable#getAlias
+     */
     @Override
     public Optional<IdentifierValue> getAlias() {
         return Optional.ofNullable(alias).map(AliasSegment::getIdentifier);
     }
     
+    /**
+     * 返回片段起始位置.
+     *
+     * @see org.apache.shardingsphere.sql.parser.statement.core.segment.SQLSegment#getStartIndex
+     */
     @Override
     public int getStartIndex() {
         return null != alias && alias.getStartIndex() < column.getStartIndex() ? alias.getStartIndex() : column.getStartIndex();
     }
     
+    /**
+     * 返回片段末尾在原始文本中的位置.
+     *
+     * @see org.apache.shardingsphere.sql.parser.statement.core.segment.SQLSegment#getStopIndex
+     */
     @Override
     public int getStopIndex() {
         return null != alias && alias.getStopIndex() > column.getStopIndex() ? alias.getStopIndex() : column.getStopIndex();
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get alias segment.
      * @return alias segment
      */

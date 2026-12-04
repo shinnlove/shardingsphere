@@ -28,22 +28,38 @@ import org.apache.shardingsphere.mcp.support.descriptor.MCPResourceNavigationPay
 import org.apache.shardingsphere.mcp.support.protocol.payload.MCPItemsPayload;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.feature.broadcast.BroadcastMCPHandlerProvider#getResourceHandlers} 构造。调用方可通过 {@link MCPResourceHandler} 的契约使用该实现。
  * Broadcast rules handler.
  */
 public final class BroadcastRulesHandler implements MCPResourceHandler<MCPFeatureRequestContext> {
     
     private final BroadcastRuleInspectionService ruleInspectionService = new BroadcastRuleInspectionService();
     
+    /**
+     * 匹配的上下文类型为 {@code MCPFeatureRequestContext.class}.
+     *
+     * @see MCPResourceHandler#getContextType
+     */
     @Override
     public Class<MCPFeatureRequestContext> getContextType() {
         return MCPFeatureRequestContext.class;
     }
     
+    /**
+     * 资源的 URI 模板为 {@code BroadcastFeatureDefinition.RULES_RESOURCE_URI}.
+     *
+     * @see MCPResourceHandler#getResourceUriTemplate
+     */
     @Override
     public String getResourceUriTemplate() {
         return BroadcastFeatureDefinition.RULES_RESOURCE_URI;
     }
     
+    /**
+     * 在处理过程中构造 {@link MCPItemsPayload}.
+     *
+     * @see MCPResourceHandler#handle
+     */
     @Override
     public MCPSuccessPayload handle(final MCPFeatureRequestContext requestContext, final MCPResourceURIVariables uriVariables) {
         return new MCPItemsPayload(ruleInspectionService.queryBroadcastRules(requestContext.getQueryFacade(), uriVariables.getValue("database")),

@@ -25,6 +25,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * SQL 解析中的{@code PackageTypeNamesSQLStatementAttribute}，保存{@code packageTypeNames}。
  * Package names in qualified PL/SQL type references.
  */
 @Getter

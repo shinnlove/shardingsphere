@@ -21,12 +21,14 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
+ * 从 {@link #close} 可进入该类型的处理逻辑。
  * Quietly closer.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class QuietlyCloser {
     
     /**
+     * {@code closeable}为空时提前结束本次处理。
      * Close quietly.
      *
      * @param closeable closeable

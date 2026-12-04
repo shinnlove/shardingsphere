@@ -26,16 +26,27 @@ import org.apache.shardingsphere.mode.persist.service.MetaDataManagerPersistServ
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.schema.DropSchemaStatement;
 
 /**
+ * 通过 {@link PushDownMetaDataRefresher} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code DropSchemaStatement.class}。
  * Drop schema push down meta data refresher.
  */
 public final class DropSchemaPushDownMetaDataRefresher implements PushDownMetaDataRefresher<DropSchemaStatement> {
     
+    /**
+     * 将调用交给 {@code metaDataManagerPersistService.dropSchema}.
+     *
+     * @see PushDownMetaDataRefresher#refresh
+     */
     @Override
     public void refresh(final MetaDataManagerPersistService metaDataManagerPersistService, final ShardingSphereDatabase database, final String logicDataSourceName,
                         final String schemaName, final DatabaseType databaseType, final DropSchemaStatement sqlStatement, final ConfigurationProperties props) {
         metaDataManagerPersistService.dropSchema(database, SchemaRefreshUtils.getActualSchemaNames(database, sqlStatement.getSchemaNames()));
     }
     
+    /**
+     * 此实现的类型标识为 {@code DropSchemaStatement.class}.
+     *
+     * @see PushDownMetaDataRefresher#getType
+     */
     @Override
     public Class<DropSchemaStatement> getType() {
         return DropSchemaStatement.class;

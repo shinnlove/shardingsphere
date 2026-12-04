@@ -20,6 +20,7 @@ package org.apache.shardingsphere.sql.parser.api.visitor.statement.type;
 import org.apache.shardingsphere.sql.parser.api.visitor.statement.SQLStatementVisitor;
 
 /**
+ * 继承 {@link SQLStatementVisitor}，声明更具体的接口契约。
  * DML statement visitor.
  */
 public interface DMLStatementVisitor extends SQLStatementVisitor {

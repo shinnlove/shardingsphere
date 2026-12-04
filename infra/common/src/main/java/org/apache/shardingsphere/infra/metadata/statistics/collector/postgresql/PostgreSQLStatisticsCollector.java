@@ -29,6 +29,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 通过 {@link DialectDatabaseStatisticsCollector} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "PostgreSQL"}。
  * Statistics collector for PostgreSQL.
  */
 public final class PostgreSQLStatisticsCollector implements DialectDatabaseStatisticsCollector {
@@ -44,12 +45,20 @@ public final class PostgreSQLStatisticsCollector implements DialectDatabaseStati
         }
     }
     
+    /**
+     * 此方法实现 {@link DialectDatabaseStatisticsCollector#collectRowColumnValues} 定义的契约.
+     */
     @Override
     public Optional<Collection<Map<String, Object>>> collectRowColumnValues(final String databaseName, final String schemaName, final String tableName, final ShardingSphereMetaData metaData) {
         return TypedSPILoader.findService(PostgreSQLTableStatisticsCollector.class, String.format("%s.%s", schemaName, tableName))
                 .map(optional -> optional.collect(databaseName, schemaName, tableName, metaData));
     }
     
+    /**
+     * {@code schemaTables}为空时返回 {@code false}.
+     *
+     * @see DialectDatabaseStatisticsCollector#isStatisticsTables
+     */
     @Override
     public boolean isStatisticsTables(final Map<String, Collection<String>> schemaTables) {
         if (schemaTables.isEmpty()) {
@@ -62,6 +71,11 @@ public final class PostgreSQLStatisticsCollector implements DialectDatabaseStati
         return STATISTICS_SCHEMA_TABLES.containsKey(schemaName) && STATISTICS_SCHEMA_TABLES.get(schemaName).containsAll(tableNames);
     }
     
+    /**
+     * 适用的数据库方言为 {@code "PostgreSQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "PostgreSQL";

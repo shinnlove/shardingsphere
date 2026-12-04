@@ -66,6 +66,7 @@ import org.apache.shardingsphere.proxy.frontend.ssl.ProxySSLContext;
 import java.util.Optional;
 
 /**
+ * Proxy 前端协议中的{@code OpenGaussAuthenticationEngine}，保存{@code authHexData}、{@code startupMessageReceived}、{@code clientEncoding}。
  * Authentication engine for openGauss.
  * 
  * @see <a href="https://opengauss.org/zh/blogs/blogs.html?post/douxin/sm3_for_opengauss/">SM3 for openGauss</a>
@@ -92,11 +93,19 @@ public final class OpenGaussAuthenticationEngine implements AuthenticationEngine
     
     private AuthenticationResult currentAuthResult;
     
+    /**
+     * 此方法实现 {@link AuthenticationEngine#handshake} 定义的契约.
+     */
     @Override
     public int handshake(final ChannelHandlerContext context) {
         return ConnectionIdGenerator.getInstance().nextId();
     }
     
+    /**
+     * 处理 {@code authenticate} 时使用 {@link PostgreSQLSSLWillingPacket}、{@link PostgreSQLSSLUnwillingPacket}.
+     *
+     * @see AuthenticationEngine#authenticate
+     */
     @Override
     public AuthenticationResult authenticate(final ChannelHandlerContext context, final PacketPayload payload) {
         if (SSL_REQUEST_PAYLOAD_LENGTH == payload.getByteBuf().markReaderIndex().readInt() && SSL_REQUEST_CODE == payload.getByteBuf().readInt()) {
@@ -114,6 +123,14 @@ public final class OpenGaussAuthenticationEngine implements AuthenticationEngine
         return startupMessageReceived ? processPasswordMessage(context, (PostgreSQLPacketPayload) payload, rule) : processStartupMessage(context, (PostgreSQLPacketPayload) payload, rule);
     }
     
+    /**
+     * 校验失败的分支使用 {@code ProtocolViolationException} 说明失败原因.
+     *
+     * @param context 上下文
+     * @param payload 协议负载
+     * @param rule 当前规则
+     * @return {@code AuthenticationResult} 类型的结果
+     */
     private AuthenticationResult processPasswordMessage(final ChannelHandlerContext context, final PostgreSQLPacketPayload payload, final AuthorityRule rule) {
         char messageType = (char) payload.readInt1();
         ShardingSpherePreconditions.checkState(PostgreSQLMessagePacketType.PASSWORD_MESSAGE.getValue() == messageType,
@@ -130,6 +147,12 @@ public final class OpenGaussAuthenticationEngine implements AuthenticationEngine
         return AuthenticationResultBuilder.finished(currentAuthResult.getUsername(), "", currentAuthResult.getDatabase(), currentAuthResult.getConnectionAttributes());
     }
     
+    /**
+     * 处理 {@code login} 时使用 {@link Grantee}、{@link AuthenticatorFactory}.
+     *
+     * @param rule 当前规则
+     * @param digest digest
+     */
     private void login(final AuthorityRule rule, final String digest) {
         String username = currentAuthResult.getUsername();
         String databaseName = currentAuthResult.getDatabase();
@@ -150,6 +173,14 @@ public final class OpenGaussAuthenticationEngine implements AuthenticationEngine
         return authenticator.authenticate(user, authInfo);
     }
     
+    /**
+     * 处理 {@code processStartupMessage} 时使用 {@link PostgreSQLComStartupPacket}.
+     *
+     * @param context 上下文
+     * @param payload 协议负载
+     * @param rule 当前规则
+     * @return {@code AuthenticationResult} 类型的结果
+     */
     private AuthenticationResult processStartupMessage(final ChannelHandlerContext context, final PostgreSQLPacketPayload payload, final AuthorityRule rule) {
         startupMessageReceived = true;
         PostgreSQLComStartupPacket startupPacket = new PostgreSQLComStartupPacket(payload);
@@ -162,6 +193,14 @@ public final class OpenGaussAuthenticationEngine implements AuthenticationEngine
         return currentAuthResult;
     }
     
+    /**
+     * 取得标识符协议包.
+     *
+     * @param username 用户名
+     * @param rule 当前规则
+     * @param version 版本
+     * @return 标识符协议包
+     */
     private PostgreSQLIdentifierPacket getIdentifierPacket(final String username, final AuthorityRule rule, final int version) {
         Optional<Authenticator> authenticator = rule.findUser(new Grantee(username)).map(optional -> new AuthenticatorFactory<>(OpenGaussAuthenticatorType.class, rule).newInstance(optional));
         if (authenticator.isPresent() && PostgreSQLAuthenticationMethod.MD5.getMethodName().equals(authenticator.get().getAuthenticationMethodName())) {

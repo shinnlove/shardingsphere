@@ -45,6 +45,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+/**
+ * 由 {@link org.apache.shardingsphere.sharding.decider.ShardingSQLFederationDecider#isSingleOrJoinWithSameEqualityShardingCondition} 构造.
+ */
 @RequiredArgsConstructor
 public class ShardingRuleChecker {
     
@@ -60,17 +63,32 @@ public class ShardingRuleChecker {
         checkBindingTableConfiguration(ruleConfig);
     }
     
+    /**
+     * 检查唯一实际实际数据节点集合中表规则集合.
+     */
     private void checkUniqueActualDataNodesInTableRules() {
         Collection<DataNode> uniqueActualDataNodes = new HashSet<>(shardingRule.getShardingTables().size(), 1F);
         shardingRule.getShardingTables().forEach((key, value) -> checkUniqueActualDataNodes(uniqueActualDataNodes, key, value.getActualDataNodes().iterator().next()));
     }
     
+    /**
+     * 检查唯一实际实际数据节点集合.
+     *
+     * @param uniqueActualDataNodes 唯一实际实际数据节点集合
+     * @param logicTable 逻辑表
+     * @param sampleActualDataNode 实际数据节点
+     */
     private void checkUniqueActualDataNodes(final Collection<DataNode> uniqueActualDataNodes, final String logicTable, final DataNode sampleActualDataNode) {
         ShardingSpherePreconditions.checkNotContains(uniqueActualDataNodes, sampleActualDataNode,
                 () -> new DuplicateShardingActualDataNodeException(logicTable, sampleActualDataNode.getDataSourceName(), sampleActualDataNode.getTableName()));
         uniqueActualDataNodes.add(sampleActualDataNode);
     }
     
+    /**
+     * 检查绑定表配置.
+     *
+     * @param ruleConfig 规则配置
+     */
     private void checkBindingTableConfiguration(final ShardingRuleConfiguration ruleConfig) {
         checkBindingTablesNumericSuffix(ruleConfig.getBindingTableGroups(), shardingRule.getShardingTables());
         checkDuplicatedBindingTables(ruleConfig.getBindingTableGroups());
@@ -81,6 +99,12 @@ public class ShardingRuleChecker {
                 () -> new InvalidBindingTablesException("Invalid binding table configuration."));
     }
     
+    /**
+     * 检查绑定表集合数值后缀.
+     *
+     * @param bindingTableGroups 绑定表分组集合
+     * @param shardingTables 分片表集合
+     */
     private void checkBindingTablesNumericSuffix(final Collection<ShardingTableReferenceRuleConfiguration> bindingTableGroups, final Map<String, ShardingTable> shardingTables) {
         for (ShardingTableReferenceRuleConfiguration each : bindingTableGroups) {
             Collection<String> bindingTables = Splitter.on(",").trimResults().splitToList(each.getReference());
@@ -109,6 +133,11 @@ public class ShardingRuleChecker {
         return true;
     }
     
+    /**
+     * 上层入口见 {@link #checkBindingTableConfiguration}.
+     *
+     * @param bindingTableGroups 绑定表分组集合
+     */
     private void checkDuplicatedBindingTables(final Collection<ShardingTableReferenceRuleConfiguration> bindingTableGroups) {
         Map<String, String> groupNames = new CaseInsensitiveMap<>();
         for (ShardingTableReferenceRuleConfiguration each : bindingTableGroups) {
@@ -116,6 +145,12 @@ public class ShardingRuleChecker {
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code DuplicateBindingTableException} 说明失败原因.
+     *
+     * @param bindingTableGroup 绑定表分组
+     * @param groupNames 分组名称集合
+     */
     private void checkDuplicatedBindingTables(final ShardingTableReferenceRuleConfiguration bindingTableGroup, final Map<String, String> groupNames) {
         for (String each : Splitter.on(",").trimResults().splitToList(bindingTableGroup.getReference())) {
             String previousGroupName = groupNames.putIfAbsent(each, bindingTableGroup.getName());
@@ -124,9 +159,10 @@ public class ShardingRuleChecker {
     }
     
     /**
+     * 上层入口见 {@link #checkBindingTableConfiguration}。
      * Judge whether binding table configuration is valid.
      *
-     * @param shardingTables sharding tables
+     * @param shardingTables 分片表集合 (sharding tables)
      * @param checkedConfig checked configuration
      * @return is valid binding table configuration
      */
@@ -151,6 +187,13 @@ public class ShardingRuleChecker {
         return true;
     }
     
+    /**
+     * 取得逻辑表的分片拓扑.
+     *
+     * @param logicTableName SQL 中使用的逻辑表名
+     * @param shardingTables 分片表集合
+     * @return 逻辑表的分片拓扑
+     */
     private ShardingTable getShardingTable(final String logicTableName, final Map<String, ShardingTable> shardingTables) {
         ShardingTable result = shardingTables.get(logicTableName);
         ShardingSpherePreconditions.checkNotNull(result, () -> new ShardingTableRuleNotFoundException(Collections.singleton(logicTableName)));
@@ -161,6 +204,13 @@ public class ShardingRuleChecker {
         return sampleShardingTable.getActualDataSourceNames().equals(shardingTable.getActualDataSourceNames());
     }
     
+    /**
+     * 上层入口见 {@link #isValidBindingTableConfiguration}.
+     *
+     * @param sampleShardingTable sample sharding table
+     * @param shardingTable 逻辑表的分片拓扑
+     * @return 条件满足时返回 true
+     */
     private boolean isValidActualTableName(final ShardingTable sampleShardingTable, final ShardingTable shardingTable) {
         for (String each : sampleShardingTable.getActualDataSourceNames()) {
             Collection<String> sampleActualTableNames = sampleShardingTable.getActualTableNames(each).stream()
@@ -174,6 +224,15 @@ public class ShardingRuleChecker {
         return true;
     }
     
+    /**
+     * 为 {@link #isValidBindingTableConfiguration} 计算所需结果，返回路径使用 {@code algorithmConfiguration1.equals(algorithmConfiguration2)}.
+     *
+     * @param sampleShardingTable sample sharding table
+     * @param shardingTable 逻辑表的分片拓扑
+     * @param databaseAlgorithm 数据库算法
+     * @param checkedConfig checked config
+     * @return 条件满足时返回 true
+     */
     private boolean isBindingShardingAlgorithm(final ShardingTable sampleShardingTable, final ShardingTable shardingTable, final boolean databaseAlgorithm,
                                                final BindingTableCheckedConfiguration checkedConfig) {
         Optional<String> algorithmExpression1 = getAlgorithmExpression(sampleShardingTable, databaseAlgorithm, checkedConfig);
@@ -192,6 +251,14 @@ public class ShardingRuleChecker {
         return algorithmConfiguration1.equals(algorithmConfiguration2);
     }
     
+    /**
+     * {@code shardingStrategyConfig}为空时返回 {@code null}.
+     *
+     * @param shardingTable 逻辑表的分片拓扑
+     * @param databaseAlgorithm 数据库算法
+     * @param checkedConfig checked config
+     * @return 算法配置
+     */
     private AlgorithmConfiguration getAlgorithmConfiguration(final ShardingTable shardingTable, final boolean databaseAlgorithm, final BindingTableCheckedConfiguration checkedConfig) {
         ShardingStrategyConfiguration shardingStrategyConfig = databaseAlgorithm
                 ? shardingRule.getDatabaseShardingStrategyConfiguration(shardingTable)
@@ -202,6 +269,14 @@ public class ShardingRuleChecker {
         return checkedConfig.getAlgorithmConfigs().get(shardingStrategyConfig.getShardingAlgorithmName());
     }
     
+    /**
+     * 取得算法表达式.
+     *
+     * @param shardingTable 逻辑表的分片拓扑
+     * @param databaseAlgorithm 数据库算法
+     * @param checkedConfig checked config
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<String> getAlgorithmExpression(final ShardingTable shardingTable, final boolean databaseAlgorithm, final BindingTableCheckedConfiguration checkedConfig) {
         ShardingStrategyConfiguration shardingStrategyConfig = databaseAlgorithm
                 ? shardingRule.getDatabaseShardingStrategyConfiguration(shardingTable)
@@ -212,6 +287,13 @@ public class ShardingRuleChecker {
         return null == shardingAlgorithm ? Optional.empty() : shardingAlgorithm.getAlgorithmStructure(dataNodePrefix, shardingColumn);
     }
     
+    /**
+     * 取得分片列.
+     *
+     * @param shardingStrategyConfig 分片策略配置
+     * @param defaultShardingColumn 默认分片列
+     * @return 分片列
+     */
     private String getShardingColumn(final ShardingStrategyConfiguration shardingStrategyConfig, final String defaultShardingColumn) {
         String shardingColumn = defaultShardingColumn;
         if (shardingStrategyConfig instanceof ComplexShardingStrategyConfiguration) {

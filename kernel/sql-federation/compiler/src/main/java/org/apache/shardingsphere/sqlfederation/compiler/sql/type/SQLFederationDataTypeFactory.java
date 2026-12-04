@@ -23,6 +23,7 @@ import org.apache.calcite.jdbc.JavaTypeFactoryImpl;
 import org.apache.calcite.rel.type.RelDataTypeFactory;
 
 /**
+ * 从 {@link #getInstance} 可进入联邦查询的处理逻辑。
  * SQL federation data type factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -31,6 +32,7 @@ public final class SQLFederationDataTypeFactory {
     private static final RelDataTypeFactory DATA_TYPE_FACTORY = new JavaTypeFactoryImpl();
     
     /**
+     * 返回当前保存的 {@code DATA_TYPE_FACTORY}。
      * Get instance.
      *
      * @return instance

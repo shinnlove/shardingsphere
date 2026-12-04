@@ -23,15 +23,26 @@ import org.apache.shardingsphere.proxy.frontend.opengauss.authentication.authent
 import org.apache.shardingsphere.proxy.frontend.postgresql.authentication.authenticator.impl.PostgreSQLMD5PasswordAuthenticator;
 
 /**
+ * 扩展 {@link OpenGaussAuthenticator}，提供 {@code OpenGaussMD5PasswordAuthenticator} 的专用实现。
  * MD5 password authenticator for openGauss.
  */
 public final class OpenGaussMD5PasswordAuthenticator implements OpenGaussAuthenticator {
     
+    /**
+     * 由 {@link PostgreSQLMD5PasswordAuthenticator} 发起调用，最终取 {@code authenticate} 的结果，返回类型为 {@code boolean}.
+     *
+     * @see org.apache.shardingsphere.authentication.Authenticator#authenticate
+     */
     @Override
     public boolean authenticate(final ShardingSphereUser user, final Object[] authInfo) {
         return new PostgreSQLMD5PasswordAuthenticator().authenticate(user, authInfo);
     }
     
+    /**
+     * 取 {@code PostgreSQLAuthenticationMethod.MD5.getMethodName} 的返回值作为本次调用结果.
+     *
+     * @see org.apache.shardingsphere.authentication.Authenticator#getAuthenticationMethodName
+     */
     @Override
     public String getAuthenticationMethodName() {
         return PostgreSQLAuthenticationMethod.MD5.getMethodName();

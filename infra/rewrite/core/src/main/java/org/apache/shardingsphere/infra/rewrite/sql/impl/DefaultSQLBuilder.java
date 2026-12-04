@@ -22,6 +22,7 @@ import org.apache.shardingsphere.infra.rewrite.sql.token.common.pojo.SQLToken;
 import java.util.List;
 
 /**
+ * 扩展 {@link AbstractSQLBuilder}，提供 {@code DefaultSQLBuilder} 的专用实现。
  * Default SQL builder.
  */
 public final class DefaultSQLBuilder extends AbstractSQLBuilder {
@@ -30,6 +31,11 @@ public final class DefaultSQLBuilder extends AbstractSQLBuilder {
         super(sql, sqlTokens);
     }
     
+    /**
+     * 取 {@code sqlToken.toString} 的返回值作为本次调用结果.
+     *
+     * @see AbstractSQLBuilder#getSQLTokenText
+     */
     @Override
     protected String getSQLTokenText(final SQLToken sqlToken) {
         return sqlToken.toString();

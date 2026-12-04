@@ -22,6 +22,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DALStatement;
 
 /**
+ * 表示 {@code BINLOG} 的语句模型。解析结果中的{@code base64Str} 由这个节点保存。
  * Binlog statement for MySQL.
  */
 @Getter
@@ -29,6 +30,12 @@ public final class MySQLBinlogStatement extends DALStatement {
     
     private final String base64Str;
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param base64Str base 64 str
+     */
     public MySQLBinlogStatement(final DatabaseType databaseType, final String base64Str) {
         super(databaseType);
         this.base64Str = base64Str;

@@ -21,12 +21,18 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.sql.parser.statement.core.statement.SQLStatement;
 
 /**
+ * 在 联邦查询 路径上报告 {@code SQLFederationSQLNodeConvert} 错误。
  * SQL federation SQL node convert exception.
  */
 public final class SQLFederationSQLNodeConvertException extends SQLFederationSQLException {
     
     private static final long serialVersionUID = 7115939407266382363L;
     
+    /**
+     * 以 {@code XOpenSQLState.SYNTAX_ERROR} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     public SQLFederationSQLNodeConvertException(final SQLStatement sqlStatement) {
         super(XOpenSQLState.SYNTAX_ERROR, 0, "Unsupported SQL node conversion for SQL statement '%s'.", sqlStatement);
     }

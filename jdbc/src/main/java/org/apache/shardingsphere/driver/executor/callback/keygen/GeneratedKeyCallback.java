@@ -20,11 +20,13 @@ package org.apache.shardingsphere.driver.executor.callback.keygen;
 import java.sql.SQLException;
 
 /**
+ * 定义 JDBC 驱动中的{@code GeneratedKeyCallback} 契约。
  * Generated key callback.
  */
 public interface GeneratedKeyCallback {
     
     /**
+     * 生成键集合。
      * generate keys.
      *
      * @throws SQLException SQL exception

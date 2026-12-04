@@ -29,20 +29,37 @@ import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.Iden
 import java.util.Optional;
 
 /**
+ * 通过 {@link PushDownMetaDataRefresher} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code CreateSchemaStatement.class}。
  * Create schema push down meta data refresher.
  */
 public final class CreateSchemaPushDownMetaDataRefresher implements PushDownMetaDataRefresher<CreateSchemaStatement> {
     
+    /**
+     * 在此实现中调用 {@code ifPresent}.
+     *
+     * @see PushDownMetaDataRefresher#refresh
+     */
     @Override
     public void refresh(final MetaDataManagerPersistService metaDataManagerPersistService, final ShardingSphereDatabase database, final String logicDataSourceName,
                         final String schemaName, final DatabaseType databaseType, final CreateSchemaStatement sqlStatement, final ConfigurationProperties props) {
         getSchemaName(sqlStatement).ifPresent(optional -> metaDataManagerPersistService.createSchema(database, SchemaRefreshUtils.getActualSchemaName(database, optional)));
     }
     
+    /**
+     * 取得Schema名.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<IdentifierValue> getSchemaName(final CreateSchemaStatement sqlStatement) {
         return sqlStatement.getSchemaName().isPresent() ? sqlStatement.getSchemaName() : sqlStatement.getUsername();
     }
     
+    /**
+     * 此实现的类型标识为 {@code CreateSchemaStatement.class}.
+     *
+     * @see PushDownMetaDataRefresher#getType
+     */
     @Override
     public Class<CreateSchemaStatement> getType() {
         return CreateSchemaStatement.class;

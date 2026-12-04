@@ -23,6 +23,7 @@ import org.apache.shardingsphere.database.protocol.mysql.packet.binlog.MySQLBinl
 import org.apache.shardingsphere.database.protocol.mysql.payload.MySQLPacketPayload;
 
 /**
+ * 表示 {@code MySQLBinlogRotateEvent} 协议包。
  * MySQL binlog rotate event packet.
  *
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/classbinary__log_1_1Rotate__event.html">ROTATE_EVENT</a>
@@ -40,12 +41,23 @@ public final class MySQLBinlogRotateEventPacket extends AbstractMySQLBinlogEvent
         this.nextBinlogName = nextBinlogName;
     }
     
+    /**
+     * 由 {@code payload.readInt8()} 初始化 {@code position}.
+     *
+     * @param binlogEventHeader binlog event header
+     * @param payload 协议负载
+     */
     public MySQLBinlogRotateEventPacket(final MySQLBinlogEventHeader binlogEventHeader, final MySQLPacketPayload payload) {
         super(binlogEventHeader);
         position = payload.readInt8();
         nextBinlogName = payload.readStringFix(getRemainBytesLength(payload));
     }
     
+    /**
+     * 写入事件.
+     *
+     * @see AbstractMySQLBinlogEventPacket#writeEvent
+     */
     @Override
     protected void writeEvent(final MySQLPacketPayload payload) {
         payload.writeInt8(position);

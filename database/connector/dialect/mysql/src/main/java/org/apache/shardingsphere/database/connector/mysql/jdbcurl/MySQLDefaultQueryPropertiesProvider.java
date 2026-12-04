@@ -22,10 +22,16 @@ import org.apache.shardingsphere.database.connector.core.jdbcurl.DialectDefaultQ
 import java.util.Properties;
 
 /**
+ * 通过 {@link DialectDefaultQueryPropertiesProvider} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "MySQL"}。
  * Default query properties provider for MySQL.
  */
 public final class MySQLDefaultQueryPropertiesProvider implements DialectDefaultQueryPropertiesProvider {
     
+    /**
+     * 取得默认查询属性集合.
+     *
+     * @see DialectDefaultQueryPropertiesProvider#getDefaultQueryProperties
+     */
     @Override
     public Properties getDefaultQueryProperties() {
         Properties result = new Properties();
@@ -42,6 +48,11 @@ public final class MySQLDefaultQueryPropertiesProvider implements DialectDefault
         return result;
     }
     
+    /**
+     * 适用的数据库方言为 {@code "MySQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "MySQL";

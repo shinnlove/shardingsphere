@@ -23,6 +23,9 @@ import org.apache.shardingsphere.data.pipeline.core.ingest.record.DataRecord;
 
 import java.util.Collection;
 
+/**
+ * 由 {@link DataRecordGroupEngine#group} 构造.
+ */
 @RequiredArgsConstructor
 @Getter
 public final class GroupedDataRecord {

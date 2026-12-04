@@ -33,6 +33,7 @@ import java.util.Arrays;
 import java.util.Collection;
 
 /**
+ * Agent 插件中的{@code RouteResultCountAdvice}，保存{@code routedStorageUnitResultConfig}、{@code routedTableResultConfig}。
  * Route result count advice.
  */
 public final class RouteResultCountAdvice extends AbstractInstanceMethodAdvice {
@@ -43,6 +44,11 @@ public final class RouteResultCountAdvice extends AbstractInstanceMethodAdvice {
     private final MetricConfiguration routedTableResultConfig = new MetricConfiguration("routed_table_total",
             MetricCollectorType.COUNTER, "Total count of routed table total", Arrays.asList("database", "name"));
     
+    /**
+     * 结果为空时提前结束本次处理.
+     *
+     * @see org.apache.shardingsphere.agent.api.advice.type.InstanceMethodAdvice#afterMethod
+     */
     @Override
     public void afterMethod(final TargetAdviceObject target, final TargetAdviceMethod method, final Object[] args, final Object result, final String pluginType) {
         if (null == result) {

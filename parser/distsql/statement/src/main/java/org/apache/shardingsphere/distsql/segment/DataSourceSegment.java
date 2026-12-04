@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import java.util.Properties;
 
 /**
+ * DistSQL中的{@code DataSourceSegment}，保存名称、{@code user}、密码。
  * Data source segment.
  */
 @RequiredArgsConstructor
@@ -35,5 +36,6 @@ public abstract class DataSourceSegment implements DistSQLSegment {
     
     private final String password;
     
+    /** 配置属性.  */
     private final Properties props;
 }

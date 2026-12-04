@@ -24,6 +24,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.S
 import java.util.Optional;
 
 /**
+ * SQL 解析中的{@code FromDatabaseSQLStatementAttribute}，保存{@code fromDatabase}。
  * From database SQL statement attribute.
  */
 @RequiredArgsConstructor
@@ -32,6 +33,7 @@ public final class FromDatabaseSQLStatementAttribute implements SQLStatementAttr
     private final FromDatabaseSegment fromDatabase;
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get from database.
      *
      * @return from database

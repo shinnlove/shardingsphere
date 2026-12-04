@@ -23,6 +23,7 @@ import org.apache.shardingsphere.distsql.statement.type.rdl.rule.global.GlobalRu
 import org.apache.shardingsphere.sqlfederation.distsql.segment.CacheOptionSegment;
 
 /**
+ * 联邦查询中的{@code AlterSQLFederationRuleStatement}，保存{@code allQueryUseSQLFederation}、{@code executionPlanCache}、{@code providerType}。
  * Alter SQL federation rule statement.
  */
 @RequiredArgsConstructor

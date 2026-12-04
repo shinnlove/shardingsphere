@@ -22,6 +22,7 @@ import org.apache.shardingsphere.distsql.statement.type.rdl.rule.database.type.C
 import org.apache.shardingsphere.sharding.distsql.segment.strategy.AbstractKeyGenerateStrategyDefinitionSegment;
 
 /**
+ * 数据分片中的{@code CreateShardingKeyGenerateStrategyStatement}，保存名称、{@code keyGenerateStrategySegment}。
  * Create sharding key generate strategy statement.
  */
 @Getter

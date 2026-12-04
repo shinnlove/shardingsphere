@@ -25,6 +25,7 @@ import org.apache.shardingsphere.database.connector.core.metadata.identifier.Ide
 import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.IdentifierValue;
 
 /**
+ * 由 {@link DatabaseIdentifierContextFactory#createDefault} 创建，用于在该次处理过程中传递上下文。
  * Database identifier context.
  */
 @AllArgsConstructor
@@ -43,6 +44,12 @@ public final class DatabaseIdentifierContext {
         this(policySet, policySet, policySet, false);
     }
     
+    /**
+     * 取 {@code metaDataPolicySet.getPolicy} 的返回值作为本次调用结果.
+     *
+     * @param identifierScope identifier scope
+     * @return {@code IdentifierCasePolicy} 类型的结果
+     */
     IdentifierCasePolicy getMetaDataPolicy(final IdentifierScope identifierScope) {
         return metaDataPolicySet.getPolicy(identifierScope);
     }

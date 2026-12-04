@@ -26,6 +26,7 @@ import org.apache.shardingsphere.mode.metadata.persist.MetaDataPersistFacade;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mode.manager.ContextManager#createMetaDataContexts} 构造。
  * Meta data contexts.
  */
 @ThreadSafe
@@ -41,6 +42,7 @@ public final class MetaDataContexts {
     }
     
     /**
+     * 取 {@code metaData.get} 的返回值作为本次调用结果。
      * Get ShardingSphere meta data.
      *
      * @return got meta data
@@ -50,6 +52,7 @@ public final class MetaDataContexts {
     }
     
     /**
+     * 取 {@code statistics.get} 的返回值作为本次调用结果。
      * Get ShardingSphere statistics.
      *
      * @return got statistics
@@ -59,9 +62,10 @@ public final class MetaDataContexts {
     }
     
     /**
+     * 对 {@code metaData} 执行更新取值操作。
      * Update meta data contexts.
      *
-     * @param newMetaDataContexts new meta data contexts
+     * @param newMetaDataContexts 新元数据上下文集合 (new meta data contexts)
      */
     public void update(final MetaDataContexts newMetaDataContexts) {
         metaData.set(newMetaDataContexts.getMetaData());
@@ -69,9 +73,10 @@ public final class MetaDataContexts {
     }
     
     /**
+     * 对 {@code statistics} 执行更新取值操作。
      * Update meta data contexts.
      *
-     * @param metaData meta data
+     * @param metaData 元数据 (meta data)
      * @param metaDataPersistFacade meta data persist facade
      */
     public void update(final ShardingSphereMetaData metaData, final MetaDataPersistFacade metaDataPersistFacade) {

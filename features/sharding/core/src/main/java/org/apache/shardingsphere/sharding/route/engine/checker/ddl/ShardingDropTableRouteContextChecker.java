@@ -39,10 +39,17 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.route.engine.checker.ShardingRouteContextCheckerFactory#getDDLRouteContextChecker} 构造。调用方可通过 {@link ShardingRouteContextChecker}
+ * 的契约使用该实现。
  * Sharding drop table route context checker.
  */
 public final class ShardingDropTableRouteContextChecker implements ShardingRouteContextChecker {
     
+    /**
+     * 校验失败的分支使用 {@code ShardingDDLRouteException} 说明失败原因.
+     *
+     * @see ShardingRouteContextChecker#check
+     */
     @Override
     public void check(final ShardingRule shardingRule, final QueryContext queryContext, final ShardingSphereDatabase database, final ConfigurationProperties props, final RouteContext routeContext) {
         checkTableInUsed(shardingRule, queryContext.getSqlStatementContext(), routeContext);
@@ -52,6 +59,13 @@ public final class ShardingDropTableRouteContextChecker implements ShardingRoute
         }
     }
     
+    /**
+     * {@code otherRuleActualTables}为空时提前结束本次处理.
+     *
+     * @param shardingRule 运行时分片规则
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param routeContext 本次请求的路由映射
+     */
     private void checkTableInUsed(final ShardingRule shardingRule, final SQLStatementContext sqlStatementContext, final RouteContext routeContext) {
         Collection<String> dropTables = sqlStatementContext.getTablesContext().getTableNames();
         Collection<String> otherRuleActualTables = shardingRule.getShardingTables().values().stream().filter(each -> !dropTables.contains(each.getLogicTable()))

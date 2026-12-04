@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.readwritesplitting.transaction;
 
 /**
+ * 枚举 读写分离中的{@code TransactionalReadQueryStrategy} 取值。
  * Transactional read query strategy.
  */
 public enum TransactionalReadQueryStrategy {

@@ -20,11 +20,13 @@ package org.apache.shardingsphere.database.protocol.firebird.constant.buffer;
 import org.apache.shardingsphere.database.protocol.firebird.constant.FirebirdValueFormat;
 
 /**
+ * 定义 数据库线协议中的扩展契约。可从实现 {@link org.apache.shardingsphere.database.protocol.firebird.constant.buffer.type.FirebirdBlobParameterBufferType} 进入具体处理。
  * Firebird parameter buffer type.
  */
 public interface FirebirdParameterBufferType {
     
     /**
+     * 取得编码。
      * Get code of the parameter buffer type.
      *
      * @return numeric code representing the parameter buffer type
@@ -32,6 +34,7 @@ public interface FirebirdParameterBufferType {
     int getCode();
     
     /**
+     * 取得格式。
      * Get value format of the parameter buffer type.
      *
      * @return format of the parameter value

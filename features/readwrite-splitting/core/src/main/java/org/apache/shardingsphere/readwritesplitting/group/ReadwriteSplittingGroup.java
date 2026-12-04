@@ -21,6 +21,7 @@ import java.util.Collection;
 import java.util.List;
 
 /**
+ * 定义 读写分离中的扩展契约。可从实现 {@link org.apache.shardingsphere.readwritesplitting.group.type.StaticReadwriteSplittingGroup} 进入具体处理。
  * Readwrite-splitting group.
  */
 public interface ReadwriteSplittingGroup {

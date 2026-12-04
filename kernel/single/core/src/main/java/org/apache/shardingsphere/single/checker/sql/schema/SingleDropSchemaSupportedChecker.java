@@ -29,15 +29,24 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.sc
 import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.IdentifierValue;
 
 /**
+ * 扩展 {@link SupportedSQLChecker}，提供 {@code SingleDropSchemaSupportedChecker} 的专用实现。
  * Drop schema supported checker for single.
  */
 public final class SingleDropSchemaSupportedChecker implements SupportedSQLChecker<SQLStatementContext, SingleRule> {
     
+    /**
+     * 最终按 {@code sqlStatementContext.getSqlStatement() instanceof DropSchemaStatement} 判断.
+     *
+     * @see SupportedSQLChecker#isCheck
+     */
     @Override
     public boolean isCheck(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext.getSqlStatement() instanceof DropSchemaStatement;
     }
     
+    /**
+     * 此方法实现 {@link SupportedSQLChecker#check} 定义的契约.
+     */
     @Override
     public void check(final SingleRule rule, final ShardingSphereDatabase database, final ShardingSphereSchema currentSchema, final SQLStatementContext sqlStatementContext) {
         DropSchemaStatement dropSchemaStatement = (DropSchemaStatement) sqlStatementContext.getSqlStatement();

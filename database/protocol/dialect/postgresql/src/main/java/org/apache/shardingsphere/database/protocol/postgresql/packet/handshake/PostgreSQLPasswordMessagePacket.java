@@ -24,6 +24,7 @@ import org.apache.shardingsphere.database.protocol.postgresql.packet.identifier.
 import org.apache.shardingsphere.database.protocol.postgresql.payload.PostgreSQLPacketPayload;
 
 /**
+ * 表示 {@code PostgreSQLPasswordMessage} 协议包。本类型的 {@link #write} 为空实现。
  * PasswordMessage (frontend) packet for PostgreSQL.
  */
 @Getter
@@ -31,15 +32,30 @@ public final class PostgreSQLPasswordMessagePacket extends PostgreSQLIdentifierP
     
     private final String digest;
     
+    /**
+     * 由 {@code payload.readStringNul()} 初始化 {@code digest}.
+     *
+     * @param payload 协议负载
+     */
     public PostgreSQLPasswordMessagePacket(final PostgreSQLPacketPayload payload) {
         payload.readInt4();
         digest = payload.readStringNul();
     }
     
+    /**
+     * 此包的写方法为空，调用时不向协议负载追加字段.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final PostgreSQLPacketPayload payload) {
     }
     
+    /**
+     * 取得标识符.
+     *
+     * @see PostgreSQLIdentifierPacket#getIdentifier
+     */
     @Override
     public PostgreSQLIdentifierTag getIdentifier() {
         return PostgreSQLMessagePacketType.PASSWORD_MESSAGE;

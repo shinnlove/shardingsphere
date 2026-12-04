@@ -47,19 +47,21 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 
 /**
+ * 按配置类型选择数据库规则构建器，并把已构建规则传入后续构建步骤。分片配置最终交给 ShardingRuleBuilder。
  * Database rules builder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class DatabaseRulesBuilder {
     
     /**
+     * 完成 {@code build} 后返回 {@code result}.
      * Build database rules.
      *
-     * @param databaseName database name
-     * @param protocolType protocol type
-     * @param databaseConfig database configuration
-     * @param computeNodeInstanceContext compute node instance context
-     * @param resourceMetaData resource meta data
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param protocolType 对外使用的数据库协议类型 (protocol type)
+     * @param databaseConfig 数据库配置 (database configuration)
+     * @param computeNodeInstanceContext 计算节点实例上下文 (compute node instance context)
+     * @param resourceMetaData 存储资源元数据 (resource meta data)
      * @return built rules
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
@@ -82,14 +84,15 @@ public final class DatabaseRulesBuilder {
     }
     
     /**
+     * 返回值取自 {@code build} 的调用结果，类型为 {@code ShardingSphereRule}.
      * Build database rule.
      *
-     * @param databaseName database name
-     * @param protocolType protocol type
-     * @param rules rules
-     * @param ruleConfig rule configuration
-     * @param computeNodeInstanceContext compute node instance context
-     * @param resourceMetaData resource meta data
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param protocolType 对外使用的数据库协议类型 (protocol type)
+     * @param rules 已启用的规则 (rules)
+     * @param ruleConfig 规则配置 (rule configuration)
+     * @param computeNodeInstanceContext 计算节点实例上下文 (compute node instance context)
+     * @param resourceMetaData 存储资源元数据 (resource meta data)
      * @return built rule
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
@@ -106,6 +109,12 @@ public final class DatabaseRulesBuilder {
         return databaseRuleBuilder.build(ruleConfig, databaseName, protocolType, resourceMetaData, rules, computeNodeInstanceContext);
     }
     
+    /**
+     * 取得规则构建器映射.
+     *
+     * @param databaseConfig 数据库配置
+     * @return 规则构建器映射
+     */
     @SuppressWarnings("rawtypes")
     private static Map<RuleConfiguration, DatabaseRuleBuilder> getRuleBuilderMap(final DatabaseConfiguration databaseConfig) {
         Collection<RuleConfiguration> filteredRuleConfigs = filterEmptyRuleConfigurations(databaseConfig.getRuleConfigurations());
@@ -120,6 +129,12 @@ public final class DatabaseRulesBuilder {
         return ruleConfigs.stream().filter(each -> !isRuleConfigurationEmpty(each)).collect(Collectors.toList());
     }
     
+    /**
+     * 满足 {@code !(ruleConfig instanceof DatabaseRuleConfiguration)}时返回 {@code false}.
+     *
+     * @param ruleConfig 规则配置
+     * @return 条件满足时返回 true
+     */
     @SuppressWarnings("unchecked")
     private static boolean isRuleConfigurationEmpty(final RuleConfiguration ruleConfig) {
         if (!(ruleConfig instanceof DatabaseRuleConfiguration)) {
@@ -129,22 +144,47 @@ public final class DatabaseRulesBuilder {
                 .map(checker -> checker.isEmpty((DatabaseRuleConfiguration) ruleConfig)).orElse(false);
     }
     
+    /**
+     * 取得分布式规则构建器映射.
+     *
+     * @param ruleConfigs 规则配置集合
+     * @return 分布式规则构建器映射
+     */
     @SuppressWarnings("rawtypes")
     private static Map<RuleConfiguration, DatabaseRuleBuilder> getDistributedRuleBuilderMap(final Collection<RuleConfiguration> ruleConfigs) {
         Collection<RuleConfiguration> distributedRuleConfigs = ruleConfigs.stream().filter(each -> isAssignableFrom(each, DistributedRuleConfiguration.class)).collect(Collectors.toList());
         return OrderedSPILoader.getServices(DatabaseRuleBuilder.class, distributedRuleConfigs, Comparator.reverseOrder());
     }
     
+    /**
+     * 上层入口见 {@link #getRuleBuilderMap}.
+     *
+     * @param ruleConfigs 规则配置集合
+     * @return 按键组织的结果映射
+     */
     @SuppressWarnings("rawtypes")
     private static Map<RuleConfiguration, DatabaseRuleBuilder> getEnhancedRuleBuilderMap(final Collection<RuleConfiguration> ruleConfigs) {
         Collection<RuleConfiguration> enhancedRuleConfigs = ruleConfigs.stream().filter(each -> isAssignableFrom(each, EnhancedRuleConfiguration.class)).collect(Collectors.toList());
         return OrderedSPILoader.getServices(DatabaseRuleBuilder.class, enhancedRuleConfigs);
     }
     
+    /**
+     * 由 {@link #getDistributedRuleBuilderMap} 和 {@link #getEnhancedRuleBuilderMap} 复用该处理步骤.
+     *
+     * @param ruleConfig 规则配置
+     * @param ruleConfigClass 规则配置类
+     * @return 条件满足时返回 true
+     */
     private static boolean isAssignableFrom(final RuleConfiguration ruleConfig, final Class<? extends RuleConfiguration> ruleConfigClass) {
         return Arrays.stream(ruleConfig.getClass().getInterfaces()).anyMatch(ruleConfigClass::isAssignableFrom);
     }
     
+    /**
+     * 上层入口见 {@link #getRuleBuilderMap}.
+     *
+     * @param configuredBuilders configured builders
+     * @return 结果
+     */
     @SuppressWarnings("rawtypes")
     private static Map<RuleConfiguration, DatabaseRuleBuilder> getMissedDefaultRuleBuilderMap(final Collection<DatabaseRuleBuilder> configuredBuilders) {
         Map<DatabaseRuleBuilder, DefaultDatabaseRuleConfigurationBuilder> defaultBuilders =
@@ -159,6 +199,12 @@ public final class DatabaseRulesBuilder {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #getMissedDefaultRuleBuilderMap}.
+     *
+     * @param configuredBuilders configured builders
+     * @return 结果集合，元素类型为 {@code DatabaseRuleBuilder}
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static Collection<DatabaseRuleBuilder> getMissedDefaultRuleBuilders(final Collection<DatabaseRuleBuilder> configuredBuilders) {
         Collection<Class<DatabaseRuleBuilder>> configuredBuilderClasses = configuredBuilders.stream().map(each -> (Class<DatabaseRuleBuilder>) each.getClass()).collect(Collectors.toSet());

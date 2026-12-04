@@ -31,6 +31,7 @@ import org.apache.shardingsphere.shadow.rule.ShadowRule;
 import java.util.Collections;
 
 /**
+ * 执行与 {@link DropDefaultShadowAlgorithmStatement} 对应的 DistSQL 更新操作。通过 {@link org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor} 的 SPI 描述文件注册。
  * Drop default shadow algorithm executor.
  */
 @DistSQLExecutorCurrentRuleRequired(ShadowRule.class)
@@ -41,6 +42,11 @@ public final class DropDefaultShadowAlgorithmExecutor implements DatabaseRuleDro
     
     private ShadowRule rule;
     
+    /**
+     * 执行更新前的规则约束检查.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#checkBeforeUpdate
+     */
     @Override
     public void checkBeforeUpdate(final DropDefaultShadowAlgorithmStatement sqlStatement) {
         if (!sqlStatement.isIfExists()) {
@@ -48,16 +54,29 @@ public final class DropDefaultShadowAlgorithmExecutor implements DatabaseRuleDro
         }
     }
     
+    /**
+     * 将调用交给 {@code ShardingSpherePreconditions.checkNotNull}.
+     */
     private void checkAlgorithm() {
         ShardingSpherePreconditions.checkNotNull(rule.getConfiguration().getDefaultShadowAlgorithmName(),
                 () -> new UnregisteredAlgorithmException("Shadow", "default", new SQLExceptionIdentifier(database.getName())));
     }
     
+    /**
+     * 最终按 {@code null != rule.getConfiguration().getDefaultShadowAlgorithmName()} 判断.
+     *
+     * @see DatabaseRuleDropExecutor#hasAnyOneToBeDropped
+     */
     @Override
     public boolean hasAnyOneToBeDropped(final DropDefaultShadowAlgorithmStatement sqlStatement) {
         return null != rule.getConfiguration().getDefaultShadowAlgorithmName();
     }
     
+    /**
+     * 计算该管理语句要求移除的规则配置.
+     *
+     * @see DatabaseRuleDropExecutor#buildToBeDroppedRuleConfiguration
+     */
     @Override
     public ShadowRuleConfiguration buildToBeDroppedRuleConfiguration(final DropDefaultShadowAlgorithmStatement sqlStatement) {
         ShadowRuleConfiguration result = new ShadowRuleConfiguration();
@@ -67,11 +86,21 @@ public final class DropDefaultShadowAlgorithmExecutor implements DatabaseRuleDro
         return result;
     }
     
+    /**
+     * 适用的规则类型为 {@code ShadowRule.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.aware.DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<ShadowRule> getRuleClass() {
         return ShadowRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code DropDefaultShadowAlgorithmStatement.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#getType
+     */
     @Override
     public Class<DropDefaultShadowAlgorithmStatement> getType() {
         return DropDefaultShadowAlgorithmStatement.class;

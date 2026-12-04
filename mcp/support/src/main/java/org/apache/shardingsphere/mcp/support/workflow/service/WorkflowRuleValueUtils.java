@@ -24,16 +24,18 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
+ * 从 {@link #getRuleValue} 可进入MCP 服务的处理逻辑。
  * Workflow rule value utility methods.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class WorkflowRuleValueUtils {
     
     /**
+     * 取得规则值。
      * Get rule value.
      *
-     * @param rule rule row
-     * @param key rule key
+     * @param rule 当前规则 (rule row)
+     * @param key 键 (rule key)
      * @return rule value
      */
     public static String getRuleValue(final Map<String, Object> rule, final String key) {

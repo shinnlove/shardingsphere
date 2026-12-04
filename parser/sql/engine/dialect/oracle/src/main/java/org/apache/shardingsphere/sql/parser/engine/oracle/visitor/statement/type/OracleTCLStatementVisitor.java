@@ -38,6 +38,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.Iden
 import java.util.Collections;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitSetTransaction} 处理 {@code SetTransaction} 语法分支。
  * TCL statement visitor for Oracle.
  */
 public final class OracleTCLStatementVisitor extends OracleStatementVisitor implements TCLStatementVisitor {
@@ -46,32 +47,50 @@ public final class OracleTCLStatementVisitor extends OracleStatementVisitor impl
         super(databaseType);
     }
     
+    /**
+     * 访问 {@code SetTransaction} 语法节点，构造 {@code SetTransactionStatement}.
+     */
     @Override
     public ASTNode visitSetTransaction(final SetTransactionContext ctx) {
         return new SetTransactionStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code Commit} 语法节点，构造 {@code CommitStatement}.
+     */
     @Override
     public ASTNode visitCommit(final CommitContext ctx) {
         return new CommitStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code Rollback} 语法节点，构造 {@code RollbackStatement}.
+     */
     @Override
     public ASTNode visitRollback(final RollbackContext ctx) {
         return null == ctx.savepointClause().savepointName() ? new RollbackStatement(getDatabaseType())
                 : new RollbackStatement(getDatabaseType(), ((IdentifierValue) visit(ctx.savepointClause().savepointName())).getValue());
     }
     
+    /**
+     * 访问 {@code Savepoint} 语法节点，构造 {@code SavepointStatement}.
+     */
     @Override
     public ASTNode visitSavepoint(final SavepointContext ctx) {
         return new SavepointStatement(getDatabaseType(), ((IdentifierValue) visit(ctx.savepointName())).getValue());
     }
     
+    /**
+     * 访问 {@code SetConstraints} 语法节点，构造 {@code SetConstraintsStatement}.
+     */
     @Override
     public ASTNode visitSetConstraints(final SetConstraintsContext ctx) {
         return new SetConstraintsStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code Lock} 语法节点，构造 {@code LockStatement}.
+     */
     @Override
     public ASTNode visitLock(final LockContext ctx) {
         return new LockStatement(getDatabaseType(), Collections.emptyList());

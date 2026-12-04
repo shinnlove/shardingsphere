@@ -27,6 +27,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DD
 import java.util.List;
 
 /**
+ * 表示 {@code UPDATE STATISTICS} 的语句模型。解析结果中的{@code table}、{@code indexes}、{@code strategy} 由这个节点保存。
  * Update statistics statement for SQLServer.
  */
 @Getter
@@ -38,6 +39,14 @@ public final class SQLServerUpdateStatisticsStatement extends DDLStatement {
     
     private final StatisticsStrategySegment strategy;
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param table 表
+     * @param indexes 索引集合
+     * @param strategy 策略
+     */
     public SQLServerUpdateStatisticsStatement(final DatabaseType databaseType, final SimpleTableSegment table, final List<IndexSegment> indexes, final StatisticsStrategySegment strategy) {
         super(databaseType);
         this.table = table;

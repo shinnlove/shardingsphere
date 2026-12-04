@@ -28,6 +28,7 @@ import org.apache.shardingsphere.mcp.support.workflow.WorkflowSessionContext;
 import java.util.Optional;
 
 /**
+ * 继承 {@link MCPRequestContext}，声明更具体的接口契约。
  * MCP feature request context.
  */
 public interface MCPFeatureRequestContext extends MCPRequestContext {

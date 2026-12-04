@@ -24,6 +24,7 @@ import java.util.Collections;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.metadata.statistics.builder.ShardingSphereStatisticsFactory#create} 构造。
  * Database statistics.
  */
 @Getter
@@ -32,9 +33,10 @@ public final class DatabaseStatistics {
     private final Map<String, SchemaStatistics> schemaStatisticsMap = Collections.synchronizedMap(new CaseInsensitiveMap<>());
     
     /**
+     * 取 {@code schemaStatisticsMap.containsKey} 的返回值作为本次调用结果。
      * Judge whether to contains schema statistics.
      *
-     * @param schemaName schema name
+     * @param schemaName Schema 名称 (schema name)
      * @return contains schema statistics or not
      */
     public boolean containsSchemaStatistics(final String schemaName) {
@@ -42,9 +44,10 @@ public final class DatabaseStatistics {
     }
     
     /**
+     * 取 {@code schemaStatisticsMap.get} 的返回值作为本次调用结果。
      * Get schema statistics.
      *
-     * @param schemaName schema name
+     * @param schemaName Schema 名称 (schema name)
      * @return schema statistics
      */
     public SchemaStatistics getSchemaStatistics(final String schemaName) {
@@ -52,9 +55,10 @@ public final class DatabaseStatistics {
     }
     
     /**
+     * 将调用交给 {@code schemaStatisticsMap.put}。
      * Put schema statistics.
      *
-     * @param schemaName schema name
+     * @param schemaName Schema 名称 (schema name)
      * @param schemaStatistics schema statistics
      */
     public void putSchemaStatistics(final String schemaName, final SchemaStatistics schemaStatistics) {
@@ -62,9 +66,10 @@ public final class DatabaseStatistics {
     }
     
     /**
+     * 将调用交给 {@code schemaStatisticsMap.remove}。
      * Remove schema statistics.
      *
-     * @param schemaName schema name
+     * @param schemaName Schema 名称 (schema name)
      */
     public void removeSchemaStatistics(final String schemaName) {
         schemaStatisticsMap.remove(schemaName);

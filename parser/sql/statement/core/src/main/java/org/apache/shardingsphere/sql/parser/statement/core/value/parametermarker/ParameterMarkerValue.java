@@ -23,6 +23,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.enums.ParameterMarker
 import org.apache.shardingsphere.sql.parser.statement.core.value.ValueASTNode;
 
 /**
+ * SQL 解析中的{@code ParameterMarkerValue}，保存值、类型。
  * Parameter marker value.
  */
 @RequiredArgsConstructor

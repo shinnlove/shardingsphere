@@ -26,6 +26,7 @@ import org.apache.shardingsphere.infra.metadata.database.ShardingSphereDatabase;
 import org.apache.shardingsphere.infra.session.query.QueryContext;
 
 /**
+ * 由 {@link org.apache.shardingsphere.encrypt.merge.EncryptResultDecoratorEngine#newInstance} 构造。调用方可通过 {@link ResultDecorator} 的契约使用该实现。
  * DQL result decorator for encrypt.
  */
 @RequiredArgsConstructor
@@ -37,6 +38,11 @@ public final class EncryptDQLResultDecorator implements ResultDecorator {
     
     private final SelectStatementContext selectStatementContext;
     
+    /**
+     * 创建 {@link EncryptMergedResult} 作为返回值.
+     *
+     * @see ResultDecorator#decorate
+     */
     @Override
     public MergedResult decorate(final MergedResult mergedResult, final QueryContext queryContext) {
         return new EncryptMergedResult(database, metaData, selectStatementContext, mergedResult);

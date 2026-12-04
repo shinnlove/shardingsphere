@@ -46,25 +46,34 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 
 /**
+ * 将 Proxy 的启动配置转换成内核参数并发布 ContextManager。前端请求通过 ProxyContext 取得同一份运行上下文。
  * Bootstrap initializer.
  */
 public final class BootstrapInitializer {
     
     /**
+     * 在发布 ProxyContext 后初始化后端执行环境，并从已构建的上下文中确定对外版本。
      * Initialize.
      *
-     * @param loadResult proxy configuration load result
-     * @param port proxy port
-     * @throws SQLException SQL exception
+     * @param loadResult 加载结果 (proxy configuration load result)
+     * @param port 端口号 (proxy port)
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求 (SQL exception)
      */
     public void init(final ProxyConfigurationLoadResult loadResult, final int port) throws SQLException {
         ProxyConfiguration proxyConfig = createProxyConfiguration(loadResult);
         ContextManager contextManager = createContextManager(proxyConfig, loadResult.getModeConfiguration(), port);
+        // 元数据和规则构建成功后统一发布，前端会话从这里取得运行上下文。
         ProxyContext.init(contextManager);
         BackendExecutorContext.getInstance().init();
         ShardingSphereProxyVersion.setVersion(contextManager);
     }
     
+    /**
+     * 处理 {@code createProxyConfiguration} 时使用 {@link DataSourceGeneratedDatabaseConfiguration}、{@link ProxyGlobalConfiguration}.
+     *
+     * @param loadResult 加载结果
+     * @return {@code ProxyConfiguration} 类型的结果
+     */
     private ProxyConfiguration createProxyConfiguration(final ProxyConfigurationLoadResult loadResult) {
         boolean isInstanceConnectionEnabled = (boolean) loadResult.getProperties().getOrDefault(TemporaryConfigurationPropertyKey.INSTANCE_CONNECTION_ENABLED.getKey(), Boolean.FALSE);
         Map<String, DatabaseConfiguration> databaseConfigs = new LinkedHashMap<>(loadResult.getDatabaseConfigurations().size(), 1F);
@@ -77,6 +86,15 @@ public final class BootstrapInitializer {
         return new ProxyConfiguration(databaseConfigs, globalConfig);
     }
     
+    /**
+     * 将所有逻辑库配置与全局数据源、规则汇总为一次构建请求，由运行模式选择上下文构建器.
+     *
+     * @param proxyConfig proxy config
+     * @param modeConfig 运行模式配置
+     * @param port 端口号
+     * @return 实例运行上下文
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     private ContextManager createContextManager(final ProxyConfiguration proxyConfig, final ModeConfiguration modeConfig, final int port) throws SQLException {
         InstanceMetaData instanceMetaData = TypedSPILoader.getService(InstanceMetaDataBuilder.class, "Proxy").build(port, "");
         ContextManagerBuilderParameter param = new ContextManagerBuilderParameter(modeConfig, proxyConfig.getDatabaseConfigurations(), proxyConfig.getGlobalConfiguration().getDataSources(),

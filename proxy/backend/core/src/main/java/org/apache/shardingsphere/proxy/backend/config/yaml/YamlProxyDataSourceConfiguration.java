@@ -24,6 +24,7 @@ import org.apache.shardingsphere.infra.util.yaml.YamlConfiguration;
 import java.util.Properties;
 
 /**
+ * 保存 {@code ProxyDataSource} 的 YAML 配置形态。
  * YAML data source configuration for ShardingSphere-Proxy.
  */
 @Getter

@@ -22,6 +22,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.Expr
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.pagination.ExpressionPaginationValueSegment;
 
 /**
+ * SQL 解析中的{@code ExpressionLimitValueSegment}，保存表达式。
  * Limit value segment for expression.
  */
 @Getter

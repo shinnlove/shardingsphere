@@ -24,20 +24,36 @@ import org.apache.shardingsphere.sqltranslator.constant.SQLTranslatorOrder;
 import java.util.Properties;
 
 /**
+ * 通过 {@link DefaultGlobalRuleConfigurationBuilder} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code SQLTranslatorRuleBuilder.class}。
  * Default SQL translator rule configuration builder.
  */
 public final class DefaultSQLTranslatorRuleConfigurationBuilder implements DefaultGlobalRuleConfigurationBuilder<SQLTranslatorRuleConfiguration, SQLTranslatorRuleBuilder> {
     
+    /**
+     * 在处理过程中构造 {@link SQLTranslatorRuleConfiguration}.
+     *
+     * @see org.apache.shardingsphere.infra.rule.builder.DefaultRuleConfigurationBuilder#build
+     */
     @Override
     public SQLTranslatorRuleConfiguration build() {
         return new SQLTranslatorRuleConfiguration(null, new Properties(), true);
     }
     
+    /**
+     * 排序值为 {@code SQLTranslatorOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return SQLTranslatorOrder.ORDER;
     }
     
+    /**
+     * 匹配的目标类型为 {@code SQLTranslatorRuleBuilder.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<SQLTranslatorRuleBuilder> getTypeClass() {
         return SQLTranslatorRuleBuilder.class;

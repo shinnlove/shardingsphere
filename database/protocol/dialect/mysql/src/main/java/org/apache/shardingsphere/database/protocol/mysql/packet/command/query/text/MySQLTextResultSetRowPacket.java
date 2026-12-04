@@ -43,6 +43,7 @@ import java.util.Collection;
 import java.util.Locale;
 
 /**
+ * 表示 {@code MySQLTextResultSetRow} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * Text result set row packet for MySQL.
  *
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/page_protocol_com_query_response_text_resultset_row.html">Text Resultset Row</a>
@@ -55,6 +56,12 @@ public final class MySQLTextResultSetRowPacket extends MySQLPacket {
     
     private final Collection<Object> data;
     
+    /**
+     * 由 {@code new ArrayList<>(columnCount)} 初始化 {@code data}.
+     *
+     * @param payload 协议负载
+     * @param columnCount 列数量
+     */
     public MySQLTextResultSetRowPacket(final MySQLPacketPayload payload, final int columnCount) {
         data = new ArrayList<>(columnCount);
         for (int i = 0; i < columnCount; i++) {
@@ -62,6 +69,11 @@ public final class MySQLTextResultSetRowPacket extends MySQLPacket {
         }
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final MySQLPacketPayload payload) {
         for (Object each : data) {
@@ -97,6 +109,13 @@ public final class MySQLTextResultSetRowPacket extends MySQLPacket {
         }
     }
     
+    /**
+     * 异常分支抛出 {@code UnknownSQLException}.
+     *
+     * @param value 值
+     * @return {@code byte[]} 类型的结果
+     * @throws UnknownSQLException 命中方法体中的异常分支
+     */
     private byte[] readBlob(final Blob value) {
         try (InputStream inputStream = value.getBinaryStream()) {
             return ByteStreams.toByteArray(inputStream);
@@ -105,6 +124,13 @@ public final class MySQLTextResultSetRowPacket extends MySQLPacket {
         }
     }
     
+    /**
+     * 异常分支抛出 {@code UnknownSQLException}.
+     *
+     * @param value 值
+     * @return {@code String} 类型的结果
+     * @throws UnknownSQLException 命中方法体中的异常分支
+     */
     private String readClob(final Clob value) {
         try (Reader reader = value.getCharacterStream()) {
             return CharStreams.toString(reader);
@@ -113,6 +139,12 @@ public final class MySQLTextResultSetRowPacket extends MySQLPacket {
         }
     }
     
+    /**
+     * 为 {@link #writeDataIntoPayload} 计算所需结果，返回路径使用 {@code result.toString()}.
+     *
+     * @param value 值
+     * @return {@code String} 类型的结果
+     */
     @HighFrequencyInvocation
     private String formatLocalDateTime(final LocalDateTime value) {
         int year = value.getYear();
@@ -136,6 +168,12 @@ public final class MySQLTextResultSetRowPacket extends MySQLPacket {
         return result.toString();
     }
     
+    /**
+     * 为 {@link #formatLocalDateTime} 计算所需结果，返回路径使用 {@code new String(result, 0, length)}.
+     *
+     * @param value 值
+     * @return {@code String} 类型的结果
+     */
     private String formatLocalDateTimeWithAsciiDigits(final LocalDateTime value) {
         char[] result = "0000-00-00 00:00:00.000000".toCharArray();
         writeDigits(result, 0, 4, value.getYear());
@@ -156,6 +194,14 @@ public final class MySQLTextResultSetRowPacket extends MySQLPacket {
         return new String(result, 0, length);
     }
     
+    /**
+     * 上层入口见 {@link #formatLocalDateTimeWithAsciiDigits}.
+     *
+     * @param target 目标
+     * @param offset 偏移量
+     * @param length 长度
+     * @param value 值
+     */
     private void writeDigits(final char[] target, final int offset, final int length, final int value) {
         int remaining = value;
         for (int i = offset + length - 1; i >= offset; i--) {
@@ -164,6 +210,12 @@ public final class MySQLTextResultSetRowPacket extends MySQLPacket {
         }
     }
     
+    /**
+     * 为 {@link #writeDataIntoPayload} 计算所需结果，返回路径使用 {@code result.toString()}.
+     *
+     * @param value 值
+     * @return {@code String} 类型的结果
+     */
     private String formatLocalTime(final LocalTime value) {
         int nanos = value.getNano();
         if (0 == nanos) {
@@ -182,6 +234,12 @@ public final class MySQLTextResultSetRowPacket extends MySQLPacket {
         return result.toString();
     }
     
+    /**
+     * 为 {@link #writeDataIntoPayload} 计算所需结果，返回路径使用 {@code result.append(millisecondsText, 0, endIndex).toString()}.
+     *
+     * @param value 值
+     * @return {@code String} 类型的结果
+     */
     private String formatTime(final Time value) {
         int milliseconds = (int) Math.floorMod(value.getTime(), 1000L);
         if (0 == milliseconds) {

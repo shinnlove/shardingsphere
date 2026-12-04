@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.infra.exception.generic.UnsupportedSQLOperationException;
 
 /**
+ * 枚举 数据库线协议中的{@code FirebirdValueFormat} 取值。
  * Firebird value format.
  */
 @RequiredArgsConstructor
@@ -43,9 +44,10 @@ public enum FirebirdValueFormat {
     private final int code;
     
     /**
+     * 异常分支抛出 {@code UnsupportedSQLOperationException}。
      * Value of.
      *
-     * @param code format code
+     * @param code 编码 (format code)
      * @return Firebird value format
      * @throws UnsupportedSQLOperationException unsupported SQL operation exception
      */

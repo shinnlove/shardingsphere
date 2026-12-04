@@ -22,6 +22,7 @@ import org.apache.shardingsphere.data.pipeline.spi.JdbcQueryPropertiesExtension;
 import java.util.Properties;
 
 /**
+ * 通过 {@link JdbcQueryPropertiesExtension} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "openGauss"}。
  * JDBC query properties extension of openGauss.
  */
 public final class OpenGaussJdbcQueryPropertiesExtension implements JdbcQueryPropertiesExtension {
@@ -33,11 +34,21 @@ public final class OpenGaussJdbcQueryPropertiesExtension implements JdbcQueryPro
         queryProps.setProperty("bitToString", Boolean.TRUE.toString());
     }
     
+    /**
+     * 将调用交给 {@code props.putAll}.
+     *
+     * @see JdbcQueryPropertiesExtension#extendQueryProperties
+     */
     @Override
     public void extendQueryProperties(final Properties props) {
         props.putAll(queryProps);
     }
     
+    /**
+     * 适用的数据库方言为 {@code "openGauss"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "openGauss";

@@ -27,6 +27,7 @@ import org.apache.shardingsphere.data.pipeline.core.task.runner.PipelineTasksRun
 import java.sql.SQLException;
 
 /**
+ * 定义 数据管道中的{@code DistributedPipelineJobExecutorCallback} 契约。
  * Distributed pipeline job executor callback.
  * 
  * @param <T> type of pipeline job configuration
@@ -36,11 +37,12 @@ import java.sql.SQLException;
 public interface DistributedPipelineJobExecutorCallback<T extends PipelineJobConfiguration, I extends PipelineJobItemContext, P extends PipelineJobItemProgress> {
     
     /**
+     * 构建作业分片上下文。
      * Build job item context.
      *
-     * @param jobConfig job configuration
-     * @param shardingItem sharding item
-     * @param jobItemProgress job item progress
+     * @param jobConfig 作业配置 (job configuration)
+     * @param shardingItem 分片条目 (sharding item)
+     * @param jobItemProgress 作业分片进度 (job item progress)
      * @param jobProcessContext job process context
      * @param dataSourceManager pipeline data source manager
      * @return built job item context

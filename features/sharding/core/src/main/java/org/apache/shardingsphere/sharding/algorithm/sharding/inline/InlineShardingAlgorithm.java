@@ -34,6 +34,7 @@ import java.util.Optional;
 import java.util.Properties;
 
 /**
+ * 根据配置的行表达式计算精确分片目标。范围查询受 allow-range-query-with-inline-sharding 控制，启用时返回候选目标集供上层扫描。
  * Inline sharding algorithm.
  */
 public final class InlineShardingAlgorithm implements StandardShardingAlgorithm<Comparable<?>> {
@@ -46,12 +47,24 @@ public final class InlineShardingAlgorithm implements StandardShardingAlgorithm<
     
     private boolean allowRangeQuery;
     
+    /**
+     * 从配置属性初始化本实现需要的运行参数.
+     *
+     * @param props 配置属性
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#init
+     */
     @Override
     public void init(final Properties props) {
         algorithmExpression = getAlgorithmExpression(props);
         allowRangeQuery = isAllowRangeQuery(props);
     }
     
+    /**
+     * 取得算法表达式.
+     *
+     * @param props 配置属性
+     * @return 算法表达式
+     */
     private String getAlgorithmExpression(final Properties props) {
         String expression = props.getProperty(ALGORITHM_EXPRESSION_KEY);
         ShardingSpherePreconditions.checkNotEmpty(expression, () -> new AlgorithmInitializationException(this, "Inline sharding algorithm expression cannot be null or empty"));
@@ -62,6 +75,12 @@ public final class InlineShardingAlgorithm implements StandardShardingAlgorithm<
         return Boolean.parseBoolean(props.getOrDefault(ALLOW_RANGE_QUERY_KEY, Boolean.FALSE.toString()).toString());
     }
     
+    /**
+     * 根据精确分片值计算命中的目标名称.
+     *
+     * @param availableTargetNames 算法可选择的目标名
+     * @param shardingValue 传给策略的分片值
+     */
     @Override
     public String doSharding(final Collection<String> availableTargetNames, final PreciseShardingValue<Comparable<?>> shardingValue) {
         ShardingSpherePreconditions.checkNotNull(shardingValue.getValue(), NullShardingValueException::new);
@@ -74,6 +93,12 @@ public final class InlineShardingAlgorithm implements StandardShardingAlgorithm<
         }
     }
     
+    /**
+     * 为给定分片范围选择候选目标，是否支持范围取决于具体算法.
+     *
+     * @param availableTargetNames 算法可选择的目标名
+     * @param shardingValue 传给策略的分片值
+     */
     @Override
     public Collection<String> doSharding(final Collection<String> availableTargetNames, final RangeShardingValue<Comparable<?>> shardingValue) {
         ShardingSpherePreconditions.checkState(allowRangeQuery,
@@ -81,11 +106,22 @@ public final class InlineShardingAlgorithm implements StandardShardingAlgorithm<
         return availableTargetNames;
     }
     
+    /**
+     * 此方法实现 {@link org.apache.shardingsphere.sharding.spi.ShardingAlgorithm#getAlgorithmStructure} 定义的契约.
+     *
+     * @param dataNodePrefix 实际数据节点前缀
+     * @param shardingColumn 分片列
+     */
     @Override
     public Optional<String> getAlgorithmStructure(final String dataNodePrefix, final String shardingColumn) {
         return Optional.of(algorithmExpression.replaceFirst(dataNodePrefix, "").replaceFirst(shardingColumn, "").replaceAll(" ", ""));
     }
     
+    /**
+     * 此实现的类型标识为 {@code "INLINE"}.
+     *
+     * @see org.apache.shardingsphere.infra.algorithm.core.ShardingSphereAlgorithm#getType
+     */
     @Override
     public String getType() {
         return "INLINE";

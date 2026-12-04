@@ -20,15 +20,26 @@ package org.apache.shardingsphere.database.protocol.mysql.packet.command.query.b
 import org.apache.shardingsphere.database.protocol.mysql.payload.MySQLPacketPayload;
 
 /**
+ * 由 {@link MySQLBinaryProtocolValueFactory#setStringLenencBinaryProtocolValue} 构造。调用方可通过 {@link MySQLBinaryProtocolValue} 的契约使用该实现。
  * Binary protocol value for string lenenc for MySQL.
  */
 public final class MySQLStringLenencBinaryProtocolValue implements MySQLBinaryProtocolValue {
     
+    /**
+     * 取 {@code payload.readStringLenenc} 的返回值作为本次调用结果.
+     *
+     * @see MySQLBinaryProtocolValue#read
+     */
     @Override
     public Object read(final MySQLPacketPayload payload, final boolean unsigned) {
         return payload.readStringLenenc();
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see MySQLBinaryProtocolValue#write
+     */
     @Override
     public void write(final MySQLPacketPayload payload, final Object value) {
         if (value instanceof byte[]) {

@@ -36,6 +36,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.Iden
 import java.util.Optional;
 
 /**
+ * SQL 绑定中的{@code ColumnProjection}，保存限定该名称的对象、名称、{@code alias}。
  * Common projection.
  */
 @RequiredArgsConstructor
@@ -58,6 +59,7 @@ public final class ColumnProjection implements Projection {
     
     private final ColumnSegmentBoundInfo columnBoundInfo;
     
+    /** 结果列标签.  */
     private String columnLabel;
     
     private String columnName;
@@ -76,6 +78,18 @@ public final class ColumnProjection implements Projection {
         this(owner, name, alias, databaseType, leftParentheses, rightParentheses, null);
     }
     
+    /**
+     * 构造时同时保存限定该名称的对象与名称.
+     *
+     * @param owner 限定该名称的对象
+     * @param name 名称
+     * @param alias 别名
+     * @param databaseType 数据库方言类型
+     * @param leftParentheses left parentheses
+     * @param rightParentheses right parentheses
+     * @param columnBoundInfo 列绑定后的信息
+     * @param initColumnNameAndLabel 初始化列名和标签
+     */
     public ColumnProjection(final IdentifierValue owner, final IdentifierValue name, final IdentifierValue alias, final DatabaseType databaseType, final ParenthesesSegment leftParentheses,
                             final ParenthesesSegment rightParentheses, final ColumnSegmentBoundInfo columnBoundInfo, final boolean initColumnNameAndLabel) {
         this.owner = owner;
@@ -92,6 +106,7 @@ public final class ColumnProjection implements Projection {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get owner.
      *
      * @return owner
@@ -101,6 +116,7 @@ public final class ColumnProjection implements Projection {
     }
     
     /**
+     * 取得原始表。
      * Get original table.
      *
      * @return original table
@@ -116,6 +132,7 @@ public final class ColumnProjection implements Projection {
     }
     
     /**
+     * 取得原始列。
      * Get original column.
      *
      * @return original column
@@ -126,6 +143,7 @@ public final class ColumnProjection implements Projection {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get left parentheses.
      *
      * @return left parentheses
@@ -135,6 +153,7 @@ public final class ColumnProjection implements Projection {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get right parentheses.
      *
      * @return right parentheses
@@ -143,32 +162,66 @@ public final class ColumnProjection implements Projection {
         return Optional.ofNullable(rightParentheses);
     }
     
+    /**
+     * 取得列名.
+     *
+     * @see Projection#getColumnName
+     */
     @Override
     public String getColumnName() {
         return null == columnName ? createColumnName(name, databaseType) : columnName;
     }
     
+    /**
+     * 取得结果列标签.
+     *
+     * @see Projection#getColumnLabel
+     */
     @Override
     public String getColumnLabel() {
         return null == columnLabel ? createColumnLabel(name, databaseType) : columnLabel;
     }
     
+    /**
+     * 创建列名.构造过程使用 {@link ProjectionIdentifierExtractEngine}.
+     *
+     * @param name 名称
+     * @param databaseType 数据库方言类型
+     * @return {@code String} 类型的结果
+     */
     private String createColumnName(final IdentifierValue name, final DatabaseType databaseType) {
         ProjectionIdentifierExtractEngine extractEngine = new ProjectionIdentifierExtractEngine(databaseType);
         DialectColumnOption columnOption = new DatabaseTypeRegistry(databaseType).getDialectDatabaseMetaData().getColumnOption();
         return columnOption.isColumnNameEqualsLabelInColumnProjection() ? getColumnLabel() : extractEngine.getIdentifierValue(name);
     }
     
+    /**
+     * 创建列标签.构造过程使用 {@link ProjectionIdentifierExtractEngine}.
+     *
+     * @param name 名称
+     * @param databaseType 数据库方言类型
+     * @return {@code String} 类型的结果
+     */
     private String createColumnLabel(final IdentifierValue name, final DatabaseType databaseType) {
         ProjectionIdentifierExtractEngine extractEngine = new ProjectionIdentifierExtractEngine(databaseType);
         return getAlias().map(extractEngine::getIdentifierValue).orElseGet(() -> extractEngine.getIdentifierValue(name));
     }
     
+    /**
+     * 取得表达式.
+     *
+     * @see Projection#getExpression
+     */
     @Override
     public String getExpression() {
         return null == owner ? name.getValue() : owner.getValue() + "." + name.getValue();
     }
     
+    /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果.
+     *
+     * @see Projection#getAlias
+     */
     @Override
     public Optional<IdentifierValue> getAlias() {
         return Optional.ofNullable(alias);

@@ -34,21 +34,34 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.rewrite.token.generator.impl.ShardingIndexTokenGenerator#generateSQLTokens} 构造。调用方可通过 {@link SQLToken} 的契约使用该实现。
  * Index token.
  */
 public final class IndexToken extends SQLToken implements Substitutable, RouteUnitAware {
     
+    /** 片段结束位置.  */
     @Getter
     private final int stopIndex;
     
     private final IdentifierValue identifier;
     
+    /** 已绑定的语句上下文.  */
     private final SQLStatementContext sqlStatementContext;
     
     private final ShardingRule rule;
     
     private final ShardingSphereSchema schema;
     
+    /**
+     * 构造时同时保存片段结束位置与标识符.
+     *
+     * @param startIndex 片段起始位置
+     * @param stopIndex 片段结束位置
+     * @param identifier 标识符
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param shardingRule 运行时分片规则
+     * @param schema Schema
+     */
     public IndexToken(final int startIndex, final int stopIndex, final IdentifierValue identifier,
                       final SQLStatementContext sqlStatementContext, final ShardingRule shardingRule, final ShardingSphereSchema schema) {
         super(startIndex);
@@ -59,6 +72,9 @@ public final class IndexToken extends SQLToken implements Substitutable, RouteUn
         this.schema = schema;
     }
     
+    /**
+     * 此方法实现 {@link RouteUnitAware#toString} 定义的契约.
+     */
     @Override
     public String toString(final RouteUnit routeUnit) {
         String quotedIndexName = identifier.getQuoteCharacter().wrap(getIndexValue(routeUnit));
@@ -69,6 +85,12 @@ public final class IndexToken extends SQLToken implements Substitutable, RouteUn
         return sqlStatementContext.getSqlStatement() instanceof CreateIndexStatement && null == ((CreateIndexStatement) sqlStatementContext.getSqlStatement()).getIndex();
     }
     
+    /**
+     * 取得索引值.
+     *
+     * @param routeUnit 一个目标数据源及其表映射
+     * @return 索引值
+     */
     private String getIndexValue(final RouteUnit routeUnit) {
         Optional<String> logicTableName = findLogicTableNameFromMetaData(identifier.getValue());
         if (logicTableName.isPresent() && !rule.isShardingTable(logicTableName.get())) {
@@ -79,6 +101,12 @@ public final class IndexToken extends SQLToken implements Substitutable, RouteUn
         return IndexMetaDataUtils.getActualIndexName(identifier.getValue(), actualTableName, sqlStatementContext.getSqlStatement().getDatabaseType());
     }
     
+    /**
+     * 为 {@link #getIndexValue} 计算所需结果，返回路径使用 {@code Optional.empty()}.
+     *
+     * @param logicIndexName 逻辑索引名称
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<String> findLogicTableNameFromMetaData(final String logicIndexName) {
         for (ShardingSphereTable each : schema.getAllTables()) {
             if (each.containsIndex(logicIndexName)) {

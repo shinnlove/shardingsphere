@@ -24,6 +24,7 @@ import org.apache.shardingsphere.mode.node.path.engine.searcher.NodePathPattern;
 import org.apache.shardingsphere.mode.node.path.engine.searcher.NodePathSearchCriteria;
 
 /**
+ * 运行模式与元数据治理中的{@code TableCoordinatorTypeNodePath}，保存{@code tableCoordinatorPath}、{@code qualifiedTableName}、{@code coordinatorType}。
  * Table coordinator type node path.
  */
 @NodePathEntity("${tableCoordinatorPath}/${coordinatorType}")
@@ -36,6 +37,12 @@ public final class TableCoordinatorTypeNodePath implements NodePath {
     
     private final String coordinatorType;
     
+    /**
+     * 初始化 {@code tableCoordinatorPath}，由 {@code TableCoordinatorNodePath} 承担该对象内的相应职责.
+     *
+     * @param qualifiedTableName qualified table name
+     * @param coordinatorType coordinator type
+     */
     public TableCoordinatorTypeNodePath(final String qualifiedTableName, final String coordinatorType) {
         tableCoordinatorPath = new TableCoordinatorNodePath(qualifiedTableName);
         this.qualifiedTableName = qualifiedTableName;

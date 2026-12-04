@@ -23,6 +23,7 @@ import org.apache.shardingsphere.infra.executor.sql.execute.result.query.QueryRe
 import org.apache.shardingsphere.infra.executor.sql.execute.result.query.QueryResultMetaData;
 
 /**
+ * 物理 SQL 执行中的{@code AbstractStreamQueryResult}，保存元数据。
  * Abstract stream query result.
  */
 @RequiredArgsConstructor

@@ -21,6 +21,7 @@ import org.apache.shardingsphere.mcp.support.database.tool.request.SQLExecutionR
 import org.apache.shardingsphere.mcp.support.database.tool.result.SQLExecutionResult;
 
 /**
+ * 定义 MCP 服务中的{@code MCPFeatureExecutionFacade} 契约。
  * MCP feature execution facade.
  */
 public interface MCPFeatureExecutionFacade {

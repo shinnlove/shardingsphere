@@ -28,11 +28,18 @@ import org.apache.shardingsphere.sharding.rewrite.token.pojo.RowCountToken;
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.pagination.NumberLiteralPaginationValueSegment;
 
 /**
+ * 在 SQL 文本中生成物理查询所需的分页行数 token。占位符分页还要查看 ShardingPaginationParameterRewriter 的参数替换。
  * Sharding row count token generator.
  */
 @HighFrequencyInvocation
 public final class ShardingRowCountTokenGenerator implements OptionalSQLTokenGenerator<SelectStatementContext>, IgnoreForSingleRoute {
     
+    /**
+     * 判定当前语句片段是否需要生成本类负责的改写标记.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @see org.apache.shardingsphere.infra.rewrite.sql.token.common.generator.SQLTokenGenerator#isGenerateSQLToken
+     */
     @Override
     public boolean isGenerateSQLToken(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext instanceof SelectStatementContext
@@ -40,6 +47,12 @@ public final class ShardingRowCountTokenGenerator implements OptionalSQLTokenGen
                 && ((SelectStatementContext) sqlStatementContext).getPaginationContext().getRowCountSegment().get() instanceof NumberLiteralPaginationValueSegment;
     }
     
+    /**
+     * 生成改写标记.
+     *
+     * @param selectStatementContext 选择语句上下文
+     * @see OptionalSQLTokenGenerator#generateSQLToken
+     */
     @Override
     public RowCountToken generateSQLToken(final SelectStatementContext selectStatementContext) {
         PaginationContext pagination = selectStatementContext.getPaginationContext();

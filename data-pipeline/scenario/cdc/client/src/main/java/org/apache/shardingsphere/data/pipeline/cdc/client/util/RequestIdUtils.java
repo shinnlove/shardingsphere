@@ -23,12 +23,14 @@ import lombok.NoArgsConstructor;
 import java.util.UUID;
 
 /**
+ * 从 {@link #generateRequestId} 可进入数据管道的处理逻辑。
  * Request ID utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class RequestIdUtils {
     
     /**
+     * 生成请求标识。
      * Generate request ID.
      *
      * @return request ID.

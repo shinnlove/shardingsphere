@@ -35,6 +35,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
+ * 从 {@link #isCommonSystemTable} 可进入该类型的处理逻辑。
  * System schema manager.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -76,11 +77,12 @@ public final class SystemSchemaManager {
     }
     
     /**
+     * 判断是否满足 {@code isSystemTable} 的条件，具体匹配项见本方法的分支.
      * Judge whether the current table is system table.
      *
-     * @param databaseType database type
-     * @param schema schema
-     * @param tableName table name
+     * @param databaseType 数据库方言类型 (database type)
+     * @param schema Schema (schema)
+     * @param tableName 表名 (table name)
      * @return is system table or not
      */
     public static boolean isSystemTable(final String databaseType, final String schema, final String tableName) {
@@ -89,11 +91,12 @@ public final class SystemSchemaManager {
     }
     
     /**
+     * 判断是否满足 {@code isSystemTable} 的条件，具体匹配项见本方法的分支.
      * Judge whether the current table is system table.
      *
-     * @param databaseType database type
-     * @param schema schema
-     * @param tableNames table names
+     * @param databaseType 数据库方言类型 (database type)
+     * @param schema Schema (schema)
+     * @param tableNames 参与语句的表名集合 (table names)
      * @return is system table or not
      */
     public static boolean isSystemTable(final String databaseType, final String schema, final Collection<String> tableNames) {
@@ -106,10 +109,11 @@ public final class SystemSchemaManager {
     }
     
     /**
+     * 取得表集合。
      * Get tables.
      *
-     * @param databaseType database type
-     * @param schema schema
+     * @param databaseType 数据库方言类型 (database type)
+     * @param schema Schema (schema)
      * @return optional tables
      */
     public static Collection<String> getTables(final String databaseType, final String schema) {
@@ -133,6 +137,12 @@ public final class SystemSchemaManager {
         return result;
     }
     
+    /**
+     * 结果有值时返回 {@code result}.
+     *
+     * @param databaseType 数据库方言类型
+     * @return {@code DialectSystemSchemaManager} 类型的结果
+     */
     private static DialectSystemSchemaManager getDialectSystemSchemaManager(final String databaseType) {
         DialectSystemSchemaManager result = DATABASE_TYPE_AND_SYSTEM_SCHEMA_MANAGER_MAP.get(databaseType);
         if (null != result) {

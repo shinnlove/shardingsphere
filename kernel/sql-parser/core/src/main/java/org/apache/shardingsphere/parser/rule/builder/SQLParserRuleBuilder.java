@@ -27,20 +27,36 @@ import org.apache.shardingsphere.parser.rule.SQLParserRule;
 import java.util.Collection;
 
 /**
+ * 通过 {@link GlobalRuleBuilder} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code SQLParserRuleConfiguration.class}。
  * SQL parser rule builder.
  */
 public final class SQLParserRuleBuilder implements GlobalRuleBuilder<SQLParserRuleConfiguration> {
     
+    /**
+     * 创建 {@link SQLParserRule} 作为返回值.
+     *
+     * @see GlobalRuleBuilder#build
+     */
     @Override
     public SQLParserRule build(final SQLParserRuleConfiguration ruleConfig, final Collection<ShardingSphereDatabase> databases, final ConfigurationProperties props) {
         return new SQLParserRule(ruleConfig);
     }
     
+    /**
+     * 排序值为 {@code SQLParserOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return SQLParserOrder.ORDER;
     }
     
+    /**
+     * 匹配的目标类型为 {@code SQLParserRuleConfiguration.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<SQLParserRuleConfiguration> getTypeClass() {
         return SQLParserRuleConfiguration.class;

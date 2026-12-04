@@ -20,12 +20,18 @@ package org.apache.shardingsphere.data.pipeline.cdc.sink.socket.exception;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 在 数据管道 路径上报告 {@code StreamDatabaseNotFound} 错误。可从 {@link org.apache.shardingsphere.data.pipeline.cdc.sink.socket.handler.CDCBackendHandler#streamData} 的构造位置查看触发条件。
  * Stream database not found exception.
  */
 public final class StreamDatabaseNotFoundException extends PipelineCDCException {
     
     private static final long serialVersionUID = -1064162731346147038L;
     
+    /**
+     * 以 {@code XOpenSQLState.NOT_FOUND} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param database 数据库
+     */
     public StreamDatabaseNotFoundException(final String database) {
         super(XOpenSQLState.NOT_FOUND, 1, String.format("Database '%s' does not exist.", database));
     }

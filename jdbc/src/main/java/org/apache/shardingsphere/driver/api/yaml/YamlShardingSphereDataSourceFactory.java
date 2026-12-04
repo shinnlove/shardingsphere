@@ -44,27 +44,37 @@ import java.util.Map;
 import java.util.Properties;
 
 /**
+ * 将 JDBC 的 YAML 输入转换成数据源与规则。文件和字节数组入口汇入相同的配置对象处理路径。调用方提供 DataSource 时沿用传入的连接池。
  * ShardingSphere data source factory for YAML.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class YamlShardingSphereDataSourceFactory {
     
     /**
+     * 创建数据源。
      * Create ShardingSphere data source.
      *
-     * @param yamlFile YAML file for rule configurations
-     * @return ShardingSphere data source
-     * @throws SQLException SQL exception
-     * @throws IOException IO exception
+     * @param yamlFile YAML 配置文件 (YAML file for rule configurations)
+     * @return 数据源 (ShardingSphere data source)
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求 (SQL exception)
+     * @throws IOException 配置或底层 I/O 操作失败 (IO exception)
      */
     public static DataSource createDataSource(final File yamlFile) throws SQLException, IOException {
         return createDataSource(YamlEngine.unmarshal(yamlFile, YamlJDBCConfiguration.class));
     }
     
+    /**
+     * 由 YAML 中的数据源属性创建连接池，将规则转换为 Java 配置，最后交给 {@link ShardingSphereDataSourceFactory}.
+     *
+     * @param jdbcConfig jdbc config
+     * @return 数据源
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     private static DataSource createDataSource(final YamlJDBCConfiguration jdbcConfig) throws SQLException {
         String databaseName = jdbcConfig.getDatabaseName();
         ModeConfiguration modeConfig = null == jdbcConfig.getMode() ? null : new YamlModeConfigurationSwapper().swapToObject(jdbcConfig.getMode());
         jdbcConfig.rebuild();
+        // 将带标签的 YAML 规则转换成 Java 配置；算法和实际分片表要到运行时规则构建阶段才会产生。
         Collection<RuleConfiguration> ruleConfigs = new YamlRuleConfigurationSwapperEngine().swapToRuleConfigurations(jdbcConfig.getRules());
         Map<String, DataSourcePoolProperties> dataSourcePoolPropsMap = new YamlDataSourceConfigurationSwapper().getDataSourcePoolPropertiesMap(jdbcConfig.getDataSources());
         Properties props = jdbcConfig.getProps();
@@ -73,34 +83,45 @@ public final class YamlShardingSphereDataSourceFactory {
     }
     
     /**
+     * 创建数据源。
      * Create ShardingSphere data source.
      *
-     * @param yamlBytes YAML bytes for rule configurations
-     * @return ShardingSphere data source
-     * @throws SQLException SQL exception
-     * @throws IOException IO exception
+     * @param yamlBytes YAML 配置内容 (YAML bytes for rule configurations)
+     * @return 数据源 (ShardingSphere data source)
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求 (SQL exception)
+     * @throws IOException 配置或底层 I/O 操作失败 (IO exception)
      */
     public static DataSource createDataSource(final byte[] yamlBytes) throws SQLException, IOException {
         return createDataSource(YamlEngine.unmarshal(yamlBytes, YamlJDBCConfiguration.class));
     }
     
     /**
+     * 创建数据源。
      * Create ShardingSphere data source.
      *
-     * @param dataSourceMap data source map
-     * @param yamlFile YAML file for rule configurations
-     * @return ShardingSphere data source
-     * @throws SQLException SQL exception
-     * @throws IOException IO exception
+     * @param dataSourceMap 按名称索引的数据源 (data source map)
+     * @param yamlFile YAML 配置文件 (YAML file for rule configurations)
+     * @return 数据源 (ShardingSphere data source)
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求 (SQL exception)
+     * @throws IOException 配置或底层 I/O 操作失败 (IO exception)
      */
     public static DataSource createDataSource(final Map<String, DataSource> dataSourceMap, final File yamlFile) throws SQLException, IOException {
         return createDataSource(dataSourceMap, YamlEngine.unmarshal(yamlFile, YamlJDBCConfiguration.class));
     }
     
+    /**
+     * 创建数据源.构造过程使用 {@link YamlModeConfigurationSwapper}.
+     *
+     * @param dataSourceMap 按名称索引的数据源
+     * @param jdbcConfig jdbc config
+     * @return 数据源
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     private static DataSource createDataSource(final Map<String, DataSource> dataSourceMap, final YamlJDBCConfiguration jdbcConfig) throws SQLException {
         String databaseName = jdbcConfig.getDatabaseName();
         ModeConfiguration modeConfig = null == jdbcConfig.getMode() ? null : new YamlModeConfigurationSwapper().swapToObject(jdbcConfig.getMode());
         jdbcConfig.rebuild();
+        // 将带标签的 YAML 规则转换成 Java 配置；算法和实际分片表要到运行时规则构建阶段才会产生。
         Collection<RuleConfiguration> ruleConfigs = new YamlRuleConfigurationSwapperEngine().swapToRuleConfigurations(jdbcConfig.getRules());
         Properties props = jdbcConfig.getProps();
         DatabaseNameValidator.validate(databaseName);
@@ -108,18 +129,27 @@ public final class YamlShardingSphereDataSourceFactory {
     }
     
     /**
+     * 创建数据源。
      * Create ShardingSphere data source.
      *
-     * @param dataSource data source
-     * @param yamlFile YAML file for rule configurations
-     * @return ShardingSphere data source
-     * @throws SQLException SQL exception
-     * @throws IOException IO exception
+     * @param dataSource 数据源 (data source)
+     * @param yamlFile YAML 配置文件 (YAML file for rule configurations)
+     * @return 数据源 (ShardingSphere data source)
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求 (SQL exception)
+     * @throws IOException 配置或底层 I/O 操作失败 (IO exception)
      */
     public static DataSource createDataSource(final DataSource dataSource, final File yamlFile) throws SQLException, IOException {
         return createDataSource(dataSource, YamlEngine.unmarshal(yamlFile, YamlJDBCConfiguration.class));
     }
     
+    /**
+     * 创建数据源.
+     *
+     * @param dataSource 数据源
+     * @param jdbcConfig jdbc config
+     * @return 数据源
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     private static DataSource createDataSource(final DataSource dataSource, final YamlJDBCConfiguration jdbcConfig) throws SQLException {
         Map<String, DataSource> dataSourceMap = new LinkedHashMap<>(
                 Collections.singletonMap(Strings.isNullOrEmpty(jdbcConfig.getDatabaseName()) ? DefaultDatabase.LOGIC_NAME : jdbcConfig.getDatabaseName(), dataSource));
@@ -127,26 +157,28 @@ public final class YamlShardingSphereDataSourceFactory {
     }
     
     /**
+     * 创建数据源。
      * Create ShardingSphere data source.
      *
-     * @param dataSourceMap data source map
-     * @param yamlBytes YAML bytes for rule configurations
-     * @return ShardingSphere data source
-     * @throws SQLException SQL exception
-     * @throws IOException IO exception
+     * @param dataSourceMap 按名称索引的数据源 (data source map)
+     * @param yamlBytes YAML 配置内容 (YAML bytes for rule configurations)
+     * @return 数据源 (ShardingSphere data source)
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求 (SQL exception)
+     * @throws IOException 配置或底层 I/O 操作失败 (IO exception)
      */
     public static DataSource createDataSource(final Map<String, DataSource> dataSourceMap, final byte[] yamlBytes) throws SQLException, IOException {
         return createDataSource(dataSourceMap, YamlEngine.unmarshal(yamlBytes, YamlJDBCConfiguration.class));
     }
     
     /**
+     * 创建数据源。
      * Create ShardingSphere data source.
      *
-     * @param dataSource data source
-     * @param yamlBytes YAML bytes for rule configurations
-     * @return ShardingSphere data source
-     * @throws SQLException SQL exception
-     * @throws IOException IO exception
+     * @param dataSource 数据源 (data source)
+     * @param yamlBytes YAML 配置内容 (YAML bytes for rule configurations)
+     * @return 数据源 (ShardingSphere data source)
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求 (SQL exception)
+     * @throws IOException 配置或底层 I/O 操作失败 (IO exception)
      */
     public static DataSource createDataSource(final DataSource dataSource, final byte[] yamlBytes) throws SQLException, IOException {
         return createDataSource(dataSource, YamlEngine.unmarshal(yamlBytes, YamlJDBCConfiguration.class));

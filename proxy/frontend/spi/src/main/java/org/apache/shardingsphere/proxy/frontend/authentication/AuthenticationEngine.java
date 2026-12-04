@@ -22,6 +22,7 @@ import org.apache.shardingsphere.authentication.result.AuthenticationResult;
 import org.apache.shardingsphere.database.protocol.payload.PacketPayload;
 
 /**
+ * 定义 Proxy 前端协议中的{@code AuthenticationEngine} 契约。
  * Authentication engine.
  */
 public interface AuthenticationEngine {

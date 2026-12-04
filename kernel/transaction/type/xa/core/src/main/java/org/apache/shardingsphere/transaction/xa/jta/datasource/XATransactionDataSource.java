@@ -48,6 +48,7 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
+ * 由 {@link org.apache.shardingsphere.transaction.xa.XAShardingSphereTransactionManager#newXATransactionDataSource} 构造。
  * XA transaction data source.
  */
 @Slf4j
@@ -82,9 +83,10 @@ public final class XATransactionDataSource implements AutoCloseable {
     }
     
     /**
+     * 取得连接。
      * Get connection.
      *
-     * @param transactionOptionReplayCallback transaction option replay callback
+     * @param transactionOptionReplayCallback 事务选项重放语句设置及参数的回调 (transaction option replay callback)
      * @return XA transaction connection
      * @throws SQLException SQL exception
      * @throws SystemException system exception
@@ -115,6 +117,13 @@ public final class XATransactionDataSource implements AutoCloseable {
         return connection;
     }
     
+    /**
+     * 重放事务选项.
+     *
+     * @param connection 数据库连接
+     * @param transactionOptionReplayCallback 事务选项重放语句设置及参数的回调
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void replayTransactionOption(final Connection connection, final TransactionOptionReplayCallback transactionOptionReplayCallback) throws SQLException {
         try {
             transactionOptionReplayCallback.replay(connection);
@@ -124,6 +133,15 @@ public final class XATransactionDataSource implements AutoCloseable {
         }
     }
     
+    /**
+     * 处理 {@code enlistResource} 时使用 {@link SingleXAResource}.
+     *
+     * @param connection 数据库连接
+     * @param transaction 事务
+     * @throws SQLException 处理过程中抛出此异常
+     * @throws RollbackException 处理过程中抛出此异常
+     * @throws SystemException 处理过程中抛出此异常
+     */
     private void enlistResource(final Connection connection, final Transaction transaction) throws SQLException, RollbackException, SystemException {
         boolean originalAutoCommit = connection.getAutoCommit();
         XAConnection xaConnection = xaConnectionWrapper.wrap(xaDataSource, connection);
@@ -144,6 +162,15 @@ public final class XATransactionDataSource implements AutoCloseable {
         }
     }
     
+    /**
+     * 将调用交给 {@code transaction.registerSynchronization}.
+     *
+     * @param transaction 事务
+     * @param connection 数据库连接
+     * @param restoreAutoCommit restore auto commit
+     * @throws RollbackException 处理过程中抛出此异常
+     * @throws SystemException 处理过程中抛出此异常
+     */
     private void registerSynchronization(final Transaction transaction, final Connection connection, final boolean restoreAutoCommit) throws RollbackException, SystemException {
         transaction.registerSynchronization(new Synchronization() {
             
@@ -167,6 +194,9 @@ public final class XATransactionDataSource implements AutoCloseable {
         });
     }
     
+    /**
+     * 对 {@code enlistedTransactions} 执行移除对应条目操作.
+     */
     @Override
     public void close() {
         if (CONTAINER_DATASOURCE_NAMES.contains(dataSource.getClass().getSimpleName())) {

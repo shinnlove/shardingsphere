@@ -31,6 +31,7 @@ import org.apache.shardingsphere.sql.parser.engine.exception.SQLParsingException
 import org.apache.shardingsphere.sql.parser.spi.DialectSQLParserFacade;
 
 /**
+ * SQL 解析中的{@code SQLParserExecutor}，保存数据库方言类型。
  * SQL parser executor.
  */
 @RequiredArgsConstructor
@@ -39,9 +40,10 @@ public final class SQLParserExecutor {
     private final DatabaseType databaseType;
     
     /**
+     * 满足 {@code result.getRootNode() instanceof ErrorNode}时抛出 {@code SQLParsingException}。
      * Parse SQL.
      *
-     * @param sql SQL to be parsed
+     * @param sql SQL (SQL to be parsed)
      * @return parse AST node
      * @throws SQLParsingException SQL parsing exception
      */
@@ -53,6 +55,13 @@ public final class SQLParserExecutor {
         return result;
     }
     
+    /**
+     * 校验失败的分支使用 {@code SQLParsingException} 说明失败原因.
+     *
+     * @param sql SQL
+     * @return {@code ParseASTNode} 类型的结果
+     * @throws SQLParsingException 命中方法体中的异常分支
+     */
     private ParseASTNode twoPhaseParse(final String sql) {
         DialectSQLParserFacade sqlParserFacade = DatabaseTypedSPILoader.getService(DialectSQLParserFacade.class, databaseType);
         SQLParser sqlParser = SQLParserFactory.newInstance(sql, sqlParserFacade.getLexerClass(), sqlParserFacade.getParserClass());

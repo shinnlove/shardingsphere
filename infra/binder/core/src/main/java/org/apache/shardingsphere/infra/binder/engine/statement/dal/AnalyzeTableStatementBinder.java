@@ -32,10 +32,16 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
+ * 为 {@code ANALYZE TABLE} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.engine.type.DALStatementBindEngine#bind} 查看构造位置。
  * Analyze table statement binder.
  */
 public final class AnalyzeTableStatementBinder implements SQLStatementBinder<AnalyzeTableStatement> {
     
+    /**
+     * 结合绑定上下文处理 {@code ANALYZE TABLE}，为下游补齐能够从元数据取得的语义信息.
+     *
+     * @see SQLStatementBinder#bind
+     */
     @Override
     public AnalyzeTableStatement bind(final AnalyzeTableStatement sqlStatement, final SQLStatementBinderContext binderContext) {
         Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts = LinkedHashMultimap.create();
@@ -46,6 +52,13 @@ public final class AnalyzeTableStatementBinder implements SQLStatementBinder<Ana
         return copy(sqlStatement, boundTables);
     }
     
+    /**
+     * 在处理过程中构造 {@link AnalyzeTableStatement}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param tables 表集合
+     * @return 结果
+     */
     private AnalyzeTableStatement copy(final AnalyzeTableStatement sqlStatement, final Collection<SimpleTableSegment> tables) {
         AnalyzeTableStatement result = new AnalyzeTableStatement(sqlStatement.getDatabaseType(), tables);
         SQLStatementCopyUtils.copyAttributes(sqlStatement, result);

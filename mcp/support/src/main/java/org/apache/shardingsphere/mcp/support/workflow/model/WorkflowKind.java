@@ -27,6 +27,7 @@ import java.util.Objects;
 import java.util.regex.Pattern;
 
 /**
+ * MCP 服务中的{@code WorkflowKind}，保存值。
  * Workflow kind.
  */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
@@ -39,9 +40,10 @@ public final class WorkflowKind {
     private final String value;
     
     /**
+     * 校验失败的分支使用 {@code IllegalArgumentException} 说明失败原因。
      * Create workflow kind from text.
      *
-     * @param value workflow kind text
+     * @param value 值 (workflow kind text)
      * @return workflow kind
      * @throws IllegalArgumentException invalid workflow kind
      */
@@ -51,6 +53,9 @@ public final class WorkflowKind {
         return new WorkflowKind(actualValue);
     }
     
+    /**
+     * 返回值.
+     */
     @Override
     public String toString() {
         return value;

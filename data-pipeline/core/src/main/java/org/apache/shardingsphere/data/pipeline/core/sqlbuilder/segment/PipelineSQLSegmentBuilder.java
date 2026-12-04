@@ -32,6 +32,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.function.UnaryOperator;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.metadata.generator.PipelineDDLDecorator#appendFromColumns} 构造。
  * Pipeline SQL segment builder.
  */
 public final class PipelineSQLSegmentBuilder {
@@ -51,10 +52,11 @@ public final class PipelineSQLSegmentBuilder {
     }
     
     /**
+     * 初始化 {@code dialectDatabaseMetaData}，由 {@code DatabaseTypeRegistry} 承担该对象内的相应职责。
      * Create a builder using the SQL endpoint's identifier context.
      *
-     * @param databaseType database type
-     * @param identifierContext endpoint context, or null for actual identifiers only
+     * @param databaseType 数据库方言类型 (database type)
+     * @param identifierContext 标识符上下文 (endpoint context, or null for actual identifiers only)
      */
     public PipelineSQLSegmentBuilder(final DatabaseType databaseType, @Nullable final DatabaseIdentifierContext identifierContext) {
         dialectDatabaseMetaData = new DatabaseTypeRegistry(databaseType).getDialectDatabaseMetaData();
@@ -91,10 +93,11 @@ public final class PipelineSQLSegmentBuilder {
     }
     
     /**
+     * 处理 {@code normalizeStorageIdentifier} 时使用 {@link IdentifierValue}。
      * Normalize a reference for storage, including names persisted for later cleanup.
      *
      * @param identifierScope identifier scope
-     * @param identifier reference identifier
+     * @param identifier 标识符 (reference identifier)
      * @return storage identifier
      */
     @HighFrequencyInvocation
@@ -145,16 +148,25 @@ public final class PipelineSQLSegmentBuilder {
     }
     
     /**
+     * 取 {@code buildQualifiedTableName} 的返回值作为本次调用结果。
      * Get qualified actual table name.
      *
-     * @param schemaName actual schema name
-     * @param tableName actual table name
+     * @param schemaName Schema 名称 (actual schema name)
+     * @param tableName 表名 (actual table name)
      * @return qualified actual table name
      */
     public String getQualifiedActualTableName(final String schemaName, final String tableName) {
         return buildQualifiedTableName(schemaName, tableName, this::getEscapedActualIdentifier);
     }
     
+    /**
+     * 为 {@link #getQualifiedActualTableName} 计算所需结果，返回路径使用 {@code result.toString()}.
+     *
+     * @param schemaName Schema 名称
+     * @param tableName 表名
+     * @param identifierEscaper identifier escaper
+     * @return {@code String} 类型的结果
+     */
     private String buildQualifiedTableName(final String schemaName, final String tableName, final UnaryOperator<String> identifierEscaper) {
         StringBuilder result = new StringBuilder();
         if (dialectDatabaseMetaData.getSchemaOption().isSchemaAvailable() && !Strings.isNullOrEmpty(schemaName)) {

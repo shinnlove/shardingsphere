@@ -25,6 +25,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.predicate
 import java.util.Collection;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.binder.context.segment.select.groupby.engine.GroupByContextEngine#createGroupByContext} 创建，用于在该次处理过程中传递上下文。
  * Group by context.
  */
 @RequiredArgsConstructor

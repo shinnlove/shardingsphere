@@ -20,6 +20,7 @@ package org.apache.shardingsphere.agent.spi;
 import org.apache.shardingsphere.agent.api.PluginConfiguration;
 
 /**
+ * 定义 Agent 插件中的{@code PluginLifecycleService} 契约。
  * Plugin lifecycle service.
  */
 public interface PluginLifecycleService extends AutoCloseable {
@@ -33,6 +34,7 @@ public interface PluginLifecycleService extends AutoCloseable {
     void start(PluginConfiguration pluginConfig, boolean isEnhancedForProxy);
     
     /**
+     * 取得类型。
      * Get plugin type.
      *
      * @return plugin type

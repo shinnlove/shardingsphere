@@ -38,11 +38,21 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.in
 import java.util.Collection;
 
 /**
+ * 把分片规则特有的 token 和参数改写器接到通用 SQL 改写流程，覆盖实际表名、派生投影、分页等分片场景。
  * SQL rewrite context decorator for sharding.
  */
 @HighFrequencyInvocation
 public final class ShardingSQLRewriteContextDecorator implements SQLRewriteContextDecorator<ShardingRule> {
     
+    /**
+     * 本方法包含 {@link ParameterRewritersBuilder}、{@link ShardingParameterRewritersRegistry}、{@link ShardingTokenGenerateBuilder} 的构造逻辑.
+     *
+     * @param rule 当前规则
+     * @param props 配置属性
+     * @param sqlRewriteContext 本次 SQL 的改写上下文
+     * @param routeContext 本次请求的路由映射
+     * @see SQLRewriteContextDecorator#decorate
+     */
     @Override
     public void decorate(final ShardingRule rule, final ConfigurationProperties props, final SQLRewriteContext sqlRewriteContext, final RouteContext routeContext) {
         SQLStatementContext sqlStatementContext = sqlRewriteContext.getSqlStatementContext();
@@ -65,6 +75,13 @@ public final class ShardingSQLRewriteContextDecorator implements SQLRewriteConte
         return sqlStatementContext.getSqlStatement().getAttributes().findAttribute(CursorSQLStatementAttribute.class).isPresent();
     }
     
+    /**
+     * 检查是否包含逻辑表的分片拓扑.
+     *
+     * @param rule 当前规则
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @return 条件满足时返回 true
+     */
     private boolean containsShardingTable(final ShardingRule rule, final SQLStatementContext sqlStatementContext) {
         for (SimpleTableSegment each : sqlStatementContext.getTablesContext().getSimpleTables()) {
             if (rule.isShardingTable(each.getTableName().getIdentifier().getValue())) {
@@ -80,11 +97,21 @@ public final class ShardingSQLRewriteContextDecorator implements SQLRewriteConte
         }
     }
     
+    /**
+     * 排序值为 {@code ShardingOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return ShardingOrder.ORDER;
     }
     
+    /**
+     * 匹配的目标类型为 {@code ShardingRule.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<ShardingRule> getTypeClass() {
         return ShardingRule.class;

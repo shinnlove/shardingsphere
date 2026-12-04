@@ -20,6 +20,7 @@ package org.apache.shardingsphere.globalclock.distsql.statement.queryable;
 import org.apache.shardingsphere.distsql.statement.type.rql.rule.global.ShowGlobalRulesStatement;
 
 /**
+ * 扩展 {@link ShowGlobalRulesStatement}，提供 {@code ShowGlobalClockRuleStatement} 的专用实现。
  * Show global clock rule statement.
  */
 public final class ShowGlobalClockRuleStatement extends ShowGlobalRulesStatement {

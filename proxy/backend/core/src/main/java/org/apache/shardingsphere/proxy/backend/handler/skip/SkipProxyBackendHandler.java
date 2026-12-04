@@ -24,6 +24,7 @@ import org.apache.shardingsphere.proxy.backend.response.header.update.UpdateResp
 import org.apache.shardingsphere.sql.parser.statement.core.statement.SQLStatement;
 
 /**
+ * Proxy 后端执行中的{@code SkipProxyBackendHandler}，保存语法解析得到的语句对象。
  * Skip proxy backend handler.
  */
 @RequiredArgsConstructor
@@ -31,6 +32,11 @@ public final class SkipProxyBackendHandler implements ProxyBackendHandler {
     
     private final SQLStatement sqlStatement;
     
+    /**
+     * 创建 {@link UpdateResponseHeader} 作为返回值.
+     *
+     * @see ProxyBackendHandler#execute
+     */
     @Override
     public ResponseHeader execute() {
         return new UpdateResponseHeader(sqlStatement);

@@ -23,20 +23,34 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.connector.core.metadata.database.metadata.DialectDatabaseMetaData#getDataTypeOption} 构造。调用方可通过 {@link DialectDataTypeOption} 的契约使用该实现。
  * Default data type option.
  */
 public final class DefaultDataTypeOption implements DialectDataTypeOption {
     
+    /**
+     * 取 {@code Collections.emptyMap} 的返回值作为本次调用结果.
+     *
+     * @see DialectDataTypeOption#getExtraDataTypes
+     */
     @Override
     public Map<String, Integer> getExtraDataTypes() {
         return Collections.emptyMap();
     }
     
+    /**
+     * 取 {@code Optional.empty} 的返回值作为本次调用结果.
+     *
+     * @see DialectDataTypeOption#findExtraSQLTypeClass
+     */
     @Override
     public Optional<Class<?>> findExtraSQLTypeClass(final int dataType, final boolean unsigned) {
         return Optional.empty();
     }
     
+    /**
+     * 此方法实现 {@link DialectDataTypeOption#isIntegerDataType} 定义的契约.
+     */
     @Override
     public boolean isIntegerDataType(final int sqlType) {
         switch (sqlType) {
@@ -50,6 +64,9 @@ public final class DefaultDataTypeOption implements DialectDataTypeOption {
         }
     }
     
+    /**
+     * 此方法实现 {@link DialectDataTypeOption#isStringDataType} 定义的契约.
+     */
     @Override
     public boolean isStringDataType(final int sqlType) {
         switch (sqlType) {
@@ -67,6 +84,11 @@ public final class DefaultDataTypeOption implements DialectDataTypeOption {
         }
     }
     
+    /**
+     * 最终按 {@code null != dataTypeName && dataTypeName.endsWith("BLOB")} 判断.
+     *
+     * @see DialectDataTypeOption#isBinaryDataType
+     */
     @Override
     public boolean isBinaryDataType(final int sqlType, final String dataTypeName) {
         switch (sqlType) {

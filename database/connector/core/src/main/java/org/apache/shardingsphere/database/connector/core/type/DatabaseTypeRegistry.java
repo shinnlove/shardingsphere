@@ -26,6 +26,7 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.connector.core.metadata.database.datatype.DataTypeLoader#load} 构造。
  * Database type registry.
  */
 public final class DatabaseTypeRegistry {

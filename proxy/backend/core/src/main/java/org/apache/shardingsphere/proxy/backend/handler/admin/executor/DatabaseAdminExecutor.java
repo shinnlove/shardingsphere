@@ -23,6 +23,7 @@ import org.apache.shardingsphere.proxy.backend.session.ConnectionSession;
 import java.sql.SQLException;
 
 /**
+ * 定义 Proxy 后端执行中的扩展契约。本模块的子类型见 {@link DatabaseAdminQueryExecutor}。
  * Database admin executor.
  */
 public interface DatabaseAdminExecutor {

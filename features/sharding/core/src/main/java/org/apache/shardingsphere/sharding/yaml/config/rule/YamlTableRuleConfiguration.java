@@ -24,6 +24,7 @@ import org.apache.shardingsphere.sharding.yaml.config.strategy.audit.YamlShardin
 import org.apache.shardingsphere.sharding.yaml.config.strategy.sharding.YamlShardingStrategyConfiguration;
 
 /**
+ * 保存 {@code TableRule} 的 YAML 配置形态。可在 {@link org.apache.shardingsphere.sharding.yaml.swapper.rule.YamlShardingTableRuleConfigurationSwapper#swapToYamlConfiguration} 查看构造位置。
  * Table rule configuration for YAML.
  */
 @Getter

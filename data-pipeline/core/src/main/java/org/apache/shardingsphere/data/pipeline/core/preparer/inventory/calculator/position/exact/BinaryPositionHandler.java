@@ -25,22 +25,39 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.preparer.inventory.calculator.position.InventoryPositionCalculator#getBinaryPositions} 构造。调用方可通过
+ * {@link DataTypePositionHandler} 的契约使用该实现。
  * Binary position handler.
  *
  * <p>Handles VARBINARY/BINARY unique key type, using Base64 encoding for text serialization.</p>
  */
 public final class BinaryPositionHandler implements DataTypePositionHandler<byte[]> {
     
+    /**
+     * 取 {@code resultSet.getBytes} 的返回值作为本次调用结果.
+     *
+     * @see DataTypePositionHandler#readColumnValue
+     */
     @Override
     public byte[] readColumnValue(final ResultSet resultSet, final int columnIndex) throws SQLException {
         return resultSet.getBytes(columnIndex);
     }
     
+    /**
+     * 将调用交给 {@code preparedStatement.setBytes}.
+     *
+     * @see DataTypePositionHandler#setPreparedStatementValue
+     */
     @Override
     public void setPreparedStatementValue(final PreparedStatement preparedStatement, final int parameterIndex, final byte[] value) throws SQLException {
         preparedStatement.setBytes(parameterIndex, value);
     }
     
+    /**
+     * 取 {@code UniqueKeyIngestPosition.ofBinary} 的返回值作为本次调用结果.
+     *
+     * @see DataTypePositionHandler#createIngestPosition
+     */
     @Override
     public UniqueKeyIngestPosition<byte[]> createIngestPosition(final Range<byte[]> range) {
         return UniqueKeyIngestPosition.ofBinary(range);

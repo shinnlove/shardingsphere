@@ -28,6 +28,7 @@ import org.apache.shardingsphere.agent.plugin.metrics.core.config.MetricConfigur
 import java.util.Collections;
 
 /**
+ * Agent 插件中的{@code ExecuteErrorsCountAdvice}，保存配置对象。
  * Execute errors count advice for ShardingSphere-Proxy.
  */
 public final class ExecuteErrorsCountAdvice extends AbstractInstanceMethodAdvice {
@@ -35,6 +36,11 @@ public final class ExecuteErrorsCountAdvice extends AbstractInstanceMethodAdvice
     private final MetricConfiguration config = new MetricConfiguration(
             "proxy_execute_errors_total", MetricCollectorType.COUNTER, "Total execute errors of ShardingSphere-Proxy", Collections.emptyList(), Collections.emptyMap());
     
+    /**
+     * 在此实现中调用 {@code inc}.
+     *
+     * @see org.apache.shardingsphere.agent.api.advice.type.InstanceMethodAdvice#afterMethod
+     */
     @Override
     public void afterMethod(final TargetAdviceObject target, final TargetAdviceMethod method, final Object[] args, final Object result, final String pluginType) {
         MetricsCollectorRegistry.<CounterMetricsCollector>get(config, pluginType).inc();

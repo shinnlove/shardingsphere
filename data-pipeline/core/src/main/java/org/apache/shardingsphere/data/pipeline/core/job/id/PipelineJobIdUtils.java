@@ -36,6 +36,7 @@ import org.apache.shardingsphere.infra.spi.type.typed.TypedSPILoader;
 import java.nio.charset.StandardCharsets;
 
 /**
+ * 从 {@link #marshal} 可进入数据管道的处理逻辑。
  * Pipeline job id utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -61,9 +62,10 @@ public final class PipelineJobIdUtils {
     }
     
     /**
+     * 解析作业类型。
      * Parse job type.
      *
-     * @param jobId job id
+     * @param jobId 作业标识 (job id)
      * @return job type
      */
     public static PipelineJobType parseJobType(final String jobId) {
@@ -72,9 +74,10 @@ public final class PipelineJobIdUtils {
     }
     
     /**
+     * 解析上下文键。构造过程使用 {@link PipelineContextKey}。
      * Parse context key.
      *
-     * @param jobId job id
+     * @param jobId 作业标识 (job id)
      * @return pipeline context key
      */
     @SneakyThrows(DecoderException.class)
@@ -94,9 +97,10 @@ public final class PipelineJobIdUtils {
     }
     
     /**
+     * 校验失败的分支使用 {@code PipelineJobNotFoundException} 说明失败原因。
      * Get ElasticJob configuration POJO.
      *
-     * @param jobId job id
+     * @param jobId 作业标识 (job id)
      * @return ElasticJob configuration POJO
      */
     public static JobConfigurationPOJO getElasticJobConfigurationPOJO(final String jobId) {

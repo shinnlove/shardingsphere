@@ -30,6 +30,7 @@ import java.sql.SQLException;
 import java.util.Optional;
 
 /**
+ * 从 {@link #build} 可进入数据管道的处理逻辑。
  * JDBC stream query builder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

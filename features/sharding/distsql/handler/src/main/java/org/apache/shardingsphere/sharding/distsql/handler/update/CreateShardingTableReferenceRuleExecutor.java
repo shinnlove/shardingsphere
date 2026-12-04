@@ -41,6 +41,8 @@ import java.util.Collections;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link CreateShardingTableReferenceRuleStatement} 对应的 DistSQL 更新操作。通过 {@link org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor} 的 SPI
+ * 描述文件注册。
  * Create sharding table reference rule executor.
  */
 @DistSQLExecutorCurrentRuleRequired(ShardingRule.class)
@@ -51,6 +53,11 @@ public final class CreateShardingTableReferenceRuleExecutor implements DatabaseR
     
     private ShardingRule rule;
     
+    /**
+     * 执行更新前的规则约束检查.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#checkBeforeUpdate
+     */
     @Override
     public void checkBeforeUpdate(final CreateShardingTableReferenceRuleStatement sqlStatement) {
         if (!sqlStatement.isIfNotExists()) {
@@ -61,23 +68,43 @@ public final class CreateShardingTableReferenceRuleExecutor implements DatabaseR
         checkShardingTableReferenceRulesValid(sqlStatement);
     }
     
+    /**
+     * 校验失败的分支使用 {@code DuplicateRuleException} 说明失败原因.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private void checkDuplicatedRuleNames(final CreateShardingTableReferenceRuleStatement sqlStatement) {
         Collection<String> duplicatedRuleNames = getDuplicatedRuleNames(sqlStatement);
         ShardingSpherePreconditions.checkMustEmpty(duplicatedRuleNames, () -> new DuplicateRuleException("sharding table reference", database.getName(), duplicatedRuleNames));
     }
     
+    /**
+     * 校验失败的分支使用 {@code DuplicateRuleException} 说明失败原因.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private void checkDuplicatedTablesInShardingTableReferenceRules(final CreateShardingTableReferenceRuleStatement sqlStatement) {
         Collection<String> currentReferencedTableNames = getReferencedTableNames();
         Collection<String> duplicatedTableNames = sqlStatement.getTableNames().stream().filter(currentReferencedTableNames::contains).collect(Collectors.toSet());
         ShardingSpherePreconditions.checkMustEmpty(duplicatedTableNames, () -> new DuplicateRuleException("sharding table reference", database.getName(), duplicatedTableNames));
     }
     
+    /**
+     * 校验失败的分支使用 {@code MissingRequiredRuleException} 说明失败原因.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private void checkToBeReferencedShardingTablesExisted(final CreateShardingTableReferenceRuleStatement sqlStatement) {
         Collection<String> currentShardingTableNames = getCurrentShardingTableNames();
         Collection<String> notExistedTableNames = sqlStatement.getTableNames().stream().filter(each -> !currentShardingTableNames.contains(each)).collect(Collectors.toSet());
         ShardingSpherePreconditions.checkMustEmpty(notExistedTableNames, () -> new MissingRequiredRuleException("Sharding", database.getName(), notExistedTableNames));
     }
     
+    /**
+     * 取得当前逻辑表的分片拓扑名称集合.
+     *
+     * @return 当前逻辑表的分片拓扑名称集合
+     */
     private Collection<String> getCurrentShardingTableNames() {
         Collection<String> result = new CaseInsensitiveSet<>();
         result.addAll(rule.getConfiguration().getTables().stream().map(ShardingTableRuleConfiguration::getLogicTable).collect(Collectors.toSet()));
@@ -85,6 +112,11 @@ public final class CreateShardingTableReferenceRuleExecutor implements DatabaseR
         return result;
     }
     
+    /**
+     * 校验失败的分支使用 {@code InvalidRuleConfigurationException} 说明失败原因.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private void checkShardingTableReferenceRulesValid(final CreateShardingTableReferenceRuleStatement sqlStatement) {
         Collection<ShardingTableReferenceRuleConfiguration> bindingTableGroups = buildToBeCreatedRuleConfiguration(sqlStatement).getBindingTableGroups();
         Collection<String> names = bindingTableGroups.stream().map(ShardingTableReferenceRuleConfiguration::getName).collect(Collectors.toList());
@@ -96,6 +128,11 @@ public final class CreateShardingTableReferenceRuleExecutor implements DatabaseR
         return rule.getConfiguration().getBindingTableGroups().stream().flatMap(each -> Arrays.stream(each.getReference().split(","))).map(String::trim).collect(Collectors.toList());
     }
     
+    /**
+     * 处理 {@code buildToBeCreatedRuleConfiguration} 时使用 {@link ShardingRuleConfiguration}、{@link ShardingTableReferenceRuleConfiguration}.
+     *
+     * @see DatabaseRuleCreateExecutor#buildToBeCreatedRuleConfiguration
+     */
     @Override
     public ShardingRuleConfiguration buildToBeCreatedRuleConfiguration(final CreateShardingTableReferenceRuleStatement sqlStatement) {
         Collection<TableReferenceRuleSegment> segments = sqlStatement.getRules();
@@ -108,16 +145,32 @@ public final class CreateShardingTableReferenceRuleExecutor implements DatabaseR
         return result;
     }
     
+    /**
+     * 由 {@link #checkDuplicatedRuleNames} 和 {@link #buildToBeCreatedRuleConfiguration} 复用该处理步骤.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 结果集合，元素类型为 {@code String}
+     */
     private Collection<String> getDuplicatedRuleNames(final CreateShardingTableReferenceRuleStatement sqlStatement) {
         Collection<String> currentRuleNames = rule.getConfiguration().getBindingTableGroups().stream().map(ShardingTableReferenceRuleConfiguration::getName).collect(Collectors.toSet());
         return sqlStatement.getRules().stream().map(TableReferenceRuleSegment::getName).filter(currentRuleNames::contains).collect(Collectors.toSet());
     }
     
+    /**
+     * 适用的规则类型为 {@code ShardingRule.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.aware.DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<ShardingRule> getRuleClass() {
         return ShardingRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code CreateShardingTableReferenceRuleStatement.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#getType
+     */
     @Override
     public Class<CreateShardingTableReferenceRuleStatement> getType() {
         return CreateShardingTableReferenceRuleStatement.class;

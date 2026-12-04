@@ -34,16 +34,18 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #check} 可进入该类型的处理逻辑。
  * Database rule configuration check engine.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class DatabaseRuleConfigurationCheckEngine {
     
     /**
+     * {@code checker}为空时提前结束本次处理。
      * Check rule configuration.
      *
-     * @param ruleConfig rule configuration to be checked
-     * @param database database
+     * @param ruleConfig 规则配置 (rule configuration to be checked)
+     * @param database 数据库 (database)
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void check(final RuleConfiguration ruleConfig, final ShardingSphereDatabase database) {
@@ -63,10 +65,11 @@ public final class DatabaseRuleConfigurationCheckEngine {
     }
     
     /**
+     * 上层入口见 {@link #check}。
      * Check table names in rule configuration are not duplicated.
      *
-     * @param ruleConfig rule configuration to be checked
-     * @param databaseName database name
+     * @param ruleConfig 规则配置 (rule configuration to be checked)
+     * @param databaseName 逻辑数据库名称 (database name)
      * @param checker rule configuration checker
      * @param <T> type of rule configuration
      * @throws DuplicateRuleException when table names are duplicated
@@ -78,12 +81,25 @@ public final class DatabaseRuleConfigurationCheckEngine {
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code DuplicateRuleException} 说明失败原因.
+     *
+     * @param ruleConfig 规则配置
+     * @param databaseName 逻辑数据库名称
+     * @param tableNames 参与语句的表名集合
+     */
     private static void checkTablesNotDuplicated(final RuleConfiguration ruleConfig, final String databaseName, final Collection<String> tableNames) {
         Collection<String> duplicatedTables = tableNames.stream()
                 .collect(Collectors.groupingBy(each -> each, Collectors.counting())).entrySet().stream().filter(each -> each.getValue() > 1L).map(Entry::getKey).collect(Collectors.toSet());
         ShardingSpherePreconditions.checkMustEmpty(duplicatedTables, () -> new DuplicateRuleException(getRuleType(ruleConfig), databaseName, duplicatedTables));
     }
     
+    /**
+     * 取得规则类型.
+     *
+     * @param ruleConfig 规则配置
+     * @return 规则类型
+     */
     private static String getRuleType(final RuleConfiguration ruleConfig) {
         String ruleConfigClassName = ruleConfig.getClass().getSimpleName();
         return ruleConfigClassName.substring(0, ruleConfigClassName.indexOf("RuleConfiguration"));

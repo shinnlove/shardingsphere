@@ -27,12 +27,14 @@ import org.apache.shardingsphere.sql.parser.api.visitor.statement.type.LCLStatem
 import org.apache.shardingsphere.sql.parser.api.visitor.statement.type.TCLStatementVisitor;
 
 /**
+ * 继承 {@link DatabaseTypedSPI}，声明更具体的接口契约。
  * SQL statement visitor facade.
  */
 @SingletonSPI
 public interface SQLStatementVisitorFacade extends DatabaseTypedSPI {
     
     /**
+     * 取得DML访问器类型。
      * Get DML visitor class.
      *
      * @return DML visitor class
@@ -40,6 +42,7 @@ public interface SQLStatementVisitorFacade extends DatabaseTypedSPI {
     Class<? extends DMLStatementVisitor> getDMLVisitorClass();
     
     /**
+     * 取得DDL访问器类型。
      * Get DDL visitor class.
      *
      * @return DDL visitor class
@@ -47,6 +50,7 @@ public interface SQLStatementVisitorFacade extends DatabaseTypedSPI {
     Class<? extends DDLStatementVisitor> getDDLVisitorClass();
     
     /**
+     * 取得TCL访问器类型。
      * Get TCL visitor class.
      *
      * @return TCL visitor class
@@ -61,6 +65,7 @@ public interface SQLStatementVisitorFacade extends DatabaseTypedSPI {
     Class<? extends LCLStatementVisitor> getLCLVisitorClass();
     
     /**
+     * 取得DCL访问器类型。
      * Get DCL visitor class.
      *
      * @return DCL visitor class
@@ -68,6 +73,7 @@ public interface SQLStatementVisitorFacade extends DatabaseTypedSPI {
     Class<? extends DCLStatementVisitor> getDCLVisitorClass();
     
     /**
+     * 取得DAL访问器类型。
      * Get DAL visitor class.
      *
      * @return DAL visitor class

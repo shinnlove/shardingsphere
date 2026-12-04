@@ -24,6 +24,7 @@ import org.apache.shardingsphere.infra.config.rule.scope.GlobalRuleConfiguration
 import javax.validation.constraints.NotBlank;
 
 /**
+ * 权限规则中的{@code UserConfiguration}，保存用户名、密码、{@code hostname}。
  * User configuration.
  */
 @RequiredArgsConstructor

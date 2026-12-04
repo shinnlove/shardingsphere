@@ -32,16 +32,18 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 从 {@link #createColumnTypes} 可进入联邦查询的处理逻辑。
  * Memory data type converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class MemoryDataTypeConverter {
     
     /**
+     * 创建列类型集合。
      * Create column types.
      *
-     * @param columns columns
-     * @param databaseType database type
+     * @param columns 列集合 (columns)
+     * @param databaseType 数据库方言类型 (database type)
      * @return column types
      */
     public static Map<Integer, Class<?>> createColumnTypes(final List<ShardingSphereColumn> columns, final DatabaseType databaseType) {
@@ -53,6 +55,14 @@ public final class MemoryDataTypeConverter {
         return result;
     }
     
+    /**
+     * 取得SQL类型类型.
+     *
+     * @param columns 列集合
+     * @param databaseType 数据库方言类型
+     * @param index 下标
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<Class<?>> getSQLTypeClass(final List<ShardingSphereColumn> columns, final DatabaseType databaseType, final int index) {
         try {
             return Optional.of(SQLFederationDataTypeBuilder.getSqlTypeClass(databaseType, columns.get(index)));
@@ -62,10 +72,11 @@ public final class MemoryDataTypeConverter {
     }
     
     /**
+     * 转换到目标类型。
      * Convert to target type.
      *
-     * @param columnTypes column types
-     * @param rows rows
+     * @param columnTypes 列类型集合 (column types)
+     * @param rows 数据行 (rows)
      * @return target type
      */
     public static Object[] convertToTargetType(final Map<Integer, Class<?>> columnTypes, final Object[] rows) {
@@ -78,6 +89,14 @@ public final class MemoryDataTypeConverter {
         return result;
     }
     
+    /**
+     * 转换值.
+     *
+     * @param rows 数据行
+     * @param columnTypes 列类型集合
+     * @param index 下标
+     * @return {@code Object} 类型的结果
+     */
     private static Object convertValue(final Object[] rows, final Map<Integer, Class<?>> columnTypes, final int index) {
         try {
             return ResultSetUtils.convertValue(rows[index], columnTypes.get(index));

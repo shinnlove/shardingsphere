@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import java.util.List;
 
 /**
+ * 由 {@link AggregationUnitFactory#create} 构造。调用方可通过 {@link AggregationUnit} 的契约使用该实现。
  * Comparable aggregation unit.
  */
 @RequiredArgsConstructor
@@ -31,6 +32,11 @@ public final class ComparableAggregationUnit implements AggregationUnit {
     
     private Comparable<?> result;
     
+    /**
+     * 满足 {@code null == values || null == values.get(0)}时提前结束本次处理.
+     *
+     * @see AggregationUnit#merge
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     @Override
     public void merge(final List<Comparable<?>> values) {
@@ -47,6 +53,11 @@ public final class ComparableAggregationUnit implements AggregationUnit {
         }
     }
     
+    /**
+     * 返回结果.
+     *
+     * @see AggregationUnit#getResult
+     */
     @Override
     public Comparable<?> getResult() {
         return result;

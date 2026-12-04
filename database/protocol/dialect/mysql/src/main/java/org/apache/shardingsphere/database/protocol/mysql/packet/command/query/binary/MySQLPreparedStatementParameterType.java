@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.database.protocol.mysql.constant.MySQLBinaryColumnType;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.protocol.mysql.packet.command.query.binary.execute.MySQLComStmtExecutePacket#getNewParameterTypes} 构造。
  * Binary prepared statement parameter type for MySQL.
  */
 @RequiredArgsConstructor

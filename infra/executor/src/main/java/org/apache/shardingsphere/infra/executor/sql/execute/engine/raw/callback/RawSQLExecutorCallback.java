@@ -27,6 +27,7 @@ import org.apache.shardingsphere.infra.spi.ShardingSphereServiceLoader;
 import java.util.Collection;
 
 /**
+ * 物理 SQL 执行中的{@code RawSQLExecutorCallback}，保存{@code callbacks}、{@code processEngine}。
  * Raw SQL executor callback.
  */
 public final class RawSQLExecutorCallback implements ExecutorCallback<RawSQLExecutionUnit, ExecuteResult> {
@@ -41,6 +42,9 @@ public final class RawSQLExecutorCallback implements ExecutorCallback<RawSQLExec
         Preconditions.checkState(!callbacks.isEmpty(), "No raw executor callback implementation found.");
     }
     
+    /**
+     * 此方法实现 {@link ExecutorCallback#execute} 定义的契约.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public Collection<ExecuteResult> execute(final Collection<RawSQLExecutionUnit> inputs, final boolean isTrunkThread, final String processId) {

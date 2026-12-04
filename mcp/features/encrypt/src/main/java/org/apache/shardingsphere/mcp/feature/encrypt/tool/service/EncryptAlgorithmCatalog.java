@@ -30,6 +30,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
+ * 从 {@link #findCapability} 可进入MCP 服务的处理逻辑。
  * Encrypt algorithm catalog.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -70,10 +71,21 @@ public final class EncryptAlgorithmCatalog {
         return null == definition ? List.of() : definition.createRequirements(algorithmRole);
     }
     
+    /**
+     * 由 {@link #findCapability} 和 {@link #isCapabilityConfirmed} 复用该处理步骤.
+     *
+     * @param algorithmType 算法类型
+     * @return {@code String} 类型的结果
+     */
     private static String normalize(final String algorithmType) {
         return Objects.toString(algorithmType, "").trim().toUpperCase(Locale.ENGLISH);
     }
     
+    /**
+     * 创建定义集合.构造过程使用 {@link AlgorithmPropertyRequirement}.
+     *
+     * @return 结果
+     */
     private static Map<String, EncryptAlgorithmDefinition> createDefinitions() {
         Map<String, EncryptAlgorithmDefinition> result = new LinkedHashMap<>(4, 1F);
         result.put("AES", new EncryptAlgorithmDefinition(true, true, false, List.of(
@@ -84,6 +96,14 @@ public final class EncryptAlgorithmCatalog {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #findCapability}.
+     *
+     * @param supportsDecrypt supports decrypt
+     * @param supportsEquivalentFilter supports equivalent filter
+     * @param supportsLike supports like
+     * @return 结果
+     */
     private static Map<String, Boolean> createCapability(final Boolean supportsDecrypt, final Boolean supportsEquivalentFilter, final Boolean supportsLike) {
         Map<String, Boolean> result = new LinkedHashMap<>(3, 1F);
         result.put(EncryptFeatureDefinition.ALGORITHM_CAPABILITY_DECRYPT, supportsDecrypt);
@@ -92,6 +112,13 @@ public final class EncryptAlgorithmCatalog {
         return result;
     }
     
+    /**
+     * 从 {@link #createCapability} 可进入MCP 服务的处理逻辑.
+     * @param propertyRequirements 记录组件 propertyRequirements
+     * @param supportsDecrypt 记录组件 supportsDecrypt
+     * @param supportsEquivalentFilter 记录组件 supportsEquivalentFilter
+     * @param supportsLike 记录组件 supportsLike
+     */
     private record EncryptAlgorithmDefinition(Boolean supportsDecrypt, Boolean supportsEquivalentFilter, Boolean supportsLike,
                                               List<AlgorithmPropertyRequirement> propertyRequirements) {
         
@@ -99,6 +126,12 @@ public final class EncryptAlgorithmCatalog {
             return EncryptAlgorithmCatalog.createCapability(supportsDecrypt, supportsEquivalentFilter, supportsLike);
         }
         
+        /**
+         * 处理 {@code createRequirements} 时使用 {@link AlgorithmPropertyRequirement}.
+         *
+         * @param algorithmRole algorithm role
+         * @return 结果
+         */
         private List<AlgorithmPropertyRequirement> createRequirements(final String algorithmRole) {
             List<AlgorithmPropertyRequirement> result = new LinkedList<>();
             for (AlgorithmPropertyRequirement each : propertyRequirements) {

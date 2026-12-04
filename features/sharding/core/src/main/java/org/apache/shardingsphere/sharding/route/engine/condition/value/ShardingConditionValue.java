@@ -20,11 +20,13 @@ package org.apache.shardingsphere.sharding.route.engine.condition.value;
 import java.util.List;
 
 /**
+ * 定义 数据分片中的扩展契约。可从实现 {@link ListShardingConditionValue} 进入具体处理。
  * Sharding condition value.
  */
 public interface ShardingConditionValue {
     
     /**
+     * 取得列名。
      * Get column name.
      *
      * @return column name
@@ -32,6 +34,7 @@ public interface ShardingConditionValue {
     String getColumnName();
     
     /**
+     * 取得表名。
      * Get table name.
      *
      * @return table name

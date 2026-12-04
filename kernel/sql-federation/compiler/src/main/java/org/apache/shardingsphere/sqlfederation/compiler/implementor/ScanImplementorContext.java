@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.calcite.DataContext;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sqlfederation.compiler.metadata.schema.SQLFederationTable#implement} 创建，用于在该次处理过程中传递上下文。
  * Scan implementor context.
  */
 @RequiredArgsConstructor

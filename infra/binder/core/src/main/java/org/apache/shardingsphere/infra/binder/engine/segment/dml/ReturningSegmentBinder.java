@@ -40,18 +40,20 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.generic.table
 import java.util.Optional;
 
 /**
+ * 为 {@code RETURNING} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Returning projection binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ReturningSegmentBinder {
     
     /**
+     * 结合绑定上下文处理 {@code RETURNING}，为下游补齐能够从元数据取得的语义信息。
      * Bind returning projections in the visible table scope.
      *
-     * @param segment returning segment
-     * @param binderContext statement binder context
-     * @param boundTable visible table scope
-     * @param tableContexts visible table contexts
+     * @param segment 语句片段 (returning segment)
+     * @param binderContext 名称绑定上下文 (statement binder context)
+     * @param boundTable 绑定后的表 (visible table scope)
+     * @param tableContexts 表上下文集合 (visible table contexts)
      * @param outerContexts outer table contexts
      * @return bound returning segment
      */
@@ -66,6 +68,14 @@ public final class ReturningSegmentBinder {
         return result;
     }
     
+    /**
+     * 满足 {@code !(table instanceof SimpleTableSegment)}时返回 {@code tableContexts}.
+     *
+     * @param segment 语句片段
+     * @param table 表
+     * @param tableContexts 表上下文集合
+     * @return 结果
+     */
     private static Multimap<CaseInsensitiveString, TableSegmentBinderContext> getReturningTableContexts(final ReturningSegment segment, final TableSegment table,
                                                                                                         final Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableContexts) {
         if (!(table instanceof SimpleTableSegment)) {
@@ -91,6 +101,12 @@ public final class ReturningSegmentBinder {
         return result;
     }
     
+    /**
+     * 满足 {@code !(projection instanceof ExpressionProjectionSegment)}时返回 {@code Optional.empty()}.
+     *
+     * @param projection 投影
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<OwnerSegment> getReturningProjectionOwner(final ProjectionSegment projection) {
         if (projection instanceof ShorthandProjectionSegment) {
             return ((ShorthandProjectionSegment) projection).getOwner();

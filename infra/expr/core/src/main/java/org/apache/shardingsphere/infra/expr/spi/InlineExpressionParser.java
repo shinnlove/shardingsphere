@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 继承 {@link TypedSPI}，声明更具体的接口契约。
  * Inline expression parser.
  */
 public interface InlineExpressionParser extends TypedSPI {
@@ -41,6 +42,7 @@ public interface InlineExpressionParser extends TypedSPI {
     List<String> splitAndEvaluate();
     
     /**
+     * 此实现抛出 {@code UnsupportedOperationException}。
      * This method is used to return the inlineExpression String itself. In some cases, you may want to do
      * additional processing on inlineExpression to return a specific value, in which case you need to override this method.
      * Normally there is no need to use this method downstream, because this method only encapsulates the use of Groovy syntax
@@ -59,6 +61,7 @@ public interface InlineExpressionParser extends TypedSPI {
     }
     
     /**
+     * 此实现抛出 {@code UnsupportedOperationException}。
      * Evaluate with arguments.
      * Normally there is no need to use this method downstream, because this method only encapsulates the use of Groovy syntax
      * by ShardingSphere's existing algorithm classes.
@@ -68,7 +71,7 @@ public interface InlineExpressionParser extends TypedSPI {
      * 2. `org.apache.shardingsphere.sharding.algorithm.sharding.inline.ComplexInlineShardingAlgorithm`
      * 3. `org.apache.shardingsphere.sharding.algorithm.sharding.inline.InlineShardingAlgorithm`
      *
-     * @param map map
+     * @param map 映射 (map)
      * @return closure
      * @throws UnsupportedOperationException By default, users do not need to consider passing in additional parameters.
      * @throws InlineExpressionEvaluationException when expression evaluation fails

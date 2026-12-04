@@ -47,6 +47,7 @@ import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 /**
+ * 从 {@link #readDirectoryInJar} 可进入该类型的处理逻辑。
  * Classpath resource directory reader.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -55,9 +56,10 @@ public final class ClasspathResourceDirectoryReader {
     private static final Collection<String> JAR_URL_PROTOCOLS = new HashSet<>(Arrays.asList("jar", "war", "zip", "wsjar", "vfszip"));
     
     /**
+     * 判断是否满足 {@code isDirectory} 的条件，具体匹配项见本方法的分支.
      * Judge whether a resource is a directory or not.
      *
-     * @param name resource name
+     * @param name 名称 (resource name)
      * @return true if the resource is a directory; false if the resource does not exist, is not a directory, or it cannot be determined if the resource is a directory or not.
      */
     public static boolean isDirectory(final String name) {
@@ -65,10 +67,11 @@ public final class ClasspathResourceDirectoryReader {
     }
     
     /**
+     * {@code resourceUrl}为空时返回 {@code false}。
      * Judge whether a resource is a directory or not.
      *
      * @param classLoader class loader
-     * @param name resource name
+     * @param name 名称 (resource name)
      * @return true if the resource is a directory; false if the resource does not exist, is not a directory, or it cannot be determined if the resource is a directory or not.
      */
     @SneakyThrows(URISyntaxException.class)
@@ -128,6 +131,7 @@ public final class ClasspathResourceDirectoryReader {
     }
     
     /**
+     * 上层入口见 {@link #readDirectoryInJar}。
      * Prior to Spring Boot 2.3, the `JarFile` class in Spring Boot did not override the `stream()` method, see <a href="https://github.com/spring-projects/spring-boot/issues/23821">issue</a>.
      *
      * @param jar jar
@@ -150,6 +154,12 @@ public final class ClasspathResourceDirectoryReader {
                 }, jar.size(), Spliterator.ORDERED | Spliterator.DISTINCT | Spliterator.IMMUTABLE | Spliterator.NONNULL), false);
     }
     
+    /**
+     * 满足 {@code !(urlConnection instanceof JarURLConnection)}时返回 {@code null}.
+     *
+     * @param url 连接地址
+     * @return {@code JarFile} 类型的结果
+     */
     @SneakyThrows(IOException.class)
     private static JarFile getJarFile(final URL url) {
         URL jarUrl = url;
@@ -164,6 +174,7 @@ public final class ClasspathResourceDirectoryReader {
     }
     
     /**
+     * 异常分支抛出 {@code RuntimeException}。
      * Under the GraalVM Native Image, `com.oracle.svm.core.jdk.resources.NativeImageResourceFileSystem` does not autoload.
      * This is mainly to align the behavior of `jdk.nio.zipfs.ZipFileSystem`,
      * so ShardingSphere need to manually open and close the FileSystem corresponding to the `resource:/` scheme.
@@ -192,6 +203,15 @@ public final class ClasspathResourceDirectoryReader {
         }
     }
     
+    /**
+     * 上层入口见 {@link #readDirectoryInFileSystem}.
+     *
+     * @param directory directory
+     * @param directoryUrl directory url
+     * @return {@code Stream<String>} 类型的结果
+     * @throws URISyntaxException 处理过程中抛出此异常
+     * @throws IOException 处理过程中抛出此异常
+     */
     @SuppressWarnings("resource")
     private static Stream<String> loadFromDirectory(final String directory, final URL directoryUrl) throws URISyntaxException, IOException {
         Path directoryPath = Paths.get(directoryUrl.toURI());

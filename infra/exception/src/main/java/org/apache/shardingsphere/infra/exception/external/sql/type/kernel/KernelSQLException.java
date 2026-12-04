@@ -22,6 +22,7 @@ import org.apache.shardingsphere.infra.exception.external.sql.ShardingSphereSQLE
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.SQLState;
 
 /**
+ * 报告 {@code KernelSQL} 错误。
  * Kernel SQL exception.
  */
 public abstract class KernelSQLException extends ShardingSphereSQLException {
@@ -30,10 +31,29 @@ public abstract class KernelSQLException extends ShardingSphereSQLException {
     
     private static final int TYPE_OFFSET = 1;
     
+    /**
+     * 把SQL 状态码传给 {@code ShardingSphereSQLException}，使捕获方可读取这次失败的信息.
+     *
+     * @param sqlState SQL状态
+     * @param kernelCode kernel code
+     * @param errorCode 错误编码
+     * @param reason reason
+     * @param messageArgs message args
+     */
     protected KernelSQLException(final SQLState sqlState, final int kernelCode, final int errorCode, final String reason, final Object... messageArgs) {
         super(sqlState, TYPE_OFFSET, getErrorCode(kernelCode, errorCode), reason, messageArgs);
     }
     
+    /**
+     * 把SQL 状态码传给 {@code ShardingSphereSQLException}，使捕获方可读取这次失败的信息.
+     *
+     * @param sqlState SQL状态
+     * @param kernelCode kernel code
+     * @param errorCode 错误编码
+     * @param cause cause
+     * @param reason reason
+     * @param messageArgs message args
+     */
     protected KernelSQLException(final SQLState sqlState, final int kernelCode, final int errorCode, final Exception cause, final String reason, final Object... messageArgs) {
         super(sqlState, TYPE_OFFSET, getErrorCode(kernelCode, errorCode), cause, reason, messageArgs);
     }
@@ -51,6 +71,13 @@ public abstract class KernelSQLException extends ShardingSphereSQLException {
         super(sqlState.getValue(), TYPE_OFFSET, getErrorCode(kernelCode, errorCode), reason, cause);
     }
     
+    /**
+     * 取得错误编码.
+     *
+     * @param kernelCode kernel code
+     * @param errorCode 错误编码
+     * @return 错误编码
+     */
     private static int getErrorCode(final int kernelCode, final int errorCode) {
         Preconditions.checkArgument(kernelCode >= 0 && kernelCode < 10, "The value range of kernel code should be [0, 10).");
         Preconditions.checkArgument(errorCode >= 0 && errorCode < 1000, "The value range of error code should be [0, 1000).");

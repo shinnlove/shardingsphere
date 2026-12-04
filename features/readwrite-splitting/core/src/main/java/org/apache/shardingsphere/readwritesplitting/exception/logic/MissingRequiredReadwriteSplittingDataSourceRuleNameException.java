@@ -21,12 +21,18 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.readwritesplitting.exception.ReadwriteSplittingSQLException;
 
 /**
+ * 在 读写分离 路径上报告 {@code MissingRequiredReadwriteSplittingDataSourceRuleName} 错误。
  * Missing required readwrite-splitting data source rule name exception.
  */
 public final class MissingRequiredReadwriteSplittingDataSourceRuleNameException extends ReadwriteSplittingSQLException {
     
     private static final long serialVersionUID = 8006957930250488016L;
     
+    /**
+     * 以 {@code XOpenSQLState.NOT_FOUND} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param databaseName 逻辑数据库名称
+     */
     public MissingRequiredReadwriteSplittingDataSourceRuleNameException(final String databaseName) {
         super(XOpenSQLState.NOT_FOUND, 0, "Readwrite-splitting data source rule name is required in database '%s'.", databaseName);
     }

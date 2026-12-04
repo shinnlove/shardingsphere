@@ -21,6 +21,7 @@ import org.apache.shardingsphere.infra.binder.context.statement.SQLStatementCont
 import org.apache.shardingsphere.infra.rewrite.sql.token.common.pojo.SQLToken;
 
 /**
+ * 识别 {@code OptionalSQL} 对应的改写位置，向 SQL 改写上下文提供替换或插入所需的标记。
  * SQL token generator for optional.
  * 
  * @param <T> type of SQL statement context
@@ -28,9 +29,10 @@ import org.apache.shardingsphere.infra.rewrite.sql.token.common.pojo.SQLToken;
 public interface OptionalSQLTokenGenerator<T extends SQLStatementContext> extends SQLTokenGenerator {
     
     /**
+     * 生成改写标记。
      * Generate SQL token.
      *
-     * @param sqlStatementContext SQL statement context
+     * @param sqlStatementContext 已绑定的语句上下文 (SQL statement context)
      * @return SQL token
      */
     SQLToken generateSQLToken(T sqlStatementContext);

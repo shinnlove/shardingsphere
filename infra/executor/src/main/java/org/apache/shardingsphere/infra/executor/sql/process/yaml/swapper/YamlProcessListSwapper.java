@@ -25,12 +25,18 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
+ * 将 YAML 节点转换为 {@code Collection<Process>}，供规则或配置的 Java API 使用。
  * YAML process list swapper.
  */
 public final class YamlProcessListSwapper implements YamlConfigurationSwapper<YamlProcessList, Collection<Process>> {
     
     private final YamlProcessSwapper yamlProcessSwapper = new YamlProcessSwapper();
     
+    /**
+     * 将 Java 配置写成对应的 YAML 配置节点.
+     *
+     * @see YamlConfigurationSwapper#swapToYamlConfiguration
+     */
     @Override
     public YamlProcessList swapToYamlConfiguration(final Collection<Process> data) {
         YamlProcessList result = new YamlProcessList();
@@ -38,6 +44,11 @@ public final class YamlProcessListSwapper implements YamlConfigurationSwapper<Ya
         return result;
     }
     
+    /**
+     * 从 YAML 节点还原对应的 Java 配置对象.
+     *
+     * @see YamlConfigurationSwapper#swapToObject
+     */
     @Override
     public Collection<Process> swapToObject(final YamlProcessList yamlConfig) {
         return yamlConfig.getProcesses().stream().map(yamlProcessSwapper::swapToObject).collect(Collectors.toList());

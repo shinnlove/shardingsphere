@@ -29,16 +29,18 @@ import java.io.Serializable;
 import java.nio.charset.Charset;
 
 /**
+ * 从 {@link #handle} 可进入数据管道的处理逻辑。
  * MySQL binlog binary string handler.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class MySQLBinlogBinaryStringHandler {
     
     /**
+     * 在处理过程中构造 {@link DatabaseTypeRegistry}。
      * Handle binary string value.
      *
-     * @param columnMetaData column meta data
-     * @param value to be handled value
+     * @param columnMetaData 列元数据 (column meta data)
+     * @param value 值 (to be handled value)
      * @return handled value
      */
     public static Serializable handle(final PipelineColumnMetaData columnMetaData, final MySQLBinaryString value) {

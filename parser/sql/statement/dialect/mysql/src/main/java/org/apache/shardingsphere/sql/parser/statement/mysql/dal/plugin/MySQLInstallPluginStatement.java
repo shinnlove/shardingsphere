@@ -25,6 +25,7 @@ import java.util.Collections;
 import java.util.Map;
 
 /**
+ * 表示 {@code INSTALL PLUGIN} 的语句模型。解析结果中的{@code pluginName}、{@code source}、{@code properties} 由这个节点保存。
  * Install plugin statement for MySQL.
  */
 @Getter
@@ -36,6 +37,12 @@ public final class MySQLInstallPluginStatement extends DALStatement {
     
     private final Map<String, String> properties;
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param pluginName plugin name
+     */
     public MySQLInstallPluginStatement(final DatabaseType databaseType, final String pluginName) {
         super(databaseType);
         this.pluginName = pluginName;
@@ -43,6 +50,13 @@ public final class MySQLInstallPluginStatement extends DALStatement {
         this.properties = Collections.emptyMap();
     }
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param source 来源
+     * @param properties 属性集合
+     */
     public MySQLInstallPluginStatement(final DatabaseType databaseType, final String source, final Map<String, String> properties) {
         super(databaseType);
         this.pluginName = null;

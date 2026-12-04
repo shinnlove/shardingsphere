@@ -23,20 +23,36 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 通过 {@link DatabaseType} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "SQL92"}。
  * Database type of SQL92.
  */
 public final class SQL92DatabaseType implements DatabaseType {
     
+    /**
+     * 取 {@code Collections.emptyList} 的返回值作为本次调用结果.
+     *
+     * @see DatabaseType#getJdbcUrlPrefixes
+     */
     @Override
     public Collection<String> getJdbcUrlPrefixes() {
         return Collections.emptyList();
     }
     
+    /**
+     * 此实现的类型标识为 {@code "SQL92"}.
+     *
+     * @see DatabaseType#getType
+     */
     @Override
     public String getType() {
         return "SQL92";
     }
     
+    /**
+     * 此实现对 {@code isDefault} 的判断固定为 {@code true}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#isDefault
+     */
     @Override
     public boolean isDefault() {
         return true;

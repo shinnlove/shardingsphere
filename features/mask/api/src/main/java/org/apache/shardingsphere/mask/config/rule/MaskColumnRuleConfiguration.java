@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import javax.validation.constraints.NotBlank;
 
 /**
+ * 数据脱敏中的{@code MaskColumnRuleConfiguration}，保存{@code logicColumn}、{@code maskAlgorithm}。
  * Mask column rule configuration.
  */
 @RequiredArgsConstructor

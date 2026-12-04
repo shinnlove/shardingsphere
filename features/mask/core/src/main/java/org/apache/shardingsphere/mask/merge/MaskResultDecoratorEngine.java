@@ -31,10 +31,16 @@ import org.apache.shardingsphere.mask.rule.MaskRule;
 import java.util.Optional;
 
 /**
+ * 通过 {@link org.apache.shardingsphere.infra.merge.engine.ResultProcessEngine} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code MaskRule.class}。
  * Result decorator engine for mask.
  */
 public final class MaskResultDecoratorEngine implements ResultDecoratorEngine<MaskRule> {
     
+    /**
+     * 在处理过程中构造 {@link MaskDQLResultDecorator}.
+     *
+     * @see ResultDecoratorEngine#newInstance
+     */
     @Override
     public Optional<ResultDecorator> newInstance(final ShardingSphereMetaData metaData, final ShardingSphereDatabase database, final ConfigurationProperties props,
                                                  final SQLStatementContext sqlStatementContext) {
@@ -43,11 +49,21 @@ public final class MaskResultDecoratorEngine implements ResultDecoratorEngine<Ma
                 : Optional.empty();
     }
     
+    /**
+     * 排序值为 {@code MaskOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return MaskOrder.ORDER;
     }
     
+    /**
+     * 匹配的目标类型为 {@code MaskRule.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<MaskRule> getTypeClass() {
         return MaskRule.class;

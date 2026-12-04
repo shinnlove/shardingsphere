@@ -29,6 +29,7 @@ import java.util.OptionalInt;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 从 {@link #refreshTable} 可进入数据库方言适配的处理逻辑。
  * Registry for Firebird blob columns.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -37,10 +38,11 @@ public final class FirebirdBlobInfoRegistry {
     private static final Map<String, Map<String, Integer>> BLOB_COLUMNS = new ConcurrentHashMap<>();
     
     /**
+     * 表名为空时提前结束本次处理。
      * Refresh blob column metadata for a table.
      *
-     * @param schemaName schema name
-     * @param tableName actual table name
+     * @param schemaName Schema 名称 (schema name)
+     * @param tableName 表名 (actual table name)
      * @param blobColumns blob column name to subtype mapping
      */
     public static void refreshTable(final String schemaName, final String tableName, final Map<String, Integer> blobColumns) {
@@ -66,11 +68,12 @@ public final class FirebirdBlobInfoRegistry {
     }
     
     /**
+     * 满足 {@code null == tableName || null == columnName}时返回 {@code false}。
      * Determine whether column is a Firebird blob column.
      *
-     * @param schemaName schema name
-     * @param tableName actual table name
-     * @param columnName column name
+     * @param schemaName Schema 名称 (schema name)
+     * @param tableName 表名 (actual table name)
+     * @param columnName 列名 (column name)
      * @return whether column is a blob column
      */
     public static boolean isBlobColumn(final String schemaName, final String tableName, final String columnName) {
@@ -96,11 +99,24 @@ public final class FirebirdBlobInfoRegistry {
         return null == subtype ? OptionalInt.empty() : OptionalInt.of(subtype);
     }
     
+    /**
+     * 构建表键.
+     *
+     * @param schemaName Schema 名称
+     * @param tableName 表名
+     * @return {@code String} 类型的结果
+     */
     private static String buildTableKey(final String schemaName, final String tableName) {
         String schemaKey = null == schemaName ? "" : toKey(schemaName);
         return schemaKey + "." + toKey(tableName);
     }
     
+    /**
+     * 取 {@code value.toUpperCase} 的返回值作为本次调用结果.
+     *
+     * @param value 值
+     * @return {@code String} 类型的结果
+     */
     private static String toKey(final String value) {
         return value.toUpperCase(Locale.ENGLISH);
     }

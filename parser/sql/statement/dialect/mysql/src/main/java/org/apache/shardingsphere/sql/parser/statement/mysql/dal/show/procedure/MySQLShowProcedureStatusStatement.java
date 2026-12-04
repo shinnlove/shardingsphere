@@ -25,6 +25,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.t
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DALStatement;
 
 /**
+ * 表示 {@code SHOW PROCEDURE STATUS} 的语句模型。解析结果中的{@code filter}、{@code attributes} 由这个节点保存。
  * Show procedure status statement for MySQL.
  */
 @Getter
@@ -34,6 +35,12 @@ public final class MySQLShowProcedureStatusStatement extends DALStatement {
     
     private final SQLStatementAttributes attributes;
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param filter 筛选
+     */
     public MySQLShowProcedureStatusStatement(final DatabaseType databaseType, final ShowFilterSegment filter) {
         super(databaseType);
         this.filter = filter;

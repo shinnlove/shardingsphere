@@ -65,15 +65,17 @@ import java.util.LinkedHashSet;
 import java.util.LinkedList;
 
 /**
+ * 从 {@link #extractReturnedColumns} 可进入SQL 解析的处理逻辑。
  * Column extractor.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ColumnExtractor {
     
     /**
+     * 可从本类的 {@link #extractColumnSegments} 和 {@link #extractFromProjections} 跟入此方法.
      * Extract column segments from expression segment.
      *
-     * @param expression to be extracted expression segment
+     * @param expression 表达式 (to be extracted expression segment)
      * @return column segments
      */
     public static Collection<ColumnSegment> extract(final ExpressionSegment expression) {
@@ -82,6 +84,12 @@ public final class ColumnExtractor {
         return result;
     }
     
+    /**
+     * 由 {@link #extractColumnsInCaseWhenExpression} 和 {@link #extractIncludeColumnSegment} 复用该处理步骤.
+     *
+     * @param expression 表达式
+     * @param result 结果
+     */
     private static void extract(final ExpressionSegment expression, final Collection<ColumnSegment> result) {
         if (expression instanceof ColumnSegment) {
             result.add((ColumnSegment) expression);
@@ -168,6 +176,12 @@ public final class ColumnExtractor {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #extractReturnedColumns}.
+     *
+     * @param expression 表达式
+     * @param result 结果
+     */
     private static void extractReturnedColumnsInCaseWhenExpression(final CaseWhenExpression expression, final Collection<ColumnSegment> result) {
         if (null != expression.getThenExprs()) {
             for (ExpressionSegment each : expression.getThenExprs()) {
@@ -198,6 +212,12 @@ public final class ColumnExtractor {
         }
     }
     
+    /**
+     * 上层入口见 {@link #extractReturnedColumnsInCaseWhenExpression}.
+     *
+     * @param expression 表达式
+     * @return 结果
+     */
     private static Collection<ColumnSegment> extractIncludeColumnSegment(final ExpressionSegment expression) {
         Collection<ColumnSegment> result = new LinkedList<>();
         if (expression instanceof ColumnSegment) {
@@ -208,6 +228,12 @@ public final class ColumnExtractor {
         return result;
     }
     
+    /**
+     * 提取各列中中表达式.
+     *
+     * @param expression 表达式
+     * @param result 结果
+     */
     private static void extractColumnsInInExpression(final InExpression expression, final Collection<ColumnSegment> result) {
         if (expression.getLeft() instanceof ColumnSegment) {
             result.add((ColumnSegment) expression.getLeft());
@@ -253,6 +279,12 @@ public final class ColumnExtractor {
         extract(expression.getAndExpr(), result);
     }
     
+    /**
+     * 提取各列中行表达式.
+     *
+     * @param expression 表达式
+     * @param result 结果
+     */
     private static void extractColumnsInRowExpression(final RowExpression expression, final Collection<ColumnSegment> result) {
         for (ExpressionSegment each : expression.getItems()) {
             if (each instanceof ColumnSegment) {
@@ -263,6 +295,12 @@ public final class ColumnExtractor {
         }
     }
     
+    /**
+     * 提取各列中列表表达式.
+     *
+     * @param expression 表达式
+     * @param result 结果
+     */
     private static void extractColumnsInListExpression(final ListExpression expression, final Collection<ColumnSegment> result) {
         for (ExpressionSegment each : expression.getItems()) {
             if (each instanceof ColumnSegment) {
@@ -284,6 +322,12 @@ public final class ColumnExtractor {
         expression.getWindow().ifPresent(optional -> extractColumnsInWindowItemSegment(optional, result));
     }
     
+    /**
+     * 提取各列中函数片段.
+     *
+     * @param expression 表达式
+     * @param result 结果
+     */
     private static void extractColumnsInFunctionSegment(final FunctionSegment expression, final Collection<ColumnSegment> result) {
         for (ExpressionSegment each : expression.getParameters()) {
             if (each instanceof ColumnSegment) {
@@ -296,6 +340,12 @@ public final class ColumnExtractor {
         expression.getWindow().ifPresent(optional -> extractColumnsInWindowItemSegment(optional, result));
     }
     
+    /**
+     * 由 {@link #extractColumnsInAggregationProjectionSegment} 和 {@link #extractColumnsInFunctionSegment} 复用该处理步骤.
+     *
+     * @param windowItemSegment window item segment
+     * @param result 结果
+     */
     private static void extractColumnsInWindowItemSegment(final WindowItemSegment windowItemSegment, final Collection<ColumnSegment> result) {
         if (null != windowItemSegment.getPartitionListSegments()) {
             for (ExpressionSegment each : windowItemSegment.getPartitionListSegments()) {
@@ -331,6 +381,7 @@ public final class ColumnExtractor {
     }
     
     /**
+     * 提取列片段集合。
      * Extract column segments.
      *
      * @param whereSegments where segments
@@ -347,10 +398,11 @@ public final class ColumnExtractor {
     }
     
     /**
+     * 由 {@link #extractFromSelectStatementWithoutProjection} 和 {@link #extractFromProjections} 复用该处理步骤。
      * Extract column segments.
      *
-     * @param columnSegments column segments
-     * @param statement select statement
+     * @param columnSegments 列片段集合 (column segments)
+     * @param statement 语句 (select statement)
      * @param containsSubQuery whether contains subquery
      */
     public static void extractFromSelectStatement(final Collection<ColumnSegment> columnSegments, final SelectStatement statement, final boolean containsSubQuery) {
@@ -359,10 +411,11 @@ public final class ColumnExtractor {
     }
     
     /**
+     * 上层入口见 {@link #extractFromSelectStatement}。
      * Extract from select statement without projection.
      *
-     * @param columnSegments column segments
-     * @param statement select statement
+     * @param columnSegments 列片段集合 (column segments)
+     * @param statement 语句 (select statement)
      * @param containsSubQuery whether contains subquery
      */
     public static void extractFromSelectStatementWithoutProjection(final Collection<ColumnSegment> columnSegments, final SelectStatement statement, final boolean containsSubQuery) {
@@ -414,6 +467,13 @@ public final class ColumnExtractor {
         }
     }
     
+    /**
+     * 上层入口见 {@link #extractFromSelectStatementWithoutProjection}.
+     *
+     * @param columnSegments 列片段集合
+     * @param tableSegment 表片段
+     * @param containsSubQuery contains sub query
+     */
     private static void extractFromTable(final Collection<ColumnSegment> columnSegments, final TableSegment tableSegment, final boolean containsSubQuery) {
         if (tableSegment instanceof SimpleTableSegment) {
             ((SimpleTableSegment) tableSegment).getTableSampleExpression().ifPresent(optional -> columnSegments.addAll(ExpressionExtractor.extractColumns(optional, containsSubQuery)));
@@ -437,9 +497,10 @@ public final class ColumnExtractor {
     }
     
     /**
+     * 将调用交给 {@code columnSegments.addAll}。
      * Extract column segments.
      *
-     * @param columnSegments column segments
+     * @param columnSegments 列片段集合 (column segments)
      * @param whereSegment where segment
      * @param containsSubQuery contains subquery
      */
@@ -447,6 +508,13 @@ public final class ColumnExtractor {
         columnSegments.addAll(ExpressionExtractor.extractColumns(whereSegment.getExpr(), containsSubQuery));
     }
     
+    /**
+     * 上层入口见 {@link #extractFromSelectStatementWithoutProjection}.
+     *
+     * @param columnSegments 列片段集合
+     * @param hierarchicalQuerySegment hierarchical query segment
+     * @param containsSubQuery contains sub query
+     */
     private static void extractFromHierarchicalQuery(final Collection<ColumnSegment> columnSegments, final HierarchicalQuerySegment hierarchicalQuerySegment,
                                                      final boolean containsSubQuery) {
         if (null != hierarchicalQuerySegment.getStartWith()) {
@@ -468,6 +536,13 @@ public final class ColumnExtractor {
         }
     }
     
+    /**
+     * 将调用交给 {@code columnSegments.addAll}.
+     *
+     * @param columnSegments 列片段集合
+     * @param havingSegment having segment
+     * @param containsSubQuery contains sub query
+     */
     private static void extractFromHaving(final Collection<ColumnSegment> columnSegments, final HavingSegment havingSegment, final boolean containsSubQuery) {
         columnSegments.addAll(ExpressionExtractor.extractColumns(havingSegment.getExpr(), containsSubQuery));
     }

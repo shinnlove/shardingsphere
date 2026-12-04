@@ -27,6 +27,7 @@ import java.util.Collection;
 import java.util.Map;
 
 /**
+ * 数据分片中的{@code ComplexKeysShardingValue}，保存SQL 中使用的逻辑表名、{@code columnNameAndShardingValuesMap}、{@code columnNameAndRangeValuesMap}。
  * Sharding value for complex keys.
  * 
  * @param <T> type of sharding value
@@ -36,6 +37,7 @@ import java.util.Map;
 @ToString
 public final class ComplexKeysShardingValue<T extends Comparable<?>> implements ShardingValue {
     
+    /** SQL 中使用的逻辑表名.  */
     private final String logicTableName;
     
     private final Map<String, Collection<T>> columnNameAndShardingValuesMap;

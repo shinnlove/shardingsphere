@@ -27,6 +27,7 @@ import org.apache.shardingsphere.data.pipeline.core.ingest.dumper.mapper.TableAn
 import org.apache.shardingsphere.data.pipeline.core.ingest.position.IngestPosition;
 
 /**
+ * 数据管道中的{@code DumperCommonContext}，保存数据源名称、{@code dataSourceConfig}、{@code tableNameMapper}。
  * Dumper common context.
  */
 @RequiredArgsConstructor
@@ -35,6 +36,7 @@ import org.apache.shardingsphere.data.pipeline.core.ingest.position.IngestPositi
 @ToString(exclude = {"dataSourceConfig", "tableAndSchemaNameMapper"})
 public final class DumperCommonContext {
     
+    /** 数据源名称.  */
     private final String dataSourceName;
     
     private final PipelineDataSourceConfiguration dataSourceConfig;

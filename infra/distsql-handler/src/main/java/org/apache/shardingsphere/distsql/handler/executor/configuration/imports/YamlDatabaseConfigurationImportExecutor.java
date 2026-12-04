@@ -51,6 +51,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 
 /**
+ * 在 DistSQL 管理阶段由 {@code YamlDatabaseConfigurationImportExecutor} 执行请求。可在 {@link ImportDatabaseConfigurationExecutor#executeUpdate} 查看构造位置。
  * Yaml database configuration import executor.
  */
 @RequiredArgsConstructor
@@ -81,15 +82,31 @@ public final class YamlDatabaseConfigurationImportExecutor {
         }
     }
     
+    /**
+     * 检查数据库.
+     *
+     * @param databaseName 逻辑数据库名称
+     */
     private void checkDatabase(final String databaseName) {
         ShardingSpherePreconditions.checkNotEmpty(databaseName, MissingRequiredDatabaseException::new);
         ShardingSpherePreconditions.checkState(!contextManager.getMetaDataContexts().getMetaData().containsDatabase(databaseName), () -> new DatabaseCreateExistsException(databaseName));
     }
     
+    /**
+     * 将调用交给 {@code ShardingSpherePreconditions.checkNotEmpty}.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param dataSources 数据源集合
+     */
     private void checkDataSources(final String databaseName, final Map<String, DataSourcePoolProperties> dataSources) {
         ShardingSpherePreconditions.checkNotEmpty(dataSources, () -> new EmptyStorageUnitException(databaseName));
     }
     
+    /**
+     * 添加数据库.
+     *
+     * @param databaseName 逻辑数据库名称
+     */
     private void addDatabase(final String databaseName) {
         contextManager.getPersistServiceFacade().getModeFacade().getMetaDataManagerService().createDatabase(databaseName);
         DatabaseType protocolType = DatabaseTypeEngine.getProtocolType(Collections.emptyMap(), contextManager.getMetaDataContexts().getMetaData().getProps());
@@ -113,6 +130,12 @@ public final class YamlDatabaseConfigurationImportExecutor {
         }
     }
     
+    /**
+     * {@code inputRuleConfigs}为空时提前结束本次处理.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param inputRuleConfigs input rule configs
+     */
     private void importRules(final String databaseName, final Collection<RuleConfiguration> inputRuleConfigs) {
         if (inputRuleConfigs.isEmpty()) {
             return;
@@ -124,6 +147,13 @@ public final class YamlDatabaseConfigurationImportExecutor {
         contextManager.getPersistServiceFacade().getMetaDataFacade().getDatabaseRuleService().persist(metaDataContexts.getMetaData().getDatabase(databaseName).getName(), ruleConfigs);
     }
     
+    /**
+     * 添加规则.
+     *
+     * @param ruleConfigs 规则配置集合
+     * @param ruleConfig 规则配置
+     * @param database 数据库
+     */
     private void addRule(final Collection<RuleConfiguration> ruleConfigs, final RuleConfiguration ruleConfig, final ShardingSphereDatabase database) {
         DatabaseRuleConfigurationCheckEngine.check(ruleConfig, database);
         ruleConfigs.add(ruleConfig);
@@ -132,6 +162,13 @@ public final class YamlDatabaseConfigurationImportExecutor {
         rules.add(buildRule(ruleConfig, database));
     }
     
+    /**
+     * 构建规则.
+     *
+     * @param ruleConfig 规则配置
+     * @param database 数据库
+     * @return {@code ShardingSphereRule} 类型的结果
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private ShardingSphereRule buildRule(final RuleConfiguration ruleConfig, final ShardingSphereDatabase database) {
         DatabaseRuleBuilder ruleBuilder = OrderedSPILoader.getServices(DatabaseRuleBuilder.class, Collections.singleton(ruleConfig)).get(ruleConfig);

@@ -28,12 +28,19 @@ import java.util.LinkedList;
 import java.util.Map.Entry;
 
 /**
+ * 将 YAML 节点转换为 {@code EncryptTableRuleConfiguration}，供规则或配置的 Java API 使用。可在
+ * {@link org.apache.shardingsphere.encrypt.rule.changed.EncryptTableChangedProcessor#swapRuleItemConfiguration} 查看构造位置。
  * YAML encrypt table configuration swapper.
  */
 public final class YamlEncryptTableRuleConfigurationSwapper implements YamlConfigurationSwapper<YamlEncryptTableRuleConfiguration, EncryptTableRuleConfiguration> {
     
     private final YamlEncryptColumnRuleConfigurationSwapper columnSwapper = new YamlEncryptColumnRuleConfigurationSwapper();
     
+    /**
+     * 将 Java 配置写成对应的 YAML 配置节点.
+     *
+     * @see YamlConfigurationSwapper#swapToYamlConfiguration
+     */
     @Override
     public YamlEncryptTableRuleConfiguration swapToYamlConfiguration(final EncryptTableRuleConfiguration data) {
         YamlEncryptTableRuleConfiguration result = new YamlEncryptTableRuleConfiguration();
@@ -44,6 +51,11 @@ public final class YamlEncryptTableRuleConfigurationSwapper implements YamlConfi
         return result;
     }
     
+    /**
+     * 从 YAML 节点还原对应的 Java 配置对象.
+     *
+     * @see YamlConfigurationSwapper#swapToObject
+     */
     @Override
     public EncryptTableRuleConfiguration swapToObject(final YamlEncryptTableRuleConfiguration yamlConfig) {
         Collection<EncryptColumnRuleConfiguration> columns = new LinkedList<>();

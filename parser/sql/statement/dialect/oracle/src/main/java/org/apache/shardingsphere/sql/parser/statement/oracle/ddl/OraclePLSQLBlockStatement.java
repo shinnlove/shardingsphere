@@ -37,6 +37,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * 表示 {@code PLSQL BLOCK} 的语句模型。解析结果中的{@code procedureCallNames}、{@code sqlStatements}、{@code cursorForLoopStatements} 由这个节点保存。
  * PLSQL block statement for Oracle.
  */
 @Getter
@@ -54,6 +55,12 @@ public final class OraclePLSQLBlockStatement extends DDLStatement {
     
     private final SQLStatementAttributes attributes;
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param procedureCallNames procedure call names
+     */
     @HighFrequencyInvocation
     public OraclePLSQLBlockStatement(final DatabaseType databaseType, final List<ProcedureCallNameSegment> procedureCallNames) {
         super(databaseType);

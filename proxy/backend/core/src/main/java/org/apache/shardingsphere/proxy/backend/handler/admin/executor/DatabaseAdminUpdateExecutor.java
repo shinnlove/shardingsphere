@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.proxy.backend.handler.admin.executor;
 
 /**
+ * 继承 {@link DatabaseAdminExecutor}，声明更具体的接口契约。
  * Database admin update executor.
  */
 public interface DatabaseAdminUpdateExecutor extends DatabaseAdminExecutor {

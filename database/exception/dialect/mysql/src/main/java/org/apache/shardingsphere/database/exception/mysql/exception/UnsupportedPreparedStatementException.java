@@ -20,6 +20,7 @@ package org.apache.shardingsphere.database.exception.mysql.exception;
 import org.apache.shardingsphere.database.exception.core.exception.SQLDialectException;
 
 /**
+ * 报告 {@code UnsupportedPreparedStatement} 错误。
  * Unsupported prepared statement exception.
  */
 public final class UnsupportedPreparedStatementException extends SQLDialectException {

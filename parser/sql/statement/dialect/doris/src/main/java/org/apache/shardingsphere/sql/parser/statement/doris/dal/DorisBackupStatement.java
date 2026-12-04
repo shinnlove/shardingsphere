@@ -30,6 +30,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * 表示 {@code BACKUP} 的语句模型。解析结果中的{@code global}、{@code database}、{@code snapshotName} 由这个节点保存。
  * Backup statement for Doris.
  */
 @Getter
@@ -50,6 +51,11 @@ public final class DorisBackupStatement extends DALStatement {
     
     private PropertiesSegment properties;
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public DorisBackupStatement(final DatabaseType databaseType) {
         super(databaseType);
     }

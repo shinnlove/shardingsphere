@@ -25,21 +25,37 @@ import java.time.LocalDateTime;
 import java.util.Date;
 
 /**
+ * 由 {@link FirebirdBinaryProtocolValueFactory#setDateBinaryProtocolValue} 构造。调用方可通过 {@link FirebirdBinaryProtocolValue} 的契约使用该实现。
  * Binary protocol value for date for Firebird.
  */
 public final class FirebirdDateBinaryProtocolValue implements FirebirdBinaryProtocolValue {
     
+    /**
+     * 从协议负载解码当前值.
+     *
+     * @see FirebirdBinaryProtocolValue#read
+     */
     @Override
     public Object read(final FirebirdPacketPayload payload) {
         return FirebirdDateTimeUtils.getDate(payload.readInt4());
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see FirebirdBinaryProtocolValue#write
+     */
     @Override
     public void write(final FirebirdPacketPayload payload, final Object value) {
         LocalDateTime localDateTime = value instanceof LocalDateTime ? (LocalDateTime) value : new Timestamp(((Date) value).getTime()).toLocalDateTime();
         payload.writeInt4(FirebirdDateTimeUtils.getEncodedDate(localDateTime));
     }
     
+    /**
+     * 返回固定值 {@code 4}.
+     *
+     * @see FirebirdBinaryProtocolValue#getLength
+     */
     @Override
     public int getLength(final FirebirdPacketPayload payload) {
         return 4;

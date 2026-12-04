@@ -23,6 +23,7 @@ import org.apache.shardingsphere.infra.exception.ShardingSpherePreconditions;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code MCPResourceURIVariables}，保存{@code variables}。
  * MCP resource URI variables.
  */
 @RequiredArgsConstructor
@@ -31,6 +32,7 @@ public final class MCPResourceURIVariables {
     private final Map<String, String> variables;
     
     /**
+     * 取 {@code variables.containsKey} 的返回值作为本次调用结果。
      * Whether to contains variable.
      *
      * @param variableName variable name
@@ -41,6 +43,7 @@ public final class MCPResourceURIVariables {
     }
     
     /**
+     * 取得值。
      * Get variable value.
      *
      * @param variableName variable name

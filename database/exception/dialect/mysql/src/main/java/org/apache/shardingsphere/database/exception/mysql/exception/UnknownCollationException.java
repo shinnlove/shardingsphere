@@ -21,6 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.database.exception.core.exception.SQLDialectException;
 
 /**
+ * 报告 {@code UnknownCollation} 错误。
  * Unknown collation exception.
  */
 @Getter
@@ -33,6 +34,7 @@ public final class UnknownCollationException extends SQLDialectException {
     private final String collation;
     
     /**
+     * 由 {@code String.valueOf(collationId)} 初始化 {@code collation}。
      * Construct an unknown collation exception by collation ID.
      *
      * @param collationId collation ID

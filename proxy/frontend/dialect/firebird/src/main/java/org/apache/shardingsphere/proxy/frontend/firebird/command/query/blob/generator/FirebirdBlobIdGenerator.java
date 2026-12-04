@@ -25,6 +25,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
+ * Proxy 前端协议中的{@code FirebirdBlobIdGenerator}，保存{@code connectionRegistry}。
  * p_resp_blob_id generator for Firebird.
  */
 @NoArgsConstructor(access = AccessLevel.NONE)
@@ -34,14 +35,20 @@ public final class FirebirdBlobIdGenerator {
     
     private final Map<Integer, AtomicLong> connectionRegistry = new ConcurrentHashMap<>();
     
+    /**
+     * 返回当前保存的 {@code INSTANCE}.
+     *
+     * @return {@code FirebirdBlobIdGenerator} 类型的结果
+     */
     public static FirebirdBlobIdGenerator getInstance() {
         return INSTANCE;
     }
     
     /**
+     * 将调用交给 {@code connectionRegistry.put}。
      * Register connection.
      *
-     * @param connectionId connection ID
+     * @param connectionId 连接标识 (connection ID)
      */
     public void registerConnection(final int connectionId) {
         connectionRegistry.put(connectionId, new AtomicLong(0L));
@@ -58,9 +65,10 @@ public final class FirebirdBlobIdGenerator {
     }
     
     /**
+     * 将调用交给 {@code connectionRegistry.remove}。
      * Unregister connection.
      *
-     * @param connectionId connection ID
+     * @param connectionId 连接标识 (connection ID)
      */
     public void unregisterConnection(final int connectionId) {
         connectionRegistry.remove(connectionId);

@@ -37,6 +37,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 从 {@link #createError} 可进入MCP 服务的处理逻辑。
  * MCP transport error factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -44,6 +45,7 @@ import java.util.Map;
 public final class MCPTransportErrorFactory {
     
     /**
+     * 创建错误。构造过程使用 {@link MCPErrorPayload}。
      * Create MCP transport error.
      *
      * @param cause error cause
@@ -60,6 +62,7 @@ public final class MCPTransportErrorFactory {
     }
     
     /**
+     * 创建资源错误。
      * Create MCP resource error.
      *
      * @param cause error cause
@@ -72,6 +75,12 @@ public final class MCPTransportErrorFactory {
         return createProtocolError(MCPErrorConverter.convert(cause), getResourceProtocolErrorCode(cause));
     }
     
+    /**
+     * 处理 {@code createInternalError} 时使用 {@link MCPErrorPayload}.
+     *
+     * @param cause cause
+     * @return {@code McpError} 类型的结果
+     */
     private static McpError createInternalError(final Throwable cause) {
         MCPErrorPayload errorPayload = new MCPErrorPayload("Service is temporarily unavailable.");
         Map<String, Object> payload = errorPayload.toPayload();
@@ -79,6 +88,12 @@ public final class MCPTransportErrorFactory {
         return createProtocolError(errorPayload, payload, McpSchema.ErrorCodes.INTERNAL_ERROR);
     }
     
+    /**
+     * 上层入口见 {@link #createError}.
+     *
+     * @param cause cause
+     * @return 结果
+     */
     private static Map<String, Object> createTransportSecurityRecovery(final MCPTransportSecurityException cause) {
         Map<String, Object> result = new LinkedHashMap<>(5, 1F);
         result.put("response_mode", "recovery");
@@ -90,6 +105,12 @@ public final class MCPTransportErrorFactory {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #createTransportSecurityRecovery}.
+     *
+     * @param category category
+     * @return {@code String} 类型的结果
+     */
     private static String createTransportSecurityModelAction(final String category) {
         if (MCPTransportSecurityException.CATEGORY_ORIGIN_NOT_ALLOWED.equals(category)) {
             return "Use an allowed loopback Origin or omit Origin for trusted local MCP HTTP requests.";
@@ -97,6 +118,12 @@ public final class MCPTransportErrorFactory {
         return "Start a new MCP session or align trusted session attribution headers before retrying.";
     }
     
+    /**
+     * 取得协议错误编码.
+     *
+     * @param cause cause
+     * @return 协议错误编码
+     */
     private static int getProtocolErrorCode(final Throwable cause) {
         if (cause instanceof MCPTransportSecurityException || cause instanceof MCPInvalidRequestException || cause instanceof MCPUnsupportedException) {
             return McpSchema.ErrorCodes.INVALID_PARAMS;
@@ -104,6 +131,12 @@ public final class MCPTransportErrorFactory {
         return McpSchema.ErrorCodes.INTERNAL_ERROR;
     }
     
+    /**
+     * {@code cause} 属于 {@code MCPNotFoundException}时返回 {@code McpSchema.ErrorCodes.RESOURCE_NOT_FOUND}.
+     *
+     * @param cause cause
+     * @return 资源协议错误编码
+     */
     private static int getResourceProtocolErrorCode(final Throwable cause) {
         if (cause instanceof MCPNotFoundException) {
             return McpSchema.ErrorCodes.RESOURCE_NOT_FOUND;
@@ -114,14 +147,35 @@ public final class MCPTransportErrorFactory {
         return McpSchema.ErrorCodes.INTERNAL_ERROR;
     }
     
+    /**
+     * 由 {@link #createError} 和 {@link #createResourceError} 复用该处理步骤.
+     *
+     * @param cause cause
+     * @return 条件满足时返回 true
+     */
     private static boolean isApplicationError(final Throwable cause) {
         return cause instanceof ShardingSphereMCPException || cause instanceof RuntimeDatabaseConnectionException || cause instanceof SQLException;
     }
     
+    /**
+     * 创建协议错误.
+     *
+     * @param errorPayload 错误协议负载
+     * @param code 编码
+     * @return {@code McpError} 类型的结果
+     */
     private static McpError createProtocolError(final MCPErrorPayload errorPayload, final int code) {
         return createProtocolError(errorPayload, errorPayload.toPayload(), code);
     }
     
+    /**
+     * 创建协议错误.
+     *
+     * @param errorPayload 错误协议负载
+     * @param payload 协议负载
+     * @param code 编码
+     * @return {@code McpError} 类型的结果
+     */
     private static McpError createProtocolError(final MCPErrorPayload errorPayload, final Map<String, Object> payload, final int code) {
         return McpError.builder(code).message(errorPayload.getMessage()).data(payload).build();
     }

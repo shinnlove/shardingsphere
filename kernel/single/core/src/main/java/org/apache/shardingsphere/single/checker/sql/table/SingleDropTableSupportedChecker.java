@@ -27,15 +27,26 @@ import org.apache.shardingsphere.single.rule.SingleRule;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.table.DropTableStatement;
 
 /**
+ * 扩展 {@link SupportedSQLChecker}，提供 {@code SingleDropTableSupportedChecker} 的专用实现。
  * Drop table supported checker for single.
  */
 public final class SingleDropTableSupportedChecker implements SupportedSQLChecker<SQLStatementContext, SingleRule> {
     
+    /**
+     * 最终按 {@code sqlStatementContext.getSqlStatement() instanceof DropTableStatement} 判断.
+     *
+     * @see SupportedSQLChecker#isCheck
+     */
     @Override
     public boolean isCheck(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext.getSqlStatement() instanceof DropTableStatement;
     }
     
+    /**
+     * 将调用交给 {@code ShardingSpherePreconditions.checkState}.
+     *
+     * @see SupportedSQLChecker#check
+     */
     @Override
     public void check(final SingleRule rule, final ShardingSphereDatabase database, final ShardingSphereSchema currentSchema, final SQLStatementContext sqlStatementContext) {
         ShardingSpherePreconditions.checkState(!((DropTableStatement) sqlStatementContext.getSqlStatement()).isContainsCascade(), UnsupportedDropCascadeTableException::new);

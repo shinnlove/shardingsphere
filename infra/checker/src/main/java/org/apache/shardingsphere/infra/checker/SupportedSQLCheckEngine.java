@@ -28,17 +28,19 @@ import java.util.Collection;
 import java.util.Map.Entry;
 
 /**
+ * 从 {@link #checkSQL} 可进入该类型的处理逻辑。
  * Supported SQL check engine.
  */
 @HighFrequencyInvocation
 public final class SupportedSQLCheckEngine {
     
     /**
+     * 检查SQL。
      * Check SQL.
      *
-     * @param rules rules
-     * @param sqlStatementContext to be checked SQL statement context
-     * @param database database
+     * @param rules 已启用的规则 (rules)
+     * @param sqlStatementContext 已绑定的语句上下文 (to be checked SQL statement context)
+     * @param database 数据库 (database)
      */
     @SuppressWarnings({"rawtypes", "unchecked"})
     public void checkSQL(final Collection<ShardingSphereRule> rules, final SQLStatementContext sqlStatementContext, final ShardingSphereDatabase database) {
@@ -53,6 +55,13 @@ public final class SupportedSQLCheckEngine {
         }
     }
     
+    /**
+     * 取得当前Schema.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param database 数据库
+     * @return 当前Schema
+     */
     private ShardingSphereSchema getCurrentSchema(final SQLStatementContext sqlStatementContext, final ShardingSphereDatabase database) {
         ShardingSphereSchema defaultSchema = database.findDefaultSchema().orElse(null);
         return sqlStatementContext.getTablesContext().getIdentifierSchemaName().map(database::getSchema).orElse(defaultSchema);

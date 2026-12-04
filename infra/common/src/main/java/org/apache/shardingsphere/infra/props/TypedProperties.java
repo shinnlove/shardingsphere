@@ -29,22 +29,36 @@ import java.util.Map;
 import java.util.Properties;
 
 /**
+ * {@code TypedProperties}，保存配置属性、{@code cache}。
  * Typed properties with a specified enum.
  * 
  * @param <E> type of enum
  */
 public abstract class TypedProperties<E extends Enum<?> & TypedPropertyKey> {
     
+    /** 配置属性.  */
     @Getter
     private final Properties props;
     
     private final Map<E, TypedPropertyValue> cache;
     
+    /**
+     * 由 {@code preload(keyClass)} 初始化 {@code cache}.
+     *
+     * @param keyClass 键类型
+     * @param props 配置属性
+     */
     protected TypedProperties(final Class<E> keyClass, final Properties props) {
         this.props = null == props ? new Properties() : props;
         cache = preload(keyClass);
     }
     
+    /**
+     * 校验失败的分支使用 {@code TypedPropertiesServerException} 说明失败原因.
+     *
+     * @param keyClass 键类型
+     * @return 结果
+     */
     private Map<E, TypedPropertyValue> preload(final Class<E> keyClass) {
         E[] enumConstants = keyClass.getEnumConstants();
         Map<E, TypedPropertyValue> result = new HashMap<>(enumConstants.length, 1F);
@@ -64,9 +78,10 @@ public abstract class TypedProperties<E extends Enum<?> & TypedPropertyKey> {
     }
     
     /**
+     * 取得值。
      * Get property value.
      *
-     * @param key property key
+     * @param key 键 (property key)
      * @param <T> class type of return value
      * @return property value
      */

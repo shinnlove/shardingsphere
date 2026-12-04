@@ -24,11 +24,13 @@ import org.apache.shardingsphere.infra.rewrite.sql.token.common.pojo.Substitutab
 import java.util.Collection;
 
 /**
+ * SQL 改写中的{@code SubstituteColumnDefinitionToken}，保存片段结束位置、{@code lastColumn}、{@code columnDefinitionTokens}。
  * Substitute column definition token.
  */
 @Getter
 public final class SubstituteColumnDefinitionToken extends SQLToken implements Substitutable {
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     private final boolean lastColumn;

@@ -27,14 +27,17 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.In
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.UpdateStatement;
 
 /**
+ * 在语法树中表示 {@code MERGE WHEN AND THEN} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Merge when and then segment.
  **/
 @RequiredArgsConstructor
 @Getter
 public final class MergeWhenAndThenSegment implements SQLSegment {
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     @Setter

@@ -30,6 +30,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #getToBeAlteredSchemasWithTablesAdded} 可进入该类型的处理逻辑。
  * Generic schema manager.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -55,10 +56,11 @@ public final class GenericSchemaManager {
     }
     
     /**
+     * 上层入口见 {@link #getToBeAlteredSchemaWithTablesAdded}。
      * Get to be added tables.
      *
      * @param reloadSchema reload schema
-     * @param currentSchema current schema
+     * @param currentSchema 当前Schema (current schema)
      * @return to be added tables
      */
     public static Collection<ShardingSphereTable> getToBeAddedTables(final ShardingSphereSchema reloadSchema, final ShardingSphereSchema currentSchema) {
@@ -66,6 +68,13 @@ public final class GenericSchemaManager {
         return reloadSchema.getAllTables().stream().filter(each -> isNotExistingOrChanged(each, currentTables)).collect(Collectors.toList());
     }
     
+    /**
+     * 上层入口见 {@link #getToBeAddedTables}.
+     *
+     * @param reloadTable reload table
+     * @param currentTables 当前表集合
+     * @return 条件满足时返回 true
+     */
     private static boolean isNotExistingOrChanged(final ShardingSphereTable reloadTable, final Map<String, ShardingSphereTable> currentTables) {
         ShardingSphereTable currentTable = currentTables.get(reloadTable.getName());
         return null == currentTable || !reloadTable.toString().equals(currentTable.toString());
@@ -90,10 +99,11 @@ public final class GenericSchemaManager {
     }
     
     /**
+     * 上层入口见 {@link #getToBeAlteredSchemaWithTablesDropped}。
      * Get to be drop tables.
      *
      * @param reloadSchema reload schema
-     * @param currentSchema current schema
+     * @param currentSchema 当前Schema (current schema)
      * @return to be dropped table
      */
     public static Collection<ShardingSphereTable> getToBeDroppedTables(final ShardingSphereSchema reloadSchema, final ShardingSphereSchema currentSchema) {
@@ -101,6 +111,12 @@ public final class GenericSchemaManager {
         return currentSchema.getAllTables().stream().filter(each -> !reloadTables.containsKey(each.getName())).collect(Collectors.toList());
     }
     
+    /**
+     * 创建表映射.
+     *
+     * @param tables 表集合
+     * @return 按键组织的结果映射
+     */
     private static Map<String, ShardingSphereTable> createTableMap(final Collection<ShardingSphereTable> tables) {
         return tables.stream().collect(Collectors.toMap(ShardingSphereTable::getName, each -> each, (oldValue, currentValue) -> currentValue, () -> new LinkedHashMap<>(tables.size(), 1F)));
     }

@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 由 {@link WorkflowContextSnapshot#copyValidationReport} 构造。
  * Validation report.
  */
 @Getter
@@ -43,6 +44,7 @@ public final class ValidationReport {
     private final List<Map<String, Object>> mismatches = new LinkedList<>();
     
     /**
+     * 完成 {@code toMap} 后返回 {@code result}.
      * Convert to map.
      *
      * @return map representation
@@ -55,6 +57,11 @@ public final class ValidationReport {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #toMap}.
+     *
+     * @return 结果
+     */
     private List<Map<String, Object>> createSections() {
         List<Map<String, Object>> result = new LinkedList<>();
         addSection(result, "rule", ruleValidation);

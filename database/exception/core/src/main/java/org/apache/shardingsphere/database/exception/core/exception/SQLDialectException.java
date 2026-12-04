@@ -22,6 +22,7 @@ import lombok.NoArgsConstructor;
 import org.apache.shardingsphere.infra.exception.external.ShardingSphereExternalException;
 
 /**
+ * 报告 {@code SQLDialect} 错误。
  * SQL dialect exception.
  */
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -29,6 +30,11 @@ public abstract class SQLDialectException extends ShardingSphereExternalExceptio
     
     private static final long serialVersionUID = -5090068160364259336L;
     
+    /**
+     * 把失败原因传给 {@code ShardingSphereExternalException}，使捕获方可读取这次失败的信息.
+     *
+     * @param reason reason
+     */
     protected SQLDialectException(final String reason) {
         super(reason);
     }

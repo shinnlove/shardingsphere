@@ -36,6 +36,7 @@ import java.util.Map.Entry;
 import java.util.Optional;
 
 /**
+ * 数据管道中的{@code PipelineJobCheckGovernanceRepository}，保存持久化仓库。
  * Pipeline job check governance repository.
  */
 @RequiredArgsConstructor
@@ -64,29 +65,32 @@ public final class PipelineJobCheckGovernanceRepository {
     }
     
     /**
+     * 将调用交给 {@code repository.persist}。
      * Persist latest check job id.
      *
-     * @param parentJobId job id
-     * @param checkJobId check job id
+     * @param parentJobId 父级作业标识 (job id)
+     * @param checkJobId 检查作业标识 (check job id)
      */
     public void persistLatestCheckJobId(final String parentJobId, final String checkJobId) {
         repository.persist(PipelineMetaDataNode.getLatestCheckJobIdPath(parentJobId), String.valueOf(checkJobId));
     }
     
     /**
+     * 将调用交给 {@code repository.delete}。
      * Delete latest check job id.
      *
-     * @param parentJobId parent job id
+     * @param parentJobId 父级作业标识 (parent job id)
      */
     public void deleteLatestCheckJobId(final String parentJobId) {
         repository.delete(PipelineMetaDataNode.getLatestCheckJobIdPath(parentJobId));
     }
     
     /**
+     * 满足 {@code Strings.isNullOrEmpty(yamlCheckResultMapText)}时返回 {@code Collections.emptyMap()}。
      * Get check job result.
      *
-     * @param parentJobId parent job id
-     * @param checkJobId check job id
+     * @param parentJobId 父级作业标识 (parent job id)
+     * @param checkJobId 检查作业标识 (check job id)
      * @return check job result
      */
     @SuppressWarnings("unchecked")
@@ -105,21 +109,23 @@ public final class PipelineJobCheckGovernanceRepository {
     }
     
     /**
+     * 将调用交给 {@code repository.persist}。
      * Init check job result.
      *
-     * @param parentJobId parent job id
-     * @param checkJobId check job id
+     * @param parentJobId 父级作业标识 (parent job id)
+     * @param checkJobId 检查作业标识 (check job id)
      */
     public void initCheckJobResult(final String parentJobId, final String checkJobId) {
         repository.persist(PipelineMetaDataNode.getCheckJobResultPath(parentJobId, checkJobId), "");
     }
     
     /**
+     * {@code checkResultMap}为空时提前结束本次处理。
      * Persist check job result.
      *
-     * @param parentJobId parent job id
-     * @param checkJobId check job id
-     * @param checkResultMap check result map
+     * @param parentJobId 父级作业标识 (parent job id)
+     * @param checkJobId 检查作业标识 (check job id)
+     * @param checkResultMap 检查结果映射 (check result map)
      */
     public void persistCheckJobResult(final String parentJobId, final String checkJobId, final Map<String, TableDataConsistencyCheckResult> checkResultMap) {
         if (null == checkResultMap) {
@@ -134,10 +140,11 @@ public final class PipelineJobCheckGovernanceRepository {
     }
     
     /**
+     * 将调用交给 {@code repository.delete}。
      * Delete check job result.
      *
-     * @param parentJobId parent job id
-     * @param checkJobId check job id
+     * @param parentJobId 父级作业标识 (parent job id)
+     * @param checkJobId 检查作业标识 (check job id)
      */
     public void deleteCheckJobResult(final String parentJobId, final String checkJobId) {
         repository.delete(PipelineMetaDataNode.getCheckJobResultPath(parentJobId, checkJobId));

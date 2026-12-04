@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import java.util.Optional;
 
 /**
+ * 由 {@link NodePathSegment#getLiteral} 构造。
  * Node path variable.
  */
 @RequiredArgsConstructor
@@ -42,6 +43,11 @@ public final class NodePathVariable {
         return isVariable() ? Optional.of(input.substring(PREFIX.length(), input.length() - SUFFIX.length())) : Optional.empty();
     }
     
+    /**
+     * 最终按 {@code input.startsWith(PREFIX) && input.endsWith(SUFFIX)} 判断.
+     *
+     * @return 条件满足时返回 true
+     */
     private boolean isVariable() {
         return input.startsWith(PREFIX) && input.endsWith(SUFFIX);
     }

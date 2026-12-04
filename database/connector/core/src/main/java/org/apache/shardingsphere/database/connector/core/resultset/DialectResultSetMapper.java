@@ -25,6 +25,7 @@ import java.sql.SQLException;
 import java.util.Optional;
 
 /**
+ * 继承 {@link DatabaseTypedSPI}，声明更具体的接口契约。
  * Dialect result set mapper.
  */
 @SingletonSPI
@@ -51,6 +52,7 @@ public interface DialectResultSetMapper extends DatabaseTypedSPI {
     Object getDateValue(ResultSet resultSet, int columnIndex) throws SQLException;
     
     /**
+     * 取 {@code Optional.empty} 的返回值作为本次调用结果。
      * Create a TIME reader for one result set.
      * Implementations must return a new reader when it holds result-set-specific state.
      *
@@ -61,11 +63,12 @@ public interface DialectResultSetMapper extends DatabaseTypedSPI {
     }
     
     /**
+     * 取 {@code resultSet.getObject} 的返回值作为本次调用结果。
      * Get default value from result set for unhandled column types.
      *
-     * @param resultSet result set
-     * @param columnIndex column index
-     * @param columnType column type from metadata
+     * @param resultSet JDBC 结果集 (result set)
+     * @param columnIndex 列下标 (column index)
+     * @param columnType 列类型 (column type from metadata)
      * @return value for unhandled column type
      * @throws SQLException SQL exception
      */

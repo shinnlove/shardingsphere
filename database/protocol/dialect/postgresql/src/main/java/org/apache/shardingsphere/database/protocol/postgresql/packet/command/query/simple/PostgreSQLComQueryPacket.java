@@ -27,6 +27,7 @@ import org.apache.shardingsphere.infra.hint.HintValueContext;
 import org.apache.shardingsphere.infra.hint.SQLHintUtils;
 
 /**
+ * 表示 {@code PostgreSQLComQuery} 协议包。本类型的 {@link #write} 为空实现。
  * Command query packet for PostgreSQL.
  */
 public final class PostgreSQLComQueryPacket extends PostgreSQLCommandPacket implements SQLReceivedPacket {
@@ -36,6 +37,11 @@ public final class PostgreSQLComQueryPacket extends PostgreSQLCommandPacket impl
     @Getter
     private final HintValueContext hintValueContext;
     
+    /**
+     * 由 {@code SQLHintUtils.extractHint(originSQL)} 初始化 {@code hintValueContext}.
+     *
+     * @param payload 协议负载
+     */
     public PostgreSQLComQueryPacket(final PostgreSQLPacketPayload payload) {
         payload.readInt4();
         String originSQL = payload.readStringNul();
@@ -43,15 +49,30 @@ public final class PostgreSQLComQueryPacket extends PostgreSQLCommandPacket impl
         sql = SQLHintUtils.removeHint(originSQL);
     }
     
+    /**
+     * 此包的写方法为空，调用时不向协议负载追加字段.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final PostgreSQLPacketPayload payload) {
     }
     
+    /**
+     * 返回SQL.
+     *
+     * @see SQLReceivedPacket#getSQL
+     */
     @Override
     public String getSQL() {
         return sql;
     }
     
+    /**
+     * 取得标识符.
+     *
+     * @see org.apache.shardingsphere.database.protocol.postgresql.packet.identifier.PostgreSQLIdentifierPacket#getIdentifier
+     */
     @Override
     public PostgreSQLIdentifierTag getIdentifier() {
         return PostgreSQLCommandPacketType.SIMPLE_QUERY;

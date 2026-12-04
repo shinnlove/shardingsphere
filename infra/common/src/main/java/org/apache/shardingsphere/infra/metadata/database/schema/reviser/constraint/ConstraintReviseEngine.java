@@ -27,6 +27,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * {@code ConstraintReviseEngine}，保存当前规则、{@code reviseEntry}。
  * Constraint revise engine.
  * 
  * @param <T> type of rule

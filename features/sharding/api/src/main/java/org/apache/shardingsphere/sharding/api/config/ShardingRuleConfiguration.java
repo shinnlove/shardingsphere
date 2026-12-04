@@ -43,6 +43,7 @@ import java.util.LinkedList;
 import java.util.Map;
 
 /**
+ * 数据库级分片声明。表规则引用算法名称，算法定义保存 type 与 props。{@link org.apache.shardingsphere.sharding.api.config.rule.ShardingTableRuleConfiguration} 记录每张手工分片表的拓扑与策略。
  * Sharding rule configuration.
  */
 @Getter
@@ -50,14 +51,17 @@ import java.util.Map;
 @ValidShardingRuleConfiguration(groups = RuleConfigurationTypeValidationGroup.class)
 public final class ShardingRuleConfiguration implements DatabaseRuleConfiguration, DistributedRuleConfiguration {
     
+    /** 显式声明实际数据节点的逻辑表规则.  */
     @NotNull
     @Valid
     private Collection<@NotNull ShardingTableRuleConfiguration> tables = new LinkedList<>();
     
+    /** 由自动分片算法推导拓扑的表规则.  */
     @NotNull
     @Valid
     private Collection<@NotNull ShardingAutoTableRuleConfiguration> autoTables = new LinkedList<>();
     
+    /** 配置为绑定关系的逻辑表组，可供关联查询匹配共置分片.  */
     @NotNull
     @Valid
     private Collection<@NotNull ShardingTableReferenceRuleConfiguration> bindingTableGroups = new LinkedList<>();
@@ -80,11 +84,13 @@ public final class ShardingRuleConfiguration implements DatabaseRuleConfiguratio
     @Valid
     private Map<@NotBlank String, @NotNull KeyGenerateStrategiesConfiguration> keyGenerateStrategies = new LinkedHashMap<>();
     
+    /** 配置名到算法类型和属性的映射，供分库与分表策略按名称引用.  */
     @NotNull
     @Valid
     @SPITypeExists(spiClassName = "org.apache.shardingsphere.sharding.spi.ShardingAlgorithm", groups = RuleConfigurationTypeValidationGroup.class)
     private Map<@NotBlank String, @NotNull AlgorithmConfiguration> shardingAlgorithms = new LinkedHashMap<>();
     
+    /** 主键生成器.  */
     @NotNull
     @Valid
     @SPITypeExists(spiClassName = "org.apache.shardingsphere.infra.algorithm.keygen.spi.KeyGenerateAlgorithm", groups = RuleConfigurationTypeValidationGroup.class)
@@ -95,6 +101,11 @@ public final class ShardingRuleConfiguration implements DatabaseRuleConfiguratio
     @SPITypeExists(spiClassName = "org.apache.shardingsphere.sharding.spi.ShardingAuditAlgorithm", groups = RuleConfigurationTypeValidationGroup.class)
     private Map<@NotBlank String, @NotNull AlgorithmConfiguration> auditors = new LinkedHashMap<>();
     
+    /**
+     * 取得逻辑表名集合.
+     *
+     * @see org.apache.shardingsphere.infra.config.rule.RuleConfiguration#getLogicTableNames
+     */
     @Override
     public Collection<String> getLogicTableNames() {
         Collection<String> result = new CaseInsensitiveSet<>(tables.size() + autoTables.size());

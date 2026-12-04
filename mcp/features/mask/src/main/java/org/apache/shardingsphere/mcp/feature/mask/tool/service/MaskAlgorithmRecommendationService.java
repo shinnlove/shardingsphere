@@ -28,15 +28,17 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 从 {@link #recommendMaskAlgorithms} 可进入MCP 服务的处理逻辑。
  * Mask algorithm recommendation service.
  */
 public final class MaskAlgorithmRecommendationService {
     
     /**
+     * 处理 {@code recommendMaskAlgorithms} 时使用 {@link WorkflowIssue}。
      * Recommend mask algorithm.
      *
-     * @param request workflow request
-     * @param algorithms mask algorithms reported by the current Proxy
+     * @param request 请求 (workflow request)
+     * @param algorithms 算法集合 (mask algorithms reported by the current Proxy)
      * @param issues workflow issues
      * @return selected candidates
      */
@@ -62,6 +64,12 @@ public final class MaskAlgorithmRecommendationService {
                 .recommendationReason("Selected from algorithms reported by the current Proxy using the built-in mask default.").riskNotes("").build());
     }
     
+    /**
+     * 上层入口见 {@link #recommendMaskAlgorithms}.
+     *
+     * @param maskAlgorithms 脱敏算法集合
+     * @return {@code String} 类型的结果
+     */
     private String resolveRecommendedAlgorithm(final List<Map<String, Object>> maskAlgorithms) {
         if (WorkflowAlgorithmUtils.containsAlgorithm(maskAlgorithms, "KEEP_FIRST_N_LAST_M")) {
             return "KEEP_FIRST_N_LAST_M";

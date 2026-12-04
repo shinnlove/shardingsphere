@@ -25,6 +25,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.S
 import java.util.Collection;
 
 /**
+ * SQL 解析中的{@code InternalSQLStatementsSQLStatementAttribute}，保存{@code sqlStatements}。
  * Internal SQL statements of a database object.
  */
 @RequiredArgsConstructor

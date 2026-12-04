@@ -22,21 +22,24 @@ import org.apache.shardingsphere.infra.metadata.database.schema.model.ShardingSp
 import java.util.Map;
 
 /**
+ * 定义 SQL 改写中的{@code SchemaMetaDataAware} 契约。
  * Schema meta data aware.
  */
 public interface SchemaMetaDataAware {
     
     /**
+     * 设置Schema集合。
      * Set schema meta data.
      *
-     * @param schemas schema meta data map
+     * @param schemas Schema集合 (schema meta data map)
      */
     void setSchemas(Map<String, ShardingSphereSchema> schemas);
     
     /**
+     * 设置默认Schema。
      * Set default schema.
      *
-     * @param defaultSchema default schema
+     * @param defaultSchema 默认Schema (default schema)
      */
     void setDefaultSchema(ShardingSphereSchema defaultSchema);
 }

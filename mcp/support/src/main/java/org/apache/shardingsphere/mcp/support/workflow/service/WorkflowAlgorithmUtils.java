@@ -37,6 +37,7 @@ import java.util.Objects;
 import java.util.Properties;
 
 /**
+ * 从 {@link #normalizeAlgorithmType} 可进入MCP 服务的处理逻辑。
  * Workflow algorithm utilities.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -48,9 +49,10 @@ public final class WorkflowAlgorithmUtils {
     };
     
     /**
+     * 由 {@link #getAlgorithmType} 和 {@link #containsAlgorithm} 复用该处理步骤。
      * Normalize algorithm type.
      *
-     * @param algorithmType algorithm type
+     * @param algorithmType 算法类型 (algorithm type)
      * @return normalized algorithm type
      */
     public static String normalizeAlgorithmType(final String algorithmType) {
@@ -58,10 +60,11 @@ public final class WorkflowAlgorithmUtils {
     }
     
     /**
+     * 取得算法类型。
      * Get algorithm type from algorithm row.
      *
-     * @param algorithmRow algorithm row
-     * @param typeKeys algorithm type keys in fallback order
+     * @param algorithmRow 算法行 (algorithm row)
+     * @param typeKeys 类型键集合 (algorithm type keys in fallback order)
      * @return normalized algorithm type
      */
     public static String getAlgorithmType(final Map<String, Object> algorithmRow, final String... typeKeys) {
@@ -74,11 +77,12 @@ public final class WorkflowAlgorithmUtils {
     }
     
     /**
+     * 检查是否包含算法。
      * Check whether algorithm rows contain algorithm type.
      *
-     * @param algorithmRows algorithm rows
-     * @param algorithmType algorithm type
-     * @param typeKeys algorithm type keys in fallback order
+     * @param algorithmRows 算法数据行 (algorithm rows)
+     * @param algorithmType 算法类型 (algorithm type)
+     * @param typeKeys 类型键集合 (algorithm type keys in fallback order)
      * @return whether algorithm rows contain algorithm type
      */
     public static boolean containsAlgorithm(final Collection<Map<String, Object>> algorithmRows, final String algorithmType, final String... typeKeys) {
@@ -87,9 +91,10 @@ public final class WorkflowAlgorithmUtils {
     }
     
     /**
+     * 创建属性集合。
      * Create properties with trimmed string values.
      *
-     * @param entries property entries
+     * @param entries 条目集合 (property entries)
      * @return created properties
      */
     public static Properties createProperties(final Map<String, String> entries) {
@@ -101,9 +106,10 @@ public final class WorkflowAlgorithmUtils {
     }
     
     /**
+     * 创建属性映射。
      * Create a property map from supported property carrier types.
      *
-     * @param value property carrier value
+     * @param value 值 (property carrier value)
      * @return normalized property map
      */
     public static Map<String, String> createPropertyMap(final Object value) {
@@ -119,6 +125,12 @@ public final class WorkflowAlgorithmUtils {
         return parsePropertyString(String.valueOf(value));
     }
     
+    /**
+     * 创建属性映射.
+     *
+     * @param props 配置属性
+     * @return 结果
+     */
     private static Map<String, String> createPropertyMap(final Properties props) {
         Map<String, String> result = new LinkedHashMap<>(props.size(), 1F);
         for (String each : props.stringPropertyNames()) {
@@ -127,6 +139,12 @@ public final class WorkflowAlgorithmUtils {
         return result;
     }
     
+    /**
+     * 创建属性映射.
+     *
+     * @param props 配置属性
+     * @return 结果
+     */
     private static Map<String, String> createPropertyMap(final Map<?, ?> props) {
         Map<String, String> result = new LinkedHashMap<>(props.size(), 1F);
         for (Entry<?, ?> entry : props.entrySet()) {
@@ -139,11 +157,12 @@ public final class WorkflowAlgorithmUtils {
     }
     
     /**
+     * {@code actualAlgorithmType}为空时返回 {@code true}。
      * Check whether an algorithm service can be used by workflow generated artifacts.
      *
-     * @param serviceInterface typed SPI service interface
-     * @param algorithmType algorithm type
-     * @param properties algorithm properties
+     * @param serviceInterface 需要查找的 SPI 接口 (typed SPI service interface)
+     * @param algorithmType 算法类型 (algorithm type)
+     * @param properties 属性集合 (algorithm properties)
      * @param <T> SPI class type
      * @return whether the algorithm service is available
      */
@@ -167,6 +186,12 @@ public final class WorkflowAlgorithmUtils {
         return properties.values().stream().anyMatch(each -> SecretReferenceValue.isPlaceholder(Objects.toString(each, "")));
     }
     
+    /**
+     * 解析属性字符串.
+     *
+     * @param value 值
+     * @return 按键组织的结果映射
+     */
     private static Map<String, String> parsePropertyString(final String value) {
         String actualValue = trimToEmpty(value);
         if (actualValue.isEmpty() || "{}".equals(actualValue)) {
@@ -185,6 +210,12 @@ public final class WorkflowAlgorithmUtils {
         return parseLegacyPropertyString(actualValue);
     }
     
+    /**
+     * 解析JSON属性字符串.
+     *
+     * @param value 值
+     * @return 按键组织的结果映射
+     */
     private static Map<String, String> parseJSONPropertyString(final String value) {
         return createPropertyMap(JsonEngine.unmarshal(value, JSON_PROPERTY_MAP_TYPE));
     }
@@ -218,6 +249,12 @@ public final class WorkflowAlgorithmUtils {
         return false;
     }
     
+    /**
+     * 上层入口见 {@link #parsePropertyString}.
+     *
+     * @param value 值
+     * @return 结果
+     */
     private static Map<String, String> parseLegacyPropertyString(final String value) {
         String normalizedValue = value;
         if (normalizedValue.startsWith("{") && normalizedValue.endsWith("}")) {
@@ -231,6 +268,12 @@ public final class WorkflowAlgorithmUtils {
         return result;
     }
     
+    /**
+     * 解析属性条目集合.
+     *
+     * @param entries 条目集合
+     * @return 结果
+     */
     private static Map<String, String> parsePropertyEntries(final Collection<String> entries) {
         Map<String, String> result = new LinkedHashMap<>(entries.size(), 1F);
         for (String each : entries) {
@@ -247,11 +290,23 @@ public final class WorkflowAlgorithmUtils {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #parsePropertyEntries}.
+     *
+     * @param propertyEntry 属性条目
+     * @return {@code int} 类型的结果
+     */
     private static int findPropertySeparatorIndex(final String propertyEntry) {
         int equalsIndex = propertyEntry.indexOf('=');
         return -1 == equalsIndex ? propertyEntry.indexOf(':') : equalsIndex;
     }
     
+    /**
+     * 满足 {@code 2 > actualValue.length()}时返回 {@code actualValue}.
+     *
+     * @param value 值
+     * @return {@code String} 类型的结果
+     */
     private static String stripQuotes(final String value) {
         String actualValue = trimToEmpty(value);
         if (2 > actualValue.length()) {

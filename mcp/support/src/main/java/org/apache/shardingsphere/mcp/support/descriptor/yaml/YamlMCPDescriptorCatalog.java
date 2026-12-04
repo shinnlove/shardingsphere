@@ -26,6 +26,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 保存 {@code MCPDescriptorCatalog} 的 YAML 配置形态。
  * YAML MCP descriptor catalog.
  */
 @Getter

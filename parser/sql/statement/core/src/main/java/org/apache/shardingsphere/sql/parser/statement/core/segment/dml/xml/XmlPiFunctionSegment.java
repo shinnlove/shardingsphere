@@ -24,14 +24,17 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.comp
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.item.ProjectionSegment;
 
 /**
+ * 在语法树中表示 {@code XML PI FUNCTION} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Xml processing instruction Function segment.
  */
 @Getter
 @Setter
 public final class XmlPiFunctionSegment implements ComplexExpressionSegment, ProjectionSegment {
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     private final String functionName;
@@ -44,6 +47,16 @@ public final class XmlPiFunctionSegment implements ComplexExpressionSegment, Pro
     
     private final String text;
     
+    /**
+     * 构造时同时保存片段起始位置与片段结束位置.
+     *
+     * @param startIndex 片段起始位置
+     * @param stopIndex 片段结束位置
+     * @param functionName 函数名称
+     * @param identifier 标识符
+     * @param valueExpr value expr
+     * @param text 文本
+     */
     public XmlPiFunctionSegment(final int startIndex, final int stopIndex, final String functionName, final String identifier, final ExpressionSegment valueExpr, final String text) {
         this.startIndex = startIndex;
         this.stopIndex = stopIndex;
@@ -54,6 +67,16 @@ public final class XmlPiFunctionSegment implements ComplexExpressionSegment, Pro
         this.text = text;
     }
     
+    /**
+     * 构造时同时保存片段起始位置与片段结束位置.
+     *
+     * @param startIndex 片段起始位置
+     * @param stopIndex 片段结束位置
+     * @param functionName 函数名称
+     * @param evalNameValueExpr eval name value expr
+     * @param valueExpr value expr
+     * @param text 文本
+     */
     public XmlPiFunctionSegment(final int startIndex, final int stopIndex, final String functionName, final ExpressionSegment evalNameValueExpr, final ExpressionSegment valueExpr, final String text) {
         this.startIndex = startIndex;
         this.stopIndex = stopIndex;
@@ -64,6 +87,11 @@ public final class XmlPiFunctionSegment implements ComplexExpressionSegment, Pro
         this.text = text;
     }
     
+    /**
+     * 返回文本.
+     *
+     * @see ProjectionSegment#getColumnLabel
+     */
     @Override
     public String getColumnLabel() {
         return text;

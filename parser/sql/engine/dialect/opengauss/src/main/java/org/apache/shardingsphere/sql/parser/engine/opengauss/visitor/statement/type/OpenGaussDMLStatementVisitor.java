@@ -35,6 +35,7 @@ import org.apache.shardingsphere.sql.parser.statement.postgresql.dml.PostgreSQLC
 import java.util.Collections;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitCall} 处理 {@code Call} 语法分支。
  * DML statement visitor for openGauss.
  */
 public final class OpenGaussDMLStatementVisitor extends OpenGaussStatementVisitor implements DMLStatementVisitor {
@@ -43,21 +44,33 @@ public final class OpenGaussDMLStatementVisitor extends OpenGaussStatementVisito
         super(databaseType);
     }
     
+    /**
+     * 访问 {@code Call} 语法节点，构造 {@code CallStatement}.
+     */
     @Override
     public ASTNode visitCall(final CallContext ctx) {
         return new CallStatement(getDatabaseType(), null, Collections.emptyList());
     }
     
+    /**
+     * 访问 {@code DoStatement} 语法节点，构造 {@code DoStatement}.
+     */
     @Override
     public ASTNode visitDoStatement(final DoStatementContext ctx) {
         return new DoStatement(getDatabaseType(), Collections.emptyList());
     }
     
+    /**
+     * 访问 {@code Copy} 语法节点，构造 {@code PostgreSQLCopyStatement}.
+     */
     @Override
     public ASTNode visitCopy(final CopyContext ctx) {
         return new PostgreSQLCopyStatement(getDatabaseType(), null == ctx.qualifiedName() ? null : (SimpleTableSegment) visit(ctx.qualifiedName()), Collections.emptyList(), null);
     }
     
+    /**
+     * 访问 {@code ReturningClause} 语法节点，构造 {@code ReturningSegment}.
+     */
     @Override
     public ASTNode visitReturningClause(final ReturningClauseContext ctx) {
         return new ReturningSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), (ProjectionsSegment) visit(ctx.targetList()));

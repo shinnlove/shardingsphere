@@ -27,6 +27,7 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 /**
+ * 枚举 Proxy 后端执行中的{@code FirebirdCharacterSets} 取值。
  * Character sets defined in Firebird.
  */
 public enum FirebirdCharacterSets {
@@ -109,9 +110,10 @@ public enum FirebirdCharacterSets {
     }
     
     /**
+     * 查找字符集。
      * Find corresponding {@link Charset} by charset name defined in Firebird.
      *
-     * @param charsetName charset name defined in Firebird
+     * @param charsetName 字符集名 (charset name defined in Firebird)
      * @return corresponding {@link Charset}
      */
     public static Charset findCharacterSet(final String charsetName) {

@@ -35,15 +35,17 @@ import java.util.LinkedList;
 import java.util.Optional;
 
 /**
+ * 从 {@link #convert} 可进入联邦查询的处理逻辑。
  * Window converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class WindowConverter {
     
     /**
+     * 将 {@code result} 包装为有值的 Optional 返回。
      * Convert window segment to SQL node list.
      *
-     * @param segment window segment
+     * @param segment 语句片段 (window segment)
      * @return SQL node list
      */
     public static Optional<SqlNodeList> convert(final WindowSegment segment) {
@@ -57,6 +59,7 @@ public final class WindowConverter {
     }
     
     /**
+     * 上层入口见 {@link #convert}。
      * Convert window item segment to sql window.
      *
      * @param windowItemSegment window item segment

@@ -36,6 +36,7 @@ import java.util.SortedMap;
 import java.util.TreeMap;
 
 /**
+ * 表示 {@code FirebirdConnect} 协议包。本类型的 {@link #write} 为空实现。
  * Connect packet for Firebird.
  */
 @Getter
@@ -57,6 +58,11 @@ public final class FirebirdConnectPacket extends FirebirdPacket {
     
     private final List<FirebirdProtocol> userProtocols = new ArrayList<>();
     
+    /**
+     * 由 {@code payload.readInt4()} 初始化 {@code connectVersion}.
+     *
+     * @param payload 协议负载
+     */
     public FirebirdConnectPacket(final FirebirdPacketPayload payload) {
         opCode = FirebirdCommandPacketType.CONNECT;
         payload.skipReserved(4);
@@ -68,6 +74,11 @@ public final class FirebirdConnectPacket extends FirebirdPacket {
         parseProtocols(payload.getByteBuf());
     }
     
+    /**
+     * 解析用户信息.
+     *
+     * @param userInfo 用户信息
+     */
     private void parseUserInfo(final ByteBuf userInfo) {
         SortedMap<Integer, String> pendingData = new TreeMap<>();
         while (userInfo.isReadable()) {
@@ -93,22 +104,47 @@ public final class FirebirdConnectPacket extends FirebirdPacket {
         }
     }
     
+    /**
+     * 取 {@code userInfoMap.get} 的返回值作为本次调用结果.
+     *
+     * @return 用户名
+     */
     public String getUsername() {
         return userInfoMap.get(FirebirdUserDataType.CNCT_USER);
     }
     
+    /**
+     * 取 {@code userInfoMap.get} 的返回值作为本次调用结果.
+     *
+     * @return {@code String} 类型的结果
+     */
     public String getHost() {
         return userInfoMap.get(FirebirdUserDataType.CNCT_HOST);
     }
     
+    /**
+     * 取 {@code userInfoMap.get} 的返回值作为本次调用结果.
+     *
+     * @return {@code String} 类型的结果
+     */
     public String getLogin() {
         return userInfoMap.get(FirebirdUserDataType.CNCT_LOGIN);
     }
     
+    /**
+     * 取 {@code userInfoMap.get} 的返回值作为本次调用结果.
+     *
+     * @return {@code String} 类型的结果
+     */
     public String getAuthData() {
         return userInfoMap.get(FirebirdUserDataType.CNCT_SPECIFIC_DATA);
     }
     
+    /**
+     * 取 {@code userInfoMap.get} 的返回值作为本次调用结果.
+     *
+     * @return {@code String} 类型的结果
+     */
     public String getPluginName() {
         return userInfoMap.get(FirebirdUserDataType.CNCT_PLUGIN_NAME);
     }
@@ -117,14 +153,20 @@ public final class FirebirdConnectPacket extends FirebirdPacket {
         return FirebirdAuthenticationMethod.valueOf(getPluginName().toUpperCase());
     }
     
+    /**
+     * 此包的写方法为空，调用时不向协议负载追加字段.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final FirebirdPacketPayload payload) {
     }
     
     /**
+     * 取得长度。
      * Get length of packet.
      *
-     * @param payload Firebird packet payload
+     * @param payload 协议负载 (Firebird packet payload)
      * @return length of packet
      */
     public static int getLength(final FirebirdPacketPayload payload) {

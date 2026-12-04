@@ -20,15 +20,26 @@ package org.apache.shardingsphere.database.connector.opengauss.metadata.database
 import org.apache.shardingsphere.database.connector.core.metadata.database.metadata.option.sql.DialectSQLOption;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.connector.opengauss.metadata.database.OpenGaussDatabaseMetaData#getSQLOption} 构造。调用方可通过 {@link DialectSQLOption} 的契约使用该实现。
  * SQL option of openGauss.
  */
 public final class OpenGaussSQLOption implements DialectSQLOption {
     
+    /**
+     * 此实现对 {@code isSupportCTENameShadowing} 的判断固定为 {@code true}.
+     *
+     * @see DialectSQLOption#isSupportCTENameShadowing
+     */
     @Override
     public boolean isSupportCTENameShadowing() {
         return true;
     }
     
+    /**
+     * 此实现对 {@code isSupportWholeRowProjection} 的判断固定为 {@code true}.
+     *
+     * @see DialectSQLOption#isSupportWholeRowProjection
+     */
     @Override
     public boolean isSupportWholeRowProjection() {
         return true;

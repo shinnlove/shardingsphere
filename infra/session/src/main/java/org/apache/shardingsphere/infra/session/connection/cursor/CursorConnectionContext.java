@@ -25,6 +25,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * {@code CursorConnectionContext}，保存{@code orderByValueGroups}、{@code minGroupRowCounts}、{@code cursorStatementContexts}。
  * Cursor connection context.
  */
 @Getter
@@ -39,6 +40,7 @@ public final class CursorConnectionContext implements AutoCloseable {
     private final Map<String, Boolean> executedAllDirections = new ConcurrentHashMap<>();
     
     /**
+     * 对 {@code orderByValueGroups} 执行移除对应条目操作。
      * Remove cursor.
      *
      * @param cursorName cursor name to be removed
@@ -50,6 +52,9 @@ public final class CursorConnectionContext implements AutoCloseable {
         executedAllDirections.remove(cursorName);
     }
     
+    /**
+     * 对 {@code orderByValueGroups} 执行清空已有条目操作.
+     */
     @Override
     public void close() {
         orderByValueGroups.clear();

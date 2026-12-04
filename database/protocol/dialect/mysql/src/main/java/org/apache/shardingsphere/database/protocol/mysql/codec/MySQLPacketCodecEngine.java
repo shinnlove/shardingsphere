@@ -35,6 +35,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
+ * 数据库线协议中的{@code MySQLPacketCodecEngine}，保存{@code pendingMessages}。
  * Database packet codec for MySQL.
  */
 public final class MySQLPacketCodecEngine implements DatabasePacketCodecEngine {
@@ -47,11 +48,17 @@ public final class MySQLPacketCodecEngine implements DatabasePacketCodecEngine {
     
     private final List<ByteBuf> pendingMessages = new LinkedList<>();
     
+    /**
+     * 此方法实现 {@link DatabasePacketCodecEngine#isValidHeader} 定义的契约.
+     */
     @Override
     public boolean isValidHeader(final int readableBytes) {
         return readableBytes >= PAYLOAD_LENGTH + SEQUENCE_LENGTH;
     }
     
+    /**
+     * 此方法实现 {@link DatabasePacketCodecEngine#decode} 定义的契约.
+     */
     @Override
     public void decode(final ChannelHandlerContext context, final ByteBuf in, final List<Object> out) {
         int payloadLength = in.markReaderIndex().readUnsignedMediumLE();
@@ -70,6 +77,13 @@ public final class MySQLPacketCodecEngine implements DatabasePacketCodecEngine {
         }
     }
     
+    /**
+     * 对 {@code pendingMessages} 执行清空已有条目操作.
+     *
+     * @param context 上下文
+     * @param lastMessage last message
+     * @param out out
+     */
     private void aggregateMessages(final ChannelHandlerContext context, final ByteBuf lastMessage, final List<Object> out) {
         CompositeByteBuf result = context.alloc().compositeBuffer(SEQUENCE_LENGTH + pendingMessages.size() + 1);
         result.addComponent(true, lastMessage.readSlice(SEQUENCE_LENGTH));
@@ -84,6 +98,11 @@ public final class MySQLPacketCodecEngine implements DatabasePacketCodecEngine {
         pendingMessages.clear();
     }
     
+    /**
+     * 处理 {@code encode} 时使用 {@link MySQLPacketPayload}、{@link MySQLErrPacket}.
+     *
+     * @see DatabasePacketCodecEngine#encode
+     */
     @Override
     public void encode(final ChannelHandlerContext context, final DatabasePacket message, final ByteBuf out) {
         MySQLPacketPayload payload = new MySQLPacketPayload(prepareMessageHeader(out).markWriterIndex(), getResultCharset(context));
@@ -103,20 +122,44 @@ public final class MySQLPacketCodecEngine implements DatabasePacketCodecEngine {
         }
     }
     
+    /**
+     * 取得结果字符集.
+     *
+     * @param context 上下文
+     * @return 结果字符集
+     */
     private Charset getResultCharset(final ChannelHandlerContext context) {
         Charset result = context.channel().attr(MySQLConstants.RESULT_CHARSET_ATTRIBUTE_KEY).get();
         return null == result ? context.channel().attr(CommonConstants.CHARSET_ATTRIBUTE_KEY).get() : result;
     }
     
+    /**
+     * 取 {@code out.writeInt} 的返回值作为本次调用结果.
+     *
+     * @param out out
+     * @return {@code ByteBuf} 类型的结果
+     */
     private ByteBuf prepareMessageHeader(final ByteBuf out) {
         return out.writeInt(0);
     }
     
+    /**
+     * 更新消息头部.
+     *
+     * @param byteBuf byte buf
+     * @param sequenceId 序列标识
+     */
     private void updateMessageHeader(final ByteBuf byteBuf, final int sequenceId) {
         byteBuf.setMediumLE(0, byteBuf.readableBytes() - PAYLOAD_LENGTH - SEQUENCE_LENGTH);
         byteBuf.setByte(3, sequenceId);
     }
     
+    /**
+     * 上层入口见 {@link #encode}.
+     *
+     * @param context 上下文
+     * @param byteBuf byte buf
+     */
     private void writeMultiPackets(final ChannelHandlerContext context, final ByteBuf byteBuf) {
         int packetCount = byteBuf.skipBytes(PAYLOAD_LENGTH + SEQUENCE_LENGTH).readableBytes() / MAX_PACKET_LENGTH + 1;
         CompositeByteBuf result = context.alloc().compositeBuffer(packetCount * 2);
@@ -134,6 +177,11 @@ public final class MySQLPacketCodecEngine implements DatabasePacketCodecEngine {
         context.write(result);
     }
     
+    /**
+     * 创建 {@link MySQLPacketPayload} 作为返回值.
+     *
+     * @see DatabasePacketCodecEngine#createPacketPayload
+     */
     @Override
     public MySQLPacketPayload createPacketPayload(final ByteBuf message, final Charset charset) {
         return new MySQLPacketPayload(message, charset);

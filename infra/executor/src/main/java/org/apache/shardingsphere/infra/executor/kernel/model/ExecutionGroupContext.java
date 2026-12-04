@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import java.util.Collection;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.executor.sql.process.ProcessEngine#completeSQLExecution} 创建，用于在该次处理过程中传递上下文。
  * Execution group context.
  *
  * @param <T> type of execution input value

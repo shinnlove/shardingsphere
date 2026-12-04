@@ -27,6 +27,7 @@ import org.apache.shardingsphere.mode.manager.ContextManager;
 import java.util.List;
 
 /**
+ * 继承 {@link ShardingSphereSPI}，声明更具体的接口契约。
  * Advanced proxy SQL executor.
  */
 @SingletonSPI

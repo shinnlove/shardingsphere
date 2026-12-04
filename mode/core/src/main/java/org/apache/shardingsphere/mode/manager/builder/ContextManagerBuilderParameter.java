@@ -31,6 +31,7 @@ import java.util.Map;
 import java.util.Properties;
 
 /**
+ * 运行模式与元数据治理中的{@code ContextManagerBuilderParameter}，保存运行模式配置、数据库配置集合、{@code globalDataSources}。
  * Context manager builder parameter.
  */
 @RequiredArgsConstructor
@@ -46,11 +47,13 @@ public final class ContextManagerBuilderParameter {
     
     private final Collection<RuleConfiguration> globalRuleConfigs;
     
+    /** 配置属性.  */
     private final Properties props;
     
     private final InstanceMetaData instanceMetaData;
     
     /**
+     * 取得模式配置。
      * Get mode configuration.
      *
      * @return mode configuration

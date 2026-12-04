@@ -20,6 +20,7 @@ package org.apache.shardingsphere.mcp.api.capability.completion;
 import org.apache.shardingsphere.mcp.api.MCPRequestContext;
 
 /**
+ * 定义 MCP 服务中的{@code MCPCompletionHandler} 契约。
  * MCP completion handler.
  *
  * <p>Implementations must support concurrent invocations and must not retain request context or completion request after {@link #complete} returns.</p>
@@ -29,6 +30,7 @@ import org.apache.shardingsphere.mcp.api.MCPRequestContext;
 public interface MCPCompletionHandler<T extends MCPRequestContext> {
     
     /**
+     * 给出本实现处理的上下文类型。
      * Get required request context type.
      *
      * @return required request context type

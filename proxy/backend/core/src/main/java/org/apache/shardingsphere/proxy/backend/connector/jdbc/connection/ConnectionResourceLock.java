@@ -26,6 +26,7 @@ import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
+ * Proxy 后端执行中的{@code ConnectionResourceLock}，保存{@code lock}、{@code condition}。
  * Connection resource lock.
  */
 public final class ConnectionResourceLock {

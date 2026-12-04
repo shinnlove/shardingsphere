@@ -25,6 +25,7 @@ import org.apache.shardingsphere.mask.distsql.segment.MaskRuleSegment;
 import java.util.Collection;
 
 /**
+ * 数据脱敏中的{@code AlterMaskRuleStatement}，保存已启用的规则。
  * Alter mask rule statement.
  */
 @RequiredArgsConstructor

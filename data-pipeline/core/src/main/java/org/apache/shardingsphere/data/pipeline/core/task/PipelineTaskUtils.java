@@ -33,6 +33,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 
 /**
+ * 从 {@link #generateInventoryTaskId} 可进入数据管道的处理逻辑。
  * Pipeline task utilities.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -49,10 +50,11 @@ public final class PipelineTaskUtils {
     }
     
     /**
+     * 处理 {@code createIncrementalTaskProgress} 时使用 {@link IncrementalTaskProgress}。
      * Create incremental task progress.
      *
-     * @param position ingest position
-     * @param initProgress initial job item progress
+     * @param position 位置 (ingest position)
+     * @param initProgress 初始化进度 (initial job item progress)
      * @return incremental task progress
      */
     public static IncrementalTaskProgress createIncrementalTaskProgress(final IngestPosition position, final TransmissionJobItemProgress initProgress) {
@@ -65,6 +67,7 @@ public final class PipelineTaskUtils {
     }
     
     /**
+     * 异常分支抛出 {@code SQLWrapperException}。
      * Wait future.
      *
      * @param future future to wait

@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.authentication;
 
 /**
+ * 定义 权限规则中的{@code AuthenticatorType} 契约。
  * Authenticator type.
  */
 public interface AuthenticatorType {

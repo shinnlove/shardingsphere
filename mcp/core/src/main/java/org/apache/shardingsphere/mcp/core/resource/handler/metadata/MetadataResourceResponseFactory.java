@@ -41,6 +41,7 @@ import java.util.Optional;
 import java.util.stream.Stream;
 
 /**
+ * 由 {@link MetadataResourceHandler#handle} 构造。
  * Factory for metadata resource responses.
  */
 public final class MetadataResourceResponseFactory {
@@ -48,13 +49,14 @@ public final class MetadataResourceResponseFactory {
     private static final int LARGE_RESULT_THRESHOLD = 100;
     
     /**
+     * 本方法包含 {@link MCPMapPayload}、{@link MCPItemsPayload} 的构造逻辑。
      * Create metadata resource response.
      *
-     * @param requestContext database handler context
+     * @param requestContext 请求上下文 (database handler context)
      * @param uriVariables URI variables
-     * @param descriptor resource descriptor
-     * @param metadata ShardingSphere resource metadata
-     * @param items mapped metadata items
+     * @param descriptor 描述符 (resource descriptor)
+     * @param metadata 元数据 (ShardingSphere resource metadata)
+     * @param items 条目集合 (mapped metadata items)
      * @return metadata resource response
      */
     public MCPSuccessPayload create(final MCPFeatureRequestContext requestContext, final MCPResourceURIVariables uriVariables, final MCPResourceDescriptor descriptor,
@@ -77,6 +79,12 @@ public final class MetadataResourceResponseFactory {
         return new MCPItemsPayload(returnedItems, navigationPayload);
     }
     
+    /**
+     * 由 {@link #create} 和 {@link #resolveEmptyStateCategory} 复用该处理步骤.
+     *
+     * @param metadata 元数据
+     * @return 条件满足时返回 true
+     */
     private boolean isDetailResource(final ShardingSphereMCPResourceMetadata metadata) {
         return "detail".equals(metadata.getResourceKind());
     }
@@ -85,6 +93,13 @@ public final class MetadataResourceResponseFactory {
         return items.size() <= LARGE_RESULT_THRESHOLD ? items : items.subList(0, LARGE_RESULT_THRESHOLD);
     }
     
+    /**
+     * 上层入口见 {@link #create}.
+     *
+     * @param payload 协议负载
+     * @param totalCount total count
+     * @param returnedCount returned count
+     */
     private void appendListSizeMetadata(final Map<String, Object> payload, final int totalCount, final int returnedCount) {
         payload.put("total_count", totalCount);
         payload.put("truncated", returnedCount < totalCount);
@@ -94,6 +109,14 @@ public final class MetadataResourceResponseFactory {
         return returnedItems.size() < items.size();
     }
     
+    /**
+     * 创建明细协议负载.
+     *
+     * @param metadata 元数据
+     * @param items 条目集合
+     * @param navigationPayload navigation payload
+     * @return 结果
+     */
     private Map<String, Object> createDetailPayload(final ShardingSphereMCPResourceMetadata metadata, final List<?> items, final Map<String, Object> navigationPayload) {
         Map<String, Object> result = new LinkedHashMap<>(navigationPayload.size() + 6, 1F);
         result.put("response_mode", MCPResponseMode.DETAIL);
@@ -118,10 +141,25 @@ public final class MetadataResourceResponseFactory {
                 : String.format("Returned %s detail for this resource URI.", resolveSummaryScope(metadata));
     }
     
+    /**
+     * 由 {@link #createListSummary} 和 {@link #createDetailSummary} 复用该处理步骤.
+     *
+     * @param metadata 元数据
+     * @return {@code String} 类型的结果
+     */
     private String resolveSummaryScope(final ShardingSphereMCPResourceMetadata metadata) {
         return null == metadata.getObjectScope() ? metadata.getResourceKind() : metadata.getObjectScope().replace('_', '-');
     }
     
+    /**
+     * 上层入口见 {@link #create}.
+     *
+     * @param payload 协议负载
+     * @param metadata 元数据
+     * @param requestContext 请求上下文
+     * @param uriVariables uri variables
+     * @param uriTemplate uri template
+     */
     private void appendEmptyStateGuidance(final Map<String, Object> payload, final ShardingSphereMCPResourceMetadata metadata,
                                           final MCPFeatureRequestContext requestContext, final MCPResourceURIVariables uriVariables, final String uriTemplate) {
         Map<String, Object> emptyState = new LinkedHashMap<>(4, 1F);
@@ -145,6 +183,15 @@ public final class MetadataResourceResponseFactory {
                 : List.of(MCPNextActionUtils.readResource(parentUri, "Read the parent metadata resource before broadening or correcting the request.")));
     }
     
+    /**
+     * 满足 {@code "shardingsphere://databases".equals(uriTemplate)}时返回 {@code MCPDiagnosticCategory.NO_RUNTIME_DATABASE}.
+     *
+     * @param metadata 元数据
+     * @param requestContext 请求上下文
+     * @param uriVariables uri variables
+     * @param uriTemplate uri template
+     * @return {@code String} 类型的结果
+     */
     private String resolveEmptyStateCategory(final ShardingSphereMCPResourceMetadata metadata, final MCPFeatureRequestContext requestContext,
                                              final MCPResourceURIVariables uriVariables, final String uriTemplate) {
         if ("shardingsphere://databases".equals(uriTemplate)) {
@@ -159,6 +206,13 @@ public final class MetadataResourceResponseFactory {
         return MCPDiagnosticCategory.EMPTY_SCOPE;
     }
     
+    /**
+     * 满足 {@code containsObjectToken(uriVariables)}时返回 {@code MCPDiagnosticCategory.OBJECT_NOT_VISIBLE}.
+     *
+     * @param metadata 元数据
+     * @param uriVariables uri variables
+     * @return {@code String} 类型的结果
+     */
     private String resolveDetailEmptyStateCategory(final ShardingSphereMCPResourceMetadata metadata, final MCPResourceURIVariables uriVariables) {
         if ("schema".equals(metadata.getObjectScope()) && uriVariables.containsVariable("schema")) {
             return MCPDiagnosticCategory.SCHEMA_NOT_VISIBLE;
@@ -172,6 +226,12 @@ public final class MetadataResourceResponseFactory {
         return MCPDiagnosticCategory.NOT_FOUND;
     }
     
+    /**
+     * 检查是否包含对象改写标记.
+     *
+     * @param uriVariables uri variables
+     * @return 条件满足时返回 true
+     */
     private boolean containsObjectToken(final MCPResourceURIVariables uriVariables) {
         return Stream.of("column", "index", "sequence", "view", "storageUnit", "table").anyMatch(uriVariables::containsVariable);
     }
@@ -180,6 +240,13 @@ public final class MetadataResourceResponseFactory {
         return Optional.ofNullable(requestContext.getCapabilityFacade()).flatMap(capabilityFacade -> capabilityFacade.findDatabaseProfile(databaseName)).isPresent();
     }
     
+    /**
+     * 上层入口见 {@link #appendEmptyStateGuidance}.
+     *
+     * @param category category
+     * @param resourceKind resource kind
+     * @return {@code String} 类型的结果
+     */
     private String createEmptyStateReason(final String category, final String resourceKind) {
         if (MCPDiagnosticCategory.NO_RUNTIME_DATABASE.equals(category)) {
             return "No ShardingSphere-Proxy logical database is available to MCP. Configure runtimeDatabases before reading metadata.";
@@ -201,6 +268,13 @@ public final class MetadataResourceResponseFactory {
                 : "No metadata items are visible in this scope. Check metadata permissions if objects are expected.";
     }
     
+    /**
+     * 上层入口见 {@link #appendEmptyStateGuidance}.
+     *
+     * @param category category
+     * @param uriVariables uri variables
+     * @return 结果
+     */
     private Map<String, Object> createRecovery(final String category, final MCPResourceURIVariables uriVariables) {
         Map<String, Object> result = new LinkedHashMap<>(3, 1F);
         result.put("recovery_category", normalizeRecoveryCategory(category));
@@ -212,6 +286,12 @@ public final class MetadataResourceResponseFactory {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #createRecovery}.
+     *
+     * @param category category
+     * @return {@code String} 类型的结果
+     */
     private String normalizeRecoveryCategory(final String category) {
         if (MCPDiagnosticCategory.NO_RUNTIME_DATABASE.equals(category)) {
             return "unavailable_runtime";
@@ -224,6 +304,13 @@ public final class MetadataResourceResponseFactory {
                 .filter(uriVariables::containsVariable).findFirst().map(uriVariables::getValue).orElse("");
     }
     
+    /**
+     * 上层入口见 {@link #create}.
+     *
+     * @param payload 协议负载
+     * @param metadata 元数据
+     * @param uriVariables uri variables
+     */
     private void appendLargeResultGuidance(final Map<String, Object> payload, final ShardingSphereMCPResourceMetadata metadata, final MCPResourceURIVariables uriVariables) {
         Map<String, Object> largeResult = new LinkedHashMap<>(4, 1F);
         largeResult.put("state", "broad_metadata_list");
@@ -238,6 +325,13 @@ public final class MetadataResourceResponseFactory {
                 createNarrowSearchArguments(metadata, uriVariables))));
     }
     
+    /**
+     * 上层入口见 {@link #appendLargeResultGuidance}.
+     *
+     * @param metadata 元数据
+     * @param uriVariables uri variables
+     * @return 结果
+     */
     private Map<String, Object> createNarrowSearchArguments(final ShardingSphereMCPResourceMetadata metadata, final MCPResourceURIVariables uriVariables) {
         Map<String, Object> result = new LinkedHashMap<>(3, 1F);
         if (uriVariables.containsVariable("database")) {
@@ -250,6 +344,12 @@ public final class MetadataResourceResponseFactory {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #createNarrowSearchArguments}.
+     *
+     * @param metadata 元数据
+     * @return {@code String} 类型的结果
+     */
     private String resolveSearchObjectType(final ShardingSphereMCPResourceMetadata metadata) {
         String objectScope = metadata.getObjectScope();
         if ("logical-database".equals(objectScope)) {
@@ -265,6 +365,12 @@ public final class MetadataResourceResponseFactory {
         return null == metadata.getObjectScope() ? "logical" : metadata.getObjectScope();
     }
     
+    /**
+     * 上层入口见 {@link #appendEmptyStateGuidance}.
+     *
+     * @param value 值
+     * @return {@code String} 类型的结果
+     */
     private String getResourceHintUri(final Object value) {
         if (!(value instanceof Map)) {
             return "";
@@ -273,6 +379,13 @@ public final class MetadataResourceResponseFactory {
         return null == uri ? "" : uri.toString();
     }
     
+    /**
+     * 处理 {@code createNavigationPayload} 时使用 {@link MCPUriTemplate}.
+     *
+     * @param descriptor 描述符
+     * @param uriVariables uri variables
+     * @return 结果
+     */
     private Map<String, Object> createNavigationPayload(final MCPResourceDescriptor descriptor, final MCPResourceURIVariables uriVariables) {
         Map<String, Object> result = new LinkedHashMap<>(4, 1F);
         String uriTemplate = descriptor.getUriTemplate();
@@ -293,16 +406,36 @@ public final class MetadataResourceResponseFactory {
         return result;
     }
     
+    /**
+     * 由 {@link MCPUriTemplate} 发起调用，最终取 {@code map} 的结果，返回类型为 {@code Optional<Map<String,Object>>}.
+     *
+     * @param uriTemplate uri template
+     * @param description description
+     * @param variables variables
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<Map<String, Object>> createNextResourceHint(final String uriTemplate, final String description, final MCPResourceURIVariables variables) {
         return new MCPUriTemplate(uriTemplate).expandIfComplete(variables)
                 .map(uri -> MCPResourceHintUtils.create(uri, resolveResourceKind(uri), "inspect_detail", description, MCPPayloadFieldNames.NEXT_RESOURCES));
     }
     
+    /**
+     * 由 {@link #createNavigationPayload} 和 {@link #createNextResourceHint} 复用该处理步骤.
+     *
+     * @param uri uri
+     * @return {@code String} 类型的结果
+     */
     private String resolveResourceKind(final String uri) {
         String result = MCPDescriptorCatalogIndex.resolveResourceKind(uri).replace('_', '-');
         return "resource".equals(result) ? "logical-database" : result;
     }
     
+    /**
+     * 上层入口见 {@link #createNavigationPayload}.
+     *
+     * @param selfUri self uri
+     * @return {@code String} 类型的结果
+     */
     private String createParentUri(final String selfUri) {
         if (selfUri.isEmpty()) {
             return "";

@@ -35,6 +35,7 @@ import java.util.Collections;
 import java.util.LinkedList;
 
 /**
+ * 补充 {@code CURSOR} 在绑定阶段需要的上下文，供规则处理已解析的语句。可在 {@link org.apache.shardingsphere.infra.binder.context.SQLStatementContextFactory#getDDLStatementContext} 查看构造位置。
  * Cursor statement context.
  */
 @Getter
@@ -52,6 +53,13 @@ public final class CursorStatementContext implements SQLStatementContext, WhereC
     
     private final SelectStatementContext selectStatementContext;
     
+    /**
+     * 初始化 {@code tablesContext}，由 {@code TablesContext} 承担该对象内的相应职责.
+     *
+     * @param metaData 元数据
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param currentDatabaseName 会话当前选用的数据库名
+     */
     public CursorStatementContext(final ShardingSphereMetaData metaData, final CursorStatement sqlStatement, final String currentDatabaseName) {
         this.sqlStatement = sqlStatement;
         tablesContext = new TablesContext(getSimpleTableSegments());
@@ -61,22 +69,42 @@ public final class CursorStatementContext implements SQLStatementContext, WhereC
         joinConditions.addAll(selectStatementContext.getJoinConditions());
     }
     
+    /**
+     * 处理 {@code getSimpleTableSegments} 时使用 {@link TableExtractor}.
+     *
+     * @return 结果集合，元素类型为 {@code SimpleTableSegment}
+     */
     private Collection<SimpleTableSegment> getSimpleTableSegments() {
         TableExtractor tableExtractor = new TableExtractor();
         tableExtractor.extractTablesFromSelect(getSqlStatement().getSelect());
         return tableExtractor.getRewriteTables();
     }
     
+    /**
+     * 返回当前保存的 {@code whereSegments}.
+     *
+     * @see WhereContextAvailable#getWhereSegments
+     */
     @Override
     public Collection<WhereSegment> getWhereSegments() {
         return whereSegments;
     }
     
+    /**
+     * 返回列片段集合.
+     *
+     * @see WhereContextAvailable#getColumnSegments
+     */
     @Override
     public Collection<ColumnSegment> getColumnSegments() {
         return columnSegments;
     }
     
+    /**
+     * 返回当前保存的 {@code joinConditions}.
+     *
+     * @see WhereContextAvailable#getJoinConditions
+     */
     @Override
     public Collection<BinaryOperationExpression> getJoinConditions() {
         return joinConditions;

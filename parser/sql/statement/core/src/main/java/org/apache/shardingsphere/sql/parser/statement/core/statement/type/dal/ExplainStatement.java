@@ -25,6 +25,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.S
 import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.type.TableSQLStatementAttribute;
 
 /**
+ * 表示 {@code EXPLAIN} 的语句模型。解析结果中的{@code explainableSQLStatement}、{@code attributes} 由这个节点保存。
  * Explain statement.
  */
 @Getter
@@ -34,6 +35,12 @@ public final class ExplainStatement extends DALStatement {
     
     private final SQLStatementAttributes attributes;
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param explainableSQLStatement 已解析的 SQL 语句
+     */
     public ExplainStatement(final DatabaseType databaseType, final SQLStatement explainableSQLStatement) {
         super(databaseType);
         this.explainableSQLStatement = explainableSQLStatement;

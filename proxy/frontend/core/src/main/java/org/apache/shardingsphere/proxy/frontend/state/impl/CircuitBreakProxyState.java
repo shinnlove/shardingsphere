@@ -24,10 +24,16 @@ import org.apache.shardingsphere.proxy.frontend.spi.DatabaseProtocolFrontendEngi
 import org.apache.shardingsphere.proxy.frontend.state.ProxyState;
 
 /**
+ * 扩展 {@link ProxyState}，提供 {@code CircuitBreakProxyState} 的专用实现。
  * Circuit break proxy state.
  */
 public final class CircuitBreakProxyState implements ProxyState {
     
+    /**
+     * 在处理过程中构造 {@link CircuitBreakException}.
+     *
+     * @see ProxyState#execute
+     */
     @Override
     public void execute(final ChannelHandlerContext context, final Object message, final DatabaseProtocolFrontendEngine databaseProtocolFrontendEngine, final ConnectionSession connectionSession) {
         context.writeAndFlush(databaseProtocolFrontendEngine.getCommandExecuteEngine().getErrorPacket(new CircuitBreakException()));

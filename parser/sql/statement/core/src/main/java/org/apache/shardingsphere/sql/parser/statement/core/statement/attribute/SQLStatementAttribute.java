@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.sql.parser.statement.core.statement.attribute;
 
 /**
+ * 定义 SQL 解析中的扩展契约。可从实现 {@link org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.type.WithSQLStatementAttribute} 进入具体处理。
  * SQL statement attribute.
  */
 public interface SQLStatementAttribute {

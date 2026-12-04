@@ -41,6 +41,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.encrypt.merge.dal.EncryptDALResultDecorator#decorate} 构造。调用方可通过 {@link DecoratorMergedResult} 的契约使用该实现。
  * Encrypt show create view merged result.
  */
 public final class EncryptShowCreateViewMergedResult extends DecoratorMergedResult {
@@ -49,6 +50,7 @@ public final class EncryptShowCreateViewMergedResult extends DecoratorMergedResu
     
     private static final int CREATE_TABLE_DEFINITION_INDEX = 2;
     
+    /** 归并后的结果游标.  */
     private final MergedResult mergedResult;
     
     private final String viewName;
@@ -63,6 +65,15 @@ public final class EncryptShowCreateViewMergedResult extends DecoratorMergedResu
     
     private final DatabaseType databaseType;
     
+    /**
+     * 构造时同时保存归并后的结果游标与当前规则.
+     *
+     * @param metaData 元数据
+     * @param mergedResult 归并后的结果游标
+     * @param viewName view name
+     * @param rule 当前规则
+     * @param currentDatabaseName 会话当前选用的数据库名
+     */
     public EncryptShowCreateViewMergedResult(final ShardingSphereMetaData metaData, final MergedResult mergedResult, final String viewName, final EncryptRule rule, final String currentDatabaseName) {
         super(mergedResult);
         this.mergedResult = mergedResult;
@@ -74,6 +85,11 @@ public final class EncryptShowCreateViewMergedResult extends DecoratorMergedResu
         sqlParserEngine = metaData.getGlobalRuleMetaData().getSingleRule(SQLParserRule.class).getSQLParserEngine(databaseType);
     }
     
+    /**
+     * 满足 {@code !encryptView.isPresent()}时返回 {@code createViewSQL}.
+     *
+     * @see DecoratorMergedResult#getValue
+     */
     @Override
     public Object getValue(final int columnIndex, final Class<?> type) throws SQLException {
         if (CREATE_TABLE_DEFINITION_INDEX != columnIndex) {
@@ -105,12 +121,29 @@ public final class EncryptShowCreateViewMergedResult extends DecoratorMergedResu
         return result.toString();
     }
     
+    /**
+     * 取得逻辑数据库名称.
+     *
+     * @param segment 语句片段
+     * @param databaseType 数据库方言类型
+     * @param currentDatabaseName 会话当前选用的数据库名
+     * @return 逻辑数据库名称
+     */
     private static IdentifierValue getDatabaseName(final SimpleTableSegment segment, final DatabaseType databaseType, final String currentDatabaseName) {
         DialectDatabaseMetaData dialectDatabaseMetaData = new DatabaseTypeRegistry(databaseType).getDialectDatabaseMetaData();
         Optional<OwnerSegment> owner = dialectDatabaseMetaData.getSchemaOption().getDefaultSchema().isPresent() ? segment.getOwner().flatMap(OwnerSegment::getOwner) : segment.getOwner();
         return new IdentifierValue(owner.map(optional -> optional.getIdentifier().getValue()).orElse(currentDatabaseName));
     }
     
+    /**
+     * 满足 {@code isDerivedColumn(encryptView, columnName)}时返回 {@code Optional.empty()}.
+     *
+     * @param projectionSegment 投影片段
+     * @param encryptView encrypt view
+     * @param encryptTable 加密表
+     * @param createTableSQL 创建表SQL
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<String> findLogicColumnDefinition(final ProjectionSegment projectionSegment, final EncryptTable encryptView, final EncryptTable encryptTable, final String createTableSQL) {
         if (!(projectionSegment instanceof ColumnProjectionSegment)) {
             return Optional.of(createTableSQL.substring(projectionSegment.getStartIndex(), projectionSegment.getStopIndex() + 1));

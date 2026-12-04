@@ -24,12 +24,18 @@ import org.apache.shardingsphere.infra.executor.sql.hook.SQLExecutionHook;
 import java.util.List;
 
 /**
+ * 通过 {@link SQLExecutionHook} 服务描述文件注册的提供者。
  * Seata transactional SQL execution hook.
  */
 public final class SeataTransactionalSQLExecutionHook implements SQLExecutionHook {
     
     private boolean seataBranch;
     
+    /**
+     * 在此实现中调用 {@code inGlobalTransaction}.
+     *
+     * @see SQLExecutionHook#start
+     */
     @Override
     public void start(final String dataSourceName, final String sql, final List<Object> params, final ConnectionProperties connectionProps, final boolean isTrunkThread) {
         if (isTrunkThread) {
@@ -42,6 +48,11 @@ public final class SeataTransactionalSQLExecutionHook implements SQLExecutionHoo
         }
     }
     
+    /**
+     * 在此实现中调用 {@code unbind}.
+     *
+     * @see SQLExecutionHook#finishSuccess
+     */
     @Override
     public void finishSuccess() {
         if (seataBranch) {
@@ -49,6 +60,11 @@ public final class SeataTransactionalSQLExecutionHook implements SQLExecutionHoo
         }
     }
     
+    /**
+     * 在此实现中调用 {@code unbind}.
+     *
+     * @see SQLExecutionHook#finishFailure
+     */
     @Override
     public void finishFailure(final Exception cause) {
         if (seataBranch) {

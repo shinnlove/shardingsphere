@@ -29,6 +29,7 @@ import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
 
 /**
+ * 描述一张逻辑表的实际数据节点及库、表两级策略。actualDataNodes 可以是行表达式，由运行时规则展开。
  * Sharding table rule configuration.
  */
 @ValidShardingTableRuleConfiguration(groups = RuleConfigurationTypeValidationGroup.class)
@@ -37,14 +38,18 @@ import javax.validation.constraints.NotBlank;
 @Setter
 public final class ShardingTableRuleConfiguration {
     
+    /** SQL 中出现的逻辑表名.  */
     @NotBlank
     private final String logicTable;
     
+    /** 实际库名与表名组成的节点表达式.  */
     private final String actualDataNodes;
     
+    /** 分库策略.  */
     @Valid
     private ShardingStrategyConfiguration databaseShardingStrategy;
     
+    /** 分表策略.  */
     @Valid
     private ShardingStrategyConfiguration tableShardingStrategy;
     

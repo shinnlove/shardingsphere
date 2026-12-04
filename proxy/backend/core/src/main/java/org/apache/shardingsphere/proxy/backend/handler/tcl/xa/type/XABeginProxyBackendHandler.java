@@ -30,21 +30,26 @@ import org.apache.shardingsphere.transaction.xa.jta.exception.XATransactionNeste
 
 import java.sql.SQLException;
 
+// TODO Currently XA transaction started with `XA START` doesn't support for database with multiple datasource, a flag should be added for this both in init progress and add datasource from DistSQL.
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.backend.handler.tcl.xa.XATCLProxyBackendHandlerFactory#newInstance} 构造.调用方可通过 {@link ProxyBackendHandler} 的契约使用该实现。
  * XA begin proxy backend handler.
  */
-// TODO Currently XA transaction started with `XA START` doesn't support for database with multiple datasource, a flag should be added for this both in init progress and add datasource from DistSQL.
 @RequiredArgsConstructor
 public final class XABeginProxyBackendHandler implements ProxyBackendHandler {
     
     private final ShardingSphereMetaData metaData;
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
     private final DatabaseProxyConnector databaseProxyConnector;
     
     /*
      * We have to let session occupy the thread when doing XA transaction. According to https://dev.mysql.com/doc/refman/5.7/en/xa-states.html XA and local transactions are mutually exclusive.
+     */
+    /**
+     * 此方法实现 {@link ProxyBackendHandler#execute} 定义的契约.
      */
     @Override
     public ResponseHeader execute() throws SQLException {

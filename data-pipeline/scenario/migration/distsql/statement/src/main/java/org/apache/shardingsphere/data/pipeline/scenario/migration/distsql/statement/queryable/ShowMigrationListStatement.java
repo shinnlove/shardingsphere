@@ -20,6 +20,7 @@ package org.apache.shardingsphere.data.pipeline.scenario.migration.distsql.state
 import org.apache.shardingsphere.data.pipeline.distsql.statement.queryable.QueryablePipelineRALStatement;
 
 /**
+ * 扩展 {@link QueryablePipelineRALStatement}，提供 {@code ShowMigrationListStatement} 的专用实现。
  * Show migration list statement.
  */
 public final class ShowMigrationListStatement extends QueryablePipelineRALStatement {

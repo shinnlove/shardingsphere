@@ -37,6 +37,7 @@ import java.util.Properties;
 import java.util.stream.Collectors;
 
 /**
+ * 通过 {@link org.apache.shardingsphere.sharding.spi.ShardingAlgorithm} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "COMPLEX_INLINE"}。
  * Complex inline sharding algorithm.
  */
 public final class ComplexInlineShardingAlgorithm implements ComplexKeysShardingAlgorithm<Comparable<?>> {
@@ -53,6 +54,11 @@ public final class ComplexInlineShardingAlgorithm implements ComplexKeysSharding
     
     private boolean allowRangeQuery;
     
+    /**
+     * 从配置属性初始化本实现需要的运行参数.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#init
+     */
     @Override
     public void init(final Properties props) {
         algorithmExpression = getAlgorithmExpression(props);
@@ -60,12 +66,24 @@ public final class ComplexInlineShardingAlgorithm implements ComplexKeysSharding
         allowRangeQuery = getAllowRangeQuery(props);
     }
     
+    /**
+     * 取得算法表达式.
+     *
+     * @param props 配置属性
+     * @return 算法表达式
+     */
     private String getAlgorithmExpression(final Properties props) {
         String algorithmExpression = props.getProperty(ALGORITHM_EXPRESSION_KEY);
         ShardingSpherePreconditions.checkNotEmpty(algorithmExpression, () -> new AlgorithmInitializationException(this, "Inline sharding algorithm expression can not be null."));
         return InlineExpressionParserFactory.newInstance(algorithmExpression.trim()).handlePlaceHolder();
     }
     
+    /**
+     * 取得分片各列.
+     *
+     * @param props 配置属性
+     * @return 分片各列
+     */
     private Collection<String> getShardingColumns(final Properties props) {
         String shardingColumns = props.getProperty(SHARDING_COLUMNS_KEY, "");
         return shardingColumns.isEmpty() ? Collections.emptyList() : Arrays.asList(shardingColumns.split(","));
@@ -75,6 +93,9 @@ public final class ComplexInlineShardingAlgorithm implements ComplexKeysSharding
         return Boolean.parseBoolean(props.getOrDefault(ALLOW_RANGE_QUERY_KEY, Boolean.FALSE.toString()).toString());
     }
     
+    /**
+     * 此方法实现 {@link ComplexKeysShardingAlgorithm#doSharding} 定义的契约.
+     */
     @Override
     public Collection<String> doSharding(final Collection<String> availableTargetNames, final ComplexKeysShardingValue<Comparable<?>> shardingValue) {
         if (!shardingValue.getColumnNameAndRangeValuesMap().isEmpty()) {
@@ -123,6 +144,11 @@ public final class ComplexInlineShardingAlgorithm implements ComplexKeysSharding
         return result;
     }
     
+    /**
+     * 此实现的类型标识为 {@code "COMPLEX_INLINE"}.
+     *
+     * @see org.apache.shardingsphere.infra.algorithm.core.ShardingSphereAlgorithm#getType
+     */
     @Override
     public String getType() {
         return "COMPLEX_INLINE";

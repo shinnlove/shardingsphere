@@ -24,6 +24,7 @@ import org.apache.shardingsphere.proxy.backend.response.header.ResponseHeader;
 import java.util.Collection;
 
 /**
+ * Proxy 后端执行中的{@code MultiStatementsUpdateResponseHeader}，保存{@code updateResponseHeaders}。
  * Multi statements update response header.
  */
 @RequiredArgsConstructor

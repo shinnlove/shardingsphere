@@ -24,6 +24,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 物理 SQL 执行中的{@code ProcessOperationLockRegistry}，保存{@code locks}。
  * Process operation lock registry.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -34,6 +35,7 @@ public final class ProcessOperationLockRegistry {
     private final Map<String, ProcessOperationLock> locks = new ConcurrentHashMap<>();
     
     /**
+     * 返回当前保存的 {@code INSTANCE}。
      * Get process operation lock registry.
      *
      * @return got instance
@@ -43,11 +45,12 @@ public final class ProcessOperationLockRegistry {
     }
     
     /**
+     * 对 {@code locks} 执行写入键值映射操作。
      * Wait until release ready.
      *
-     * @param processId process ID
+     * @param processId 本次执行的过程标识 (process ID)
      * @param latchCount count fot latch
-     * @param releaseStrategy process operation lock release strategy
+     * @param releaseStrategy 释放策略 (process operation lock release strategy)
      * @return release ready or not
      */
     public boolean waitUntilReleaseReady(final String processId, final int latchCount, final ProcessOperationLockReleaseStrategy releaseStrategy) {

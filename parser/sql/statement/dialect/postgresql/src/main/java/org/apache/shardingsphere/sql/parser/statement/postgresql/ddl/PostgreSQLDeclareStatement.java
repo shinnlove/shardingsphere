@@ -24,6 +24,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DD
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.SelectStatement;
 
 /**
+ * 表示 {@code DECLARE} 的语句模型。解析结果中的{@code cursorName}、{@code select} 由这个节点保存。
  * Declare statement for PostgreSQL.
  */
 @Getter
@@ -33,6 +34,13 @@ public final class PostgreSQLDeclareStatement extends DDLStatement {
     
     private final SelectStatement select;
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param cursorName cursor name
+     * @param select 选择
+     */
     public PostgreSQLDeclareStatement(final DatabaseType databaseType, final CursorNameSegment cursorName, final SelectStatement select) {
         super(databaseType);
         this.cursorName = cursorName;

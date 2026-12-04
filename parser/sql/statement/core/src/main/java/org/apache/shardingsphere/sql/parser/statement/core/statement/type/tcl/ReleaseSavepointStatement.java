@@ -21,6 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 
 /**
+ * 表示 {@code RELEASE SAVEPOINT} 的语句模型。解析结果中的{@code savepointName} 由这个节点保存。
  * Release savepoint statement.
  */
 @Getter
@@ -28,6 +29,12 @@ public final class ReleaseSavepointStatement extends TCLStatement {
     
     private final String savepointName;
     
+    /**
+     * 将数据库方言传给 {@code TCLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param savepointName savepoint name
+     */
     public ReleaseSavepointStatement(final DatabaseType databaseType, final String savepointName) {
         super(databaseType);
         this.savepointName = savepointName;

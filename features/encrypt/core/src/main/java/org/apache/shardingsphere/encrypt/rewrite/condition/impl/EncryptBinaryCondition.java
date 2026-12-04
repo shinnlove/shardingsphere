@@ -31,6 +31,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.encrypt.rewrite.condition.EncryptConditionEngine#createEncryptBinaryOperationCondition} 构造。调用方可通过 {@link EncryptCondition} 的契约使用该实现。
  * Encrypt condition for equal.
  */
 @Getter
@@ -44,8 +45,10 @@ public final class EncryptBinaryCondition implements EncryptCondition {
     
     private final String operator;
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     private final ExpressionSegment expressionSegment;
@@ -54,6 +57,16 @@ public final class EncryptBinaryCondition implements EncryptCondition {
     
     private final Map<Integer, Object> positionValueMap = new LinkedHashMap<>();
     
+    /**
+     * 构造时同时保存表名与片段起始位置.
+     *
+     * @param columnSegment 列片段
+     * @param tableName 表名
+     * @param operator 运算符
+     * @param startIndex 片段起始位置
+     * @param stopIndex 片段结束位置
+     * @param expressionSegment 表达式片段
+     */
     public EncryptBinaryCondition(final ColumnSegment columnSegment, final String tableName, final String operator, final int startIndex, final int stopIndex,
                                   final ExpressionSegment expressionSegment) {
         this.columnSegment = columnSegment;

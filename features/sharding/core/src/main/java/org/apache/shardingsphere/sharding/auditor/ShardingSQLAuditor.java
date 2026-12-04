@@ -31,10 +31,16 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 通过 {@link SQLAuditor} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code ShardingRule.class}。
  * Sharding SQL auditor.
  */
 public final class ShardingSQLAuditor implements SQLAuditor<ShardingRule> {
     
+    /**
+     * {@code auditStrategies}为空时提前结束本次处理.
+     *
+     * @see SQLAuditor#audit
+     */
     @HighFrequencyInvocation
     @Override
     public void audit(final QueryContext queryContext, final ShardingSphereDatabase database, final ShardingRule rule) {
@@ -65,11 +71,21 @@ public final class ShardingSQLAuditor implements SQLAuditor<ShardingRule> {
         return result;
     }
     
+    /**
+     * 排序值为 {@code ShardingOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return ShardingOrder.ORDER;
     }
     
+    /**
+     * 匹配的目标类型为 {@code ShardingRule.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<ShardingRule> getTypeClass() {
         return ShardingRule.class;

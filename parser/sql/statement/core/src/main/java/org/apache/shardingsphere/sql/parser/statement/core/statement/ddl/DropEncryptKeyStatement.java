@@ -23,6 +23,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.ddl.encryptke
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
+ * 表示 {@code DROP ENCRYPT KEY} 的语句模型。解析结果中的{@code ifExists}、{@code keyName} 由这个节点保存。
  * Drop encrypt key statement.
  */
 @Getter
@@ -32,6 +33,13 @@ public final class DropEncryptKeyStatement extends DDLStatement {
     
     private final EncryptKeyNameSegment keyName;
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param ifExists if exists
+     * @param keyName 键名
+     */
     public DropEncryptKeyStatement(final DatabaseType databaseType, final boolean ifExists, final EncryptKeyNameSegment keyName) {
         super(databaseType);
         this.ifExists = ifExists;

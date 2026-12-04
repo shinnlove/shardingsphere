@@ -25,6 +25,7 @@ import org.apache.shardingsphere.infra.util.json.JsonEngine;
 import java.nio.charset.StandardCharsets;
 
 /**
+ * 定义 数据管道中的{@code PipelineJobId} 契约。
  * Pipeline job id.
  */
 public interface PipelineJobId {
@@ -32,6 +33,7 @@ public interface PipelineJobId {
     String CURRENT_VERSION = "02";
     
     /**
+     * 取得作业类型。
      * Get pipeline job type.
      *
      * @return pipeline job type
@@ -39,6 +41,7 @@ public interface PipelineJobId {
     PipelineJobType<?> getJobType();
     
     /**
+     * 取得上下文键。
      * Get pipeline context key.
      *
      * @return pipeline context key

@@ -25,14 +25,16 @@ import org.apache.shardingsphere.mcp.support.workflow.service.WorkflowSQLUtils;
 import java.util.List;
 
 /**
+ * 从 {@link #planEncryptRule} 可进入MCP 服务的处理逻辑。
  * Encrypt rule DistSQL planning service.
  */
 public final class EncryptRuleDistSQLPlanningService {
     
     /**
+     * 处理 {@code planEncryptRule} 时使用 {@link RuleArtifact}。
      * Plan encrypt rule artifact.
      *
-     * @param request workflow request
+     * @param request 请求 (workflow request)
      * @return rule artifacts
      */
     public List<RuleArtifact> planEncryptRule(final EncryptWorkflowRequest request) {
@@ -41,9 +43,10 @@ public final class EncryptRuleDistSQLPlanningService {
     }
     
     /**
+     * 处理 {@code planEncryptDropRule} 时使用 {@link RuleArtifact}。
      * Plan encrypt drop artifact.
      *
-     * @param request workflow request
+     * @param request 请求 (workflow request)
      * @return rule artifacts
      */
     public List<RuleArtifact> planEncryptDropRule(final EncryptWorkflowRequest request) {
@@ -51,15 +54,33 @@ public final class EncryptRuleDistSQLPlanningService {
         return List.of(new RuleArtifact(WorkflowLifecycle.OPERATION_DROP, createDropRuleSql(request.getTable())));
     }
     
+    /**
+     * 创建删除规则SQL.
+     *
+     * @param tableName 表名
+     * @return {@code String} 类型的结果
+     */
     private String createDropRuleSql(final String tableName) {
         return String.format("DROP ENCRYPT RULE %s", WorkflowSQLUtils.formatGeneratedRuleDistSQLIdentifier(tableName));
     }
     
+    /**
+     * 创建加密规则SQL.
+     *
+     * @param tableName 表名
+     * @param columnSegments 列片段集合
+     * @return {@code String} 类型的结果
+     */
     private String createEncryptRuleSql(final String tableName, final List<String> columnSegments) {
         return String.format("CREATE ENCRYPT RULE %s (%sCOLUMNS(%s%s%s))", WorkflowSQLUtils.formatGeneratedRuleDistSQLIdentifier(tableName), System.lineSeparator(), System.lineSeparator(),
                 String.join(", " + System.lineSeparator(), columnSegments), System.lineSeparator());
     }
     
+    /**
+     * 上层入口见 {@link #planEncryptRule}.
+     *
+     * @param request 请求
+     */
     private void validateEncryptIdentifiers(final EncryptWorkflowRequest request) {
         WorkflowSQLUtils.checkSupportedIdentifier("table", request.getTable());
         WorkflowSQLUtils.checkSupportedIdentifier("column", request.getColumn());
@@ -72,11 +93,22 @@ public final class EncryptRuleDistSQLPlanningService {
         }
     }
     
+    /**
+     * 上层入口见 {@link #planEncryptDropRule}.
+     *
+     * @param request 请求
+     */
     private void validateEncryptDropIdentifiers(final EncryptWorkflowRequest request) {
         WorkflowSQLUtils.checkSupportedIdentifier("table", request.getTable());
         WorkflowSQLUtils.checkSupportedIdentifier("column", request.getColumn());
     }
     
+    /**
+     * 创建目标加密列片段.
+     *
+     * @param request 请求
+     * @return {@code String} 类型的结果
+     */
     private String createTargetEncryptColumnSegment(final EncryptWorkflowRequest request) {
         StringBuilder result = new StringBuilder();
         result.append(String.format("(NAME=%s, CIPHER=%s", WorkflowSQLUtils.formatGeneratedRuleDistSQLIdentifier(request.getColumn()),

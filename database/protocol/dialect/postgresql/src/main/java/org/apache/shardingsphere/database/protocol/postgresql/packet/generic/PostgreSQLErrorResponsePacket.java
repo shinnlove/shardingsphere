@@ -31,6 +31,7 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 
 /**
+ * 表示 {@code PostgreSQLErrorResponse} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * Error response packet for PostgreSQL.
  * 
  * @see <a href="https://www.postgresql.org/docs/12/protocol-message-formats.html">ErrorResponse (B)</a>
@@ -88,6 +89,11 @@ public final class PostgreSQLErrorResponsePacket extends PostgreSQLIdentifierPac
         return fields.entrySet().stream().map(entry -> entry.getKey() + entry.getValue()).collect(Collectors.joining("\0"));
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final PostgreSQLPacketPayload payload) {
         for (Entry<Character, String> entry : fields.entrySet()) {
@@ -97,6 +103,11 @@ public final class PostgreSQLErrorResponsePacket extends PostgreSQLIdentifierPac
         payload.writeInt1(0);
     }
     
+    /**
+     * 取得标识符.
+     *
+     * @see PostgreSQLIdentifierPacket#getIdentifier
+     */
     @Override
     public PostgreSQLIdentifierTag getIdentifier() {
         return PostgreSQLMessagePacketType.ERROR_RESPONSE;
@@ -116,11 +127,12 @@ public final class PostgreSQLErrorResponsePacket extends PostgreSQLIdentifierPac
     }
     
     /**
+     * 创建 {@code Builder} 作为返回值。
      * Create PostgreSQL error response packet builder with required arguments.
      *
      * @param severity severity
-     * @param sqlState SQL state
-     * @param message message
+     * @param sqlState SQL状态 (SQL state)
+     * @param message 消息 (message)
      * @return PostgreSQL error response packet builder
      * @see <a href="https://www.postgresql.org/docs/12/protocol-error-fields.html">52.8. Error and Notice Message Fields</a>
      */
@@ -128,6 +140,9 @@ public final class PostgreSQLErrorResponsePacket extends PostgreSQLIdentifierPac
         return new Builder(severity, sqlState, message);
     }
     
+    /**
+     * 数据库线协议中的{@code Builder}，保存{@code fields}.
+     */
     public static final class Builder {
         
         private final Map<Character, String> fields = new LinkedHashMap<>(16, 1F);
@@ -326,6 +341,7 @@ public final class PostgreSQLErrorResponsePacket extends PostgreSQLIdentifierPac
         }
         
         /**
+         * 创建 {@link PostgreSQLErrorResponsePacket} 作为返回值。
          * Build PostgreSQL error response packet builder.
          *
          * @return PostgreSQL error response packet builder

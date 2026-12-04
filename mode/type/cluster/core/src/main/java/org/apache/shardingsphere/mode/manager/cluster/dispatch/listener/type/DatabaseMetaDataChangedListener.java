@@ -43,6 +43,8 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mode.manager.cluster.dispatch.listener.DataChangedEventListenerRegistry#registerDatabaseListeners} 构造。调用方可通过 {@link DataChangedEventListener}
+ * 的契约使用该实现。
  * Database meta data changed listener.
  */
 public final class DatabaseMetaDataChangedListener implements DataChangedEventListener {
@@ -64,6 +66,11 @@ public final class DatabaseMetaDataChangedListener implements DataChangedEventLi
                 new RuleTypeConfigurationChangedHandler(contextManager));
     }
     
+    /**
+     * 满足 {@code !databaseName.isPresent()}时提前结束本次处理.
+     *
+     * @see DataChangedEventListener#onChange
+     */
     @Override
     public void onChange(final DataChangedEvent event) {
         Optional<String> databaseName = NodePathSearcher.find(event.getKey(), DatabaseMetaDataNodePath.createDatabaseSearchCriteria());
@@ -84,6 +91,14 @@ public final class DatabaseMetaDataChangedListener implements DataChangedEventLi
         }
     }
     
+    /**
+     * 处理 {@code isSubscribed} 时使用 {@link VersionNodePath}、{@link NodePathSearchCriteria}.
+     *
+     * @param handler 处理器
+     * @param databaseName 逻辑数据库名称
+     * @param event 事件
+     * @return 条件满足时返回 true
+     */
     private boolean isSubscribed(final DatabaseChangedHandler handler, final String databaseName, final DataChangedEvent event) {
         if (handler instanceof DatabaseLeafValueChangedHandler) {
             if (DataChangedEvent.Type.ADDED == event.getType() || DataChangedEvent.Type.UPDATED == event.getType()) {

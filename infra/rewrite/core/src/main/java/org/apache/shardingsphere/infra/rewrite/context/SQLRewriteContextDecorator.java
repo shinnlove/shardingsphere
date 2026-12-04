@@ -24,6 +24,7 @@ import org.apache.shardingsphere.infra.spi.annotation.SingletonSPI;
 import org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI;
 
 /**
+ * 继承 {@link OrderedSPI}，声明更具体的接口契约。
  * SQL rewrite context decorator.
  *
  * @param <T> type of rule

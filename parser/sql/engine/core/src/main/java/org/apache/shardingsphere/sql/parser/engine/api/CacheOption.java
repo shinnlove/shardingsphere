@@ -24,6 +24,7 @@ import lombok.RequiredArgsConstructor;
 import javax.validation.constraints.PositiveOrZero;
 
 /**
+ * SQL 解析中的{@code CacheOption}，保存{@code initialCapacity}、{@code maximumSize}。
  * Cache option.
  */
 @RequiredArgsConstructor
@@ -37,6 +38,9 @@ public final class CacheOption {
     @PositiveOrZero
     private final long maximumSize;
     
+    /**
+     * 取 {@code String.format} 的返回值作为本次调用结果.
+     */
     @Override
     public String toString() {
         return String.format("initialCapacity: %d, maximumSize: %d", initialCapacity, maximumSize);

@@ -24,6 +24,7 @@ import org.apache.shardingsphere.distsql.segment.DistSQLSegment;
 import java.util.Collection;
 
 /**
+ * 数据脱敏中的{@code MaskRuleSegment}，保存表名、列集合。
  * Mask rule segment.
  */
 @RequiredArgsConstructor

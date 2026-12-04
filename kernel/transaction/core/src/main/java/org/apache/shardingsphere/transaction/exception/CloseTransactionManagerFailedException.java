@@ -21,12 +21,18 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.TransactionSQLException;
 
 /**
+ * 在 事务管理 路径上报告 {@code CloseTransactionManagerFailed} 错误。
  * Close transaction manager failed exception.
  */
 public final class CloseTransactionManagerFailedException extends TransactionSQLException {
     
     private static final long serialVersionUID = -3396778990357223580L;
     
+    /**
+     * 以 {@code XOpenSQLState.INVALID_TRANSACTION_STATE} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param cause cause
+     */
     public CloseTransactionManagerFailedException(final Exception cause) {
         super(XOpenSQLState.INVALID_TRANSACTION_STATE, 4, cause, "Close transaction manager failed.");
     }

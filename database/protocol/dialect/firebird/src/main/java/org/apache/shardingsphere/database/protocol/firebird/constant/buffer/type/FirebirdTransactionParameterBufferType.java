@@ -28,6 +28,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 枚举 数据库线协议中的{@code FirebirdTransactionParameterBufferType} 取值。
  * Firebird database parameter buffer type.
  */
 @RequiredArgsConstructor
@@ -87,9 +88,10 @@ public enum FirebirdTransactionParameterBufferType implements FirebirdParameterB
     }
     
     /**
+     * 此实现对 {@code isTraditionalType} 的判断固定为 {@code true}。
      * Decides whether to use a traditional type for integers.
      *
-     * @param version version of parameter buffer
+     * @param version 版本 (version of parameter buffer)
      * @return Is traditional type
      */
     public static boolean isTraditionalType(final int version) {
@@ -97,6 +99,7 @@ public enum FirebirdTransactionParameterBufferType implements FirebirdParameterB
     }
     
     /**
+     * 创建 {@link FirebirdParameterBuffer} 作为返回值。
      * Creates parameter buffer of this type.
      *
      * @return Firebird transaction parameter buffer

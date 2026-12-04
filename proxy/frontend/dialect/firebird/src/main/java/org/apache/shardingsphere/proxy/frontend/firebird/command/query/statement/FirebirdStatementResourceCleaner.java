@@ -27,6 +27,7 @@ import org.apache.shardingsphere.proxy.frontend.firebird.command.query.statement
 import java.sql.SQLException;
 
 /**
+ * 从 {@link #createPreparedStatementCacheKey} 可进入Proxy 前端协议的处理逻辑。
  * Firebird statement resource cleaner.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -35,9 +36,10 @@ public final class FirebirdStatementResourceCleaner {
     private static final String PREPARED_STATEMENT_CACHE_KEY_PREFIX = "firebird:";
     
     /**
+     * 创建 {@link PreparedStatementCacheKey} 作为返回值。
      * Create prepared statement cache key.
      *
-     * @param statementId statement ID
+     * @param statementId 语句标识 (statement ID)
      * @return prepared statement cache key
      */
     public static PreparedStatementCacheKey createPreparedStatementCacheKey(final int statementId) {

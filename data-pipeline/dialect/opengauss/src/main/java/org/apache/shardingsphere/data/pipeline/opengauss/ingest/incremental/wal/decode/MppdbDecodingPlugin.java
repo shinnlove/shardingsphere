@@ -47,6 +47,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.opengauss.ingest.incremental.dumper.OpenGaussIncrementalDumper#dump} 构造。调用方可通过 {@link DecodingPlugin} 的契约使用该实现。
  * Mppdb decoding plugin in openGauss.
  */
 @HighFrequencyInvocation
@@ -59,6 +60,9 @@ public final class MppdbDecodingPlugin implements DecodingPlugin {
     
     private final boolean decodeParallelly;
     
+    /**
+     * 此方法实现 {@link DecodingPlugin#decode} 定义的契约.
+     */
     @Override
     public AbstractWALEvent decode(final ByteBuffer data, final BaseLogSequenceNumber logSequenceNumber) {
         AbstractWALEvent result;
@@ -82,6 +86,12 @@ public final class MppdbDecodingPlugin implements DecodingPlugin {
         }
     }
     
+    /**
+     * 处理 {@code decodeSerially} 时使用 {@link PlaceholderEvent}、{@link BeginTXEvent}.
+     *
+     * @param dataText 数据文本
+     * @return 结果
+     */
     private AbstractWALEvent decodeSerially(final String dataText) {
         AbstractWALEvent result = new PlaceholderEvent();
         if (dataText.startsWith("BEGIN")) {
@@ -97,6 +107,12 @@ public final class MppdbDecodingPlugin implements DecodingPlugin {
         return result;
     }
     
+    /**
+     * 处理 {@code decodeParallelly} 时使用 {@link PlaceholderEvent}、{@link BeginTXEvent}.
+     *
+     * @param dataText 数据文本
+     * @return 结果
+     */
     private AbstractWALEvent decodeParallelly(final String dataText) {
         AbstractWALEvent result = new PlaceholderEvent();
         if (dataText.startsWith("BEGIN")) {
@@ -117,6 +133,13 @@ public final class MppdbDecodingPlugin implements DecodingPlugin {
         return dataText.startsWith("{") ? readTableEvent(dataText) : new PlaceholderEvent();
     }
     
+    /**
+     * 读取表事件.
+     *
+     * @param mppData mpp data
+     * @return 结果
+     * @throws IngestException 命中方法体中的异常分支
+     */
     private AbstractRowEvent readTableEvent(final String mppData) {
         MppTableData mppTableData;
         mppTableData = JsonEngine.unmarshal(mppData, MppTableData.class);
@@ -147,24 +170,48 @@ public final class MppdbDecodingPlugin implements DecodingPlugin {
         return result;
     }
     
+    /**
+     * 处理 {@code readWriteRowEvent} 时使用 {@link WriteRowEvent}.
+     *
+     * @param data 待转换的数据
+     * @return 结果
+     */
     private AbstractRowEvent readWriteRowEvent(final MppTableData data) {
         WriteRowEvent result = new WriteRowEvent();
         result.setAfterRow(getColumnDataFromMppDataEvent(data));
         return result;
     }
     
+    /**
+     * 读取更新行事件.
+     *
+     * @param data 待转换的数据
+     * @return 结果
+     */
     private AbstractRowEvent readUpdateRowEvent(final MppTableData data) {
         UpdateRowEvent result = new UpdateRowEvent();
         result.setAfterRow(getColumnDataFromMppDataEvent(data));
         return result;
     }
     
+    /**
+     * 读取删除行事件.
+     *
+     * @param data 待转换的数据
+     * @return 结果
+     */
     private AbstractRowEvent readDeleteRowEvent(final MppTableData data) {
         DeleteRowEvent result = new DeleteRowEvent();
         result.setPrimaryKeys(getDeleteColumnDataFromMppDataEvent(data));
         return result;
     }
     
+    /**
+     * 由 {@link #readWriteRowEvent} 和 {@link #readUpdateRowEvent} 复用该处理步骤.
+     *
+     * @param data 待转换的数据
+     * @return 结果
+     */
     private List<Object> getColumnDataFromMppDataEvent(final MppTableData data) {
         List<Object> result = new ArrayList<>(data.getColumnsType().length);
         for (int i = 0; i < data.getColumnsType().length; i++) {
@@ -173,6 +220,12 @@ public final class MppdbDecodingPlugin implements DecodingPlugin {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #readDeleteRowEvent}.
+     *
+     * @param data 待转换的数据
+     * @return 结果
+     */
     private List<Object> getDeleteColumnDataFromMppDataEvent(final MppTableData data) {
         List<Object> result = new ArrayList<>(data.getOldKeysType().length);
         for (int i = 0; i < data.getOldKeysType().length; i++) {
@@ -181,6 +234,14 @@ public final class MppdbDecodingPlugin implements DecodingPlugin {
         return result;
     }
     
+    /**
+     * 满足 {@code "null".equals(data)}时返回 {@code null}.
+     *
+     * @param data 待转换的数据
+     * @param columnType 列类型
+     * @return {@code Object} 类型的结果
+     * @throws DecodingException 命中方法体中的异常分支
+     */
     private Object readColumnData(final String data, final String columnType) {
         if ("null".equals(data)) {
             return null;

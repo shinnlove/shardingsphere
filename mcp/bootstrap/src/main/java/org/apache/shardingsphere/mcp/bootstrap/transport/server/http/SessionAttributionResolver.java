@@ -34,6 +34,7 @@ import java.util.Objects;
 import java.util.function.UnaryOperator;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.bootstrap.MCPRuntimeLauncher#createHttpStartupLogMessage} 构造。
  * Session attribution resolver.
  */
 @AllArgsConstructor
@@ -43,10 +44,11 @@ public final class SessionAttributionResolver {
     private final SessionAttributionSourceConfiguration config;
     
     /**
+     * 在处理过程中构造 {@link MCPSessionIdentity}。
      * Resolve session identity from HTTP request.
      *
-     * @param request HTTP request
-     * @param sessionId session identifier
+     * @param request 请求 (HTTP request)
+     * @param sessionId 会话标识 (session identifier)
      * @return session identity
      */
     public MCPSessionIdentity resolve(final HttpServletRequest request, final String sessionId) {
@@ -63,10 +65,11 @@ public final class SessionAttributionResolver {
     }
     
     /**
+     * 在处理过程中构造 {@link MCPSessionIdentity}。
      * Resolve session identity from header map.
      *
      * @param headers headers
-     * @param sessionId session identifier
+     * @param sessionId 会话标识 (session identifier)
      * @return session identity
      */
     public MCPSessionIdentity resolve(final Map<String, List<String>> headers, final String sessionId) {
@@ -82,6 +85,7 @@ public final class SessionAttributionResolver {
     }
     
     /**
+     * 最终按 {@code null != config} 判断。
      * Determine whether session attribution is enabled.
      *
      * @return true if enabled
@@ -99,6 +103,13 @@ public final class SessionAttributionResolver {
         return !isEnabled() ? "disabled" : String.format("trusted-header:%s", config.getSubjectHeader());
     }
     
+    /**
+     * {@code attributeHeaderPrefix}为空时返回 {@code result}.
+     *
+     * @param headerNames 头部名称集合
+     * @param headerValueReader header value reader
+     * @return 结果
+     */
     private Map<String, String> resolveAttributes(final Iterable<String> headerNames, final UnaryOperator<String> headerValueReader) {
         Map<String, String> result = new LinkedHashMap<>();
         String attributeHeaderPrefix = config.getAttributeHeaderPrefix();
@@ -115,10 +126,24 @@ public final class SessionAttributionResolver {
         return result;
     }
     
+    /**
+     * 取得头部值.
+     *
+     * @param request 请求
+     * @param headerName 头部名称
+     * @return 头部值
+     */
     private String getHeaderValue(final HttpServletRequest request, final String headerName) {
         return Objects.toString(request.getHeader(headerName), "").trim();
     }
     
+    /**
+     * 取得头部值.
+     *
+     * @param headers headers
+     * @param headerName 头部名称
+     * @return 头部值
+     */
     private String getHeaderValue(final Map<String, List<String>> headers, final String headerName) {
         for (Entry<String, List<String>> entry : headers.entrySet()) {
             if (headerName.equalsIgnoreCase(entry.getKey()) && !entry.getValue().isEmpty()) {

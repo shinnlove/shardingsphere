@@ -34,6 +34,7 @@ import java.util.Properties;
 import java.util.stream.Collectors;
 
 /**
+ * 通过 {@link PrivilegeProvider} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "DATABASE_PERMITTED"}。
  * Database permitted privilege provider.
  */
 public final class DatabasePermittedPrivilegeProvider implements PrivilegeProvider {
@@ -42,24 +43,42 @@ public final class DatabasePermittedPrivilegeProvider implements PrivilegeProvid
     
     private String userDatabasesMappings;
     
+    /**
+     * 从配置属性初始化本实现需要的运行参数.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#init
+     */
     @Override
     public void init(final Properties props) {
         userDatabasesMappings = props.getProperty(USER_DATABASE_MAPPINGS_KEY, "");
         checkUserDatabasesMappings();
     }
     
+    /**
+     * 上层入口见 {@link #init}.
+     */
     private void checkUserDatabasesMappings() {
         Preconditions.checkArgument(!"".equals(userDatabasesMappings), "user-database-mappings configuration `%s` can not be null", userDatabasesMappings);
         Arrays.stream(userDatabasesMappings.split(",")).forEach(each -> Preconditions.checkArgument(each.contains("@") && each.contains("="),
                 "user-database-mappings configuration `%s` is invalid, the configuration format should be like `username@hostname=database`", each));
     }
     
+    /**
+     * 在处理过程中构造 {@link DatabasePermittedPrivileges}.
+     *
+     * @see PrivilegeProvider#build
+     */
     @Override
     public ShardingSpherePrivileges build(final AuthorityRuleConfiguration ruleConfig, final Grantee grantee) {
         Map<ShardingSphereUser, Collection<String>> userDatabasesMappings = convertToUserDatabasesMappings();
         return new DatabasePermittedPrivileges(getUserDatabases(grantee, userDatabasesMappings));
     }
     
+    /**
+     * 处理 {@code convertToUserDatabasesMappings} 时使用 {@link ShardingSphereUser}.
+     *
+     * @return 结果
+     */
     private Map<ShardingSphereUser, Collection<String>> convertToUserDatabasesMappings() {
         String[] mappings = userDatabasesMappings.split(",");
         Map<ShardingSphereUser, Collection<String>> result = new HashMap<>(mappings.length, 1F);
@@ -73,15 +92,32 @@ public final class DatabasePermittedPrivilegeProvider implements PrivilegeProvid
         return result;
     }
     
+    /**
+     * 取得用户数据库集合.
+     *
+     * @param grantee 访问主体
+     * @param userDatabasesMappings user databases mappings
+     * @return 用户数据库集合
+     */
     private Collection<String> getUserDatabases(final Grantee grantee, final Map<ShardingSphereUser, Collection<String>> userDatabasesMappings) {
         return userDatabasesMappings.entrySet().stream().filter(entry -> entry.getKey().getGrantee().accept(grantee)).flatMap(entry -> entry.getValue().stream()).collect(Collectors.toSet());
     }
     
+    /**
+     * 此实现的类型标识为 {@code "DATABASE_PERMITTED"}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#getType
+     */
     @Override
     public String getType() {
         return "DATABASE_PERMITTED";
     }
     
+    /**
+     * 取 {@code Collections.singleton} 的返回值作为本次调用结果.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#getTypeAliases
+     */
     @Override
     public Collection<Object> getTypeAliases() {
         return Collections.singleton("SCHEMA_PRIVILEGES_PERMITTED");

@@ -29,6 +29,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.tcl.TC
 import java.sql.SQLException;
 
 /**
+ * JDBC 驱动中的{@code DriverTransactionSQLStatementExecutor}，保存数据库连接。
  * Driver transaction statement executor.
  */
 @RequiredArgsConstructor
@@ -52,9 +53,10 @@ public final class DriverTransactionSQLStatementExecutor {
     }
     
     /**
+     * 在处理过程中构造 {@link ShardingSphereSavepoint}。
      * Execute TCL statement.
      *
-     * @param sqlStatement SQL statement
+     * @param sqlStatement 语法解析得到的语句对象 (SQL statement)
      * @return whether to execute TCL statement or not
      * @throws SQLException SQL exception
      */

@@ -65,6 +65,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * 由 {@link MySQLComQueryBackendHandlerFactory#newInstance} 构造。调用方可通过 {@link ProxyBackendHandler} 的契约使用该实现。
  * MySQL multi-statements proxy backend handler.
  */
 public final class MySQLMultiStatementsProxyBackendHandler implements ProxyBackendHandler {
@@ -75,6 +76,7 @@ public final class MySQLMultiStatementsProxyBackendHandler implements ProxyBacke
     
     private final Collection<QueryContext> multiSQLQueryContexts = new LinkedList<>();
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
     private final SQLStatement sqlStatementSample;
@@ -94,12 +96,24 @@ public final class MySQLMultiStatementsProxyBackendHandler implements ProxyBacke
         }
     }
     
+    /**
+     * 取得SQL解析器引擎.
+     *
+     * @return SQL解析器引擎
+     */
     private SQLParserEngine getSQLParserEngine() {
         MetaDataContexts metaDataContexts = ProxyContext.getInstance().getContextManager().getMetaDataContexts();
         SQLParserRule sqlParserRule = metaDataContexts.getMetaData().getGlobalRuleMetaData().getSingleRule(SQLParserRule.class);
         return sqlParserRule.getSQLParserEngine(databaseType);
     }
     
+    /**
+     * 创建本次查询的语句、实参及连接上下文.构造过程使用 {@link SQLBindEngine}.
+     *
+     * @param sql SQL
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 本次查询的语句、实参及连接上下文
+     */
     private QueryContext createQueryContext(final String sql, final SQLStatement sqlStatement) {
         HintValueContext hintValueContext = SQLHintUtils.extractHint(sql);
         SQLStatementContext sqlStatementContext = new SQLBindEngine(
@@ -107,6 +121,11 @@ public final class MySQLMultiStatementsProxyBackendHandler implements ProxyBacke
         return new QueryContext(sqlStatementContext, sql, Collections.emptyList(), hintValueContext, connectionSession.getConnectionContext(), metaDataContexts.getMetaData());
     }
     
+    /**
+     * 本方法包含 {@link DriverExecutionPrepareEngine}、{@link StatementOption} 的构造逻辑.
+     *
+     * @see ProxyBackendHandler#execute
+     */
     @Override
     public ResponseHeader execute() throws SQLException {
         Collection<ShardingSphereRule> rules = metaDataContexts.getMetaData().getDatabase(connectionSession.getUsedDatabaseName()).getRuleMetaData().getRules();
@@ -117,6 +136,13 @@ public final class MySQLMultiStatementsProxyBackendHandler implements ProxyBacke
         return executeMultiStatements(prepareEngine);
     }
     
+    /**
+     * 处理 {@code executeMultiStatements} 时使用 {@link ExecutionGroupReportContext}、{@link MultiStatementsUpdateResponseHeader}.
+     *
+     * @param prepareEngine 准备物理连接和语句的执行引擎
+     * @return {@code ResponseHeader} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private ResponseHeader executeMultiStatements(final DriverExecutionPrepareEngine<JDBCExecutionUnit, Connection> prepareEngine) throws SQLException {
         Collection<ExecutionContext> executionContexts = createExecutionContexts();
         ExecutionGroupContext<JDBCExecutionUnit> executionGroupContext =
@@ -127,6 +153,11 @@ public final class MySQLMultiStatementsProxyBackendHandler implements ProxyBacke
         return new MultiStatementsUpdateResponseHeader(buildUpdateResponseHeaders(batchExecutor.executeBatch(multiSQLQueryContexts.iterator().next().getSqlStatementContext())));
     }
     
+    /**
+     * 创建待执行的物理 SQL 单元.
+     *
+     * @return 结果
+     */
     private List<ExecutionUnit> createExecutionUnits() {
         List<ExecutionUnit> result = new ArrayList<>(batchExecutor.getBatchExecutionUnits().size());
         for (BatchExecutionUnit each : batchExecutor.getBatchExecutionUnits()) {
@@ -136,6 +167,11 @@ public final class MySQLMultiStatementsProxyBackendHandler implements ProxyBacke
         return result;
     }
     
+    /**
+     * 创建执行上下文集合.
+     *
+     * @return 结果
+     */
     private Collection<ExecutionContext> createExecutionContexts() {
         Collection<ExecutionContext> result = new LinkedList<>();
         for (QueryContext each : multiSQLQueryContexts) {
@@ -146,6 +182,12 @@ public final class MySQLMultiStatementsProxyBackendHandler implements ProxyBacke
         return result;
     }
     
+    /**
+     * 创建下推执行上下文.构造过程使用 {@link KernelProcessor}.
+     *
+     * @param queryContext 本次查询的语句、实参及连接上下文
+     * @return 可下推的执行上下文
+     */
     private ExecutionContext createExecutionContext(final QueryContext queryContext) {
         ShardingSphereDatabase currentDatabase = metaDataContexts.getMetaData().getDatabase(connectionSession.getCurrentDatabaseName());
         SQLAuditEngine.audit(queryContext, currentDatabase);
@@ -160,6 +202,12 @@ public final class MySQLMultiStatementsProxyBackendHandler implements ProxyBacke
         }
     }
     
+    /**
+     * 处理 {@code buildUpdateResponseHeaders} 时使用 {@link UpdateResponseHeader}、{@link UpdateResult}.
+     *
+     * @param updateCounts update counts
+     * @return 结果
+     */
     private Collection<UpdateResponseHeader> buildUpdateResponseHeaders(final int[] updateCounts) {
         Collection<UpdateResponseHeader> result = new LinkedList<>();
         for (int each : updateCounts) {

@@ -28,10 +28,16 @@ import org.apache.shardingsphere.infra.session.connection.ConnectionContext;
 import java.util.List;
 
 /**
+ * 扩展 {@link ResultMerger}，提供 {@code TransparentResultMerger} 的专用实现。
  * Transparent result merger.
  */
 public final class TransparentResultMerger implements ResultMerger {
     
+    /**
+     * 创建 {@link TransparentMergedResult} 作为返回值.
+     *
+     * @see ResultMerger#merge
+     */
     @Override
     public MergedResult merge(final List<QueryResult> queryResults, final SQLStatementContext sqlStatementContext, final ShardingSphereDatabase database, final ConnectionContext connectionContext) {
         return new TransparentMergedResult(queryResults.get(0));

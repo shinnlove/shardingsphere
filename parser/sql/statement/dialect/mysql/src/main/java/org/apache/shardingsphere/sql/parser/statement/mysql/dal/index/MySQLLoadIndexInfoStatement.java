@@ -25,6 +25,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DA
 import java.util.Collection;
 
 /**
+ * 表示 {@code LOAD INDEX INFO} 的语句模型。解析结果中的{@code tableIndexes} 由这个节点保存。
  * Load index info statement for MySQL.
  */
 @Getter
@@ -32,6 +33,12 @@ public final class MySQLLoadIndexInfoStatement extends DALStatement {
     
     private final Collection<LoadTableIndexSegment> tableIndexes;
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param tableIndexes 表索引集合
+     */
     public MySQLLoadIndexInfoStatement(final DatabaseType databaseType, final Collection<LoadTableIndexSegment> tableIndexes) {
         super(databaseType);
         this.tableIndexes = tableIndexes;

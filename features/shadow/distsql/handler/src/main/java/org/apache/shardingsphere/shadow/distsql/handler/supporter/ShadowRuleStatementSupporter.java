@@ -34,15 +34,17 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #getDataSources} 可进入影子库的处理逻辑。
  * Shadow rule statement supporter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ShadowRuleStatementSupporter {
     
     /**
+     * 取得规则名称集合。
      * Get rule names from the shadow rule configuration.
      *
-     * @param ruleConfig shadow rule configuration
+     * @param ruleConfig 规则配置 (shadow rule configuration)
      * @return rule names
      */
     public static List<String> getRuleNames(final ShadowRuleConfiguration ruleConfig) {
@@ -50,15 +52,22 @@ public final class ShadowRuleStatementSupporter {
     }
     
     /**
+     * 取得规则名称集合。
      * Get rule names from the segments.
      *
-     * @param segments shadow rule segments
+     * @param segments 片段集合 (shadow rule segments)
      * @return rule names
      */
     public static List<String> getRuleNames(final Collection<ShadowRuleSegment> segments) {
         return segments.isEmpty() ? Collections.emptyList() : segments.stream().map(ShadowRuleSegment::getRuleName).collect(Collectors.toList());
     }
     
+    /**
+     * 取得数据源集合.
+     *
+     * @param ruleConfig 规则配置
+     * @return 数据源集合
+     */
     private static List<String> getDataSources(final ShadowRuleConfiguration ruleConfig) {
         List<String> result = new LinkedList<>();
         ruleConfig.getDataSources().forEach(each -> result.add(each.getName()));
@@ -66,9 +75,10 @@ public final class ShadowRuleStatementSupporter {
     }
     
     /**
+     * 取得存储单元名称集合。
      * Get storage unit names from the segments.
      *
-     * @param segments shadow rule segments
+     * @param segments 片段集合 (shadow rule segments)
      * @return storage unit names
      */
     public static List<String> getStorageUnitNames(final Collection<ShadowRuleSegment> segments) {
@@ -78,9 +88,10 @@ public final class ShadowRuleStatementSupporter {
     }
     
     /**
+     * 取得算法名称集合。
      * Get the algorithm names from the shadow rule configuration.
      *
-     * @param ruleConfig shadow rule configuration
+     * @param ruleConfig 规则配置 (shadow rule configuration)
      * @return algorithm names
      */
     public static List<String> getAlgorithmNames(final ShadowRuleConfiguration ruleConfig) {
@@ -88,9 +99,10 @@ public final class ShadowRuleStatementSupporter {
     }
     
     /**
+     * 取得算法名称集合。
      * Get the algorithm names from the rules.
      *
-     * @param segments shadow rule segments
+     * @param segments 片段集合 (shadow rule segments)
      * @return algorithm names
      */
     public static List<String> getAlgorithmNames(final Collection<ShadowRuleSegment> segments) {
@@ -101,10 +113,11 @@ public final class ShadowRuleStatementSupporter {
     }
     
     /**
+     * 合并配置。
      * Merge configuration.
      *
      * @param existingTableConfig existing shadow table configuration
-     * @param newTableConfig new shadow table configuration
+     * @param newTableConfig 新表配置 (new shadow table configuration)
      * @return shadow table configuration
      */
     public static ShadowTableConfiguration mergeConfiguration(final ShadowTableConfiguration existingTableConfig, final ShadowTableConfiguration newTableConfig) {

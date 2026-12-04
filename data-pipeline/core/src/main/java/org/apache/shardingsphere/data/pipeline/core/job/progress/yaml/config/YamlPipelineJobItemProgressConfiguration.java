@@ -20,6 +20,7 @@ package org.apache.shardingsphere.data.pipeline.core.job.progress.yaml.config;
 import org.apache.shardingsphere.infra.util.yaml.YamlConfiguration;
 
 /**
+ * 保存 {@code PipelineJobItemProgress} 的 YAML 配置形态。
  * YAML pipeline job item progress configuration.
  */
 public interface YamlPipelineJobItemProgressConfiguration extends YamlConfiguration {

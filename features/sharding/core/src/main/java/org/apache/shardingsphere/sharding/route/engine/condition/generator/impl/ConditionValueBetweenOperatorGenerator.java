@@ -34,10 +34,16 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 扩展 {@link ConditionValueGenerator}，提供 {@code ConditionValueBetweenOperatorGenerator} 的专用实现。
  * Condition value generator for between operator.
  */
 public final class ConditionValueBetweenOperatorGenerator implements ConditionValueGenerator<BetweenExpression> {
     
+    /**
+     * 满足 {@code predicate.isNot()}时返回 {@code Optional.empty()}.
+     *
+     * @see ConditionValueGenerator#generate
+     */
     @Override
     public Optional<ShardingConditionValue> generate(final BetweenExpression predicate, final HashColumn column, final List<Object> params, final TimestampServiceRule timestampServiceRule) {
         if (predicate.isNot()) {

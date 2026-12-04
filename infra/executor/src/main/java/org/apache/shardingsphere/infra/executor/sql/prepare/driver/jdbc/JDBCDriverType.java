@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.infra.executor.sql.prepare.driver.jdbc;
 
 /**
+ * 枚举 物理 SQL 执行中的{@code JDBCDriverType} 取值。
  * JDBC driver type.
  */
 public enum JDBCDriverType {

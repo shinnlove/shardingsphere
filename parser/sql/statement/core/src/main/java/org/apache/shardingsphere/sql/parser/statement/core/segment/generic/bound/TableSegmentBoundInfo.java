@@ -21,6 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.IdentifierValue;
 
 /**
+ * SQL 解析中的{@code TableSegmentBoundInfo}，保存{@code originalDatabase}、{@code originalSchema}。
  * Table name bound info.
  */
 @Getter

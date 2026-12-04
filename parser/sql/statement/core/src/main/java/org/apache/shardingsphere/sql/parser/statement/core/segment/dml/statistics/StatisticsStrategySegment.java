@@ -24,6 +24,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.SQLSegment;
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.sample.SampleOptionSegment;
 
 /**
+ * 在语法树中表示 {@code STATISTICS STRATEGY} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Update statistics strategy segment.
  */
 @NoArgsConstructor
@@ -31,14 +32,22 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.sample.Sa
 @Setter
 public final class StatisticsStrategySegment implements SQLSegment {
     
+    /** 片段起始位置.  */
     private int startIndex;
     
+    /** 片段结束位置.  */
     private int stopIndex;
     
     private SampleOptionSegment sampleOption;
     
     private StatisticsOptionSegment statisticsOptions;
     
+    /**
+     * 构造时同时保存片段起始位置与片段结束位置.
+     *
+     * @param startIndex 片段起始位置
+     * @param stopIndex 片段结束位置
+     */
     public StatisticsStrategySegment(final int startIndex, final int stopIndex) {
         this.startIndex = startIndex;
         this.stopIndex = stopIndex;

@@ -28,6 +28,7 @@ import org.apache.shardingsphere.agent.plugin.metrics.core.config.MetricConfigur
 import java.util.Collections;
 
 /**
+ * Agent 插件中的{@code RollbackTransactionsCountAdvice}，保存配置对象。
  * Rollback transactions count advice for ShardingSphere-Proxy.
  */
 public final class RollbackTransactionsCountAdvice extends AbstractInstanceMethodAdvice {
@@ -35,6 +36,11 @@ public final class RollbackTransactionsCountAdvice extends AbstractInstanceMetho
     private final MetricConfiguration config = new MetricConfiguration("proxy_transactions_total",
             MetricCollectorType.COUNTER, "Total transactions of ShardingSphere-Proxy", Collections.singletonList("type"), Collections.emptyMap());
     
+    /**
+     * 在此实现中调用 {@code inc}.
+     *
+     * @see org.apache.shardingsphere.agent.api.advice.type.InstanceMethodAdvice#beforeMethod
+     */
     @Override
     public void beforeMethod(final TargetAdviceObject target, final TargetAdviceMethod method, final Object[] args, final String pluginType) {
         MetricsCollectorRegistry.<CounterMetricsCollector>get(config, pluginType).inc("rollback");

@@ -36,6 +36,7 @@ import java.util.Optional;
 import java.util.OptionalInt;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.frontend.firebird.command.FirebirdCommandExecutorFactory#newInstance} 构造。调用方可通过 {@link CommandExecutor} 的契约使用该实现。
  * Seek blob command executor for Firebird.
  *
  * <p>Firebird defines seek for stream BLOBs only and returns the resulting position in the BLOB id of the response.
@@ -48,8 +49,14 @@ public final class FirebirdSeekBlobCommandExecutor implements CommandExecutor {
     
     private final FirebirdSeekBlobCommandPacket packet;
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
+    /**
+     * 本方法包含 {@link InvalidSegstrHandleException}、{@link InvalidSegstrTypeException}、{@link FirebirdGenericResponsePacket} 的构造逻辑.
+     *
+     * @see CommandExecutor#execute
+     */
     @Override
     @HighFrequencyInvocation
     public Collection<DatabasePacket> execute() {

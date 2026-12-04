@@ -24,6 +24,7 @@ import lombok.RequiredArgsConstructor;
 import java.io.Serializable;
 
 /**
+ * 由 {@link MySQLStringBinlogProtocolValue#read} 构造。
  * MySQL binary string.
  *
  * <p>Since MySQL replication protocol handles BINARY/VARBINARY column as MYSQL_TYPE_VARCHAR(15),

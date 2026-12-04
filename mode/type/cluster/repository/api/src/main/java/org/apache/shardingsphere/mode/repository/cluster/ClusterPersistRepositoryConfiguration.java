@@ -24,6 +24,7 @@ import org.apache.shardingsphere.infra.config.mode.PersistRepositoryConfiguratio
 import java.util.Properties;
 
 /**
+ * 运行模式与元数据治理中的{@code ClusterPersistRepositoryConfiguration}，保存类型、{@code namespace}、{@code serverLists}。
  * Cluster persist repository configuration.
  */
 @RequiredArgsConstructor
@@ -36,5 +37,6 @@ public final class ClusterPersistRepositoryConfiguration implements PersistRepos
     
     private final String serverLists;
     
+    /** 配置属性.  */
     private final Properties props;
 }

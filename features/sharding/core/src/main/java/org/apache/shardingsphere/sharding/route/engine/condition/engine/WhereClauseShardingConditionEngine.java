@@ -64,22 +64,26 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
+ * 从谓词中识别分片列及其值，结合同一列的列表或范围约束。路由器需要的是可筛选目标节点的条件，原谓词仍交给数据库执行。
  * Sharding condition engine for where clause.
  */
 @RequiredArgsConstructor
 public final class WhereClauseShardingConditionEngine {
     
+    /** 数据库.  */
     private final ShardingSphereDatabase database;
     
+    /** 当前规则.  */
     private final ShardingRule rule;
     
     private final TimestampServiceRule timestampServiceRule;
     
     /**
+     * 满足 {@code !(sqlStatementContext instanceof WhereContextAvailable)}时返回 {@code Collections.emptyList()}。
      * Create sharding conditions.
      *
-     * @param sqlStatementContext SQL statement context
-     * @param params SQL parameters
+     * @param sqlStatementContext 已绑定的语句上下文 (SQL statement context)
+     * @param params 当前调用的参数列表 (SQL parameters)
      * @return sharding conditions
      */
     public List<ShardingCondition> createShardingConditions(final SQLStatementContext sqlStatementContext, final List<Object> params) {
@@ -93,6 +97,13 @@ public final class WhereClauseShardingConditionEngine {
         return result;
     }
     
+    /**
+     * 创建从 SQL 和参数提取的分片条件.
+     *
+     * @param expression 表达式
+     * @param params 当前调用的参数列表
+     * @return 结果
+     */
     private Collection<ShardingCondition> createShardingConditions(final ExpressionSegment expression, final List<Object> params) {
         Collection<AndPredicate> andPredicates = ExpressionExtractor.extractAndPredicates(expression);
         Collection<ShardingCondition> result = new LinkedList<>();
@@ -109,6 +120,13 @@ public final class WhereClauseShardingConditionEngine {
         return result;
     }
     
+    /**
+     * 从 WHERE 表达式取得分片条件值，按列归集。读取原始库表元数据时会校验模式和表是否存在.
+     *
+     * @param predicates predicates
+     * @param params 当前调用的参数列表
+     * @return 结果
+     */
     private Map<HashColumn, Collection<ShardingConditionValue>> createShardingConditionValueMap(final Collection<ExpressionSegment> predicates, final List<Object> params) {
         Map<HashColumn, Collection<ShardingConditionValue>> result = new HashMap<>(predicates.size(), 1F);
         for (ExpressionSegment each : predicates) {
@@ -134,6 +152,13 @@ public final class WhereClauseShardingConditionEngine {
         return result;
     }
     
+    /**
+     * 创建一组分片条件.
+     *
+     * @param shardingConditionValues 一组分片条件值集合
+     * @return 结果
+     * @throws ShardingValueDataTypeException 命中方法体中的异常分支
+     */
     private ShardingCondition createShardingCondition(final Map<HashColumn, Collection<ShardingConditionValue>> shardingConditionValues) {
         ShardingCondition result = new ShardingCondition();
         for (Entry<HashColumn, Collection<ShardingConditionValue>> entry : shardingConditionValues.entrySet()) {
@@ -150,6 +175,13 @@ public final class WhereClauseShardingConditionEngine {
         return result;
     }
     
+    /**
+     * 合并同一分片列上的约束，按列表与范围的组合求可用值.矛盾约束会影响上层对空结果条件的识别.
+     *
+     * @param column 列
+     * @param shardingConditionValues 一组分片条件值集合
+     * @return {@code ShardingConditionValue} 类型的结果
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private ShardingConditionValue mergeShardingConditionValues(final HashColumn column, final Collection<ShardingConditionValue> shardingConditionValues) {
         Collection<Comparable<?>> listValue = null;
@@ -181,6 +213,14 @@ public final class WhereClauseShardingConditionEngine {
                 : new ListShardingConditionValue<>(column.getName(), column.getTableName(), listValue, new ArrayList<>(parameterMarkerIndexes));
     }
     
+    /**
+     * {@code value2}为空时返回 {@code value1}.
+     *
+     * @param column 列
+     * @param value1 value 1
+     * @param value2 value 2
+     * @return 结果集合，元素类型为 {@code Comparable<?>}
+     */
     @HighFrequencyInvocation
     private Collection<Comparable<?>> mergeListShardingValues(final HashColumn column, final Collection<Comparable<?>> value1, final Collection<Comparable<?>> value2) {
         if (null == value2) {
@@ -221,6 +261,13 @@ public final class WhereClauseShardingConditionEngine {
         return true;
     }
     
+    /**
+     * 满足 {@code value1.isEmpty() || value2.isEmpty()}时返回 {@code true}.
+     *
+     * @param value1 value 1
+     * @param value2 value 2
+     * @return 条件满足时返回 true
+     */
     private boolean isSameType(final Collection<Comparable<?>> value1, final Collection<Comparable<?>> value2) {
         if (value1.isEmpty() || value2.isEmpty()) {
             return true;
@@ -239,6 +286,12 @@ public final class WhereClauseShardingConditionEngine {
         return true;
     }
     
+    /**
+     * 为 {@link #mergeListShardingValues} 计算所需结果，返回路径使用 {@code result.stripTrailingZeros()}.
+     *
+     * @param value 值
+     * @return {@code Comparable<?>} 类型的结果
+     */
     private Comparable<?> normalizeNumber(final Comparable<?> value) {
         Number number = (Number) value;
         if (!isFiniteNumber(number)) {
@@ -252,14 +305,35 @@ public final class WhereClauseShardingConditionEngine {
         return (!(value instanceof Double) || Double.isFinite(value.doubleValue())) && (!(value instanceof Float) || Float.isFinite(value.floatValue()));
     }
     
+    /**
+     * 最终按 {@code value1.iterator().next().getClass() != value2.iterator().next().getClass()} 判断.
+     *
+     * @param value1 value 1
+     * @param value2 value 2
+     * @return 条件满足时返回 true
+     */
     private boolean isDifferentType(final Collection<Comparable<?>> value1, final Collection<Comparable<?>> value2) {
         return value1.iterator().next().getClass() != value2.iterator().next().getClass();
     }
     
+    /**
+     * 合并范围分片值集合.
+     *
+     * @param value1 value 1
+     * @param value2 value 2
+     * @return {@code Range<Comparable<?>>} 类型的结果
+     */
     private Range<Comparable<?>> mergeRangeShardingValues(final Range<Comparable<?>> value1, final Range<Comparable<?>> value2) {
         return null == value2 ? value1 : SafeNumberOperationUtils.safeIntersection(value1, value2);
     }
     
+    /**
+     * 合并列表和范围分片值集合.
+     *
+     * @param listValue 列表值
+     * @param rangeValue 范围值
+     * @return 结果
+     */
     private Collection<Comparable<?>> mergeListAndRangeShardingValues(final Collection<Comparable<?>> listValue, final Range<Comparable<?>> rangeValue) {
         Collection<Comparable<?>> result = new LinkedList<>();
         for (Comparable<?> each : listValue) {

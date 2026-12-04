@@ -30,6 +30,7 @@ import java.util.concurrent.CopyOnWriteArraySet;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.cdc.client.handler.CDCRequestHandler#channelRegistered} 创建，用于在该次处理过程中传递上下文。
  * Client connection context.
  */
 @Getter

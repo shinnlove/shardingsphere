@@ -33,10 +33,16 @@ import java.util.ArrayList;
 import java.util.Collection;
 
 /**
+ * 为 {@code FLUSH} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.engine.type.DALStatementBindEngine#bind} 查看构造位置。
  * Flush statement binder.
  */
 public final class FlushStatementBinder implements SQLStatementBinder<FlushStatement> {
     
+    /**
+     * {@code tables}为空时返回 {@code sqlStatement}.
+     *
+     * @see SQLStatementBinder#bind
+     */
     @Override
     public FlushStatement bind(final FlushStatement sqlStatement, final SQLStatementBinderContext binderContext) {
         Collection<SimpleTableSegment> tables = sqlStatement.getTables();
@@ -51,6 +57,13 @@ public final class FlushStatementBinder implements SQLStatementBinder<FlushState
         return copyFlushStatement(sqlStatement, boundTables);
     }
     
+    /**
+     * 满足 {@code tables.equals(sqlStatement.getTables())}时返回 {@code sqlStatement}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param tables 表集合
+     * @return {@code FlushStatement} 类型的结果
+     */
     private FlushStatement copyFlushStatement(final FlushStatement sqlStatement, final Collection<SimpleTableSegment> tables) {
         if (tables.equals(sqlStatement.getTables())) {
             return sqlStatement;

@@ -27,16 +27,27 @@ import org.apache.shardingsphere.sqltranslator.spi.SQLTranslator;
 import java.util.List;
 
 /**
+ * 通过 {@link SQLTranslator} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "NATIVE"}。
  * Native SQL translator.
  */
 public final class NativeSQLTranslator implements SQLTranslator {
     
+    /**
+     * 创建 {@link SQLTranslatorContext} 作为返回值.
+     *
+     * @see SQLTranslator#translate
+     */
     @Override
     public SQLTranslatorContext translate(final String sql, final List<Object> parameters, final QueryContext queryContext, final DatabaseType storageType, final ShardingSphereDatabase database,
                                           final RuleMetaData globalRuleMetaData) {
         return new SQLTranslatorContext(sql, parameters);
     }
     
+    /**
+     * 此实现的类型标识为 {@code "NATIVE"}.
+     *
+     * @see org.apache.shardingsphere.infra.algorithm.core.ShardingSphereAlgorithm#getType
+     */
     @Override
     public String getType() {
         return "NATIVE";

@@ -33,15 +33,17 @@ import java.util.Collections;
 import java.util.Optional;
 
 /**
+ * 从 {@link #convert} 可进入联邦查询的处理逻辑。
  *  Index order by item converter. 
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class IndexOrderByItemConverter {
     
     /**
+     * 将 {@code result} 包装为有值的 Optional 返回。
      * Convert index order by item segment to SQL node.
      *
-     * @param segment index order by item segment
+     * @param segment 语句片段 (index order by item segment)
      * @return SQL node
      */
     public static Optional<SqlNode> convert(final IndexOrderByItemSegment segment) {

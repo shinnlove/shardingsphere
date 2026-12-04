@@ -22,11 +22,13 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.data.pipeline.distsql.statement.queryable.QueryablePipelineRALStatement;
 
 /**
+ * 数据管道中的{@code ShowMigrationStatusStatement}，保存作业标识。
  * Show migration status statement.
  */
 @RequiredArgsConstructor
 @Getter
 public final class ShowMigrationStatusStatement extends QueryablePipelineRALStatement {
     
+    /** 作业标识.  */
     private final String jobId;
 }

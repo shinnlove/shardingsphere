@@ -22,6 +22,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 数据库线协议中的{@code MySQLAuthenticationPluginData}，保存{@code authenticationPluginDataPart1}、{@code authenticationPluginDataPart2}。
  * Authentication plugin data for MySQL.
  * 
  * <p>
@@ -42,6 +43,7 @@ public final class MySQLAuthenticationPluginData {
     }
     
     /**
+     * 取 {@code Bytes.concat} 的返回值作为本次调用结果。
      * Get authentication plugin data.
      *
      * @return authentication plugin data

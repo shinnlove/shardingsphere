@@ -28,10 +28,16 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.sc
 import java.util.Optional;
 
 /**
+ * 通过 {@link PushDownMetaDataRefresher} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code AlterSchemaStatement.class}。
  * Alter schema push down meta data refresher.
  */
 public final class AlterSchemaPushDownMetaDataRefresher implements PushDownMetaDataRefresher<AlterSchemaStatement> {
     
+    /**
+     * 满足 {@code !renameSchemaName.isPresent()}时提前结束本次处理.
+     *
+     * @see PushDownMetaDataRefresher#refresh
+     */
     @Override
     public void refresh(final MetaDataManagerPersistService metaDataManagerPersistService, final ShardingSphereDatabase database, final String logicDataSourceName,
                         final String schemaName, final DatabaseType databaseType, final AlterSchemaStatement sqlStatement, final ConfigurationProperties props) {
@@ -42,6 +48,11 @@ public final class AlterSchemaPushDownMetaDataRefresher implements PushDownMetaD
         metaDataManagerPersistService.renameSchema(database, SchemaRefreshUtils.getActualSchemaName(database, sqlStatement.getSchemaName()), renameSchemaName.get());
     }
     
+    /**
+     * 此实现的类型标识为 {@code AlterSchemaStatement.class}.
+     *
+     * @see PushDownMetaDataRefresher#getType
+     */
     @Override
     public Class<AlterSchemaStatement> getType() {
         return AlterSchemaStatement.class;

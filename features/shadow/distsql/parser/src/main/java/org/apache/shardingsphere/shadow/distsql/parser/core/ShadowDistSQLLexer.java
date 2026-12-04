@@ -22,6 +22,7 @@ import org.apache.shardingsphere.distsql.parser.autogen.ShadowDistSQLStatementLe
 import org.apache.shardingsphere.sql.parser.api.parser.SQLLexer;
 
 /**
+ * 声明该方言的词法分析器类型，供解析门面取得对应的词法规则实现。
  * SQL lexer for shadow DistSQL.
  */
 public final class ShadowDistSQLLexer extends ShadowDistSQLStatementLexer implements SQLLexer {

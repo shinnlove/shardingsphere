@@ -25,6 +25,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
+ * MCP 服务中的{@code MCPResourceAnnotations}，保存{@code audience}、{@code priority}、{@code lastModified}。
  * SDK-independent MCP resource annotations.
  */
 @RequiredArgsConstructor

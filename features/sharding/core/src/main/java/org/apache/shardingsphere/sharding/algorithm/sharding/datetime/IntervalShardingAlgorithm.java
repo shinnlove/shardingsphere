@@ -42,6 +42,7 @@ import java.util.Properties;
 import java.util.stream.Collectors;
 
 /**
+ * 通过 {@link org.apache.shardingsphere.sharding.spi.ShardingAlgorithm} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "INTERVAL"}。
  * Interval sharding algorithm.
  */
 public final class IntervalShardingAlgorithm implements StandardShardingAlgorithm<Comparable<?>> {
@@ -74,6 +75,11 @@ public final class IntervalShardingAlgorithm implements StandardShardingAlgorith
     
     private ChronoUnit stepUnit;
     
+    /**
+     * 从配置属性初始化本实现需要的运行参数.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#init
+     */
     @Override
     public void init(final Properties props) {
         dateTimePatternString = getDateTimePattern(props);
@@ -86,11 +92,24 @@ public final class IntervalShardingAlgorithm implements StandardShardingAlgorith
         stepUnit = props.containsKey(INTERVAL_UNIT_KEY) ? getStepUnit(props.getProperty(INTERVAL_UNIT_KEY)) : ChronoUnit.DAYS;
     }
     
+    /**
+     * 校验失败的分支使用 {@code AlgorithmInitializationException} 说明失败原因.
+     *
+     * @param props 配置属性
+     * @return {@code String} 类型的结果
+     */
     private String getDateTimePattern(final Properties props) {
         ShardingSpherePreconditions.checkContainsKey(props, DATE_TIME_PATTERN_KEY, () -> new AlgorithmInitializationException(this, String.format("%s can not be null", DATE_TIME_PATTERN_KEY)));
         return props.getProperty(DATE_TIME_PATTERN_KEY);
     }
     
+    /**
+     * 校验失败的分支使用 {@code AlgorithmInitializationException} 说明失败原因.
+     *
+     * @param props 配置属性
+     * @param dateTimePattern date time pattern
+     * @return {@code TemporalAccessor} 类型的结果
+     */
     private TemporalAccessor getDateTimeLower(final Properties props, final String dateTimePattern) {
         ShardingSpherePreconditions.checkContainsKey(props, DATE_TIME_LOWER_KEY, () -> new AlgorithmInitializationException(this, String.format("%s can not be null.", DATE_TIME_LOWER_KEY)));
         return getDateTime(DATE_TIME_LOWER_KEY, props.getProperty(DATE_TIME_LOWER_KEY), dateTimePattern);
@@ -100,6 +119,15 @@ public final class IntervalShardingAlgorithm implements StandardShardingAlgorith
         return props.containsKey(DATE_TIME_UPPER_KEY) ? getDateTime(DATE_TIME_UPPER_KEY, props.getProperty(DATE_TIME_UPPER_KEY), dateTimePattern) : LocalDateTime.now();
     }
     
+    /**
+     * 异常分支抛出 {@code InvalidDatetimeFormatException}.
+     *
+     * @param dateTimeKey date time key
+     * @param dateTimeValue date time value
+     * @param dateTimePattern date time pattern
+     * @return {@code TemporalAccessor} 类型的结果
+     * @throws InvalidDatetimeFormatException 命中方法体中的异常分支
+     */
     private TemporalAccessor getDateTime(final String dateTimeKey, final String dateTimeValue, final String dateTimePattern) {
         try {
             return dateTimeFormatter.parse(dateTimeValue);
@@ -108,12 +136,25 @@ public final class IntervalShardingAlgorithm implements StandardShardingAlgorith
         }
     }
     
+    /**
+     * 取得表后缀匹配模式.
+     *
+     * @param props 配置属性
+     * @return 表后缀匹配模式
+     */
     private DateTimeFormatter getTableSuffixPattern(final Properties props) {
         String suffix = props.getProperty(SHARDING_SUFFIX_FORMAT_KEY);
         ShardingSpherePreconditions.checkNotEmpty(suffix, () -> new AlgorithmInitializationException(this, String.format("%s can not be null or empty.", SHARDING_SUFFIX_FORMAT_KEY)));
         return DateTimeFormatter.ofPattern(suffix);
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnsupportedSQLOperationException} 说明失败原因.
+     *
+     * @param stepUnit step unit
+     * @return {@code ChronoUnit} 类型的结果
+     * @throws UnsupportedSQLOperationException 语句属于当前路径不支持的操作
+     */
     private ChronoUnit getStepUnit(final String stepUnit) {
         for (ChronoUnit each : ChronoUnit.values()) {
             if (each.toString().equalsIgnoreCase(stepUnit)) {
@@ -123,6 +164,9 @@ public final class IntervalShardingAlgorithm implements StandardShardingAlgorith
         throw new UnsupportedSQLOperationException(String.format("Cannot find step unit for specified %s property: `%s`", INTERVAL_UNIT_KEY, stepUnit));
     }
     
+    /**
+     * 根据精确分片值计算命中的目标名称.
+     */
     @Override
     public String doSharding(final Collection<String> availableTargetNames, final PreciseShardingValue<Comparable<?>> shardingValue) {
         ShardingSpherePreconditions.checkNotNull(shardingValue.getValue(), NullShardingValueException::new);
@@ -130,6 +174,9 @@ public final class IntervalShardingAlgorithm implements StandardShardingAlgorith
         return getMatchedTables(availableTargetNames, range).stream().findFirst().orElse(null);
     }
     
+    /**
+     * 为给定分片范围选择候选目标，是否支持范围取决于具体算法.
+     */
     @Override
     public Collection<String> doSharding(final Collection<String> availableTargetNames, final RangeShardingValue<Comparable<?>> shardingValue) {
         return getMatchedTables(availableTargetNames, shardingValue.getValueRange());
@@ -160,6 +207,14 @@ public final class IntervalShardingAlgorithm implements StandardShardingAlgorith
         return calculateRange.isConnected(dateTimeRange) && !calculateRange.intersection(dateTimeRange).isEmpty();
     }
     
+    /**
+     * 为 {@link #hasIntersection} 计算所需结果，返回路径使用 {@code Range.all()}.
+     *
+     * @param range 范围
+     * @param temporalHandler temporal handler
+     * @param <T> 此调用使用的类型参数
+     * @return {@code Range<T>} 类型的结果
+     */
     private <T extends TemporalAccessor & Comparable<?>> Range<T> convertToTemporalRange(final Range<Comparable<?>> range, final TemporalHandler<T> temporalHandler) {
         if (range.hasLowerBound() && range.hasUpperBound()) {
             return Range.range(parseTemporal(range.lowerEndpoint(), temporalHandler), range.lowerBoundType(), parseTemporal(range.upperEndpoint(), temporalHandler), range.upperBoundType());
@@ -173,6 +228,14 @@ public final class IntervalShardingAlgorithm implements StandardShardingAlgorith
         return Range.all();
     }
     
+    /**
+     * 上层入口见 {@link #convertToTemporalRange}.
+     *
+     * @param endpoint endpoint
+     * @param temporalHandler temporal handler
+     * @param <T> 此调用使用的类型参数
+     * @return {@code T} 类型的结果
+     */
     private <T extends TemporalAccessor> T parseTemporal(final Comparable<?> endpoint, final TemporalHandler<T> temporalHandler) {
         String dateTimeText = getDateTimeText(endpoint);
         return dateTimeText.length() >= dateTimePatternLength
@@ -180,6 +243,12 @@ public final class IntervalShardingAlgorithm implements StandardShardingAlgorith
                 : temporalHandler.parse(dateTimeText, createRelaxedDateTimeFormatter(dateTimeText));
     }
     
+    /**
+     * 为 {@link #parseTemporal} 计算所需结果，返回路径使用 {@code endpoint.toString()}.
+     *
+     * @param endpoint endpoint
+     * @return {@code String} 类型的结果
+     */
     private String getDateTimeText(final Comparable<?> endpoint) {
         if (endpoint instanceof Instant) {
             return dateTimeFormatter.format(((Instant) endpoint).atZone(ZoneId.systemDefault()));
@@ -208,6 +277,11 @@ public final class IntervalShardingAlgorithm implements StandardShardingAlgorith
         return DateTimeFormatter.ofPattern(dateTimePatternString.substring(0, dateTimeText.length()));
     }
     
+    /**
+     * 此实现的类型标识为 {@code "INTERVAL"}.
+     *
+     * @see org.apache.shardingsphere.infra.algorithm.core.ShardingSphereAlgorithm#getType
+     */
     @Override
     public String getType() {
         return "INTERVAL";

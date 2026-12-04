@@ -29,21 +29,37 @@ import org.apache.shardingsphere.infra.rule.builder.database.DatabaseRuleBuilder
 import java.util.Collection;
 
 /**
+ * 通过 {@link DatabaseRuleBuilder} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code BroadcastRuleConfiguration.class}。
  * Broadcast rule builder.
  */
 public final class BroadcastRuleBuilder implements DatabaseRuleBuilder<BroadcastRuleConfiguration> {
     
+    /**
+     * 创建 {@link BroadcastRule} 作为返回值.
+     *
+     * @see DatabaseRuleBuilder#build
+     */
     @Override
     public BroadcastRule build(final BroadcastRuleConfiguration ruleConfig, final String databaseName, final DatabaseType protocolType,
                                final ResourceMetaData resourceMetaData, final Collection<ShardingSphereRule> builtRules, final ComputeNodeInstanceContext computeNodeInstanceContext) {
         return new BroadcastRule(ruleConfig, resourceMetaData.getDataSourceMap(), builtRules);
     }
     
+    /**
+     * 排序值为 {@code BroadcastOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return BroadcastOrder.ORDER;
     }
     
+    /**
+     * 匹配的目标类型为 {@code BroadcastRuleConfiguration.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<BroadcastRuleConfiguration> getTypeClass() {
         return BroadcastRuleConfiguration.class;

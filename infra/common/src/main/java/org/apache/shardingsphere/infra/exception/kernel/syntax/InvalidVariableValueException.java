@@ -21,12 +21,18 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.SyntaxSQLException;
 
 /**
+ * 报告 {@code InvalidVariableValue} 错误。
  * Invalid variable value exception.
  */
 public final class InvalidVariableValueException extends SyntaxSQLException {
     
     private static final long serialVersionUID = 1840341880422454371L;
     
+    /**
+     * 以 {@code XOpenSQLState.INVALID_DATA_TYPE} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param value 值
+     */
     public InvalidVariableValueException(final String value) {
         super(XOpenSQLState.INVALID_DATA_TYPE, 11, "Invalid variable value '%s'.", value);
     }

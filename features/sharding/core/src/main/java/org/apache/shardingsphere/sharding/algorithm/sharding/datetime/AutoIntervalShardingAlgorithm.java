@@ -42,6 +42,7 @@ import java.util.Locale;
 import java.util.Properties;
 
 /**
+ * 通过 {@link org.apache.shardingsphere.sharding.spi.ShardingAlgorithm} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "AUTO_INTERVAL"}。
  * Auto interval sharding algorithm.
  */
 public final class AutoIntervalShardingAlgorithm implements StandardShardingAlgorithm<Comparable<?>>, ShardingAutoTableAlgorithm {
@@ -59,6 +60,11 @@ public final class AutoIntervalShardingAlgorithm implements StandardShardingAlgo
     @Getter
     private int autoTablesAmount;
     
+    /**
+     * 从配置属性初始化本实现需要的运行参数.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#init
+     */
     @Override
     public void init(final Properties props) {
         dateTimeLower = getDateTime(props);
@@ -66,6 +72,13 @@ public final class AutoIntervalShardingAlgorithm implements StandardShardingAlgo
         autoTablesAmount = (int) (Math.ceil((double) (parseDate(props.getProperty(DATE_TIME_UPPER_KEY)) / shardingSeconds)) + 2D);
     }
     
+    /**
+     * 上层入口见 {@link #init}.
+     *
+     * @param props 配置属性
+     * @return {@code LocalDateTime} 类型的结果
+     * @throws InvalidDatetimeFormatException 命中方法体中的异常分支
+     */
     private LocalDateTime getDateTime(final Properties props) {
         String value = props.getProperty(DATE_TIME_LOWER_KEY);
         ShardingSpherePreconditions.checkNotNull(value, () -> new AlgorithmInitializationException(this, String.format("%s cannot be null.", DATE_TIME_LOWER_KEY)));
@@ -76,11 +89,20 @@ public final class AutoIntervalShardingAlgorithm implements StandardShardingAlgo
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code AlgorithmInitializationException} 说明失败原因.
+     *
+     * @param props 配置属性
+     * @return {@code long} 类型的结果
+     */
     private long getShardingSeconds(final Properties props) {
         ShardingSpherePreconditions.checkContainsKey(props, SHARDING_SECONDS_KEY, () -> new AlgorithmInitializationException(this, String.format("%s cannot be null.", SHARDING_SECONDS_KEY)));
         return Long.parseLong(props.getProperty(SHARDING_SECONDS_KEY));
     }
     
+    /**
+     * 根据精确分片值计算命中的目标名称.
+     */
     @Override
     public String doSharding(final Collection<String> availableTargetNames, final PreciseShardingValue<Comparable<?>> shardingValue) {
         ShardingSpherePreconditions.checkNotNull(shardingValue.getValue(), NullShardingValueException::new);
@@ -88,6 +110,9 @@ public final class AutoIntervalShardingAlgorithm implements StandardShardingAlgo
         return ShardingAutoTableAlgorithmUtils.findMatchedTargetName(availableTargetNames, tableNameSuffix, shardingValue.getDataNodeInfo()).orElse(null);
     }
     
+    /**
+     * 为给定分片范围选择候选目标，是否支持范围取决于具体算法.
+     */
     @Override
     public Collection<String> doSharding(final Collection<String> availableTargetNames, final RangeShardingValue<Comparable<?>> shardingValue) {
         Collection<String> result = new LinkedHashSet<>(availableTargetNames.size(), 1F);
@@ -100,6 +125,12 @@ public final class AutoIntervalShardingAlgorithm implements StandardShardingAlgo
         return result;
     }
     
+    /**
+     * 由 {@link #getFirstPartition} 和 {@link #getLastPartition} 复用该处理步骤.
+     *
+     * @param shardingValue 传给策略的分片值
+     * @return {@code int} 类型的结果
+     */
     private int doSharding(final long shardingValue) {
         String position = new DecimalFormat("0.00", DecimalFormatSymbols.getInstance(Locale.ROOT)).format((double) shardingValue / shardingSeconds);
         return Math.min(Math.max(0, (int) Math.ceil(Double.parseDouble(position))), autoTablesAmount - 1);
@@ -113,11 +144,22 @@ public final class AutoIntervalShardingAlgorithm implements StandardShardingAlgo
         return valueRange.hasUpperBound() ? doSharding(parseDate(valueRange.upperEndpoint())) : autoTablesAmount - 1;
     }
     
+    /**
+     * 由 {@link #init} 和 {@link #getFirstPartition} 复用该处理步骤.
+     *
+     * @param shardingValue 传给策略的分片值
+     * @return {@code long} 类型的结果
+     */
     private long parseDate(final Comparable<?> shardingValue) {
         LocalDateTime dateValue = LocalDateTime.from(DateTimeFormatterFactory.getDatetimeFormatter().parse(shardingValue.toString(), new ParsePosition(0)));
         return Duration.between(dateTimeLower, dateValue).toMillis() / 1000L;
     }
     
+    /**
+     * 此实现的类型标识为 {@code "AUTO_INTERVAL"}.
+     *
+     * @see org.apache.shardingsphere.infra.algorithm.core.ShardingSphereAlgorithm#getType
+     */
     @Override
     public String getType() {
         return "AUTO_INTERVAL";

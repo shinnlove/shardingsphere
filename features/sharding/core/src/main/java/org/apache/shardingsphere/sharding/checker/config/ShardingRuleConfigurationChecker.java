@@ -31,10 +31,16 @@ import java.util.LinkedHashSet;
 import java.util.stream.Collectors;
 
 /**
+ * 通过 {@link DatabaseRuleConfigurationChecker} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code ShardingRuleConfiguration.class}。
  * Sharding rule configuration checker.
  */
 public final class ShardingRuleConfigurationChecker implements DatabaseRuleConfigurationChecker<ShardingRuleConfiguration> {
     
+    /**
+     * 取得必需数据源名称集合.
+     *
+     * @see DatabaseRuleConfigurationChecker#getRequiredDataSourceNames
+     */
     @Override
     public Collection<String> getRequiredDataSourceNames(final ShardingRuleConfiguration ruleConfig) {
         Collection<String> result = new LinkedHashSet<>();
@@ -43,15 +49,32 @@ public final class ShardingRuleConfigurationChecker implements DatabaseRuleConfi
         return result;
     }
     
+    /**
+     * 取得数据源名称集合.
+     *
+     * @param shardingTableRuleConfig 逻辑表的分片拓扑规则配置
+     * @return 数据源名称集合
+     */
     private Collection<String> getDataSourceNames(final ShardingTableRuleConfiguration shardingTableRuleConfig) {
         Collection<String> actualDataNodes = InlineExpressionParserFactory.newInstance(shardingTableRuleConfig.getActualDataNodes()).splitAndEvaluate();
         return actualDataNodes.stream().map(each -> new DataNode(each).getDataSourceName()).collect(Collectors.toList());
     }
     
+    /**
+     * 取得数据源名称集合.
+     *
+     * @param shardingAutoTableRuleConfig 分片自动表规则配置
+     * @return 数据源名称集合
+     */
     private Collection<String> getDataSourceNames(final ShardingAutoTableRuleConfiguration shardingAutoTableRuleConfig) {
         return new HashSet<>(InlineExpressionParserFactory.newInstance(shardingAutoTableRuleConfig.getActualDataSources()).splitAndEvaluate());
     }
     
+    /**
+     * 取得参与语句的表名集合.
+     *
+     * @see DatabaseRuleConfigurationChecker#getTableNames
+     */
     @Override
     public Collection<String> getTableNames(final ShardingRuleConfiguration ruleConfig) {
         Collection<String> result = ruleConfig.getTables().stream().map(ShardingTableRuleConfiguration::getLogicTable).collect(Collectors.toList());
@@ -59,11 +82,21 @@ public final class ShardingRuleConfigurationChecker implements DatabaseRuleConfi
         return result;
     }
     
+    /**
+     * 排序值为 {@code ShardingOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return ShardingOrder.ORDER;
     }
     
+    /**
+     * 匹配的目标类型为 {@code ShardingRuleConfiguration.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<ShardingRuleConfiguration> getTypeClass() {
         return ShardingRuleConfiguration.class;

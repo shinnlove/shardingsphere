@@ -34,6 +34,7 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mode.manager.cluster.ClusterContextManagerBuilder#build} 构造。调用方可通过 {@link WorkerIdGenerator} 的契约使用该实现。
  * Worker ID generator for cluster mode.
  */
 @Slf4j
@@ -47,12 +48,21 @@ public final class ClusterWorkerIdGenerator implements WorkerIdGenerator {
     
     private final AtomicBoolean isWarned = new AtomicBoolean(false);
     
+    /**
+     * 初始化 {@code computeNodePersistService}，由 {@code ClusterComputeNodePersistService} 承担该对象内的相应职责.
+     *
+     * @param repository 持久化仓库
+     * @param instanceId instance id
+     */
     public ClusterWorkerIdGenerator(final ClusterPersistRepository repository, final String instanceId) {
         this.instanceId = instanceId;
         computeNodePersistService = new ClusterComputeNodePersistService(repository);
         reservationPersistService = new ReservationPersistService(repository);
     }
     
+    /**
+     * 此方法实现 {@link WorkerIdGenerator#generate} 定义的契约.
+     */
     @Override
     public int generate(final Properties props) {
         int result = computeNodePersistService.loadWorkerId(instanceId).orElseGet(this::generateNewWorkerId);
@@ -60,6 +70,11 @@ public final class ClusterWorkerIdGenerator implements WorkerIdGenerator {
         return result;
     }
     
+    /**
+     * 生成新工作节点标识.
+     *
+     * @return 结果
+     */
     private int generateNewWorkerId() {
         Optional<Integer> generatedWorkId;
         do {
@@ -70,6 +85,11 @@ public final class ClusterWorkerIdGenerator implements WorkerIdGenerator {
         return result;
     }
     
+    /**
+     * 生成候选工作节点标识.
+     *
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<Integer> generateAvailableWorkerId() {
         Collection<Integer> assignedWorkerIds = computeNodePersistService.getAssignedWorkerIds();
         ShardingSpherePreconditions.checkState(assignedWorkerIds.size() <= MAX_WORKER_ID + 1, WorkerIdAssignedException::new);

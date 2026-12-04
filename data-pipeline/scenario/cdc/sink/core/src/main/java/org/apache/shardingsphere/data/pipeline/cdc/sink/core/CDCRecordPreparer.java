@@ -30,6 +30,7 @@ import java.util.LinkedList;
 import java.util.Map;
 
 /**
+ * 数据管道中的{@code CDCRecordPreparer}，保存数据库、{@code tableSchemaNameMap}。
  * Prepare CDC protocol records using the source table schema mapping.
  */
 public final class CDCRecordPreparer {
@@ -38,6 +39,12 @@ public final class CDCRecordPreparer {
     
     private final Map<String, String> tableSchemaNameMap;
     
+    /**
+     * 由 {@code new HashMap<>(schemaTableNames.size(), 1F)} 初始化 {@code tableSchemaNameMap}.
+     *
+     * @param database 数据库
+     * @param schemaTableNames Schema参与语句的表名集合
+     */
     public CDCRecordPreparer(final ShardingSphereDatabase database, final Collection<String> schemaTableNames) {
         this.database = database;
         tableSchemaNameMap = new HashMap<>(schemaTableNames.size(), 1F);

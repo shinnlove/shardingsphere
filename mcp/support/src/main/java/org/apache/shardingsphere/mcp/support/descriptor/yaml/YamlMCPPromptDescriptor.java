@@ -33,6 +33,7 @@ import java.util.LinkedList;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code YamlMCPPromptDescriptor}，保存名称、{@code title}、{@code description}。
  * YAML MCP prompt descriptor.
  */
 @Getter

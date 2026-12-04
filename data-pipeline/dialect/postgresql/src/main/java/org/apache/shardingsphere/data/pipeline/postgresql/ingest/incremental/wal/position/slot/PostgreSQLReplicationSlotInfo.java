@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 由 {@link PostgreSQLSlotManager#load} 构造。
  * Replication slot info of PostgreSQL.
  */
 @RequiredArgsConstructor

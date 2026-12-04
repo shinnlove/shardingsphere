@@ -20,6 +20,7 @@ package org.apache.shardingsphere.database.exception.core.exception.syntax.datab
 import org.apache.shardingsphere.database.exception.core.exception.SQLDialectException;
 
 /**
+ * 报告 {@code NoDatabaseSelected} 错误。
  * No database selected exception.
  */
 public final class NoDatabaseSelectedException extends SQLDialectException {

@@ -24,17 +24,28 @@ import org.apache.shardingsphere.distsql.handler.executor.spi.update.DistSQLUpda
 import org.apache.shardingsphere.mode.manager.ContextManager;
 
 /**
+ * 执行与 {@link StartMigrationCheckStatement} 对应的 DistSQL 更新操作。通过 {@link DistSQLUpdateExecutor} 的 SPI 描述文件注册。
  * Start migration check executor.
  */
 public final class StartMigrationCheckExecutor implements DistSQLUpdateExecutor<StartMigrationCheckStatement> {
     
     private final ConsistencyCheckJobAPI jobAPI = new ConsistencyCheckJobAPI(new ConsistencyCheckJobType());
     
+    /**
+     * 将调用交给 {@code jobAPI.resume}.
+     *
+     * @see DistSQLUpdateExecutor#executeUpdate
+     */
     @Override
     public void executeUpdate(final StartMigrationCheckStatement sqlStatement, final ContextManager contextManager) {
         jobAPI.resume(sqlStatement.getJobId());
     }
     
+    /**
+     * 此实现的类型标识为 {@code StartMigrationCheckStatement.class}.
+     *
+     * @see DistSQLUpdateExecutor#getType
+     */
     @Override
     public Class<StartMigrationCheckStatement> getType() {
         return StartMigrationCheckStatement.class;

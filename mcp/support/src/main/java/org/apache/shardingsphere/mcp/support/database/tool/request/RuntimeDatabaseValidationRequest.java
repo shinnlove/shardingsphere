@@ -23,6 +23,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
+ * MCP 服务中的{@code RuntimeDatabaseValidationRequest}，保存数据库。
  * Runtime database validation request.
  */
 @Getter
@@ -30,14 +31,20 @@ public final class RuntimeDatabaseValidationRequest {
     
     private final String database;
     
+    /**
+     * 由 {@code Objects.toString(database, "")} 初始化 {@code database}.
+     *
+     * @param database 数据库
+     */
     public RuntimeDatabaseValidationRequest(final String database) {
         this.database = Objects.toString(database, "");
     }
     
     /**
+     * 创建 {@link RuntimeDatabaseValidationRequest} 作为返回值。
      * Create request from MCP tool arguments.
      *
-     * @param arguments tool arguments
+     * @param arguments 参数列表 (tool arguments)
      * @return request
      */
     public static RuntimeDatabaseValidationRequest from(final Map<String, Object> arguments) {

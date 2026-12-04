@@ -29,15 +29,17 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 从 {@link #createModelAction} 可进入MCP 服务的处理逻辑。
  * MCP runtime database recovery payload factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class MCPRuntimeDatabaseRecoveryPayloadFactory {
     
     /**
+     * 完成 {@code create} 后返回 {@code result}.
      * Create a runtime database recovery payload for a validation diagnostic.
      *
-     * @param database database name
+     * @param database 数据库 (database name)
      * @param category recovery category
      * @return recovery payload
      */
@@ -49,12 +51,24 @@ public final class MCPRuntimeDatabaseRecoveryPayloadFactory {
         return result;
     }
     
+    /**
+     * 完成 {@code create} 后返回 {@code result}.
+     *
+     * @param cause cause
+     * @return 结果
+     */
     static Map<String, Object> create(final RuntimeDatabaseConnectionException cause) {
         Map<String, Object> result = create(cause.getCategory());
         result.put(WorkflowFieldNames.DATABASE, cause.getDatabaseName());
         return result;
     }
     
+    /**
+     * 完成 {@code create} 后返回 {@code result}.
+     *
+     * @param category category
+     * @return 结果
+     */
     private static Map<String, Object> create(final String category) {
         Map<String, Object> result = MCPRecoveryPayloadSupport.createBaseRecovery(category, createModelAction(category));
         result.put(MCPPayloadFieldNames.RESOURCES_TO_READ, createResourcesToRead(category));

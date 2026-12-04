@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.infra.rule.attribute;
 
 /**
+ * 定义 扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.infra.rule.attribute.raw.RawExecutionRuleAttribute}。
  * Rule attribute.
  */
 public interface RuleAttribute {

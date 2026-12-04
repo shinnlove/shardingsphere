@@ -25,6 +25,7 @@ import java.util.Collections;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.single.rule.SingleRule#createAttributes} 构造。调用方可通过 {@link ExportableRuleAttribute} 的契约使用该实现。
  * Single exportable rule attribute.
  */
 @RequiredArgsConstructor
@@ -32,6 +33,9 @@ public final class SingleExportableRuleAttribute implements ExportableRuleAttrib
     
     private final SingleTableMapperRuleAttribute tableMapperRuleAttribute;
     
+    /**
+     * 此方法实现 {@link ExportableRuleAttribute#getExportData} 定义的契约.
+     */
     @Override
     public Map<String, Object> getExportData() {
         return Collections.singletonMap(ExportableConstants.EXPORT_SINGLE_TABLES, tableMapperRuleAttribute.getLogicTableNames());

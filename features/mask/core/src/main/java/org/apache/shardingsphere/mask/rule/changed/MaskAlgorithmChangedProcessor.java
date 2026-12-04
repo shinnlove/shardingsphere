@@ -28,6 +28,7 @@ import java.util.LinkedList;
 import java.util.Map;
 
 /**
+ * 通过 {@link org.apache.shardingsphere.mode.spi.rule.RuleItemConfigurationChangedProcessor} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code new RuleChangedItemType("mask", "mask_algorithms")}。
  * Mask algorithm changed processor.
  */
 public final class MaskAlgorithmChangedProcessor extends AlgorithmChangedProcessor<MaskRuleConfiguration> {
@@ -36,16 +37,31 @@ public final class MaskAlgorithmChangedProcessor extends AlgorithmChangedProcess
         super(MaskRule.class);
     }
     
+    /**
+     * 创建空规则配置.构造过程使用 {@link MaskRuleConfiguration}.
+     *
+     * @see AlgorithmChangedProcessor#createEmptyRuleConfiguration
+     */
     @Override
     protected MaskRuleConfiguration createEmptyRuleConfiguration() {
         return new MaskRuleConfiguration(new LinkedList<>(), new LinkedHashMap<>());
     }
     
+    /**
+     * 取 {@code currentRuleConfig.getMaskAlgorithms} 的返回值作为本次调用结果.
+     *
+     * @see AlgorithmChangedProcessor#getAlgorithmConfigurations
+     */
     @Override
     protected Map<String, AlgorithmConfiguration> getAlgorithmConfigurations(final MaskRuleConfiguration currentRuleConfig) {
         return currentRuleConfig.getMaskAlgorithms();
     }
     
+    /**
+     * 创建 {@link RuleChangedItemType} 作为返回值.
+     *
+     * @see org.apache.shardingsphere.mode.spi.rule.RuleItemConfigurationChangedProcessor#getType
+     */
     @Override
     public RuleChangedItemType getType() {
         return new RuleChangedItemType("mask", "mask_algorithms");

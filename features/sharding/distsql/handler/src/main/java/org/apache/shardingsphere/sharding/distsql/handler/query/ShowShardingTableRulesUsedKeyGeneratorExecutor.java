@@ -32,6 +32,7 @@ import java.util.Collections;
 import java.util.LinkedList;
 
 /**
+ * 执行与 {@link ShowShardingTableRulesUsedKeyGeneratorStatement} 对应的 DistSQL 查询操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Show sharding table rules used key generator executor.
  */
 @Setter
@@ -39,11 +40,21 @@ public final class ShowShardingTableRulesUsedKeyGeneratorExecutor implements Dis
     
     private ShardingRule rule;
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ShowShardingTableRulesUsedKeyGeneratorStatement sqlStatement) {
         return Arrays.asList("type", "name");
     }
     
+    /**
+     * 满足 {@code !sqlStatement.getKeyGeneratorName().isPresent()}时返回 {@code Collections.emptyList()}.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ShowShardingTableRulesUsedKeyGeneratorStatement sqlStatement, final ContextManager contextManager) {
         if (!sqlStatement.getKeyGeneratorName().isPresent()) {
@@ -69,11 +80,21 @@ public final class ShowShardingTableRulesUsedKeyGeneratorExecutor implements Dis
                 .anyMatch(each -> logicTable.equalsIgnoreCase(each.getLogicTable()) && keyGeneratorName.equals(each.getKeyGeneratorName()));
     }
     
+    /**
+     * 适用的规则类型为 {@code ShardingRule.class}.
+     *
+     * @see DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<ShardingRule> getRuleClass() {
         return ShardingRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShowShardingTableRulesUsedKeyGeneratorStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ShowShardingTableRulesUsedKeyGeneratorStatement> getType() {
         return ShowShardingTableRulesUsedKeyGeneratorStatement.class;

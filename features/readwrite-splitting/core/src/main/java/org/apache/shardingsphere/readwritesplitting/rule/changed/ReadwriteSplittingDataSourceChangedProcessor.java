@@ -31,6 +31,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedList;
 
 /**
+ * 通过 {@link RuleItemConfigurationChangedProcessor} 服务描述文件注册的提供者。
  * Readwrite-splitting data source changed processor.
  */
 public final class ReadwriteSplittingDataSourceChangedProcessor
@@ -39,18 +40,29 @@ public final class ReadwriteSplittingDataSourceChangedProcessor
     
     private final YamlReadwriteSplittingRuleConfigurationSwapper swapper = new YamlReadwriteSplittingRuleConfigurationSwapper();
     
+    /**
+     * 此方法实现 {@link RuleItemConfigurationChangedProcessor#swapRuleItemConfiguration} 定义的契约.
+     */
     @Override
     public ReadwriteSplittingDataSourceGroupRuleConfiguration swapRuleItemConfiguration(final String itemName, final String yamlContent) {
         YamlReadwriteSplittingDataSourceGroupRuleConfiguration yamlDataSourceGroupRuleConfig = YamlEngine.unmarshal(yamlContent, YamlReadwriteSplittingDataSourceGroupRuleConfiguration.class);
         return swapper.swapToObject(itemName, yamlDataSourceGroupRuleConfig);
     }
     
+    /**
+     * 查找规则配置.
+     *
+     * @see RuleItemConfigurationChangedProcessor#findRuleConfiguration
+     */
     @Override
     public ReadwriteSplittingRuleConfiguration findRuleConfiguration(final ShardingSphereDatabase database) {
         return database.getRuleMetaData().findSingleRule(ReadwriteSplittingRule.class).map(ReadwriteSplittingRule::getConfiguration)
                 .orElseGet(() -> new ReadwriteSplittingRuleConfiguration(new LinkedList<>(), new LinkedHashMap<>()));
     }
     
+    /**
+     * 此方法实现 {@link RuleItemConfigurationChangedProcessor#changeRuleItemConfiguration} 定义的契约.
+     */
     @Override
     public void changeRuleItemConfiguration(final String itemName, final ReadwriteSplittingRuleConfiguration currentRuleConfig,
                                             final ReadwriteSplittingDataSourceGroupRuleConfiguration toBeChangedItemConfig) {
@@ -59,11 +71,21 @@ public final class ReadwriteSplittingDataSourceChangedProcessor
         currentRuleConfig.getDataSourceGroups().add(toBeChangedItemConfig);
     }
     
+    /**
+     * 在此实现中调用 {@code removeIf}.
+     *
+     * @see RuleItemConfigurationChangedProcessor#dropRuleItemConfiguration
+     */
     @Override
     public void dropRuleItemConfiguration(final String itemName, final ReadwriteSplittingRuleConfiguration currentRuleConfig) {
         currentRuleConfig.getDataSourceGroups().removeIf(each -> each.getName().equals(itemName));
     }
     
+    /**
+     * 创建 {@link RuleChangedItemType} 作为返回值.
+     *
+     * @see RuleItemConfigurationChangedProcessor#getType
+     */
     @Override
     public RuleChangedItemType getType() {
         return new RuleChangedItemType("readwrite_splitting", "data_source_groups");

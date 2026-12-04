@@ -30,6 +30,7 @@ import java.util.Collections;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.metadata.database.ShardingSphereDatabaseFactory#createWithRevisionCandidateSchemas} 构造。
  * ShardingSphere schema builder material.
  */
 @RequiredArgsConstructor
@@ -40,6 +41,7 @@ public final class GenericSchemaBuilderMaterial {
     
     private final Collection<ShardingSphereRule> rules;
     
+    /** 配置属性.  */
     private final ConfigurationProperties props;
     
     private final String defaultSchemaName;

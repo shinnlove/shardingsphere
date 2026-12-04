@@ -26,6 +26,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
+ * 由 {@link MCPErrorConverter#createError} 构造。
  * Structured application error payload for MCP protocol adapters.
  */
 public final class MCPErrorPayload {
@@ -41,6 +42,12 @@ public final class MCPErrorPayload {
         this(message, Map.of());
     }
     
+    /**
+     * 由 {@code UUID.randomUUID().toString()} 初始化 {@code errorId}.
+     *
+     * @param message 消息
+     * @param recovery recovery
+     */
     public MCPErrorPayload(final String message, final Map<String, Object> recovery) {
         this.message = message;
         this.recovery = recovery;
@@ -69,6 +76,11 @@ public final class MCPErrorPayload {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #toPayload}.
+     *
+     * @return 结果
+     */
     private Map<String, Object> createRecoveryPayload() {
         Map<String, Object> result = new LinkedHashMap<>(recovery);
         result.remove("response_mode");

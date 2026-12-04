@@ -21,12 +21,18 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.DataSQLException;
 
 /**
+ * 报告 {@code UnsupportedStreamCharsetConversion} 错误。
  * Unsupported stream charset conversion exception.
  */
 public final class UnsupportedStreamCharsetConversionException extends DataSQLException {
     
     private static final long serialVersionUID = 4577091201937095156L;
     
+    /**
+     * 以 {@code XOpenSQLState.INVALID_DATA_TYPE} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param charsetType 字符集类型
+     */
     public UnsupportedStreamCharsetConversionException(final String charsetType) {
         super(XOpenSQLState.INVALID_DATA_TYPE, 1, "Unsupported conversion stream charset '%s'.", charsetType);
     }

@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.database.exception.core.exception.SQLDialectException;
 
 /**
+ * 报告 {@code InsertColumnsAndValuesMismatched} 错误。
  * Insert columns and values mismatched exception.
  */
 @RequiredArgsConstructor

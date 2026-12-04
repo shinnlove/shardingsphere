@@ -27,6 +27,7 @@ import org.apache.shardingsphere.mcp.support.configuration.MCPConfigurationValid
 import java.util.Objects;
 
 /**
+ * 将 YAML 节点转换为 {@code HttpTransportConfiguration}，供规则或配置的 Java API 使用。
  * YAML HTTP transport configuration swapper.
  */
 public final class YamlHttpTransportConfigurationSwapper implements YamlConfigurationSwapper<YamlHttpTransportConfiguration, HttpTransportConfiguration> {
@@ -43,6 +44,11 @@ public final class YamlHttpTransportConfigurationSwapper implements YamlConfigur
     
     private static final String DEFAULT_ATTRIBUTE_HEADER_PREFIX = "X-ShardingSphere-MCP-Attribute-";
     
+    /**
+     * 将 Java 配置写成对应的 YAML 配置节点.
+     *
+     * @see YamlConfigurationSwapper#swapToYamlConfiguration
+     */
     @Override
     public YamlHttpTransportConfiguration swapToYamlConfiguration(final HttpTransportConfiguration data) {
         YamlHttpTransportConfiguration result = new YamlHttpTransportConfiguration();
@@ -53,6 +59,12 @@ public final class YamlHttpTransportConfigurationSwapper implements YamlConfigur
         return result;
     }
     
+    /**
+     * 将 Java 配置写成对应的 YAML 配置节点.
+     *
+     * @param data 待转换的数据
+     * @return 结果
+     */
     private YamlSessionAttributionSourceConfiguration swapToYamlConfiguration(final SessionAttributionSourceConfiguration data) {
         if (null == data) {
             return null;
@@ -64,6 +76,11 @@ public final class YamlHttpTransportConfigurationSwapper implements YamlConfigur
         return result;
     }
     
+    /**
+     * 从 YAML 节点还原对应的 Java 配置对象.
+     *
+     * @see YamlConfigurationSwapper#swapToObject
+     */
     @Override
     public HttpTransportConfiguration swapToObject(final YamlHttpTransportConfiguration yamlConfig) {
         if (null == yamlConfig) {
@@ -74,6 +91,12 @@ public final class YamlHttpTransportConfigurationSwapper implements YamlConfigur
                 getValueOrDefault(yamlConfig.getEndpointPath(), DEFAULT_ENDPOINT_PATH), swapToObject(yamlConfig.getSessionAttributionSource()));
     }
     
+    /**
+     * 从 YAML 节点还原对应的 Java 配置对象.
+     *
+     * @param yamlConfig YAML 配置对象
+     * @return {@code SessionAttributionSourceConfiguration} 类型的结果
+     */
     private SessionAttributionSourceConfiguration swapToObject(final YamlSessionAttributionSourceConfiguration yamlConfig) {
         if (null == yamlConfig) {
             return null;
@@ -82,6 +105,13 @@ public final class YamlHttpTransportConfigurationSwapper implements YamlConfigur
                 getValueOrDefault(yamlConfig.getSourceHeader(), DEFAULT_SOURCE_HEADER), getValueOrDefault(yamlConfig.getAttributeHeaderPrefix(), DEFAULT_ATTRIBUTE_HEADER_PREFIX));
     }
     
+    /**
+     * 取得值或默认.
+     *
+     * @param value 值
+     * @param defaultValue 默认值
+     * @return 值或默认
+     */
     private String getValueOrDefault(final String value, final String defaultValue) {
         String result = Objects.toString(value, "").trim();
         return result.isEmpty() ? defaultValue : result;

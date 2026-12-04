@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.mode.manager.ContextManager;
 
 /**
+ * 由 {@link org.apache.shardingsphere.agent.plugin.core.advice.common.ShardingSphereDataSourceAdvice#afterMethod} 创建，用于在该次处理过程中传递上下文。
  * ShardingSphere data source context.
  */
 @RequiredArgsConstructor

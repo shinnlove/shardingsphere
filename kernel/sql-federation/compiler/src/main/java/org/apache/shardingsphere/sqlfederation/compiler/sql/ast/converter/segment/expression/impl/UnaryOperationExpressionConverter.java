@@ -35,6 +35,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 从 {@link #convert} 可进入联邦查询的处理逻辑。
  * Unary operation expression converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -52,14 +53,20 @@ public final class UnaryOperationExpressionConverter {
         register(SQLExtensionOperatorTable.TILDE);
     }
     
+    /**
+     * 将调用交给 {@code REGISTRY.put}.
+     *
+     * @param sqlOperator SQL运算符
+     */
     private static void register(final SqlOperator sqlOperator) {
         REGISTRY.put(sqlOperator.getName(), sqlOperator);
     }
     
     /**
+     * 完成 {@code convert} 后返回 {@code new SqlBasicCall(operator, sqlNodes, SqlParserPos.ZERO)}.
      * Convert unary operation expression to SQL node.
      *
-     * @param segment unary operation expression
+     * @param segment 语句片段 (unary operation expression)
      * @return SQL node
      */
     public static SqlBasicCall convert(final UnaryOperationExpression segment) {
@@ -68,12 +75,24 @@ public final class UnaryOperationExpressionConverter {
         return new SqlBasicCall(operator, sqlNodes, SqlParserPos.ZERO);
     }
     
+    /**
+     * 转换运算符.
+     *
+     * @param segment 语句片段
+     * @return {@code SqlOperator} 类型的结果
+     */
     private static SqlOperator convertOperator(final UnaryOperationExpression segment) {
         String operator = segment.getOperator();
         Preconditions.checkState(REGISTRY.containsKey(operator), "Unsupported SQL operator: %s", operator);
         return REGISTRY.get(operator);
     }
     
+    /**
+     * 转换SQL节点集合.
+     *
+     * @param segment 语句片段
+     * @return 结果
+     */
     private static List<SqlNode> convertSqlNodes(final UnaryOperationExpression segment) {
         SqlNode expression = ExpressionConverter.convert(segment.getExpression()).orElseThrow(IllegalStateException::new);
         List<SqlNode> result = new LinkedList<>();

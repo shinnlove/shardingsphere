@@ -23,6 +23,7 @@ import lombok.NoArgsConstructor;
 import java.util.regex.Pattern;
 
 /**
+ * 从 {@link #getMetaDataDataSourcesPath} 可进入数据管道的处理逻辑。
  * Pipeline meta data node.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -35,15 +36,22 @@ public final class PipelineMetaDataNode {
     public static final Pattern BARRIER_PATTERN = Pattern.compile(JOB_PATTERN_PREFIX + "/barrier/(enable|disable)/\\d+");
     
     /**
+     * 取得元数据数据源集合路径。
      * Get meta data data sources path.
      *
-     * @param jobType job type
+     * @param jobType 作业类型 (job type)
      * @return data sources path
      */
     public static String getMetaDataDataSourcesPath(final String jobType) {
         return String.join("/", getMetaDataRootPath(jobType), "data_sources");
     }
     
+    /**
+     * 由 {@link #getMetaDataDataSourcesPath} 和 {@link #getMetaDataProcessConfigPath} 复用该处理步骤.
+     *
+     * @param jobType 作业类型
+     * @return {@code String} 类型的结果
+     */
     private static String getMetaDataRootPath(final String jobType) {
         return null == jobType
                 ? String.join("/", PipelineNodePath.DATA_PIPELINE_ROOT, "metadata")
@@ -61,6 +69,7 @@ public final class PipelineMetaDataNode {
     }
     
     /**
+     * 取 {@code getJobsPath} 的返回值作为本次调用结果。
      * Get ElasticJob namespace.
      *
      * @return namespace
@@ -70,14 +79,20 @@ public final class PipelineMetaDataNode {
         return getJobsPath();
     }
     
+    /**
+     * 取 {@code String.join} 的返回值作为本次调用结果.
+     *
+     * @return {@code String} 类型的结果
+     */
     private static String getJobsPath() {
         return String.join("/", PipelineNodePath.DATA_PIPELINE_ROOT, "jobs");
     }
     
     /**
+     * 由 {@link #getJobOffsetPath} 和 {@link #getJobConfigurationPath} 复用该处理步骤。
      * Get job root path.
      *
-     * @param jobId job id.
+     * @param jobId 作业标识 (job id.)
      * @return root path
      */
     public static String getJobRootPath(final String jobId) {
@@ -85,10 +100,11 @@ public final class PipelineMetaDataNode {
     }
     
     /**
+     * 取得作业偏移量条目路径。
      * Get job offset item path.
      *
-     * @param jobId job id
-     * @param shardingItem sharding item
+     * @param jobId 作业标识 (job id)
+     * @param shardingItem 分片条目 (sharding item)
      * @return job offset path
      */
     public static String getJobOffsetItemPath(final String jobId, final int shardingItem) {
@@ -96,9 +112,10 @@ public final class PipelineMetaDataNode {
     }
     
     /**
+     * 取得作业偏移量路径。
      * Get job offset path.
      *
-     * @param jobId job id
+     * @param jobId 作业标识 (job id)
      * @return job offset path
      */
     public static String getJobOffsetPath(final String jobId) {
@@ -106,9 +123,10 @@ public final class PipelineMetaDataNode {
     }
     
     /**
+     * 取得作业配置路径。
      * Get job configuration path.
      *
-     * @param jobId job id
+     * @param jobId 作业标识 (job id)
      * @return job configuration path
      */
     public static String getJobConfigurationPath(final String jobId) {
@@ -126,10 +144,11 @@ public final class PipelineMetaDataNode {
     }
     
     /**
+     * 取得检查作业结果路径。
      * Get check job result path.
      *
-     * @param jobId job id
-     * @param checkJobId check job id
+     * @param jobId 作业标识 (job id)
+     * @param checkJobId 检查作业标识 (check job id)
      * @return check latest result path
      */
     public static String getCheckJobResultPath(final String jobId, final String checkJobId) {
@@ -167,10 +186,11 @@ public final class PipelineMetaDataNode {
     }
     
     /**
+     * 取得作业条目错误消息路径。
      * Get job item error msg.
      *
-     * @param jobId job id
-     * @param shardingItem sharding item
+     * @param jobId 作业标识 (job id)
+     * @param shardingItem 分片条目 (sharding item)
      * @return job item error msg
      */
     public static String getJobItemErrorMessagePath(final String jobId, final int shardingItem) {

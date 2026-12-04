@@ -38,6 +38,7 @@ import org.apache.shardingsphere.shadow.spi.ShadowAlgorithm;
 import java.util.Collection;
 
 /**
+ * 执行与 {@link AlterShadowRuleStatement} 对应的 DistSQL 更新操作。通过 {@link org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor} 的 SPI 描述文件注册。
  * Alter shadow rule executor.
  */
 @DistSQLExecutorCurrentRuleRequired(ShadowRule.class)
@@ -48,6 +49,11 @@ public final class AlterShadowRuleExecutor implements DatabaseRuleAlterExecutor<
     
     private ShadowRule rule;
     
+    /**
+     * 执行更新前的规则约束检查.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#checkBeforeUpdate
+     */
     @Override
     public void checkBeforeUpdate(final AlterShadowRuleStatement sqlStatement) {
         checkRuleNames(sqlStatement.getRules());
@@ -56,6 +62,11 @@ public final class AlterShadowRuleExecutor implements DatabaseRuleAlterExecutor<
         checkAlgorithmType(sqlStatement);
     }
     
+    /**
+     * 检查规则名称集合.
+     *
+     * @param segments 片段集合
+     */
     private void checkRuleNames(final Collection<ShadowRuleSegment> segments) {
         Collection<String> currentRuleNames = ShadowRuleStatementSupporter.getRuleNames(rule.getConfiguration());
         Collection<String> requiredRuleNames = ShadowRuleStatementSupporter.getRuleNames(segments);
@@ -63,21 +74,41 @@ public final class AlterShadowRuleExecutor implements DatabaseRuleAlterExecutor<
         ShadowRuleStatementChecker.checkExisted(requiredRuleNames, currentRuleNames, notExistedRules -> new MissingRequiredRuleException("Shadow", notExistedRules));
     }
     
+    /**
+     * 检查算法集合.
+     *
+     * @param segments 片段集合
+     */
     private void checkAlgorithms(final Collection<ShadowRuleSegment> segments) {
         Collection<String> requiredAlgorithms = ShadowRuleStatementSupporter.getAlgorithmNames(segments);
         ShadowRuleStatementChecker.checkDuplicated(requiredAlgorithms, duplicated -> new InUsedAlgorithmException("Shadow", database.getName(), duplicated));
     }
     
+    /**
+     * 检查算法类型.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private void checkAlgorithmType(final AlterShadowRuleStatement sqlStatement) {
         sqlStatement.getRules().stream().flatMap(each -> each.getShadowTableRules().values().stream()).flatMap(Collection::stream)
                 .map(ShadowAlgorithmSegment::getAlgorithmSegment).forEach(each -> TypedSPILoader.checkService(ShadowAlgorithm.class, each.getName(), each.getProps()));
     }
     
+    /**
+     * 收集这条管理语句要求变更的规则配置.
+     *
+     * @see DatabaseRuleAlterExecutor#buildToBeAlteredRuleConfiguration
+     */
     @Override
     public ShadowRuleConfiguration buildToBeAlteredRuleConfiguration(final AlterShadowRuleStatement sqlStatement) {
         return ShadowRuleStatementConverter.convert(sqlStatement.getRules());
     }
     
+    /**
+     * 计算该管理语句要求移除的规则配置.
+     *
+     * @see DatabaseRuleAlterExecutor#buildToBeDroppedRuleConfiguration
+     */
     @Override
     public ShadowRuleConfiguration buildToBeDroppedRuleConfiguration(final ShadowRuleConfiguration toBeAlteredRuleConfig) {
         ShadowRuleConfiguration result = new ShadowRuleConfiguration();
@@ -85,11 +116,21 @@ public final class AlterShadowRuleExecutor implements DatabaseRuleAlterExecutor<
         return result;
     }
     
+    /**
+     * 适用的规则类型为 {@code ShadowRule.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.aware.DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<ShadowRule> getRuleClass() {
         return ShadowRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code AlterShadowRuleStatement.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#getType
+     */
     @Override
     public Class<AlterShadowRuleStatement> getType() {
         return AlterShadowRuleStatement.class;

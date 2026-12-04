@@ -26,15 +26,24 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 扩展 {@link MySQLSpecialTableQueryExecutorFactory}，提供 {@code MySQLSchemataQueryExecutorFactory} 的专用实现。
  * Schemata table query executor factory for MySQL.
  */
 public final class MySQLSchemataQueryExecutorFactory implements MySQLSpecialTableQueryExecutorFactory {
     
+    /**
+     * 此方法实现 {@link MySQLSpecialTableQueryExecutorFactory#accept} 定义的契约.
+     */
     @Override
     public boolean accept(final String schemaName, final String tableName) {
         return "information_schema".equalsIgnoreCase(schemaName) && "SCHEMATA".equalsIgnoreCase(tableName);
     }
     
+    /**
+     * 在处理过程中构造 {@link SelectInformationSchemataExecutor}.
+     *
+     * @see MySQLSpecialTableQueryExecutorFactory#newInstance
+     */
     @Override
     public Optional<DatabaseAdminExecutor> newInstance(final SelectStatementContext selectStatementContext, final String sql, final List<Object> parameters, final String tableName) {
         return Optional.of(new SelectInformationSchemataExecutor(selectStatementContext.getSqlStatement(), sql, parameters));

@@ -36,6 +36,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.util.yaml.YamlEngine#marshal} 构造。
  * ShardingSphere YAML representer.
  */
 public final class ShardingSphereYamlRepresenter extends Representer {
@@ -47,6 +48,9 @@ public final class ShardingSphereYamlRepresenter extends Representer {
         yamlShortcuts.forEach((key, value) -> addClassTag(value, new Tag(key)));
     }
     
+    /**
+     * 处理 {@code representJavaBeanProperty} 时使用 {@link DefaultYamlTupleProcessor}.
+     */
     @Override
     protected NodeTuple representJavaBeanProperty(final Object javaBean, final Property property, final Object propertyValue, final Tag customTag) {
         NodeTuple nodeTuple = super.representJavaBeanProperty(javaBean, property, propertyValue, customTag);

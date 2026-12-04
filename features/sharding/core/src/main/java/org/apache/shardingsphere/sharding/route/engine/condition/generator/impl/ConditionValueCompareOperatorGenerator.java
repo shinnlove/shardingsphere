@@ -40,6 +40,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 扩展 {@link ConditionValueGenerator}，提供 {@code ConditionValueCompareOperatorGenerator} 的专用实现。
  * Condition value generator for compare operator.
  */
 public final class ConditionValueCompareOperatorGenerator implements ConditionValueGenerator<BinaryOperationExpression> {
@@ -58,6 +59,11 @@ public final class ConditionValueCompareOperatorGenerator implements ConditionVa
     
     private static final Collection<String> OPERATORS = new HashSet<>(Arrays.asList(EQUAL, GREATER_THAN, LESS_THAN, AT_LEAST, AT_MOST, IS));
     
+    /**
+     * 满足 {@code !isSupportedOperator(operator)}时返回 {@code Optional.empty()}.
+     *
+     * @see ConditionValueGenerator#generate
+     */
     @Override
     public Optional<ShardingConditionValue> generate(final BinaryOperationExpression predicate, final HashColumn column, final List<Object> params,
                                                      final TimestampServiceRule timestampServiceRule) {
@@ -97,6 +103,15 @@ public final class ConditionValueCompareOperatorGenerator implements ConditionVa
         return Optional.empty();
     }
     
+    /**
+     * 本方法包含 {@link ListShardingConditionValue}、{@link RangeShardingConditionValue} 的构造逻辑.
+     *
+     * @param comparable comparable
+     * @param column 列
+     * @param operator 运算符
+     * @param parameterMarkerIndex parameter marker index
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<ShardingConditionValue> generate(final Comparable<?> comparable, final HashColumn column, final String operator, final int parameterMarkerIndex) {
         String columnName = column.getName();
         String tableName = column.getTableName();
@@ -121,6 +136,12 @@ public final class ConditionValueCompareOperatorGenerator implements ConditionVa
         }
     }
     
+    /**
+     * 取 {@code OPERATORS.contains} 的返回值作为本次调用结果.
+     *
+     * @param operator 运算符
+     * @return 条件满足时返回 true
+     */
     private boolean isSupportedOperator(final String operator) {
         return OPERATORS.contains(operator);
     }

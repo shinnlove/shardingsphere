@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 由 {@link WorkflowContextSnapshot#copyInteractionPlan} 构造。
  * Interaction plan.
  */
 @Getter
@@ -47,10 +48,11 @@ public final class InteractionPlan {
     private final Map<String, Object> validationStrategy = new LinkedHashMap<>(8, 1F);
     
     /**
+     * 在处理过程中构造 {@link InteractionPlan}。
      * Create interaction plan.
      *
      * @param planId workflow plan identifier
-     * @param request workflow request
+     * @param request 请求 (workflow request)
      * @param summary interaction summary
      * @param steps interaction steps
      * @param validationLayers validation layers

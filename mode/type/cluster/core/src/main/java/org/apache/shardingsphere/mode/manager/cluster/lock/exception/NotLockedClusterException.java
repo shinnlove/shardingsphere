@@ -21,12 +21,16 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.LockSQLException;
 
 /**
+ * 在 运行模式与元数据治理 路径上报告 {@code NotLockedCluster} 错误。
  * Not locked cluster exception.
  */
 public final class NotLockedClusterException extends LockSQLException {
     
     private static final long serialVersionUID = -9181518142445461894L;
     
+    /**
+     * 以 {@code XOpenSQLState.GENERAL_ERROR} 标记该异常所属的 SQL 错误类别.
+     */
     public NotLockedClusterException() {
         super(XOpenSQLState.GENERAL_ERROR, 31, "Cluster is not locked.");
     }

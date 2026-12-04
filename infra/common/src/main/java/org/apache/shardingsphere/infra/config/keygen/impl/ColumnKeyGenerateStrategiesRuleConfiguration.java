@@ -24,6 +24,7 @@ import org.apache.shardingsphere.infra.config.keygen.KeyGenerateStrategiesConfig
 import javax.validation.constraints.NotBlank;
 
 /**
+ * {@code ColumnKeyGenerateStrategiesRuleConfiguration}，保存{@code keyGeneratorName}、逻辑表、{@code keyGenerateColumn}。
  * Column key generate strategies configuration.
  */
 @RequiredArgsConstructor
@@ -39,6 +40,11 @@ public final class ColumnKeyGenerateStrategiesRuleConfiguration implements KeyGe
     @NotBlank
     private final String keyGenerateColumn;
     
+    /**
+     * 返回固定值 {@code "column"}.
+     *
+     * @see KeyGenerateStrategiesConfiguration#getKeyGenerateType
+     */
     @Override
     public String getKeyGenerateType() {
         return "column";

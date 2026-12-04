@@ -26,10 +26,14 @@ import java.util.Collection;
 import java.util.HashSet;
 
 /**
+ * 通过 {@link InUsedStorageUnitRetriever} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code ShardingRule.class}。
  * In used sharding storage unit retriever.
  */
 public final class InUsedShardingStorageUnitRetriever implements InUsedStorageUnitRetriever<ShardingRule> {
     
+    /**
+     * 此方法实现 {@link InUsedStorageUnitRetriever#getInUsedResources} 定义的契约.
+     */
     @Override
     public Collection<String> getInUsedResources(final ShowRulesUsedStorageUnitStatement sqlStatement, final ShardingRule rule) {
         Collection<String> result = new HashSet<>(rule.getShardingTables().size(), 1F);
@@ -41,6 +45,11 @@ public final class InUsedShardingStorageUnitRetriever implements InUsedStorageUn
         return result;
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShardingRule.class}.
+     *
+     * @see InUsedStorageUnitRetriever#getType
+     */
     @Override
     public Class<ShardingRule> getType() {
         return ShardingRule.class;

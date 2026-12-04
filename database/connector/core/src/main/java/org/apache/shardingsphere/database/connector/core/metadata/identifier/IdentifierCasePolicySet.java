@@ -22,6 +22,7 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
+ * 由 {@link IdentifierCasePolicyFactory#newCasePreservingInsensitivePolicySet} 构造。
  * Identifier case policies for one database.
  */
 public final class IdentifierCasePolicySet {
@@ -34,6 +35,12 @@ public final class IdentifierCasePolicySet {
         this(defaultPolicy, Collections.emptyMap());
     }
     
+    /**
+     * 由 {@code Collections.unmodifiableMap(actualScopedPolicies)} 初始化 {@code scopedPolicies}.
+     *
+     * @param defaultPolicy default policy
+     * @param scopedPolicies scoped policies
+     */
     public IdentifierCasePolicySet(final IdentifierCasePolicy defaultPolicy, final Map<IdentifierScope, IdentifierCasePolicy> scopedPolicies) {
         this.defaultPolicy = defaultPolicy;
         Map<IdentifierScope, IdentifierCasePolicy> actualScopedPolicies = new EnumMap<>(IdentifierScope.class);
@@ -42,6 +49,7 @@ public final class IdentifierCasePolicySet {
     }
     
     /**
+     * 取 {@code scopedPolicies.getOrDefault} 的返回值作为本次调用结果。
      * Get policy for identifier scope.
      *
      * @param identifierScope identifier scope

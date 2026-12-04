@@ -23,10 +23,16 @@ import org.apache.shardingsphere.sqlfederation.resultset.converter.DialectSQLFed
 import java.util.Optional;
 
 /**
+ * 通过 {@link DialectSQLFederationColumnTypeConverter} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "MySQL"}。
  * SQL federation column type converter for MySQL.
  */
 public final class MySQLSQLFederationColumnTypeConverter implements DialectSQLFederationColumnTypeConverter {
     
+    /**
+     * 转换列值.
+     *
+     * @see DialectSQLFederationColumnTypeConverter#convertColumnValue
+     */
     @Override
     public Object convertColumnValue(final Object columnValue) {
         if (columnValue instanceof Boolean) {
@@ -35,6 +41,11 @@ public final class MySQLSQLFederationColumnTypeConverter implements DialectSQLFe
         return columnValue;
     }
     
+    /**
+     * 转换列类型.
+     *
+     * @see DialectSQLFederationColumnTypeConverter#convertColumnType
+     */
     @Override
     public int convertColumnType(final SqlTypeName sqlTypeName) {
         int result = sqlTypeName.getJdbcOrdinal();
@@ -44,11 +55,21 @@ public final class MySQLSQLFederationColumnTypeConverter implements DialectSQLFe
         return result;
     }
     
+    /**
+     * 转换列值类型.
+     *
+     * @see DialectSQLFederationColumnTypeConverter#convertColumnValueClass
+     */
     @Override
     public Optional<Class<?>> convertColumnValueClass(final SqlTypeName sqlTypeName) {
         return SqlTypeName.BOOLEAN == sqlTypeName ? Optional.of(Integer.class) : Optional.empty();
     }
     
+    /**
+     * 适用的数据库方言为 {@code "MySQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "MySQL";

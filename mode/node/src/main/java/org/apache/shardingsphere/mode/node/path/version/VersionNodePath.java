@@ -23,6 +23,7 @@ import org.apache.shardingsphere.mode.node.path.engine.generator.NodePathGenerat
 import java.util.regex.Pattern;
 
 /**
+ * 运行模式与元数据治理中的{@code VersionNodePath}，保存路径。
  * Version node path.
  */
 public final class VersionNodePath {
@@ -33,11 +34,17 @@ public final class VersionNodePath {
     
     private final String path;
     
+    /**
+     * 由 {@code NodePathGenerator.toPath(nodePath)} 初始化 {@code path}.
+     *
+     * @param nodePath 节点路径
+     */
     public VersionNodePath(final NodePath nodePath) {
         path = NodePathGenerator.toPath(nodePath);
     }
     
     /**
+     * 取 {@code String.join} 的返回值作为本次调用结果。
      * Get active version path.
      *
      * @return active version path
@@ -47,6 +54,7 @@ public final class VersionNodePath {
     }
     
     /**
+     * 取 {@code String.join} 的返回值作为本次调用结果。
      * Get versions path.
      *
      * @return versions path
@@ -56,9 +64,10 @@ public final class VersionNodePath {
     }
     
     /**
+     * 取得版本路径。
      * Get version path.
      *
-     * @param version version
+     * @param version 版本 (version)
      * @return version path
      */
     public String getVersionPath(final int version) {
@@ -75,6 +84,11 @@ public final class VersionNodePath {
         return createActiveVersionPathPattern().matcher(path).find();
     }
     
+    /**
+     * 创建当前生效版本路径匹配模式.
+     *
+     * @return {@code Pattern} 类型的结果
+     */
     private Pattern createActiveVersionPathPattern() {
         return Pattern.compile(getActiveVersionPath() + "$", Pattern.CASE_INSENSITIVE);
     }

@@ -78,6 +78,7 @@ import org.apache.shardingsphere.sql.parser.statement.mysql.dal.table.MySQLOptim
 import java.util.Collections;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitUse} 处理 {@code Use} 语法分支。
  * DAL statement visitor for Hive.
  */
 public final class HiveDALStatementVisitor extends HiveStatementVisitor implements DALStatementVisitor {
@@ -86,17 +87,26 @@ public final class HiveDALStatementVisitor extends HiveStatementVisitor implemen
         super(databaseType);
     }
     
+    /**
+     * 访问 {@code Use} 语法节点，构造 {@code IdentifierValue}、{@code MySQLUseStatement}.
+     */
     @Override
     public ASTNode visitUse(final UseContext ctx) {
         String database = null == ctx.DEFAULT() ? new IdentifierValue(ctx.identifier().getText()).getValue() : "default";
         return new MySQLUseStatement(getDatabaseType(), database);
     }
     
+    /**
+     * 访问 {@code OptimizeTable} 语法节点，构造 {@code MySQLOptimizeTableStatement}.
+     */
     @Override
     public ASTNode visitOptimizeTable(final OptimizeTableContext ctx) {
         return new MySQLOptimizeTableStatement(getDatabaseType(), Collections.singleton((SimpleTableSegment) visit(ctx.tableName())));
     }
     
+    /**
+     * 访问 {@code ShowDatabases} 语法节点，构造 {@code ShowFilterSegment}、{@code MySQLShowDatabasesStatement}.
+     */
     @Override
     public ASTNode visitShowDatabases(final ShowDatabasesContext ctx) {
         ShowFilterSegment filter = null;
@@ -109,17 +119,26 @@ public final class HiveDALStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code ShowLike} 语法节点，构造 {@code ShowLikeSegment}.
+     */
     @Override
     public ASTNode visitShowLike(final ShowLikeContext ctx) {
         StringLiteralValue literalValue = (StringLiteralValue) visit(ctx.stringLiterals());
         return new ShowLikeSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), literalValue.getValue());
     }
     
+    /**
+     * 访问 {@code ShowConnectors} 语法节点，构造 {@code HiveShowConnectorsStatement}.
+     */
     @Override
     public ASTNode visitShowConnectors(final ShowConnectorsContext ctx) {
         return new HiveShowConnectorsStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code ShowTables} 语法节点，构造 {@code FromDatabaseSegment}、{@code ShowLikeSegment}.
+     */
     @Override
     public ASTNode visitShowTables(final ShowTablesContext ctx) {
         FromDatabaseSegment fromDatabase = null;
@@ -139,36 +158,57 @@ public final class HiveDALStatementVisitor extends HiveStatementVisitor implemen
         return result;
     }
     
+    /**
+     * 访问 {@code ShowViews} 语法节点，构造 {@code HiveShowViewsStatement}.
+     */
     @Override
     public ASTNode visitShowViews(final ShowViewsContext ctx) {
         return new HiveShowViewsStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code ShowMaterializedViews} 语法节点，构造 {@code HiveShowMaterializedViewsStatement}.
+     */
     @Override
     public ASTNode visitShowMaterializedViews(final ShowMaterializedViewsContext ctx) {
         return new HiveShowMaterializedViewsStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code ShowPartitions} 语法节点，构造 {@code HiveShowPartitionsStatement}.
+     */
     @Override
     public ASTNode visitShowPartitions(final ShowPartitionsContext ctx) {
         return new HiveShowPartitionsStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code ShowTablesExtended} 语法节点，构造 {@code HiveShowTablesExtendedStatement}.
+     */
     @Override
     public ASTNode visitShowTablesExtended(final ShowTablesExtendedContext ctx) {
         return new HiveShowTablesExtendedStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code ShowTblproperties} 语法节点，构造 {@code HiveShowTblpropertiesStatement}.
+     */
     @Override
     public ASTNode visitShowTblproperties(final ShowTblpropertiesContext ctx) {
         return new HiveShowTblpropertiesStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code ShowCreateTable} 语法节点，构造 {@code MySQLShowCreateTableStatement}.
+     */
     @Override
     public ASTNode visitShowCreateTable(final ShowCreateTableContext ctx) {
         return new MySQLShowCreateTableStatement(getDatabaseType(), (SimpleTableSegment) visit(ctx.tableName()));
     }
     
+    /**
+     * 访问 {@code ShowIndex} 语法节点，构造 {@code MySQLShowIndexStatement}.
+     */
     @Override
     public ASTNode visitShowIndex(final ShowIndexContext ctx) {
         FromDatabaseSegment fromDatabase = null;
@@ -178,6 +218,12 @@ public final class HiveDALStatementVisitor extends HiveStatementVisitor implemen
         return new MySQLShowIndexStatement(getDatabaseType(), (SimpleTableSegment) visit(ctx.tableName()), fromDatabase);
     }
     
+    /**
+     * 处理 {@code createFromDatabaseSegment} 时使用 {@link FromDatabaseSegment}.
+     *
+     * @param showFromContext 查看来源于上下文
+     * @return {@code FromDatabaseSegment} 类型的结果
+     */
     private FromDatabaseSegment createFromDatabaseSegment(final ShowFromContext showFromContext) {
         ASTNode showFromNode = visit(showFromContext);
         if (showFromNode instanceof DatabaseSegment) {
@@ -186,6 +232,9 @@ public final class HiveDALStatementVisitor extends HiveStatementVisitor implemen
         return null;
     }
     
+    /**
+     * 访问 {@code ShowColumns} 语法节点，构造 {@code ShowFilterSegment}、{@code MySQLShowColumnsStatement}.
+     */
     @Override
     public ASTNode visitShowColumns(final ShowColumnsContext ctx) {
         SimpleTableSegment table = null;
@@ -204,46 +253,73 @@ public final class HiveDALStatementVisitor extends HiveStatementVisitor implemen
         return new MySQLShowColumnsStatement(getDatabaseType(), table, fromDatabase, filter);
     }
     
+    /**
+     * 访问 {@code ShowFunctions} 语法节点，构造 {@code HiveShowFunctionsStatement}.
+     */
     @Override
     public ASTNode visitShowFunctions(final ShowFunctionsContext ctx) {
         return new HiveShowFunctionsStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code ShowGrantedRolesAndPrivileges} 语法节点，构造 {@code MySQLShowGrantsStatement}.
+     */
     @Override
     public ASTNode visitShowGrantedRolesAndPrivileges(final ShowGrantedRolesAndPrivilegesContext ctx) {
         return new MySQLShowGrantsStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code ShowLocks} 语法节点，构造 {@code HiveShowLocksStatement}.
+     */
     @Override
     public ASTNode visitShowLocks(final ShowLocksContext ctx) {
         return new HiveShowLocksStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code ShowConf} 语法节点，构造 {@code HiveShowConfStatement}.
+     */
     @Override
     public ASTNode visitShowConf(final ShowConfContext ctx) {
         return new HiveShowConfStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code ShowTransactions} 语法节点，构造 {@code HiveShowTransactionsStatement}.
+     */
     @Override
     public ASTNode visitShowTransactions(final ShowTransactionsContext ctx) {
         return new HiveShowTransactionsStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code ShowCompactions} 语法节点，构造 {@code HiveShowCompactionsStatement}.
+     */
     @Override
     public ASTNode visitShowCompactions(final ShowCompactionsContext ctx) {
         return new HiveShowCompactionsStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DescribeDatabase} 语法节点，构造 {@code HiveDescribeStatement}.
+     */
     @Override
     public ASTNode visitDescribeDatabase(final DescribeDatabaseContext ctx) {
         return new HiveDescribeStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DescribeConnector} 语法节点，构造 {@code HiveDescribeStatement}.
+     */
     @Override
     public ASTNode visitDescribeConnector(final DescribeConnectorContext ctx) {
         return new HiveDescribeStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DescribeTable} 语法节点，构造 {@code MySQLDescribeStatement}.
+     */
     @Override
     public ASTNode visitDescribeTable(final DescribeTableContext ctx) {
         SimpleTableSegment table = (SimpleTableSegment) visit(ctx.tableName());

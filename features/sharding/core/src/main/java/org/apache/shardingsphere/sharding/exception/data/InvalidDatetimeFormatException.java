@@ -21,12 +21,20 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.sharding.exception.ShardingSQLException;
 
 /**
+ * 在 数据分片 路径上报告 {@code InvalidDatetimeFormat} 错误。可从 {@link org.apache.shardingsphere.sharding.algorithm.sharding.datetime.IntervalShardingAlgorithm#getDateTime} 的构造位置查看触发条件。
  * Invalid datetime format exception.
  */
 public final class InvalidDatetimeFormatException extends ShardingSQLException {
     
     private static final long serialVersionUID = 4472952142748467059L;
     
+    /**
+     * 以 {@code XOpenSQLState.INVALID_DATA_TYPE} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param dateTimeKey date time key
+     * @param dateTimeValue date time value
+     * @param dateTimePattern date time pattern
+     */
     public InvalidDatetimeFormatException(final String dateTimeKey, final String dateTimeValue, final String dateTimePattern) {
         super(XOpenSQLState.INVALID_DATA_TYPE, 22, "Invalid %s, datetime pattern should be '%s', value is '%s'.", dateTimeKey, dateTimePattern, dateTimeValue);
     }

@@ -21,6 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.mcp.support.workflow.model.WorkflowKind;
 
 /**
+ * MCP 服务中的{@code WorkflowRuntimeDefinition}，保存{@code workflowKind}、{@code runtimeHandler}、{@code applyArtifactValidator}。
  * Workflow runtime definition.
  */
 @Getter

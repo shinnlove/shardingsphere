@@ -18,11 +18,13 @@
 package org.apache.shardingsphere.infra.exception.external.sql.sqlstate;
 
 /**
+ * 定义 扩展契约。可从实现 {@link XOpenSQLState} 进入具体处理。
  * SQL state.
  */
 public interface SQLState {
     
     /**
+     * 取得值。
      * Get value.
      *
      * @return value

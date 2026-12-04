@@ -21,6 +21,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
+ * MCP 服务中的{@code HttpTransportConfiguration}，保存{@code bindHost}、端口号、{@code endpointPath}。
  * HTTP transport configuration.
  */
 @AllArgsConstructor

@@ -24,15 +24,17 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.item.Subq
 import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.IdentifierValue;
 
 /**
+ * 继承 {@link DatabaseTypedSPI}，声明更具体的接口契约。
  * Dialect projection identifier extractor.
  */
 @SingletonSPI
 public interface DialectProjectionIdentifierExtractor extends DatabaseTypedSPI {
     
     /**
+     * 取得标识符值。
      * Get identifier value.
      *
-     * @param identifierValue identifier value
+     * @param identifierValue 标识符值 (identifier value)
      * @return identifier value
      */
     String getIdentifierValue(IdentifierValue identifierValue);

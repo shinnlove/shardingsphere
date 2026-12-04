@@ -21,6 +21,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
+ * 报告 {@code ShardingSphereInternal} 错误。
  * ShardingSphere internal exception.
  */
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -32,14 +33,32 @@ public abstract class ShardingSphereInternalException extends Exception {
         super(formatMessage(errorMessage, args));
     }
     
+    /**
+     * 把原始异常传给 {@code Exception}，使捕获方可读取这次失败的信息.
+     *
+     * @param cause cause
+     */
     protected ShardingSphereInternalException(final Exception cause) {
         super(cause);
     }
     
+    /**
+     * 把错误信息传给 {@code Exception}，使捕获方可读取这次失败的信息.
+     *
+     * @param message 消息
+     * @param cause cause
+     */
     protected ShardingSphereInternalException(final String message, final Exception cause) {
         super(message, cause);
     }
     
+    /**
+     * {@code reason}为空时返回 {@code null}.
+     *
+     * @param reason reason
+     * @param messageArgs message args
+     * @return {@code String} 类型的结果
+     */
     private static String formatMessage(final String reason, final Object[] messageArgs) {
         if (null == reason) {
             return null;

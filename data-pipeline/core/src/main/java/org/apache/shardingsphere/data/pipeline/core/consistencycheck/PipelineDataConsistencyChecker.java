@@ -23,6 +23,7 @@ import java.util.Map;
 import java.util.Properties;
 
 /**
+ * 继承 {@link PipelineCancellable}，声明更具体的接口契约。
  * Pipeline data consistency checker.
  */
 public interface PipelineDataConsistencyChecker extends PipelineCancellable {

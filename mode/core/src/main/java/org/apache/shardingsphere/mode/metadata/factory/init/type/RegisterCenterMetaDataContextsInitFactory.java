@@ -47,6 +47,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
+ * 从已有持久化元数据恢复数据库上下文，使启动时能使用仓库中已注册的库与规则。
  * Register center meta data contexts init factory.
  */
 @Slf4j
@@ -56,11 +57,23 @@ public final class RegisterCenterMetaDataContextsInitFactory extends MetaDataCon
     
     private final ComputeNodeInstanceContext instanceContext;
     
+    /**
+     * 初始化 {@code persistFacade}，由 {@code MetaDataPersistFacade} 承担该对象内的相应职责.
+     *
+     * @param repository 持久化仓库
+     * @param instanceContext instance context
+     */
     public RegisterCenterMetaDataContextsInitFactory(final PersistRepository repository, final ComputeNodeInstanceContext instanceContext) {
         persistFacade = new MetaDataPersistFacade(repository);
         this.instanceContext = instanceContext;
     }
     
+    /**
+     * 本方法包含 {@link TemporaryConfigurationProperties}、{@link ConfigurationProperties} 的构造逻辑.
+     *
+     * @param param 上下文构建参数
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     @Override
     public MetaDataContexts create(final ContextManagerBuilderParameter param) throws SQLException {
         TemporaryConfigurationProperties tempProps = new TemporaryConfigurationProperties(persistFacade.getPropsService().load());
@@ -76,6 +89,12 @@ public final class RegisterCenterMetaDataContextsInitFactory extends MetaDataCon
         return create(persistFacade.getGlobalRuleService().load(), globalDataSources, databases, props, persistFacade);
     }
     
+    /**
+     * 取得数据库名称集合.
+     *
+     * @param databaseConfigs 数据库配置集合
+     * @return 数据库名称集合
+     */
     private Collection<String> getDatabaseNames(final Map<String, DatabaseConfiguration> databaseConfigs) {
         return instanceContext.getInstance().getMetaData() instanceof JDBCInstanceMetaData
                 ? databaseConfigs.keySet()
@@ -87,6 +106,14 @@ public final class RegisterCenterMetaDataContextsInitFactory extends MetaDataCon
         return databaseNames.stream().collect(Collectors.toMap(each -> each, each -> createEffectiveDatabaseConfiguration(each, databaseConfigs, isInstanceConnectionEnabled)));
     }
     
+    /**
+     * 处理 {@code createEffectiveDatabaseConfiguration} 时使用 {@link DataSourceGeneratedDatabaseConfiguration}.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param databaseConfigs 数据库配置集合
+     * @param isInstanceConnectionEnabled is instance connection enabled
+     * @return {@code DatabaseConfiguration} 类型的结果
+     */
     private DatabaseConfiguration createEffectiveDatabaseConfiguration(final String databaseName, final Map<String, DatabaseConfiguration> databaseConfigs,
                                                                        final boolean isInstanceConnectionEnabled) {
         closeGeneratedDataSources(databaseName, databaseConfigs);
@@ -101,6 +128,13 @@ public final class RegisterCenterMetaDataContextsInitFactory extends MetaDataCon
         }
     }
     
+    /**
+     * 加载Schema集合.
+     *
+     * @param databaseNames 数据库名称集合
+     * @param protocolType 对外使用的数据库协议类型
+     * @return 结果
+     */
     private Map<String, Collection<ShardingSphereSchema>> loadSchemas(final Collection<String> databaseNames, final DatabaseType protocolType) {
         Map<String, Collection<ShardingSphereSchema>> result = new HashMap<>(databaseNames.size());
         for (String dbName : databaseNames) {

@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.database.protocol.firebird.packet.command.query.FirebirdBinaryColumnType;
 
 /**
+ * 由 {@link FirebirdParseBatchBlr#readDescriptor} 构造。
  * Firebird batch column descriptor.
  */
 @RequiredArgsConstructor

@@ -25,6 +25,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 枚举 数据库方言适配中的{@code QuoteCharacter} 取值。
  * Quote character.
  */
 @RequiredArgsConstructor
@@ -88,9 +89,10 @@ public enum QuoteCharacter {
     }
     
     /**
+     * 最终按 {@code value.startsWith(startDelimiter) && value.endsWith(endDelimiter)} 判断。
      * Is wrapped by quote character.
      *
-     * @param value value to be judged
+     * @param value 值 (value to be judged)
      * @return is wrapped or not
      */
     public boolean isWrapped(final String value) {

@@ -41,6 +41,7 @@ import java.util.LinkedList;
 import java.util.concurrent.CompletableFuture;
 
 /**
+ * 数据管道中的{@code TransmissionTasksRunner}，保存作业分片上下文、{@code inventoryTasks}、{@code incrementalTasks}。
  * Transmission tasks' runner.
  */
 @RequiredArgsConstructor
@@ -58,6 +59,11 @@ public final class TransmissionTasksRunner implements PipelineTasksRunner {
     
     private final PipelineJobItemManager<TransmissionJobItemProgress> jobItemManager;
     
+    /**
+     * 由 {@code jobItemContext.getInventoryTasks()} 初始化 {@code inventoryTasks}.
+     *
+     * @param jobItemContext 作业分片上下文
+     */
     public TransmissionTasksRunner(final TransmissionJobItemContext jobItemContext) {
         this.jobItemContext = jobItemContext;
         inventoryTasks = jobItemContext.getInventoryTasks();
@@ -66,6 +72,9 @@ public final class TransmissionTasksRunner implements PipelineTasksRunner {
         jobItemManager = new PipelineJobItemManager<>(jobType.getOption().getYamlJobItemProgressSwapper());
     }
     
+    /**
+     * 此方法实现 {@link PipelineTasksRunner#start} 定义的契约.
+     */
     @Override
     public void start() {
         ShardingSpherePreconditions.checkState(!jobItemContext.isStopping(), PipelineJobCancelingException::new);
@@ -78,6 +87,9 @@ public final class TransmissionTasksRunner implements PipelineTasksRunner {
         }
     }
     
+    /**
+     * 上层入口见 {@link #start}.
+     */
     private synchronized void executeInventoryTasks() {
         updateLocalAndRemoteJobItemStatusForInventory();
         Collection<CompletableFuture<?>> futures = new LinkedList<>();
@@ -95,6 +107,9 @@ public final class TransmissionTasksRunner implements PipelineTasksRunner {
         jobItemManager.updateStatus(jobItemContext.getJobId(), jobItemContext.getShardingItem(), JobStatus.EXECUTE_INVENTORY_TASK);
     }
     
+    /**
+     * 上层入口见 {@link #start}.
+     */
     private synchronized void executeIncrementalTasks() {
         ShardingSpherePreconditions.checkState(!jobItemContext.isStopping(), PipelineJobCancelingException::new);
         if (incrementalTasks.isEmpty()) {
@@ -121,6 +136,9 @@ public final class TransmissionTasksRunner implements PipelineTasksRunner {
         jobItemManager.updateProgress(jobItemContext);
     }
     
+    /**
+     * 此方法实现 {@link PipelineTasksRunner#stop} 定义的契约.
+     */
     @Override
     public void stop() {
         jobItemContext.setStopping(true);
@@ -128,8 +146,14 @@ public final class TransmissionTasksRunner implements PipelineTasksRunner {
         incrementalTasks.forEach(PipelineTask::stop);
     }
     
+    /**
+     * 扩展 {@link ExecuteCallback}，提供 {@code InventoryTaskExecuteCallback} 的专用实现.
+     */
     private class InventoryTaskExecuteCallback implements ExecuteCallback {
         
+        /**
+         * 此方法实现 {@link ExecuteCallback#onSuccess} 定义的契约.
+         */
         @Override
         public void onSuccess() {
             ShardingSpherePreconditions.checkState(!jobItemContext.isStopping(), PipelineJobCancelingException::new);
@@ -142,18 +166,32 @@ public final class TransmissionTasksRunner implements PipelineTasksRunner {
             }
         }
         
+        /**
+         * 此实现保留空方法体，调用后直接返回.
+         */
         @Override
         public void onFailure(final Throwable ignored) {
         }
     }
     
+    /**
+     * 扩展 {@link ExecuteCallback}，提供 {@code IncrementalExecuteCallback} 的专用实现.
+     */
     private static final class IncrementalExecuteCallback implements ExecuteCallback {
         
+        /**
+         * 在此实现中调用 {@code info}.
+         *
+         * @see ExecuteCallback#onSuccess
+         */
         @Override
         public void onSuccess() {
             log.info("onSuccess, all incremental tasks finished.");
         }
         
+        /**
+         * 此实现保留空方法体，调用后直接返回.
+         */
         @Override
         public void onFailure(final Throwable ignored) {
         }

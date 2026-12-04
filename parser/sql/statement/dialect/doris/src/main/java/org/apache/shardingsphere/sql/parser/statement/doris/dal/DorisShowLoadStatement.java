@@ -29,6 +29,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DA
 import java.util.Optional;
 
 /**
+ * 表示 {@code SHOW LOAD} 的语句模型。解析结果中的{@code database}、{@code where}、{@code orderBy} 由这个节点保存。
  * Show load statement for Doris.
  */
 @Getter
@@ -43,11 +44,17 @@ public final class DorisShowLoadStatement extends DALStatement {
     
     private LimitSegment limit;
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public DorisShowLoadStatement(final DatabaseType databaseType) {
         super(databaseType);
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get database.
      *
      * @return database
@@ -57,6 +64,7 @@ public final class DorisShowLoadStatement extends DALStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get where segment.
      *
      * @return where segment
@@ -66,6 +74,7 @@ public final class DorisShowLoadStatement extends DALStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get order by.
      *
      * @return order by
@@ -75,6 +84,7 @@ public final class DorisShowLoadStatement extends DALStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get limit.
      *
      * @return limit

@@ -38,6 +38,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mask.rule.builder.MaskRuleBuilder#build} 构造。调用方可通过 {@link DatabaseRule} 的契约使用该实现。
  * Mask rule.
  */
 public final class MaskRule implements DatabaseRule, PartialRuleUpdateSupported<MaskRuleConfiguration> {
@@ -58,30 +59,51 @@ public final class MaskRule implements DatabaseRule, PartialRuleUpdateSupported<
     }
     
     /**
+     * 使用 Optional 表示查找结果。底层值为空时返回 Optional.empty()。
      * Find mask table.
      *
-     * @param tableName table name
+     * @param tableName 表名 (table name)
      * @return found mask table
      */
     public Optional<MaskTable> findMaskTable(final String tableName) {
         return Optional.ofNullable(tables.get(tableName));
     }
     
+    /**
+     * 取 {@code attributes.get} 的返回值作为本次调用结果.
+     *
+     * @see org.apache.shardingsphere.infra.rule.ShardingSphereRule#getAttributes
+     */
     @Override
     public RuleAttributes getAttributes() {
         return attributes.get();
     }
     
+    /**
+     * 取 {@code configuration.get} 的返回值作为本次调用结果.
+     *
+     * @see org.apache.shardingsphere.infra.rule.ShardingSphereRule#getConfiguration
+     */
     @Override
     public MaskRuleConfiguration getConfiguration() {
         return configuration.get();
     }
     
+    /**
+     * 将调用交给 {@code configuration.set}.
+     *
+     * @see PartialRuleUpdateSupported#updateConfiguration
+     */
     @Override
     public void updateConfiguration(final MaskRuleConfiguration toBeUpdatedRuleConfig) {
         configuration.set(toBeUpdatedRuleConfig);
     }
     
+    /**
+     * 处理 {@code partialUpdate} 时使用 {@link MaskTable}、{@link RuleAttributes}.
+     *
+     * @see PartialRuleUpdateSupported#partialUpdate
+     */
     @Override
     public boolean partialUpdate(final MaskRuleConfiguration toBeUpdatedRuleConfig) {
         handleAddedMaskAlgorithm(toBeUpdatedRuleConfig);
@@ -116,6 +138,11 @@ public final class MaskRule implements DatabaseRule, PartialRuleUpdateSupported<
                 .computeIfPresent(key1, (key, value) -> TypedSPILoader.getService(MaskAlgorithm.class, value1.getType(), value1.getProps())));
     }
     
+    /**
+     * 排序值为 {@code MaskOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.rule.ShardingSphereRule#getOrder
+     */
     @Override
     public int getOrder() {
         return MaskOrder.ORDER;

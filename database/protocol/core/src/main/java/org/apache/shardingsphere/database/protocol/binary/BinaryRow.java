@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import java.util.Collection;
 
 /**
+ * 数据库线协议中的{@code BinaryRow}，保存{@code cells}。
  * Binary row.
  */
 @RequiredArgsConstructor

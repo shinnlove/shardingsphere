@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.infra.props.TypedPropertyKey;
 
 /**
+ * 枚举 {@code RedisTSOPropertyKey} 取值。
  * Property key of redis timestamp oracle provider.
  */
 @RequiredArgsConstructor

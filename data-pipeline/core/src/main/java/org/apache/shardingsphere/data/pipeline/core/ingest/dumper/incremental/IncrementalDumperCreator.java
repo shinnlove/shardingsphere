@@ -25,12 +25,14 @@ import org.apache.shardingsphere.infra.exception.ShardingSpherePreconditions;
 import org.apache.shardingsphere.infra.exception.generic.UnsupportedSQLOperationException;
 
 /**
+ * 从 {@link #create} 可进入数据管道的处理逻辑。
  * Incremental dumper creator.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class IncrementalDumperCreator {
     
     /**
+     * 在处理过程中构造 {@link UnsupportedSQLOperationException}。
      * Create incremental dumper.
      *
      * @param param create incremental dumper parameter

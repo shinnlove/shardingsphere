@@ -47,10 +47,16 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
+ * 通过 {@link PreviewExecutionUnitGenerator} 服务描述文件注册的提供者。
  * Generates PREVIEW execution units for SQL federation.
  */
 public final class SQLFederationPreviewExecutionUnitGenerator implements PreviewExecutionUnitGenerator {
     
+    /**
+     * 在处理过程中构造 {@link SQLFederationEngine}.
+     *
+     * @see PreviewExecutionUnitGenerator#generate
+     */
     @Override
     public Optional<Collection<ExecutionUnit>> generate(final ShardingSphereDatabase database, final QueryContext queryContext, final ContextManager contextManager,
                                                         final DistSQLConnectionContext connectionContext) {
@@ -63,6 +69,16 @@ public final class SQLFederationPreviewExecutionUnitGenerator implements Preview
         return Optional.of(getFederationExecutionUnits(database, queryContext, metaData, federationEngine, connectionContext));
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因.
+     *
+     * @param database 数据库
+     * @param queryContext 本次查询的语句、实参及连接上下文
+     * @param metaData 元数据
+     * @param federationEngine federation engine
+     * @param connectionContext 连接级上下文
+     * @return 结果集合，元素类型为 {@code ExecutionUnit}
+     */
     private Collection<ExecutionUnit> getFederationExecutionUnits(final ShardingSphereDatabase database, final QueryContext queryContext, final ShardingSphereMetaData metaData,
                                                                   final SQLFederationEngine federationEngine, final DistSQLConnectionContext connectionContext) {
         String processId = connectionContext.getProcessId();
@@ -74,6 +90,14 @@ public final class SQLFederationPreviewExecutionUnitGenerator implements Preview
         return context.getPreviewExecutionUnits();
     }
     
+    /**
+     * 创建驱动执行准备物理连接和语句的执行引擎.
+     *
+     * @param database 数据库
+     * @param metaData 元数据
+     * @param connectionContext 连接级上下文
+     * @return {@code DriverExecutionPrepareEngine<JDBCExecutionUnit,Connection>} 类型的结果
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private DriverExecutionPrepareEngine<JDBCExecutionUnit, Connection> createDriverExecutionPrepareEngine(final ShardingSphereDatabase database, final ShardingSphereMetaData metaData,
                                                                                                            final DistSQLConnectionContext connectionContext) {

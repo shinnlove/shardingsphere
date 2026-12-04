@@ -24,6 +24,8 @@ import lombok.Setter;
 import org.apache.shardingsphere.infra.util.json.JsonConfiguration;
 
 /**
+ * 由 {@link org.apache.shardingsphere.distsql.handler.executor.configuration.export.ExportStorageNodesExecutor#generateDatabaseExportStorageNodesData} 构造。调用方可通过
+ * {@link JsonConfiguration} 的契约使用该实现。
  * Exported storage node.
  */
 @AllArgsConstructor

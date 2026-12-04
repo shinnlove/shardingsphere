@@ -20,6 +20,7 @@ package org.apache.shardingsphere.agent.core.builder.interceptor;
 import net.bytebuddy.dynamic.DynamicType.Builder;
 
 /**
+ * 定义 Agent 插件中的扩展契约。可从实现 {@link org.apache.shardingsphere.agent.core.builder.interceptor.impl.MethodAdvisorBuilderInterceptor} 进入具体处理。
  * Agent builder interceptor.
  */
 public interface AgentBuilderInterceptor {

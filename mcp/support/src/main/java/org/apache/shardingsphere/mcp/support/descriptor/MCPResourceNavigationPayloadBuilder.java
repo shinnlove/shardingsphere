@@ -30,15 +30,17 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 从 {@link #createParentResourceHint} 可进入MCP 服务的处理逻辑。
  * MCP resource navigation payload builder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class MCPResourceNavigationPayloadBuilder {
     
     /**
+     * 取 {@code create} 的返回值作为本次调用结果。
      * Create navigation payload from a resource descriptor.
      *
-     * @param descriptor resource descriptor
+     * @param descriptor 描述符 (resource descriptor)
      * @param uriVariables URI variables
      * @return navigation payload
      */
@@ -47,9 +49,10 @@ public final class MCPResourceNavigationPayloadBuilder {
     }
     
     /**
+     * 在处理过程中构造 {@link MCPUriTemplate}。
      * Create navigation payload from a resource descriptor and an explicit public parent URI template.
      *
-     * @param descriptor resource descriptor
+     * @param descriptor 描述符 (resource descriptor)
      * @param uriVariables URI variables
      * @param parentUriTemplate public parent URI template
      * @return navigation payload
@@ -66,6 +69,12 @@ public final class MCPResourceNavigationPayloadBuilder {
         return result;
     }
     
+    /**
+     * 创建父级资源Hint.
+     *
+     * @param uri uri
+     * @return 按键组织的结果映射
+     */
     private static Map<String, Object> createParentResourceHint(final String uri) {
         return MCPResourceHintUtils.create(uri, MCPDescriptorCatalogIndex.resolveResourceKind(uri), "inspect_parent", "Read the parent resource.", MCPPayloadFieldNames.PARENT_RESOURCE);
     }

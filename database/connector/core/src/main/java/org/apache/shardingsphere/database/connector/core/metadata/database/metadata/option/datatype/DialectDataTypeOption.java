@@ -21,6 +21,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 定义 数据库方言适配中的扩展契约。可从实现 {@link DefaultDataTypeOption} 进入具体处理。
  * Dialect data type option.
  */
 public interface DialectDataTypeOption {

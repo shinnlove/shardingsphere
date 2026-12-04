@@ -32,6 +32,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.core.handler.core.CoreHandlerProvider#getToolHandlers} 构造。调用方可通过 {@link MCPToolHandler} 的契约使用该实现。
  * Handler for search-metadata tool.
  */
 public final class SearchMetadataToolHandler implements MCPToolHandler<MCPFeatureRequestContext> {
@@ -43,16 +44,31 @@ public final class SearchMetadataToolHandler implements MCPToolHandler<MCPFeatur
             SupportedMCPMetadataObjectType.VIEW, SupportedMCPMetadataObjectType.COLUMN, SupportedMCPMetadataObjectType.INDEX,
             SupportedMCPMetadataObjectType.STORAGE_UNIT, SupportedMCPMetadataObjectType.SEQUENCE);
     
+    /**
+     * 匹配的上下文类型为 {@code MCPFeatureRequestContext.class}.
+     *
+     * @see MCPToolHandler#getContextType
+     */
     @Override
     public Class<MCPFeatureRequestContext> getContextType() {
         return MCPFeatureRequestContext.class;
     }
     
+    /**
+     * 工具注册名为 {@code CoreToolNames.SEARCH_METADATA}.
+     *
+     * @see MCPToolHandler#getToolName
+     */
     @Override
     public String getToolName() {
         return CoreToolNames.SEARCH_METADATA;
     }
     
+    /**
+     * 本方法包含 {@link MCPToolArguments}、{@link MetadataSearchRequest}、{@link SearchMetadataToolService} 的构造逻辑.
+     *
+     * @see MCPToolHandler#handle
+     */
     @Override
     public MCPSuccessPayload handle(final MCPFeatureRequestContext requestContext, final Map<String, Object> arguments) {
         MCPToolArguments toolArguments = new MCPToolArguments(arguments);

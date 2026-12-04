@@ -27,6 +27,7 @@ import org.apache.shardingsphere.mode.node.path.type.database.metadata.rule.Data
 import java.util.Optional;
 
 /**
+ * 运行模式与元数据治理中的{@code RuleItemConfigurationChangedHandler}，保存管理当前实例元数据和运行状态的上下文、{@code ruleItemChangedNodePathBuilder}。
  * Rule item configuration changed handler.
  */
 @RequiredArgsConstructor
@@ -36,6 +37,11 @@ public abstract class RuleItemConfigurationChangedHandler implements DatabaseLea
     
     private final RuleItemChangedNodePathBuilder ruleItemChangedNodePathBuilder = new RuleItemChangedNodePathBuilder();
     
+    /**
+     * 满足 {@code !databaseRuleNodePath.isPresent()}时提前结束本次处理.
+     *
+     * @see org.apache.shardingsphere.mode.manager.cluster.dispatch.handler.database.DatabaseChangedHandler#handle
+     */
     @Override
     public final void handle(final String databaseName, final DataChangedEvent event) {
         Optional<DatabaseRuleNodePath> databaseRuleNodePath = ruleItemChangedNodePathBuilder.build(databaseName, event.getKey(), event.getType());

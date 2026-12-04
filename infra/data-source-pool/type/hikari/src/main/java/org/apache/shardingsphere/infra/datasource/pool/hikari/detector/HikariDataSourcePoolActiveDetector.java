@@ -23,21 +23,38 @@ import org.apache.shardingsphere.infra.datasource.pool.destroyer.DataSourcePoolA
 import javax.sql.DataSource;
 
 /**
+ * 通过 {@link DataSourcePoolActiveDetector} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "com.zaxxer.hikari.HikariDataSource"}。
  * Hikari data source pool active detector.
  */
 public final class HikariDataSourcePoolActiveDetector implements DataSourcePoolActiveDetector {
     
+    /**
+     * 最终按 {@code 0 != getActiveConnections(dataSource)} 判断.
+     *
+     * @see DataSourcePoolActiveDetector#containsActiveConnection
+     */
     @Override
     public boolean containsActiveConnection(final DataSource dataSource) {
         return 0 != getActiveConnections(dataSource);
     }
     
+    /**
+     * 上层入口见 {@link #containsActiveConnection}.
+     *
+     * @param dataSource 数据源
+     * @return {@code int} 类型的结果
+     */
     @SneakyThrows(ReflectiveOperationException.class)
     private int getActiveConnections(final DataSource dataSource) {
         Object hikariPoolMXBean = dataSource.getClass().getMethod("getHikariPoolMXBean").invoke(dataSource);
         return null == hikariPoolMXBean ? 0 : (int) hikariPoolMXBean.getClass().getMethod("getActiveConnections").invoke(hikariPoolMXBean);
     }
     
+    /**
+     * 此实现的类型标识为 {@code "com.zaxxer.hikari.HikariDataSource"}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#getType
+     */
     @Override
     public String getType() {
         return "com.zaxxer.hikari.HikariDataSource";

@@ -60,6 +60,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
+ * 识别 {@code EncryptInsertValues} 对应的改写位置，向 SQL 改写上下文提供替换或插入所需的标记。可在 {@link org.apache.shardingsphere.encrypt.rewrite.token.EncryptTokenGenerateBuilder#getSQLTokenGenerators} 查看构造位置
+ * 。
  * Insert values token generator for encrypt.
  */
 @RequiredArgsConstructor
@@ -78,11 +80,21 @@ public final class EncryptInsertValuesTokenGenerator implements OptionalSQLToken
     
     private List<SQLToken> previousSQLTokens;
     
+    /**
+     * 判定当前语句片段是否需要生成本类负责的改写标记.
+     *
+     * @see org.apache.shardingsphere.infra.rewrite.sql.token.common.generator.SQLTokenGenerator#isGenerateSQLToken
+     */
     @Override
     public boolean isGenerateSQLToken(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext instanceof InsertStatementContext && !((InsertStatementContext) sqlStatementContext).getSqlStatement().getValues().isEmpty();
     }
     
+    /**
+     * 生成改写标记.
+     *
+     * @see OptionalSQLTokenGenerator#generateSQLToken
+     */
     @Override
     public InsertValuesToken generateSQLToken(final InsertStatementContext insertStatementContext) {
         Optional<SQLToken> insertValuesToken = findPreviousSQLToken(InsertValuesToken.class);
@@ -93,6 +105,12 @@ public final class EncryptInsertValuesTokenGenerator implements OptionalSQLToken
         return generateNewSQLToken(insertStatementContext);
     }
     
+    /**
+     * 由 {@link #generateSQLToken} 和 {@link #encryptToken} 复用该处理步骤.
+     *
+     * @param sqlToken SQL改写标记
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<SQLToken> findPreviousSQLToken(final Class<?> sqlToken) {
         for (SQLToken each : previousSQLTokens) {
             if (sqlToken.isAssignableFrom(each.getClass())) {
@@ -102,6 +120,12 @@ public final class EncryptInsertValuesTokenGenerator implements OptionalSQLToken
         return Optional.empty();
     }
     
+    /**
+     * 上层入口见 {@link #generateSQLToken}.
+     *
+     * @param insertStatementContext 插入语句上下文
+     * @param insertValuesToken 插入值集合改写标记
+     */
     private void processPreviousSQLToken(final InsertStatementContext insertStatementContext, final InsertValuesToken insertValuesToken) {
         String tableName = insertStatementContext.getSqlStatement().getTable().map(optional -> optional.getTableName().getIdentifier().getValue()).orElse("");
         EncryptTable encryptTable = rule.getEncryptTable(tableName);
@@ -113,6 +137,12 @@ public final class EncryptInsertValuesTokenGenerator implements OptionalSQLToken
         }
     }
     
+    /**
+     * 生成新改写标记.
+     *
+     * @param insertStatementContext 插入语句上下文
+     * @return 结果
+     */
     private InsertValuesToken generateNewSQLToken(final InsertStatementContext insertStatementContext) {
         String tableName = insertStatementContext.getSqlStatement().getTable().map(optional -> optional.getTableName().getIdentifier().getValue()).orElse("");
         Collection<InsertValuesSegment> insertValuesSegments = insertStatementContext.getSqlStatement().getValues();
@@ -127,6 +157,12 @@ public final class EncryptInsertValuesTokenGenerator implements OptionalSQLToken
         return result;
     }
     
+    /**
+     * 取得片段起始位置.
+     *
+     * @param segments 片段集合
+     * @return 片段起始位置
+     */
     private int getStartIndex(final Collection<InsertValuesSegment> segments) {
         int result = segments.iterator().next().getStartIndex();
         for (InsertValuesSegment each : segments) {
@@ -135,6 +171,12 @@ public final class EncryptInsertValuesTokenGenerator implements OptionalSQLToken
         return result;
     }
     
+    /**
+     * 取得片段结束位置.
+     *
+     * @param segments 片段集合
+     * @return 片段结束位置
+     */
     private int getStopIndex(final Collection<InsertValuesSegment> segments) {
         int result = segments.iterator().next().getStopIndex();
         for (InsertValuesSegment each : segments) {
@@ -183,6 +225,17 @@ public final class EncryptInsertValuesTokenGenerator implements OptionalSQLToken
         }
     }
     
+    /**
+     * 处理 {@code generateCipherColumnToken} 时使用 {@link EncryptInsertSubstitutableColumnToken}、{@link LiteralExpressionSegment}.
+     *
+     * @param schemaName Schema 名称
+     * @param tableName 表名
+     * @param encryptColumn 加密列
+     * @param valueExpression 值表达式
+     * @param columnIndex 列下标
+     * @param originalValue 原始值
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<EncryptInsertColumnToken> generateCipherColumnToken(final String schemaName, final String tableName, final EncryptColumn encryptColumn,
                                                                          final ExpressionSegment valueExpression, final int columnIndex, final Object originalValue) {
         if (isDefaultExpression(valueExpression)) {
@@ -199,6 +252,12 @@ public final class EncryptInsertValuesTokenGenerator implements OptionalSQLToken
         return Optional.empty();
     }
     
+    /**
+     * 取得原始SQL表达式文本.
+     *
+     * @param valueExpression 值表达式
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<String> getOriginalSQLExpressionText(final ExpressionSegment valueExpression) {
         if (null == sqlRewriteContext || valueExpression.getStartIndex() < 0 || valueExpression.getStopIndex() >= sqlRewriteContext.getSql().length()) {
             return Optional.empty();
@@ -206,6 +265,18 @@ public final class EncryptInsertValuesTokenGenerator implements OptionalSQLToken
         return Optional.of(sqlRewriteContext.getSql().substring(valueExpression.getStartIndex(), valueExpression.getStopIndex() + 1));
     }
     
+    /**
+     * 上层入口见 {@link #encryptToken}.
+     *
+     * @param schemaName Schema 名称
+     * @param tableName 表名
+     * @param encryptColumn 加密列
+     * @param valueExpression 值表达式
+     * @param columnIndex 列下标
+     * @param originalValue 原始值
+     * @param parameterIndexCount 参数位置数量
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<EncryptInsertColumnToken> addAssistedQueryColumn(final String schemaName, final String tableName, final EncryptColumn encryptColumn,
                                                                       final ExpressionSegment valueExpression, final int columnIndex, final Object originalValue, final int parameterIndexCount) {
         Optional<AssistedQueryColumnItem> assistedQueryColumnItem = encryptColumn.getAssistedQuery();
@@ -214,6 +285,18 @@ public final class EncryptInsertValuesTokenGenerator implements OptionalSQLToken
         return addDerivedColumn(valueExpression, columnIndex, derivedValue, assistedQueryColumnItem.get().getName(), parameterIndexCount);
     }
     
+    /**
+     * 上层入口见 {@link #encryptToken}.
+     *
+     * @param schemaName Schema 名称
+     * @param tableName 表名
+     * @param encryptColumn 加密列
+     * @param valueExpression 值表达式
+     * @param columnIndex 列下标
+     * @param originalValue 原始值
+     * @param parameterIndexCount 参数位置数量
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<EncryptInsertColumnToken> addLikeQueryColumn(final String schemaName, final String tableName, final EncryptColumn encryptColumn,
                                                                   final ExpressionSegment valueExpression, final int columnIndex, final Object originalValue, final int parameterIndexCount) {
         Optional<LikeQueryColumnItem> likeQueryColumnItem = encryptColumn.getLikeQuery();
@@ -222,6 +305,16 @@ public final class EncryptInsertValuesTokenGenerator implements OptionalSQLToken
         return addDerivedColumn(valueExpression, columnIndex, derivedValue, likeQueryColumnItem.get().getName(), parameterIndexCount);
     }
     
+    /**
+     * 处理 {@code addDerivedColumn} 时使用 {@link EncryptInsertAttachableColumnToken}、{@link LiteralExpressionSegment}.
+     *
+     * @param valueExpression 值表达式
+     * @param columnIndex 列下标
+     * @param derivedValue derived value
+     * @param derivedColumnName derived column name
+     * @param parameterIndexCount 参数位置数量
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<EncryptInsertColumnToken> addDerivedColumn(final ExpressionSegment valueExpression, final int columnIndex, final Object derivedValue,
                                                                 final String derivedColumnName, final int parameterIndexCount) {
         if (valueExpression instanceof LiteralExpressionSegment) {
@@ -236,26 +329,62 @@ public final class EncryptInsertValuesTokenGenerator implements OptionalSQLToken
         return Optional.of(new EncryptInsertAttachableColumnToken(columnIndex, valueExpression));
     }
     
+    /**
+     * 判断默认表达式条件是否成立.
+     *
+     * @param valueExpression 值表达式
+     * @return 条件满足时返回 true
+     */
     private boolean isDefaultExpression(final ExpressionSegment valueExpression) {
         return null != valueExpression.getText() && DEFAULT_EXPRESSION.equalsIgnoreCase(valueExpression.getText().trim());
     }
     
+    /**
+     * 创建 {@link CommonExpressionSegment} 作为返回值.
+     *
+     * @param valueExpression 值表达式
+     * @return {@code ExpressionSegment} 类型的结果
+     */
     private ExpressionSegment createDefaultExpression(final ExpressionSegment valueExpression) {
         return new CommonExpressionSegment(valueExpression.getStartIndex(), valueExpression.getStopIndex(), DEFAULT_EXPRESSION, Collections.emptyList());
     }
     
+    /**
+     * 以 {@code valueExpression instanceof LiteralExpressionSegment || isTemporalLiteral(valueExpression)} 的结果判断当前条件.
+     *
+     * @param valueExpression 值表达式
+     * @return 条件满足时返回 true
+     */
     private boolean isLiteralExpression(final ExpressionSegment valueExpression) {
         return valueExpression instanceof LiteralExpressionSegment || isTemporalLiteral(valueExpression);
     }
     
+    /**
+     * 最终按 {@code getTemporalLiteralValue(valueExpression).isPresent()} 判断.
+     *
+     * @param valueExpression 值表达式
+     * @return 条件满足时返回 true
+     */
     private boolean isTemporalLiteral(final ExpressionSegment valueExpression) {
         return getTemporalLiteralValue(valueExpression).isPresent();
     }
     
+    /**
+     * 返回值取自 {@code flatMap} 的调用结果，类型为 {@code Optional<String>}.
+     *
+     * @param valueExpression 值表达式
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<String> getTemporalLiteralValue(final ExpressionSegment valueExpression) {
         return getTemporalLiteralExpressionText(valueExpression).flatMap(this::getTemporalLiteralValue);
     }
     
+    /**
+     * {@code expressionText}为空时返回 {@code Optional.empty()}.
+     *
+     * @param expressionText 表达式文本
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<String> getTemporalLiteralValue(final String expressionText) {
         if (null == expressionText) {
             return Optional.empty();
@@ -271,6 +400,12 @@ public final class EncryptInsertValuesTokenGenerator implements OptionalSQLToken
         return getOriginalSQLExpressionText(valueExpression).filter(optional -> getTemporalLiteralValue(optional).isPresent());
     }
     
+    /**
+     * 取得参数位置数量.
+     *
+     * @param expressionSegments 表达式片段集合
+     * @return 参数位置数量
+     */
     private int getParameterIndexCount(final Collection<ExpressionSegment> expressionSegments) {
         int result = 0;
         for (ExpressionSegment each : expressionSegments) {
@@ -281,6 +416,13 @@ public final class EncryptInsertValuesTokenGenerator implements OptionalSQLToken
         return result;
     }
     
+    /**
+     * 创建列片段.
+     *
+     * @param originalColumn 原始列
+     * @param columnName 列名
+     * @return 结果
+     */
     private ColumnSegment createColumnSegment(final ColumnSegment originalColumn, final String columnName) {
         ColumnSegment result = new ColumnSegment(originalColumn.getStartIndex(), originalColumn.getStopIndex(), new IdentifierValue(columnName, originalColumn.getIdentifier().getQuoteCharacter()));
         result.setNestedObjectAttributes(originalColumn.getNestedObjectAttributes());

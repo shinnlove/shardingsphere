@@ -22,10 +22,16 @@ import org.apache.shardingsphere.readwritesplitting.distsql.statement.AlterReadw
 import org.apache.shardingsphere.sql.parser.statement.core.statement.SQLStatement;
 
 /**
+ * 通过 {@link MCPRuleDistSQLStatementClassifier} 服务描述文件注册的提供者。
  * Rule DistSQL statement classifier for readwrite-splitting.
  */
 public final class ReadwriteSplittingRuleDistSQLStatementClassifier implements MCPRuleDistSQLStatementClassifier {
     
+    /**
+     * 最终按 {@code sqlStatement instanceof AlterReadwriteSplittingStorageUnitStatusStatement} 判断.
+     *
+     * @see MCPRuleDistSQLStatementClassifier#isRuleDistSQL
+     */
     @Override
     public boolean isRuleDistSQL(final SQLStatement sqlStatement) {
         return sqlStatement instanceof AlterReadwriteSplittingStorageUnitStatusStatement;

@@ -26,6 +26,7 @@ import org.apache.shardingsphere.database.protocol.firebird.payload.FirebirdPack
 import java.sql.SQLException;
 
 /**
+ * 表示 {@code FirebirdGenericResponse} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * Generic response data packet for Firebird.
  */
 @Getter
@@ -42,6 +43,7 @@ public final class FirebirdGenericResponsePacket extends FirebirdPacket {
     private boolean writeZeroStatementId;
     
     /**
+     * 创建 {@link FirebirdGenericResponsePacket} 作为返回值。
      * Get generic response packet.
      *
      * @return generic response packet
@@ -62,9 +64,10 @@ public final class FirebirdGenericResponsePacket extends FirebirdPacket {
     }
     
     /**
+     * 设置标识。
      * Set ID value.
      *
-     * @param objectId ID value to set
+     * @param objectId 对象标识 (ID value to set)
      * @return this instance with updated ID
      */
     public FirebirdGenericResponsePacket setId(final int objectId) {
@@ -73,9 +76,10 @@ public final class FirebirdGenericResponsePacket extends FirebirdPacket {
     }
     
     /**
+     * 设置标识。
      * Set ID value.
      *
-     * @param objectId ID value to set
+     * @param objectId 对象标识 (ID value to set)
      * @return this instance with updated ID
      */
     public FirebirdGenericResponsePacket setId(final long objectId) {
@@ -84,9 +88,10 @@ public final class FirebirdGenericResponsePacket extends FirebirdPacket {
     }
     
     /**
+     * 设置数据。
      * Set return data packet.
      *
-     * @param packet data packet to set
+     * @param packet 协议包 (data packet to set)
      * @return this instance with updated data
      */
     public FirebirdGenericResponsePacket setData(final FirebirdPacket packet) {
@@ -95,6 +100,7 @@ public final class FirebirdGenericResponsePacket extends FirebirdPacket {
     }
     
     /**
+     * 处理 {@code setErrorStatusVector} 时使用 {@link FirebirdStatusVector}。
      * Set error status vector based on the given SQL exception.
      *
      * @param ex SQL exception
@@ -106,6 +112,7 @@ public final class FirebirdGenericResponsePacket extends FirebirdPacket {
     }
     
     /**
+     * 取得错误编码。
      * Extract error code from status vector.
      *
      * @return error code
@@ -115,6 +122,7 @@ public final class FirebirdGenericResponsePacket extends FirebirdPacket {
     }
     
     /**
+     * 取得错误消息。
      * Extract error message from status vector.
      *
      * @return error message
@@ -134,6 +142,11 @@ public final class FirebirdGenericResponsePacket extends FirebirdPacket {
         return this;
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final FirebirdPacketPayload payload) {
         payload.writeInt4(FirebirdCommandPacketType.RESPONSE.getValue());

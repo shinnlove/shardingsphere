@@ -29,6 +29,7 @@ import java.util.Collection;
 import java.util.List;
 
 /**
+ * 由 {@link GroupByMemoryMergedResult#init} 构造。
  * Group by value.
  */
 @Getter
@@ -37,6 +38,13 @@ public final class GroupByValue {
     
     private final List<?> groupValues;
     
+    /**
+     * 由 {@code getGroupByValues(queryResult, groupByItems)} 初始化 {@code groupValues}.
+     *
+     * @param queryResult 单个查询结果
+     * @param groupByItems 分组依据条目集合
+     * @throws SQLException 处理过程中抛出此异常
+     */
     public GroupByValue(final QueryResult queryResult, final Collection<OrderByItem> groupByItems) throws SQLException {
         groupValues = getGroupByValues(queryResult, groupByItems);
     }

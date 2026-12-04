@@ -23,6 +23,7 @@ import org.apache.shardingsphere.infra.rule.ShardingSphereRule;
 import java.util.Optional;
 
 /**
+ * 定义 {@code ConstraintReviser} 契约。
  * Constraint reviser.
  * 
  * @param <T> type of rule

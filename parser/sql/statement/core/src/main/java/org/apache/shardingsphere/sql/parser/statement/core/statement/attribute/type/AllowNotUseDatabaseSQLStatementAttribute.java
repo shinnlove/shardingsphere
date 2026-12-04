@@ -24,6 +24,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.S
 import java.util.Optional;
 
 /**
+ * SQL 解析中的{@code AllowNotUseDatabaseSQLStatementAttribute}，保存{@code allowNotUseDatabase}、逻辑数据库名称。
  * Allow not use database SQL statement attribute.
  */
 @RequiredArgsConstructor
@@ -40,6 +41,7 @@ public final class AllowNotUseDatabaseSQLStatementAttribute implements SQLStatem
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Find database name.
      *
      * @return database name

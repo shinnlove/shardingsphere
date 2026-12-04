@@ -21,6 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.pagination.ParameterMarkerPaginationValueSegment;
 
 /**
+ * SQL 解析中的{@code ParameterMarkerRowNumberValueSegment}，保存参数位置。
  * Row number value segment for parameter marker.
  */
 @Getter

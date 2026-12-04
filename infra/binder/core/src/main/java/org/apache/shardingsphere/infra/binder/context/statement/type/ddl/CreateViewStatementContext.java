@@ -34,6 +34,7 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 补充 {@code CREATE VIEW} 在绑定阶段需要的上下文，供规则处理已解析的语句。可在 {@link org.apache.shardingsphere.infra.binder.context.SQLStatementContextFactory#getDDLStatementContext} 查看构造位置。
  * Create view statement context.
  */
 @Getter
@@ -45,6 +46,13 @@ public final class CreateViewStatementContext implements SQLStatementContext, Wh
     
     private final SelectStatementContext selectStatementContext;
     
+    /**
+     * 初始化 {@code tablesContext}，由 {@code TablesContext} 承担该对象内的相应职责.
+     *
+     * @param metaData 元数据
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param currentDatabaseName 会话当前选用的数据库名
+     */
     public CreateViewStatementContext(final ShardingSphereMetaData metaData, final CreateViewStatement sqlStatement, final String currentDatabaseName) {
         this.sqlStatement = sqlStatement;
         TableExtractor extractor = new TableExtractor();
@@ -54,16 +62,31 @@ public final class CreateViewStatementContext implements SQLStatementContext, Wh
         selectStatementContext.setSubqueryType(SubqueryType.VIEW_DEFINITION);
     }
     
+    /**
+     * 取 {@code selectStatementContext.getWhereSegments} 的返回值作为本次调用结果.
+     *
+     * @see WhereContextAvailable#getWhereSegments
+     */
     @Override
     public Collection<WhereSegment> getWhereSegments() {
         return selectStatementContext.getWhereSegments();
     }
     
+    /**
+     * 取 {@code selectStatementContext.getColumnSegments} 的返回值作为本次调用结果.
+     *
+     * @see WhereContextAvailable#getColumnSegments
+     */
     @Override
     public Collection<ColumnSegment> getColumnSegments() {
         return selectStatementContext.getColumnSegments();
     }
     
+    /**
+     * 取 {@code selectStatementContext.getJoinConditions} 的返回值作为本次调用结果.
+     *
+     * @see WhereContextAvailable#getJoinConditions
+     */
     @Override
     public Collection<BinaryOperationExpression> getJoinConditions() {
         return selectStatementContext.getJoinConditions();

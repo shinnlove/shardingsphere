@@ -20,15 +20,24 @@ package org.apache.shardingsphere.proxy.backend.mysql.handler.admin.executor.var
 import org.apache.shardingsphere.proxy.backend.handler.admin.executor.variable.session.ReplayedSessionVariableProvider;
 
 /**
+ * 通过 {@link ReplayedSessionVariableProvider} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "MySQL"}。
  * Replayed session variables provider of MySQL.
  */
 public final class MySQLReplayedSessionVariableProvider implements ReplayedSessionVariableProvider {
     
+    /**
+     * 此方法实现 {@link ReplayedSessionVariableProvider#isNeedToReplay} 定义的契约.
+     */
     @Override
     public boolean isNeedToReplay(final String variableName) {
         return variableName.startsWith("@") || "collation_connection".equalsIgnoreCase(variableName);
     }
     
+    /**
+     * 适用的数据库方言为 {@code "MySQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "MySQL";

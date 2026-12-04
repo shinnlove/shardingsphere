@@ -23,12 +23,18 @@ import org.apache.shardingsphere.infra.exception.external.sql.type.generic.Gener
 import java.io.File;
 
 /**
+ * 报告 {@code FileIO} 错误。
  * File IO exception.
  */
 public final class FileIOException extends GenericSQLException {
     
     private static final long serialVersionUID = 1104839422339487793L;
     
+    /**
+     * 以 {@code XOpenSQLState.GENERAL_ERROR} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param file 文件
+     */
     public FileIOException(final File file) {
         super(XOpenSQLState.GENERAL_ERROR, 20, "File access failed, file is: %s", file.getAbsolutePath());
     }

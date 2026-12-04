@@ -28,6 +28,7 @@ import org.apache.shardingsphere.agent.plugin.metrics.core.config.MetricConfigur
 import java.util.Collections;
 
 /**
+ * Agent 插件中的{@code AbstractTransactionsCountAdvice}，保存配置对象。
  * Abstract transactions count advice for ShardingSphere-JDBC.
  */
 public abstract class AbstractTransactionsCountAdvice extends AbstractInstanceMethodAdvice {
@@ -35,10 +36,20 @@ public abstract class AbstractTransactionsCountAdvice extends AbstractInstanceMe
     private final MetricConfiguration config = new MetricConfiguration("jdbc_transactions_total", MetricCollectorType.COUNTER,
             "Total transactions of ShardingSphere-JDBC", Collections.singletonList("type"));
     
+    /**
+     * 在此实现中调用 {@code inc}.
+     *
+     * @see org.apache.shardingsphere.agent.api.advice.type.InstanceMethodAdvice#afterMethod
+     */
     @Override
     public void afterMethod(final TargetAdviceObject target, final TargetAdviceMethod method, final Object[] args, final Object result, final String pluginType) {
         MetricsCollectorRegistry.<CounterMetricsCollector>get(config, pluginType).inc(getTransactionType());
     }
     
+    /**
+     * 取得事务类型.
+     *
+     * @return 事务类型
+     */
     protected abstract String getTransactionType();
 }

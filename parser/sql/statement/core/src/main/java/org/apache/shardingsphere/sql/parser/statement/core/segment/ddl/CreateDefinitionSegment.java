@@ -20,6 +20,7 @@ package org.apache.shardingsphere.sql.parser.statement.core.segment.ddl;
 import org.apache.shardingsphere.sql.parser.statement.core.segment.SQLSegment;
 
 /**
+ * 语法树中的 {@code CREATE DEFINITION} 节点。
  * Create definition segment.
  */
 public interface CreateDefinitionSegment extends SQLSegment {

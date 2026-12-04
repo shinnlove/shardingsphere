@@ -45,6 +45,7 @@ import java.util.Date;
 import java.util.Optional;
 
 /**
+ * 从 {@link #convertValue} 可进入物理 SQL 执行的处理逻辑。
  * Result set utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -59,10 +60,11 @@ public final class ResultSetUtils {
                     + "[XXXXX][XXXX][XXX][XX][X]");
     
     /**
+     * 满足 {@code value.getClass() == convertType}时返回 {@code value}。
      * Convert value via expected class type.
      *
-     * @param value original value
-     * @param convertType expected class type
+     * @param value 值 (original value)
+     * @param convertType 转换类型 (expected class type)
      * @return converted value
      * @throws SQLFeatureNotSupportedException SQL feature not supported exception
      */
@@ -114,6 +116,13 @@ public final class ResultSetUtils {
         }
     }
     
+    /**
+     * 转换字符串值.
+     *
+     * @param value 值
+     * @param convertType 转换类型
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<Object> convertStringValue(final String value, final Class<?> convertType) {
         if (byte[].class.equals(convertType)) {
             return Optional.of(value.getBytes(StandardCharsets.UTF_8));
@@ -132,6 +141,12 @@ public final class ResultSetUtils {
         return Optional.empty();
     }
     
+    /**
+     * 由 {@link #convertValue} 和 {@link #convertBigDecimalValue} 复用该处理步骤.
+     *
+     * @param convertType 转换类型
+     * @return {@code Object} 类型的结果
+     */
     private static Object convertNullValue(final Class<?> convertType) {
         switch (convertType.getName()) {
             case "boolean":
@@ -153,6 +168,13 @@ public final class ResultSetUtils {
         }
     }
     
+    /**
+     * 为 {@link #convertValue} 计算所需结果，返回路径使用 {@code value}.
+     *
+     * @param value 值
+     * @param convertType 转换类型
+     * @return 值
+     */
     private static Object convertLocalDateTimeValue(final LocalDateTime value, final Class<?> convertType) {
         if (Timestamp.class.equals(convertType)) {
             return Timestamp.valueOf(value);
@@ -163,6 +185,13 @@ public final class ResultSetUtils {
         return value;
     }
     
+    /**
+     * 为 {@link #convertValue} 计算所需结果，返回路径使用 {@code value}.
+     *
+     * @param value 值
+     * @param convertType 转换类型
+     * @return 值
+     */
     private static Object convertLocalDateValue(final LocalDate value, final Class<?> convertType) {
         if (java.sql.Date.class.equals(convertType)) {
             return java.sql.Date.valueOf(value);
@@ -176,6 +205,13 @@ public final class ResultSetUtils {
         return value;
     }
     
+    /**
+     * 转换时间戳值.
+     *
+     * @param value 值
+     * @param convertType 转换类型
+     * @return 值
+     */
     private static Object convertTimestampValue(final Timestamp value, final Class<?> convertType) {
         if (LocalDateTime.class.equals(convertType)) {
             return value.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime();
@@ -195,6 +231,13 @@ public final class ResultSetUtils {
         return value;
     }
     
+    /**
+     * 按输入值的文本构造 URL，无法解析时报告类型转换失败.
+     *
+     * @param value 值
+     * @return {@code Object} 类型的结果
+     * @throws UnsupportedDataTypeConversionException 命中方法体中的异常分支
+     */
     private static Object convertURL(final Object value) {
         try {
             return new URL(value.toString());
@@ -203,6 +246,14 @@ public final class ResultSetUtils {
         }
     }
     
+    /**
+     * 按目标类型把 Number 转成相应的数值或布尔结果，未支持的目标类型触发转换异常.
+     *
+     * @param value 值
+     * @param convertType 转换类型
+     * @return {@code Object} 类型的结果
+     * @throws UnsupportedDataTypeConversionException 命中方法体中的异常分支
+     */
     private static Object convertNumberValue(final Object value, final Class<?> convertType) {
         Number number = (Number) value;
         switch (convertType.getName()) {
@@ -241,6 +292,14 @@ public final class ResultSetUtils {
         return -1L == longVal || longVal > 0L;
     }
     
+    /**
+     * 异常分支抛出 {@code UnsupportedDataTypeConversionException}.
+     *
+     * @param value 值
+     * @param convertType 转换类型
+     * @return {@code Object} 类型的结果
+     * @throws UnsupportedDataTypeConversionException 命中方法体中的异常分支
+     */
     private static Object convertDateValue(final Date value, final Class<?> convertType) {
         switch (convertType.getName()) {
             case "java.sql.Date":
@@ -273,6 +332,12 @@ public final class ResultSetUtils {
         }
     }
     
+    /**
+     * 值 属于 {@code Boolean}时返回 {@code value}.
+     *
+     * @param value 值
+     * @return {@code Object} 类型的结果
+     */
     private static Object convertBooleanValue(final Object value) {
         if (value instanceof Boolean) {
             return value;
@@ -286,10 +351,11 @@ public final class ResultSetUtils {
     }
     
     /**
+     * 满足 {@code LocalTime.class == convertType}时返回 {@code value}。
      * Convert an internal SQL TIME value to its requested JDBC representation.
      *
-     * @param value SQL TIME value
-     * @param convertType requested Java type
+     * @param value 值 (SQL TIME value)
+     * @param convertType 转换类型 (requested Java type)
      * @return converted value
      * @throws SQLFeatureNotSupportedException SQL feature not supported exception
      */
@@ -310,9 +376,10 @@ public final class ResultSetUtils {
     }
     
     /**
+     * 校验失败的分支使用 {@code UnsupportedDataTypeConversionException} 说明失败原因。
      * Convert object to BigDecimal.
      *
-     * @param value current db object
+     * @param value 值 (current db object)
      * @param needScale need scale
      * @param scale scale size
      * @return big decimal

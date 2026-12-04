@@ -21,11 +21,17 @@ import org.apache.shardingsphere.authority.model.ShardingSpherePrivileges;
 import org.apache.shardingsphere.infra.annotation.HighFrequencyInvocation;
 
 /**
+ * 由 {@link AllPermittedPrivilegeProvider#build} 构造。调用方可通过 {@link ShardingSpherePrivileges} 的契约使用该实现。
  * All permitted privileges.
  */
 @HighFrequencyInvocation
 public final class AllPermittedPrivileges implements ShardingSpherePrivileges {
     
+    /**
+     * 此实现对 {@code hasPrivileges} 的判断固定为 {@code true}.
+     *
+     * @see ShardingSpherePrivileges#hasPrivileges
+     */
     @Override
     public boolean hasPrivileges(final String database) {
         return true;

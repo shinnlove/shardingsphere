@@ -25,6 +25,7 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #findUnusedShadowAlgorithm} 可进入影子库的处理逻辑。
  * Unused algorithm finder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

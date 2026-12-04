@@ -25,6 +25,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
+ * 保存 {@code MaskTableRule} 的 YAML 配置形态。可在 {@link org.apache.shardingsphere.mask.yaml.swapper.rule.YamlMaskTableRuleConfigurationSwapper#swapToYamlConfiguration} 查看构造位置。
  * Mask table rule configuration for YAML.
  */
 @Getter

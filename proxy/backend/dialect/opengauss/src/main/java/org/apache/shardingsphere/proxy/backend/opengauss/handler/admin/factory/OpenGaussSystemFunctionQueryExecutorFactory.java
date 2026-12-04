@@ -31,15 +31,17 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
+ * 从 {@link #newInstance} 可进入Proxy 后端执行的处理逻辑。
  * System function query executor factory for openGauss.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class OpenGaussSystemFunctionQueryExecutorFactory {
     
     /**
+     * 本方法包含 {@link OpenGaussSelectVersionExecutor}、{@link OpenGaussSelectPasswordDeadlineExecutor}、{@link OpenGaussSelectPasswordNotifyTimeExecutor} 的构造逻辑。
      * Create new instance of system function query executor.
      *
-     * @param sqlStatementContext select statement context
+     * @param sqlStatementContext 已绑定的语句上下文 (select statement context)
      * @return created instance
      */
     public static Optional<DatabaseAdminExecutor> newInstance(final SelectStatementContext sqlStatementContext) {

@@ -21,15 +21,26 @@ import org.apache.shardingsphere.data.pipeline.core.consistencycheck.table.Table
 import org.apache.shardingsphere.infra.spi.type.typed.plugin.PluginTypeAndClassMapper;
 
 /**
+ * 通过 {@link PluginTypeAndClassMapper} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "MIGRATION_CHECK"}。
  * Migration check algorithm type and class mapper.
  */
 public final class MigrationCheckAlgorithmTypeAndClassMapper implements PluginTypeAndClassMapper {
     
+    /**
+     * 返回固定值 {@code TableDataConsistencyChecker.class}.
+     *
+     * @see PluginTypeAndClassMapper#getPluginClass
+     */
     @Override
     public Class<TableDataConsistencyChecker> getPluginClass() {
         return TableDataConsistencyChecker.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code "MIGRATION_CHECK"}.
+     *
+     * @see PluginTypeAndClassMapper#getType
+     */
     @Override
     public String getType() {
         return "MIGRATION_CHECK";

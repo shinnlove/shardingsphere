@@ -30,10 +30,14 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
+ * 通过 {@link RuleConfigurationToDistSQLConverter} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code ShadowRuleConfiguration.class}。
  * Shadow rule configuration to DistSQL converter.
  */
 public final class ShadowRuleConfigurationToDistSQLConverter implements RuleConfigurationToDistSQLConverter<ShadowRuleConfiguration> {
     
+    /**
+     * 此方法实现 {@link RuleConfigurationToDistSQLConverter#convert} 定义的契约.
+     */
     @Override
     public String convert(final ShadowRuleConfiguration ruleConfig) {
         return ruleConfig.getDataSources().isEmpty() ? "" : ShadowConvertDistSQLConstants.CREATE_SHADOW_RULE + convertShadowDataSources(ruleConfig) + DistSQLConstants.SEMI;
@@ -43,6 +47,13 @@ public final class ShadowRuleConfigurationToDistSQLConverter implements RuleConf
         return ruleConfig.getDataSources().stream().map(each -> convertShadowDataSource(each, ruleConfig)).collect(Collectors.joining(DistSQLConstants.COMMA));
     }
     
+    /**
+     * 上层入口见 {@link #convertShadowDataSources}.
+     *
+     * @param dataSourceConfig 数据源配置
+     * @param ruleConfig 规则配置
+     * @return {@code String} 类型的结果
+     */
     private String convertShadowDataSource(final ShadowDataSourceConfiguration dataSourceConfig, final ShadowRuleConfiguration ruleConfig) {
         String shadowTables = convertShadowTables(dataSourceConfig.getName(), ruleConfig.getTables(), ruleConfig.getShadowAlgorithms());
         return String.format(ShadowConvertDistSQLConstants.SHADOW_DATA_SOURCE,
@@ -54,6 +65,14 @@ public final class ShadowRuleConfigurationToDistSQLConverter implements RuleConf
                 .map(entry -> convertShadowTable(entry.getKey(), entry.getValue(), algorithmConfigs)).collect(Collectors.joining(DistSQLConstants.COMMA + System.lineSeparator()));
     }
     
+    /**
+     * 上层入口见 {@link #convertShadowTables}.
+     *
+     * @param shadowTableName shadow table name
+     * @param shadowTableConfig shadow table config
+     * @param algorithmConfigs algorithm configs
+     * @return {@code String} 类型的结果
+     */
     private String convertShadowTable(final String shadowTableName, final ShadowTableConfiguration shadowTableConfig, final Map<String, AlgorithmConfiguration> algorithmConfigs) {
         String shadowTableTypes = convertShadowTableTypes(shadowTableConfig.getShadowAlgorithmNames(), algorithmConfigs);
         return String.format(ShadowConvertDistSQLConstants.SHADOW_TABLE, shadowTableName, shadowTableTypes);
@@ -63,6 +82,11 @@ public final class ShadowRuleConfigurationToDistSQLConverter implements RuleConf
         return shadowAlgorithmNames.stream().map(each -> AlgorithmDistSQLConverter.getAlgorithmType(algorithmConfigs.get(each))).collect(Collectors.joining(DistSQLConstants.COMMA + ' '));
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShadowRuleConfiguration.class}.
+     *
+     * @see RuleConfigurationToDistSQLConverter#getType
+     */
     @Override
     public Class<ShadowRuleConfiguration> getType() {
         return ShadowRuleConfiguration.class;

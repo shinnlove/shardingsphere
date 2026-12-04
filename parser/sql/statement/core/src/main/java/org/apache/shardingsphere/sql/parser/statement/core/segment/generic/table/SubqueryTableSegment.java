@@ -31,14 +31,17 @@ import java.util.LinkedList;
 import java.util.Optional;
 
 /**
+ * 在语法树中表示 {@code SUBQUERY TABLE} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Subquery table segment.
  */
 @RequiredArgsConstructor
 @Getter
 public final class SubqueryTableSegment implements TableSegment {
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     private final SubquerySegment subquery;
@@ -51,17 +54,28 @@ public final class SubqueryTableSegment implements TableSegment {
     @Setter
     private PivotSegment pivot;
     
+    /**
+     * 取得别名名称.
+     *
+     * @see org.apache.shardingsphere.sql.parser.statement.core.segment.generic.AliasAvailable#getAliasName
+     */
     @Override
     public Optional<String> getAliasName() {
         return null == alias ? Optional.empty() : Optional.ofNullable(alias.getIdentifier().getValue());
     }
     
+    /**
+     * 使用 Optional 表示查找结果.底层值为空时返回 Optional.empty().
+     *
+     * @see org.apache.shardingsphere.sql.parser.statement.core.segment.generic.AliasAvailable#getAlias
+     */
     @Override
     public Optional<IdentifierValue> getAlias() {
         return Optional.ofNullable(alias).map(AliasSegment::getIdentifier);
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get pivot segment.
      *
      * @return pivot segment
@@ -70,17 +84,28 @@ public final class SubqueryTableSegment implements TableSegment {
         return Optional.ofNullable(pivot);
     }
     
+    /**
+     * 返回片段起始位置.
+     *
+     * @see org.apache.shardingsphere.sql.parser.statement.core.segment.SQLSegment#getStartIndex
+     */
     @Override
     public int getStartIndex() {
         return startIndex;
     }
     
+    /**
+     * 返回片段末尾在原始文本中的位置.
+     *
+     * @see org.apache.shardingsphere.sql.parser.statement.core.segment.SQLSegment#getStopIndex
+     */
     @Override
     public int getStopIndex() {
         return null == alias ? stopIndex : alias.getStopIndex();
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get alias segment.
      *
      * @return alias segment

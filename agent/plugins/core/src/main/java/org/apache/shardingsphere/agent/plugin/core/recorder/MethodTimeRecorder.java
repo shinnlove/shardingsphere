@@ -25,6 +25,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * Agent 插件中的{@code MethodTimeRecorder}，保存{@code adviceClass}。
  * Method time recorder.
  */
 @RequiredArgsConstructor
@@ -58,6 +59,12 @@ public final class MethodTimeRecorder {
         }
     }
     
+    /**
+     * 取得键.
+     *
+     * @param method 方法
+     * @return 键
+     */
     private String getKey(final TargetAdviceMethod method) {
         return String.format("%s@%s", adviceClass.getName(), method.getName());
     }

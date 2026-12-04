@@ -20,15 +20,26 @@ package org.apache.shardingsphere.timeservice.type.database.provider.dialect;
 import org.apache.shardingsphere.timeservice.type.database.provider.TimestampLoadingSQLProvider;
 
 /**
+ * 通过 {@link TimestampLoadingSQLProvider} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "Oracle"}。
  * Timestamp loading SQL provider for Oracle.
  */
 public final class OracleTimestampLoadingSQLProvider implements TimestampLoadingSQLProvider {
     
+    /**
+     * 返回固定值 {@code "SELECT sysdate FROM DUAL"}.
+     *
+     * @see TimestampLoadingSQLProvider#getTimestampLoadingSQL
+     */
     @Override
     public String getTimestampLoadingSQL() {
         return "SELECT sysdate FROM DUAL";
     }
     
+    /**
+     * 适用的数据库方言为 {@code "Oracle"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "Oracle";

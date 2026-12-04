@@ -29,6 +29,7 @@ import org.apache.shardingsphere.mode.spi.repository.PersistRepository;
 import org.apache.shardingsphere.mode.state.StatePersistService;
 
 /**
+ * 运行模式与元数据治理中的{@code PersistServiceFacade}，保存持久化仓库、{@code metaDataFacade}、{@code stateService}。
  * Persist service facade.
  */
 @Getter
@@ -44,6 +45,13 @@ public final class PersistServiceFacade implements AutoCloseable {
     
     private final ModePersistServiceFacade modeFacade;
     
+    /**
+     * 初始化 {@code metaDataFacade}，由 {@code MetaDataPersistFacade} 承担该对象内的相应职责.
+     *
+     * @param repository 持久化仓库
+     * @param modeConfig 运行模式配置
+     * @param metaDataContextManager meta data context manager
+     */
     public PersistServiceFacade(final PersistRepository repository, final ModeConfiguration modeConfig, final MetaDataContextManager metaDataContextManager) {
         this.repository = repository;
         metaDataFacade = new MetaDataPersistFacade(repository);
@@ -52,6 +60,9 @@ public final class PersistServiceFacade implements AutoCloseable {
         modeFacade = TypedSPILoader.getService(ModePersistServiceFacadeBuilder.class, modeConfig.getType()).build(metaDataContextManager, repository);
     }
     
+    /**
+     * 对 {@code modeFacade} 执行关闭资源操作.
+     */
     @Override
     public void close() {
         modeFacade.close();

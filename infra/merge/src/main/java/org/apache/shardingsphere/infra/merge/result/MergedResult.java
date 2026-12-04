@@ -23,11 +23,13 @@ import java.sql.SQLException;
 import java.util.Calendar;
 
 /**
+ * 定义 结果归并中的扩展契约。可从实现 {@link org.apache.shardingsphere.infra.merge.result.impl.memory.MemoryMergedResult} 进入具体处理。
  * Merged result after merge engine.
  */
 public interface MergedResult {
     
     /**
+     * 推进结果游标，返回是否存在下一行。
      * Iterate next data.
      *
      * @return has next data
@@ -36,10 +38,11 @@ public interface MergedResult {
     boolean next() throws SQLException;
     
     /**
+     * 取得值。
      * Get data value.
      *
-     * @param columnIndex column index
-     * @param type class type of data value
+     * @param columnIndex 列下标 (column index)
+     * @param type 类型 (class type of data value)
      * @return data value
      * @throws SQLException SQL exception
      */
@@ -67,9 +70,10 @@ public interface MergedResult {
     InputStream getInputStream(int columnIndex, String type) throws SQLException;
     
     /**
+     * 取得字符流。
      * Get CharacterStream.
      *
-     * @param columnIndex column index
+     * @param columnIndex 列下标 (column index)
      * @return Reader
      * @throws SQLException SQL exception
      */

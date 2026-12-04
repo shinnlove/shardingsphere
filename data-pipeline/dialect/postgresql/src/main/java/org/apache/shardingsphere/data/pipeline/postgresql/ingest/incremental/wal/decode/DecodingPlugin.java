@@ -22,6 +22,7 @@ import org.apache.shardingsphere.data.pipeline.postgresql.ingest.incremental.wal
 import java.nio.ByteBuffer;
 
 /**
+ * 定义 数据管道中的扩展契约。可从实现 {@link TestDecodingPlugin} 进入具体处理。
  * Logical replication decoding plugin.
  */
 public interface DecodingPlugin {

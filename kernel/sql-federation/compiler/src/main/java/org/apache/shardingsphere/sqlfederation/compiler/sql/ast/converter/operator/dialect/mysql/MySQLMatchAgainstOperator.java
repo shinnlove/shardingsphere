@@ -38,6 +38,7 @@ import org.apache.calcite.util.Util;
 import java.util.List;
 
 /**
+ * 从 {@link #unparse} 可进入联邦查询的处理逻辑。
  * MySQL match against operator.
  */
 public final class MySQLMatchAgainstOperator extends SqlFunction {
@@ -55,6 +56,12 @@ public final class MySQLMatchAgainstOperator extends SqlFunction {
         writer.endList(frame);
     }
     
+    /**
+     * 写入参数列表.
+     *
+     * @param writer writer
+     * @param call call
+     */
     private void writeParameters(final SqlWriter writer, final SqlCall call) {
         writer.sep("(");
         List<SqlNode> operandList = call.getOperandList();
@@ -74,11 +81,17 @@ public final class MySQLMatchAgainstOperator extends SqlFunction {
         writer.sep(")");
     }
     
+    /**
+     * 取 {@code SqlOperandCountRanges.any} 的返回值作为本次调用结果.
+     */
     @Override
     public SqlOperandCountRange getOperandCountRange() {
         return SqlOperandCountRanges.any();
     }
     
+    /**
+     * 从 {@code SqlSyntax.SPECIAL} 取得结果.
+     */
     @Override
     public SqlSyntax getSyntax() {
         return SqlSyntax.SPECIAL;

@@ -23,12 +23,14 @@ import java.util.Collection;
 import java.util.Properties;
 
 /**
+ * 定义 数据管道中的{@code CDCSinkCreationContext} 契约。
  * Metadata and properties required to create a CDC sink.
  * Transport implementations may extend this contract with their required session context.
  */
 public interface CDCSinkCreationContext {
     
     /**
+     * 取得数据库。
      * Get source database metadata.
      *
      * @return source database
@@ -36,6 +38,7 @@ public interface CDCSinkCreationContext {
     ShardingSphereDatabase getDatabase();
     
     /**
+     * 取得Schema参与语句的表名集合。
      * Get source schema and table expressions.
      *
      * @return schema and table expressions
@@ -43,6 +46,7 @@ public interface CDCSinkCreationContext {
     Collection<String> getSchemaTableNames();
     
     /**
+     * 取得属性集合。
      * Get properties of the sink configuration.
      *
      * @return sink properties

@@ -33,16 +33,18 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 /**
+ * 从 {@link #check} 可进入物理 SQL 执行的处理逻辑。
  * Push down SQL execution check engine.
  */
 @HighFrequencyInvocation
 public final class PushDownSQLExecutionCheckEngine {
     
     /**
+     * 满足 {@code executionUnits.size() < 2}时提前结束本次处理。
      * Check ordinary push down execution after routing and before backend execution.
      *
-     * @param database database
-     * @param executionContext execution context outside SQL Federation
+     * @param database 数据库 (database)
+     * @param executionContext 下推执行上下文 (execution context outside SQL Federation)
      * @throws SQLException SQL exception
      */
     public void check(final ShardingSphereDatabase database, final ExecutionContext executionContext) throws SQLException {
@@ -57,6 +59,14 @@ public final class PushDownSQLExecutionCheckEngine {
         }
     }
     
+    /**
+     * 检查存储类型集合.
+     *
+     * @param database 数据库
+     * @param executionUnits 待执行的物理 SQL 单元
+     * @param exceptionSupplier exception supplier
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void checkStorageTypes(final ShardingSphereDatabase database, final Collection<ExecutionUnit> executionUnits, final Supplier<SQLException> exceptionSupplier) throws SQLException {
         Map<String, StorageUnit> storageUnits = database.getResourceMetaData().getStorageUnits();
         String storageType = storageUnits.get(executionUnits.iterator().next().getDataSourceName()).getStorageType().getType();

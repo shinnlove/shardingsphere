@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import java.sql.DatabaseMetaData;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.support.database.metadata.jdbc.MCPJdbcMetadataLoader#queryColumnMetadata} 构造。
  * MCP column metadata.
  */
 @RequiredArgsConstructor
@@ -42,6 +43,7 @@ public final class MCPColumnMetadata {
     private final Nullability nullability;
     
     /**
+     * 枚举 MCP 服务中的{@code Nullability} 取值。
      * JDBC column nullability.
      */
     @RequiredArgsConstructor
@@ -57,6 +59,7 @@ public final class MCPColumnMetadata {
         private final String value;
         
         /**
+         * 满足 {@code DatabaseMetaData.columnNullable == jdbcValue}时返回 {@code NULLABLE}。
          * Create nullability from JDBC metadata value.
          *
          * @param jdbcValue JDBC metadata value

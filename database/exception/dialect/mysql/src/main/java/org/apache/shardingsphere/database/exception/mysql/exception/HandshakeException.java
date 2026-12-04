@@ -20,6 +20,7 @@ package org.apache.shardingsphere.database.exception.mysql.exception;
 import org.apache.shardingsphere.database.exception.core.exception.SQLDialectException;
 
 /**
+ * 报告 {@code Handshake} 错误。
  * Handshake exception.
  */
 public final class HandshakeException extends SQLDialectException {

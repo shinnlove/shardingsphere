@@ -24,6 +24,7 @@ import org.apache.shardingsphere.infra.metadata.identifier.DatabaseIdentifierCon
 import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.IdentifierValue;
 
 /**
+ * 枚举 列加密中的{@code EncryptDerivedColumnSuffix} 取值。
  * Encrypt derived column suffix.
  */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)

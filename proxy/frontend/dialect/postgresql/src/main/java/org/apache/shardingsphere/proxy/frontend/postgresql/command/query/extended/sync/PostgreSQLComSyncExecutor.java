@@ -27,13 +27,18 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.frontend.postgresql.command.PostgreSQLCommandExecutorFactory#getCommandExecutor} 构造。调用方可通过 {@link CommandExecutor} 的契约使用该实现。
  * Command sync executor for PostgreSQL.
  */
 @RequiredArgsConstructor
 public final class PostgreSQLComSyncExecutor implements CommandExecutor {
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
+    /**
+     * 此方法实现 {@link CommandExecutor#execute} 定义的契约.
+     */
     @Override
     public Collection<DatabasePacket> execute() {
         return Collections.singleton(connectionSession.getTransactionStatus().isInTransaction() ? PostgreSQLReadyForQueryPacket.IN_TRANSACTION : PostgreSQLReadyForQueryPacket.NOT_IN_TRANSACTION);

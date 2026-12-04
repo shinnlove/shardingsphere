@@ -28,6 +28,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.SQLStatemen
 import java.sql.SQLException;
 
 /**
+ * 定义 运行模式与元数据治理中的扩展契约。可从实现 {@link org.apache.shardingsphere.mode.metadata.refresher.pushdown.type.view.DropViewPushDownMetaDataRefresher} 进入具体处理。
  * Push down meta data refresher.
  *
  * @param <T> type of SQL statement
@@ -50,6 +51,11 @@ public interface PushDownMetaDataRefresher<T extends SQLStatement> extends Typed
     void refresh(MetaDataManagerPersistService metaDataManagerPersistService, ShardingSphereDatabase database, String logicDataSourceName, String schemaName,
                  DatabaseType databaseType, T sqlStatement, ConfigurationProperties props) throws SQLException;
     
+    /**
+     * 取得类型.
+     *
+     * @see TypedSPI#getType
+     */
     @Override
     Class<T> getType();
 }

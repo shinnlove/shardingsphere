@@ -23,6 +23,7 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentLinkedDeque;
 
 /**
+ * {@code InstanceStateContext}，保存{@code currentState}。
  * Instance state context.
  */
 public final class InstanceStateContext {
@@ -30,9 +31,10 @@ public final class InstanceStateContext {
     private final Deque<InstanceState> currentState = new ConcurrentLinkedDeque<>(Collections.singleton(InstanceState.OK));
     
     /**
+     * 将调用交给 {@code currentState.push}。
      * Switch state.
      *
-     * @param state state to be switched
+     * @param state 状态 (state to be switched)
      */
     public void switchState(final InstanceState state) {
         currentState.push(state);
@@ -49,11 +51,15 @@ public final class InstanceStateContext {
         }
     }
     
+    /**
+     * 将调用交给 {@code currentState.pop}.
+     */
     private void recoverState() {
         currentState.pop();
     }
     
     /**
+     * 返回值取自 {@code orElse} 的调用结果，类型为 {@code InstanceState}.
      * Get current state.
      *
      * @return current state

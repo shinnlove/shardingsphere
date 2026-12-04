@@ -25,20 +25,34 @@ import org.apache.shardingsphere.single.rule.SingleRule;
 import java.util.Optional;
 
 /**
+ * 通过 {@link MetaDataReviseEntry} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code SingleRule.class}。
  * Single meta data revise entry.
  */
 public final class SingleMetaDataReviseEntry implements MetaDataReviseEntry<SingleRule> {
     
+    /**
+     * 此方法实现 {@link MetaDataReviseEntry#getConstraintReviser} 定义的契约.
+     */
     @Override
     public Optional<SingleConstraintReviser> getConstraintReviser(final SingleRule rule, final String tableName) {
         return Optional.of(new SingleConstraintReviser());
     }
     
+    /**
+     * 排序值为 {@code SingleOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return SingleOrder.ORDER;
     }
     
+    /**
+     * 匹配的目标类型为 {@code SingleRule.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<SingleRule> getTypeClass() {
         return SingleRule.class;

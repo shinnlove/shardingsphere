@@ -27,6 +27,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 从 {@link #setStringBinaryProtocolValue} 可进入数据库线协议的处理逻辑。
  * Binary protocol value factory for Firebird.
  * TODO Add handle for timezones and EX
  */
@@ -52,6 +53,9 @@ public final class FirebirdBinaryProtocolValueFactory {
         setBlobBinaryProtocolValue();
     }
     
+    /**
+     * 对 {@code BINARY_PROTOCOL_VALUES} 执行写入键值映射操作.
+     */
     private static void setStringBinaryProtocolValue() {
         FirebirdStringBinaryProtocolValue binaryProtocolValue = new FirebirdStringBinaryProtocolValue();
         BINARY_PROTOCOL_VALUES.put(FirebirdBinaryColumnType.VARYING, binaryProtocolValue);
@@ -60,11 +64,17 @@ public final class FirebirdBinaryProtocolValueFactory {
         BINARY_PROTOCOL_VALUES.put(FirebirdBinaryColumnType.LEGACY_TEXT, binaryProtocolValue);
     }
     
+    /**
+     * 对 {@code BINARY_PROTOCOL_VALUES} 执行写入键值映射操作.
+     */
     private static void setInt16BinaryProtocolValue() {
         FirebirdInt16BinaryProtocolValue binaryProtocolValue = new FirebirdInt16BinaryProtocolValue();
         BINARY_PROTOCOL_VALUES.put(FirebirdBinaryColumnType.INT128, binaryProtocolValue);
     }
     
+    /**
+     * 对 {@code BINARY_PROTOCOL_VALUES} 执行写入键值映射操作.
+     */
     private static void setInt8BinaryProtocolValue() {
         FirebirdInt8BinaryProtocolValue binaryProtocolValue = new FirebirdInt8BinaryProtocolValue();
         BINARY_PROTOCOL_VALUES.put(FirebirdBinaryColumnType.INT64, binaryProtocolValue);
@@ -73,6 +83,9 @@ public final class FirebirdBinaryProtocolValueFactory {
         BINARY_PROTOCOL_VALUES.put(FirebirdBinaryColumnType.DEC34, binaryProtocolValue);
     }
     
+    /**
+     * 对 {@code BINARY_PROTOCOL_VALUES} 执行写入键值映射操作.
+     */
     private static void setInt4BinaryProtocolValue() {
         FirebirdInt4BinaryProtocolValue binaryProtocolValue = new FirebirdInt4BinaryProtocolValue();
         BINARY_PROTOCOL_VALUES.put(FirebirdBinaryColumnType.LONG, binaryProtocolValue);
@@ -80,61 +93,92 @@ public final class FirebirdBinaryProtocolValueFactory {
         BINARY_PROTOCOL_VALUES.put(FirebirdBinaryColumnType.QUAD, binaryProtocolValue);
     }
     
+    /**
+     * 对 {@code BINARY_PROTOCOL_VALUES} 执行写入键值映射操作.
+     */
     private static void setInt2BinaryProtocolValue() {
         FirebirdInt2BinaryProtocolValue binaryProtocolValue = new FirebirdInt2BinaryProtocolValue();
         BINARY_PROTOCOL_VALUES.put(FirebirdBinaryColumnType.SHORT, binaryProtocolValue);
     }
     
+    /**
+     * 对 {@code BINARY_PROTOCOL_VALUES} 执行写入键值映射操作.
+     */
     private static void setBooleanBinaryProtocolValue() {
         FirebirdBooleanBinaryProtocolValue binaryProtocolValue = new FirebirdBooleanBinaryProtocolValue();
         BINARY_PROTOCOL_VALUES.put(FirebirdBinaryColumnType.BOOLEAN, binaryProtocolValue);
     }
     
+    /**
+     * 对 {@code BINARY_PROTOCOL_VALUES} 执行写入键值映射操作.
+     */
     private static void setDoubleBinaryProtocolValue() {
         FirebirdDoubleBinaryProtocolValue binaryProtocolValue = new FirebirdDoubleBinaryProtocolValue();
         BINARY_PROTOCOL_VALUES.put(FirebirdBinaryColumnType.DOUBLE, binaryProtocolValue);
     }
     
+    /**
+     * 对 {@code BINARY_PROTOCOL_VALUES} 执行写入键值映射操作.
+     */
     private static void setFloatBinaryProtocolValue() {
         FirebirdFloatBinaryProtocolValue binaryProtocolValue = new FirebirdFloatBinaryProtocolValue();
         BINARY_PROTOCOL_VALUES.put(FirebirdBinaryColumnType.FLOAT, binaryProtocolValue);
         BINARY_PROTOCOL_VALUES.put(FirebirdBinaryColumnType.D_FLOAT, binaryProtocolValue);
     }
     
+    /**
+     * 对 {@code BINARY_PROTOCOL_VALUES} 执行写入键值映射操作.
+     */
     private static void setDateBinaryProtocolValue() {
         FirebirdDateBinaryProtocolValue binaryProtocolValue = new FirebirdDateBinaryProtocolValue();
         BINARY_PROTOCOL_VALUES.put(FirebirdBinaryColumnType.DATE, binaryProtocolValue);
     }
     
+    /**
+     * 对 {@code BINARY_PROTOCOL_VALUES} 执行写入键值映射操作.
+     */
     private static void setTimeBinaryProtocolValue() {
         FirebirdTimeBinaryProtocolValue binaryProtocolValue = new FirebirdTimeBinaryProtocolValue();
         BINARY_PROTOCOL_VALUES.put(FirebirdBinaryColumnType.TIME, binaryProtocolValue);
     }
     
+    /**
+     * 对 {@code BINARY_PROTOCOL_VALUES} 执行写入键值映射操作.
+     */
     private static void setTimestampBinaryProtocolValue() {
         FirebirdTimestampBinaryProtocolValue binaryProtocolValue = new FirebirdTimestampBinaryProtocolValue();
         BINARY_PROTOCOL_VALUES.put(FirebirdBinaryColumnType.TIMESTAMP, binaryProtocolValue);
     }
     
+    /**
+     * 对 {@code BINARY_PROTOCOL_VALUES} 执行写入键值映射操作.
+     */
     private static void setTimestampTZBinaryProtocolValue() {
         FirebirdTimestampTZBinaryProtocolValue binaryProtocolValue = new FirebirdTimestampTZBinaryProtocolValue();
         BINARY_PROTOCOL_VALUES.put(FirebirdBinaryColumnType.TIMESTAMP_TZ, binaryProtocolValue);
     }
     
+    /**
+     * 对 {@code BINARY_PROTOCOL_VALUES} 执行写入键值映射操作.
+     */
     private static void setNullBinaryProtocolValue() {
         FirebirdNullBinaryProtocolValue binaryProtocolValue = new FirebirdNullBinaryProtocolValue();
         BINARY_PROTOCOL_VALUES.put(FirebirdBinaryColumnType.NULL, binaryProtocolValue);
     }
     
+    /**
+     * 对 {@code BINARY_PROTOCOL_VALUES} 执行写入键值映射操作.
+     */
     private static void setBlobBinaryProtocolValue() {
         FirebirdBlobBinaryProtocolValue binaryProtocolValue = new FirebirdBlobBinaryProtocolValue();
         BINARY_PROTOCOL_VALUES.put(FirebirdBinaryColumnType.BLOB, binaryProtocolValue);
     }
     
     /**
+     * 取得二进制协议值。
      * Get binary protocol value.
      *
-     * @param binaryColumnType binary column type
+     * @param binaryColumnType 二进制列类型 (binary column type)
      * @return binary protocol value
      */
     public static FirebirdBinaryProtocolValue getBinaryProtocolValue(final BinaryColumnType binaryColumnType) {

@@ -30,6 +30,7 @@ import java.sql.SQLException;
 import java.util.Optional;
 
 /**
+ * 由 {@link MaskDQLResultDecorator#decorate} 构造。调用方可通过 {@link DecoratorMergedResult} 的契约使用该实现。
  * Merged result for mask.
  */
 public final class MaskMergedResult extends DecoratorMergedResult {
@@ -40,6 +41,14 @@ public final class MaskMergedResult extends DecoratorMergedResult {
     
     private final SelectStatementContext selectStatementContext;
     
+    /**
+     * 构造时同时保存数据库与元数据.
+     *
+     * @param database 数据库
+     * @param metaData 元数据
+     * @param selectStatementContext 选择语句上下文
+     * @param mergedResult 归并后的结果游标
+     */
     public MaskMergedResult(final ShardingSphereDatabase database, final ShardingSphereMetaData metaData, final SelectStatementContext selectStatementContext, final MergedResult mergedResult) {
         super(mergedResult);
         this.database = database;
@@ -47,6 +56,11 @@ public final class MaskMergedResult extends DecoratorMergedResult {
         this.selectStatementContext = selectStatementContext;
     }
     
+    /**
+     * 取得值.
+     *
+     * @see DecoratorMergedResult#getValue
+     */
     @SuppressWarnings({"rawtypes", "unchecked"})
     @Override
     public Object getValue(final int columnIndex, final Class<?> type) throws SQLException {

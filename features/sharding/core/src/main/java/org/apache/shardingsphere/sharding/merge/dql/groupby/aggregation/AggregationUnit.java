@@ -20,6 +20,7 @@ package org.apache.shardingsphere.sharding.merge.dql.groupby.aggregation;
 import java.util.List;
 
 /**
+ * 定义 数据分片中的扩展契约。可从实现 {@link BitXorAggregationUnit} 进入具体处理。
  * Aggregation unit interface.
  */
 public interface AggregationUnit {
@@ -32,6 +33,7 @@ public interface AggregationUnit {
     void merge(List<Comparable<?>> values);
     
     /**
+     * 取得结果。
      * Get aggregation result.
      *
      * @return aggregation result

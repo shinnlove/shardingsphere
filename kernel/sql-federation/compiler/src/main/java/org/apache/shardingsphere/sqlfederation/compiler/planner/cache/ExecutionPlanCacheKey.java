@@ -27,6 +27,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
+ * 联邦查询中的{@code ExecutionPlanCacheKey}，保存SQL、语法解析得到的语句对象、{@code sqlStatementCompiler}。
  * Execution plan cache key.
  */
 @RequiredArgsConstructor

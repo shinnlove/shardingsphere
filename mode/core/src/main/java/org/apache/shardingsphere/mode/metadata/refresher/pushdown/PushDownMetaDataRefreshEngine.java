@@ -50,6 +50,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 运行模式与元数据治理中的{@code PushDownMetaDataRefreshEngine}，保存已绑定的语句上下文。
  * Push down meta data refresh engine.
  */
 @RequiredArgsConstructor
@@ -60,6 +61,7 @@ public final class PushDownMetaDataRefreshEngine {
             CreateSchemaStatement.class, AlterSchemaStatement.class, DropSchemaStatement.class,
             CreateTableStatement.class, AlterTableStatement.class, DropTableStatement.class, RenameTableStatement.class));
     
+    /** 已绑定的语句上下文.  */
     private final SQLStatementContext sqlStatementContext;
     
     /**
@@ -72,12 +74,13 @@ public final class PushDownMetaDataRefreshEngine {
     }
     
     /**
+     * 满足 {@code !refresher.isPresent()}时提前结束本次处理。
      * Refresh push down meta data.
      *
      * @param metaDataManagerPersistService meta data manager persist service
-     * @param database database
-     * @param props configuration properties
-     * @param routeUnits route units
+     * @param database 数据库 (database)
+     * @param props 配置属性 (configuration properties)
+     * @param routeUnits 路由单元集合 (route units)
      * @throws SQLException SQL exception
      */
     @SuppressWarnings("unchecked")
@@ -95,6 +98,12 @@ public final class PushDownMetaDataRefreshEngine {
                 logicDataSourceNames.isEmpty() ? null : logicDataSourceNames.iterator().next(), schemaName, databaseType, sqlStatementContext.getSqlStatement(), props);
     }
     
+    /**
+     * 上层入口见 {@link #refresh}.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     @SuppressWarnings("rawtypes")
     private Optional<PushDownMetaDataRefresher> findPushDownMetaDataRefresher(final SQLStatementContext sqlStatementContext) {
         Optional<PushDownMetaDataRefresher> refresher = TypedSPILoader.findService(PushDownMetaDataRefresher.class, sqlStatementContext.getSqlStatement().getClass());

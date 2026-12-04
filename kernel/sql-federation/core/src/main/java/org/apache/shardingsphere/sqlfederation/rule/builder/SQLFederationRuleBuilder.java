@@ -28,20 +28,36 @@ import org.apache.shardingsphere.sqlfederation.rule.SQLFederationRule;
 import java.util.Collection;
 
 /**
+ * 通过 {@link GlobalRuleBuilder} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code SQLFederationRuleConfiguration.class}。
  * SQL federation rule builder.
  */
 public final class SQLFederationRuleBuilder implements GlobalRuleBuilder<SQLFederationRuleConfiguration> {
     
+    /**
+     * 创建 {@link SQLFederationRule} 作为返回值.
+     *
+     * @see GlobalRuleBuilder#build
+     */
     @Override
     public GlobalRule build(final SQLFederationRuleConfiguration ruleConfig, final Collection<ShardingSphereDatabase> databases, final ConfigurationProperties props) {
         return new SQLFederationRule(ruleConfig, databases);
     }
     
+    /**
+     * 排序值为 {@code SQLFederationOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return SQLFederationOrder.ORDER;
     }
     
+    /**
+     * 匹配的目标类型为 {@code SQLFederationRuleConfiguration.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<SQLFederationRuleConfiguration> getTypeClass() {
         return SQLFederationRuleConfiguration.class;

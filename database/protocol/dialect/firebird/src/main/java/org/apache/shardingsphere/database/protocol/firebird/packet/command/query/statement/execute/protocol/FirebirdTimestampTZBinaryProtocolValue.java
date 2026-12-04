@@ -26,15 +26,26 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 
 /**
+ * 由 {@link FirebirdBinaryProtocolValueFactory#setTimestampTZBinaryProtocolValue} 构造。调用方可通过 {@link FirebirdBinaryProtocolValue} 的契约使用该实现。
  * Binary protocol value for timestamp with timezone for Firebird.
  */
 public final class FirebirdTimestampTZBinaryProtocolValue implements FirebirdBinaryProtocolValue {
     
+    /**
+     * 从协议负载解码当前值.
+     *
+     * @see FirebirdBinaryProtocolValue#read
+     */
     @Override
     public Object read(final FirebirdPacketPayload payload) {
         return FirebirdDateTimeUtils.getDateTimeWithOffset(payload.readInt4(), payload.readInt4(), payload.readInt4() & 0xFFFF);
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see FirebirdBinaryProtocolValue#write
+     */
     @Override
     public void write(final FirebirdPacketPayload payload, final Object value) {
         LocalDateTime localDateTime = ((OffsetDateTime) value).atZoneSameInstant(ZoneOffset.UTC).toLocalDateTime();
@@ -43,6 +54,11 @@ public final class FirebirdTimestampTZBinaryProtocolValue implements FirebirdBin
         payload.writeInt4(TimeZoneMapping.getInstance().toTimeZoneId(((OffsetDateTime) value).getOffset()));
     }
     
+    /**
+     * 返回固定值 {@code 12}.
+     *
+     * @see FirebirdBinaryProtocolValue#getLength
+     */
     @Override
     public int getLength(final FirebirdPacketPayload payload) {
         return 12;

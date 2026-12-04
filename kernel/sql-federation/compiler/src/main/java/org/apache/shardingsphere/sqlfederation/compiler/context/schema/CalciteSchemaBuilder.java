@@ -38,15 +38,17 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #build} 可进入联邦查询的处理逻辑。
  * Calcite schema builder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class CalciteSchemaBuilder {
     
     /**
+     * 在处理过程中构造 {@link DatabaseTypeRegistry}。
      * Build.
      *
-     * @param databases databases
+     * @param databases 数据库集合 (databases)
      * @return calcite schema
      */
     public static CalciteSchema build(final Collection<ShardingSphereDatabase> databases) {
@@ -63,14 +65,33 @@ public final class CalciteSchemaBuilder {
         return result;
     }
     
+    /**
+     * 创建 {@link SQLFederationDatabase} 作为返回值.
+     *
+     * @param database 数据库
+     * @return {@code AbstractSchema} 类型的结果
+     */
     private static AbstractSchema buildDatabase(final ShardingSphereDatabase database) {
         return new SQLFederationDatabase(database, database.getProtocolType());
     }
     
+    /**
+     * 创建 {@link SQLFederationSchema} 作为返回值.
+     *
+     * @param schema Schema
+     * @param protocolType 对外使用的数据库协议类型
+     * @return {@code AbstractSchema} 类型的结果
+     */
     private static AbstractSchema buildSchema(final ShardingSphereSchema schema, final DatabaseType protocolType) {
         return new SQLFederationSchema(schema.getName(), schema, protocolType);
     }
     
+    /**
+     * 注册函数.
+     *
+     * @param databases 数据库集合
+     * @param calciteSchema CalciteSchema
+     */
     private static void registerFunction(final Collection<ShardingSphereDatabase> databases, final CalciteSchema calciteSchema) {
         DatabaseType databaseType = databases.isEmpty() ? DatabaseTypeEngine.getDefaultStorageType() : databases.iterator().next().getProtocolType();
         DialectDatabaseMetaData dialectDatabaseMetaData = new DatabaseTypeRegistry(databaseType).getDialectDatabaseMetaData();
@@ -81,12 +102,24 @@ public final class CalciteSchemaBuilder {
         }
     }
     
+    /**
+     * 注册函数.
+     *
+     * @param calciteSchema CalciteSchema
+     * @param databaseType 数据库方言类型
+     */
     private static void registerFunction(final CalciteSchema calciteSchema, final DatabaseType databaseType) {
         for (CalciteSchema each : calciteSchema.getSubSchemaMap().values()) {
             DatabaseTypedSPILoader.findService(DialectSQLFederationFunctionRegister.class, databaseType).ifPresent(optional -> optional.registerFunction(each.plus(), each.getName()));
         }
     }
     
+    /**
+     * 注册函数.
+     *
+     * @param subSchemas sub schemas
+     * @param databaseType 数据库方言类型
+     */
     private static void registerFunction(final Collection<CalciteSchema> subSchemas, final DatabaseType databaseType) {
         for (CalciteSchema each : subSchemas) {
             DatabaseTypedSPILoader.findService(DialectSQLFederationFunctionRegister.class, databaseType).ifPresent(optional -> optional.registerFunction(each.plus(), each.getName()));

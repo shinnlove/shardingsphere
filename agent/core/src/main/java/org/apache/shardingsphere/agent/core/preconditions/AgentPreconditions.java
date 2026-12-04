@@ -21,16 +21,18 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
+ * 从 {@link #checkState} 可进入Agent 插件的处理逻辑。
  * Agent preconditions.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class AgentPreconditions {
     
     /**
+     * 满足 {@code !state}时抛出 {@code IllegalStateException}。
      * Check state.
      *
-     * @param state state
-     * @param errorMessage error message
+     * @param state 状态 (state)
+     * @param errorMessage 错误消息 (error message)
      * @throws IllegalStateException illegal state exception
      */
     public static void checkState(final boolean state, final String errorMessage) {
@@ -40,10 +42,11 @@ public final class AgentPreconditions {
     }
     
     /**
+     * 满足 {@code !condition}时抛出 {@code IllegalArgumentException}。
      * Check argument.
      *
-     * @param condition condition
-     * @param errorMessage error message
+     * @param condition 条件 (condition)
+     * @param errorMessage 错误消息 (error message)
      * @throws IllegalArgumentException illegal argument exception
      */
     public static void checkArgument(final boolean condition, final String errorMessage) {

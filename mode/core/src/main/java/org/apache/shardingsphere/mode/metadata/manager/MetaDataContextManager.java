@@ -31,6 +31,7 @@ import org.apache.shardingsphere.mode.metadata.persist.MetaDataPersistFacade;
 import org.apache.shardingsphere.mode.spi.repository.PersistRepository;
 
 /**
+ * 运行模式与元数据治理中的{@code MetaDataContextManager}，保存{@code metaDataContexts}、计算节点实例上下文、{@code metaDataPersistFacade}。
  * Meta data context manager.
  */
 @Getter
@@ -56,6 +57,13 @@ public class MetaDataContextManager {
     
     private final GlobalConfigurationManager globalConfigurationManager;
     
+    /**
+     * 初始化 {@code metaDataPersistFacade}，由 {@code MetaDataPersistFacade} 承担该对象内的相应职责.
+     *
+     * @param metaDataContexts 元数据上下文集合
+     * @param computeNodeInstanceContext 计算节点实例上下文
+     * @param repository 持久化仓库
+     */
     public MetaDataContextManager(final MetaDataContexts metaDataContexts, final ComputeNodeInstanceContext computeNodeInstanceContext, final PersistRepository repository) {
         this.metaDataContexts = metaDataContexts;
         this.computeNodeInstanceContext = computeNodeInstanceContext;

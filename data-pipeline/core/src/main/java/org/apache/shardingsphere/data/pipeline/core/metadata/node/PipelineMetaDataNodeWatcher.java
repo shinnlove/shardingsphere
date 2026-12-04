@@ -36,6 +36,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
+ * 数据管道中的{@code PipelineMetaDataNodeWatcher}，保存{@code listenerMap}。
  * Pipeline meta data node watcher.
  */
 @Slf4j
@@ -73,9 +74,10 @@ public final class PipelineMetaDataNodeWatcher {
     }
     
     /**
+     * 将调用交给 {@code INSTANCE_MAP.computeIfAbsent}。
      * Initialize for context key.
      *
-     * @param contextKey context key
+     * @param contextKey 上下文键 (context key)
      */
     public static void init(final PipelineContextKey contextKey) {
         INSTANCE_MAP.computeIfAbsent(contextKey, PipelineMetaDataNodeWatcher::new);

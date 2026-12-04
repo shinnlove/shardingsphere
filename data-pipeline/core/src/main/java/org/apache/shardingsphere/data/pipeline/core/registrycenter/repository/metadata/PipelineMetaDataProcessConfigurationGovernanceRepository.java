@@ -22,6 +22,7 @@ import org.apache.shardingsphere.data.pipeline.core.metadata.node.PipelineMetaDa
 import org.apache.shardingsphere.mode.repository.cluster.ClusterPersistRepository;
 
 /**
+ * 数据管道中的{@code PipelineMetaDataProcessConfigurationGovernanceRepository}，保存持久化仓库。
  * Pipeline meta data process configuration governance repository.
  */
 @RequiredArgsConstructor
@@ -30,9 +31,10 @@ public final class PipelineMetaDataProcessConfigurationGovernanceRepository {
     private final ClusterPersistRepository repository;
     
     /**
+     * 将调用交给 {@code repository.persist}。
      * Persist meta data process configuration.
      *
-     * @param jobType job type, nullable
+     * @param jobType 作业类型 (job type, nullable)
      * @param processConfigYamlText process configuration YAML text
      */
     public void persist(final String jobType, final String processConfigYamlText) {

@@ -31,6 +31,7 @@ import java.util.Properties;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
+ * {@code ComputeNodeInstanceContext}，保存{@code instance}、{@code modeConfiguration}、事件总线上下文。
  * Compute node instance context.
  */
 @Getter
@@ -48,6 +49,13 @@ public final class ComputeNodeInstanceContext {
     
     private final ClusterInstanceRegistry clusterInstanceRegistry;
     
+    /**
+     * 初始化 {@code workerIdGenerator}，由 {@code AtomicReference<>} 承担该对象内的相应职责.
+     *
+     * @param instance instance
+     * @param modeConfiguration 模式配置
+     * @param eventBusContext 事件总线上下文
+     */
     public ComputeNodeInstanceContext(final ComputeNodeInstance instance, final ModeConfiguration modeConfiguration, final EventBusContext eventBusContext) {
         this.instance = instance;
         this.modeConfiguration = modeConfiguration;
@@ -66,10 +74,11 @@ public final class ComputeNodeInstanceContext {
     }
     
     /**
+     * 满足 {@code !instanceState.isPresent()}时提前结束本次处理。
      * Update instance status.
      *
      * @param instanceId instance ID
-     * @param status status
+     * @param status 状态 (status)
      */
     public void updateStatus(final String instanceId, final String status) {
         Optional<InstanceState> instanceState = InstanceState.get(status);
@@ -83,10 +92,11 @@ public final class ComputeNodeInstanceContext {
     }
     
     /**
+     * 更新工作节点标识。
      * Update instance worker ID.
      *
      * @param instanceId instance ID
-     * @param workerId worker ID
+     * @param workerId 工作节点标识 (worker ID)
      */
     public void updateWorkerId(final String instanceId, final Integer workerId) {
         if (instance.getMetaData().getId().equals(instanceId)) {
@@ -96,6 +106,7 @@ public final class ComputeNodeInstanceContext {
     }
     
     /**
+     * 取 {@code instance.getWorkerId} 的返回值作为本次调用结果。
      * Get worker ID.
      *
      * @return worker ID
@@ -105,9 +116,10 @@ public final class ComputeNodeInstanceContext {
     }
     
     /**
+     * 生成工作节点标识。
      * Generate worker ID.
      *
-     * @param props properties
+     * @param props 配置属性 (properties)
      * @return worker ID
      */
     public int generateWorkerId(final Properties props) {

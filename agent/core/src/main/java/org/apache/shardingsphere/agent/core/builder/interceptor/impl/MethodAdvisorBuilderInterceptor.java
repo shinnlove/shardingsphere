@@ -31,6 +31,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
+ * 由 {@link org.apache.shardingsphere.agent.core.builder.AgentTransformer#transform} 构造。调用方可通过 {@link AgentBuilderInterceptor} 的契约使用该实现。
  * Method advisor builder interceptor.
  */
 public final class MethodAdvisorBuilderInterceptor implements AgentBuilderInterceptor {
@@ -41,11 +42,21 @@ public final class MethodAdvisorBuilderInterceptor implements AgentBuilderInterc
     
     private final AdviceExecutorFactory adviceExecutorFactory;
     
+    /**
+     * 初始化 {@code adviceExecutorFactory}，由 {@code AdviceExecutorFactory} 承担该对象内的相应职责.
+     *
+     * @param typePointcut type pointcut
+     * @param classLoaderContext class loader context
+     * @param advisorConfig advisor config
+     */
     public MethodAdvisorBuilderInterceptor(final TypeDescription typePointcut, final ClassLoaderContext classLoaderContext, final AdvisorConfiguration advisorConfig) {
         this.typePointcut = typePointcut;
         adviceExecutorFactory = new AdviceExecutorFactory(classLoaderContext, advisorConfig);
     }
     
+    /**
+     * 此方法实现 {@link AgentBuilderInterceptor#intercept} 定义的契约.
+     */
     @Override
     public Builder<?> intercept(final Builder<?> builder) {
         Builder<?> result = builder;

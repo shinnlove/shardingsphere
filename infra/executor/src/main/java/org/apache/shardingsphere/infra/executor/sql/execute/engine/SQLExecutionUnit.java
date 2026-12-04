@@ -20,11 +20,13 @@ package org.apache.shardingsphere.infra.executor.sql.execute.engine;
 import org.apache.shardingsphere.infra.executor.sql.context.ExecutionUnit;
 
 /**
+ * 定义 物理 SQL 执行中的扩展契约。可从实现 {@link org.apache.shardingsphere.infra.executor.sql.execute.engine.raw.RawSQLExecutionUnit} 进入具体处理。
  * SQL execution unit.
  */
 public interface SQLExecutionUnit {
     
     /**
+     * 取得执行单元。
      * Get execution unit.
      *
      * @return execution unit
@@ -32,6 +34,7 @@ public interface SQLExecutionUnit {
     ExecutionUnit getExecutionUnit();
     
     /**
+     * 取得连接模式。
      * Get connection mode.
      *
      * @return connection mode

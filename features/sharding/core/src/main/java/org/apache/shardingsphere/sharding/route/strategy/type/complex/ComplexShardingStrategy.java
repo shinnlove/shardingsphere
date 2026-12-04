@@ -37,6 +37,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.route.strategy.ShardingStrategyFactory#newInstance} 构造。调用方可通过 {@link ShardingStrategy} 的契约使用该实现。
  * Complex sharding strategy.
  */
 @Getter
@@ -46,6 +47,12 @@ public final class ComplexShardingStrategy implements ShardingStrategy {
     
     private final ComplexKeysShardingAlgorithm<?> shardingAlgorithm;
     
+    /**
+     * 初始化 {@code shardingColumns}，由 {@code CaseInsensitiveSet<>} 承担该对象内的相应职责.
+     *
+     * @param shardingColumns 分片各列
+     * @param shardingAlgorithm 执行分片计算的算法
+     */
     public ComplexShardingStrategy(final String shardingColumns, final ComplexKeysShardingAlgorithm<?> shardingAlgorithm) {
         ShardingSpherePreconditions.checkNotNull(shardingColumns, () -> new MissingRequiredShardingConfigurationException("Complex sharding columns"));
         ShardingSpherePreconditions.checkNotNull(shardingAlgorithm, () -> new MissingRequiredShardingConfigurationException("Complex sharding algorithm"));
@@ -54,6 +61,11 @@ public final class ComplexShardingStrategy implements ShardingStrategy {
         this.shardingAlgorithm = shardingAlgorithm;
     }
     
+    /**
+     * 处理 {@code doSharding} 时使用 {@link ComplexKeysShardingValue}.
+     *
+     * @see ShardingStrategy#doSharding
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     @Override
     public Collection<String> doSharding(final Collection<String> availableTargetNames, final Collection<ShardingConditionValue> shardingConditionValues,

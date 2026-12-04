@@ -23,19 +23,23 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.SQLSegment;
 import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.IdentifierValue;
 
 /**
+ * 在语法树中表示 {@code POLICY NAME} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Policy name segment.
  */
 @RequiredArgsConstructor
 @Getter
 public final class PolicyNameSegment implements SQLSegment {
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     private final IdentifierValue identifier;
     
     /**
+     * 取 {@code identifier.getValue} 的返回值作为本次调用结果。
      * Get policy name.
      *
      * @return policy name

@@ -26,10 +26,16 @@ import org.apache.shardingsphere.sql.parser.statement.sqlserver.dcl.user.SQLServ
 import java.util.Optional;
 
 /**
+ * 通过 {@link DialectSQLBindEngine} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "SQLServer"}。
  * SQL bind engine for SQLServer.
  */
 public final class SQLServerSQLBindEngine implements DialectSQLBindEngine {
     
+    /**
+     * 在处理过程中构造 {@link SQLServerDenyUserStatementBinder}.
+     *
+     * @see DialectSQLBindEngine#bind
+     */
     @Override
     public Optional<SQLStatement> bind(final SQLStatement sqlStatement, final SQLStatementBinderContext binderContext) {
         if (sqlStatement instanceof SQLServerDenyUserStatement) {
@@ -38,6 +44,11 @@ public final class SQLServerSQLBindEngine implements DialectSQLBindEngine {
         return Optional.empty();
     }
     
+    /**
+     * 适用的数据库方言为 {@code "SQLServer"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "SQLServer";

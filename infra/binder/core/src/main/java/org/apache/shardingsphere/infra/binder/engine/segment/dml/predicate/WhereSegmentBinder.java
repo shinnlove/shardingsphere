@@ -28,16 +28,18 @@ import org.apache.shardingsphere.infra.binder.engine.statement.SQLStatementBinde
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.predicate.WhereSegment;
 
 /**
+ * 为 {@code WHERE} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Where segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class WhereSegmentBinder {
     
     /**
+     * 创建 {@link WhereSegment} 作为返回值。
      * Bind where segment.
      *
-     * @param segment where segment
-     * @param binderContext SQL statement binder context
+     * @param segment 语句片段 (where segment)
+     * @param binderContext 名称绑定上下文 (SQL statement binder context)
      * @param tableBinderContexts table binder contexts
      * @param outerTableBinderContexts outer table binder contexts
      * @return bound where segment

@@ -25,14 +25,16 @@ import org.apache.shardingsphere.mcp.support.workflow.service.WorkflowSQLUtils;
 import java.util.Locale;
 
 /**
+ * 从 {@link #planStatus} 可进入MCP 服务的处理逻辑。
  * Readwrite-splitting status DistSQL planning service.
  */
 public final class ReadwriteSplittingStatusDistSQLPlanningService {
     
     /**
+     * {@code operation}为空时抛出 {@code MCPInvalidRequestException}。
      * Plan readwrite-splitting storage-unit status artifact.
      *
-     * @param request status workflow request
+     * @param request 请求 (status workflow request)
      * @return rule artifact
      * @throws MCPInvalidRequestException when no status operation can be resolved
      */
@@ -56,6 +58,12 @@ public final class ReadwriteSplittingStatusDistSQLPlanningService {
         return normalizeStatusOperation(request.getTargetStatus());
     }
     
+    /**
+     * 为 {@link #resolveStatusOperation} 计算所需结果，返回路径使用 {@code ""}.
+     *
+     * @param status 状态
+     * @return {@code String} 类型的结果
+     */
     private String normalizeStatusOperation(final String status) {
         String actualStatus = status.trim().toLowerCase(Locale.ENGLISH);
         if ("enable".equals(actualStatus) || "enabled".equals(actualStatus)) {

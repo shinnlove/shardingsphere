@@ -21,6 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.simple.LiteralExpressionSegment;
 
 /**
+ * 扩展 {@link LiteralExpressionSegment}，提供 {@code DerivedLiteralExpressionSegment} 的专用实现。
  * Derived literal expression segment.
  */
 @Getter

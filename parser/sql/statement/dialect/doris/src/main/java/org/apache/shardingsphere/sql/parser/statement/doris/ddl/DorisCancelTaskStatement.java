@@ -22,6 +22,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
+ * 表示 {@code CANCEL TASK} 的语句模型。解析结果中的{@code jobName}、{@code taskId} 由这个节点保存。
  * Cancel task statement for Doris.
  */
 @Getter
@@ -31,6 +32,13 @@ public final class DorisCancelTaskStatement extends DDLStatement {
     
     private final long taskId;
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param jobName 作业名称
+     * @param taskId 任务标识
+     */
     public DorisCancelTaskStatement(final DatabaseType databaseType, final String jobName, final long taskId) {
         super(databaseType);
         this.jobName = jobName;

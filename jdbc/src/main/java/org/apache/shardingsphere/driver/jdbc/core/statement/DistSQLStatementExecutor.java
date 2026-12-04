@@ -38,6 +38,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 
 /**
+ * JDBC 驱动中的{@code DistSQLStatementExecutor}，保存数据库连接、{@code statementManager}、语句。
  * Executes DistSQL from JDBC statements.
  */
 @RequiredArgsConstructor
@@ -49,6 +50,13 @@ final class DistSQLStatementExecutor {
     
     private final Statement statement;
     
+    /**
+     * 在处理过程中构造 {@link DistSQLQueryExecuteEngine}.
+     *
+     * @param queryContext 本次查询的语句、实参及连接上下文
+     * @return JDBC 结果集
+     * @throws SQLException 处理过程中抛出此异常
+     */
     ResultSet executeQuery(final QueryContext queryContext) throws SQLException {
         DistSQLStatement sqlStatement = (DistSQLStatement) queryContext.getSqlStatementContext().getSqlStatement();
         checkTransaction(sqlStatement);
@@ -58,6 +66,12 @@ final class DistSQLStatementExecutor {
         return DistSQLResultSet.create(engine.getColumnNames(), engine.getRows(), statement);
     }
     
+    /**
+     * 在处理过程中构造 {@link DistSQLUpdateExecuteEngine}.
+     *
+     * @param queryContext 本次查询的语句、实参及连接上下文
+     * @throws SQLException 处理过程中抛出此异常
+     */
     void executeUpdate(final QueryContext queryContext) throws SQLException {
         DistSQLStatement sqlStatement = (DistSQLStatement) queryContext.getSqlStatementContext().getSqlStatement();
         checkTransaction(sqlStatement);
@@ -65,6 +79,12 @@ final class DistSQLStatementExecutor {
         new DistSQLUpdateExecuteEngine(sqlStatement, connection.getCurrentDatabaseName(), connection.getContextManager(), createConnectionContext(queryContext)).executeUpdate();
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnsupportedSQLOperationException} 说明失败原因.
+     *
+     * @param queryContext 本次查询的语句、实参及连接上下文
+     * @return 查询
+     */
     boolean isQuery(final QueryContext queryContext) {
         DistSQLStatement sqlStatement = (DistSQLStatement) queryContext.getSqlStatementContext().getSqlStatement();
         checkTransaction(sqlStatement);
@@ -72,6 +92,12 @@ final class DistSQLStatementExecutor {
         return isQuery(sqlStatement);
     }
     
+    /**
+     * 判断是否满足 {@code isQuery} 的条件，具体匹配项见本方法的分支.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 查询
+     */
     private boolean isQuery(final DistSQLStatement sqlStatement) {
         return sqlStatement instanceof RQLStatement || sqlStatement instanceof RULStatement || sqlStatement instanceof QueryableRALStatement;
     }
@@ -80,11 +106,22 @@ final class DistSQLStatementExecutor {
         return sqlStatement instanceof RDLStatement || sqlStatement instanceof RALStatement && !(sqlStatement instanceof QueryableRALStatement);
     }
     
+    /**
+     * 将调用交给 {@code ShardingSpherePreconditions.checkState}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private void checkTransaction(final DistSQLStatement sqlStatement) {
         ShardingSpherePreconditions.checkState(!connection.getDatabaseConnectionManager().getConnectionContext().getTransactionContext().isInTransaction()
                 || isQuery(sqlStatement), () -> new UnsupportedSQLOperationException("Non-query DistSQL is not supported within a transaction"));
     }
     
+    /**
+     * 创建连接上下文.构造过程使用 {@link DistSQLConnectionContext}.
+     *
+     * @param queryContext 本次查询的语句、实参及连接上下文
+     * @return 结果
+     */
     private DistSQLConnectionContext createConnectionContext(final QueryContext queryContext) {
         DistSQLConnectionContext result = new DistSQLConnectionContext(queryContext, connection.getDatabaseConnectionManager().getConnectionSize(),
                 connection.getContextManager().getDatabase(connection.getCurrentDatabaseName()).getProtocolType(), connection.getDatabaseConnectionManager(), statementManager);

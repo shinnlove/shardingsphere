@@ -32,6 +32,7 @@ import java.util.Collections;
 import java.util.Map;
 
 /**
+ * 影子库中的{@code ShadowColumnDataSourceMappingsRetriever}，保存{@code operationType}。
  * Shadow column data source mappings retriever.
  */
 @HighFrequencyInvocation
@@ -40,6 +41,9 @@ public abstract class ShadowColumnDataSourceMappingsRetriever implements ShadowT
     
     private final ShadowOperationType operationType;
     
+    /**
+     * 此方法实现 {@link ShadowTableDataSourceMappingsRetriever#retrieve} 定义的契约.
+     */
     @Override
     public Map<String, String> retrieve(final ShadowRule rule, final Collection<String> shadowTables) {
         for (String each : shadowTables) {
@@ -51,6 +55,14 @@ public abstract class ShadowColumnDataSourceMappingsRetriever implements ShadowT
         return Collections.emptyMap();
     }
     
+    /**
+     * 判断是否满足 {@code isMatchAnyColumnShadowAlgorithms} 的条件，具体匹配项见本方法的分支.
+     *
+     * @param rule 当前规则
+     * @param shadowTable shadow table
+     * @param shadowColumnNames shadow column names
+     * @return 条件满足时返回 true
+     */
     private boolean isMatchAnyColumnShadowAlgorithms(final ShadowRule rule, final String shadowTable, final Collection<String> shadowColumnNames) {
         for (String each : shadowColumnNames) {
             if (isMatchAnyColumnShadowAlgorithms(rule, shadowTable, each)) {
@@ -60,6 +72,14 @@ public abstract class ShadowColumnDataSourceMappingsRetriever implements ShadowT
         return false;
     }
     
+    /**
+     * {@code columnShadowAlgorithms}为空时返回 {@code false}.
+     *
+     * @param rule 当前规则
+     * @param shadowTable shadow table
+     * @param shadowColumn shadow column
+     * @return 条件满足时返回 true
+     */
     private boolean isMatchAnyColumnShadowAlgorithms(final ShadowRule rule, final String shadowTable, final String shadowColumn) {
         Collection<ColumnShadowAlgorithm<Comparable<?>>> columnShadowAlgorithms = rule.getColumnShadowAlgorithms(operationType, shadowTable, shadowColumn);
         if (columnShadowAlgorithms.isEmpty()) {
@@ -73,6 +93,14 @@ public abstract class ShadowColumnDataSourceMappingsRetriever implements ShadowT
         return false;
     }
     
+    /**
+     * 处理 {@code isMatchColumnShadowAlgorithm} 时使用 {@link ShadowCondition}.
+     *
+     * @param shadowTable shadow table
+     * @param algorithms 算法集合
+     * @param condition 条件
+     * @return 条件满足时返回 true
+     */
     private boolean isMatchColumnShadowAlgorithm(final String shadowTable, final Collection<ColumnShadowAlgorithm<Comparable<?>>> algorithms, final ShadowColumnCondition condition) {
         for (ColumnShadowAlgorithm<Comparable<?>> each : algorithms) {
             if (ColumnShadowAlgorithmDeterminer.isShadow(each, new ShadowCondition(shadowTable, operationType, condition))) {

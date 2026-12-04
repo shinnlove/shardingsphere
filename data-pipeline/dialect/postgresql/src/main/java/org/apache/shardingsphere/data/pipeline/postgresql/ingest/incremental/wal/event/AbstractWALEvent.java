@@ -23,6 +23,7 @@ import lombok.ToString;
 import org.apache.shardingsphere.data.pipeline.postgresql.ingest.incremental.wal.decode.BaseLogSequenceNumber;
 
 /**
+ * 数据管道中的{@code AbstractWALEvent}，保存{@code logSequenceNumber}。
  * Abstract WAL event.
  */
 @Getter

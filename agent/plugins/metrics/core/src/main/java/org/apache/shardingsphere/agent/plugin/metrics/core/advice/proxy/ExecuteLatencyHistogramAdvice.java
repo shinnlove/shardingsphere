@@ -31,6 +31,7 @@ import org.apache.shardingsphere.proxy.frontend.command.executor.QueryCommandExe
 import java.util.Collections;
 
 /**
+ * Agent 插件中的{@code ExecuteLatencyHistogramAdvice}，保存配置对象、{@code methodTimeRecorder}。
  * Execute latency histogram advance for ShardingSphere-Proxy.
  */
 public final class ExecuteLatencyHistogramAdvice extends AbstractInstanceMethodAdvice {
@@ -41,6 +42,11 @@ public final class ExecuteLatencyHistogramAdvice extends AbstractInstanceMethodA
     
     private final MethodTimeRecorder methodTimeRecorder = new MethodTimeRecorder(ExecuteLatencyHistogramAdvice.class);
     
+    /**
+     * 在此实现中调用 {@code recordNow}.
+     *
+     * @see org.apache.shardingsphere.agent.api.advice.type.InstanceMethodAdvice#beforeMethod
+     */
     @Override
     public void beforeMethod(final TargetAdviceObject target, final TargetAdviceMethod method, final Object[] args, final String pluginType) {
         if (args[2] instanceof QueryCommandExecutor) {
@@ -48,6 +54,11 @@ public final class ExecuteLatencyHistogramAdvice extends AbstractInstanceMethodA
         }
     }
     
+    /**
+     * 在此实现中调用 {@code observe}.
+     *
+     * @see org.apache.shardingsphere.agent.api.advice.type.InstanceMethodAdvice#afterMethod
+     */
     @Override
     public void afterMethod(final TargetAdviceObject target, final TargetAdviceMethod method, final Object[] args, final Object result, final String pluginType) {
         if (args[2] instanceof QueryCommandExecutor) {

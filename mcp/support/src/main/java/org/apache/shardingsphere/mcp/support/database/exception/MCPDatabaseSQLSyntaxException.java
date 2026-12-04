@@ -22,6 +22,7 @@ import org.apache.shardingsphere.mcp.api.exception.MCPInvalidRequestException;
 import java.sql.SQLException;
 
 /**
+ * 在 MCP 服务 路径上报告 {@code MCPDatabaseSQLSyntax} 错误。
  * MCP database SQL syntax exception.
  */
 public final class MCPDatabaseSQLSyntaxException extends MCPInvalidRequestException {

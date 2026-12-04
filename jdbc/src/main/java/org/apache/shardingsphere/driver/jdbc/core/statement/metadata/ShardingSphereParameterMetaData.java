@@ -22,6 +22,7 @@ import org.apache.shardingsphere.driver.jdbc.unsupported.AbstractUnsupportedOper
 import org.apache.shardingsphere.sql.parser.statement.core.statement.SQLStatement;
 
 /**
+ * JDBC 驱动中的{@code ShardingSphereParameterMetaData}，保存语法解析得到的语句对象。
  * ShardingSphere parameter meta data.
  */
 @RequiredArgsConstructor
@@ -29,6 +30,9 @@ public final class ShardingSphereParameterMetaData extends AbstractUnsupportedOp
     
     private final SQLStatement sqlStatement;
     
+    /**
+     * 取 {@code sqlStatement.getParameterCount} 的返回值作为本次调用结果.
+     */
     @Override
     public int getParameterCount() {
         return sqlStatement.getParameterCount();

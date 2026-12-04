@@ -24,6 +24,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.ddl.property.
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
+ * 表示 {@code ALTER COLOCATE GROUP} 的语句模型。解析结果中的{@code groupName}、{@code properties} 由这个节点保存。
  * Alter colocate group statement for Doris.
  */
 @Getter
@@ -33,6 +34,13 @@ public final class DorisAlterColocateGroupStatement extends DDLStatement {
     
     private final PropertiesSegment properties;
     
+    /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param groupName 分组名称
+     * @param properties 属性集合
+     */
     public DorisAlterColocateGroupStatement(final DatabaseType databaseType, final ColocateGroupSegment groupName, final PropertiesSegment properties) {
         super(databaseType);
         this.groupName = groupName;

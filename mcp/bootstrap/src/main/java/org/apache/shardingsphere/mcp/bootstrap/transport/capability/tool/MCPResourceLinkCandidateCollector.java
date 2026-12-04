@@ -27,6 +27,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+/**
+ * 由 {@link MCPCallToolResultFactory#appendResourceLinks} 构造.
+ */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class MCPResourceLinkCandidateCollector {
     
@@ -42,12 +45,24 @@ final class MCPResourceLinkCandidateCollector {
         return new ResourceLinkCandidates(createLimitedCandidates(uniqueCandidates), uniqueCandidates.size());
     }
     
+    /**
+     * 上层入口见 {@link #collect}.
+     *
+     * @param payload 协议负载
+     * @param candidates candidates
+     */
     private void collectResourceLinkCandidates(final Map<?, ?> payload, final List<OrderedResourceLinkCandidate> candidates) {
         collectResourceLinkFields(payload, candidates);
         collectRecoveryResourceLinkFields(payload, candidates);
         collectItemResourceLinkFields(payload, candidates);
     }
     
+    /**
+     * 由 {@link #collectResourceLinkCandidates} 和 {@link #collectRecoveryResourceLinkFields} 复用该处理步骤.
+     *
+     * @param value 值
+     * @param candidates candidates
+     */
     private void collectResourceLinkFields(final Map<?, ?> value, final List<OrderedResourceLinkCandidate> candidates) {
         collectResourceLinkValue(value.get(MCPPayloadFieldNames.RESOURCES_TO_READ), MCPPayloadFieldNames.RESOURCES_TO_READ, candidates);
         collectResourceLinkValue(value.get(MCPPayloadFieldNames.SELF_RESOURCE), MCPPayloadFieldNames.SELF_RESOURCE, candidates);
@@ -64,6 +79,13 @@ final class MCPResourceLinkCandidateCollector {
         }
     }
     
+    /**
+     * 由 {@link #collectResourceLinkValue} 和 {@link #collectIterableResourceLinkHints} 复用该处理步骤.
+     *
+     * @param value 值
+     * @param sourceField 来源字段
+     * @param candidates candidates
+     */
     private void collectResourceLinkHint(final Map<?, ?> value, final String sourceField, final List<OrderedResourceLinkCandidate> candidates) {
         if (isResourceHint(value)) {
             candidates.add(createCandidate(value, sourceField, candidates.size()));
@@ -85,6 +107,13 @@ final class MCPResourceLinkCandidateCollector {
                 order);
     }
     
+    /**
+     * 上层入口见 {@link #createCandidate}.
+     *
+     * @param value 值
+     * @param sourceField 来源字段
+     * @return {@code String} 类型的结果
+     */
     private String resolveSourceField(final Map<?, ?> value, final String sourceField) {
         String result = Objects.toString(value.get(MCPPayloadFieldNames.SOURCE_FIELD), "");
         return result.isEmpty() ? sourceField : result;
@@ -98,6 +127,12 @@ final class MCPResourceLinkCandidateCollector {
         }
     }
     
+    /**
+     * 上层入口见 {@link #collectResourceLinkCandidates}.
+     *
+     * @param payload 协议负载
+     * @param candidates candidates
+     */
     private void collectRecoveryResourceLinkFields(final Map<?, ?> payload, final List<OrderedResourceLinkCandidate> candidates) {
         Object recovery = payload.get(MCPPayloadFieldNames.RECOVERY);
         if (recovery instanceof Map<?, ?> recoveryPayload) {
@@ -105,6 +140,12 @@ final class MCPResourceLinkCandidateCollector {
         }
     }
     
+    /**
+     * 满足 {@code !(items instanceof Iterable<?> itemValues)}时提前结束本次处理.
+     *
+     * @param payload 协议负载
+     * @param candidates candidates
+     */
     private void collectItemResourceLinkFields(final Map<?, ?> payload, final List<OrderedResourceLinkCandidate> candidates) {
         Object items = payload.get(MCPPayloadFieldNames.ITEMS);
         if (!(items instanceof Iterable<?> itemValues)) {
@@ -122,6 +163,12 @@ final class MCPResourceLinkCandidateCollector {
         return 0 == result ? Integer.compare(left.order(), right.order()) : result;
     }
     
+    /**
+     * 上层入口见 {@link #compareResourceLinkCandidates}.
+     *
+     * @param sourceField 来源字段
+     * @return {@code int} 类型的结果
+     */
     private static int resolveResourceLinkPriority(final String sourceField) {
         if (MCPPayloadFieldNames.RESOURCES_TO_READ.equals(sourceField)) {
             return 0;
@@ -146,6 +193,12 @@ final class MCPResourceLinkCandidateCollector {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #collect}.
+     *
+     * @param candidates candidates
+     * @return 结果
+     */
     private List<ResourceLinkCandidate> createLimitedCandidates(final Map<String, OrderedResourceLinkCandidate> candidates) {
         List<ResourceLinkCandidate> result = new LinkedList<>();
         for (OrderedResourceLinkCandidate each : candidates.values()) {

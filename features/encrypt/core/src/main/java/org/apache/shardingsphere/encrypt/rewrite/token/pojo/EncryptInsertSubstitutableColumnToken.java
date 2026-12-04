@@ -21,6 +21,8 @@ import org.apache.shardingsphere.infra.rewrite.sql.token.common.pojo.Substitutab
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.ExpressionSegment;
 
 /**
+ * 由 {@link org.apache.shardingsphere.encrypt.rewrite.token.generator.insert.EncryptInsertValuesTokenGenerator#generateCipherColumnToken} 构造。调用方可通过 {@link EncryptInsertColumnToken}
+ * 的契约使用该实现。
  * Encrypt substitutable insert column token.
  */
 public final class EncryptInsertSubstitutableColumnToken extends EncryptInsertColumnToken implements Substitutable {

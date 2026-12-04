@@ -29,6 +29,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.Bootstrap#main} 构造。
  * Bootstrap arguments.
  */
 @RequiredArgsConstructor
@@ -41,6 +42,7 @@ public final class BootstrapArguments {
     private final String[] args;
     
     /**
+     * 满足 {@code 0 == args.length}时返回 {@code Optional.empty()}。
      * Get port.
      *
      * @return port
@@ -62,6 +64,7 @@ public final class BootstrapArguments {
     }
     
     /**
+     * 取得配置路径。
      * Get configuration path.
      *
      * @return configuration path
@@ -82,6 +85,7 @@ public final class BootstrapArguments {
     }
     
     /**
+     * 取得监听地址集合。
      * Get bind address list.
      *
      * @return address list
@@ -94,6 +98,7 @@ public final class BootstrapArguments {
     }
     
     /**
+     * 满足 {@code args.length < 3}时返回 {@code Optional.empty()}。
      * Get unix domain socket path.
      *
      * @return socket path
@@ -106,6 +111,13 @@ public final class BootstrapArguments {
         return addresses.stream().filter(address -> !InetAddresses.isInetAddress(address)).filter(this::isValidPath).findFirst();
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalArgumentException} 说明失败原因.
+     *
+     * @param path 路径
+     * @return 条件满足时返回 true
+     * @throws IllegalArgumentException 传入值不符合方法检查的约束
+     */
     private boolean isValidPath(final String path) {
         try {
             Paths.get(path);

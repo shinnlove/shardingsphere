@@ -20,12 +20,18 @@ package org.apache.shardingsphere.data.pipeline.core.exception.job;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 在 数据管道 路径上报告 {@code MissingRequiredTargetDatabase} 错误。
  * Missing required target database exception.
  */
 public final class MissingRequiredTargetDatabaseException extends PipelineJobException {
     
     private static final long serialVersionUID = -1557471818392592482L;
     
+    /**
+     * 以 {@code XOpenSQLState.NOT_FOUND} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param databaseName 逻辑数据库名称
+     */
     public MissingRequiredTargetDatabaseException(final String databaseName) {
         super(XOpenSQLState.NOT_FOUND, 0, String.format("Target database '%s' does not exist.", databaseName));
     }

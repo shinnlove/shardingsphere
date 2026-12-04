@@ -37,6 +37,9 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
+/**
+ * MCP 服务中的{@code MCPCallToolResultFactory}，保存{@code jsonMapper}、{@code outputSchemaValidator}.
+ */
 final class MCPCallToolResultFactory {
     
     private static final int RESOURCE_LINK_LIMIT = 24;
@@ -45,6 +48,13 @@ final class MCPCallToolResultFactory {
     
     private final JsonSchemaValidator outputSchemaValidator = new DefaultJsonSchemaValidator(((JacksonMcpJsonMapper) jsonMapper).getObjectMapper());
     
+    /**
+     * 在处理过程中构造 {@link MCPErrorPayload}.
+     *
+     * @param descriptor 描述符
+     * @param successPayload success payload
+     * @return {@code CallToolResult} 类型的结果
+     */
     CallToolResult create(final MCPToolDescriptor descriptor, final MCPSuccessPayload successPayload) {
         Map<String, Object> payload = successPayload.toPayload();
         if (descriptor.getOutputSchema().isEmpty()) {
@@ -78,6 +88,12 @@ final class MCPCallToolResultFactory {
         }
     }
     
+    /**
+     * 处理 {@code appendResourceLinks} 时使用 {@link MCPResourceLinkCandidateCollector}.
+     *
+     * @param payload 协议负载
+     * @param builder 构建器
+     */
     private void appendResourceLinks(final Map<String, Object> payload, final CallToolResult.Builder builder) {
         MCPResourceLinkCandidateCollector.ResourceLinkCandidates candidates = new MCPResourceLinkCandidateCollector(RESOURCE_LINK_LIMIT).collect(payload);
         int emittedCount = 0;
@@ -108,11 +124,23 @@ final class MCPCallToolResultFactory {
                 .build();
     }
     
+    /**
+     * 上层入口见 {@link #createResourceLink}.
+     *
+     * @param uri uri
+     * @return {@code String} 类型的结果
+     */
     private String resolveResourceLinkName(final String uri) {
         int separatorIndex = uri.lastIndexOf('/');
         return separatorIndex < 0 || separatorIndex == uri.length() - 1 ? uri : uri.substring(separatorIndex + 1);
     }
     
+    /**
+     * 上层入口见 {@link #createResourceLink}.
+     *
+     * @param candidate candidate
+     * @return 结果
+     */
     private Map<String, Object> createResourceLinkMeta(final MCPResourceLinkCandidateCollector.ResourceLinkCandidate candidate) {
         Map<String, Object> result = new LinkedHashMap<>(3, 1F);
         result.put(MCPShardingSphereMetadataKeys.RESOURCE_KIND, candidate.resourceKind());

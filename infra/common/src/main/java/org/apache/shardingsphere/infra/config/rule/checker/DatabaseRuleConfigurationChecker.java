@@ -28,6 +28,7 @@ import java.util.Collections;
 import java.util.Map;
 
 /**
+ * 继承 {@link OrderedSPI}，声明更具体的接口契约。
  * Database rule configuration checker.
  * 
  * @param <T> type of rule configuration
@@ -47,9 +48,10 @@ public interface DatabaseRuleConfigurationChecker<T extends RuleConfiguration> e
     }
     
     /**
+     * 取 {@code Collections.emptyList} 的返回值作为本次调用结果。
      * Get required data source names.
      *
-     * @param ruleConfig rule configuration
+     * @param ruleConfig 规则配置 (rule configuration)
      * @return required data source names
      */
     default Collection<String> getRequiredDataSourceNames(final T ruleConfig) {
@@ -57,9 +59,10 @@ public interface DatabaseRuleConfigurationChecker<T extends RuleConfiguration> e
     }
     
     /**
+     * 取 {@code Collections.emptyList} 的返回值作为本次调用结果。
      * Get table names.
      *
-     * @param ruleConfig rule configuration
+     * @param ruleConfig 规则配置 (rule configuration)
      * @return table names
      */
     default Collection<String> getTableNames(final T ruleConfig) {

@@ -34,6 +34,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.Up
 import java.util.Optional;
 
 /**
+ * 在语法树中表示 {@code VALID} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Valid statement segment.
  */
 @RequiredArgsConstructor
@@ -41,13 +42,16 @@ import java.util.Optional;
 @Setter
 public class ValidStatementSegment implements SQLSegment {
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     private SQLStatement sqlStatement;
     
     /**
+     * 取得创建表。
      * Get create table statement.
      *
      * @return create table statement
@@ -57,6 +61,7 @@ public class ValidStatementSegment implements SQLSegment {
     }
     
     /**
+     * 取得变更表。
      * Get alter table statement.
      *
      * @return alter table statement
@@ -66,6 +71,7 @@ public class ValidStatementSegment implements SQLSegment {
     }
     
     /**
+     * 取得删除表。
      * Get drop table statement.
      *
      * @return drop table statement
@@ -84,6 +90,7 @@ public class ValidStatementSegment implements SQLSegment {
     }
     
     /**
+     * 取得插入。
      * Get insert statement.
      *
      * @return insert statement
@@ -102,6 +109,7 @@ public class ValidStatementSegment implements SQLSegment {
     }
     
     /**
+     * 取得更新。
      * Get update statement.
      *
      * @return update statement
@@ -111,6 +119,7 @@ public class ValidStatementSegment implements SQLSegment {
     }
     
     /**
+     * 取得删除。
      * Get delete statement.
      *
      * @return delete statement
@@ -120,6 +129,7 @@ public class ValidStatementSegment implements SQLSegment {
     }
     
     /**
+     * 取得查询。
      * Get select statement.
      *
      * @return select statement

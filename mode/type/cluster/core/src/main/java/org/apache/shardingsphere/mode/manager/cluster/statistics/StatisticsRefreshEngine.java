@@ -41,6 +41,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mode.manager.cluster.dispatch.handler.global.state.coordinator.TableCoordinatorChangedHandler#handleCreatedOrAltered} 构造。
  * Statistics refresh engine.
  */
 @RequiredArgsConstructor
@@ -95,6 +96,14 @@ public final class StatisticsRefreshEngine {
         }
     }
     
+    /**
+     * 处理 {@code refreshForTable} 时使用 {@link ShardingSphereStatisticsCollector}、{@link StatisticsStorageEngine}.
+     *
+     * @param metaData 元数据
+     * @param database 数据库
+     * @param schemaName Schema 名称
+     * @param table 表
+     */
     private void refreshForTable(final ShardingSphereMetaData metaData, final ShardingSphereDatabase database, final String schemaName, final ShardingSphereTable table) {
         String databaseName = database.getName();
         try {

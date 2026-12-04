@@ -39,12 +39,16 @@ import java.util.LinkedList;
 import java.util.stream.Collectors;
 
 /**
+ * 通过 {@link PushDownMetaDataRefresher} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code CreateTableStatement.class}。
  * Create table push down meta data refresher.
  */
 public final class CreateTablePushDownMetaDataRefresher implements PushDownMetaDataRefresher<CreateTableStatement> {
     
     private final TableMetaDataRefresherLoader metaDataLoader = new TableMetaDataRefresherLoader();
     
+    /**
+     * 此方法实现 {@link PushDownMetaDataRefresher#refresh} 定义的契约.
+     */
     @Override
     public void refresh(final MetaDataManagerPersistService metaDataManagerPersistService, final ShardingSphereDatabase database, final String logicDataSourceName,
                         final String schemaName, final DatabaseType databaseType, final CreateTableStatement sqlStatement, final ConfigurationProperties props) throws SQLException {
@@ -53,6 +57,14 @@ public final class CreateTablePushDownMetaDataRefresher implements PushDownMetaD
         metaDataManagerPersistService.createTable(database, schemaName, loadedTable);
     }
     
+    /**
+     * 处理 {@code createRevisionCandidateSchemas} 时使用 {@link ShardingSphereSchema}、{@link ShardingSphereTable}.
+     *
+     * @param database 数据库
+     * @param schemaName Schema 名称
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 结果
+     */
     private Collection<ShardingSphereSchema> createRevisionCandidateSchemas(final ShardingSphereDatabase database, final String schemaName, final CreateTableStatement sqlStatement) {
         Collection<ShardingSphereIndex> indexes = createRevisionCandidateIndexes(sqlStatement);
         if (indexes.isEmpty()) {
@@ -65,6 +77,12 @@ public final class CreateTablePushDownMetaDataRefresher implements PushDownMetaD
         return result;
     }
     
+    /**
+     * 处理 {@code createRevisionCandidateIndexes} 时使用 {@link ShardingSphereIndex}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 结果
+     */
     private Collection<ShardingSphereIndex> createRevisionCandidateIndexes(final CreateTableStatement sqlStatement) {
         Collection<ShardingSphereIndex> result = new LinkedList<>();
         for (ConstraintDefinitionSegment each : sqlStatement.getConstraintDefinitions()) {
@@ -78,6 +96,11 @@ public final class CreateTablePushDownMetaDataRefresher implements PushDownMetaD
         return result;
     }
     
+    /**
+     * 此实现的类型标识为 {@code CreateTableStatement.class}.
+     *
+     * @see PushDownMetaDataRefresher#getType
+     */
     @Override
     public Class<CreateTableStatement> getType() {
         return CreateTableStatement.class;

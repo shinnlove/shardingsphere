@@ -33,6 +33,7 @@ import java.util.LinkedList;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code YamlMCPCompletionTargetDescriptor}，保存{@code referenceType}、{@code reference}、{@code arguments}。
  * YAML MCP completion target descriptor.
  */
 @Getter

@@ -21,6 +21,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.sql.parser.statement.core.value.literal.LiteralValue;
 
 /**
+ * SQL 解析中的{@code BooleanLiteralValue}，保存值。
  * Boolean literal value.
  */
 @RequiredArgsConstructor
@@ -28,10 +29,20 @@ public final class BooleanLiteralValue implements LiteralValue<Boolean> {
     
     private final boolean value;
     
+    /**
+     * 由 {@code Boolean.parseBoolean(value)} 初始化 {@code value}.
+     *
+     * @param value 值
+     */
     public BooleanLiteralValue(final String value) {
         this.value = Boolean.parseBoolean(value);
     }
     
+    /**
+     * 返回值.
+     *
+     * @see org.apache.shardingsphere.sql.parser.statement.core.value.ValueASTNode#getValue
+     */
     @Override
     public Boolean getValue() {
         return value;

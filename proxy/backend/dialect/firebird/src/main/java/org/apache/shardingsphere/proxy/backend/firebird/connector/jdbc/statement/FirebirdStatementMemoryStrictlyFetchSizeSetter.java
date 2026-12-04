@@ -25,10 +25,14 @@ import java.sql.SQLException;
 import java.sql.Statement;
 
 /**
+ * 通过 {@link StatementMemoryStrictlyFetchSizeSetter} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "Firebird"}。
  * Statement memory strictly fetch size setter for Firebird.
  */
 public final class FirebirdStatementMemoryStrictlyFetchSizeSetter implements StatementMemoryStrictlyFetchSizeSetter {
     
+    /**
+     * 此方法实现 {@link StatementMemoryStrictlyFetchSizeSetter#setFetchSize} 定义的契约.
+     */
     @Override
     public void setFetchSize(final Statement statement) throws SQLException {
         int configuredFetchSize = ProxyContext.getInstance()
@@ -36,6 +40,11 @@ public final class FirebirdStatementMemoryStrictlyFetchSizeSetter implements Sta
         statement.setFetchSize(ConfigurationPropertyKey.PROXY_BACKEND_QUERY_FETCH_SIZE.getDefaultValue().equals(String.valueOf(configuredFetchSize)) ? 1 : configuredFetchSize);
     }
     
+    /**
+     * 适用的数据库方言为 {@code "Firebird"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "Firebird";

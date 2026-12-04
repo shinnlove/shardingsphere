@@ -46,6 +46,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 
 /**
+ * 由 {@link ClusterExportMetaDataGenerator#generatorDatabasesExportData} 构造。
  * Database export metadata generator.
  */
 @RequiredArgsConstructor
@@ -54,6 +55,7 @@ public final class DatabaseExportMetaDataGenerator {
     private final ShardingSphereDatabase database;
     
     /**
+     * 生成YAML格式。
      * Generate YAML format.
      *
      * @return database configuration data of YAML format
@@ -66,10 +68,22 @@ public final class DatabaseExportMetaDataGenerator {
         return result.toString();
     }
     
+    /**
+     * 将调用交给 {@code stringBuilder.append}.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param stringBuilder 字符串构建器
+     */
     private void appendDatabaseName(final String databaseName, final StringBuilder stringBuilder) {
         stringBuilder.append(YamlEngine.marshal(Collections.singletonMap("databaseName", databaseName)));
     }
     
+    /**
+     * 满足 {@code database.getResourceMetaData().getStorageUnits().isEmpty()}时提前结束本次处理.
+     *
+     * @param database 数据库
+     * @param stringBuilder 字符串构建器
+     */
     private void appendDataSourceConfigurations(final ShardingSphereDatabase database, final StringBuilder stringBuilder) {
         if (database.getResourceMetaData().getStorageUnits().isEmpty()) {
             return;
@@ -82,6 +96,12 @@ public final class DatabaseExportMetaDataGenerator {
         stringBuilder.append(marshalDataSources(dataSources));
     }
     
+    /**
+     * 创建数据源配置.
+     *
+     * @param props 配置属性
+     * @return 结果
+     */
     private Map<String, Object> createDataSourceConfiguration(final DataSourcePoolProperties props) {
         Map<String, Object> result = new LinkedHashMap<>(props.getConnectionPropertySynonyms().getStandardProperties().size() + props.getPoolPropertySynonyms().getStandardProperties().size(), 1F);
         for (Entry<String, Object> entry : props.getConnectionPropertySynonyms().getStandardProperties().entrySet()) {
@@ -97,6 +117,12 @@ public final class DatabaseExportMetaDataGenerator {
         return result;
     }
     
+    /**
+     * 处理 {@code marshalDataSources} 时使用 {@link ShardingSphereYamlRepresenter}.
+     *
+     * @param dataSources 数据源集合
+     * @return {@code String} 类型的结果
+     */
     private String marshalDataSources(final Map<String, Map<String, Object>> dataSources) {
         DumperOptions dumperOptions = new DumperOptions();
         dumperOptions.setLineBreak(DumperOptions.LineBreak.getPlatformLineBreak());
@@ -131,6 +157,12 @@ public final class DatabaseExportMetaDataGenerator {
         }
     }
     
+    /**
+     * 规则配置集合为空时提前结束本次处理.
+     *
+     * @param ruleConfigs 规则配置集合
+     * @param stringBuilder 字符串构建器
+     */
     @SuppressWarnings({"rawtypes", "unchecked"})
     private void appendRuleConfigurations(final Collection<RuleConfiguration> ruleConfigs, final StringBuilder stringBuilder) {
         if (ruleConfigs.isEmpty()) {

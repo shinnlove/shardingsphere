@@ -23,6 +23,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.value.literal.Literal
 import java.util.Collection;
 
 /**
+ * SQL 解析中的{@code StringLiteralValue}，保存值。
  * String literal value.
  */
 @Getter
@@ -30,10 +31,20 @@ public final class StringLiteralValue implements LiteralValue<String> {
     
     private final String value;
     
+    /**
+     * 由 {@code value.substring(1, value.length() - 1)} 初始化 {@code value}.
+     *
+     * @param value 值
+     */
     public StringLiteralValue(final String value) {
         this.value = value.substring(1, value.length() - 1);
     }
     
+    /**
+     * 由 {@code result.toString()} 初始化 {@code value}.
+     *
+     * @param stringLiteralValues 字符串字面量值集合
+     */
     public StringLiteralValue(final Collection<StringLiteralValue> stringLiteralValues) {
         StringBuilder result = new StringBuilder();
         for (StringLiteralValue each : stringLiteralValues) {

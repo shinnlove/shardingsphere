@@ -26,6 +26,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 定义 扩展契约。可从实现 {@link org.apache.shardingsphere.infra.metadata.statistics.collector.opengauss.OpenGaussStatisticsCollector} 进入具体处理。
  * Dialect database statistics collector.
  */
 @SingletonSPI

@@ -33,6 +33,7 @@ import java.util.concurrent.CopyOnWriteArraySet;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
+ * 数据管道中的{@code ConsistencyCheckJobItemProgressContext}，保存作业标识、{@code shardingItem}、参与语句的表名集合。
  * Consistency check job item progress context.
  */
 @RequiredArgsConstructor
@@ -40,6 +41,7 @@ import java.util.concurrent.atomic.AtomicLong;
 @Setter
 public final class ConsistencyCheckJobItemProgressContext implements PipelineJobProgressListener {
     
+    /** 作业标识.  */
     private final String jobId;
     
     private final int shardingItem;
@@ -62,6 +64,9 @@ public final class ConsistencyCheckJobItemProgressContext implements PipelineJob
     
     private volatile JobStatus status;
     
+    /**
+     * 此方法实现 {@link PipelineJobProgressListener#onProgressUpdated} 定义的契约.
+     */
     @Override
     public void onProgressUpdated(final PipelineJobUpdateProgress updateProgress) {
         checkedRecordsCount.addAndGet(updateProgress.getProcessedRecordsCount());

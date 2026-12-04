@@ -21,12 +21,20 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.sharding.exception.ShardingSQLException;
 
 /**
+ * 在 数据分片 路径上报告 {@code DuplicateBindingTable} 错误。
  * Duplicate binding table exception.
  */
 public final class DuplicateBindingTableException extends ShardingSQLException {
     
     private static final long serialVersionUID = 5346473347593607812L;
     
+    /**
+     * 以 {@code XOpenSQLState.DUPLICATE} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param logicTable 逻辑表
+     * @param firstGroupName first group name
+     * @param secondGroupName second group name
+     */
     public DuplicateBindingTableException(final String logicTable, final String firstGroupName, final String secondGroupName) {
         super(XOpenSQLState.DUPLICATE, 7, "Logic table '%s' should not appear in more than one binding table group, found in '%s' and '%s'.", logicTable, firstGroupName, secondGroupName);
     }

@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 解析后的 DistSQL 语句节点 {@code ImportDatabaseConfigurationStatement}。解析结果中的{@code filePath} 由这个节点保存。
  * Import database configuration statement.
  */
 @RequiredArgsConstructor

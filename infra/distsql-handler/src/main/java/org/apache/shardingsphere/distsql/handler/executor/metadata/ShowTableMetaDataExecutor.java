@@ -37,6 +37,7 @@ import java.util.LinkedList;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link ShowTableMetaDataStatement} 对应的 DistSQL 管理操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Show table meta data executor.
  */
 @Setter
@@ -44,11 +45,21 @@ public final class ShowTableMetaDataExecutor implements DistSQLQueryExecutor<Sho
     
     private ShardingSphereDatabase database;
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ShowTableMetaDataStatement sqlStatement) {
         return Arrays.asList("database_name", "table_name", "type", "name", "value");
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ShowTableMetaDataStatement sqlStatement, final ContextManager contextManager) {
         return database.findDefaultSchema().map(schema -> sqlStatement.getTableNames().stream()
@@ -56,6 +67,14 @@ public final class ShowTableMetaDataExecutor implements DistSQLQueryExecutor<Sho
                 .orElseGet(Collections::emptyList);
     }
     
+    /**
+     * 构建表数据行.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param schema Schema
+     * @param tableName 表名
+     * @return 结果
+     */
     private Collection<LocalDataQueryResultRow> buildTableRows(final String databaseName, final ShardingSphereSchema schema, final IdentifierValue tableName) {
         Collection<LocalDataQueryResultRow> result = new LinkedList<>();
         ShardingSphereTable table = schema.getTable(tableName);
@@ -64,14 +83,35 @@ public final class ShowTableMetaDataExecutor implements DistSQLQueryExecutor<Sho
         return result;
     }
     
+    /**
+     * 创建 {@link LocalDataQueryResultRow} 作为返回值.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param tableName 表名
+     * @param column 列
+     * @return {@code LocalDataQueryResultRow} 类型的结果
+     */
     private LocalDataQueryResultRow buildColumnRow(final String databaseName, final String tableName, final ShardingSphereColumn column) {
         return new LocalDataQueryResultRow(databaseName, tableName, "COLUMN", column.getName(), column);
     }
     
+    /**
+     * 创建 {@link LocalDataQueryResultRow} 作为返回值.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param tableName 表名
+     * @param index 下标
+     * @return {@code LocalDataQueryResultRow} 类型的结果
+     */
     private LocalDataQueryResultRow buildIndexRow(final String databaseName, final String tableName, final ShardingSphereIndex index) {
         return new LocalDataQueryResultRow(databaseName, tableName, "INDEX", index.getName(), index);
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShowTableMetaDataStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ShowTableMetaDataStatement> getType() {
         return ShowTableMetaDataStatement.class;

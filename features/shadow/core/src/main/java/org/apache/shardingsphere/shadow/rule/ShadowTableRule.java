@@ -30,6 +30,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link ShadowRule#createTableRules} 构造。
  * Shadow table rule.
  */
 @Getter
@@ -54,6 +55,13 @@ public final class ShadowTableRule {
         return shadowAlgorithmNames.stream().filter(each -> shadowAlgorithms.get(each) instanceof HintShadowAlgorithm).collect(Collectors.toList());
     }
     
+    /**
+     * 处理 {@code getColumnShadowAlgorithmRules} 时使用 {@link ShadowAlgorithmNameRule}.
+     *
+     * @param shadowAlgorithmNames shadow algorithm names
+     * @param shadowAlgorithms shadow algorithms
+     * @return 结果
+     */
     private Map<ShadowOperationType, Collection<ShadowAlgorithmNameRule>> getColumnShadowAlgorithmRules(final Collection<String> shadowAlgorithmNames,
                                                                                                         final Map<String, ShadowAlgorithm> shadowAlgorithms) {
         Map<ShadowOperationType, Collection<ShadowAlgorithmNameRule>> result = new EnumMap<>(ShadowOperationType.class);

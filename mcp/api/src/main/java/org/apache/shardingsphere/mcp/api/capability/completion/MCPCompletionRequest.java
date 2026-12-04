@@ -23,6 +23,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code MCPCompletionRequest}，保存{@code descriptor}、{@code argumentName}、{@code contextArguments}。
  * MCP completion request.
  */
 @Getter
@@ -35,11 +36,12 @@ public final class MCPCompletionRequest {
     private final Map<String, String> contextArguments;
     
     /**
+     * 初始化 {@code contextArguments}，由 {@code LinkedHashMap<>} 承担该对象内的相应职责。
      * Create an MCP completion request with a snapshot of the supplied context arguments.
      *
-     * @param descriptor completion target descriptor
-     * @param argumentName argument name
-     * @param contextArguments completion context arguments
+     * @param descriptor 描述符 (completion target descriptor)
+     * @param argumentName 参数名称 (argument name)
+     * @param contextArguments 上下文参数列表 (completion context arguments)
      */
     public MCPCompletionRequest(final MCPCompletionTargetDescriptor descriptor, final String argumentName, final Map<String, String> contextArguments) {
         this.descriptor = descriptor;

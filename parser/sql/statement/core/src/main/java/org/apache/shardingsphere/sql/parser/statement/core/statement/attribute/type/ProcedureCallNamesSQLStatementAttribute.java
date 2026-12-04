@@ -25,6 +25,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.S
 import java.util.Collection;
 
 /**
+ * SQL 解析中的{@code ProcedureCallNamesSQLStatementAttribute}，保存{@code procedureCallNames}。
  * Procedure call names SQL statement attribute.
  */
 @RequiredArgsConstructor

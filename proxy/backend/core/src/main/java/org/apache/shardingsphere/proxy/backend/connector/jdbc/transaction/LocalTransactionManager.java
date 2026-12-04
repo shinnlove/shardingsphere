@@ -27,6 +27,7 @@ import java.util.Iterator;
 import java.util.LinkedList;
 
 /**
+ * Proxy 后端执行中的{@code LocalTransactionManager}，保存后端连接管理器。
  * Local transaction manager.
  */
 @RequiredArgsConstructor
@@ -92,6 +93,12 @@ public final class LocalTransactionManager {
         return result;
     }
     
+    /**
+     * {@code exceptions}为空时提前结束本次处理.
+     *
+     * @param exceptions exceptions
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void throwSQLExceptionIfNecessary(final Collection<SQLException> exceptions) throws SQLException {
         if (exceptions.isEmpty()) {
             return;

@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import java.util.Map;
 
 /**
+ * 由 {@link AuthenticationResultBuilder#finished} 构造。
  * Authentication result.
  */
 @RequiredArgsConstructor

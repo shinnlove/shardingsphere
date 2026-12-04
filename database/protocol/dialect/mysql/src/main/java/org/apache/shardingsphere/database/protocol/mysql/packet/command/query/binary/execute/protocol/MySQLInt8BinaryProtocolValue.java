@@ -23,15 +23,26 @@ import java.math.BigDecimal;
 import java.math.BigInteger;
 
 /**
+ * 由 {@link MySQLBinaryProtocolValueFactory#setInt8BinaryProtocolValue} 构造。调用方可通过 {@link MySQLBinaryProtocolValue} 的契约使用该实现。
  * Binary protocol value for int8 for MySQL.
  */
 public final class MySQLInt8BinaryProtocolValue implements MySQLBinaryProtocolValue {
     
+    /**
+     * 取 {@code payload.readInt8} 的返回值作为本次调用结果.
+     *
+     * @see MySQLBinaryProtocolValue#read
+     */
     @Override
     public Object read(final MySQLPacketPayload payload, final boolean unsigned) {
         return payload.readInt8();
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see MySQLBinaryProtocolValue#write
+     */
     @Override
     public void write(final MySQLPacketPayload payload, final Object value) {
         if (value instanceof BigDecimal) {

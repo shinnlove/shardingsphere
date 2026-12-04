@@ -32,15 +32,17 @@ import java.util.Optional;
 import java.util.stream.IntStream;
 
 /**
+ * 从 {@link #convert} 可进入联邦查询的处理逻辑。
  * Shorthand projection converter. 
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ShorthandProjectionConverter {
     
     /**
+     * 语句片段为空时返回 {@code Optional.empty()}。
      * Convert shorthand projection segment to SQL node.
      *
-     * @param segment shorthand projection segment
+     * @param segment 语句片段 (shorthand projection segment)
      * @return SQL node
      */
     public static Optional<SqlNode> convert(final ShorthandProjectionSegment segment) {
@@ -56,6 +58,12 @@ public final class ShorthandProjectionConverter {
         return Optional.of(SqlIdentifier.star(SqlParserPos.ZERO));
     }
     
+    /**
+     * 添加归属对象名称集合.
+     *
+     * @param names 名称集合
+     * @param owner 限定该名称的对象
+     */
     private static void addOwnerNames(final List<String> names, final OwnerSegment owner) {
         owner.getOwner().ifPresent(optional -> addOwnerNames(names, optional));
         names.add(owner.getIdentifier().getValue());

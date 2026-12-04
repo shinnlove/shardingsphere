@@ -26,6 +26,8 @@ import org.apache.shardingsphere.sharding.rule.ShardingRule;
 import java.util.Map;
 
 /**
+ * 通过 {@link org.apache.shardingsphere.mode.spi.rule.RuleItemConfigurationChangedProcessor} 服务描述文件注册的提供者。注册实现返回的匹配标识为
+ * {@code new RuleChangedItemType("sharding", "sharding_algorithms")}。
  * Sharding algorithm changed processor.
  */
 public final class ShardingAlgorithmChangedProcessor extends AlgorithmChangedProcessor<ShardingRuleConfiguration> {
@@ -34,16 +36,31 @@ public final class ShardingAlgorithmChangedProcessor extends AlgorithmChangedPro
         super(ShardingRule.class);
     }
     
+    /**
+     * 创建 {@link ShardingRuleConfiguration} 作为返回值.
+     *
+     * @see AlgorithmChangedProcessor#createEmptyRuleConfiguration
+     */
     @Override
     protected ShardingRuleConfiguration createEmptyRuleConfiguration() {
         return new ShardingRuleConfiguration();
     }
     
+    /**
+     * 取 {@code currentRuleConfig.getShardingAlgorithms} 的返回值作为本次调用结果.
+     *
+     * @see AlgorithmChangedProcessor#getAlgorithmConfigurations
+     */
     @Override
     protected Map<String, AlgorithmConfiguration> getAlgorithmConfigurations(final ShardingRuleConfiguration currentRuleConfig) {
         return currentRuleConfig.getShardingAlgorithms();
     }
     
+    /**
+     * 创建 {@link RuleChangedItemType} 作为返回值.
+     *
+     * @see org.apache.shardingsphere.mode.spi.rule.RuleItemConfigurationChangedProcessor#getType
+     */
     @Override
     public RuleChangedItemType getType() {
         return new RuleChangedItemType("sharding", "sharding_algorithms");

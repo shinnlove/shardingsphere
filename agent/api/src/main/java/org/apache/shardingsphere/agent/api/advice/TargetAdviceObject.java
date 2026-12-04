@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.agent.api.advice;
 
 /**
+ * 定义 Agent 插件中的{@code TargetAdviceObject} 契约。
  * Wrapper class for target and provides a context to store variables during invocation.
  */
 public interface TargetAdviceObject {

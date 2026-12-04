@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.proxy.frontend.command.executor;
 
 /**
+ * 枚举 Proxy 前端协议中的{@code ResponseType} 取值。
  * Response type.
  */
 public enum ResponseType {

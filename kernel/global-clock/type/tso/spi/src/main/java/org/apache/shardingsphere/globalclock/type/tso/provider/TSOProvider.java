@@ -20,6 +20,7 @@ package org.apache.shardingsphere.globalclock.type.tso.provider;
 import org.apache.shardingsphere.globalclock.provider.GlobalClockProvider;
 
 /**
+ * 继承 {@link GlobalClockProvider}，声明更具体的接口契约。
  * TSO provider.
  */
 public interface TSOProvider extends GlobalClockProvider {

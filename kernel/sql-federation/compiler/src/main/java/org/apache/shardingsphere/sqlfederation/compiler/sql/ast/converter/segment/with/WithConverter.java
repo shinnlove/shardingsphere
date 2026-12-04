@@ -39,6 +39,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #convert} 可进入联邦查询的处理逻辑。
  * With converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -55,6 +56,12 @@ public final class WithConverter {
         return Optional.of(new SqlWith(SqlParserPos.ZERO, convertWithItem(withSegment.getCommonTableExpressions()), sqlNode));
     }
     
+    /**
+     * 将公共表表达式转换为 Calcite 的 SqlWithItem 列表。遇到本分支尚不支持的表达式形式时抛出异常.
+     *
+     * @param commonTableExpressionSegments common table expression segments
+     * @return 结果
+     */
     private static SqlNodeList convertWithItem(final Collection<CommonTableExpressionSegment> commonTableExpressionSegments) {
         SqlNodeList result = new SqlNodeList(SqlParserPos.ZERO);
         for (CommonTableExpressionSegment each : commonTableExpressionSegments) {
@@ -68,6 +75,12 @@ public final class WithConverter {
         return result;
     }
     
+    /**
+     * 创建 {@code SqlNodeList} 作为返回值.
+     *
+     * @param columnSegments 列片段集合
+     * @return {@code SqlNodeList} 类型的结果
+     */
     private static SqlNodeList convertColumns(final Collection<ColumnSegment> columnSegments) {
         return new SqlNodeList(columnSegments.stream().map(ColumnConverter::convert).collect(Collectors.toList()), SqlParserPos.ZERO);
     }

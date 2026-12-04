@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.postgresql.ingest.incremental.wal.decode.TestDecodingPlugin#decode} 构造。调用方可通过 {@link AbstractWALEvent} 的契约使用该实现。
  * Begin TX event.
  */
 @RequiredArgsConstructor

@@ -77,6 +77,7 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 枚举 Proxy 前端协议中的{@code PostgreSQLCommand} 取值。
  * PostgreSQL command.
  *
  * @see <a href="https://www.postgresql.org/docs/13/sql-commands.html">SQL Commands</a>
@@ -138,6 +139,11 @@ public enum PostgreSQLCommand {
     
     private final String tag;
     
+    /**
+     * 由 {@code Arrays.asList(sqlStatementClasses)} 初始化 {@code sqlStatementClasses}.
+     *
+     * @param sqlStatementClasses sql statement classes
+     */
     @SafeVarargs
     PostgreSQLCommand(final Class<? extends SQLStatement>... sqlStatementClasses) {
         this.sqlStatementClasses = Arrays.asList(sqlStatementClasses);
@@ -145,9 +151,10 @@ public enum PostgreSQLCommand {
     }
     
     /**
+     * 取 {@code getPostgreSQLCommand} 的返回值作为本次调用结果。
      * Value of PostgreSQL command via SQL statement class.
      *
-     * @param sqlStatementClass SQL statement class
+     * @param sqlStatementClass 语法解析得到的语句对象类型 (SQL statement class)
      * @return PostgreSQL command
      */
     public static Optional<PostgreSQLCommand> valueOf(final Class<? extends SQLStatement> sqlStatementClass) {
@@ -156,6 +163,12 @@ public enum PostgreSQLCommand {
     
     /*
      * Refer to <a href="https://bugs.openjdk.java.net/browse/JDK-8161372">JDK-8161372</a>.
+     */
+    /**
+     * 上层入口见 {@link #valueOf}.
+     *
+     * @param sqlStatementClass 语法解析得到的语句对象类型
+     * @return 匹配到的值，无匹配时为 Optional.empty()
      */
     private static Optional<PostgreSQLCommand> getPostgreSQLCommand(final Class<? extends SQLStatement> sqlStatementClass) {
         CachedResult result = COMPUTED_STATEMENTS.get(sqlStatementClass);
@@ -171,6 +184,9 @@ public enum PostgreSQLCommand {
         return command.sqlStatementClasses.stream().anyMatch(each -> each.isAssignableFrom(sqlStatementClass));
     }
     
+    /**
+     * Proxy 前端协议中的{@code CachedResult}，保存结果.
+     */
     @RequiredArgsConstructor
     private static final class CachedResult {
         
@@ -178,6 +194,11 @@ public enum PostgreSQLCommand {
         
         private final PostgreSQLCommand result;
         
+        /**
+         * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果.
+         *
+         * @return 匹配到的值，无匹配时为 Optional.empty()
+         */
         private Optional<PostgreSQLCommand> get() {
             return Optional.ofNullable(result);
         }

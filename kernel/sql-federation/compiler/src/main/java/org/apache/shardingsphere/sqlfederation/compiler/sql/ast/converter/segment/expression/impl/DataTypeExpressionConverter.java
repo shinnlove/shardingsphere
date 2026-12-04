@@ -29,6 +29,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.generic.DataT
 import java.util.Objects;
 
 /**
+ * 从 {@link #convert} 可进入联邦查询的处理逻辑。
  * Data type expression converter. 
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

@@ -31,6 +31,7 @@ import java.util.LinkedHashSet;
 import java.util.LinkedList;
 
 /**
+ * 定义解析器输出的语句类别。解析结果中的{@code uniqueParameterIndexes}、{@code parameterMarkers}、{@code variableNames} 由这个节点保存。
  * SQL statement.
  */
 @RequiredArgsConstructor
@@ -50,6 +51,7 @@ public class SQLStatement implements ASTNode {
     private final SQLStatementAttributes attributes = new SQLStatementAttributes();
     
     /**
+     * 取 {@code uniqueParameterIndexes.size} 的返回值作为本次调用结果。
      * Get count of parameters.
      *
      * @return count of parameters

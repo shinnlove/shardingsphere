@@ -20,6 +20,7 @@ package org.apache.shardingsphere.data.pipeline.core.ingest.dumper.incremental;
 import org.apache.shardingsphere.data.pipeline.core.ingest.dumper.Dumper;
 
 /**
+ * 继承 {@link Dumper}，声明更具体的接口契约。
  * Incremental dumper.
  */
 public interface IncrementalDumper extends Dumper {

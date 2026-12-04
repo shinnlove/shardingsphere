@@ -24,6 +24,7 @@ import org.apache.shardingsphere.mcp.support.descriptor.yaml.validator.ValidMCPT
 import javax.validation.constraints.NotNull;
 
 /**
+ * MCP 服务中的{@code YamlMCPToolAnnotations}，保存{@code title}、{@code readOnlyHint}、{@code destructiveHint}。
  * YAML MCP tool annotations.
  */
 @Getter

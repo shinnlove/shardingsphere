@@ -21,12 +21,16 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.sharding.exception.ShardingSQLException;
 
 /**
+ * 在 数据分片 路径上报告 {@code NullShardingValue} 错误。
  * Null sharding value exception.
  */
 public final class NullShardingValueException extends ShardingSQLException {
     
     private static final long serialVersionUID = -6223086772479822057L;
     
+    /**
+     * 以 {@code XOpenSQLState.CHECK_OPTION_VIOLATION} 标记该异常所属的 SQL 错误类别.
+     */
     public NullShardingValueException() {
         super(XOpenSQLState.CHECK_OPTION_VIOLATION, 20, "Sharding value can not be null in SQL statement.");
     }

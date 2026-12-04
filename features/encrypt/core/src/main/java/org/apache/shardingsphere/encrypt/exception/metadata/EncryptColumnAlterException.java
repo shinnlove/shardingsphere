@@ -21,12 +21,21 @@ import org.apache.shardingsphere.encrypt.exception.EncryptSQLException;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 在 列加密 路径上报告 {@code EncryptColumnAlter} 错误。可从 {@link org.apache.shardingsphere.encrypt.rewrite.token.generator.ddl.EncryptAlterTableTokenGenerator#isSameEncryptColumn} 的构造位置查看触发条件
+ * 。
  * Encrypt column alter exception.
  */
 public final class EncryptColumnAlterException extends EncryptSQLException {
     
     private static final long serialVersionUID = -8920381230872401155L;
     
+    /**
+     * 以 {@code XOpenSQLState.CHECK_OPTION_VIOLATION} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param table 表
+     * @param alteredColumn altered column
+     * @param previousColumn previous column
+     */
     public EncryptColumnAlterException(final String table, final String alteredColumn, final String previousColumn) {
         super(XOpenSQLState.CHECK_OPTION_VIOLATION, 10, "Altered column '%s' must use same encrypt algorithm with previous column '%s' in table '%s'.", alteredColumn, previousColumn, table);
     }

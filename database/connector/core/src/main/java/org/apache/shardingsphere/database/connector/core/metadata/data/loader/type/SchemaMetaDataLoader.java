@@ -37,6 +37,7 @@ import java.util.LinkedList;
 import java.util.Map;
 
 /**
+ * 数据库方言适配中的{@code SchemaMetaDataLoader}，保存数据库方言类型、{@code schemaOption}。
  * Schema meta data loader.
  */
 public final class SchemaMetaDataLoader {
@@ -61,6 +62,11 @@ public final class SchemaMetaDataLoader {
     
     private final DialectSchemaOption schemaOption;
     
+    /**
+     * 由 {@code dialectDatabaseMetaData.getSchemaOption()} 初始化 {@code schemaOption}.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public SchemaMetaDataLoader(final DatabaseType databaseType) {
         this.databaseType = databaseType;
         DialectDatabaseMetaData dialectDatabaseMetaData = new DatabaseTypeRegistry(databaseType).getDialectDatabaseMetaData();
@@ -68,10 +74,11 @@ public final class SchemaMetaDataLoader {
     }
     
     /**
+     * 加载Schema参与语句的表名集合。
      * Load schema table names.
      *
-     * @param databaseName database name
-     * @param dataSource data source
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param dataSource 数据源 (data source)
      * @param includedTables included tables
      * @param excludedTables excluded tables
      * @return loaded schema table names
@@ -93,9 +100,10 @@ public final class SchemaMetaDataLoader {
     }
     
     /**
+     * 加载Schema名称集合。
      * Load schema names.
      *
-     * @param connection connection
+     * @param connection 数据库连接 (connection)
      * @return schema names collection
      * @throws SQLException SQL exception
      */
@@ -116,6 +124,16 @@ public final class SchemaMetaDataLoader {
         return result.isEmpty() ? Collections.singletonList(connection.getSchema()) : result;
     }
     
+    /**
+     * 加载参与语句的表名集合.
+     *
+     * @param connection 数据库连接
+     * @param schemaName Schema 名称
+     * @param includedTables included tables
+     * @param excludedTables excluded tables
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Collection<String> loadTableNames(final Connection connection, final String schemaName, final Collection<String> includedTables,
                                               final Collection<String> excludedTables) throws SQLException {
         Collection<String> result = new LinkedHashSet<>();
@@ -135,10 +153,23 @@ public final class SchemaMetaDataLoader {
         return result;
     }
     
+    /**
+     * 最终按 {@code includedTables.contains(WILDCARD) || includedTables.contains(tableName)} 判断.
+     *
+     * @param tableName 表名
+     * @param includedTables included tables
+     * @return 条件满足时返回 true
+     */
     private boolean isIncludedTable(final String tableName, final Collection<String> includedTables) {
         return includedTables.contains(WILDCARD) || includedTables.contains(tableName);
     }
     
+    /**
+     * 最终按 {@code table.contains("$") || table.contains("/") || table.contains("##")} 判断.
+     *
+     * @param table 表
+     * @return 条件满足时返回 true
+     */
     private boolean isSystemTable(final String table) {
         return table.contains("$") || table.contains("/") || table.contains("##");
     }

@@ -25,6 +25,7 @@ import java.util.Collection;
 import java.util.Map;
 
 /**
+ * 影子库中的{@code ShadowRuleSegment}，保存规则名称、来源、{@code shadow}。
  * Shadow rule segment.
  */
 @RequiredArgsConstructor

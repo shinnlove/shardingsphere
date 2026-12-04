@@ -50,6 +50,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link ShardingSphereDatabaseFactory#createWithRevisionCandidateSchemas} 构造。
  * ShardingSphere database.
  */
 @Getter
@@ -83,6 +84,16 @@ public final class ShardingSphereDatabase {
         this(name, protocolType, resourceMetaData, ruleMetaData, schemas, DatabaseIdentifierContextFactory.create(protocolType, resourceMetaData, props));
     }
     
+    /**
+     * 初始化 {@code schemaIndex}，由 {@code IdentifierIndex<>} 承担该对象内的相应职责.
+     *
+     * @param name 名称
+     * @param protocolType 对外使用的数据库协议类型
+     * @param resourceMetaData 存储资源元数据
+     * @param ruleMetaData 规则元数据
+     * @param schemas Schema集合
+     * @param identifierContext 标识符上下文
+     */
     private ShardingSphereDatabase(final String name, final DatabaseType protocolType, final ResourceMetaData resourceMetaData,
                                    final RuleMetaData ruleMetaData, final Collection<ShardingSphereSchema> schemas, final DatabaseIdentifierContext identifierContext) {
         this.name = name;
@@ -97,6 +108,7 @@ public final class ShardingSphereDatabase {
     }
     
     /**
+     * 取 {@code schemaIndex.getAll} 的返回值作为本次调用结果。
      * Get all schemas.
      *
      * @return all schemas
@@ -106,9 +118,10 @@ public final class ShardingSphereDatabase {
     }
     
     /**
+     * 取 {@code schemaIndex.find} 的返回值作为本次调用结果。
      * Find schema.
      *
-     * @param schemaName schema name
+     * @param schemaName Schema 名称 (schema name)
      * @return schema
      */
     private Optional<ShardingSphereSchema> findSchema(final IdentifierValue schemaName) {
@@ -116,9 +129,10 @@ public final class ShardingSphereDatabase {
     }
     
     /**
+     * 检查是否包含Schema。
      * Judge contains schema from database or not.
      *
-     * @param schemaName schema name
+     * @param schemaName Schema 名称 (schema name)
      * @return contains schema from database or not
      */
     public boolean containsSchema(final String schemaName) {
@@ -126,9 +140,10 @@ public final class ShardingSphereDatabase {
     }
     
     /**
+     * 最终按 {@code findSchema(schemaName).isPresent()} 判断。
      * Judge contains schema from database or not.
      *
-     * @param schemaName schema name
+     * @param schemaName Schema 名称 (schema name)
      * @return contains schema from database or not
      */
     public boolean containsSchema(final IdentifierValue schemaName) {
@@ -136,9 +151,10 @@ public final class ShardingSphereDatabase {
     }
     
     /**
+     * 取得Schema。
      * Get schema.
      *
-     * @param schemaName schema name
+     * @param schemaName Schema 名称 (schema name)
      * @return schema
      */
     public ShardingSphereSchema getSchema(final String schemaName) {
@@ -146,9 +162,10 @@ public final class ShardingSphereDatabase {
     }
     
     /**
+     * 取得Schema。
      * Get schema.
      *
-     * @param schemaName schema name
+     * @param schemaName Schema 名称 (schema name)
      * @return schema
      */
     public ShardingSphereSchema getSchema(final IdentifierValue schemaName) {
@@ -156,9 +173,10 @@ public final class ShardingSphereDatabase {
     }
     
     /**
+     * 对 {@code schemaIndex} 执行写入键值映射操作。
      * Add schema.
      *
-     * @param schema schema
+     * @param schema Schema (schema)
      */
     public void addSchema(final ShardingSphereSchema schema) {
         refreshSchemaIdentifierContext(schema);
@@ -166,9 +184,10 @@ public final class ShardingSphereDatabase {
     }
     
     /**
+     * Schema为空时提前结束本次处理。
      * Drop schema.
      *
-     * @param schemaName schema name
+     * @param schemaName Schema 名称 (schema name)
      */
     public void dropSchema(final String schemaName) {
         ShardingSphereSchema schema = getSchema(schemaName);
@@ -179,6 +198,7 @@ public final class ShardingSphereDatabase {
     }
     
     /**
+     * 以 {@code !ruleMetaData.getRules().isEmpty() && !resourceMetaData.getStorageUnits().isEmpty()} 的结果判断当前条件。
      * Judge whether is completed.
      *
      * @return is completed or not
@@ -188,6 +208,7 @@ public final class ShardingSphereDatabase {
     }
     
     /**
+     * 最终按 {@code !resourceMetaData.getStorageUnits().isEmpty()} 判断。
      * Judge whether contains data source.
      *
      * @return contains data source or not
@@ -197,11 +218,12 @@ public final class ShardingSphereDatabase {
     }
     
     /**
+     * 满足 {@code newRuleMetaData == ruleMetaData}时返回 {@code false}。
      * Add data node and publish new rule meta data snapshot.
      *
-     * @param dataSourceName data source name
-     * @param schemaName schema name
-     * @param tableName table name
+     * @param dataSourceName 数据源名称 (data source name)
+     * @param schemaName Schema 名称 (schema name)
+     * @param tableName 表名 (table name)
      * @return whether rule meta data changed
      */
     public synchronized boolean putDataNode(final String dataSourceName, final String schemaName, final String tableName) {
@@ -214,10 +236,11 @@ public final class ShardingSphereDatabase {
     }
     
     /**
+     * 满足 {@code newRuleMetaData == ruleMetaData}时返回 {@code false}。
      * Remove data node and publish new rule meta data snapshot.
      *
-     * @param schemaName schema name
-     * @param tableName table name
+     * @param schemaName Schema 名称 (schema name)
+     * @param tableName 表名 (table name)
      * @return whether rule meta data changed
      */
     public synchronized boolean removeDataNode(final String schemaName, final String tableName) {
@@ -230,6 +253,7 @@ public final class ShardingSphereDatabase {
     }
     
     /**
+     * 处理 {@code reloadRules} 时使用 {@link RuleMetaData}。
      * Reload rules.
      */
     public synchronized void reloadRules() {
@@ -247,9 +271,10 @@ public final class ShardingSphereDatabase {
     }
     
     /**
+     * 校验失败的分支使用 {@code MissingRequiredStorageUnitsException} 说明失败原因。
      * Check storage units existed.
      *
-     * @param storageUnitNames storage unit names
+     * @param storageUnitNames 存储单元名称集合 (storage unit names)
      */
     public void checkStorageUnitsExisted(final Collection<String> storageUnitNames) {
         Collection<String> notExistedDataSources = resourceMetaData.getNotExistedDataSources(storageUnitNames);
@@ -260,9 +285,10 @@ public final class ShardingSphereDatabase {
     }
     
     /**
+     * 刷新标识符上下文。
      * Refresh identifier context.
      *
-     * @param props configuration properties
+     * @param props 配置属性 (configuration properties)
      */
     public synchronized void refreshIdentifierContext(final ConfigurationProperties props) {
         DatabaseIdentifierContextFactory.refresh(identifierContext, protocolType, resourceMetaData, props);
@@ -275,9 +301,10 @@ public final class ShardingSphereDatabase {
     }
     
     /**
+     * 满足 {@code !decorator.isPresent()}时返回 {@code ruleConfig}。
      * Decorate rule configuration.
      *
-     * @param ruleConfig rule configuration
+     * @param ruleConfig 规则配置 (rule configuration)
      * @return decorated rule configuration
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
@@ -291,16 +318,28 @@ public final class ShardingSphereDatabase {
         return decorator.get().decorate(name, dataSources, ruleMetaData.getRules(), ruleConfig);
     }
     
+    /**
+     * 将调用交给 {@code schema.refreshIdentifierContext}.
+     *
+     * @param schema Schema
+     */
     private void refreshSchemaIdentifierContext(final ShardingSphereSchema schema) {
         schema.refreshIdentifierContext(identifierContext);
     }
     
+    /**
+     * 创建Schema映射.
+     *
+     * @param schemas Schema集合
+     * @return 按键组织的结果映射
+     */
     private Map<String, ShardingSphereSchema> createSchemaMap(final Collection<ShardingSphereSchema> schemas) {
         return schemas.stream().collect(Collectors.toMap(ShardingSphereSchema::getName, each -> each, (oldValue, currentValue) -> currentValue,
                 () -> new LinkedHashMap<>(schemas.size(), 1F)));
     }
     
     /**
+     * 取得默认Schema 名称。
      * Get default schema name.
      *
      * @return default schema name
@@ -310,12 +349,18 @@ public final class ShardingSphereDatabase {
         return findSchema(new IdentifierValue(defaultSchemaIdentifier)).map(ShardingSphereSchema::getName).orElse(defaultSchemaIdentifier);
     }
     
+    /**
+     * 取得默认Schema标识符.
+     *
+     * @return 默认Schema标识符
+     */
     private String getDefaultSchemaIdentifier() {
         return new DatabaseTypeRegistry(protocolType).getDialectDatabaseMetaData().getSchemaOption().getDefaultSchema()
                 .orElseGet(() -> identifierContext.normalizeProtocol(IdentifierScope.SCHEMA, new IdentifierValue(name)));
     }
     
     /**
+     * 查找默认Schema。
      * Find default schema.
      *
      * @return default schema

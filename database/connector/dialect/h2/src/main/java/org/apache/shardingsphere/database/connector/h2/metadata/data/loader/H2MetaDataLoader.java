@@ -40,6 +40,7 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 
 /**
+ * 通过 {@link DialectMetaDataLoader} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "H2"}。
  * Meta data loader for H2.
  */
 public final class H2MetaDataLoader implements DialectMetaDataLoader {
@@ -67,6 +68,11 @@ public final class H2MetaDataLoader implements DialectMetaDataLoader {
     
     private static final String VIEW_META_DATA_SQL = "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_CATALOG=? AND TABLE_SCHEMA=? AND TABLE_TYPE='VIEW' AND UPPER(TABLE_NAME) IN (%s)";
     
+    /**
+     * 本方法包含 {@link TableMetaData}、{@link SchemaMetaData} 的构造逻辑.
+     *
+     * @see DialectMetaDataLoader#load
+     */
     @Override
     public Collection<SchemaMetaData> load(final MetaDataLoaderMaterial material) throws SQLException {
         Collection<TableMetaData> tableMetaDataList = new LinkedList<>();
@@ -85,6 +91,16 @@ public final class H2MetaDataLoader implements DialectMetaDataLoader {
         return Collections.singleton(new SchemaMetaData(material.getDefaultSchemaName(), tableMetaDataList));
     }
     
+    /**
+     * 加载列元数据映射.
+     *
+     * @param connection 数据库连接
+     * @param tables 表集合
+     * @param tablePrimaryKeys 表主键键集合
+     * @param tableGenerated 表生成的
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Map<String, Collection<ColumnMetaData>> loadColumnMetaDataMap(final Connection connection, final Collection<String> tables,
                                                                           final Map<String, Collection<String>> tablePrimaryKeys,
                                                                           final Map<String, Map<String, Boolean>> tableGenerated) throws SQLException {
@@ -107,12 +123,27 @@ public final class H2MetaDataLoader implements DialectMetaDataLoader {
         return result;
     }
     
+    /**
+     * 取得表元数据SQL.
+     *
+     * @param tables 表集合
+     * @return 表元数据SQL
+     */
     private String getTableMetaDataSQL(final Collection<String> tables) {
         return tables.isEmpty()
                 ? TABLE_META_DATA_SQL
                 : String.format(TABLE_META_DATA_SQL_IN_TABLES, tables.stream().map(each -> String.format("'%s'", each).toUpperCase()).collect(Collectors.joining(",")));
     }
     
+    /**
+     * 取得列元数据.
+     *
+     * @param resultSet JDBC 结果集
+     * @param primaryKeys 主键键集合
+     * @param tableGenerated 表生成的
+     * @return 列元数据
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private ColumnMetaData getColumnMetaData(final ResultSet resultSet, final Collection<String> primaryKeys, final Map<String, Boolean> tableGenerated) throws SQLException {
         String columnName = resultSet.getString("COLUMN_NAME");
         Integer dataType = DataTypeRegistry.getDataType(getDatabaseType(), resultSet.getString("DATA_TYPE")).orElse(Types.OTHER);
@@ -123,6 +154,14 @@ public final class H2MetaDataLoader implements DialectMetaDataLoader {
         return new ColumnMetaData(columnName, dataType, primaryKey, generated, false, isVisible, false, isNullable);
     }
     
+    /**
+     * 上层入口见 {@link #load}.
+     *
+     * @param connection 数据库连接
+     * @param tableNames 参与语句的表名集合
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Collection<String> loadViewNames(final Connection connection, final Collection<String> tableNames) throws SQLException {
         Collection<String> result = new LinkedList<>();
         try (PreparedStatement preparedStatement = connection.prepareStatement(getViewMetaDataSQL(tableNames))) {
@@ -141,6 +180,14 @@ public final class H2MetaDataLoader implements DialectMetaDataLoader {
         return String.format(VIEW_META_DATA_SQL, tableNames.stream().map(each -> String.format("'%s'", each).toUpperCase()).collect(Collectors.joining(",")));
     }
     
+    /**
+     * 加载索引元数据.
+     *
+     * @param connection 数据库连接
+     * @param tableNames 参与语句的表名集合
+     * @return 按键组织的结果映射
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Map<String, Collection<IndexMetaData>> loadIndexMetaData(final Connection connection, final Collection<String> tableNames) throws SQLException {
         Map<String, Map<String, IndexMetaData>> tableToIndex = new HashMap<>(tableNames.size(), 1F);
         try (PreparedStatement preparedStatement = connection.prepareStatement(getIndexMetaDataSQL(tableNames))) {
@@ -165,16 +212,36 @@ public final class H2MetaDataLoader implements DialectMetaDataLoader {
         return tableToIndex.entrySet().stream().collect(Collectors.toMap(Entry::getKey, entry -> entry.getValue().values()));
     }
     
+    /**
+     * 取得索引元数据SQL.
+     *
+     * @param tableNames 参与语句的表名集合
+     * @return 索引元数据SQL
+     */
     private String getIndexMetaDataSQL(final Collection<String> tableNames) {
         return String.format(INDEX_META_DATA_SQL, tableNames.stream().map(each -> String.format("'%s'", each).toUpperCase()).collect(Collectors.joining(",")));
     }
     
+    /**
+     * 取得主键键列元数据SQL.
+     *
+     * @param tables 表集合
+     * @return 主键键列元数据SQL
+     */
     private String getPrimaryKeyColumnMetaDataSQL(final Collection<String> tables) {
         return tables.isEmpty()
                 ? PRIMARY_KEY_COLUMN_META_DATA_SQL
                 : String.format(PRIMARY_KEY_COLUMN_META_DATA_SQL_IN_TABLES, tables.stream().map(each -> String.format("'%s'", each).toUpperCase()).collect(Collectors.joining(",")));
     }
     
+    /**
+     * 加载表主键键各列.
+     *
+     * @param connection 数据库连接
+     * @param tableNames 参与语句的表名集合
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Map<String, Collection<String>> loadTablePrimaryKeyColumns(final Connection connection, final Collection<String> tableNames) throws SQLException {
         Map<String, Collection<String>> result = new HashMap<>();
         try (PreparedStatement preparedStatement = connection.prepareStatement(getPrimaryKeyColumnMetaDataSQL(tableNames))) {
@@ -191,12 +258,26 @@ public final class H2MetaDataLoader implements DialectMetaDataLoader {
         return result;
     }
     
+    /**
+     * 取得生成的信息SQL.
+     *
+     * @param tables 表集合
+     * @return 生成的信息SQL
+     */
     private String getGeneratedInfoSQL(final Collection<String> tables) {
         return tables.isEmpty()
                 ? GENERATED_INFO_SQL
                 : String.format(GENERATED_INFO_SQL_IN_TABLES, tables.stream().map(each -> String.format("'%s'", each).toUpperCase()).collect(Collectors.joining(",")));
     }
     
+    /**
+     * 加载表生成的.
+     *
+     * @param connection 数据库连接
+     * @param tableNames 参与语句的表名集合
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Map<String, Map<String, Boolean>> loadTableGenerated(final Connection connection, final Collection<String> tableNames) throws SQLException {
         Map<String, Map<String, Boolean>> result = new HashMap<>();
         try (PreparedStatement preparedStatement = connection.prepareStatement(getGeneratedInfoSQL(tableNames))) {
@@ -214,6 +295,11 @@ public final class H2MetaDataLoader implements DialectMetaDataLoader {
         return result;
     }
     
+    /**
+     * 适用的数据库方言为 {@code "H2"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "H2";

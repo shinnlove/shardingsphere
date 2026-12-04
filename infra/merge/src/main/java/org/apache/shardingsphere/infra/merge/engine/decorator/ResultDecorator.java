@@ -23,6 +23,7 @@ import org.apache.shardingsphere.infra.session.query.QueryContext;
 import java.sql.SQLException;
 
 /**
+ * 定义 结果归并中的扩展契约。可从实现 {@link org.apache.shardingsphere.infra.merge.engine.decorator.impl.TransparentResultDecorator} 进入具体处理。
  * Result decorator.
  */
 public interface ResultDecorator {

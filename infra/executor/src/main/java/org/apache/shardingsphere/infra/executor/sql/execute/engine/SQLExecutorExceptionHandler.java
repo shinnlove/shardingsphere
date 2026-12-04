@@ -25,6 +25,7 @@ import org.apache.shardingsphere.infra.exception.generic.UnknownSQLException;
 import java.sql.SQLException;
 
 /**
+ * 从 {@link #setExceptionThrown} 可进入物理 SQL 执行的处理逻辑。
  * SQL executor exception handler.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -34,6 +35,7 @@ public final class SQLExecutorExceptionHandler {
     private static final ThreadLocal<Boolean> IS_EXCEPTION_THROWN = ThreadLocal.withInitial(() -> true);
     
     /**
+     * 将调用交给 {@code IS_EXCEPTION_THROWN.set}。
      * Set throw exception if error occur or not.
      *
      * @param isExceptionThrown throw exception if error occur or not
@@ -43,6 +45,7 @@ public final class SQLExecutorExceptionHandler {
     }
     
     /**
+     * 取 {@code IS_EXCEPTION_THROWN.get} 的返回值作为本次调用结果。
      * Get throw exception if error occur or not.
      *
      * @return throw exception if error occur or not
@@ -52,9 +55,10 @@ public final class SQLExecutorExceptionHandler {
     }
     
     /**
+     * 对 {@code IS_EXCEPTION_THROWN} 执行移除对应条目操作。
      * Handle exception. 
      *
-     * @param exception to be handled exception
+     * @param exception 异常 (to be handled exception)
      * @throws SQLException SQL exception
      */
     public static void handleException(final Exception exception) throws SQLException {

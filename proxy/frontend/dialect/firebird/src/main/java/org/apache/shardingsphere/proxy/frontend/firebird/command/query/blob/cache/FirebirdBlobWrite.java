@@ -22,6 +22,9 @@ import lombok.RequiredArgsConstructor;
 
 import java.io.ByteArrayOutputStream;
 
+/**
+ * 由 {@link FirebirdBlobWriteCache#registerBlob} 构造.
+ */
 @RequiredArgsConstructor
 public final class FirebirdBlobWrite {
     
@@ -40,18 +43,29 @@ public final class FirebirdBlobWrite {
     private boolean closed;
     
     /**
+     * 将调用交给 {@code buffer.write}。
      * Append a BLOB data segment.
      *
-     * @param segment BLOB data segment bytes
+     * @param segment 语句片段 (BLOB data segment bytes)
      */
     public void append(final byte[] segment) {
         buffer.write(segment, 0, segment.length);
     }
     
+    /**
+     * 取 {@code buffer.size} 的返回值作为本次调用结果.
+     *
+     * @return 大小
+     */
     public int getSize() {
         return buffer.size();
     }
     
+    /**
+     * 取 {@code buffer.toByteArray} 的返回值作为本次调用结果.
+     *
+     * @return {@code byte[]} 类型的结果
+     */
     public byte[] getBytes() {
         return buffer.toByteArray();
     }

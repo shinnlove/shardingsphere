@@ -44,6 +44,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 识别 {@code EncryptInsertDerivedColumns} 对应的改写位置，向 SQL 改写上下文提供替换或插入所需的标记。可在
+ * {@link org.apache.shardingsphere.encrypt.rewrite.token.EncryptTokenGenerateBuilder#getSQLTokenGenerators} 查看构造位置。
  * Insert derived columns token generator for encrypt.
  */
 @HighFrequencyInvocation
@@ -55,11 +57,21 @@ public final class EncryptInsertDerivedColumnsTokenGenerator implements Collecti
     
     private List<SQLToken> previousSQLTokens;
     
+    /**
+     * 判定当前语句片段是否需要生成本类负责的改写标记.
+     *
+     * @see org.apache.shardingsphere.infra.rewrite.sql.token.common.generator.SQLTokenGenerator#isGenerateSQLToken
+     */
     @Override
     public boolean isGenerateSQLToken(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext instanceof InsertStatementContext && ((InsertStatementContext) sqlStatementContext).containsInsertColumns();
     }
     
+    /**
+     * 满足 {@code !encryptTable.isPresent()}时返回 {@code Collections.emptyList()}.
+     *
+     * @see CollectionSQLTokenGenerator#generateSQLTokens
+     */
     @Override
     public Collection<SQLToken> generateSQLTokens(final InsertStatementContext insertStatementContext) {
         Optional<EncryptTable> encryptTable = rule.findEncryptTable(insertStatementContext.getSqlStatement().getTable()
@@ -86,6 +98,13 @@ public final class EncryptInsertDerivedColumnsTokenGenerator implements Collecti
         return result;
     }
     
+    /**
+     * 满足 {@code !encryptTable.isEncryptColumn(columnName)}时返回 {@code Collections.emptyList()}.
+     *
+     * @param encryptTable 加密表
+     * @param columnSegment 列片段
+     * @return 结果
+     */
     private List<String> getDerivedColumnNames(final EncryptTable encryptTable, final ColumnSegment columnSegment) {
         String columnName = columnSegment.getIdentifier().getValue();
         if (!encryptTable.isEncryptColumn(columnName)) {
@@ -98,6 +117,15 @@ public final class EncryptInsertDerivedColumnsTokenGenerator implements Collecti
         return result;
     }
     
+    /**
+     * 合并生成的键列.
+     *
+     * @param startIndex 片段起始位置
+     * @param derivedColumnNames derived column names
+     * @param quoteCharacter quote character
+     * @param generatedKeyColumnName 生成的键列名
+     * @return {@code InsertColumnsToken} 类型的结果
+     */
     private InsertColumnsToken mergeGeneratedKeyColumn(final int startIndex, final List<String> derivedColumnNames, final QuoteCharacter quoteCharacter, final String generatedKeyColumnName) {
         Iterator<SQLToken> iterator = previousSQLTokens.iterator();
         SQLToken currentToken = iterator.next();

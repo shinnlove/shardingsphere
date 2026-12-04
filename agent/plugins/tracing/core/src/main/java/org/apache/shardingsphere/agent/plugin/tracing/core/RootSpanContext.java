@@ -22,6 +22,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
+ * 从 {@link #get} 可进入Agent 插件的处理逻辑。
  * Root span context.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -41,9 +42,10 @@ public final class RootSpanContext {
     }
     
     /**
+     * 将调用交给 {@code VALUE.set}。
      * Set root span.
      *
-     * @param value root span
+     * @param value 值 (root span)
      * @param <T> type of span
      */
     public static <T> void set(final T value) {

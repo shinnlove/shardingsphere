@@ -23,6 +23,7 @@ import org.apache.shardingsphere.database.protocol.mysql.packet.MySQLPacket;
 import org.apache.shardingsphere.database.protocol.mysql.payload.MySQLPacketPayload;
 
 /**
+ * 表示 {@code MySQLFieldCount} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * COM_QUERY response field count packet for MySQL.
  */
 @RequiredArgsConstructor
@@ -31,10 +32,20 @@ public final class MySQLFieldCountPacket extends MySQLPacket {
     
     private final int columnCount;
     
+    /**
+     * 按照该协议包的字段顺序从负载读取数据.
+     *
+     * @param payload 协议负载
+     */
     public MySQLFieldCountPacket(final MySQLPacketPayload payload) {
         this(payload.readInt1());
     }
     
+    /**
+     * 将调用交给 {@code payload.writeIntLenenc}.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final MySQLPacketPayload payload) {
         payload.writeIntLenenc(columnCount);

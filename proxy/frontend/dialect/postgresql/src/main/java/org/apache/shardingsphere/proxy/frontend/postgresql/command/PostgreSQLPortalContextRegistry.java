@@ -24,6 +24,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
+ * Proxy 前端协议中的{@code PostgreSQLPortalContextRegistry}，保存{@code portalContexts}。
  * PostgreSQL portal context registry.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -34,6 +35,7 @@ public final class PostgreSQLPortalContextRegistry {
     private final ConcurrentMap<Integer, PortalContext> portalContexts = new ConcurrentHashMap<>(1024);
     
     /**
+     * 返回当前保存的 {@code INSTANCE}。
      * Get instance of PostgreSQL portal context registry.
      *
      * @return instance of PostgreSQL portal context registry.
@@ -43,9 +45,10 @@ public final class PostgreSQLPortalContextRegistry {
     }
     
     /**
+     * 在处理过程中构造 {@link PortalContext}。
      * Get PostgreSQL portal context.
      *
-     * @param connectionId connection id
+     * @param connectionId 连接标识 (connection id)
      * @return PostgreSQL portal context
      */
     public PortalContext get(final int connectionId) {
@@ -57,9 +60,10 @@ public final class PostgreSQLPortalContextRegistry {
     }
     
     /**
+     * 取 {@code portalContexts.remove} 的返回值作为本次调用结果。
      * Remove PostgreSQL portal context.
      *
-     * @param connectionId connection id
+     * @param connectionId 连接标识 (connection id)
      * @return Removed PostgreSQL portal context
      */
     public PortalContext remove(final int connectionId) {

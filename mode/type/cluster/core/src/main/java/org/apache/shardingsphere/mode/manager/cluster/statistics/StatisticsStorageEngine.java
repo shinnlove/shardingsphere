@@ -38,6 +38,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link StatisticsRefreshEngine#refreshForTable} 构造。
  * Statistics storage engine.
  */
 @RequiredArgsConstructor
@@ -54,6 +55,7 @@ public final class StatisticsStorageEngine {
     private final Collection<Map<String, Object>> rowColumnValues;
     
     /**
+     * 处理 {@code storage} 时使用 {@link TableStatistics}、{@link RowStatistics}。
      * Storage.
      */
     public void storage() {
@@ -66,6 +68,11 @@ public final class StatisticsStorageEngine {
         contextManager.getPersistServiceFacade().getMetaDataFacade().getStatisticsService().update(alteredDatabaseStatistics);
     }
     
+    /**
+     * 满足 {@code !currentStatistics.containsDatabaseStatistics(databaseName)}时返回 {@code result}.
+     *
+     * @return 结果
+     */
     private TableStatistics getCurrentTableStatistics() {
         TableStatistics result = new TableStatistics(tableName);
         ShardingSphereStatistics currentStatistics = contextManager.getMetaDataContexts().getStatistics();
@@ -81,6 +88,14 @@ public final class StatisticsStorageEngine {
         return result;
     }
     
+    /**
+     * 处理 {@code createAlteredDatabaseStatistics} 时使用 {@link AlteredDatabaseStatistics}、{@link YamlRowStatisticsSwapper}.
+     *
+     * @param table 表
+     * @param currentTableStatistics current table statistics
+     * @param changedTableStatistics changed table statistics
+     * @return 结果
+     */
     private AlteredDatabaseStatistics createAlteredDatabaseStatistics(final ShardingSphereTable table, final TableStatistics currentTableStatistics, final TableStatistics changedTableStatistics) {
         AlteredDatabaseStatistics result = new AlteredDatabaseStatistics(databaseName, schemaName, tableName);
         Map<String, RowStatistics> tableStatisticsMap = currentTableStatistics.getRows().stream().collect(Collectors.toMap(RowStatistics::getUniqueKey, Function.identity()));

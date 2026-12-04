@@ -26,6 +26,7 @@ import org.apache.shardingsphere.infra.exception.external.sql.vendor.VendorError
 import org.firebirdsql.gds.ISCConstants;
 
 /**
+ * 枚举 {@code FirebirdVendorError} 取值。
  * Firebird vendor error.
  *
  * <p>Kernel {@code ShardingSphereSQLException} types, such as metadata column-not-found errors from the binder, are

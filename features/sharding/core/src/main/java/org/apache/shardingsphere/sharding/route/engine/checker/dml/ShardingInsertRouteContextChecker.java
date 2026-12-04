@@ -42,13 +42,21 @@ import java.util.Collections;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.route.engine.checker.ShardingRouteContextCheckerFactory#getDMLRouteContextChecker} 构造。调用方可通过 {@link ShardingRouteContextChecker}
+ * 的契约使用该实现。
  * Sharding insert route context checker.
  */
 @RequiredArgsConstructor
 public final class ShardingInsertRouteContextChecker implements ShardingRouteContextChecker {
     
+    /** 从 SQL 和参数提取的分片条件.  */
     private final ShardingConditions shardingConditions;
     
+    /**
+     * 处理 {@code check} 时使用 {@link ShardingStandardRouteEngine}.
+     *
+     * @see ShardingRouteContextChecker#check
+     */
     @Override
     public void check(final ShardingRule shardingRule, final QueryContext queryContext,
                       final ShardingSphereDatabase database, final ConfigurationProperties props, final RouteContext routeContext) {

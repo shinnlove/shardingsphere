@@ -26,6 +26,7 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 通过 {@link PrivilegeProvider} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "ALL_PERMITTED"}。
  * All permitted privilege provider.
  *
  * @deprecated Use DatabasePermittedPrivilegeProvider instead.
@@ -33,21 +34,41 @@ import java.util.Collections;
 @Deprecated
 public final class AllPermittedPrivilegeProvider implements PrivilegeProvider {
     
+    /**
+     * 创建 {@link AllPermittedPrivileges} 作为返回值.
+     *
+     * @see PrivilegeProvider#build
+     */
     @Override
     public ShardingSpherePrivileges build(final AuthorityRuleConfiguration ruleConfig, final Grantee grantee) {
         return new AllPermittedPrivileges();
     }
     
+    /**
+     * 此实现的类型标识为 {@code "ALL_PERMITTED"}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#getType
+     */
     @Override
     public String getType() {
         return "ALL_PERMITTED";
     }
     
+    /**
+     * 取 {@code Collections.singleton} 的返回值作为本次调用结果.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#getTypeAliases
+     */
     @Override
     public Collection<Object> getTypeAliases() {
         return Collections.singleton("ALL_PRIVILEGES_PERMITTED");
     }
     
+    /**
+     * 此实现对 {@code isDefault} 的判断固定为 {@code true}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#isDefault
+     */
     @Override
     public boolean isDefault() {
         return true;

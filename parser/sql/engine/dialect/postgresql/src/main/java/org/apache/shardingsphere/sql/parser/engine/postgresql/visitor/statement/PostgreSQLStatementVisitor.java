@@ -277,6 +277,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitParameterMarker} 处理 {@code ParameterMarker} 语法分支。
  * Statement visitor for PostgreSQL.
  */
 @RequiredArgsConstructor
@@ -287,6 +288,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     
     private final Collection<ParameterMarkerSegment> parameterMarkerSegments = new LinkedList<>();
     
+    /**
+     * 访问 {@code ParameterMarker} 语法节点，构造 {@code ParameterMarkerValue}、{@code NumberLiteralValue}.
+     */
     @Override
     public final ASTNode visitParameterMarker(final ParameterMarkerContext ctx) {
         return null == ctx.DOLLAR_()
@@ -294,17 +298,29 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
                 : new ParameterMarkerValue(new NumberLiteralValue(ctx.NUMBER_().getText()).getValue().intValue() - 1, ParameterMarkerType.DOLLAR);
     }
     
+    /**
+     * 访问 {@code NumberLiterals} 语法节点，构造 {@code NumberLiteralValue}.
+     */
     @Override
     public final ASTNode visitNumberLiterals(final NumberLiteralsContext ctx) {
         return new NumberLiteralValue(ctx.NUMBER_().getText().replace("_", ""));
     }
     
+    /**
+     * 访问 {@code Identifier} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public final ASTNode visitIdentifier(final IdentifierContext ctx) {
         UnreservedWordContext unreservedWord = ctx.unreservedWord();
         return null == unreservedWord ? createIdentifierValue(ctx.getText()) : visit(unreservedWord);
     }
     
+    /**
+     * 创建标识符值.
+     *
+     * @param text 文本
+     * @return {@code IdentifierValue} 类型的结果
+     */
     protected final IdentifierValue createIdentifierValue(final String text) {
         boolean unicode = text.regionMatches(true, 0, "U&", 0, 2);
         if (!unicode && !text.startsWith("\"")) {
@@ -319,6 +335,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return IdentifierValue.fromDecodedQuotedName(value);
     }
     
+    /**
+     * 由 {@link #createIdentifierValue} 和 {@link #createStringLiteralValue} 复用该处理步骤.
+     *
+     * @param text 文本
+     * @return {@code char} 类型的结果
+     */
     private char getUnicodeEscapeCharacter(final String text) {
         String literal = concatenateStringLiterals(text);
         String value = literal.substring(1, literal.length() - 1);
@@ -361,6 +383,13 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result.append('\'').toString();
     }
     
+    /**
+     * 为 {@link #concatenateStringLiterals} 计算所需结果，返回路径使用 {@code -1}.
+     *
+     * @param text 文本
+     * @param startIndex 片段起始位置
+     * @return {@code int} 类型的结果
+     */
     private int findNextStringLiteral(final String text, final int startIndex) {
         int result = startIndex;
         while (result < text.length()) {
@@ -405,21 +434,33 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result.toString();
     }
     
+    /**
+     * 访问 {@code UnreservedWord} 语法节点，构造 {@code IdentifierValue}.
+     */
     @Override
     public final ASTNode visitUnreservedWord(final UnreservedWordContext ctx) {
         return new IdentifierValue(ctx.getText());
     }
     
+    /**
+     * 将 {@code SchemaName} 分支交给 {@code visit} 处理.
+     */
     @Override
     public final ASTNode visitSchemaName(final SchemaNameContext ctx) {
         return visit(ctx.identifier());
     }
     
+    /**
+     * 访问 {@code Owner} 语法节点，构造 {@code OwnerSegment}.
+     */
     @Override
     public final ASTNode visitOwner(final OwnerContext ctx) {
         return new OwnerSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (IdentifierValue) visit(ctx.identifier()));
     }
     
+    /**
+     * 访问 {@code TableName} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     */
     @Override
     public final ASTNode visitTableName(final TableNameContext ctx) {
         SimpleTableSegment result = new SimpleTableSegment(new TableNameSegment(ctx.name().getStart().getStartIndex(), ctx.name().getStop().getStopIndex(), (IdentifierValue) visit(ctx.name())));
@@ -430,6 +471,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 访问 {@code ColumnName} 语法节点，构造 {@code ColumnSegment}.
+     */
     @Override
     public final ASTNode visitColumnName(final ColumnNameContext ctx) {
         ColumnSegment result = new ColumnSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (IdentifierValue) visit(ctx.name()));
@@ -440,17 +484,26 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 访问 {@code IndexName} 语法节点，构造 {@code IndexNameSegment}、{@code IndexSegment}.
+     */
     @Override
     public final ASTNode visitIndexName(final IndexNameContext ctx) {
         IndexNameSegment indexName = new IndexNameSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), (IdentifierValue) visit(ctx.identifier()));
         return new IndexSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), indexName);
     }
     
+    /**
+     * 访问 {@code ConstraintName} 语法节点，构造 {@code ConstraintSegment}.
+     */
     @Override
     public final ASTNode visitConstraintName(final ConstraintNameContext ctx) {
         return new ConstraintSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (IdentifierValue) visit(ctx.identifier()));
     }
     
+    /**
+     * 访问 {@code TableNames} 语法节点，构造 {@code CollectionValue}.
+     */
     @Override
     public final ASTNode visitTableNames(final TableNamesContext ctx) {
         CollectionValue<SimpleTableSegment> result = new CollectionValue<>();
@@ -460,6 +513,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 访问 {@code ColumnNames} 语法节点，构造 {@code CollectionValue}.
+     */
     @Override
     public final ASTNode visitColumnNames(final ColumnNamesContext ctx) {
         CollectionValue<ColumnSegment> result = new CollectionValue<>();
@@ -469,6 +525,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 访问 {@code AExpr} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitAExpr(final AExprContext ctx) {
         if (null != ctx.cExpr()) {
@@ -477,6 +536,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return createAExprSegment(ctx).orElseGet(() -> createCommonExpressionSegment(ctx));
     }
     
+    /**
+     * 处理 {@code createAExprSegment} 时使用 {@link TypeCastExpression}、{@link LiteralExpressionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<ASTNode> createAExprSegment(final AExprContext ctx) {
         if (null != ctx.TYPE_CAST_()) {
             return Optional.of(new TypeCastExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), ctx.getText(), (ExpressionSegment) visit(ctx.aExpr(0)), ctx.typeName().getText()));
@@ -513,6 +578,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return findBinaryOperator(ctx).map(optional -> createBinaryOperationSegment(ctx, optional));
     }
     
+    /**
+     * 处理 {@code createQuantifiedPatternMatchingOperationSegment} 时使用 {@link SubqueryExpressionSegment}、{@link SubquerySegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code BinaryOperationExpression} 类型的结果
+     */
     private BinaryOperationExpression createQuantifiedPatternMatchingOperationSegment(final AExprContext ctx) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.aExpr(0));
         ExpressionSegment expression;
@@ -528,6 +599,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return new BinaryOperationExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, operator, getOriginalText(ctx));
     }
     
+    /**
+     * 处理 {@code createQuantifiedComparisonOperationSegment} 时使用 {@link SubquerySegment}、{@link QuantifySubqueryExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code BinaryOperationExpression} 类型的结果
+     */
     private BinaryOperationExpression createQuantifiedComparisonOperationSegment(final AExprContext ctx) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.aExpr(0));
         int quantifyStartIndex = ctx.subType().start.getStartIndex();
@@ -546,6 +623,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return new BinaryOperationExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, getOriginalText(ctx.subqueryOp()), getOriginalText(ctx));
     }
     
+    /**
+     * 创建子查询查询语句.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private SelectStatement createSubquerySelectStatement(final ParserRuleContext ctx) {
         int previousMarkerCount = parameterMarkerSegments.size();
         SelectStatement result = (SelectStatement) visit(ctx);
@@ -559,6 +642,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 满足 {@code 1 == ctx.aExpr().size()}时返回 {@code Optional.empty()}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<String> findBinaryOperator(final AExprContext ctx) {
         if (null != ctx.IS()) {
             if (null != ctx.DISTINCT()) {
@@ -605,6 +694,13 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return Optional.empty();
     }
     
+    /**
+     * 处理 {@code createPatternMatchingOperationSegment} 时使用 {@link ListExpression}、{@link BinaryOperationExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param operatorContext 运算符上下文
+     * @return {@code BinaryOperationExpression} 类型的结果
+     */
     private BinaryOperationExpression createPatternMatchingOperationSegment(final AExprContext ctx, final ParserRuleContext operatorContext) {
         String operator = getOriginalText(operatorContext).toUpperCase();
         ExpressionSegment left = (ExpressionSegment) visit(ctx.aExpr(0));
@@ -616,6 +712,13 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return new BinaryOperationExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, operator, text);
     }
     
+    /**
+     * 处理 {@code createBinaryOperationSegment} 时使用 {@link LiteralExpressionSegment}、{@link BinaryOperationExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param operator 运算符
+     * @return {@code BinaryOperationExpression} 类型的结果
+     */
     private BinaryOperationExpression createBinaryOperationSegment(final AExprContext ctx, final String operator) {
         if ("IS".equalsIgnoreCase(operator)) {
             ExpressionSegment left = (ExpressionSegment) visit(ctx.aExpr(0));
@@ -637,6 +740,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return new BinaryOperationExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, operator, text);
     }
     
+    /**
+     * 访问 {@code CExpr} 语法节点，构造 {@code ParameterMarkerExpressionSegment}、{@code CommonExpressionSegment}.
+     */
     @Override
     public ASTNode visitCExpr(final CExprContext ctx) {
         if (null != ctx.columnref()) {
@@ -699,12 +805,21 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return createCommonExpressionSegment(ctx);
     }
     
+    /**
+     * 处理 {@code createCommonExpressionSegment} 时使用 {@link CommonExpressionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code CommonExpressionSegment} 类型的结果
+     */
     private CommonExpressionSegment createCommonExpressionSegment(final ParserRuleContext ctx) {
         Collection<ExpressionSegment> children = new LinkedList<>();
         collectFunctionParameters(ctx, children, true);
         return new CommonExpressionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), getOriginalText(ctx), children);
     }
     
+    /**
+     * 访问 {@code ExplicitRow} 语法节点，构造 {@code RowExpression}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitExplicitRow(final ExplicitRowContext ctx) {
@@ -715,6 +830,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 访问 {@code ImplicitRow} 语法节点，构造 {@code RowExpression}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitImplicitRow(final ImplicitRowContext ctx) {
@@ -724,6 +842,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 创建子查询表达式片段.构造过程使用 {@link SubquerySegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code ExpressionSegment} 类型的结果
+     */
     private ExpressionSegment createSubqueryExpressionSegment(final CExprContext ctx) {
         SubquerySegment subquerySegment = new SubquerySegment(ctx.selectWithParens().getStart().getStartIndex(),
                 ctx.selectWithParens().getStop().getStopIndex(),
@@ -735,6 +859,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return new SubqueryExpressionSegment(subquerySegment);
     }
     
+    /**
+     * 访问 {@code CaseExpr} 语法节点，构造 {@code CaseWhenExpression}.
+     */
     @Override
     public ASTNode visitCaseExpr(final CaseExprContext ctx) {
         ExpressionSegment caseExpr = null == ctx.caseArg() ? null : (ExpressionSegment) visit(ctx.caseArg().aExpr());
@@ -748,6 +875,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return new CaseWhenExpression(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), caseExpr, whenExprs, thenExprs, elseExpr, getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code FuncExpr} 语法节点，构造 {@code CommonExpressionSegment}.
+     */
     @Override
     @HighFrequencyInvocation
     public ASTNode visitFuncExpr(final FuncExprContext ctx) {
@@ -784,6 +914,13 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return filtered;
     }
     
+    /**
+     * 访问 {@code WithinGroupExpressions} 语法节点，返回 {@code List<ExpressionSegment>} 供上层访问器组合.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param aggregate aggregate
+     * @return 结果
+     */
     private List<ExpressionSegment> visitWithinGroupExpressions(final FuncExprContext ctx, final ExpressionSegment aggregate) {
         Collection<SortbyContext> sortItems = ctx.withinGroupClause().sortClause().sortbyList().sortby();
         List<ExpressionSegment> result = new ArrayList<>(sortItems.size() + 2);
@@ -794,6 +931,13 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 为 {@link #visitFuncExpr} 计算所需结果，返回路径使用 {@code node}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param node 节点
+     * @return {@code ASTNode} 类型的结果
+     */
     private ASTNode appendWindow(final FuncExprContext ctx, final ASTNode node) {
         WindowItemSegment window = null == ctx.overClause() ? null : (WindowItemSegment) visit(ctx.overClause());
         if (node instanceof AggregationDistinctProjectionSegment) {
@@ -808,6 +952,14 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return node;
     }
     
+    /**
+     * 处理 {@code createAggregationDistinctSegmentWithWindow} 时使用 {@link AggregationDistinctProjectionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param segment 语句片段
+     * @param window window
+     * @return 结果
+     */
     private AggregationDistinctProjectionSegment createAggregationDistinctSegmentWithWindow(final FuncExprContext ctx, final AggregationDistinctProjectionSegment segment,
                                                                                             @Nullable final WindowItemSegment window) {
         AggregationDistinctProjectionSegment result = new AggregationDistinctProjectionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), segment.getType(), getOriginalText(ctx),
@@ -818,6 +970,14 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 处理 {@code createAggregationSegmentWithWindow} 时使用 {@link AggregationProjectionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param segment 语句片段
+     * @param window window
+     * @return 结果
+     */
     private AggregationProjectionSegment createAggregationSegmentWithWindow(final FuncExprContext ctx, final AggregationProjectionSegment segment, @Nullable final WindowItemSegment window) {
         AggregationProjectionSegment result = new AggregationProjectionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), segment.getType(), getOriginalText(ctx),
                 segment.getSeparator().orElse(null));
@@ -827,6 +987,14 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 创建函数片段.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param segment 语句片段
+     * @param window window
+     * @return 结果
+     */
     private FunctionSegment createFunctionSegment(final FuncExprContext ctx, final FunctionSegment segment, @Nullable final WindowItemSegment window) {
         FunctionSegment result = new FunctionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), segment.getFunctionName(), getOriginalText(ctx));
         result.setOwner(segment.getOwner());
@@ -837,6 +1005,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 访问 {@code OverClause} 语法节点，构造 {@code WindowItemSegment}.
+     */
     @Override
     public ASTNode visitOverClause(final OverClauseContext ctx) {
         if (null != ctx.windowSpecification()) {
@@ -847,6 +1018,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 访问 {@code FunctionExprCommonSubexpr} 语法节点，构造 {@code TypeCastExpression}、{@code FunctionSegment}.
+     */
     @Override
     public ASTNode visitFunctionExprCommonSubexpr(final FunctionExprCommonSubexprContext ctx) {
         if (null != ctx.jsonFunction()) {
@@ -863,10 +1037,23 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 可从本类的 {@link #visitCExpr} 和 {@link #visitFunctionExprCommonSubexpr} 跟入此方法.
+     *
+     * @param parseTree parse tree
+     * @param params 当前调用的参数列表
+     */
     private void collectFunctionParameters(final ParseTree parseTree, final Collection<ExpressionSegment> params) {
         collectFunctionParameters(parseTree, params, false);
     }
     
+    /**
+     * 可从本类的 {@link #createCommonExpressionSegment} 和 {@link #collectCommonAExprParameters} 跟入此方法.
+     *
+     * @param parseTree parse tree
+     * @param params 当前调用的参数列表
+     * @param expandOpaque expand opaque
+     */
     private void collectFunctionParameters(final ParseTree parseTree, final Collection<ExpressionSegment> params, final boolean expandOpaque) {
         for (int index = 0; index < parseTree.getChildCount(); index++) {
             ParseTree child = parseTree.getChild(index);
@@ -918,27 +1105,50 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         }
     }
     
+    /**
+     * 访问 {@code JsonFunction} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitJsonFunction(final JsonFunctionContext ctx) {
         return createJsonFunction(ctx);
     }
     
+    /**
+     * 处理 {@code createJsonFunction} 时使用 {@link FunctionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private FunctionSegment createJsonFunction(final ParserRuleContext ctx) {
         FunctionSegment result = new FunctionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), ctx.getChild(0).getText(), getOriginalText(ctx));
         collectFunctionParameters(ctx, result.getParameters());
         return result;
     }
     
+    /**
+     * 访问 {@code JsonAggregateFunction} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitJsonAggregateFunction(final JsonAggregateFunctionContext ctx) {
         return createJsonFunction(ctx);
     }
     
+    /**
+     * 访问 {@code ExtractArg} 语法节点，构造 {@code ExtractArgExpression}.
+     */
     @Override
     public ASTNode visitExtractArg(final ExtractArgContext ctx) {
         return new ExtractArgExpression(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.getChild(0).getText());
     }
     
+    /**
+     * 由 {@link #visitCExpr} 和 {@link #visitFunctionExprCommonSubexpr} 复用该处理步骤.
+     *
+     * @param parseTree parse tree
+     * @param clazz clazz
+     * @param <T> 此调用使用的类型参数
+     * @return 结果
+     */
     private <T extends ParseTree> Collection<T> getTargetRuleContextFromParseTree(final ParseTree parseTree, final Class<? extends T> clazz) {
         Collection<T> result = new LinkedList<>();
         for (int index = 0; index < parseTree.getChildCount(); index++) {
@@ -952,6 +1162,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 取得表达式片段集合.
+     *
+     * @param aExprContexts a expr contexts
+     * @return 表达式片段集合
+     */
     private Collection<ExpressionSegment> getExpressionSegments(final Collection<AExprContext> aExprContexts) {
         Collection<ExpressionSegment> result = new LinkedList<>();
         for (AExprContext each : aExprContexts) {
@@ -960,6 +1176,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 访问 {@code AexprConst} 语法节点，构造 {@code BooleanLiteralValue}、{@code NullLiteralValue}.
+     */
     @Override
     public ASTNode visitAexprConst(final AexprConstContext ctx) {
         LiteralValue<?> value;
@@ -992,6 +1211,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return SQLUtils.createLiteralExpression(value, ctx.start.getStartIndex(), ctx.stop.getStopIndex(), ctx.getText());
     }
     
+    /**
+     * 创建编号字面量值.
+     *
+     * @param text 文本
+     * @return {@code NumberLiteralValue} 类型的结果
+     */
     private NumberLiteralValue createNumberLiteralValue(final String text) {
         String value = text.replace("_", "");
         int startIndex = value.startsWith("-") || value.startsWith("+") ? 1 : 0;
@@ -1010,6 +1235,14 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return new NumberLiteralValue((value.startsWith("-") ? number.negate() : number).toString());
     }
     
+    /**
+     * 创建字符串字面量值.
+     *
+     * @param literal 字面量
+     * @param unicode unicode
+     * @param uescape uescape
+     * @return {@code StringLiteralValue} 类型的结果
+     */
     private StringLiteralValue createStringLiteralValue(final String literal, final boolean unicode, final UescapeContext uescape) {
         String text = concatenateStringLiterals(literal);
         if (unicode) {
@@ -1019,6 +1252,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return new StringLiteralValue(text);
     }
     
+    /**
+     * 访问 {@code Columnref} 语法节点，构造 {@code CommonExpressionSegment}、{@code ColumnSegment}.
+     */
     @Override
     public ASTNode visitColumnref(final ColumnrefContext ctx) {
         if (null != ctx.indirection()) {
@@ -1045,6 +1281,13 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return new ColumnSegment(ctx.colId().start.getStartIndex(), ctx.colId().stop.getStopIndex(), createIdentifierValue(ctx.colId().getText()));
     }
     
+    /**
+     * 处理 {@code createSubscriptColumn} 时使用 {@link ColumnSegment}、{@link OwnerSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param elements elements
+     * @return 结果
+     */
     private ColumnSegment createSubscriptColumn(final ColumnrefContext ctx, final Collection<IndirectionElContext> elements) {
         AttrNameContext columnName = null;
         for (IndirectionElContext each : elements) {
@@ -1063,6 +1306,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 创建中片段.构造过程使用 {@link InExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code InExpression} 类型的结果
+     */
     private InExpression createInSegment(final AExprContext ctx) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.aExpr(0));
         ExpressionSegment right = createInExpressionSegment(ctx.inExpr());
@@ -1070,6 +1319,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return new InExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, right, not);
     }
     
+    /**
+     * 创建中表达式片段.构造过程使用 {@link SubquerySegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     @SuppressWarnings("unchecked")
     private ExpressionSegment createInExpressionSegment(final InExprContext ctx) {
         if (null != ctx.selectWithParens()) {
@@ -1082,6 +1337,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 访问 {@code ExprList} 语法节点，构造 {@code CollectionValue}.
+     */
     @Override
     public ASTNode visitExprList(final ExprListContext ctx) {
         CollectionValue<ExpressionSegment> result = new CollectionValue<>();
@@ -1091,6 +1349,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 处理 {@code createBetweenSegment} 时使用 {@link BetweenExpression}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code BetweenExpression} 类型的结果
+     */
     private BetweenExpression createBetweenSegment(final AExprContext ctx) {
         ExpressionSegment left = (ExpressionSegment) visit(ctx.aExpr(0));
         ExpressionSegment between = (ExpressionSegment) visit(ctx.bExpr());
@@ -1099,6 +1363,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return new BetweenExpression(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), left, between, and, not);
     }
     
+    /**
+     * 访问 {@code BExpr} 语法节点，构造 {@code TypeCastExpression}、{@code UnaryOperationExpression}.
+     */
     @Override
     public ASTNode visitBExpr(final BExprContext ctx) {
         if (null != ctx.cExpr()) {
@@ -1137,6 +1404,14 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return new CommonExpressionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), getOriginalText(ctx), children);
     }
     
+    /**
+     * 处理 {@code createAggregationSegment} 时使用 {@link AggregationProjectionSegment}、{@link AggregationDistinctProjectionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param aggregationType aggregation type
+     * @param expressionSegments 表达式片段集合
+     * @return 结果
+     */
     private ProjectionSegment createAggregationSegment(final FuncApplicationContext ctx, final String aggregationType, final Collection<ExpressionSegment> expressionSegments) {
         AggregationType type = AggregationType.valueOf(aggregationType.toUpperCase());
         if (null == ctx.DISTINCT()) {
@@ -1150,6 +1425,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 为 {@link #createAggregationSegment} 计算所需结果，返回路径使用 {@code result.toString()}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code String} 类型的结果
+     */
     private String getDistinctExpression(final FuncApplicationContext ctx) {
         StringBuilder result = new StringBuilder();
         result.append(ctx.funcArgList().getText());
@@ -1159,6 +1440,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result.toString();
     }
     
+    /**
+     * 访问 {@code DataTypeName} 语法节点，构造 {@code KeywordValue}.
+     */
     @Override
     public final ASTNode visitDataTypeName(final DataTypeNameContext ctx) {
         return new KeywordValue(null != ctx.numericTypeName() && null != ctx.numericTypeName().DOUBLE()
@@ -1166,12 +1450,18 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
                 : ctx.getChild(0).getText());
     }
     
+    /**
+     * 访问 {@code SortClause} 语法节点，构造 {@code OrderBySegment}.
+     */
     @Override
     public final ASTNode visitSortClause(final SortClauseContext ctx) {
         return new OrderBySegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(),
                 ctx.sortbyList().sortby().stream().map(each -> (OrderByItemSegment) visit(each)).collect(Collectors.toList()));
     }
     
+    /**
+     * 访问 {@code Sortby} 语法节点，构造 {@code ColumnOrderByItemSegment}、{@code IndexOrderByItemSegment}.
+     */
     @Override
     public final ASTNode visitSortby(final SortbyContext ctx) {
         OrderDirection orderDirection = null == ctx.ascDesc() ? OrderDirection.ASC : generateOrderDirection(ctx.ascDesc());
@@ -1192,6 +1482,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return new ExpressionOrderByItemSegment(ctx.aExpr().getStart().getStartIndex(), ctx.aExpr().getStop().getStopIndex(), getOriginalText(ctx.aExpr()), orderDirection, nullsOrderType);
     }
     
+    /**
+     * 当前语法规则的解析上下文为空时返回 {@code null}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code NullsOrderType} 类型的结果
+     */
     private NullsOrderType generateNullsOrderType(final NullsOrderContext ctx) {
         if (null == ctx) {
             return null;
@@ -1203,6 +1499,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return null == ctx.DESC() ? OrderDirection.ASC : OrderDirection.DESC;
     }
     
+    /**
+     * 访问 {@code DataType} 语法节点，构造 {@code DataTypeSegment}.
+     */
     @Override
     public final ASTNode visitDataType(final DataTypeContext ctx) {
         DataTypeSegment result = new DataTypeSegment();
@@ -1215,6 +1514,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 访问 {@code DataTypeLength} 语法节点，构造 {@code DataTypeLengthSegment}.
+     */
     @Override
     public final ASTNode visitDataTypeLength(final DataTypeLengthContext ctx) {
         DataTypeLengthSegment result = new DataTypeLengthSegment();
@@ -1231,6 +1533,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 访问 {@code Insert} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitInsert(final InsertContext ctx) {
         WithSegment with = null == ctx.withClause() ? null : (WithSegment) visit(ctx.withClause());
@@ -1256,6 +1561,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return actual;
     }
     
+    /**
+     * 访问 {@code OptOnConflict} 语法节点，构造 {@code OnDuplicateKeyColumnsSegment}.
+     */
     @Override
     public ASTNode visitOptOnConflict(final OptOnConflictContext ctx) {
         Collection<ColumnAssignmentSegment> assignments = new LinkedList<>();
@@ -1278,6 +1586,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 满足 {@code null == ctx.indexParams()}时返回 {@code result}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private Collection<ColumnSegment> createConflictColumns(final OptConfExprContext ctx) {
         Collection<ColumnSegment> result = new LinkedList<>();
         if (null == ctx.indexParams()) {
@@ -1293,6 +1607,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 访问 {@code InsertTarget} 语法节点，构造 {@code AliasSegment}.
+     */
     @Override
     public ASTNode visitInsertTarget(final InsertTargetContext ctx) {
         SimpleTableSegment result = (SimpleTableSegment) visit(ctx.qualifiedName());
@@ -1303,6 +1620,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 访问 {@code QualifiedNameList} 语法节点，构造 {@code CollectionValue}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitQualifiedNameList(final QualifiedNameListContext ctx) {
@@ -1316,6 +1636,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 访问 {@code QualifiedName} 语法节点，构造 {@code TableNameSegment}、{@code OwnerSegment}.
+     */
     @Override
     public ASTNode visitQualifiedName(final QualifiedNameContext ctx) {
         if (null != ctx.indirection()) {
@@ -1335,6 +1658,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return new SimpleTableSegment(new TableNameSegment(ctx.colId().start.getStartIndex(), ctx.colId().stop.getStopIndex(), createIdentifierValue(ctx.colId().getText())));
     }
     
+    /**
+     * 访问 {@code InsertRest} 语法节点，构造 {@code InsertColumnsSegment}、{@code SubquerySegment}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitInsertRest(final InsertRestContext ctx) {
@@ -1360,6 +1686,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result.build();
     }
     
+    /**
+     * 访问 {@code InsertColumnList} 语法节点，构造 {@code CollectionValue}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitInsertColumnList(final InsertColumnListContext ctx) {
@@ -1371,6 +1700,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 访问 {@code InsertColumnItem} 语法节点，构造 {@code ColumnSegment}、{@code OwnerSegment}.
+     */
     @Override
     public ASTNode visitInsertColumnItem(final InsertColumnItemContext ctx) {
         visitIndirectionExpressions(ctx.optIndirection());
@@ -1392,6 +1724,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         }
     }
     
+    /**
+     * 创建插入值集合片段集合.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private Collection<InsertValuesSegment> createInsertValuesSegments(final ValuesClauseContext ctx) {
         Collection<InsertValuesSegment> result = new LinkedList<>();
         if (null != ctx.valuesClause()) {
@@ -1404,6 +1742,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 创建插入值集合片段集合.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private Collection<ExpressionSegment> createInsertValuesSegments(final ExprListContext ctx) {
         Collection<ExpressionSegment> result = new LinkedList<>();
         for (AExprContext each : ctx.aExpr()) {
@@ -1412,6 +1756,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #visitSetClauseList}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private Collection<ColumnAssignmentSegment> generateAssignmentSegments(final SetClauseListContext ctx) {
         Collection<ColumnAssignmentSegment> result = new LinkedList<>();
         if (null != ctx.setClauseList()) {
@@ -1423,6 +1773,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 访问 {@code SetClause} 语法节点，构造 {@code ColumnAssignmentSegment}.
+     */
     @Override
     public ASTNode visitSetClause(final SetClauseContext ctx) {
         List<ColumnSegment> columnSegments = new LinkedList<>();
@@ -1435,6 +1788,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return new ColumnAssignmentSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), columnSegments, expressionSegment);
     }
     
+    /**
+     * 上层入口见 {@link #visitSetClause}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param columns 列集合
+     */
     private void appendSetTargets(final SetTargetListContext ctx, final Collection<ColumnSegment> columns) {
         if (null != ctx.setTargetList()) {
             appendSetTargets(ctx.setTargetList(), columns);
@@ -1442,6 +1801,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         columns.add((ColumnSegment) visit(ctx.setTarget()));
     }
     
+    /**
+     * 访问 {@code SetClauseValue} 语法节点，构造 {@code RowExpression}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitSetClauseValue(final SetClauseValueContext ctx) {
@@ -1453,6 +1815,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 访问 {@code SetTarget} 语法节点，构造 {@code ColumnSegment}.
+     */
     @Override
     public ASTNode visitSetTarget(final SetTargetContext ctx) {
         visitIndirectionExpressions(ctx.optIndirection());
@@ -1464,6 +1829,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 满足 {@code null == ctx.indirectionEl()}时返回 {@code Collections.emptyList()}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 集合目标字段属性集合
+     */
     private List<IdentifierValue> getSetTargetFieldAttributes(final OptIndirectionContext ctx) {
         if (null == ctx.indirectionEl()) {
             return Collections.emptyList();
@@ -1482,6 +1853,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 访问 {@code RelationExprOptAlias} 语法节点，构造 {@code AliasSegment}.
+     */
     @Override
     public ASTNode visitRelationExprOptAlias(final RelationExprOptAliasContext ctx) {
         SimpleTableSegment result = (SimpleTableSegment) visit(ctx.relationExpr().qualifiedName());
@@ -1491,6 +1865,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 访问 {@code Update} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitUpdate(final UpdateContext ctx) {
         WithSegment with = null == ctx.withClause() ? null : (WithSegment) visit(ctx.withClause());
@@ -1514,12 +1891,18 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return updateStatement;
     }
     
+    /**
+     * 访问 {@code SetClauseList} 语法节点，构造 {@code SetAssignmentSegment}.
+     */
     @Override
     public ASTNode visitSetClauseList(final SetClauseListContext ctx) {
         Collection<ColumnAssignmentSegment> assignments = generateAssignmentSegments(ctx);
         return new SetAssignmentSegment(ctx.start.getStartIndex() - 4, ctx.stop.getStopIndex(), assignments);
     }
     
+    /**
+     * 访问 {@code Delete} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitDelete(final DeleteContext ctx) {
         WithSegment with = null == ctx.withClause() ? null : (WithSegment) visit(ctx.withClause());
@@ -1536,6 +1919,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return deleteStatement;
     }
     
+    /**
+     * 满足 {@code null == ctx.usingClause()}时返回 {@code tableSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private TableSegment createDeleteTableSegment(final DeleteContext ctx) {
         SimpleTableSegment tableSegment = (SimpleTableSegment) visit(ctx.relationExprOptAlias());
         if (null == ctx.usingClause()) {
@@ -1556,6 +1945,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 访问 {@code WhereOrCurrentClause} 语法节点，构造 {@code WhereSegment}、{@code CommonExpressionSegment}.
+     */
     @Override
     public ASTNode visitWhereOrCurrentClause(final WhereOrCurrentClauseContext ctx) {
         if (null != ctx.whereClause()) {
@@ -1567,6 +1959,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return new WhereSegment(ctx.start.getStartIndex(), stopIndex, new CommonExpressionSegment(startIndex, stopIndex, text, Collections.emptyList()));
     }
     
+    /**
+     * 访问 {@code ReturningClause} 语法节点，构造 {@code ReturningSegment}、{@code AliasSegment}.
+     */
     @Override
     public ASTNode visitReturningClause(final ReturningClauseContext ctx) {
         ReturningSegment result = new ReturningSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), (ProjectionsSegment) visit(ctx.targetList()));
@@ -1581,6 +1976,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 访问 {@code Merge} 语法节点，构造 {@code ExpressionWithParamsSegment}.
+     */
     @Override
     public ASTNode visitMerge(final MergeContext ctx) {
         MergeStatement.MergeStatementBuilder result = MergeStatement.builder().databaseType(databaseType).target((TableSegment) visit(ctx.relationExprOptAlias()));
@@ -1603,6 +2001,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return mergeStatement;
     }
     
+    /**
+     * 访问 {@code MergeWhenClause} 语法节点，构造 {@code MergeWhenAndThenSegment}.
+     */
     @Override
     public ASTNode visitMergeWhenClause(final MergeWhenClauseContext ctx) {
         MergeWhenAndThenSegment result = new MergeWhenAndThenSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), getOriginalText(ctx));
@@ -1619,6 +2020,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #visitMergeWhenClause}.
+     *
+     * @param mergeWhenAndThen merge when and then
+     * @param ctx 当前语法规则的解析上下文
+     */
     private void fillMatchedThenClause(final MergeWhenAndThenSegment mergeWhenAndThen, final MergeMatchedThenClauseContext ctx) {
         if (null != ctx.DELETE()) {
             mergeWhenAndThen.setDelete(DeleteStatement.builder().databaseType(databaseType).build());
@@ -1628,6 +2035,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         }
     }
     
+    /**
+     * 访问 {@code Select} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitSelect(final SelectContext ctx) {
         SelectStatement result = (SelectStatement) visit(null == ctx.selectNoParens() ? ctx.selectWithParens() : ctx.selectNoParens());
@@ -1635,6 +2045,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 访问 {@code SelectNoParens} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitSelectNoParens(final SelectNoParensContext ctx) {
         WithSegment with = null == ctx.withClause() ? null : (WithSegment) visit(ctx.withClause());
@@ -1655,6 +2068,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return selectStatementBuilder.build();
     }
     
+    /**
+     * 访问 {@code WithClause} 语法节点，构造 {@code WithSegment}.
+     */
     @Override
     public ASTNode visitWithClause(final WithClauseContext ctx) {
         Collection<CommonTableExpressionSegment> commonTableExpressions = new LinkedList<>();
@@ -1664,6 +2080,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return new WithSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), commonTableExpressions, null != ctx.RECURSIVE());
     }
     
+    /**
+     * 访问 {@code CommonTableExpr} 语法节点，构造 {@code SubquerySegment}、{@code CommonTableExpressionSegment}.
+     */
     @Override
     public ASTNode visitCommonTableExpr(final CommonTableExprContext ctx) {
         DMLStatement statement = (DMLStatement) visit(ctx.preparableStmt());
@@ -1693,20 +2112,35 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 创建 {@link ColumnSegment} 作为返回值.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code ColumnSegment} 类型的结果
+     */
     private ColumnSegment createColumnSegment(final ColIdContext ctx) {
         return new ColumnSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), createIdentifierValue(ctx.getText()));
     }
     
+    /**
+     * 访问 {@code Alias} 语法节点，构造 {@code AliasSegment}.
+     */
     @Override
     public ASTNode visitAlias(final AliasContext ctx) {
         return new AliasSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), createIdentifierValue(ctx.identifier().getText()));
     }
     
+    /**
+     * 访问 {@code ForLockingClause} 语法节点，构造 {@code LockSegment}.
+     */
     @Override
     public ASTNode visitForLockingClause(final ForLockingClauseContext ctx) {
         return new LockSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex());
     }
     
+    /**
+     * 访问 {@code SelectWithParens} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitSelectWithParens(final SelectWithParensContext ctx) {
         if (null != ctx.selectWithParens()) {
@@ -1715,6 +2149,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return visit(ctx.selectNoParens());
     }
     
+    /**
+     * 访问 {@code SelectClauseN} 语法节点，构造 {@code CombineSegment}.
+     */
     @Override
     public ASTNode visitSelectClauseN(final SelectClauseNContext ctx) {
         if (null != ctx.simpleSelect()) {
@@ -1729,10 +2166,23 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return visit(ctx.selectWithParens());
     }
     
+    /**
+     * 创建 {@link SubquerySegment} 作为返回值.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param selectStatement 选择语句
+     * @return {@code SubquerySegment} 类型的结果
+     */
     private SubquerySegment createSubquerySegment(final SelectClauseNContext ctx, final SelectStatement selectStatement) {
         return new SubquerySegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), selectStatement, getOriginalText(ctx));
     }
     
+    /**
+     * 上层入口见 {@link #visitSelectClauseN}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code CombineType} 类型的结果
+     */
     private CombineType getCombineType(final SelectClauseNContext ctx) {
         boolean isDistinct = null == ctx.allOrDistinct() || null != ctx.allOrDistinct().DISTINCT();
         if (null != ctx.UNION()) {
@@ -1744,6 +2194,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return isDistinct ? CombineType.EXCEPT : CombineType.EXCEPT_ALL;
     }
     
+    /**
+     * 访问 {@code SimpleSelect} 语法节点，构造 {@code ProjectionsSegment}、{@code ShorthandProjectionSegment}.
+     */
     @Override
     public ASTNode visitSimpleSelect(final SimpleSelectContext ctx) {
         SelectStatement.SelectStatementBuilder selectStatementBuilder = SelectStatement.builder().databaseType(databaseType);
@@ -1791,6 +2244,13 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return selectStatementBuilder.build();
     }
     
+    /**
+     * 值集合为空时返回 {@code result}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param values 值集合
+     * @return 结果
+     */
     private ProjectionsSegment createValuesProjections(final ValuesClauseContext ctx, final Collection<InsertValuesSegment> values) {
         ProjectionsSegment result = new ProjectionsSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex());
         if (values.isEmpty()) {
@@ -1805,17 +2265,26 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 将 {@code IntoClause} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitIntoClause(final IntoClauseContext ctx) {
         return visit(ctx.optTempTableName().qualifiedName());
     }
     
+    /**
+     * 访问 {@code HavingClause} 语法节点，构造 {@code HavingSegment}.
+     */
     @Override
     public ASTNode visitHavingClause(final HavingClauseContext ctx) {
         ExpressionSegment expr = (ExpressionSegment) visit(ctx.aExpr());
         return new HavingSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), expr);
     }
     
+    /**
+     * 访问 {@code WindowClause} 语法节点，构造 {@code WindowSegment}.
+     */
     @Override
     public ASTNode visitWindowClause(final WindowClauseContext ctx) {
         WindowSegment result = new WindowSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex());
@@ -1823,6 +2292,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #visitWindowClause}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param windowItems window items
+     */
     private void appendWindowItems(final WindowDefinitionListContext ctx, final Collection<WindowItemSegment> windowItems) {
         if (null != ctx.windowDefinitionList()) {
             appendWindowItems(ctx.windowDefinitionList(), windowItems);
@@ -1832,6 +2307,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         windowItems.add((WindowItemSegment) visit(ctx.windowDefinition()));
     }
     
+    /**
+     * 访问 {@code WindowDefinition} 语法节点，构造 {@code WindowItemSegment}.
+     */
     @Override
     public ASTNode visitWindowDefinition(final WindowDefinitionContext ctx) {
         WindowItemSegment result = new WindowItemSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex());
@@ -1840,6 +2318,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 处理 {@code createWindowItem} 时使用 {@link WindowItemSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private WindowItemSegment createWindowItem(final WindowSpecificationContext ctx) {
         WindowItemSegment result = new WindowItemSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex());
         if (null != ctx.existingWindowName()) {
@@ -1849,6 +2333,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 处理 {@code setWindowSpecification} 时使用 {@link CommonExpressionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param result 结果
+     */
     @SuppressWarnings("unchecked")
     private void setWindowSpecification(final WindowSpecificationContext ctx, final WindowItemSegment result) {
         if (null != ctx.partitionClause()) {
@@ -1866,6 +2356,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         }
     }
     
+    /**
+     * 访问 {@code GroupClause} 语法节点，构造 {@code GroupBySegment}.
+     */
     @Override
     public ASTNode visitGroupClause(final GroupClauseContext ctx) {
         Collection<OrderByItemSegment> items = new LinkedList<>();
@@ -1875,6 +2368,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return new GroupBySegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), items, false, containsGroupingExtension(items));
     }
     
+    /**
+     * 上层入口见 {@link #visitGroupClause}.
+     *
+     * @param groupByItems 分组依据条目集合
+     * @return 条件满足时返回 true
+     */
     private boolean containsGroupingExtension(final Collection<OrderByItemSegment> groupByItems) {
         for (OrderByItemSegment each : groupByItems) {
             if (!(each instanceof ExpressionOrderByItemSegment)) {
@@ -1895,6 +2394,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return false;
     }
     
+    /**
+     * 访问 {@code GroupByItem} 语法节点，构造 {@code ColumnOrderByItemSegment}、{@code IndexOrderByItemSegment}.
+     */
     @Override
     public ASTNode visitGroupByItem(final GroupByItemContext ctx) {
         if (null != ctx.aExpr()) {
@@ -1912,6 +2414,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return new ExpressionOrderByItemSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), getOriginalText(ctx), OrderDirection.ASC, null, createGroupingExpression(ctx));
     }
     
+    /**
+     * 处理 {@code createGroupingExpression} 时使用 {@link ListExpression}、{@link FunctionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private ExpressionSegment createGroupingExpression(final GroupByItemContext ctx) {
         if (null != ctx.aExpr()) {
             ExpressionSegment expression = (ExpressionSegment) visit(ctx.aExpr());
@@ -1941,6 +2449,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 访问 {@code TargetList} 语法节点，构造 {@code ProjectionsSegment}.
+     */
     @Override
     public ASTNode visitTargetList(final TargetListContext ctx) {
         ProjectionsSegment result = new ProjectionsSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex());
@@ -1953,6 +2464,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 访问 {@code TargetEl} 语法节点，构造 {@code AliasSegment}.
+     */
     @Override
     public ASTNode visitTargetEl(final TargetElContext ctx) {
         ProjectionSegment result = createProjectionSegment(ctx, ctx.aExpr());
@@ -1963,6 +2477,13 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 创建投影片段.构造过程使用 {@link ShorthandProjectionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param expr expr
+     * @return {@code ProjectionSegment} 类型的结果
+     */
     private ProjectionSegment createProjectionSegment(final TargetElContext ctx, final AExprContext expr) {
         if (null != ctx.ASTERISK_()) {
             return new ShorthandProjectionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex());
@@ -1979,6 +2500,14 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return new ExpressionProjectionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), getOriginalText(expr), null);
     }
     
+    /**
+     * 创建投影片段.构造过程使用 {@link ColumnProjectionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param expr expr
+     * @param projection 投影
+     * @return {@code ProjectionSegment} 类型的结果
+     */
     private ProjectionSegment createProjectionSegment(final TargetElContext ctx, final AExprContext expr, final ASTNode projection) {
         if (projection instanceof ColumnSegment) {
             return new ColumnProjectionSegment((ColumnSegment) projection);
@@ -1999,6 +2528,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return new ExpressionProjectionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), getOriginalText(expr), null);
     }
     
+    /**
+     * 满足 {@code null == expression || null == expression.funcExpr()}时提前结束本次处理.
+     *
+     * @param projection 投影
+     * @param ctx 当前语法规则的解析上下文
+     */
     private void setDefaultFunctionColumnLabel(final ExpressionProjectionSegment projection, final AExprContext ctx) {
         CExprContext expression = getFunctionColumnLabelExpression(ctx).cExpr();
         if (null == expression || null == expression.funcExpr()) {
@@ -2011,6 +2546,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         }
     }
     
+    /**
+     * 表达式为空时返回 {@code ctx}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 函数结果列标签表达式
+     */
     private AExprContext getFunctionColumnLabelExpression(final AExprContext ctx) {
         if (null != ctx.TYPE_CAST_()) {
             return getFunctionColumnLabelExpression(ctx.aExpr(0));
@@ -2029,11 +2570,17 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return ctx;
     }
     
+    /**
+     * 将 {@code FromClause} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitFromClause(final FromClauseContext ctx) {
         return visit(ctx.fromList());
     }
     
+    /**
+     * 访问 {@code FromList} 语法节点，构造 {@code JoinTableSegment}.
+     */
     @Override
     public ASTNode visitFromList(final FromListContext ctx) {
         if (null != ctx.fromList()) {
@@ -2048,6 +2595,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return visit(ctx.tableReference());
     }
     
+    /**
+     * 访问 {@code TableReference} 语法节点，构造 {@code FunctionTableSegment}.
+     */
     @Override
     public ASTNode visitTableReference(final TableReferenceContext ctx) {
         if (null != ctx.relationExpr()) {
@@ -2080,6 +2630,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #visitTableReference}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private SimpleTableSegment getSimpleTableSegment(final TableReferenceContext ctx) {
         SimpleTableSegment result = (SimpleTableSegment) visit(ctx.relationExpr().qualifiedName());
         if (null != ctx.aliasClause()) {
@@ -2088,6 +2644,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 取得子查询表片段.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 子查询表片段
+     */
     private SubqueryTableSegment getSubqueryTableSegment(final TableReferenceContext ctx) {
         SelectStatement select = (SelectStatement) visit(ctx.selectWithParens());
         SubquerySegment subquery = new SubquerySegment(ctx.selectWithParens().start.getStartIndex(), ctx.selectWithParens().stop.getStopIndex(), select, getOriginalText(ctx.selectWithParens()));
@@ -2097,6 +2659,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 处理 {@code getJoinTableSegment} 时使用 {@link JoinTableSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private ASTNode getJoinTableSegment(final TableReferenceContext ctx) {
         JoinTableSegment result = new JoinTableSegment();
         result.setLeft((TableSegment) visit(ctx.tableReference()));
@@ -2109,6 +2677,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 取得函数表片段.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 函数表片段
+     */
     private FunctionTableSegment getFunctionTableSegment(final TableReferenceContext ctx) {
         ExpressionSegment expression;
         Collection<ColumnSegment> columns = new LinkedList<>();
@@ -2142,6 +2716,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 创建表函数各列.
+     *
+     * @param contexts 上下文集合
+     * @return 结果
+     */
     private Collection<ColumnSegment> createTableFunctionColumns(final Collection<TableFuncElementContext> contexts) {
         Collection<ColumnSegment> result = new LinkedList<>();
         for (TableFuncElementContext each : contexts) {
@@ -2169,11 +2749,17 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         columns.addAll(result);
     }
     
+    /**
+     * 访问 {@code JsonTable} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitJsonTable(final JsonTableContext ctx) {
         return createJsonFunction(ctx);
     }
     
+    /**
+     * 访问 {@code JsonTablePath} 语法节点，构造 {@code LiteralExpressionSegment}.
+     */
     @Override
     public ASTNode visitJsonTablePath(final JsonTablePathContext ctx) {
         if (null == ctx.STRING_()) {
@@ -2185,6 +2771,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return SQLUtils.createLiteralExpression(value, ctx.start.getStartIndex(), ctx.stop.getStopIndex(), ctx.getText());
     }
     
+    /**
+     * 访问 {@code XmlTable} 语法节点，构造 {@code XmlTableOptionsSegment}、{@code XmlTableFunctionSegment}.
+     */
     @Override
     public ASTNode visitXmlTable(final XmlTableContext ctx) {
         XmlTableOptionsSegment options = new XmlTableOptionsSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), getOriginalText(ctx));
@@ -2197,6 +2786,13 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return new XmlTableFunctionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), ctx.XMLTABLE().getText(), namespaces, getOriginalText(ctx.cExpr()), options, getOriginalText(ctx));
     }
     
+    /**
+     * 满足 {@code null == ctx.xmlNamespaceList()}时返回 {@code null}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param params 当前调用的参数列表
+     * @return 结果
+     */
     @Nullable
     private XmlNamespacesClauseSegment createXmlNamespaces(final XmlTableContext ctx, final Collection<ExpressionSegment> params) {
         if (null == ctx.xmlNamespaceList()) {
@@ -2219,6 +2815,13 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 处理 {@code createXmlTableColumn} 时使用 {@link XmlTableColumnSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param params 当前调用的参数列表
+     * @return {@code XmlTableColumnSegment} 类型的结果
+     */
     private XmlTableColumnSegment createXmlTableColumn(final XmlTableColumnElContext ctx, final Collection<ExpressionSegment> params) {
         ExpressionSegment defaultExpr = null;
         String path = null;
@@ -2240,6 +2843,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
                 null == ctx.typeName() ? null : getOriginalText(ctx.typeName()), path, defaultExpr, getOriginalText(ctx));
     }
     
+    /**
+     * 访问 {@code FuncApplication} 语法节点，构造 {@code FunctionSegment}、{@code OwnerSegment}.
+     */
     @Override
     public ASTNode visitFuncApplication(final FuncApplicationContext ctx) {
         Collection<ExpressionSegment> expressionSegments = getExpressionSegments(getTargetRuleContextFromParseTree(ctx, AExprContext.class));
@@ -2268,6 +2874,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         }
     }
     
+    /**
+     * 为 {@link #visitJoinedTable} 计算所需结果，返回路径使用 {@code JoinType.COMMA.name()}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code String} 类型的结果
+     */
     private String getJoinType(final JoinedTableContext ctx) {
         if (null != ctx.crossJoinType()) {
             return JoinType.CROSS.name();
@@ -2284,6 +2896,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return JoinType.COMMA.name();
     }
     
+    /**
+     * 为 {@link #getJoinType} 计算所需结果，返回路径使用 {@code JoinType.INNER.name()}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code String} 类型的结果
+     */
     private static String getNaturalJoinType(final NaturalJoinTypeContext ctx) {
         if (null != ctx.INNER()) {
             return JoinType.INNER.name();
@@ -2300,6 +2918,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return JoinType.INNER.name();
     }
     
+    /**
+     * 为 {@link #getJoinType} 计算所需结果，返回路径使用 {@code JoinType.FULL.name()}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code String} 类型的结果
+     */
     private static String getOutJoinType(final OuterJoinTypeContext ctx) {
         if (null == ctx.FULL()) {
             return null == ctx.LEFT() ? JoinType.RIGHT.name() : JoinType.LEFT.name();
@@ -2307,6 +2931,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return JoinType.FULL.name();
     }
     
+    /**
+     * 访问 {@code JoinQual} 语法节点，构造 {@code AliasSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param joinTableSource join table source
+     */
     private void visitJoinQual(final JoinQualContext ctx, final JoinTableSegment joinTableSource) {
         if (null != ctx.aExpr()) {
             ExpressionSegment condition = (ExpressionSegment) visit(ctx.aExpr());
@@ -2320,6 +2950,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         }
     }
     
+    /**
+     * 处理 {@code generateUsingColumn} 时使用 {@link ColumnSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private List<ColumnSegment> generateUsingColumn(final NameListContext ctx) {
         List<ColumnSegment> result = new ArrayList<>();
         if (null != ctx.nameList()) {
@@ -2331,6 +2967,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 访问 {@code AliasClause} 语法节点，构造 {@code AliasSegment}.
+     */
     @Override
     public ASTNode visitAliasClause(final AliasClauseContext ctx) {
         AliasSegment result = new AliasSegment(ctx.colId().start.getStartIndex(), ctx.stop.getStopIndex(), createIdentifierValue(ctx.colId().getText()));
@@ -2340,6 +2979,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 生成别名各列.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private Collection<IdentifierValue> generateAliasColumns(final NameListContext ctx) {
         Collection<IdentifierValue> result = new LinkedList<>();
         if (null != ctx.nameList()) {
@@ -2351,17 +2996,29 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 创建表归属对象.构造过程使用 {@link OwnerSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code OwnerSegment} 类型的结果
+     */
     private OwnerSegment createTableOwner(final IndirectionContext ctx) {
         AttrNameContext attrName = ctx.indirectionEl().attrName();
         return new OwnerSegment(attrName.start.getStartIndex(), attrName.stop.getStopIndex(), createIdentifierValue(attrName.getText()));
     }
     
+    /**
+     * 访问 {@code WhereClause} 语法节点，构造 {@code WhereSegment}.
+     */
     @Override
     public ASTNode visitWhereClause(final WhereClauseContext ctx) {
         ExpressionSegment expr = (ExpressionSegment) visit(ctx.aExpr());
         return new WhereSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), expr);
     }
     
+    /**
+     * 访问 {@code SelectLimit} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitSelectLimit(final SelectLimitContext ctx) {
         LimitSegment result = null != ctx.limitClause() && null != ctx.offsetClause() ? createLimitSegmentWhenLimitAndOffset(ctx) : createLimitSegmentWhenRowCountOrOffsetAbsent(ctx);
@@ -2374,6 +3031,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 访问 {@code SelectLimitValue} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitSelectLimitValue(final SelectLimitValueContext ctx) {
         if (null != ctx.ALL()) {
@@ -2382,16 +3042,29 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return createLimitValueSegment(ctx, (ExpressionSegment) visit(ctx.aExpr()));
     }
     
+    /**
+     * 访问 {@code SelectOffsetValue} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitSelectOffsetValue(final SelectOffsetValueContext ctx) {
         return createLimitValueSegment(ctx, (ExpressionSegment) visit(ctx.aExpr()));
     }
     
+    /**
+     * 访问 {@code SelectFetchValue} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitSelectFetchValue(final SelectFetchValueContext ctx) {
         return createLimitValueSegment(ctx, (ExpressionSegment) visit(ctx.aExpr()));
     }
     
+    /**
+     * 创建上限值片段.构造过程使用 {@link ParameterMarkerLimitValueSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param segment 语句片段
+     * @return {@code LimitValueSegment} 类型的结果
+     */
     private LimitValueSegment createLimitValueSegment(final ParserRuleContext ctx, final ExpressionSegment segment) {
         if (segment instanceof ParameterMarkerExpressionSegment) {
             return new ParameterMarkerLimitValueSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ((ParameterMarkerExpressionSegment) segment).getParameterMarkerIndex());
@@ -2409,6 +3082,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return new ExpressionLimitValueSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), segment);
     }
     
+    /**
+     * 处理 {@code createLimitSegmentWhenLimitAndOffset} 时使用 {@link LimitSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code LimitSegment} 类型的结果
+     */
     private LimitSegment createLimitSegmentWhenLimitAndOffset(final SelectLimitContext ctx) {
         ParseTree astNode0 = ctx.getChild(0);
         LimitValueSegment rowCount = null;
@@ -2427,6 +3106,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return new LimitSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), offset, rowCount);
     }
     
+    /**
+     * 创建行数值片段.构造过程使用 {@link NumberLiteralLimitValueSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code LimitValueSegment} 类型的结果
+     */
     private LimitValueSegment createRowCountValueSegment(final LimitClauseContext ctx) {
         if (null != ctx.selectFetchValue()) {
             return (LimitValueSegment) visit(ctx.selectFetchValue());
@@ -2438,6 +3123,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return new NumberLiteralLimitValueSegment(startIndex, startIndex - 1, 1L);
     }
     
+    /**
+     * 处理 {@code createLimitSegmentWhenRowCountOrOffsetAbsent} 时使用 {@link LimitSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code LimitSegment} 类型的结果
+     */
     private LimitSegment createLimitSegmentWhenRowCountOrOffsetAbsent(final SelectLimitContext ctx) {
         if (null != ctx.limitClause()) {
             return new LimitSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), null, createRowCountValueSegment(ctx.limitClause()));
@@ -2446,6 +3137,12 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return new LimitSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), offset, null);
     }
     
+    /**
+     * 创建查询语句构建器.
+     *
+     * @param selectStatement 选择语句
+     * @return {@code SelectStatement.SelectStatementBuilder} 类型的结果
+     */
     private SelectStatement.SelectStatementBuilder createSelectStatementBuilder(final SelectStatement selectStatement) {
         return SelectStatement.builder().databaseType(selectStatement.getDatabaseType()).projections(selectStatement.getProjections())
                 .from(selectStatement.getFrom().orElse(null)).where(selectStatement.getWhere().orElse(null))
@@ -2459,6 +3156,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
                 .values(selectStatement.getValues());
     }
     
+    /**
+     * 访问 {@code ExecuteStmt} 语法节点，构造 {@code ExecuteStatement}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitExecuteStmt(final ExecuteStmtContext ctx) {
@@ -2472,15 +3172,19 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
+     * 取得原始文本。
      * Get original text.
      *
-     * @param ctx context
+     * @param ctx 当前语法规则的解析上下文 (context)
      * @return original text
      */
     protected String getOriginalText(final ParserRuleContext ctx) {
         return ctx.start.getInputStream().getText(new Interval(ctx.start.getStartIndex(), ctx.stop.getStopIndex()));
     }
     
+    /**
+     * 访问 {@code AnyName} 语法节点，构造 {@code CollectionValue}、{@code NameSegment}.
+     */
     @Override
     @SuppressWarnings("unchecked")
     public ASTNode visitAnyName(final AnyNameContext ctx) {
@@ -2492,6 +3196,9 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 访问 {@code Attrs} 语法节点，构造 {@code CollectionValue}、{@code NameSegment}.
+     */
     @Override
     @SuppressWarnings("unchecked")
     public ASTNode visitAttrs(final AttrsContext ctx) {
@@ -2503,16 +3210,25 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
         return result;
     }
     
+    /**
+     * 访问 {@code Name} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitName(final NameContext ctx) {
         return createIdentifierValue(ctx.getText());
     }
     
+    /**
+     * 将 {@code HostVariable} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitHostVariable(final HostVariableContext ctx) {
         return visit(ctx.identifier());
     }
     
+    /**
+     * 访问 {@code SignedIconst} 语法节点，构造 {@code NumberLiteralValue}.
+     */
     @Override
     public ASTNode visitSignedIconst(final SignedIconstContext ctx) {
         return new NumberLiteralValue(ctx.getText().replace("_", ""));

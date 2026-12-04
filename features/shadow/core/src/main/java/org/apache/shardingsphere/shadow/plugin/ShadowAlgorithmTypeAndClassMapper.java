@@ -21,15 +21,26 @@ import org.apache.shardingsphere.infra.spi.type.typed.plugin.PluginTypeAndClassM
 import org.apache.shardingsphere.shadow.spi.ShadowAlgorithm;
 
 /**
+ * 通过 {@link PluginTypeAndClassMapper} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "SHADOW_ALGORITHM"}。
  * Shadow algorithm type and class mapper.
  */
 public final class ShadowAlgorithmTypeAndClassMapper implements PluginTypeAndClassMapper {
     
+    /**
+     * 返回固定值 {@code ShadowAlgorithm.class}.
+     *
+     * @see PluginTypeAndClassMapper#getPluginClass
+     */
     @Override
     public Class<ShadowAlgorithm> getPluginClass() {
         return ShadowAlgorithm.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code "SHADOW_ALGORITHM"}.
+     *
+     * @see PluginTypeAndClassMapper#getType
+     */
     @Override
     public String getType() {
         return "SHADOW_ALGORITHM";

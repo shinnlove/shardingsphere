@@ -40,6 +40,7 @@ import java.util.LinkedList;
 import java.util.Map;
 
 /**
+ * 保存 {@code ShardingRule} 的 YAML 配置形态。可在 {@link org.apache.shardingsphere.sharding.yaml.swapper.YamlShardingRuleConfigurationSwapper#swapToYamlConfiguration} 查看构造位置。
  * Sharding rule configuration for YAML.
  */
 @RuleNodeTupleEntity("sharding")
@@ -84,6 +85,11 @@ public final class YamlShardingRuleConfiguration implements YamlRuleConfiguratio
     @RuleNodeTupleField(type = Type.OTHER)
     private String defaultShardingColumn;
     
+    /**
+     * 返回固定值 {@code ShardingRuleConfiguration.class}.
+     *
+     * @see YamlRuleConfiguration#getRuleConfigurationType
+     */
     @Override
     public Class<ShardingRuleConfiguration> getRuleConfigurationType() {
         return ShardingRuleConfiguration.class;

@@ -25,6 +25,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.generic.table
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DALStatement;
 
 /**
+ * 表示 {@code RECOVER} 的语句模型。解析结果中的{@code database}、{@code table}、{@code partitionName} 由这个节点保存。
  * Recover statement for Doris.
  */
 @Getter
@@ -41,6 +42,11 @@ public final class DorisRecoverStatement extends DALStatement {
     
     private String newName;
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public DorisRecoverStatement(final DatabaseType databaseType) {
         super(databaseType);
     }

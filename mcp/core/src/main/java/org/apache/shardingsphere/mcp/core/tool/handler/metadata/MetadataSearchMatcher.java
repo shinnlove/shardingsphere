@@ -23,6 +23,9 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Locale;
 
+/**
+ * 从 {@link #filterByQuery} 可进入MCP 服务的处理逻辑.
+ */
 final class MetadataSearchMatcher {
     
     List<MetadataSearchHit> filterByQuery(final List<MetadataSearchHit> metadataItems, final String query) {
@@ -36,6 +39,13 @@ final class MetadataSearchMatcher {
         return result;
     }
     
+    /**
+     * 为 {@link #filterByQuery} 计算所需结果，返回路径使用 {@code new SearchMatch("none", List.of(), "")}.
+     *
+     * @param searchHit search hit
+     * @param query 查询
+     * @return {@code SearchMatch} 类型的结果
+     */
     private SearchMatch createSearchMatch(final MetadataSearchHit searchHit, final String query) {
         String normalizedQuery = query.trim().toLowerCase(Locale.ENGLISH);
         if (normalizedQuery.isEmpty()) {
@@ -52,6 +62,14 @@ final class MetadataSearchMatcher {
         return new SearchMatch("none", List.of(), "");
     }
     
+    /**
+     * 处理 {@code createSearchMatch}，将结果作为 {@code SearchMatch} 交还调用方.
+     *
+     * @param searchHit search hit
+     * @param normalizedQuery normalized query
+     * @param matchKind match kind
+     * @return {@code SearchMatch} 类型的结果
+     */
     private SearchMatch createSearchMatch(final MetadataSearchHit searchHit, final String normalizedQuery, final String matchKind) {
         List<String> matchedFields = new LinkedList<>();
         String matchedValue = "";
@@ -78,6 +96,14 @@ final class MetadataSearchMatcher {
         return result;
     }
     
+    /**
+     * 满足 {@code null == value || value.isEmpty()}时返回 {@code false}.
+     *
+     * @param value 值
+     * @param normalizedQuery normalized query
+     * @param matchKind match kind
+     * @return 条件满足时返回 true
+     */
     private boolean matchesValue(final String value, final String normalizedQuery, final String matchKind) {
         if (null == value || value.isEmpty()) {
             return false;

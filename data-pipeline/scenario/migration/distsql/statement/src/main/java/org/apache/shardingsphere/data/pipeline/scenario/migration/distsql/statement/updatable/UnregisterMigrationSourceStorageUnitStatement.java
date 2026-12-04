@@ -24,6 +24,7 @@ import org.apache.shardingsphere.data.pipeline.distsql.statement.updatable.Updat
 import java.util.Collection;
 
 /**
+ * 数据管道中的{@code UnregisterMigrationSourceStorageUnitStatement}，保存名称集合。
  * Unregister migration source storage unit statement.
  */
 @RequiredArgsConstructor

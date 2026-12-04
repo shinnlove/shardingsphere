@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 数据管道中的{@code MySQLBaseBinlogEvent}，保存{@code fileName}、{@code position}、时间戳。
  * MySQL base binlog event.
  */
 @RequiredArgsConstructor

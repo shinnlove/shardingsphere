@@ -22,6 +22,7 @@ import org.apache.shardingsphere.distsql.statement.type.rql.rule.database.ShowDa
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dal.FromDatabaseSegment;
 
 /**
+ * 列加密中的{@code ShowEncryptRulesStatement}，保存表名。
  * Show encrypt rules statement.
  */
 @Getter

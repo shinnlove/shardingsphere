@@ -28,6 +28,7 @@ import java.util.Collection;
 import java.util.HashSet;
 
 /**
+ * 表示 {@code PostgreSQLCommandComplete} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * Command complete packet for PostgreSQL.
  */
 @RequiredArgsConstructor
@@ -39,6 +40,11 @@ public final class PostgreSQLCommandCompletePacket extends PostgreSQLIdentifierP
     
     private final long rowCount;
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final PostgreSQLPacketPayload payload) {
         if (!TAGS_WITH_COUNT.contains(sqlCommand)) {
@@ -49,6 +55,11 @@ public final class PostgreSQLCommandCompletePacket extends PostgreSQLIdentifierP
         payload.writeStringNul(sqlCommand + delimiter + rowCount);
     }
     
+    /**
+     * 取得标识符.
+     *
+     * @see PostgreSQLIdentifierPacket#getIdentifier
+     */
     @Override
     public PostgreSQLIdentifierTag getIdentifier() {
         return PostgreSQLMessagePacketType.COMMAND_COMPLETE;

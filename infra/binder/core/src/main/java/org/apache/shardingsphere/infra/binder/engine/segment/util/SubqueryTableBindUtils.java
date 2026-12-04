@@ -45,6 +45,7 @@ import java.util.Collections;
 import java.util.LinkedList;
 
 /**
+ * 从 {@link #createSubqueryProjections} 可进入SQL 绑定的处理逻辑。
  * Subquery table bind utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -80,6 +81,14 @@ public final class SubqueryTableBindUtils {
         return result;
     }
     
+    /**
+     * 创建列投影.构造过程使用 {@link ColumnSegment}.
+     *
+     * @param originalColumn 原始列
+     * @param subqueryTableName 子查询表名
+     * @param tableSourceType 表来源类型
+     * @return 结果
+     */
     private static ColumnProjectionSegment createColumnProjection(final ColumnProjectionSegment originalColumn, final IdentifierValue subqueryTableName, final TableSourceType tableSourceType) {
         ColumnSegment newColumnSegment = new ColumnSegment(0, 0, originalColumn.getAlias().orElseGet(() -> originalColumn.getColumn().getIdentifier()));
         if (!Strings.isNullOrEmpty(subqueryTableName.getValue())) {
@@ -94,6 +103,15 @@ public final class SubqueryTableBindUtils {
         return result;
     }
     
+    /**
+     * 创建列投影.构造过程使用 {@link ColumnSegment}.
+     *
+     * @param expressionSegment 表达式片段
+     * @param subqueryTableName 子查询表名
+     * @param databaseType 数据库方言类型
+     * @param tableSourceType 表来源类型
+     * @return 结果
+     */
     private static ColumnProjectionSegment createColumnProjection(final ExpressionSegment expressionSegment, final IdentifierValue subqueryTableName, final DatabaseType databaseType,
                                                                   final TableSourceType tableSourceType) {
         ColumnSegment newColumnSegment = new ColumnSegment(0, 0,
@@ -124,6 +142,12 @@ public final class SubqueryTableBindUtils {
         return false;
     }
     
+    /**
+     * 满足 {@code !(expressionSegment.getElseExpr() instanceof ColumnSegment)}时返回 {@code false}.
+     *
+     * @param expressionSegment 表达式片段
+     * @return 条件满足时返回 true
+     */
     private static boolean isReturnedColumnDerivedCaseWhenExpression(final CaseWhenExpression expressionSegment) {
         if (!(expressionSegment.getElseExpr() instanceof ColumnSegment)) {
             return false;
@@ -136,11 +160,23 @@ public final class SubqueryTableBindUtils {
         return true;
     }
     
+    /**
+     * 设置列绑定后的信息.
+     *
+     * @param columnSegment 列片段
+     * @param tableSourceType 表来源类型
+     */
     private static void setColumnBoundInfo(final ColumnSegment columnSegment, final TableSourceType tableSourceType) {
         TableSourceType columnTableSourceType = TableSourceType.MIXED_TABLE == tableSourceType ? TableSourceType.TEMPORARY_TABLE : tableSourceType;
         columnSegment.setColumnBoundInfo(new ColumnSegmentBoundInfo(new TableSegmentBoundInfo(null, null), new IdentifierValue(""), columnSegment.getIdentifier(), columnTableSourceType));
     }
     
+    /**
+     * {@code columnSegments}为空时提前结束本次处理.
+     *
+     * @param columnSegment 列片段
+     * @param expressionSegment 表达式片段
+     */
     private static void setColumnBoundInfo(final ColumnSegment columnSegment, final ExpressionSegment expressionSegment) {
         Collection<ColumnSegment> columnSegments = ColumnExtractor.extractReturnedColumns(expressionSegment);
         if (columnSegments.isEmpty()) {
@@ -158,6 +194,13 @@ public final class SubqueryTableBindUtils {
         return null == inputColumnBoundInfo ? TableSourceType.TEMPORARY_TABLE : inputColumnBoundInfo.getTableSourceType();
     }
     
+    /**
+     * 处理 {@code getColumnNameFromExpression} 时使用 {@link ProjectionIdentifierExtractEngine}.
+     *
+     * @param expressionSegment 表达式片段
+     * @param databaseType 数据库方言类型
+     * @return 列名来源于表达式
+     */
     private static String getColumnNameFromExpression(final ExpressionSegment expressionSegment, final DatabaseType databaseType) {
         ProjectionIdentifierExtractEngine extractEngine = new ProjectionIdentifierExtractEngine(databaseType);
         if (expressionSegment instanceof AliasAvailable && ((AliasAvailable) expressionSegment).getAlias().isPresent()) {

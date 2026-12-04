@@ -38,6 +38,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 从 {@link #createRegisteredToolDefinitions} 可进入MCP 服务的处理逻辑。
  * Tool definition registry.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -51,6 +52,12 @@ public final class ToolDefinitionRegistry {
         validateRegisteredToolDescriptors();
     }
     
+    /**
+     * 创建已注册工具定义集合.
+     *
+     * @param handlers handlers
+     * @return 结果
+     */
     private static Map<String, MCPToolDefinition> createRegisteredToolDefinitions(final Collection<MCPToolHandler<?>> handlers) {
         ShardingSpherePreconditions.checkNotEmpty(handlers, () -> new IllegalStateException("No tool handlers are registered."));
         Map<String, MCPToolDefinition> result = new LinkedHashMap<>(handlers.size(), 1F);
@@ -66,11 +73,21 @@ public final class ToolDefinitionRegistry {
         return result;
     }
     
+    /**
+     * 创建工具定义.构造过程使用 {@link MCPToolDefinition}.
+     *
+     * @param toolName 工具名称
+     * @param handler 处理器
+     * @return {@code MCPToolDefinition} 类型的结果
+     */
     private static MCPToolDefinition createToolDefinition(final String toolName, final MCPToolHandler<?> handler) {
         MCPToolDescriptor descriptor = MCPDescriptorCatalogIndex.getRequiredToolDescriptor(toolName);
         return new MCPToolDefinition(descriptor, handler);
     }
     
+    /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因.
+     */
     private static void validateRegisteredToolDescriptors() {
         for (MCPToolDescriptor each : MCPDescriptorCatalogIndex.getToolDescriptors()) {
             ShardingSpherePreconditions.checkState(REGISTERED_TOOL_DEFINITIONS.containsKey(each.getName()),
@@ -88,9 +105,10 @@ public final class ToolDefinitionRegistry {
     }
     
     /**
+     * 取得工具定义。
      * Get tool definition.
      *
-     * @param toolName tool name
+     * @param toolName 工具名称 (tool name)
      * @return tool definition
      */
     public static MCPToolDefinition getToolDefinition(final String toolName) {
@@ -98,11 +116,12 @@ public final class ToolDefinitionRegistry {
     }
     
     /**
+     * 处理 {@code dispatch} 时使用 {@link MCPToolArgumentContract}。
      * Dispatch tool call to tool definition.
      *
-     * @param requestContext request context
-     * @param definition tool definition
-     * @param arguments tool arguments
+     * @param requestContext 请求上下文 (request context)
+     * @param definition 定义 (tool definition)
+     * @param arguments 参数列表 (tool arguments)
      * @return successful tool payload
      */
     public static MCPSuccessPayload dispatch(final MCPFeatureRuntimeRequestContext requestContext, final MCPToolDefinition definition, final Map<String, Object> arguments) {

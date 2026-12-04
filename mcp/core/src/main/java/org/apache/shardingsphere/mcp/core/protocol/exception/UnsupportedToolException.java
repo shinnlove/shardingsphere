@@ -21,6 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.mcp.api.exception.MCPInvalidRequestException;
 
 /**
+ * 在 MCP 服务 路径上报告 {@code UnsupportedTool} 错误。可从 {@link org.apache.shardingsphere.mcp.core.tool.handler.ToolDefinitionRegistry#getToolDefinition} 的构造位置查看触发条件。
  * Exception for unsupported MCP tools.
  */
 public final class UnsupportedToolException extends MCPInvalidRequestException {

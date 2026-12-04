@@ -20,6 +20,9 @@ package org.apache.shardingsphere.mcp.support.descriptor;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
+/**
+ * 从 {@link #validate} 可进入MCP 服务的处理逻辑.
+ */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 final class MCPDescriptorCatalogValidator {
     

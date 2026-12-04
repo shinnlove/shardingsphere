@@ -35,23 +35,32 @@ import org.apache.shardingsphere.sql.parser.api.parser.SQLParser;
 import java.nio.CharBuffer;
 
 /**
+ * 从 {@link #newInstance} 可进入SQL 解析的处理逻辑。
  * SQL parser factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class SQLParserFactory {
     
     /**
+     * 完成 {@code newInstance} 后返回 {@code createSQLParser(createTokenStream(sql, lexerClass), parserClass)}.
      * Create new instance of SQL parser.
      *
-     * @param sql SQL
+     * @param sql SQL (SQL)
      * @param lexerClass lexer class
-     * @param parserClass parser class
+     * @param parserClass 解析器类型 (parser class)
      * @return created instance
      */
     public static SQLParser newInstance(final String sql, final Class<? extends SQLLexer> lexerClass, final Class<? extends SQLParser> parserClass) {
         return createSQLParser(createTokenStream(sql, lexerClass), parserClass);
     }
     
+    /**
+     * 创建SQL解析器.
+     *
+     * @param tokenStream 改写标记流
+     * @param parserClass 解析器类型
+     * @return 结果
+     */
     @SneakyThrows(ReflectiveOperationException.class)
     private static SQLParser createSQLParser(final TokenStream tokenStream, final Class<? extends SQLParser> parserClass) {
         SQLParser result = parserClass.getConstructor(TokenStream.class).newInstance(tokenStream);
@@ -60,6 +69,13 @@ public final class SQLParserFactory {
         return result;
     }
     
+    /**
+     * 创建改写标记流.
+     *
+     * @param sql SQL
+     * @param lexerClass lexer class
+     * @return {@code TokenStream} 类型的结果
+     */
     @SneakyThrows(ReflectiveOperationException.class)
     private static TokenStream createTokenStream(final String sql, final Class<? extends SQLLexer> lexerClass) {
         Lexer lexer = (Lexer) lexerClass.getConstructor(CharStream.class).newInstance(getSQLCharStream(sql));
@@ -67,6 +83,12 @@ public final class SQLParserFactory {
         return new CommonTokenStream(lexer);
     }
     
+    /**
+     * 为 {@link #createTokenStream} 计算所需结果，返回路径使用 {@code CodePointCharStream.fromBuffer(buffer)}.
+     *
+     * @param sql SQL
+     * @return {@code CharStream} 类型的结果
+     */
     private static CharStream getSQLCharStream(final String sql) {
         CodePointBuffer buffer = CodePointBuffer.withChars(CharBuffer.wrap(sql.toCharArray()));
         return CodePointCharStream.fromBuffer(buffer);

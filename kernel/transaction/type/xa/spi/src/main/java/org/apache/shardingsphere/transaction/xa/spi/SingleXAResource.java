@@ -25,6 +25,7 @@ import javax.transaction.xa.XAResource;
 import javax.transaction.xa.Xid;
 
 /**
+ * 事务管理中的{@code SingleXAResource}，保存{@code resourceName}、{@code uniqueName}、{@code delegate}。
  * Single XA resource.
  */
 @RequiredArgsConstructor
@@ -43,6 +44,9 @@ public final class SingleXAResource implements XAResource {
         this.delegate = delegate;
     }
     
+    /**
+     * 实现中调用 {@code commit}.
+     */
     @Override
     public void commit(final Xid xid, final boolean onePhase) throws XAException {
         try {
@@ -52,6 +56,9 @@ public final class SingleXAResource implements XAResource {
         }
     }
     
+    /**
+     * 实现中调用 {@code end}.
+     */
     @Override
     public void end(final Xid xid, final int flags) throws XAException {
         try {
@@ -61,6 +68,9 @@ public final class SingleXAResource implements XAResource {
         }
     }
     
+    /**
+     * 实现中调用 {@code forget}.
+     */
     @Override
     public void forget(final Xid xid) throws XAException {
         try {
@@ -70,6 +80,9 @@ public final class SingleXAResource implements XAResource {
         }
     }
     
+    /**
+     * 取 {@code delegate.getTransactionTimeout} 的返回值作为本次调用结果.
+     */
     @Override
     public int getTransactionTimeout() throws XAException {
         return delegate.getTransactionTimeout();
@@ -81,6 +94,9 @@ public final class SingleXAResource implements XAResource {
         return resourceName.equals(singleXAResource.resourceName) && uniqueName.equals(singleXAResource.uniqueName);
     }
     
+    /**
+     * 实现中调用 {@code prepare}.
+     */
     @Override
     public int prepare(final Xid xid) throws XAException {
         try {
@@ -90,6 +106,9 @@ public final class SingleXAResource implements XAResource {
         }
     }
     
+    /**
+     * 实现中调用 {@code recover}.
+     */
     @Override
     public Xid[] recover(final int flags) throws XAException {
         try {
@@ -99,6 +118,9 @@ public final class SingleXAResource implements XAResource {
         }
     }
     
+    /**
+     * 实现中调用 {@code rollback}.
+     */
     @Override
     public void rollback(final Xid xid) throws XAException {
         try {
@@ -108,11 +130,17 @@ public final class SingleXAResource implements XAResource {
         }
     }
     
+    /**
+     * 取 {@code delegate.setTransactionTimeout} 的返回值作为本次调用结果.
+     */
     @Override
     public boolean setTransactionTimeout(final int timeout) throws XAException {
         return delegate.setTransactionTimeout(timeout);
     }
     
+    /**
+     * 实现中调用 {@code start}.
+     */
     @Override
     public void start(final Xid xid, final int flags) throws XAException {
         try {

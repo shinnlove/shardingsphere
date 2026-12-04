@@ -23,6 +23,7 @@ import org.apache.shardingsphere.distsql.segment.AlgorithmSegment;
 import org.apache.shardingsphere.distsql.segment.DistSQLSegment;
 
 /**
+ * 数据分片中的{@code ShardingAuditorSegment}，保存{@code auditorName}、{@code algorithmSegment}。
  * Sharding auditor segment.
  */
 @RequiredArgsConstructor

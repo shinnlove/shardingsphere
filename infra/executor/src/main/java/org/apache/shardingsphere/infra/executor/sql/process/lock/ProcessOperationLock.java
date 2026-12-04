@@ -23,6 +23,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
 /**
+ * 由 {@link ProcessOperationLockRegistry#waitUntilReleaseReady} 构造。
  * Process operation lock.
  */
 public final class ProcessOperationLock {
@@ -31,14 +32,20 @@ public final class ProcessOperationLock {
     
     private final CountDownLatch latch;
     
+    /**
+     * 初始化 {@code latch}，由 {@code CountDownLatch} 承担该对象内的相应职责.
+     *
+     * @param latchCount latch count
+     */
     public ProcessOperationLock(final int latchCount) {
         latch = new CountDownLatch(latchCount);
     }
     
     /**
+     * 满足 {@code releaseStrategy.isReadyToRelease()}时返回 {@code true}。
      * Await default time.
      *
-     * @param releaseStrategy release strategy
+     * @param releaseStrategy 释放策略 (release strategy)
      * @return boolean
      */
     @SneakyThrows(InterruptedException.class)
@@ -50,6 +57,7 @@ public final class ProcessOperationLock {
     }
     
     /**
+     * 将调用交给 {@code latch.countDown}。
      * Notify.
      */
     public void doNotify() {

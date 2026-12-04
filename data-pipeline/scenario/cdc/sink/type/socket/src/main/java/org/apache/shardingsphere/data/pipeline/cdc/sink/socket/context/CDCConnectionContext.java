@@ -23,6 +23,7 @@ import lombok.Setter;
 import org.apache.shardingsphere.infra.metadata.user.ShardingSphereUser;
 
 /**
+ * 数据管道中的{@code CDCConnectionContext}，保存{@code currentUser}、数据库、作业标识。
  * CDC connection context.
  */
 @RequiredArgsConstructor
@@ -34,5 +35,6 @@ public final class CDCConnectionContext {
     
     private volatile String database;
     
+    /** 作业标识.  */
     private volatile String jobId;
 }

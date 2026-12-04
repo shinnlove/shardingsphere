@@ -20,6 +20,7 @@ package org.apache.shardingsphere.sql.parser.statement.core.segment.dml.paginati
 import org.apache.shardingsphere.sql.parser.statement.core.segment.generic.ParameterMarkerSegment;
 
 /**
+ * 定义 SQL 解析中的扩展契约。可从实现 {@link org.apache.shardingsphere.sql.parser.statement.core.segment.dml.pagination.limit.ParameterMarkerLimitValueSegment} 进入具体处理。
  * Pagination value segment for parameter marker.
  */
 public interface ParameterMarkerPaginationValueSegment extends PaginationValueSegment, ParameterMarkerSegment {

@@ -71,6 +71,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.frontend.postgresql.command.PostgreSQLCommandExecutorFactory#getCommandExecutor} 构造。调用方可通过 {@link CommandExecutor} 的契约使用该实现。
  * Command describe for PostgreSQL.
  */
 @RequiredArgsConstructor
@@ -82,10 +83,16 @@ public final class PostgreSQLComDescribeExecutor implements CommandExecutor {
     
     private final PostgreSQLComDescribePacket packet;
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
     private final ColumnTypeOIDResolver columnTypeOIDResolver;
     
+    /**
+     * 在处理过程中构造 {@link UnsupportedSQLOperationException}.
+     *
+     * @see CommandExecutor#execute
+     */
     @Override
     public Collection<DatabasePacket> execute() throws SQLException {
         switch (packet.getType()) {
@@ -117,6 +124,12 @@ public final class PostgreSQLComDescribeExecutor implements CommandExecutor {
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code ColumnNotFoundException} 说明失败原因.
+     *
+     * @param preparedStatement 预编译语句
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void describeInsertStatementByDatabaseMetaData(final PostgreSQLServerPreparedStatement preparedStatement) throws SQLException {
         InsertStatement insertStatement = (InsertStatement) preparedStatement.getSqlStatementContext().getSqlStatement();
         Collection<Integer> unspecifiedTypeParameterIndexes = getUnspecifiedTypeParameterIndexes(preparedStatement);
@@ -148,6 +161,12 @@ public final class PostgreSQLComDescribeExecutor implements CommandExecutor {
         }
     }
     
+    /**
+     * 上层入口见 {@link #describeInsertStatementByDatabaseMetaData}.
+     *
+     * @param preparedStatement 预编译语句
+     * @return 结果
+     */
     private Collection<Integer> getUnspecifiedTypeParameterIndexes(final PostgreSQLServerPreparedStatement preparedStatement) {
         Collection<Integer> result = new HashSet<>();
         ListIterator<PostgreSQLBinaryColumnType> parameterTypesListIterator = preparedStatement.getParameterTypes().listIterator();
@@ -159,18 +178,42 @@ public final class PostgreSQLComDescribeExecutor implements CommandExecutor {
         return result;
     }
     
+    /**
+     * 为 {@link #describeInsertStatementByDatabaseMetaData} 计算所需结果，返回路径使用 {@code database.getSchema(schemaName).getTable(logicTableName)}.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param insertStatement 插入语句
+     * @param logicTableName SQL 中使用的逻辑表名
+     * @return 表来源于元数据
+     */
     private ShardingSphereTable getTableFromMetaData(final String databaseName, final InsertStatement insertStatement, final String logicTableName) {
         ShardingSphereDatabase database = ProxyContext.getInstance().getContextManager().getDatabase(databaseName);
         String schemaName = insertStatement.getTable().flatMap(SimpleTableSegment::getOwner).map(optional -> optional.getIdentifier().getValue()).orElseGet(database::getDefaultSchemaName);
         return database.getSchema(schemaName).getTable(logicTableName);
     }
     
+    /**
+     * 取得列名集合的插入语句.
+     *
+     * @param insertStatement 插入语句
+     * @param table 表
+     * @return 列名集合的插入语句
+     */
     private List<ShardingSphereIdentifier> getColumnNamesOfInsertStatement(final InsertStatement insertStatement, final ShardingSphereTable table) {
         return insertStatement.getColumns().isEmpty()
                 ? table.getColumnNames()
                 : insertStatement.getColumns().stream().map(each -> new ShardingSphereIdentifier(each.getIdentifier().getValue())).collect(Collectors.toList());
     }
     
+    /**
+     * 处理 {@code describeReturning} 时使用 {@link PostgreSQLColumnDescription}、{@link PostgreSQLRowDescriptionPacket}.
+     *
+     * @param returningSegment returning segment
+     * @param table 表
+     * @param preparedStatement 预编译语句
+     * @return {@code PostgreSQLRowDescriptionPacket} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private PostgreSQLRowDescriptionPacket describeReturning(final ReturningSegment returningSegment, final ShardingSphereTable table,
                                                              final PostgreSQLServerPreparedStatement preparedStatement) throws SQLException {
         List<PostgreSQLColumnDescription> result = new ArrayList<>();
@@ -199,10 +242,22 @@ public final class PostgreSQLComDescribeExecutor implements CommandExecutor {
         }
     }
     
+    /**
+     * 创建 {@link ShardingSphereColumn} 作为返回值.
+     *
+     * @param segment 语句片段
+     * @return {@code ShardingSphereColumn} 类型的结果
+     */
     private ShardingSphereColumn generateDefaultColumn(final ColumnProjectionSegment segment) {
         return new ShardingSphereColumn(segment.getColumn().getIdentifier().getValue(), Types.VARCHAR, false, false, false, true, false, false);
     }
     
+    /**
+     * 处理 {@code convertExpressionToDescription} 时使用 {@link PostgreSQLColumnDescription}.
+     *
+     * @param expressionProjectionSegment 表达式投影片段
+     * @return {@code PostgreSQLColumnDescription} 类型的结果
+     */
     private PostgreSQLColumnDescription convertExpressionToDescription(final ExpressionProjectionSegment expressionProjectionSegment) {
         ExpressionSegment expressionSegment = expressionProjectionSegment.getExpr();
         String columnName = expressionProjectionSegment.getAliasName().orElse(ANONYMOUS_COLUMN_NAME);
@@ -253,6 +308,13 @@ public final class PostgreSQLComDescribeExecutor implements CommandExecutor {
         }
     }
     
+    /**
+     * 满足 {@code logicPreparedStatement.describeRows().isPresent()}时提前结束本次处理.
+     *
+     * @param logicPreparedStatement 逻辑预编译语句
+     * @param actualPreparedStatement 实际预编译语句
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void populateColumnTypes(final PostgreSQLServerPreparedStatement logicPreparedStatement, final PreparedStatement actualPreparedStatement) throws SQLException {
         if (logicPreparedStatement.describeRows().isPresent()) {
             return;
@@ -281,6 +343,12 @@ public final class PostgreSQLComDescribeExecutor implements CommandExecutor {
         logicPreparedStatement.setRowDescription(new PostgreSQLRowDescriptionPacket(columnDescriptions));
     }
     
+    /**
+     * {@code columnTypeOIDs}为空时提前结束本次处理.
+     *
+     * @param columnDescriptions column descriptions
+     * @param columnTypeOIDs column type OI ds
+     */
     private void applyColumnTypeOIDs(final List<PostgreSQLColumnDescription> columnDescriptions, final Map<Integer, Integer> columnTypeOIDs) {
         if (columnTypeOIDs.isEmpty()) {
             return;

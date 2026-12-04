@@ -21,6 +21,8 @@ import lombok.Getter;
 import org.apache.shardingsphere.data.pipeline.mysql.ingest.incremental.binlog.event.MySQLBaseBinlogEvent;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.mysql.ingest.incremental.client.netty.MySQLBinlogEventPacketDecoder#decodeXidEvent} 构造。调用方可通过 {@link MySQLBaseBinlogEvent}
+ * 的契约使用该实现。
  * XID event is generated for a COMMIT of a transaction that modifies one or more tables of an XA-capable storage engine.
  *
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/page_protocol_replication_binlog_event.html#sect_protocol_replication_event_xid">XID_EVENT</a>

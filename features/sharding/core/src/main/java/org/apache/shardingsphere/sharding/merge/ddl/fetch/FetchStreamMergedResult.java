@@ -45,6 +45,7 @@ import java.util.PriorityQueue;
 import java.util.Queue;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.merge.ddl.ShardingDDLResultMerger#merge} 构造。调用方可通过 {@link StreamMergedResult} 的契约使用该实现。
  * Stream merged result for fetch.
  */
 public final class FetchStreamMergedResult extends StreamMergedResult {
@@ -59,6 +60,15 @@ public final class FetchStreamMergedResult extends StreamMergedResult {
     
     private boolean isExecutedAllDirection;
     
+    /**
+     * 初始化 {@code orderByValuesQueue}，由 {@code PriorityQueue<>} 承担该对象内的相应职责.
+     *
+     * @param queryResults 各目标返回的查询结果
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param schema Schema
+     * @param connectionContext 连接级上下文
+     * @throws SQLException 处理过程中抛出此异常
+     */
     public FetchStreamMergedResult(final List<QueryResult> queryResults, final CursorHeldSQLStatementContext sqlStatementContext,
                                    final ShardingSphereSchema schema, final ConnectionContext connectionContext) throws SQLException {
         orderByValuesQueue = new PriorityQueue<>(queryResults.size());
@@ -75,6 +85,11 @@ public final class FetchStreamMergedResult extends StreamMergedResult {
         isFirstNext = true;
     }
     
+    /**
+     * 满足 {@code isExecutedAllDirection}时返回 {@code false}.
+     *
+     * @see org.apache.shardingsphere.infra.merge.result.MergedResult#next
+     */
     @Override
     public boolean next() throws SQLException {
         if (isExecutedAllDirection) {
@@ -99,6 +114,17 @@ public final class FetchStreamMergedResult extends StreamMergedResult {
         return DirectionType.isAllDirectionType(directionType) || fetchCount-- > 0L;
     }
     
+    /**
+     * 处理 {@code getFetchOrderByValueGroups} 时使用 {@link OrderByValue}.
+     *
+     * @param queryResults 各目标返回的查询结果
+     * @param selectStatementContext 选择语句上下文
+     * @param schema Schema
+     * @param cursorName cursor name
+     * @param connectionContext 连接级上下文
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private List<FetchOrderByValueGroup> getFetchOrderByValueGroups(final List<QueryResult> queryResults, final SelectStatementContext selectStatementContext,
                                                                     final ShardingSphereSchema schema, final String cursorName, final ConnectionContext connectionContext) throws SQLException {
         long actualFetchCount = Math.max(fetchCount - connectionContext.getCursorContext().getMinGroupRowCounts().getOrDefault(cursorName, 0L), 0L);
@@ -128,6 +154,12 @@ public final class FetchStreamMergedResult extends StreamMergedResult {
         return result;
     }
     
+    /**
+     * 处理 {@code createFetchOrderByValueGroups} 时使用 {@link FetchOrderByValueGroup}.
+     *
+     * @param queryResultSize 单个查询结果大小
+     * @return 结果
+     */
     private List<FetchGroup> createFetchOrderByValueGroups(final int queryResultSize) {
         List<FetchGroup> result = new ArrayList<>(queryResultSize);
         for (int index = 0; index < queryResultSize; index++) {
@@ -150,6 +182,14 @@ public final class FetchStreamMergedResult extends StreamMergedResult {
         setCurrentQueryResult(orderByValuesQueue.isEmpty() ? queryResults.get(0) : orderByValuesQueue.peek().getQueryResult());
     }
     
+    /**
+     * 在处理过程中构造 {@link JDBCMemoryQueryResult}.
+     *
+     * @param queryResult 单个查询结果
+     * @param databaseType 数据库方言类型
+     * @return 物理查询结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private QueryResult decorate(final QueryResult queryResult, final DatabaseType databaseType) throws SQLException {
         if (!DirectionType.isAllDirectionType(directionType) && queryResult instanceof JDBCStreamQueryResult) {
             return new JDBCMemoryQueryResult(((JDBCStreamQueryResult) queryResult).getResultSet(), databaseType);
@@ -157,6 +197,12 @@ public final class FetchStreamMergedResult extends StreamMergedResult {
         return queryResult;
     }
     
+    /**
+     * 设置最小JDBC 结果集行数.
+     *
+     * @param cursorName cursor name
+     * @param connectionContext 连接级上下文
+     */
     private void setMinResultSetRowCount(final String cursorName, final ConnectionContext connectionContext) {
         Collection<Long> rowCounts = new LinkedList<>();
         List<FetchGroup> fetchOrderByValueGroups = connectionContext.getCursorContext().getOrderByValueGroups().getOrDefault(cursorName, new LinkedList<>());
@@ -176,6 +222,12 @@ public final class FetchStreamMergedResult extends StreamMergedResult {
         }
     }
     
+    /**
+     * 取得分组行数.
+     *
+     * @param fetchOrderByValueGroup fetch order by value group
+     * @return 分组行数
+     */
     private long getGroupRowCount(final FetchOrderByValueGroup fetchOrderByValueGroup) {
         long result = 0L;
         for (OrderByValue each : fetchOrderByValueGroup.getOrderByValues()) {

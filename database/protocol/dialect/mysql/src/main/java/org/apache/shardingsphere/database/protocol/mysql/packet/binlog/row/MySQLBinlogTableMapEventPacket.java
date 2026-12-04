@@ -29,6 +29,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * 表示 {@code MySQLBinlogTableMapEvent} 协议包。
  * MySQL binlog table map event packet.
  *
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/classbinary__log_1_1Table__map__event.html">TABLE_MAP_EVENT</a>
@@ -50,6 +51,12 @@ public final class MySQLBinlogTableMapEventPacket extends AbstractMySQLBinlogEve
     
     private final MySQLNullBitmap nullBitMap;
     
+    /**
+     * 初始化 {@code nullBitMap}，由 {@code MySQLNullBitmap} 承担该对象内的相应职责.
+     *
+     * @param binlogEventHeader binlog event header
+     * @param payload 协议负载
+     */
     public MySQLBinlogTableMapEventPacket(final MySQLBinlogEventHeader binlogEventHeader, final MySQLPacketPayload payload) {
         super(binlogEventHeader);
         tableId = payload.readInt6();
@@ -110,6 +117,11 @@ public final class MySQLBinlogTableMapEventPacket extends AbstractMySQLBinlogEve
         }
     }
     
+    /**
+     * 此实现保留空方法体，调用后直接返回.
+     *
+     * @see AbstractMySQLBinlogEventPacket#writeEvent
+     */
     @Override
     protected void writeEvent(final MySQLPacketPayload payload) {
     }

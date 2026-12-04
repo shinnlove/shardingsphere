@@ -37,6 +37,7 @@ import java.nio.file.Path;
 import java.util.Comparator;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.bootstrap.MCPRuntimeLauncher#launch} 构造。调用方可通过 {@link MCPRuntimeServer} 的契约使用该实现。
  * Streamable HTTP MCP server.
  */
 public final class StreamableHttpMCPServer implements MCPRuntimeServer {
@@ -55,6 +56,12 @@ public final class StreamableHttpMCPServer implements MCPRuntimeServer {
     
     private Path baseDirectory;
     
+    /**
+     * 初始化 {@code syncServerFactory}，由 {@code MCPSyncServerFactory} 承担该对象内的相应职责.
+     *
+     * @param config 配置对象
+     * @param runtimeContext runtime context
+     */
     public StreamableHttpMCPServer(final HttpTransportConfiguration config, final MCPRuntimeContext runtimeContext) {
         this.config = config;
         McpJsonMapper jsonMapper = MCPTransportJsonMapperFactory.create();
@@ -62,6 +69,11 @@ public final class StreamableHttpMCPServer implements MCPRuntimeServer {
         transportServlet = new StreamableHttpMCPServlet(runtimeContext.getSessionManager(), jsonMapper, config);
     }
     
+    /**
+     * 在此实现中调用 {@code create}.
+     *
+     * @see MCPRuntimeServer#start
+     */
     @Override
     public void start() throws IOException {
         if (null == syncServer) {
@@ -70,6 +82,11 @@ public final class StreamableHttpMCPServer implements MCPRuntimeServer {
         }
     }
     
+    /**
+     * 异常分支抛出 {@code IOException}.
+     *
+     * @throws IOException 处理过程中抛出此异常
+     */
     private void startEmbeddedTomcat() throws IOException {
         try {
             tomcat = new Tomcat();
@@ -95,6 +112,9 @@ public final class StreamableHttpMCPServer implements MCPRuntimeServer {
         context.addServletMappingDecoded(config.getEndpointPath(), "mcp-streamable-http");
     }
     
+    /**
+     * 此方法实现 {@link MCPRuntimeServer#stop} 定义的契约.
+     */
     @Override
     public void stop() {
         closeTomcat();
@@ -103,6 +123,9 @@ public final class StreamableHttpMCPServer implements MCPRuntimeServer {
         deleteBaseDirectory();
     }
     
+    /**
+     * {@code tomcat}为空时提前结束本次处理.
+     */
     private void closeTomcat() {
         if (null == tomcat) {
             return;
@@ -125,6 +148,9 @@ public final class StreamableHttpMCPServer implements MCPRuntimeServer {
         }
     }
     
+    /**
+     * {@code baseDirectory}为空时提前结束本次处理.
+     */
     private void deleteBaseDirectory() {
         if (null == baseDirectory) {
             return;
@@ -144,6 +170,7 @@ public final class StreamableHttpMCPServer implements MCPRuntimeServer {
     }
     
     /**
+     * 取得本地端口。
      * Get the local port that the listener actually bound to.
      *
      * @return bound port

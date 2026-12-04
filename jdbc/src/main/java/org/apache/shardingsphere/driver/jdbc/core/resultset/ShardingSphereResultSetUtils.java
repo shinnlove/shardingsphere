@@ -28,18 +28,20 @@ import java.sql.SQLException;
 import java.util.Map;
 
 /**
+ * 从 {@link #createColumnLabelAndIndexMap} 可进入JDBC 驱动的处理逻辑。
  * Utility class for {@link ShardingSphereResultSet}.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ShardingSphereResultSetUtils {
     
     /**
+     * 创建结果列标签与下标的映射。
      * Create column label and index map.
      *
      * <p>Delegates to {@link VisibleColumnMapping} for SELECT statements with derived projections.</p>
      *
-     * @param sqlStatementContext SQL statement context
-     * @param resultSetMetaData meta data of result set
+     * @param sqlStatementContext 已绑定的语句上下文 (SQL statement context)
+     * @param resultSetMetaData JDBC 结果集元数据 (meta data of result set)
      * @return column label and index map
      * @throws SQLException SQL exception
      */

@@ -21,6 +21,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
+ * MCP 服务中的{@code SQLExecutionRequest}，保存{@code sessionId}、数据库、Schema。
  * SQL execution request.
  *
  * <p>The logical database is the only strong execution boundary.

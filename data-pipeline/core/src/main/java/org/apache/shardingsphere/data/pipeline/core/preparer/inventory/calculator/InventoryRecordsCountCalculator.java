@@ -35,6 +35,7 @@ import java.sql.SQLException;
 import java.util.Optional;
 
 /**
+ * 从 {@link #getTableRecordsCount} 可进入数据管道的处理逻辑。
  * Inventory records count calculator.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -42,10 +43,11 @@ import java.util.Optional;
 public final class InventoryRecordsCountCalculator {
     
     /**
+     * 取得表记录集合数量。
      * Get table records count.
      *
      * @param dumperContext inventory dumper context
-     * @param dataSource data source
+     * @param dataSource 数据源 (data source)
      * @return table records count
      * @throws SplitPipelineJobByUniqueKeyException if there's exception from database
      */
@@ -86,6 +88,14 @@ public final class InventoryRecordsCountCalculator {
         }
     }
     
+    /**
+     * 取得数量.
+     *
+     * @param dataSource 数据源
+     * @param countSQL 统计SQL
+     * @return 数量
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private static long getCount(final DataSource dataSource, final String countSQL) throws SQLException {
         long startTimeMillis = System.currentTimeMillis();
         long result;

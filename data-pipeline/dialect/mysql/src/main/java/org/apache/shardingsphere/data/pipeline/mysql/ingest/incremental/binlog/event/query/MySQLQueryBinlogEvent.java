@@ -21,6 +21,8 @@ import lombok.Getter;
 import org.apache.shardingsphere.data.pipeline.mysql.ingest.incremental.binlog.event.MySQLBaseBinlogEvent;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.mysql.ingest.incremental.client.netty.MySQLBinlogEventPacketDecoder#decodeQueryEvent} 构造。调用方可通过 {@link MySQLBaseBinlogEvent}
+ * 的契约使用该实现。
  * Query event.This event is written into the binary log file for:
  * 1. STATEMENT based replication (updating statements)
  * 2. DDLs
@@ -41,6 +43,18 @@ public final class MySQLQueryBinlogEvent extends MySQLBaseBinlogEvent {
     
     private final String sql;
     
+    /**
+     * 构造时同时保存逻辑数据库名称与SQL.
+     *
+     * @param fileName 文件名称
+     * @param position 位置
+     * @param timestamp 时间戳
+     * @param threadId 线程标识
+     * @param executionTime 执行时间
+     * @param errorCode 错误编码
+     * @param databaseName 逻辑数据库名称
+     * @param sql SQL
+     */
     public MySQLQueryBinlogEvent(final String fileName, final long position, final long timestamp,
                                  final long threadId, final long executionTime, final int errorCode, final String databaseName, final String sql) {
         super(fileName, position, timestamp);

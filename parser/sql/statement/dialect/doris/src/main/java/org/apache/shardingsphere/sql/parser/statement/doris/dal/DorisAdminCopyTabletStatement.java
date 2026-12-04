@@ -24,6 +24,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.ddl.property.
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DALStatement;
 
 /**
+ * 表示 {@code ADMIN COPY TABLET} 的语句模型。解析结果中的{@code tabletId}、{@code properties} 由这个节点保存。
  * Admin copy tablet statement for Doris.
  */
 @Getter
@@ -34,6 +35,12 @@ public final class DorisAdminCopyTabletStatement extends DALStatement {
     
     private PropertiesSegment properties;
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param tabletId tablet id
+     */
     public DorisAdminCopyTabletStatement(final DatabaseType databaseType, final long tabletId) {
         super(databaseType);
         this.tabletId = tabletId;

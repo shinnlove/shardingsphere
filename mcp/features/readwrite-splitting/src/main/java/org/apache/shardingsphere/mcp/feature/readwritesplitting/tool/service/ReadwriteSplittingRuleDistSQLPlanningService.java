@@ -26,14 +26,16 @@ import java.util.Locale;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #planCreateRule} 可进入MCP 服务的处理逻辑。
  * Readwrite-splitting rule DistSQL planning service.
  */
 public final class ReadwriteSplittingRuleDistSQLPlanningService {
     
     /**
+     * 创建 {@link RuleArtifact} 作为返回值。
      * Plan create rule artifact.
      *
-     * @param request rule workflow request
+     * @param request 请求 (rule workflow request)
      * @return rule artifact
      */
     public RuleArtifact planCreateRule(final ReadwriteSplittingRuleWorkflowRequest request) {
@@ -41,9 +43,10 @@ public final class ReadwriteSplittingRuleDistSQLPlanningService {
     }
     
     /**
+     * 创建 {@link RuleArtifact} 作为返回值。
      * Plan alter rule artifact.
      *
-     * @param request rule workflow request
+     * @param request 请求 (rule workflow request)
      * @return rule artifact
      */
     public RuleArtifact planAlterRule(final ReadwriteSplittingRuleWorkflowRequest request) {
@@ -51,15 +54,22 @@ public final class ReadwriteSplittingRuleDistSQLPlanningService {
     }
     
     /**
+     * 创建 {@link RuleArtifact} 作为返回值。
      * Plan drop rule artifact.
      *
-     * @param ruleName rule name
+     * @param ruleName 规则名称 (rule name)
      * @return rule artifact
      */
     public RuleArtifact planDropRule(final String ruleName) {
         return new RuleArtifact(WorkflowLifecycle.OPERATION_DROP, String.format("DROP READWRITE_SPLITTING RULE %s", WorkflowSQLUtils.formatGeneratedRuleDistSQLIdentifier(ruleName)));
     }
     
+    /**
+     * 创建规则定义.
+     *
+     * @param request 请求
+     * @return {@code String} 类型的结果
+     */
     private String createRuleDefinition(final ReadwriteSplittingRuleWorkflowRequest request) {
         return String.format("%s (WRITE_STORAGE_UNIT=%s, READ_STORAGE_UNITS(%s), TRANSACTIONAL_READ_QUERY_STRATEGY='%s'%s)",
                 WorkflowSQLUtils.formatGeneratedRuleDistSQLIdentifier(request.getRuleName()),
@@ -69,6 +79,12 @@ public final class ReadwriteSplittingRuleDistSQLPlanningService {
                 createLoadBalancerFragment(request));
     }
     
+    /**
+     * 上层入口见 {@link #createRuleDefinition}.
+     *
+     * @param request 请求
+     * @return {@code String} 类型的结果
+     */
     private String createLoadBalancerFragment(final ReadwriteSplittingRuleWorkflowRequest request) {
         String algorithmFragment = WorkflowSQLUtils.createAlgorithmFragment(request.getLoadBalancerType(), request.getLoadBalancerProperties());
         return algorithmFragment.isEmpty() ? "" : ", " + algorithmFragment;

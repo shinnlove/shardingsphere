@@ -23,6 +23,7 @@ import org.apache.shardingsphere.infra.metadata.database.schema.model.ShardingSp
 import org.apache.shardingsphere.infra.rule.ShardingSphereRule;
 
 /**
+ * 定义 {@code SupportedSQLChecker} 契约。
  * Supported SQL checker.
  *
  * @param <T> type of SQL statement context

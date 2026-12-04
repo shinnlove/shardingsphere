@@ -40,6 +40,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 补充 {@code INSERT} 在绑定阶段需要的上下文，供规则处理已解析的语句。可在 {@link org.apache.shardingsphere.infra.binder.context.SQLStatementContextFactory#getDMLStatementContext} 查看构造位置。
  * Insert SQL statement context.
  */
 @Getter
@@ -55,6 +56,7 @@ public final class InsertStatementContext implements SQLStatementContext, Parame
     }
     
     /**
+     * 取 {@code baseContext.getDescendingColumnNames} 的返回值作为本次调用结果。
      * Get column names for descending order.
      *
      * @return column names for descending order
@@ -64,6 +66,7 @@ public final class InsertStatementContext implements SQLStatementContext, Parame
     }
     
     /**
+     * 取 {@code bindingContext.getGroupedParameters} 的返回值作为本次调用结果。
      * Get grouped parameters.
      *
      * @return grouped parameters
@@ -73,6 +76,7 @@ public final class InsertStatementContext implements SQLStatementContext, Parame
     }
     
     /**
+     * 取 {@code bindingContext.getOnDuplicateKeyUpdateParameters} 的返回值作为本次调用结果。
      * Get on duplicate key update parameters.
      *
      * @return on duplicate key update parameters
@@ -82,6 +86,7 @@ public final class InsertStatementContext implements SQLStatementContext, Parame
     }
     
     /**
+     * 取 {@code bindingContext.getGeneratedKeyContext} 的返回值作为本次调用结果。
      * Get generated key context.
      *
      * @return generated key context
@@ -91,6 +96,7 @@ public final class InsertStatementContext implements SQLStatementContext, Parame
     }
     
     /**
+     * 取 {@code baseContext.containsInsertColumns} 的返回值作为本次调用结果。
      * Judge whether contains insert columns.
      *
      * @return contains insert columns or not
@@ -100,6 +106,7 @@ public final class InsertStatementContext implements SQLStatementContext, Parame
     }
     
     /**
+     * 取 {@code baseContext.getValueListCount} 的返回值作为本次调用结果。
      * Get value list count.
      *
      * @return value list count
@@ -109,6 +116,7 @@ public final class InsertStatementContext implements SQLStatementContext, Parame
     }
     
     /**
+     * 取 {@code baseContext.getInsertColumnNames} 的返回值作为本次调用结果。
      * Get insert column names.
      *
      * @return column names collection
@@ -118,6 +126,7 @@ public final class InsertStatementContext implements SQLStatementContext, Parame
     }
     
     /**
+     * 取 {@code bindingContext.getInsertSelectContext} 的返回值作为本次调用结果。
      * Get insert select context.
      *
      * @return insert select context
@@ -127,6 +136,7 @@ public final class InsertStatementContext implements SQLStatementContext, Parame
     }
     
     /**
+     * 取 {@code bindingContext.getInsertValueContexts} 的返回值作为本次调用结果。
      * Get insert value contexts.
      *
      * @return insert value contexts
@@ -136,6 +146,7 @@ public final class InsertStatementContext implements SQLStatementContext, Parame
     }
     
     /**
+     * 委托给 {@code baseContext.getColumnNames} 并返回其结果。
      * Get column names.
      *
      * @return column names
@@ -145,6 +156,7 @@ public final class InsertStatementContext implements SQLStatementContext, Parame
     }
     
     /**
+     * 取 {@code bindingContext.getOnDuplicateKeyUpdateValueContext} 的返回值作为本次调用结果。
      * Get on duplicate key update value context.
      *
      * @return on duplicate key update value context
@@ -153,16 +165,31 @@ public final class InsertStatementContext implements SQLStatementContext, Parame
         return bindingContext.getOnDuplicateKeyUpdateValueContext();
     }
     
+    /**
+     * 取 {@code baseContext.getSqlStatement} 的返回值作为本次调用结果.
+     *
+     * @see SQLStatementContext#getSqlStatement
+     */
     @Override
     public InsertStatement getSqlStatement() {
         return baseContext.getSqlStatement();
     }
     
+    /**
+     * 取 {@code baseContext.getTablesContext} 的返回值作为本次调用结果.
+     *
+     * @see SQLStatementContext#getTablesContext
+     */
     @Override
     public TablesContext getTablesContext() {
         return baseContext.getTablesContext();
     }
     
+    /**
+     * 在此实现中调用 {@code isEmpty}.
+     *
+     * @see ParameterAware#bindParameters
+     */
     @Override
     public void bindParameters(final List<Object> params) {
         if (!params.isEmpty()) {
@@ -170,6 +197,9 @@ public final class InsertStatementContext implements SQLStatementContext, Parame
         }
     }
     
+    /**
+     * 此方法实现 {@link WhereContextAvailable#getWhereSegments} 定义的契约.
+     */
     @Override
     public Collection<WhereSegment> getWhereSegments() {
         if (getSqlStatement().getWhere().isPresent()) {
@@ -183,6 +213,11 @@ public final class InsertStatementContext implements SQLStatementContext, Parame
         return null == bindingContext.getInsertSelectContext() ? Collections.emptyList() : bindingContext.getInsertSelectContext().getSelectStatementContext().getWhereSegments();
     }
     
+    /**
+     * 取得列片段集合.
+     *
+     * @see WhereContextAvailable#getColumnSegments
+     */
     @Override
     public Collection<ColumnSegment> getColumnSegments() {
         if (getSqlStatement().getWhere().isPresent()) {
@@ -196,6 +231,9 @@ public final class InsertStatementContext implements SQLStatementContext, Parame
         return null == bindingContext.getInsertSelectContext() ? Collections.emptyList() : bindingContext.getInsertSelectContext().getSelectStatementContext().getColumnSegments();
     }
     
+    /**
+     * 此方法实现 {@link WhereContextAvailable#getJoinConditions} 定义的契约.
+     */
     @Override
     public Collection<BinaryOperationExpression> getJoinConditions() {
         return null == bindingContext.getInsertSelectContext() ? Collections.emptyList() : bindingContext.getInsertSelectContext().getSelectStatementContext().getJoinConditions();

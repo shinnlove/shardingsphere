@@ -67,6 +67,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitGrant} 处理 {@code Grant} 语法分支。
  * DCL statement visitor for PostgreSQL.
  */
 public final class PostgreSQLDCLStatementVisitor extends PostgreSQLStatementVisitor implements DCLStatementVisitor {
@@ -75,6 +76,9 @@ public final class PostgreSQLDCLStatementVisitor extends PostgreSQLStatementVisi
         super(databaseType);
     }
     
+    /**
+     * 访问 {@code Grant} 语法节点，构造 {@code GrantStatement}.
+     */
     @Override
     public ASTNode visitGrant(final GrantContext ctx) {
         GrantStatement result = new GrantStatement(getDatabaseType(), containsTableSegment(ctx.privilegeClause()) ? getTableSegments(ctx.privilegeClause()) : Collections.emptyList());
@@ -82,6 +86,9 @@ public final class PostgreSQLDCLStatementVisitor extends PostgreSQLStatementVisi
         return result;
     }
     
+    /**
+     * 访问 {@code Revoke} 语法节点，构造 {@code RevokeStatement}.
+     */
     @Override
     public ASTNode visitRevoke(final RevokeContext ctx) {
         RevokeStatement result = new RevokeStatement(getDatabaseType(), containsTableSegment(ctx.privilegeClause()) ? getTableSegments(ctx.privilegeClause()) : Collections.emptyList());
@@ -89,15 +96,33 @@ public final class PostgreSQLDCLStatementVisitor extends PostgreSQLStatementVisi
         return result;
     }
     
+    /**
+     * 检查是否包含表片段.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 条件满足时返回 true
+     */
     private boolean containsTableSegment(final PrivilegeClauseContext ctx) {
         return null != ctx && null != ctx.onObjectClause() && null != ctx.onObjectClause().privilegeLevel() && null != ctx.onObjectClause().privilegeLevel().tableNames();
     }
     
+    /**
+     * 取得表片段集合.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 表片段集合
+     */
     @SuppressWarnings("unchecked")
     private Collection<SimpleTableSegment> getTableSegments(final PrivilegeClauseContext ctx) {
         return ((CollectionValue<SimpleTableSegment>) visit(ctx.onObjectClause().privilegeLevel().tableNames())).getValue();
     }
     
+    /**
+     * 满足 {@code null == ctx || null == ctx.onObjectClause()}时提前结束本次处理.
+     *
+     * @param result 结果
+     * @param ctx 当前语法规则的解析上下文
+     */
     private void fillPrivilegeObjects(final Collection<PrivilegeObjectSegment> result, final PrivilegeClauseContext ctx) {
         if (null == ctx || null == ctx.onObjectClause()) {
             return;
@@ -125,6 +150,12 @@ public final class PostgreSQLDCLStatementVisitor extends PostgreSQLStatementVisi
         }
     }
     
+    /**
+     * 取得对象类型.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 对象类型
+     */
     private String getObjectType(final OnObjectClauseContext ctx) {
         if (null != ctx.ALL() || null != ctx.SCHEMA()) {
             return "SCHEMA";
@@ -165,6 +196,13 @@ public final class PostgreSQLDCLStatementVisitor extends PostgreSQLStatementVisi
         return "TABLE";
     }
     
+    /**
+     * 上层入口见 {@link #fillPrivilegeObjects}.
+     *
+     * @param result 结果
+     * @param objectType 对象类型
+     * @param ctx 当前语法规则的解析上下文
+     */
     private void fillNamePrivilegeObjects(final Collection<PrivilegeObjectSegment> result, final String objectType,
                                           final NameListContext ctx) {
         if (null != ctx.nameList()) {
@@ -174,6 +212,12 @@ public final class PostgreSQLDCLStatementVisitor extends PostgreSQLStatementVisi
         addPrivilegeObject(result, objectType, name, Collections.singletonList(createIdentifierValue(name.getText())));
     }
     
+    /**
+     * 上层入口见 {@link #fillPrivilegeObjects}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private List<IdentifierValue> getAnyNameIdentifiers(final AnyNameContext ctx) {
         List<IdentifierValue> result = new LinkedList<>();
         result.add(createIdentifierValue(ctx.colId().getText()));
@@ -183,6 +227,12 @@ public final class PostgreSQLDCLStatementVisitor extends PostgreSQLStatementVisi
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #getAnyNameIdentifiers}.
+     *
+     * @param result 结果
+     * @param ctx 当前语法规则的解析上下文
+     */
     private void fillAttrsIdentifiers(final Collection<IdentifierValue> result, final AttrsContext ctx) {
         if (null != ctx.attrs()) {
             fillAttrsIdentifiers(result, ctx.attrs());
@@ -190,6 +240,12 @@ public final class PostgreSQLDCLStatementVisitor extends PostgreSQLStatementVisi
         result.add(createIdentifierValue(ctx.attrName().getText()));
     }
     
+    /**
+     * 处理 {@code getFunctionIdentifiers} 时使用 {@link IdentifierValue}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private List<IdentifierValue> getFunctionIdentifiers(final FunctionWithArgtypesContext ctx) {
         if (null != ctx.funcName()) {
             return getFunctionIdentifiers(ctx.funcName());
@@ -204,6 +260,12 @@ public final class PostgreSQLDCLStatementVisitor extends PostgreSQLStatementVisi
         return result;
     }
     
+    /**
+     * 完成 {@code getFunctionIdentifiers} 后返回 {@code result}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private List<IdentifierValue> getFunctionIdentifiers(final FuncNameContext ctx) {
         List<IdentifierValue> result = new LinkedList<>();
         if (null == ctx.typeFunctionName()) {
@@ -218,6 +280,12 @@ public final class PostgreSQLDCLStatementVisitor extends PostgreSQLStatementVisi
         return result;
     }
     
+    /**
+     * 当前语法规则的解析上下文为空时提前结束本次处理.
+     *
+     * @param result 结果
+     * @param ctx 当前语法规则的解析上下文
+     */
     private void fillIndirectionIdentifiers(final Collection<IdentifierValue> result, final IndirectionContext ctx) {
         if (null == ctx) {
             return;
@@ -230,6 +298,13 @@ public final class PostgreSQLDCLStatementVisitor extends PostgreSQLStatementVisi
         }
     }
     
+    /**
+     * 上层入口见 {@link #fillPrivilegeObjects}.
+     *
+     * @param result 结果
+     * @param objectType 对象类型
+     * @param ctx 当前语法规则的解析上下文
+     */
     private void fillQualifiedNamePrivilegeObjects(final Collection<PrivilegeObjectSegment> result, final String objectType, final QualifiedNameListContext ctx) {
         if (null != ctx.qualifiedNameList()) {
             fillQualifiedNamePrivilegeObjects(result, objectType, ctx.qualifiedNameList());
@@ -238,6 +313,13 @@ public final class PostgreSQLDCLStatementVisitor extends PostgreSQLStatementVisi
         addSimpleTablePrivilegeObject(result, objectType, (SimpleTableSegment) visit(qualifiedName));
     }
     
+    /**
+     * 处理 {@code fillPrivilegeLevelObjects} 时使用 {@link IdentifierValue}.
+     *
+     * @param result 结果
+     * @param objectType 对象类型
+     * @param ctx 当前语法规则的解析上下文
+     */
     @SuppressWarnings("unchecked")
     private void fillPrivilegeLevelObjects(final Collection<PrivilegeObjectSegment> result, final String objectType, final PrivilegeLevelContext ctx) {
         if (null != ctx.tableNames()) {
@@ -262,6 +344,13 @@ public final class PostgreSQLDCLStatementVisitor extends PostgreSQLStatementVisi
         addPrivilegeObject(result, objectType, ctx, identifiers);
     }
     
+    /**
+     * 处理 {@code addSimpleTablePrivilegeObject} 时使用 {@link PrivilegeObjectSegment}.
+     *
+     * @param result 结果
+     * @param objectType 对象类型
+     * @param table 表
+     */
     private void addSimpleTablePrivilegeObject(final Collection<PrivilegeObjectSegment> result, final String objectType, final SimpleTableSegment table) {
         List<IdentifierValue> identifiers = new LinkedList<>();
         table.getOwner().ifPresent(owner -> fillOwnerIdentifiers(identifiers, owner));
@@ -271,11 +360,25 @@ public final class PostgreSQLDCLStatementVisitor extends PostgreSQLStatementVisi
         result.add(privilegeObject);
     }
     
+    /**
+     * 上层入口见 {@link #addSimpleTablePrivilegeObject}.
+     *
+     * @param result 结果
+     * @param owner 限定该名称的对象
+     */
     private void fillOwnerIdentifiers(final Collection<IdentifierValue> result, final OwnerSegment owner) {
         owner.getOwner().ifPresent(each -> fillOwnerIdentifiers(result, each));
         result.add(owner.getIdentifier());
     }
     
+    /**
+     * 添加权限对象.
+     *
+     * @param result 结果
+     * @param objectType 对象类型
+     * @param ctx 当前语法规则的解析上下文
+     * @param identifiers identifiers
+     */
     private void addPrivilegeObject(final Collection<PrivilegeObjectSegment> result, final String objectType, final ParserRuleContext ctx,
                                     final Collection<IdentifierValue> identifiers) {
         PrivilegeObjectSegment privilegeObject = new PrivilegeObjectSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), objectType);
@@ -283,41 +386,65 @@ public final class PostgreSQLDCLStatementVisitor extends PostgreSQLStatementVisi
         result.add(privilegeObject);
     }
     
+    /**
+     * 访问 {@code CreateUser} 语法节点，构造 {@code CreateUserStatement}.
+     */
     @Override
     public ASTNode visitCreateUser(final CreateUserContext ctx) {
         return new CreateUserStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropUser} 语法节点，构造 {@code DropUserStatement}.
+     */
     @Override
     public ASTNode visitDropUser(final DropUserContext ctx) {
         return new DropUserStatement(getDatabaseType(), Collections.emptyList());
     }
     
+    /**
+     * 访问 {@code AlterUser} 语法节点，构造 {@code AlterUserStatement}.
+     */
     @Override
     public ASTNode visitAlterUser(final AlterUserContext ctx) {
         return new AlterUserStatement(getDatabaseType(), null);
     }
     
+    /**
+     * 访问 {@code CreateRole} 语法节点，构造 {@code CreateRoleStatement}.
+     */
     @Override
     public ASTNode visitCreateRole(final CreateRoleContext ctx) {
         return new CreateRoleStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterRole} 语法节点，构造 {@code AlterRoleStatement}.
+     */
     @Override
     public ASTNode visitAlterRole(final AlterRoleContext ctx) {
         return new AlterRoleStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropRole} 语法节点，构造 {@code DropRoleStatement}.
+     */
     @Override
     public ASTNode visitDropRole(final DropRoleContext ctx) {
         return new DropRoleStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code ReassignOwned} 语法节点，构造 {@code PostgreSQLReassignOwnedStatement}.
+     */
     @Override
     public ASTNode visitReassignOwned(final ReassignOwnedContext ctx) {
         return new PostgreSQLReassignOwnedStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateGroup} 语法节点，构造 {@code PostgreSQLCreateGroupStatement}.
+     */
     @Override
     public ASTNode visitCreateGroup(final CreateGroupContext ctx) {
         return new PostgreSQLCreateGroupStatement(getDatabaseType());

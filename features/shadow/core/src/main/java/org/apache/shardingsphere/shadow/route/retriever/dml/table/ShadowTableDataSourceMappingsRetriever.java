@@ -23,6 +23,7 @@ import java.util.Collection;
 import java.util.Map;
 
 /**
+ * 定义 影子库中的扩展契约。可从实现 {@link org.apache.shardingsphere.shadow.route.retriever.dml.table.column.ShadowColumnDataSourceMappingsRetriever} 进入具体处理。
  * Shadow table data source mappings retriever.
  */
 public interface ShadowTableDataSourceMappingsRetriever {

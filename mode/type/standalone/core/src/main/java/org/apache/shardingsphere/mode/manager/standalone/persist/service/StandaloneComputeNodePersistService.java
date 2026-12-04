@@ -25,6 +25,7 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 运行模式与元数据治理中的{@code StandaloneComputeNodePersistService}，保存{@code computeNodeInstance}。
  * Standalone compute node persist service.
  */
 @RequiredArgsConstructor
@@ -32,6 +33,11 @@ public final class StandaloneComputeNodePersistService implements ComputeNodePer
     
     private final ComputeNodeInstance computeNodeInstance;
     
+    /**
+     * 取 {@code Collections.singleton} 的返回值作为本次调用结果.
+     *
+     * @see ComputeNodePersistService#loadAllInstances
+     */
     @Override
     public Collection<ComputeNodeInstance> loadAllInstances() {
         return Collections.singleton(computeNodeInstance);

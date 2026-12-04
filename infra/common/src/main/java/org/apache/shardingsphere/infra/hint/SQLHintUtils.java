@@ -32,6 +32,7 @@ import java.util.Map.Entry;
 import java.util.Objects;
 
 /**
+ * 从 {@link #extractHint} 可进入该类型的处理逻辑。
  * SQL hint utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -50,9 +51,10 @@ public final class SQLHintUtils {
     private static final int SQL_HINT_VALUE_SIZE = 2;
     
     /**
+     * 提取Hint。
      * Extract SQL hint.
      *
-     * @param sql SQL
+     * @param sql SQL (SQL)
      * @return hint value context
      */
     public static HintValueContext extractHint(final String sql) {
@@ -94,6 +96,12 @@ public final class SQLHintUtils {
         return result;
     }
     
+    /**
+     * 由 {@link #extractHint} 和 {@link #removeHint} 复用该处理步骤.
+     *
+     * @param sql SQL
+     * @return {@code int} 类型的结果
+     */
     private static int getHintKeyValueBeginIndex(final String sql) {
         int tokenBeginIndex = sql.contains(SQLHintTokenType.SQL_START_HINT_TOKEN.getKey())
                 ? sql.indexOf(SQLHintTokenType.SQL_START_HINT_TOKEN.getKey())
@@ -101,11 +109,23 @@ public final class SQLHintUtils {
         return sql.indexOf(":", tokenBeginIndex) + 1;
     }
     
+    /**
+     * 检查是否包含SQLHint.
+     *
+     * @param sql SQL
+     * @return 条件满足时返回 true
+     */
     private static boolean containsSQLHint(final String sql) {
         return (sql.contains(SQLHintTokenType.SQL_START_HINT_TOKEN.getKey()) || sql.contains(SQLHintTokenType.SQL_START_HINT_TOKEN.getAlias()))
                 && sql.contains(SQL_COMMENT_PREFIX) && sql.contains(SQL_COMMENT_SUFFIX);
     }
     
+    /**
+     * 取得SQLHint键值集合.
+     *
+     * @param hintKeyValueText Hint键值文本
+     * @return SQLHint键值集合
+     */
     private static Map<String, String> getSQLHintKeyValues(final String hintKeyValueText) {
         Collection<String> sqlHints = Splitter.on(SQL_HINT_SPLIT).trimResults().splitToList(hintKeyValueText.trim());
         Map<String, String> result = new CaseInsensitiveMap<>(sqlHints.size(), 1F);
@@ -126,19 +146,47 @@ public final class SQLHintUtils {
         }
     }
     
+    /**
+     * 检查是否包含Hint键.
+     *
+     * @param hintKeyValues Hint键值集合
+     * @param sqlHintPropsKey sql hint props key
+     * @return 条件满足时返回 true
+     */
     private static boolean containsHintKey(final Map<String, String> hintKeyValues, final SQLHintPropertiesKey sqlHintPropsKey) {
         return hintKeyValues.containsKey(sqlHintPropsKey.getKey()) || hintKeyValues.containsKey(sqlHintPropsKey.getAlias());
     }
     
+    /**
+     * 检查是否包含Hint键.
+     *
+     * @param hintPropKey hint prop key
+     * @param sqlHintPropsKey sql hint props key
+     * @return 条件满足时返回 true
+     */
     private static boolean containsHintKey(final String hintPropKey, final SQLHintPropertiesKey sqlHintPropsKey) {
         return hintPropKey.contains(sqlHintPropsKey.getKey()) || hintPropKey.contains(sqlHintPropsKey.getAlias());
     }
     
+    /**
+     * 取得传给策略的分片值键.
+     *
+     * @param hintPropKey hint prop key
+     * @param sqlHintPropsKey sql hint props key
+     * @return 传给策略的分片值键
+     */
     private static String getShardingValueKey(final String hintPropKey, final SQLHintPropertiesKey sqlHintPropsKey) {
         int propertyNameIndex = hintPropKey.lastIndexOf('.') + 1;
         return (hintPropKey.substring(0, propertyNameIndex) + hintPropKey.substring(propertyNameIndex).replace(sqlHintPropsKey.getAlias(), sqlHintPropsKey.getKey())).toUpperCase();
     }
     
+    /**
+     * 取得Hint值.
+     *
+     * @param hintKeyValues Hint键值集合
+     * @param sqlHintPropsKey sql hint props key
+     * @return Hint值
+     */
     private static String getHintValue(final Map<String, String> hintKeyValues, final SQLHintPropertiesKey sqlHintPropsKey) {
         String result = hintKeyValues.get(sqlHintPropsKey.getKey());
         return null == result ? hintKeyValues.get(sqlHintPropsKey.getAlias()) : result;
@@ -149,9 +197,10 @@ public final class SQLHintUtils {
     }
     
     /**
+     * 移除Hint。
      * Remove SQL hint.
      *
-     * @param sql SQL
+     * @param sql SQL (SQL)
      * @return SQL after remove hint
      */
     public static String removeHint(final String sql) {

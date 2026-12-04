@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr;
 
 /**
+ * 枚举 SQL 解析中的{@code IntervalUnit} 取值。
  * Interval unit.
  */
 public enum IntervalUnit {

@@ -22,11 +22,13 @@ import org.apache.shardingsphere.data.pipeline.core.job.config.PipelineJobConfig
 import org.apache.shardingsphere.data.pipeline.core.job.progress.PipelineJobItemProgress;
 
 /**
+ * 定义 数据管道中的扩展契约。可从实现 {@link TransmissionJobItemContext} 进入具体处理。
  * Pipeline job item context.
  */
 public interface PipelineJobItemContext {
     
     /**
+     * 取得作业标识。
      * Get job id.
      *
      * @return job id
@@ -34,6 +36,7 @@ public interface PipelineJobItemContext {
     String getJobId();
     
     /**
+     * 取得分片条目。
      * Get sharding item.
      *
      * @return sharding item
@@ -41,6 +44,7 @@ public interface PipelineJobItemContext {
     int getShardingItem();
     
     /**
+     * 取得数据源名。
      * Get data source name.
      *
      * @return data source name
@@ -48,6 +52,7 @@ public interface PipelineJobItemContext {
     String getDataSourceName();
     
     /**
+     * 取得状态。
      * Get job status.
      *
      * @return job status
@@ -55,13 +60,15 @@ public interface PipelineJobItemContext {
     JobStatus getStatus();
     
     /**
+     * 设置状态。
      * Set job status.
      *
-     * @param status job status
+     * @param status 状态 (job status)
      */
     void setStatus(JobStatus status);
     
     /**
+     * 取得作业配置。
      * Get job configuration.
      *
      * @return job configuration

@@ -22,11 +22,14 @@ import org.apache.shardingsphere.infra.rewrite.sql.token.common.pojo.SQLToken;
 import org.apache.shardingsphere.infra.rewrite.sql.token.common.pojo.Substitutable;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.rewrite.sql.token.common.generator.generic.RemoveTokenGenerator#generateIndexContextAvailableSQLTokens} 构造。调用方可通过 {@link SQLToken}
+ * 的契约使用该实现。
  * Remove token.
  */
 @Getter
 public final class RemoveToken extends SQLToken implements Substitutable {
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     public RemoveToken(final int startIndex, final int stopIndex) {
@@ -34,6 +37,9 @@ public final class RemoveToken extends SQLToken implements Substitutable {
         this.stopIndex = stopIndex;
     }
     
+    /**
+     * 返回固定值 {@code ""}.
+     */
     @Override
     public String toString() {
         return "";

@@ -25,10 +25,16 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.frontend.firebird.command.FirebirdCommandExecutorFactory#newInstance} 构造。调用方可通过 {@link CommandExecutor} 的契约使用该实现。
  * Unsupported command executor for Firebird.
  */
 public final class FirebirdUnsupportedCommandExecutor implements CommandExecutor {
     
+    /**
+     * 在处理过程中构造 {@link FirebirdGenericResponsePacket}.
+     *
+     * @see CommandExecutor#execute
+     */
     @Override
     public Collection<DatabasePacket> execute() {
         // TODO send proper error packet

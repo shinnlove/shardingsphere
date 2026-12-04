@@ -39,16 +39,21 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
+ * Proxy 后端执行中的{@code JDBCBackendStatement}，保存客户端连接会话。
  * JDBC backend statement.
  */
 public final class JDBCBackendStatement implements ExecutorJDBCStatementManager {
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
     public JDBCBackendStatement(final ConnectionSession connectionSession) {
         this.connectionSession = Objects.requireNonNull(connectionSession, "connectionSession cannot be null.");
     }
     
+    /**
+     * 创建JDBC 执行资源.
+     */
     @Override
     public Statement createStorageResource(final Connection connection, final ConnectionMode connectionMode, final StatementOption option, final DatabaseType databaseType) throws SQLException {
         Statement result = connection.createStatement();
@@ -58,6 +63,9 @@ public final class JDBCBackendStatement implements ExecutorJDBCStatementManager 
         return result;
     }
     
+    /**
+     * 创建JDBC 执行资源.
+     */
     @Override
     public Statement createStorageResource(final ExecutionUnit executionUnit, final Connection connection, final int connectionOffset,
                                            final ConnectionMode connectionMode, final StatementOption option, final DatabaseType databaseType) throws SQLException {
@@ -75,6 +83,15 @@ public final class JDBCBackendStatement implements ExecutorJDBCStatementManager 
         return result;
     }
     
+    /**
+     * 取得预编译语句.
+     *
+     * @param connection 数据库连接
+     * @param sql SQL
+     * @param returnGeneratedKeys 是否返回生成的键
+     * @return 预编译语句
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private PreparedStatement getPreparedStatement(final Connection connection, final String sql, final boolean returnGeneratedKeys) throws SQLException {
         Optional<PreparedStatementCacheKey> preparedStatementCacheKey = connectionSession.getCurrentPreparedStatementCacheKey();
         if (!preparedStatementCacheKey.isPresent()) {
@@ -84,10 +101,27 @@ public final class JDBCBackendStatement implements ExecutorJDBCStatementManager 
         return cacheContext.getOrCreate(connection, sql, returnGeneratedKeys, preparedStatementCacheKey.get(), () -> createPreparedStatement(connection, sql, returnGeneratedKeys));
     }
     
+    /**
+     * 创建预编译语句.
+     *
+     * @param connection 数据库连接
+     * @param sql SQL
+     * @param returnGeneratedKeys 是否返回生成的键
+     * @return 预编译语句
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private PreparedStatement createPreparedStatement(final Connection connection, final String sql, final boolean returnGeneratedKeys) throws SQLException {
         return returnGeneratedKeys ? connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS) : connection.prepareStatement(sql);
     }
     
+    /**
+     * 设置参数.
+     *
+     * @param preparedStatement 预编译语句
+     * @param index 下标
+     * @param param param
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void setParameter(final PreparedStatement preparedStatement, final int index, final Object param) throws SQLException {
         if (param instanceof TypeUnspecifiedSQLParameter) {
             preparedStatement.setObject(index, param, Types.OTHER);

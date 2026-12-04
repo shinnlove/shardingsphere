@@ -20,6 +20,7 @@ package org.apache.shardingsphere.distsql.statement.type.rdl;
 import org.apache.shardingsphere.distsql.statement.DistSQLStatement;
 
 /**
+ * 解析后的 DistSQL 语句节点 {@code RDLStatement}。
  * RDL statement.
  */
 public abstract class RDLStatement extends DistSQLStatement {

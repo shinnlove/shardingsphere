@@ -23,10 +23,14 @@ import java.sql.ResultSet;
 import java.sql.SQLWarning;
 
 /**
+ * 扩展 {@link AbstractUnsupportedOperationConnection}，提供 {@code AbstractConnectionAdapter} 的专用实现。
  * Adapter for {@code Connection}.
  */
 public abstract class AbstractConnectionAdapter extends AbstractUnsupportedOperationConnection {
     
+    /**
+     * 此实现直接返回 null.
+     */
     @Override
     public final SQLWarning getWarnings() {
         return null;
@@ -36,6 +40,9 @@ public abstract class AbstractConnectionAdapter extends AbstractUnsupportedOpera
     public void clearWarnings() {
     }
     
+    /**
+     * 从 {@code ResultSet.CLOSE_CURSORS_AT_COMMIT} 取得结果.
+     */
     @Override
     public final int getHoldability() {
         return ResultSet.CLOSE_CURSORS_AT_COMMIT;
@@ -45,6 +52,9 @@ public abstract class AbstractConnectionAdapter extends AbstractUnsupportedOpera
     public final void setHoldability(final int holdability) {
     }
     
+    /**
+     * 此实现直接返回 null.
+     */
     @Override
     public final String getCatalog() {
         return null;
@@ -54,6 +64,9 @@ public abstract class AbstractConnectionAdapter extends AbstractUnsupportedOpera
     public final void setCatalog(final String catalog) {
     }
     
+    /**
+     * 本适配器的 setSchema 为空操作，调用后不会切换模式.
+     */
     @Override
     public final void setSchema(final String schema) {
     }

@@ -27,11 +27,17 @@ import org.apache.shardingsphere.infra.route.context.RouteUnit;
 import java.util.Collections;
 
 /**
+ * 由 {@link org.apache.shardingsphere.broadcast.route.engine.BroadcastRouteEngineFactory#getDMLRouteEngine} 构造。调用方可通过 {@link BroadcastRouteEngine} 的契约使用该实现。
  * Broadcast route engine for database.
  */
 @HighFrequencyInvocation
 public final class BroadcastDatabaseBroadcastRouteEngine implements BroadcastRouteEngine {
     
+    /**
+     * 处理 {@code route} 时使用 {@link RouteContext}、{@link RouteUnit}.
+     *
+     * @see BroadcastRouteEngine#route
+     */
     @Override
     public RouteContext route(final BroadcastRule rule) {
         RouteContext result = new RouteContext();

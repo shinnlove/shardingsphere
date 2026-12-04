@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 由 {@link WorkflowContextSnapshot#copyClarifiedIntent} 构造。
  * Clarified workflow intent.
  */
 @Getter

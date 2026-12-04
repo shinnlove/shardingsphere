@@ -20,11 +20,13 @@ package org.apache.shardingsphere.proxy.backend.session;
 import org.apache.shardingsphere.infra.binder.context.statement.SQLStatementContext;
 
 /**
+ * 定义 Proxy 后端执行中的{@code ServerPreparedStatement} 契约。
  * Server prepared statement for clients of ShardingSphere-Proxy.
  */
 public interface ServerPreparedStatement {
     
     /**
+     * 取得SQL。
      * Get SQL of server prepared statement.
      *
      * @return SQL
@@ -32,6 +34,7 @@ public interface ServerPreparedStatement {
     String getSql();
     
     /**
+     * 取得已绑定的语句上下文。
      * Get {@link SQLStatementContext} of server prepared statement.
      *
      * @return {@link SQLStatementContext}

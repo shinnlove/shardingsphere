@@ -33,6 +33,7 @@ import java.util.Arrays;
 import java.util.Collection;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sqlfederation.compiler.planner.rule.transformation.PushFilterIntoScanRule.Config#toRule} 构造。
  * Push filter into scan rule.
  */
 @Value.Enclosing
@@ -46,6 +47,9 @@ public final class PushFilterIntoScanRule extends RelRule<PushFilterIntoScanRule
         super(config);
     }
     
+    /**
+     * 满足 {@code isConditionContainsRexSubQuery(condition)}时返回 {@code false}.
+     */
     @Override
     public boolean matches(final RelOptRuleCall call) {
         LogicalScan logicalScan = call.rel(1);
@@ -62,6 +66,12 @@ public final class PushFilterIntoScanRule extends RelRule<PushFilterIntoScanRule
         return !(condition instanceof RexCall) || !containsCorrelate(((RexCall) condition).getOperands());
     }
     
+    /**
+     * 满足 {@code isNonConstantRexSubQuery(condition)}时返回 {@code true}.
+     *
+     * @param condition 条件
+     * @return 条件满足时返回 true
+     */
     private boolean isConditionContainsRexSubQuery(final RexNode condition) {
         if (isNonConstantRexSubQuery(condition)) {
             return true;
@@ -77,10 +87,22 @@ public final class PushFilterIntoScanRule extends RelRule<PushFilterIntoScanRule
         return false;
     }
     
+    /**
+     * 以 {@code condition instanceof RexSubQuery && !(((RexSubQuery) condition).rel instanceof LogicalValues)} 的结果判断当前条件.
+     *
+     * @param condition 条件
+     * @return 条件满足时返回 true
+     */
     private boolean isNonConstantRexSubQuery(final RexNode condition) {
         return condition instanceof RexSubQuery && !(((RexSubQuery) condition).rel instanceof LogicalValues);
     }
     
+    /**
+     * 上层入口见 {@link #matches}.
+     *
+     * @param operands operands
+     * @return 条件满足时返回 true
+     */
     private boolean containsCorrelate(final Collection<RexNode> operands) {
         for (RexNode each : operands) {
             if (each.toString().contains(CORRELATE_REFERENCE)) {
@@ -98,12 +120,18 @@ public final class PushFilterIntoScanRule extends RelRule<PushFilterIntoScanRule
         call.transformTo(logicalScan);
     }
     
+    /**
+     * 定义 联邦查询中的{@code Config} 契约.
+     */
     @Value.Immutable
     public interface Config extends RelRule.Config {
         
         Config DEFAULT = ImmutablePushFilterIntoScanRule.Config.builder().description(PushFilterIntoScanRule.class.getSimpleName())
                 .operandSupplier(b0 -> b0.operand(LogicalFilter.class).inputs(b1 -> b1.operand(LogicalScan.class).anyInputs())).build();
         
+        /**
+         * 创建 {@link PushFilterIntoScanRule} 作为返回值.
+         */
         @Override
         default PushFilterIntoScanRule toRule() {
             return new PushFilterIntoScanRule(this);

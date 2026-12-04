@@ -20,12 +20,18 @@ package org.apache.shardingsphere.agent.plugin.metrics.core.advice.jdbc;
 import org.apache.shardingsphere.agent.plugin.core.recorder.MethodTimeRecorder;
 
 /**
+ * Agent 插件中的{@code StatementExecuteLatencyHistogramAdvice}，保存{@code methodTimeRecorder}。
  * Execute latency histogram advance for ShardingSphereStatement.
  */
 public final class StatementExecuteLatencyHistogramAdvice extends AbstractExecuteLatencyHistogramAdvice {
     
     private final MethodTimeRecorder methodTimeRecorder = new MethodTimeRecorder(StatementExecuteLatencyHistogramAdvice.class);
     
+    /**
+     * 返回当前保存的 {@code methodTimeRecorder}.
+     *
+     * @see AbstractExecuteLatencyHistogramAdvice#getMethodTimeRecorder
+     */
     @Override
     protected MethodTimeRecorder getMethodTimeRecorder() {
         return methodTimeRecorder;

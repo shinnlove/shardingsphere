@@ -25,10 +25,14 @@ import java.util.Collection;
 import java.util.Map;
 
 /**
+ * 从 {@link #isValid} 可进入MCP 服务的处理逻辑。
  * MCP prompt guidance metadata validator.
  */
 public final class MCPPromptGuidanceMetaValidator implements ConstraintValidator<MCPPromptGuidanceMeta, Map<?, ?>> {
     
+    /**
+     * 值为空时返回 {@code true}.
+     */
     @Override
     public boolean isValid(final Map<?, ?> value, final ConstraintValidatorContext context) {
         if (null == value) {
@@ -45,11 +49,23 @@ public final class MCPPromptGuidanceMetaValidator implements ConstraintValidator
         return true;
     }
     
+    /**
+     * 上层入口见 {@link #isValid}.
+     *
+     * @param context 上下文
+     * @param key 键
+     */
     private void addViolation(final ConstraintValidatorContext context, final String key) {
         context.disableDefaultConstraintViolation();
         context.buildConstraintViolationWithTemplate("must declare " + key).addConstraintViolation();
     }
     
+    /**
+     * 最终按 {@code value instanceof Collection && !((Collection<?>) value).isEmpty()} 判断.
+     *
+     * @param value 值
+     * @return 条件满足时返回 true
+     */
     private boolean isNonEmptyCollection(final Object value) {
         return value instanceof Collection && !((Collection<?>) value).isEmpty();
     }

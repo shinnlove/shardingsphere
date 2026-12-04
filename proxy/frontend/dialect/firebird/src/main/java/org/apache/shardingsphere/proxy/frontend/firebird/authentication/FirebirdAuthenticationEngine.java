@@ -56,6 +56,7 @@ import java.util.Arrays;
 import java.util.Collections;
 
 /**
+ * Proxy 前端协议中的{@code FirebirdAuthenticationEngine}，保存{@code authData}、{@code currentAuthResult}、{@code connectionId}。
  * Authentication engine for Firebird.
  */
 public final class FirebirdAuthenticationEngine implements AuthenticationEngine {
@@ -66,6 +67,9 @@ public final class FirebirdAuthenticationEngine implements AuthenticationEngine 
     
     private int connectionId;
     
+    /**
+     * 此方法实现 {@link AuthenticationEngine#handshake} 定义的契约.
+     */
     @Override
     public int handshake(final ChannelHandlerContext context) {
         connectionId = ConnectionIdGenerator.getInstance().nextId();
@@ -74,6 +78,11 @@ public final class FirebirdAuthenticationEngine implements AuthenticationEngine 
         return connectionId;
     }
     
+    /**
+     * 校验失败的分支使用 {@code DatabaseProtocolException} 说明失败原因.
+     *
+     * @see AuthenticationEngine#authenticate
+     */
     @Override
     public AuthenticationResult authenticate(final ChannelHandlerContext context, final PacketPayload payload) {
         payload.getByteBuf().resetReaderIndex();
@@ -92,6 +101,14 @@ public final class FirebirdAuthenticationEngine implements AuthenticationEngine 
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code AccessDeniedException} 说明失败原因.
+     *
+     * @param context 上下文
+     * @param payload 协议负载
+     * @param rule 当前规则
+     * @return {@code AuthenticationResult} 类型的结果
+     */
     private AuthenticationResult processConnect(final ChannelHandlerContext context, final FirebirdPacketPayload payload, final AuthorityRule rule) {
         FirebirdConnectPacket connectPacket = new FirebirdConnectPacket(payload);
         FirebirdAcceptPacket acceptPacket = new FirebirdAcceptPacket(connectPacket.getUserProtocols());
@@ -113,11 +130,26 @@ public final class FirebirdAuthenticationEngine implements AuthenticationEngine 
         return currentAuthResult;
     }
     
+    /**
+     * 上层入口见 {@link #processConnect}.
+     *
+     * @param rule 当前规则
+     * @param user 用户
+     * @return {@code String} 类型的结果
+     */
     private String getPluginName(final AuthorityRule rule, final ShardingSphereUser user) {
         String pluginName = rule.getAuthenticatorType(user);
         return pluginName.isEmpty() ? Arrays.stream(FirebirdAuthenticatorType.values()).filter(AuthenticatorType::isDefault).findAny().orElseThrow(IllegalArgumentException::new).name() : pluginName;
     }
     
+    /**
+     * 处理 {@code processAttach} 时使用 {@link FirebirdAttachPacket}、{@link FirebirdGenericResponsePacket}.
+     *
+     * @param context 上下文
+     * @param payload 协议负载
+     * @param rule 当前规则
+     * @return {@code AuthenticationResult} 类型的结果
+     */
     private AuthenticationResult processAttach(final ChannelHandlerContext context, final FirebirdPacketPayload payload, final AuthorityRule rule) {
         FirebirdAttachPacket attachPacket = new FirebirdAttachPacket(payload);
         context.channel().attr(CommonConstants.CHARSET_ATTRIBUTE_KEY).set(parseAttachCharset(attachPacket.getEncoding()));
@@ -126,6 +158,13 @@ public final class FirebirdAuthenticationEngine implements AuthenticationEngine 
         return AuthenticationResultBuilder.finished(currentAuthResult.getUsername(), "", currentAuthResult.getDatabase(), currentAuthResult.getConnectionAttributes());
     }
     
+    /**
+     * 校验失败的分支使用 {@code InvalidParameterValueException} 说明失败原因.
+     *
+     * @param encoding encoding
+     * @return {@code Charset} 类型的结果
+     * @throws InvalidParameterValueException 命中方法体中的异常分支
+     */
     private Charset parseAttachCharset(final String encoding) {
         if (null == encoding) {
             return FirebirdCharacterSets.findCharacterSet("NONE");
@@ -137,6 +176,14 @@ public final class FirebirdAuthenticationEngine implements AuthenticationEngine 
         }
     }
     
+    /**
+     * 处理 {@code login} 时使用 {@link Grantee}、{@link AuthenticatorFactory}.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param username 用户名
+     * @param attachPacket attach packet
+     * @param rule 当前规则
+     */
     private void login(final String databaseName, final String username, final FirebirdAttachPacket attachPacket, final AuthorityRule rule) {
         ShardingSpherePreconditions.checkState(
                 Strings.isNullOrEmpty(databaseName) || ProxyContext.getInstance().getContextManager().getMetaDataContexts().getMetaData().containsDatabase(databaseName),

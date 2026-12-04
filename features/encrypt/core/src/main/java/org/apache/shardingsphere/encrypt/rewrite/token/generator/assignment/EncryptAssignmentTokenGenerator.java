@@ -51,6 +51,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 识别 {@code EncryptAssignment} 对应的改写位置，向 SQL 改写上下文提供替换或插入所需的标记。可在 {@link EncryptInsertAssignmentTokenGenerator#generateSQLTokens} 查看构造位置。
  * Assignment generator for encrypt.
  */
 @HighFrequencyInvocation
@@ -67,9 +68,10 @@ public final class EncryptAssignmentTokenGenerator {
     private final DatabaseType databaseType;
     
     /**
+     * 校验失败的分支使用 {@code UnsupportedSQLOperationException} 说明失败原因。
      * Generate SQL tokens.
      *
-     * @param tablesContext SQL statement context
+     * @param tablesContext 表集合上下文 (SQL statement context)
      * @param setAssignmentSegment set assignment segment
      * @return generated SQL tokens
      */
@@ -96,6 +98,11 @@ public final class EncryptAssignmentTokenGenerator {
         return result;
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnsupportedSQLOperationException} 说明失败原因.
+     *
+     * @param assignment assignment
+     */
     private void checkUnsupportedAssignment(final ColumnAssignmentSegment assignment) {
         for (ColumnSegment each : assignment.getColumns()) {
             ShardingSpherePreconditions.checkState(!findEncryptTable(each).map(optional -> optional.isEncryptColumn(each.getIdentifier().getValue())).orElse(false),
@@ -103,6 +110,12 @@ public final class EncryptAssignmentTokenGenerator {
         }
     }
     
+    /**
+     * 上层入口见 {@link #generateSQLTokens}.
+     *
+     * @param expression 表达式
+     * @return 条件满足时返回 true
+     */
     private boolean isUnsupportedExpression(final ExpressionSegment expression) {
         if (!(expression instanceof FunctionSegment)) {
             return !(expression instanceof ParameterMarkerExpressionSegment) && !(expression instanceof LiteralExpressionSegment);
@@ -115,6 +128,16 @@ public final class EncryptAssignmentTokenGenerator {
         return false;
     }
     
+    /**
+     * 为 {@link #generateSQLTokens} 计算所需结果，返回路径使用 {@code Collections.emptyList()}.
+     *
+     * @param schemaName Schema 名称
+     * @param tableName 表名
+     * @param encryptColumn 加密列
+     * @param segment 语句片段
+     * @param quoteCharacter quote character
+     * @return 结果集合，元素类型为 {@code SQLToken}
+     */
     private Collection<SQLToken> generateAssignmentSQLTokens(final String schemaName, final String tableName, final EncryptColumn encryptColumn,
                                                              final ColumnAssignmentSegment segment, final QuoteCharacter quoteCharacter) {
         ExpressionSegment value = segment.getValue();
@@ -127,6 +150,14 @@ public final class EncryptAssignmentTokenGenerator {
         return Collections.emptyList();
     }
     
+    /**
+     * 生成参数改写标记.
+     *
+     * @param encryptColumn 加密列
+     * @param segment 语句片段
+     * @param quoteCharacter quote character
+     * @return 结果
+     */
     private EncryptAssignmentToken generateParameterSQLToken(final EncryptColumn encryptColumn, final ColumnAssignmentSegment segment, final QuoteCharacter quoteCharacter) {
         ColumnSegment leftColumn = getAssignedColumn(segment);
         EncryptParameterAssignmentToken result = new EncryptParameterAssignmentToken(leftColumn.getStartIndex(), segment.getStopIndex(), quoteCharacter);
@@ -134,12 +165,30 @@ public final class EncryptAssignmentTokenGenerator {
         return result;
     }
     
+    /**
+     * 取得列名.
+     *
+     * @param columnSegment 列片段
+     * @param derivedColumnSuffix derived column suffix
+     * @param actualColumnName 实际列名
+     * @return 列名
+     */
     private String getColumnName(final ColumnSegment columnSegment, final EncryptDerivedColumnSuffix derivedColumnSuffix, final String actualColumnName) {
         return TableSourceType.TEMPORARY_TABLE == columnSegment.getColumnBoundInfo().getTableSourceType()
                 ? derivedColumnSuffix.getDerivedColumnName(columnSegment.getIdentifier().getValue(), database.getIdentifierContext())
                 : actualColumnName;
     }
     
+    /**
+     * 生成字面量改写标记.
+     *
+     * @param schemaName Schema 名称
+     * @param tableName 表名
+     * @param encryptColumn 加密列
+     * @param segment 语句片段
+     * @param quoteCharacter quote character
+     * @return 结果
+     */
     private EncryptAssignmentToken generateLiteralSQLToken(final String schemaName, final String tableName, final EncryptColumn encryptColumn, final ColumnAssignmentSegment segment,
                                                            final QuoteCharacter quoteCharacter) {
         ColumnSegment leftColumn = getAssignedColumn(segment);
@@ -149,6 +198,17 @@ public final class EncryptAssignmentTokenGenerator {
         return result;
     }
     
+    /**
+     * 添加字面量改写标记.
+     *
+     * @param schemaName Schema 名称
+     * @param tableName 表名
+     * @param encryptColumn 加密列
+     * @param targetColumnName 目标列名
+     * @param suffix 后缀
+     * @param result 结果
+     * @param literalValue 字面量值
+     */
     private void addLiteralSQLToken(final String schemaName, final String tableName, final EncryptColumn encryptColumn, final String targetColumnName, final EncryptDerivedColumnSuffix suffix,
                                     final EncryptLiteralAssignmentToken result, final Object literalValue) {
         if (null == suffix) {
@@ -174,10 +234,23 @@ public final class EncryptAssignmentTokenGenerator {
         }
     }
     
+    /**
+     * 查找加密表.
+     *
+     * @param columnSegment 列片段
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<EncryptTable> findEncryptTable(final ColumnSegment columnSegment) {
         return rule.findEncryptTable(columnSegment.getColumnBoundInfo().getOriginalTable().getValue());
     }
     
+    /**
+     * 由 {@link #generateParameterSQLToken} 和 {@link #generateLiteralSQLToken} 复用该处理步骤.
+     *
+     * @param leftColumn left column
+     * @param encryptColumn 加密列
+     * @param consumer 消费者
+     */
     private void appendEncryptColumnTokens(final ColumnSegment leftColumn, final EncryptColumn encryptColumn, final EncryptColumnConsumer consumer) {
         consumer.accept(getColumnName(leftColumn, EncryptDerivedColumnSuffix.CIPHER, encryptColumn.getCipher().getName()), EncryptDerivedColumnSuffix.CIPHER);
         encryptColumn.getAssistedQuery()
@@ -186,10 +259,19 @@ public final class EncryptAssignmentTokenGenerator {
                 .ifPresent(optional -> consumer.accept(getColumnName(leftColumn, EncryptDerivedColumnSuffix.LIKE_QUERY, optional.getName()), EncryptDerivedColumnSuffix.LIKE_QUERY));
     }
     
+    /**
+     * 从 {@code assignmentSegment.getColumns().get(0)} 取得结果.
+     *
+     * @param assignmentSegment assignment segment
+     * @return {@code ColumnSegment} 类型的结果
+     */
     private ColumnSegment getAssignedColumn(final ColumnAssignmentSegment assignmentSegment) {
         return assignmentSegment.getColumns().get(0);
     }
     
+    /**
+     * 定义 列加密中的{@code EncryptColumnConsumer} 契约.
+     */
     @FunctionalInterface
     private interface EncryptColumnConsumer {
         

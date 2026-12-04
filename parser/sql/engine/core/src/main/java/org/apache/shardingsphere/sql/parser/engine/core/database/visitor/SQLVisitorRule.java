@@ -24,6 +24,7 @@ import org.apache.shardingsphere.sql.parser.engine.exception.SQLASTVisitorExcept
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.SQLStatementType;
 
 /**
+ * 枚举 SQL 解析中的{@code SQLVisitorRule} 取值。
  * SQL visitor rule.
  */
 @RequiredArgsConstructor
@@ -940,11 +941,17 @@ public enum SQLVisitorRule {
     @Getter
     private final SQLStatementType type;
     
+    /**
+     * 取得上下文名称.
+     *
+     * @return 上下文名称
+     */
     private String getContextName() {
         return name + "Context";
     }
     
     /**
+     * 校验失败的分支使用 {@code SQLASTVisitorException} 说明失败原因。
      * Value of visitor rule.
      *
      * @param parseTreeClass parse tree class

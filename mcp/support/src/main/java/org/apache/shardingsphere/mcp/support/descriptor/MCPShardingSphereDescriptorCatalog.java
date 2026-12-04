@@ -24,6 +24,7 @@ import org.apache.shardingsphere.mcp.api.capability.completion.MCPCompletionTarg
 import java.util.Collection;
 
 /**
+ * 由 {@link MCPDescriptorCatalogYamlSwapper#swap} 构造。
  * ShardingSphere MCP descriptor catalog.
  */
 @RequiredArgsConstructor

@@ -26,6 +26,7 @@ import java.util.LinkedList;
 import java.util.Properties;
 
 /**
+ * 保存 {@code ExportedServer} 的 YAML 配置形态。
  * YAML server configuration contained in exported metadata.
  */
 @Getter
@@ -33,12 +34,14 @@ public final class YamlExportedServerConfiguration implements YamlConfiguration 
     
     private Collection<YamlRuleConfiguration> rules = new LinkedList<>();
     
+    /** 配置属性.  */
     private Properties props = new Properties();
     
     /**
+     * 设置规则集合。
      * Set rules when present.
      *
-     * @param rules rules to set
+     * @param rules 已启用的规则 (rules to set)
      */
     public void setRules(final Collection<YamlRuleConfiguration> rules) {
         if (null != rules) {
@@ -47,9 +50,10 @@ public final class YamlExportedServerConfiguration implements YamlConfiguration 
     }
     
     /**
+     * 设置配置属性。
      * Set properties when present.
      *
-     * @param props properties to set
+     * @param props 配置属性 (properties to set)
      */
     public void setProps(final Properties props) {
         if (null != props) {

@@ -28,23 +28,36 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
+ * 由 {@link org.apache.shardingsphere.encrypt.rewrite.token.generator.predicate.EncryptPredicateValueTokenGenerator#generateBinarySQLTokens} 构造。调用方可通过 {@link SQLToken} 的契约使用该实现。
  * Predicate in right value token for encrypt.
  */
 public final class EncryptPredicateFunctionRightValueToken extends SQLToken implements Substitutable {
     
     private static final String COMMA_SEPARATOR = ", ";
     
+    /** 片段结束位置.  */
     @Getter
     private final int stopIndex;
     
     private final String functionName;
     
+    /** 参数列表.  */
     private final Collection<ExpressionSegment> parameters;
     
     private final Map<Integer, Object> indexValues;
     
     private final Collection<Integer> paramMarkerIndexes;
     
+    /**
+     * 构造时同时保存片段结束位置与参数列表.
+     *
+     * @param startIndex 片段起始位置
+     * @param stopIndex 片段结束位置
+     * @param functionName 函数名称
+     * @param parameters 参数列表
+     * @param indexValues 索引值集合
+     * @param paramMarkerIndexes param marker indexes
+     */
     public EncryptPredicateFunctionRightValueToken(final int startIndex, final int stopIndex, final String functionName, final Collection<ExpressionSegment> parameters,
                                                    final Map<Integer, Object> indexValues, final Collection<Integer> paramMarkerIndexes) {
         super(startIndex);
@@ -55,6 +68,9 @@ public final class EncryptPredicateFunctionRightValueToken extends SQLToken impl
         this.paramMarkerIndexes = paramMarkerIndexes;
     }
     
+    /**
+     * 返回值取自 {@code toString} 的调用结果，类型为 {@code String}.
+     */
     @Override
     public String toString() {
         StringBuilder result = new StringBuilder();
@@ -63,6 +79,14 @@ public final class EncryptPredicateFunctionRightValueToken extends SQLToken impl
         return result.toString();
     }
     
+    /**
+     * 上层入口见 {@link #toString}.
+     *
+     * @param functionName 函数名称
+     * @param parameters 参数列表
+     * @param builder 构建器
+     * @param parameterIndex 参数位置
+     */
     private void appendFunctionSegment(final String functionName, final Collection<ExpressionSegment> parameters, final StringBuilder builder, final AtomicInteger parameterIndex) {
         builder.append(functionName).append("(");
         for (ExpressionSegment each : parameters) {
@@ -79,6 +103,12 @@ public final class EncryptPredicateFunctionRightValueToken extends SQLToken impl
         builder.append(')');
     }
     
+    /**
+     * 上层入口见 {@link #appendFunctionSegment}.
+     *
+     * @param builder 构建器
+     * @param parameterIndex 参数位置
+     */
     private void appendRewrittenParameters(final StringBuilder builder, final int parameterIndex) {
         if (paramMarkerIndexes.contains(parameterIndex)) {
             builder.append('?');

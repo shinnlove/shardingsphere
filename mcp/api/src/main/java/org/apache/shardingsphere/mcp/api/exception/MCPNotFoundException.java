@@ -18,12 +18,18 @@
 package org.apache.shardingsphere.mcp.api.exception;
 
 /**
+ * 在 MCP 服务 路径上报告 {@code MCPNotFound} 错误。
  * Exception for MCP resources that do not exist.
  */
 public class MCPNotFoundException extends ShardingSphereMCPException {
     
     private static final long serialVersionUID = 3956075105502101218L;
     
+    /**
+     * 把错误信息传给 {@code ShardingSphereMCPException}，使捕获方可读取这次失败的信息.
+     *
+     * @param message 消息
+     */
     public MCPNotFoundException(final String message) {
         super(message);
     }

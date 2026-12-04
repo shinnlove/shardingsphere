@@ -40,6 +40,7 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 
 /**
+ * 通过 {@link DialectMetaDataLoader} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "Presto"}。
  * Meta data loader for Presto.
  * As of the Memory Connector of prestodb/presto 0.290, the table `INFORMATION_SCHEMA.INDEXES` does not exist,
  * and `INFORMATION_SCHEMA.COLUMNS` does not have a column `IS_VISIBLE`.
@@ -50,6 +51,11 @@ public final class PrestoMetaDataLoader implements DialectMetaDataLoader {
     private static final String VIEW_META_DATA_SQL = "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES"
             + " WHERE TABLE_CATALOG=? AND TABLE_SCHEMA=? AND TABLE_TYPE='VIEW' AND UPPER(TABLE_NAME) IN (%s)";
     
+    /**
+     * 本方法包含 {@link TableMetaData}、{@link SchemaMetaData} 的构造逻辑.
+     *
+     * @see DialectMetaDataLoader#load
+     */
     @Override
     public Collection<SchemaMetaData> load(final MetaDataLoaderMaterial material) throws SQLException {
         Collection<TableMetaData> tableMetaDataList = new LinkedList<>();
@@ -66,6 +72,16 @@ public final class PrestoMetaDataLoader implements DialectMetaDataLoader {
         return Collections.singleton(new SchemaMetaData(material.getDefaultSchemaName(), tableMetaDataList));
     }
     
+    /**
+     * 加载列元数据映射.
+     *
+     * @param connection 数据库连接
+     * @param catalogName catalog name
+     * @param schemaName Schema 名称
+     * @param tables 表集合
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     @SuppressWarnings("CollectionWithoutInitialCapacity")
     private Map<String, Collection<ColumnMetaData>> loadColumnMetaDataMap(final Connection connection, final String catalogName, final String schemaName,
                                                                           final Collection<String> tables) throws SQLException {
@@ -87,6 +103,12 @@ public final class PrestoMetaDataLoader implements DialectMetaDataLoader {
         return result;
     }
     
+    /**
+     * 取得表元数据SQL.
+     *
+     * @param tables 表集合
+     * @return 表元数据SQL
+     */
     private String getTableMetaDataSQL(final Collection<String> tables) {
         if (tables.isEmpty()) {
             return "SELECT TABLE_CATALOG,TABLE_NAME,COLUMN_NAME,DATA_TYPE,ORDINAL_POSITION,IS_NULLABLE FROM INFORMATION_SCHEMA.COLUMNS"
@@ -97,6 +119,13 @@ public final class PrestoMetaDataLoader implements DialectMetaDataLoader {
                 + " WHERE TABLE_CATALOG=? AND TABLE_SCHEMA=? AND UPPER(TABLE_NAME) IN (%s) ORDER BY ORDINAL_POSITION", tableNames);
     }
     
+    /**
+     * 加载列元数据.
+     *
+     * @param resultSet JDBC 结果集
+     * @return {@code ColumnMetaData} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private ColumnMetaData loadColumnMetaData(final ResultSet resultSet) throws SQLException {
         String columnName = resultSet.getString("COLUMN_NAME");
         String dataType = resultSet.getString("DATA_TYPE");
@@ -105,11 +134,27 @@ public final class PrestoMetaDataLoader implements DialectMetaDataLoader {
                 isStringDataType(dataType), Boolean.TRUE, false, isNullable);
     }
     
+    /**
+     * 上层入口见 {@link #loadColumnMetaData}.
+     *
+     * @param dataType 数据类型
+     * @return 条件满足时返回 true
+     */
     private boolean isStringDataType(final String dataType) {
         String normalizedDataType = dataType.toLowerCase(Locale.ENGLISH);
         return normalizedDataType.startsWith("varchar") || normalizedDataType.startsWith("char");
     }
     
+    /**
+     * 上层入口见 {@link #load}.
+     *
+     * @param connection 数据库连接
+     * @param catalogName catalog name
+     * @param schemaName Schema 名称
+     * @param tableNames 参与语句的表名集合
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Collection<String> loadViewNames(final Connection connection, final String catalogName, final String schemaName, final Collection<String> tableNames) throws SQLException {
         Collection<String> result = new LinkedList<>();
         try (PreparedStatement preparedStatement = connection.prepareStatement(getViewMetaDataSQL(tableNames))) {
@@ -128,6 +173,11 @@ public final class PrestoMetaDataLoader implements DialectMetaDataLoader {
         return String.format(VIEW_META_DATA_SQL, tableNames.stream().map(each -> String.format("'%s'", each).toUpperCase(Locale.ENGLISH)).collect(Collectors.joining(",")));
     }
     
+    /**
+     * 适用的数据库方言为 {@code "Presto"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "Presto";

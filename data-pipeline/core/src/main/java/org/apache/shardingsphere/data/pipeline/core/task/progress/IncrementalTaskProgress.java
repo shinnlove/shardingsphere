@@ -22,6 +22,7 @@ import org.apache.shardingsphere.data.pipeline.core.ingest.position.IngestPositi
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.task.PipelineTaskUtils#createIncrementalTaskProgress} 构造。调用方可通过 {@link TaskProgress} 的契约使用该实现。
  * Incremental task progress.
  */
 public final class IncrementalTaskProgress implements TaskProgress {
@@ -35,21 +36,28 @@ public final class IncrementalTaskProgress implements TaskProgress {
         incrementalTaskDelay.set(new IncrementalTaskDelay());
     }
     
+    /**
+     * 取 {@code position.get} 的返回值作为本次调用结果.
+     *
+     * @see TaskProgress#getPosition
+     */
     @Override
     public IngestPosition getPosition() {
         return position.get();
     }
     
     /**
+     * 设置位置。
      * Set position.
      *
-     * @param position position
+     * @param position 位置 (position)
      */
     public void setPosition(final IngestPosition position) {
         this.position.set(position);
     }
     
     /**
+     * 取 {@code incrementalTaskDelay.get} 的返回值作为本次调用结果。
      * Get incremental task delay.
      *
      * @return incremental task delay

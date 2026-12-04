@@ -21,12 +21,18 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 在 事务管理 路径上报告 {@code XADataSourceInitialize} 错误。可从 {@link org.apache.shardingsphere.transaction.xa.jta.datasource.swapper.DataSourceSwapper#createXADataSource} 的构造位置查看触发条件。
  * XA data source initialize exception.
  */
 public final class XADataSourceInitializeException extends XATransactionSQLException {
     
     private static final long serialVersionUID = -4515239569528215614L;
     
+    /**
+     * 以 {@code XOpenSQLState.INVALID_TRANSACTION_STATE} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public XADataSourceInitializeException(final DatabaseType databaseType) {
         super(XOpenSQLState.INVALID_TRANSACTION_STATE, 0, "Failed to create '%s' XA data source.", databaseType.getType());
     }

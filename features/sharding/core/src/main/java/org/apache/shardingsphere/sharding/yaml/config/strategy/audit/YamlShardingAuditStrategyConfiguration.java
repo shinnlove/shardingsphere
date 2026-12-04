@@ -24,6 +24,8 @@ import org.apache.shardingsphere.infra.util.yaml.YamlConfiguration;
 import java.util.Collection;
 
 /**
+ * 保存 {@code ShardingAuditStrategy} 的 YAML 配置形态。可在
+ * {@link org.apache.shardingsphere.sharding.yaml.swapper.strategy.YamlShardingAuditStrategyConfigurationSwapper#swapToYamlConfiguration} 查看构造位置。
  * Sharding audit strategy configuration for YAML.
  */
 @Getter

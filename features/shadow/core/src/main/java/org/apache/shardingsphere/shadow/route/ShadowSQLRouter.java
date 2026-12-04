@@ -35,11 +35,17 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 通过 {@link org.apache.shardingsphere.infra.route.SQLRouter} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code Type.DATA_SOURCE}。
  * Shadow SQL router.
  */
 @HighFrequencyInvocation
 public final class ShadowSQLRouter implements DecorateSQLRouter<ShadowRule> {
     
+    /**
+     * 处理 {@code decorateRouteContext} 时使用 {@link RouteUnit}、{@link RouteMapper}.
+     *
+     * @see DecorateSQLRouter#decorateRouteContext
+     */
     @Override
     public void decorateRouteContext(final RouteContext routeContext, final QueryContext queryContext, final ShardingSphereDatabase database,
                                      final ShadowRule rule, final Collection<String> tableNames, final ConfigurationProperties props) {
@@ -61,16 +67,31 @@ public final class ShadowSQLRouter implements DecorateSQLRouter<ShadowRule> {
         routeContext.getRouteUnits().addAll(toBeAddedRouteUnit);
     }
     
+    /**
+     * 此实现的类型标识为 {@code Type.DATA_SOURCE}.
+     *
+     * @see org.apache.shardingsphere.infra.route.SQLRouter#getType
+     */
     @Override
     public Type getType() {
         return Type.DATA_SOURCE;
     }
     
+    /**
+     * 排序值为 {@code ShadowOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return ShadowOrder.ORDER;
     }
     
+    /**
+     * 匹配的目标类型为 {@code ShadowRule.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<ShadowRule> getTypeClass() {
         return ShadowRule.class;

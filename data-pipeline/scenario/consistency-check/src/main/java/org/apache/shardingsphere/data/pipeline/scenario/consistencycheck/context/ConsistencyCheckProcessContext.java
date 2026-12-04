@@ -27,6 +27,7 @@ import org.apache.shardingsphere.data.pipeline.core.job.progress.config.Pipeline
 import org.apache.shardingsphere.data.pipeline.core.util.PipelineLazyInitializer;
 
 /**
+ * 数据管道中的{@code ConsistencyCheckProcessContext}，保存{@code consistencyCheckExecuteEngineLazyInitializer}。
  * Consistency check process context.
  */
 @Getter
@@ -44,12 +45,18 @@ public final class ConsistencyCheckProcessContext implements PipelineProcessCont
         };
     }
     
+    /**
+     * 取 {@code PipelineProcessConfigurationUtils.fillInDefaultValue} 的返回值作为本次调用结果.
+     *
+     * @see PipelineProcessContext#getProcessConfiguration
+     */
     @Override
     public PipelineProcessConfiguration getProcessConfiguration() {
         return PipelineProcessConfigurationUtils.fillInDefaultValue(null);
     }
     
     /**
+     * 取 {@code consistencyCheckExecuteEngineLazyInitializer.get} 的返回值作为本次调用结果。
      * Get consistency check execute engine.
      *
      * @return consistency check execute engine
@@ -59,6 +66,9 @@ public final class ConsistencyCheckProcessContext implements PipelineProcessCont
         return consistencyCheckExecuteEngineLazyInitializer.get();
     }
     
+    /**
+     * 实现中调用 {@code isInitialized}.
+     */
     @Override
     public void close() throws Exception {
         if (consistencyCheckExecuteEngineLazyInitializer.isInitialized()) {

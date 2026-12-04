@@ -39,6 +39,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link DropShadowAlgorithmStatement} 对应的 DistSQL 更新操作。通过 {@link org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor} 的 SPI 描述文件注册。
  * Drop shadow algorithm executor.
  */
 @DistSQLExecutorCurrentRuleRequired(ShadowRule.class)
@@ -49,6 +50,11 @@ public final class DropShadowAlgorithmExecutor implements DatabaseRuleDropExecut
     
     private ShadowRule rule;
     
+    /**
+     * 执行更新前的规则约束检查.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#checkBeforeUpdate
+     */
     @Override
     public void checkBeforeUpdate(final DropShadowAlgorithmStatement sqlStatement) {
         if (!sqlStatement.isIfExists()) {
@@ -56,6 +62,11 @@ public final class DropShadowAlgorithmExecutor implements DatabaseRuleDropExecut
         }
     }
     
+    /**
+     * 检查算法.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private void checkAlgorithm(final DropShadowAlgorithmStatement sqlStatement) {
         Collection<String> currentAlgorithms = ShadowRuleStatementSupporter.getAlgorithmNames(rule.getConfiguration());
         Collection<String> requiredAlgorithms = sqlStatement.getNames();
@@ -69,6 +80,13 @@ public final class DropShadowAlgorithmExecutor implements DatabaseRuleDropExecut
                 () -> new InUsedAlgorithmException("Shadow", database.getName(), Collections.singleton(defaultShadowAlgorithmName)));
     }
     
+    /**
+     * 将调用交给 {@code ShadowRuleStatementChecker.checkDuplicated}.
+     *
+     * @param requiredAlgorithms 必需算法集合
+     * @param currentAlgorithms 当前算法集合
+     * @param thrower thrower
+     */
     private void checkAlgorithmInUsed(final Collection<String> requiredAlgorithms, final Collection<String> currentAlgorithms, final Function<Collection<String>, KernelSQLException> thrower) {
         ShadowRuleStatementChecker.checkDuplicated(requiredAlgorithms, currentAlgorithms, thrower);
     }
@@ -78,11 +96,19 @@ public final class DropShadowAlgorithmExecutor implements DatabaseRuleDropExecut
                 .flatMap(Collection::stream).collect(Collectors.toSet());
     }
     
+    /**
+     * 此方法实现 {@link DatabaseRuleDropExecutor#hasAnyOneToBeDropped} 定义的契约.
+     */
     @Override
     public boolean hasAnyOneToBeDropped(final DropShadowAlgorithmStatement sqlStatement) {
         return !Collections.disjoint(ShadowRuleStatementSupporter.getAlgorithmNames(rule.getConfiguration()), sqlStatement.getNames());
     }
     
+    /**
+     * 计算该管理语句要求移除的规则配置.
+     *
+     * @see DatabaseRuleDropExecutor#buildToBeDroppedRuleConfiguration
+     */
     @Override
     public ShadowRuleConfiguration buildToBeDroppedRuleConfiguration(final DropShadowAlgorithmStatement sqlStatement) {
         ShadowRuleConfiguration result = new ShadowRuleConfiguration();
@@ -92,11 +118,21 @@ public final class DropShadowAlgorithmExecutor implements DatabaseRuleDropExecut
         return result;
     }
     
+    /**
+     * 适用的规则类型为 {@code ShadowRule.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.aware.DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<ShadowRule> getRuleClass() {
         return ShadowRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code DropShadowAlgorithmStatement.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#getType
+     */
     @Override
     public Class<DropShadowAlgorithmStatement> getType() {
         return DropShadowAlgorithmStatement.class;

@@ -24,15 +24,24 @@ import java.sql.Connection;
 import java.sql.SQLException;
 
 /**
+ * 通过 {@link DialectJdbcUrlFetcher} 服务描述文件注册的提供者。
  * JDBC URL fetcher for Hive.
  */
 public final class HiveJdbcUrlFetcher implements DialectJdbcUrlFetcher {
     
+    /**
+     * 此方法实现 {@link DialectJdbcUrlFetcher#fetch} 定义的契约.
+     */
     @Override
     public String fetch(final Connection connection) throws SQLException {
         return (connection instanceof HiveConnection ? (HiveConnection) connection : connection.unwrap(HiveConnection.class)).getConnectedUrl();
     }
     
+    /**
+     * 返回固定值 {@code HiveConnection.class}.
+     *
+     * @see DialectJdbcUrlFetcher#getConnectionClass
+     */
     @Override
     public Class<? extends Connection> getConnectionClass() {
         return HiveConnection.class;

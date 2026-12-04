@@ -22,6 +22,7 @@ import org.apache.shardingsphere.mcp.api.exception.ShardingSphereMCPException;
 import java.util.Map;
 
 /**
+ * 定义 MCP 服务中的{@code MCPSuccessPayload} 契约。
  * Successful MCP application payload.
  *
  * <p>Tool and resource handlers return this type for normal MCP completion, including negative domain results such as failed database validation.

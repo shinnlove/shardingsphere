@@ -26,6 +26,7 @@ import java.sql.SQLException;
 import java.util.Optional;
 
 /**
+ * 数据管道中的{@code PostgreSQLSlotManager}，保存{@code decodePlugin}。
  * PostgreSQL slot manager.
  */
 @RequiredArgsConstructor
@@ -55,6 +56,14 @@ public final class PostgreSQLSlotManager {
         }
     }
     
+    /**
+     * 在处理过程中构造 {@link PostgreSQLReplicationSlotInfo}.
+     *
+     * @param connection 数据库连接
+     * @param slotName slot name
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Optional<PostgreSQLReplicationSlotInfo> load(final Connection connection, final String slotName) throws SQLException {
         String sql = "SELECT slot_name, database FROM pg_replication_slots WHERE slot_name=? AND plugin=?";
         try (PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
@@ -79,9 +88,10 @@ public final class PostgreSQLSlotManager {
     }
     
     /**
+     * 满足 {@code !load(connection, slotName).isPresent()}时提前结束本次处理。
      * Drop slot if existed.
      *
-     * @param connection connection
+     * @param connection 数据库连接 (connection)
      * @param slotNameSuffix slot name suffix
      * @throws SQLException SQL exception
      */
@@ -93,6 +103,13 @@ public final class PostgreSQLSlotManager {
         doDrop(connection, slotName);
     }
     
+    /**
+     * 由 {@link #create} 和 {@link #dropIfExisted} 复用该处理步骤.
+     *
+     * @param connection 数据库连接
+     * @param slotName slot name
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void doDrop(final Connection connection, final String slotName) throws SQLException {
         try (PreparedStatement preparedStatement = connection.prepareStatement("SELECT pg_drop_replication_slot(?)")) {
             preparedStatement.setString(1, slotName);

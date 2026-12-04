@@ -24,6 +24,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.S
 import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.type.FromDatabaseSQLStatementAttribute;
 
 /**
+ * 读写分离中的{@code AlterReadwriteSplittingStorageUnitStatusStatement}，保存{@code fromDatabase}、规则名称、存储单元名称。
  * Alter readwrite-splitting storage unit status statement.
  */
 @Getter
@@ -39,6 +40,14 @@ public final class AlterReadwriteSplittingStorageUnitStatusStatement extends Upd
     
     private final SQLStatementAttributes attributes;
     
+    /**
+     * 构造时同时保存规则名称与存储单元名称.
+     *
+     * @param fromDatabase 来源于数据库
+     * @param ruleName 规则名称
+     * @param storageUnitName 存储单元名称
+     * @param enable enable
+     */
     public AlterReadwriteSplittingStorageUnitStatusStatement(final FromDatabaseSegment fromDatabase, final String ruleName, final String storageUnitName, final boolean enable) {
         this.fromDatabase = fromDatabase;
         this.ruleName = ruleName;

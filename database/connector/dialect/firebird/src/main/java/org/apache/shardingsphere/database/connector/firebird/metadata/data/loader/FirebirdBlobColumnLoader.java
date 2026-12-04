@@ -31,6 +31,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
+ * 由 {@link FirebirdMetaDataLoader#loadBlobColumns} 构造。
  * Loader for Firebird blob columns.
  */
 @RequiredArgsConstructor
@@ -45,6 +46,12 @@ final class FirebirdBlobColumnLoader {
     
     private final MetaDataLoaderMaterial material;
     
+    /**
+     * 满足 {@code material.getActualTableNames().isEmpty()}时返回 {@code Collections.emptyMap()}.
+     *
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     Map<String, Map<String, Integer>> load() throws SQLException {
         if (material.getActualTableNames().isEmpty()) {
             return Collections.emptyMap();
@@ -58,6 +65,14 @@ final class FirebirdBlobColumnLoader {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #load}.
+     *
+     * @param connection 数据库连接
+     * @param formattedTableName formatted table name
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Map<String, Integer> loadTableBlobColumns(final MetaDataLoaderConnection connection, final String formattedTableName) throws SQLException {
         Map<String, Integer> result = new HashMap<>();
         try (PreparedStatement preparedStatement = connection.prepareStatement(SELECT_BLOB_COLUMNS_SQL)) {
@@ -74,6 +89,13 @@ final class FirebirdBlobColumnLoader {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #loadTableBlobColumns}.
+     *
+     * @param resultSet JDBC 结果集
+     * @return {@code Integer} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Integer getColumnSubtype(final ResultSet resultSet) throws SQLException {
         Object subTypeValue = resultSet.getObject("SUB_TYPE");
         return null == subTypeValue ? null : ((Number) subTypeValue).intValue();

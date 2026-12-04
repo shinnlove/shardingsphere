@@ -24,6 +24,7 @@ import org.apache.shardingsphere.infra.spi.type.typed.TypedSPILoader;
 import java.util.Properties;
 
 /**
+ * 从 {@link #newInstance} 可进入数据管道的处理逻辑。
  * Table data consistency checker factory.
  */
 @NoArgsConstructor(access = AccessLevel.NONE)

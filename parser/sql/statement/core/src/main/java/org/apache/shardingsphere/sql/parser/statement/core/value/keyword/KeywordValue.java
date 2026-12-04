@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.sql.parser.statement.core.value.ValueASTNode;
 
 /**
+ * SQL 解析中的{@code KeywordValue}，保存值。
  * Keyword value.
  */
 @RequiredArgsConstructor

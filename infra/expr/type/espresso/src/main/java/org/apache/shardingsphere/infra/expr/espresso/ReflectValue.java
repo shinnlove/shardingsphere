@@ -23,6 +23,7 @@ import lombok.SneakyThrows;
 import java.util.stream.Stream;
 
 /**
+ * 由 {@link ReflectContext#getBindings} 构造。
  * Reflect Value.
  * Avoid using JDK21 bytecode during compilation. Refer to `org.graalvm.polyglot.Value`.
  */
@@ -47,8 +48,9 @@ public class ReflectValue {
     }
     
     /**
+     * 在处理过程中构造 {@link ReflectValue}。
      * Instantiates this value if it can be instantiated.
-     * @param arguments the arguments
+     * @param arguments 参数列表 (the arguments)
      * @return {@link org.apache.shardingsphere.infra.expr.espresso.ReflectValue}
      */
     @SneakyThrows(ReflectiveOperationException.class)

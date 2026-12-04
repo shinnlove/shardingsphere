@@ -30,6 +30,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.protocol.firebird.packet.generic.FirebirdGenericResponsePacket#setErrorStatusVector} 构造。调用方可通过 {@link FirebirdPacket} 的契约使用该实现。
  * Firebird status vector for errors handling.
  */
 @Getter
@@ -43,6 +44,11 @@ public final class FirebirdStatusVector extends FirebirdPacket {
     
     private final List<Segment> segments;
     
+    /**
+     * 由 {@code stripStateSuffix(Strings.nullToEmpty(ex.getMessage()))} 初始化 {@code errorMessage}.
+     *
+     * @param ex ex
+     */
     public FirebirdStatusVector(final SQLException ex) {
         errorMessage = stripStateSuffix(Strings.nullToEmpty(ex.getMessage()));
         segments = FirebirdErrorSegmentResolver.resolve(ex.getErrorCode(), errorMessage, ex.getSQLState(), getTypedMessageArguments(ex));
@@ -58,6 +64,11 @@ public final class FirebirdStatusVector extends FirebirdPacket {
         return ex instanceof FirebirdSQLException ? ((FirebirdSQLException) ex).getMessageArguments() : Collections.emptyList();
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final FirebirdPacketPayload payload) {
         if (ISCConstants.isc_dsql_sqlda_err == gdsCode || ISCConstants.isc_batch_type == gdsCode) {
@@ -80,6 +91,12 @@ public final class FirebirdStatusVector extends FirebirdPacket {
         payload.writeInt4(ISCConstants.isc_arg_end);
     }
     
+    /**
+     * 写入参数.
+     *
+     * @param payload 协议负载
+     * @param argument 参数
+     */
     private void writeArgument(final FirebirdPacketPayload payload, final Object argument) {
         if (argument instanceof Integer) {
             payload.writeInt4(ISCConstants.isc_arg_number);
@@ -91,6 +108,7 @@ public final class FirebirdStatusVector extends FirebirdPacket {
     }
     
     /**
+     * 由 {@link FirebirdErrorSegmentResolver#buildSegments} 构造。
      * Single segment of the status vector.
      */
     @RequiredArgsConstructor

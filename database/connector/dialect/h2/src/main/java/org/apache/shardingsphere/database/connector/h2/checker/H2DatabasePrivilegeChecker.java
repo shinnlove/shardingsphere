@@ -23,14 +23,23 @@ import org.apache.shardingsphere.database.connector.core.checker.PrivilegeCheckT
 import javax.sql.DataSource;
 
 /**
+ * 通过 {@link DialectDatabasePrivilegeChecker} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "H2"}。
  * Database environment checker for H2.
  */
 public final class H2DatabasePrivilegeChecker implements DialectDatabasePrivilegeChecker {
     
+    /**
+     * 此实现保留空方法体，调用后直接返回.
+     */
     @Override
     public void check(final DataSource dataSource, final PrivilegeCheckType privilegeCheckType) {
     }
     
+    /**
+     * 适用的数据库方言为 {@code "H2"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "H2";

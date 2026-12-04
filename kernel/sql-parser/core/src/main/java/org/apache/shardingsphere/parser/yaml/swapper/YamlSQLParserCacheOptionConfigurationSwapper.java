@@ -22,10 +22,16 @@ import org.apache.shardingsphere.parser.yaml.config.YamlSQLParserCacheOptionRule
 import org.apache.shardingsphere.sql.parser.engine.api.CacheOption;
 
 /**
+ * 将 YAML 节点转换为 {@code CacheOption}，供规则或配置的 Java API 使用。
  * YAML SQL parser cache option configuration swapper.
  */
 public final class YamlSQLParserCacheOptionConfigurationSwapper implements YamlConfigurationSwapper<YamlSQLParserCacheOptionRuleConfiguration, CacheOption> {
     
+    /**
+     * 将 Java 配置写成对应的 YAML 配置节点.
+     *
+     * @see YamlConfigurationSwapper#swapToYamlConfiguration
+     */
     @Override
     public YamlSQLParserCacheOptionRuleConfiguration swapToYamlConfiguration(final CacheOption data) {
         YamlSQLParserCacheOptionRuleConfiguration result = new YamlSQLParserCacheOptionRuleConfiguration();
@@ -34,6 +40,11 @@ public final class YamlSQLParserCacheOptionConfigurationSwapper implements YamlC
         return result;
     }
     
+    /**
+     * 创建 {@link CacheOption} 作为返回值.
+     *
+     * @see YamlConfigurationSwapper#swapToObject
+     */
     @Override
     public CacheOption swapToObject(final YamlSQLParserCacheOptionRuleConfiguration yamlConfig) {
         return new CacheOption(yamlConfig.getInitialCapacity(), yamlConfig.getMaximumSize());

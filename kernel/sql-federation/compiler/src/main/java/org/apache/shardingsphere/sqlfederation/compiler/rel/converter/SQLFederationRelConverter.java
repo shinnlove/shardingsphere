@@ -65,6 +65,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
+ * 联邦查询中的{@code SQLFederationRelConverter}，保存{@code sqlToRelConverter}。
  * SQL federation rel converter.
  */
 public final class SQLFederationRelConverter {
@@ -88,12 +89,30 @@ public final class SQLFederationRelConverter {
         return SqlValidatorUtil.newValidator(sqlOperatorTable, catalogReader, typeFactory, validatorConfig);
     }
     
+    /**
+     * 取得SQL运算符表.
+     *
+     * @param operatorTables 运算符表集合
+     * @param catalogReader catalog reader
+     * @return SQL运算符表
+     */
     private static SqlOperatorTable getSQLOperatorTable(final Collection<SqlOperatorTable> operatorTables, final CalciteCatalogReader catalogReader) {
         Collection<SqlOperatorTable> allOperatorTables = new LinkedList<>(operatorTables);
         allOperatorTables.add(catalogReader);
         return SqlOperatorTables.chain(allOperatorTables);
     }
     
+    /**
+     * 处理 {@code createSqlToRelConverter} 时使用 {@link ShardingSphereViewExpander}.
+     *
+     * @param catalogReader catalog reader
+     * @param validator validator
+     * @param cluster cluster
+     * @param sqlParserRule SQL 解析规则
+     * @param databaseType 数据库方言类型
+     * @param needsViewExpand needs view expand
+     * @return {@code SqlToRelConverter} 类型的结果
+     */
     private SqlToRelConverter createSqlToRelConverter(final CalciteCatalogReader catalogReader, final SqlValidator validator, final RelOptCluster cluster, final SQLParserRule sqlParserRule,
                                                       final DatabaseType databaseType, final boolean needsViewExpand) {
         ViewExpander expander = needsViewExpand
@@ -144,6 +163,13 @@ public final class SQLFederationRelConverter {
         return operator.isNegated() ? rexBuilder.makeCall(call.getParserPosition(), SqlStdOperatorTable.NOT, result) : result;
     }
     
+    /**
+     * 由 {@link #convertOrderComparison} 和 {@link #convertBetween} 复用该处理步骤.
+     *
+     * @param context 上下文
+     * @param call call
+     * @return 结果
+     */
     private static List<RexNode> convertOperands(final SqlRexContext context, final SqlCall call) {
         RexBuilder rexBuilder = context.getRexBuilder();
         List<RexNode> result = new ArrayList<>(call.operandCount());
@@ -163,6 +189,13 @@ public final class SQLFederationRelConverter {
         return result;
     }
     
+    /**
+     * 满足 {@code SqlTypeUtil.areSameFamily(types)}时返回 {@code null}.
+     *
+     * @param context 上下文
+     * @param types 类型集合
+     * @return {@code RelDataType} 类型的结果
+     */
     private static @Nullable RelDataType getConsistentType(final SqlRexContext context, final List<RelDataType> types) {
         if (SqlTypeUtil.areSameFamily(types)) {
             return null;
@@ -188,6 +221,7 @@ public final class SQLFederationRelConverter {
     }
     
     /**
+     * 从 {@code sqlToRelConverter.validator.getCatalogReader().getRootSchema().plus()} 取得结果。
      * Get schema plus.
      *
      * @return schema plus
@@ -197,9 +231,10 @@ public final class SQLFederationRelConverter {
     }
     
     /**
+     * 取 {@code sqlToRelConverter.convertQuery} 的返回值作为本次调用结果。
      * Convert query.
      *
-     * @param sqlNode sql node
+     * @param sqlNode SQL节点 (sql node)
      * @param needsValidation need validation
      * @param top top
      * @return rel root
@@ -219,6 +254,7 @@ public final class SQLFederationRelConverter {
     }
     
     /**
+     * 取 {@code sqlToRelConverter.getCluster} 的返回值作为本次调用结果。
      * Get cluster.
      *
      * @return cluster

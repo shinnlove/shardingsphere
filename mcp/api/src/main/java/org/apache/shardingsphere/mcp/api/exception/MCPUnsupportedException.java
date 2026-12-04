@@ -18,16 +18,28 @@
 package org.apache.shardingsphere.mcp.api.exception;
 
 /**
+ * 在 MCP 服务 路径上报告 {@code MCPUnsupported} 错误。
  * Exception for unsupported MCP operations.
  */
 public class MCPUnsupportedException extends ShardingSphereMCPException {
     
     private static final long serialVersionUID = 7488172893235310016L;
     
+    /**
+     * 把错误信息传给 {@code ShardingSphereMCPException}，使捕获方可读取这次失败的信息.
+     *
+     * @param message 消息
+     */
     public MCPUnsupportedException(final String message) {
         super(message);
     }
     
+    /**
+     * 把错误信息传给 {@code ShardingSphereMCPException}，使捕获方可读取这次失败的信息.
+     *
+     * @param message 消息
+     * @param cause cause
+     */
     public MCPUnsupportedException(final String message, final Exception cause) {
         super(message, cause);
     }

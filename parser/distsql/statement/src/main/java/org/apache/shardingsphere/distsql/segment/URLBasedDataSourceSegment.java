@@ -22,6 +22,7 @@ import lombok.Getter;
 import java.util.Properties;
 
 /**
+ * DistSQL中的{@code URLBasedDataSourceSegment}，保存连接地址。
  * URL based data source segment.
  */
 @Getter

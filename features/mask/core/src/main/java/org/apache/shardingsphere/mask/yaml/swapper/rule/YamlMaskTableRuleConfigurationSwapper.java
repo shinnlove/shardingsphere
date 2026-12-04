@@ -28,12 +28,19 @@ import java.util.LinkedList;
 import java.util.Map.Entry;
 
 /**
+ * 将 YAML 节点转换为 {@code MaskTableRuleConfiguration}，供规则或配置的 Java API 使用。可在 {@link org.apache.shardingsphere.mask.rule.changed.MaskTableChangedProcessor#swapRuleItemConfiguration}
+ * 查看构造位置。
  * YAML mask table rule configuration swapper.
  */
 public final class YamlMaskTableRuleConfigurationSwapper implements YamlConfigurationSwapper<YamlMaskTableRuleConfiguration, MaskTableRuleConfiguration> {
     
     private final YamlMaskColumnRuleConfigurationSwapper columnSwapper = new YamlMaskColumnRuleConfigurationSwapper();
     
+    /**
+     * 将 Java 配置写成对应的 YAML 配置节点.
+     *
+     * @see YamlConfigurationSwapper#swapToYamlConfiguration
+     */
     @Override
     public YamlMaskTableRuleConfiguration swapToYamlConfiguration(final MaskTableRuleConfiguration data) {
         YamlMaskTableRuleConfiguration result = new YamlMaskTableRuleConfiguration();
@@ -44,6 +51,11 @@ public final class YamlMaskTableRuleConfigurationSwapper implements YamlConfigur
         return result;
     }
     
+    /**
+     * 从 YAML 节点还原对应的 Java 配置对象.
+     *
+     * @see YamlConfigurationSwapper#swapToObject
+     */
     @Override
     public MaskTableRuleConfiguration swapToObject(final YamlMaskTableRuleConfiguration yamlConfig) {
         Collection<MaskColumnRuleConfiguration> columns = new LinkedList<>();

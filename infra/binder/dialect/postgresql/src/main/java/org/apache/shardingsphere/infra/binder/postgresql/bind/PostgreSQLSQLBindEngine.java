@@ -26,10 +26,16 @@ import org.apache.shardingsphere.sql.parser.statement.postgresql.dml.PostgreSQLC
 import java.util.Optional;
 
 /**
+ * 通过 {@link DialectSQLBindEngine} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "PostgreSQL"}。
  * SQL bind engine for PostgreSQL.
  */
 public final class PostgreSQLSQLBindEngine implements DialectSQLBindEngine {
     
+    /**
+     * 在处理过程中构造 {@link PostgreSQLCopyStatementBinder}.
+     *
+     * @see DialectSQLBindEngine#bind
+     */
     @Override
     public Optional<SQLStatement> bind(final SQLStatement sqlStatement, final SQLStatementBinderContext binderContext) {
         if (sqlStatement instanceof PostgreSQLCopyStatement) {
@@ -38,6 +44,11 @@ public final class PostgreSQLSQLBindEngine implements DialectSQLBindEngine {
         return Optional.empty();
     }
     
+    /**
+     * 适用的数据库方言为 {@code "PostgreSQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "PostgreSQL";

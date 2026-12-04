@@ -44,6 +44,7 @@ import java.util.Properties;
 import java.util.UUID;
 
 /**
+ * 通过 {@link StandalonePersistRepository} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "JDBC"}。
  * JDBC repository.
  */
 @Slf4j
@@ -55,6 +56,11 @@ public final class JDBCRepository implements StandalonePersistRepository {
     
     private HikariDataSource dataSource;
     
+    /**
+     * 从配置属性初始化本实现需要的运行参数.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#init
+     */
     @SneakyThrows(SQLException.class)
     @Override
     public void init(final Properties props) {
@@ -75,6 +81,13 @@ public final class JDBCRepository implements StandalonePersistRepository {
         }
     }
     
+    /**
+     * 上层入口见 {@link #init}.
+     *
+     * @param props 配置属性
+     * @param jdbcRepositoryProps jdbc repository props
+     * @return 结果
+     */
     private HikariConfig createHikariConfiguration(final Properties props, final JDBCRepositoryProperties jdbcRepositoryProps) {
         HikariConfig result = new HikariConfig(copyProperties(props));
         result.setDriverClassName(repositorySQL.getDriverClassName());
@@ -93,6 +106,9 @@ public final class JDBCRepository implements StandalonePersistRepository {
         return result;
     }
     
+    /**
+     * 此方法实现 {@link org.apache.shardingsphere.mode.spi.repository.PersistRepository#query} 定义的契约.
+     */
     @Override
     public String query(final String key) {
         try (
@@ -110,6 +126,11 @@ public final class JDBCRepository implements StandalonePersistRepository {
         return "";
     }
     
+    /**
+     * 取得子节点键集合.
+     *
+     * @see org.apache.shardingsphere.mode.spi.repository.PersistRepository#getChildrenKeys
+     */
     @Override
     public List<String> getChildrenKeys(final String key) {
         try (
@@ -135,6 +156,11 @@ public final class JDBCRepository implements StandalonePersistRepository {
         }
     }
     
+    /**
+     * 上层入口见 {@link #persist}.
+     *
+     * @see org.apache.shardingsphere.mode.spi.repository.PersistRepository#isExisted
+     */
     @Override
     public boolean isExisted(final String key) {
         try (
@@ -150,6 +176,11 @@ public final class JDBCRepository implements StandalonePersistRepository {
         return false;
     }
     
+    /**
+     * 在此实现中调用 {@code isExisted}.
+     *
+     * @see org.apache.shardingsphere.mode.spi.repository.PersistRepository#persist
+     */
     @Override
     public void persist(final String key, final String value) {
         try {
@@ -187,6 +218,11 @@ public final class JDBCRepository implements StandalonePersistRepository {
         }
     }
     
+    /**
+     * 在此实现中调用 {@code getConnection}.
+     *
+     * @see org.apache.shardingsphere.mode.spi.repository.PersistRepository#update
+     */
     @Override
     public void update(final String key, final String value) {
         try (
@@ -200,6 +236,9 @@ public final class JDBCRepository implements StandalonePersistRepository {
         }
     }
     
+    /**
+     * 此方法实现 {@link org.apache.shardingsphere.mode.spi.repository.PersistRepository#delete} 定义的契约.
+     */
     @Override
     public void delete(final String key) {
         if (dataSource.isClosed() && dataSource.getJdbcUrl().startsWith("jdbc:h2:mem:")) {
@@ -215,11 +254,21 @@ public final class JDBCRepository implements StandalonePersistRepository {
         }
     }
     
+    /**
+     * 将调用交给 {@code dataSource.close}.
+     *
+     * @see org.apache.shardingsphere.mode.spi.repository.PersistRepository#close
+     */
     @Override
     public void close() {
         dataSource.close();
     }
     
+    /**
+     * 此实现的类型标识为 {@code "JDBC"}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#getType
+     */
     @Override
     public String getType() {
         return "JDBC";

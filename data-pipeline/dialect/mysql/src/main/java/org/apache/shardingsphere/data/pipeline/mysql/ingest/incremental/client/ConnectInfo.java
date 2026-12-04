@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 数据管道中的{@code ConnectInfo}，保存{@code serverId}、{@code host}、端口号。
  * Connect info.
  */
 @RequiredArgsConstructor

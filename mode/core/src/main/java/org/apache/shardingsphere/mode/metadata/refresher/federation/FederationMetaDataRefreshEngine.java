@@ -33,6 +33,7 @@ import java.util.HashSet;
 import java.util.Optional;
 
 /**
+ * 运行模式与元数据治理中的{@code FederationMetaDataRefreshEngine}，保存已绑定的语句上下文。
  * Federation meta data refresh engine.
  */
 @AllArgsConstructor
@@ -40,6 +41,7 @@ public final class FederationMetaDataRefreshEngine {
     
     private static final Collection<Class<?>> SUPPORTED_REFRESH_TYPES = new HashSet<>(Arrays.asList(CreateViewStatement.class, AlterViewStatement.class, DropViewStatement.class));
     
+    /** 已绑定的语句上下文.  */
     private final SQLStatementContext sqlStatementContext;
     
     /**
@@ -52,10 +54,11 @@ public final class FederationMetaDataRefreshEngine {
     }
     
     /**
+     * 满足 {@code !refresher.isPresent()}时提前结束本次处理。
      * Refresh federation meta data.
      *
      * @param metaDataManagerPersistService meta data manager persist service
-     * @param database database
+     * @param database 数据库 (database)
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public void refresh(final MetaDataManagerPersistService metaDataManagerPersistService, final ShardingSphereDatabase database) {
@@ -67,6 +70,11 @@ public final class FederationMetaDataRefreshEngine {
                 database, SchemaRefreshUtils.getActualSchemaName(database, sqlStatementContext), sqlStatementContext.getSqlStatement());
     }
     
+    /**
+     * 上层入口见 {@link #refresh}.
+     *
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     @SuppressWarnings("rawtypes")
     private Optional<FederationMetaDataRefresher> findFederationMetaDataRefresher() {
         Optional<FederationMetaDataRefresher> refresher = TypedSPILoader.findService(FederationMetaDataRefresher.class, sqlStatementContext.getSqlStatement().getClass());

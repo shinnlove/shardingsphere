@@ -29,12 +29,14 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 从 {@link #readResource} 可进入MCP 服务的处理逻辑。
  * Utilities for model-facing MCP next action payloads.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class MCPNextActionUtils {
     
     /**
+     * 读取资源。
      * Create a read-resource action.
      *
      * @param resourceUri resource URI
@@ -63,11 +65,12 @@ public final class MCPNextActionUtils {
     }
     
     /**
+     * 校验失败的分支使用 {@code IllegalArgumentException} 说明失败原因。
      * Create a retry-tool action.
      *
-     * @param toolName tool name
+     * @param toolName 工具名称 (tool name)
      * @param reason action reason
-     * @param arguments tool arguments
+     * @param arguments 参数列表 (tool arguments)
      * @return action payload
      * @throws IllegalArgumentException when tool name is blank
      */
@@ -102,6 +105,13 @@ public final class MCPNextActionUtils {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #completeArgument}.
+     *
+     * @param referenceType 引用类型
+     * @param reference 引用
+     * @return 结果
+     */
     private static Map<String, Object> createCompletionRef(final String referenceType, final String reference) {
         String actualReferenceType = toCompletionReferenceType(referenceType);
         Map<String, Object> result = new LinkedHashMap<>(2, 1F);
@@ -110,6 +120,12 @@ public final class MCPNextActionUtils {
         return result;
     }
     
+    /**
+     * 为 {@link #createCompletionRef} 计算所需结果，返回路径使用 {@code referenceType}.
+     *
+     * @param referenceType 引用类型
+     * @return {@code String} 类型的结果
+     */
     private static String toCompletionReferenceType(final String referenceType) {
         if ("prompt".equals(referenceType)) {
             return "ref/prompt";
@@ -135,6 +151,7 @@ public final class MCPNextActionUtils {
     }
     
     /**
+     * 取 {@code createBaseAction} 的返回值作为本次调用结果。
      * Create a stop action.
      *
      * @param reason action reason
@@ -144,12 +161,27 @@ public final class MCPNextActionUtils {
         return createBaseAction("terminal", "Stop", reason);
     }
     
+    /**
+     * 由 {@link #readResource} 和 {@link #callTool} 复用该处理步骤.
+     *
+     * @param type 类型
+     * @param title title
+     * @param reason reason
+     * @return 结果
+     */
     private static Map<String, Object> createBaseAction(final String type, final String title, final String reason) {
         Map<String, Object> result = createBaseAction(type, title);
         result.put(MCPPayloadFieldNames.REASON, reason);
         return result;
     }
     
+    /**
+     * 可从本类的 {@link #askUser} 跟入此方法.
+     *
+     * @param type 类型
+     * @param title title
+     * @return 结果
+     */
     private static Map<String, Object> createBaseAction(final String type, final String title) {
         Map<String, Object> result = new LinkedHashMap<>(4, 1F);
         result.put("order", 1);

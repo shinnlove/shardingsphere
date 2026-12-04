@@ -20,6 +20,7 @@ package org.apache.shardingsphere.infra.exception.external.server;
 import org.apache.shardingsphere.infra.exception.external.ShardingSphereExternalException;
 
 /**
+ * 报告 {@code ShardingSphereServer} 错误。
  * ShardingSphere server exception.
  */
 public abstract class ShardingSphereServerException extends ShardingSphereExternalException {

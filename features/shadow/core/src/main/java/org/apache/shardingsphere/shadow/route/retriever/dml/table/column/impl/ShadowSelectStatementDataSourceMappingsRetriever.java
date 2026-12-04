@@ -34,21 +34,36 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.shadow.route.retriever.dml.ShadowDMLStatementDataSourceMappingsRetriever#createShadowDataSourceMappingsRetriever} 构造。调用方可通过
+ * {@link ShadowColumnDataSourceMappingsRetriever} 的契约使用该实现。
  * Shadow select statement data source mappings retriever.
  */
 @HighFrequencyInvocation
 public final class ShadowSelectStatementDataSourceMappingsRetriever extends ShadowColumnDataSourceMappingsRetriever {
     
+    /** 已绑定的语句上下文.  */
     private final SelectStatementContext sqlStatementContext;
     
+    /** 参数列表.  */
     private final List<Object> parameters;
     
+    /**
+     * 构造时同时保存已绑定的语句上下文与参数列表.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param parameters 参数列表
+     */
     public ShadowSelectStatementDataSourceMappingsRetriever(final SelectStatementContext sqlStatementContext, final List<Object> parameters) {
         super(ShadowOperationType.SELECT);
         this.sqlStatementContext = sqlStatementContext;
         this.parameters = parameters;
     }
     
+    /**
+     * 处理 {@code getShadowColumnConditions} 时使用 {@link ShadowColumnCondition}.
+     *
+     * @see ShadowColumnDataSourceMappingsRetriever#getShadowColumnConditions
+     */
     @Override
     protected Collection<ShadowColumnCondition> getShadowColumnConditions(final String shadowColumnName) {
         Collection<ShadowColumnCondition> result = new LinkedList<>();
@@ -63,6 +78,11 @@ public final class ShadowSelectStatementDataSourceMappingsRetriever extends Shad
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #getShadowColumnConditions}.
+     *
+     * @return 结果
+     */
     private Collection<ExpressionSegment> getWhereSegment() {
         Collection<ExpressionSegment> result = new LinkedList<>();
         for (WhereSegment each : sqlStatementContext.getWhereSegments()) {

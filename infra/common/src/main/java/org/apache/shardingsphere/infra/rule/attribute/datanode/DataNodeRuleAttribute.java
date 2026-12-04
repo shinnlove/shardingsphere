@@ -25,6 +25,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 继承 {@link RuleAttribute}，声明更具体的接口契约。
  * Data node rule attribute.
  */
 public interface DataNodeRuleAttribute extends RuleAttribute {
@@ -45,6 +46,7 @@ public interface DataNodeRuleAttribute extends RuleAttribute {
     Collection<DataNode> getDataNodesByTableName(String tableName);
     
     /**
+     * 此实现对 {@code isDataNodeTableNameLoadedFromStorage} 的判断固定为 {@code false}。
      * Whether data node table names are loaded from storage metadata.
      *
      * @return whether data node table names are loaded from storage metadata

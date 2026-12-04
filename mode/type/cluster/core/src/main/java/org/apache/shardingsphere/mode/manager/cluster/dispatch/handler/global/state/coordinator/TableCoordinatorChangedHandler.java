@@ -41,22 +41,38 @@ import java.util.Collections;
 import java.util.List;
 
 /**
+ * 通过 {@link GlobalDataChangedEventHandler} 服务描述文件注册的提供者。
  * Table coordinator changed handler.
  */
 public final class TableCoordinatorChangedHandler implements GlobalDataChangedEventHandler {
     
     private final YamlTableSwapper swapper = new YamlTableSwapper();
     
+    /**
+     * 创建 {@link TableCoordinatorNodePath} 作为返回值.
+     *
+     * @see GlobalDataChangedEventHandler#getSubscribedNodePath
+     */
     @Override
     public NodePath getSubscribedNodePath() {
         return new TableCoordinatorNodePath(null);
     }
     
+    /**
+     * 取 {@code Collections.singletonList} 的返回值作为本次调用结果.
+     *
+     * @see GlobalDataChangedEventHandler#getSubscribedTypes
+     */
     @Override
     public Collection<Type> getSubscribedTypes() {
         return Collections.singletonList(Type.ADDED);
     }
     
+    /**
+     * 满足 {@code qualifiedTableNames.size() != 3}时提前结束本次处理.
+     *
+     * @see GlobalDataChangedEventHandler#handle
+     */
     @Override
     public void handle(final ContextManager contextManager, final DataChangedEvent event) {
         String eventKey = event.getKey();
@@ -90,12 +106,28 @@ public final class TableCoordinatorChangedHandler implements GlobalDataChangedEv
         }
     }
     
+    /**
+     * 处理 {@code handleCreatedOrAltered} 时使用 {@link StatisticsRefreshEngine}.
+     *
+     * @param contextManager 管理当前实例元数据和运行状态的上下文
+     * @param databaseName 逻辑数据库名称
+     * @param schemaName Schema 名称
+     * @param tableContent table content
+     */
     private void handleCreatedOrAltered(final ContextManager contextManager, final String databaseName, final String schemaName, final String tableContent) {
         ShardingSphereTable alteredTable = swapper.swapToObject(YamlEngine.unmarshal(tableContent, YamlShardingSphereTable.class));
         contextManager.getMetaDataContextManager().getDatabaseMetaDataManager().alterTable(databaseName, schemaName, alteredTable);
         new StatisticsRefreshEngine(contextManager).asyncRefresh();
     }
     
+    /**
+     * 处理 {@code handleDropped} 时使用 {@link StatisticsRefreshEngine}.
+     *
+     * @param contextManager 管理当前实例元数据和运行状态的上下文
+     * @param databaseName 逻辑数据库名称
+     * @param schemaName Schema 名称
+     * @param tableName 表名
+     */
     private void handleDropped(final ContextManager contextManager, final String databaseName, final String schemaName, final String tableName) {
         contextManager.getMetaDataContextManager().getDatabaseMetaDataManager().dropTable(databaseName, schemaName, tableName);
         new StatisticsRefreshEngine(contextManager).asyncRefresh();

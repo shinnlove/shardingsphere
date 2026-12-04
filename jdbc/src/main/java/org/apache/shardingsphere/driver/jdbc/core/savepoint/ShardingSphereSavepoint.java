@@ -26,6 +26,7 @@ import java.sql.Savepoint;
 import java.util.UUID;
 
 /**
+ * 由 {@link org.apache.shardingsphere.driver.executor.engine.transaction.DriverTransactionSQLStatementExecutor#execute} 构造。
  * ShardingSphere savepoint.
  */
 @Getter
@@ -33,6 +34,9 @@ public final class ShardingSphereSavepoint implements Savepoint {
     
     private final String savepointName;
     
+    /**
+     * 由 {@code UUID.randomUUID().toString().replaceAll("-", "_")} 初始化 {@code savepointName}.
+     */
     public ShardingSphereSavepoint() {
         savepointName = UUID.randomUUID().toString().replaceAll("-", "_");
     }
@@ -42,6 +46,9 @@ public final class ShardingSphereSavepoint implements Savepoint {
         this.savepointName = savepointName;
     }
     
+    /**
+     * 此实现抛出 {@code SQLFeatureNotSupportedException}.
+     */
     @Override
     public int getSavepointId() throws SQLException {
         throw new SQLFeatureNotSupportedException("Only named savepoint are supported.");

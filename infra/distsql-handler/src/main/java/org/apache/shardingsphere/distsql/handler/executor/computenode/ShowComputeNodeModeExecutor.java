@@ -29,15 +29,26 @@ import java.util.Collections;
 import java.util.Properties;
 
 /**
+ * 执行与 {@link ShowComputeNodeModeStatement} 对应的 DistSQL 管理操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Show compute node mode executor.
  */
 public final class ShowComputeNodeModeExecutor implements DistSQLQueryExecutor<ShowComputeNodeModeStatement> {
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ShowComputeNodeModeStatement sqlStatement) {
         return Arrays.asList("type", "repository", "props");
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ShowComputeNodeModeStatement sqlStatement, final ContextManager contextManager) {
         PersistRepositoryConfiguration repositoryConfig = contextManager.getComputeNodeInstanceContext().getModeConfiguration().getRepository();
@@ -47,6 +58,11 @@ public final class ShowComputeNodeModeExecutor implements DistSQLQueryExecutor<S
         return Collections.singleton(new LocalDataQueryResultRow(modeType, repositoryType, props));
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShowComputeNodeModeStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ShowComputeNodeModeStatement> getType() {
         return ShowComputeNodeModeStatement.class;

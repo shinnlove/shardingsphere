@@ -54,10 +54,16 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 为 {@code INSERT} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.engine.statement.ddl.PrepareStatementBinder#bind} 查看构造位置。
  * Insert statement binder.
  */
 public final class InsertStatementBinder implements SQLStatementBinder<InsertStatement> {
     
+    /**
+     * 结合绑定上下文处理 {@code INSERT}，为下游补齐能够从元数据取得的语义信息.
+     *
+     * @see SQLStatementBinder#bind
+     */
     @Override
     public InsertStatement bind(final InsertStatement sqlStatement, final SQLStatementBinderContext binderContext) {
         Multimap<CaseInsensitiveString, TableSegmentBinderContext> outerTableBinderContexts = LinkedHashMultimap.create();
@@ -100,6 +106,15 @@ public final class InsertStatementBinder implements SQLStatementBinder<InsertSta
         return result;
     }
     
+    /**
+     * 处理 {@code bindInsertValues} 时使用 {@link InsertValuesSegment}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param binderContext 名称绑定上下文
+     * @param tableBinderContexts table binder contexts
+     * @param outerTableBinderContexts outer table binder contexts
+     * @return 结果
+     */
     private Collection<InsertValuesSegment> bindInsertValues(final InsertStatement sqlStatement, final SQLStatementBinderContext binderContext,
                                                              final Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts,
                                                              final Multimap<CaseInsensitiveString, TableSegmentBinderContext> outerTableBinderContexts) {
@@ -114,6 +129,15 @@ public final class InsertStatementBinder implements SQLStatementBinder<InsertSta
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #bind}.
+     *
+     * @param table 表
+     * @param proposedRowAlias proposed row alias
+     * @param tableBinderContexts table binder contexts
+     * @param outerTableBinderContexts outer table binder contexts
+     * @return 结果
+     */
     private Multimap<CaseInsensitiveString, TableSegmentBinderContext> createOnConflictOuterContexts(final SimpleTableSegment table, final String proposedRowAlias,
                                                                                                      final Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts,
                                                                                                      final Multimap<CaseInsensitiveString, TableSegmentBinderContext> outerTableBinderContexts) {

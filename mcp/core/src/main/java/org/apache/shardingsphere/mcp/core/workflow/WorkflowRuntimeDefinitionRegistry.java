@@ -35,16 +35,28 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
+ * MCP 服务中的{@code WorkflowRuntimeDefinitionRegistry}，保存{@code registeredDefinitions}。
  * Workflow runtime definition registry.
  */
 public final class WorkflowRuntimeDefinitionRegistry {
     
     private final Map<WorkflowKind, WorkflowRuntimeDefinition> registeredDefinitions;
     
+    /**
+     * 由 {@code createRegisteredDefinitions(definitions)} 初始化 {@code registeredDefinitions}.
+     *
+     * @param definitions 定义集合
+     */
     public WorkflowRuntimeDefinitionRegistry(final Collection<WorkflowRuntimeDefinition> definitions) {
         registeredDefinitions = createRegisteredDefinitions(definitions);
     }
     
+    /**
+     * 创建已注册定义集合.
+     *
+     * @param definitions 定义集合
+     * @return 结果
+     */
     private static Map<WorkflowKind, WorkflowRuntimeDefinition> createRegisteredDefinitions(final Collection<WorkflowRuntimeDefinition> definitions) {
         Map<WorkflowKind, WorkflowRuntimeDefinition> result = new LinkedHashMap<>(Math.max(definitions.size(), 1), 1F);
         for (WorkflowRuntimeDefinition each : definitions) {
@@ -64,6 +76,7 @@ public final class WorkflowRuntimeDefinitionRegistry {
     }
     
     /**
+     * 创建 {@link WorkflowRuntimeDefinitionRegistry} 作为返回值。
      * Load workflow runtime definitions from providers.
      *
      * @return workflow runtime definition registry
@@ -72,6 +85,11 @@ public final class WorkflowRuntimeDefinitionRegistry {
         return new WorkflowRuntimeDefinitionRegistry(loadDefinitions());
     }
     
+    /**
+     * 加载定义集合.
+     *
+     * @return 结果
+     */
     private static Collection<WorkflowRuntimeDefinition> loadDefinitions() {
         Collection<WorkflowRuntimeDefinition> result = new LinkedList<>();
         for (MCPHandlerProvider each : ShardingSphereServiceLoader.getServiceInstances(MCPHandlerProvider.class)) {
@@ -82,6 +100,12 @@ public final class WorkflowRuntimeDefinitionRegistry {
         return result;
     }
     
+    /**
+     * 创建定义集合.
+     *
+     * @param workflowDefinitionProvider workflow definition provider
+     * @return 结果
+     */
     private static Collection<WorkflowRuntimeDefinition> createDefinitions(final MCPWorkflowDefinitionProvider workflowDefinitionProvider) {
         Collection<WorkflowRuntimeDefinition> result = Objects.requireNonNull(workflowDefinitionProvider.getWorkflowDefinitions(),
                 () -> String.format("Workflow definitions are required for `%s`.", workflowDefinitionProvider.getClass().getName()));
@@ -90,6 +114,7 @@ public final class WorkflowRuntimeDefinitionRegistry {
     }
     
     /**
+     * 使用 Optional 表示查找结果。底层值为空时返回 Optional.empty()。
      * Find registered workflow runtime definition.
      *
      * @param workflowKind workflow kind
@@ -100,6 +125,7 @@ public final class WorkflowRuntimeDefinitionRegistry {
     }
     
     /**
+     * 取得必需。
      * Get required workflow runtime definition.
      *
      * @param workflowKind workflow kind
@@ -110,9 +136,10 @@ public final class WorkflowRuntimeDefinitionRegistry {
     }
     
     /**
+     * 取得必需。
      * Get the workflow runtime definition required by a snapshot.
      *
-     * @param snapshot workflow snapshot
+     * @param snapshot 快照 (workflow snapshot)
      * @return workflow runtime definition
      */
     public WorkflowRuntimeDefinition getRequired(final WorkflowContextSnapshot snapshot) {

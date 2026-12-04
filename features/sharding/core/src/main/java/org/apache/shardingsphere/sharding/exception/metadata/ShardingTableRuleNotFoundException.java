@@ -23,12 +23,18 @@ import org.apache.shardingsphere.sharding.exception.ShardingSQLException;
 import java.util.Collection;
 
 /**
+ * 在 数据分片 路径上报告 {@code ShardingTableRuleNotFound} 错误。可从 {@link org.apache.shardingsphere.sharding.rule.ShardingRule#getShardingTable} 的构造位置查看触发条件。
  * Sharding table rule not found exception.
  */
 public final class ShardingTableRuleNotFoundException extends ShardingSQLException {
     
     private static final long serialVersionUID = 142299282103233064L;
     
+    /**
+     * 以 {@code XOpenSQLState.NOT_FOUND} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param logicTables 逻辑表集合
+     */
     public ShardingTableRuleNotFoundException(final Collection<String> logicTables) {
         super(XOpenSQLState.NOT_FOUND, 1, "Can not find table rule with logic tables '%s'.", logicTables);
     }

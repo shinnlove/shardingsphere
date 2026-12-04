@@ -30,15 +30,26 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 执行与 {@link ShowComputeNodeInfoStatement} 对应的 DistSQL 管理操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Show compute node info executor.
  */
 public final class ShowComputeNodeInfoExecutor implements DistSQLQueryExecutor<ShowComputeNodeInfoStatement> {
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ShowComputeNodeInfoStatement sqlStatement) {
         return Arrays.asList("instance_id", "host", "port", "status", "mode_type", "worker_id", "version");
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ShowComputeNodeInfoStatement sqlStatement, final ContextManager contextManager) {
         ComputeNodeInstance instance = contextManager.getComputeNodeInstanceContext().getInstance();
@@ -49,6 +60,11 @@ public final class ShowComputeNodeInfoExecutor implements DistSQLQueryExecutor<S
                 instance.getState().getCurrentState(), modeType, instance.getWorkerId(), instanceMetaData.getVersion()));
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShowComputeNodeInfoStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ShowComputeNodeInfoStatement> getType() {
         return ShowComputeNodeInfoStatement.class;

@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.infra.rewrite.sql;
 
 /**
+ * 定义 SQL 改写中的扩展契约。可从实现 {@link org.apache.shardingsphere.infra.rewrite.sql.impl.AbstractSQLBuilder} 进入具体处理。
  * SQL builder.
  */
 public interface SQLBuilder {

@@ -31,6 +31,7 @@ import java.util.Random;
 import java.util.stream.Collectors;
 
 /**
+ * 通过 {@link MaskAlgorithm} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "GENERIC_TABLE_RANDOM_REPLACE"}。
  * Generic table random replace algorithm.
  */
 public final class GenericTableRandomReplaceAlgorithm implements MaskAlgorithm<Object, String> {
@@ -61,6 +62,11 @@ public final class GenericTableRandomReplaceAlgorithm implements MaskAlgorithm<O
     
     private List<Character> specialCodes;
     
+    /**
+     * 从配置属性初始化本实现需要的运行参数.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#init
+     */
     @Override
     public void init(final Properties props) {
         uppercaseLetterCodes = splitPropsToList(props.getProperty(UPPERCASE_LETTER_CODES, DEFAULT_UPPERCASE_LETTER_CODES));
@@ -75,6 +81,11 @@ public final class GenericTableRandomReplaceAlgorithm implements MaskAlgorithm<O
         return Splitter.on(",").trimResults().splitToList(props).stream().map(each -> each.charAt(0)).collect(Collectors.toList());
     }
     
+    /**
+     * 满足 {@code Strings.isNullOrEmpty(result)}时返回 {@code result}.
+     *
+     * @see MaskAlgorithm#mask
+     */
     @HighFrequencyInvocation
     @Override
     public String mask(final Object plainValue) {
@@ -98,6 +109,11 @@ public final class GenericTableRandomReplaceAlgorithm implements MaskAlgorithm<O
         return new String(chars);
     }
     
+    /**
+     * 此实现的类型标识为 {@code "GENERIC_TABLE_RANDOM_REPLACE"}.
+     *
+     * @see org.apache.shardingsphere.infra.algorithm.core.ShardingSphereAlgorithm#getType
+     */
     @Override
     public String getType() {
         return "GENERIC_TABLE_RANDOM_REPLACE";

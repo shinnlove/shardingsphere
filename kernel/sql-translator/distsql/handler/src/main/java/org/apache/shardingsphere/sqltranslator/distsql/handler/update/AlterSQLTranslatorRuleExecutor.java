@@ -24,6 +24,7 @@ import org.apache.shardingsphere.sqltranslator.distsql.statement.updateable.Alte
 import org.apache.shardingsphere.sqltranslator.rule.SQLTranslatorRule;
 
 /**
+ * 执行与 {@link AlterSQLTranslatorRuleStatement} 对应的 DistSQL 更新操作。通过 {@link GlobalRuleDefinitionExecutor} 的 SPI 描述文件注册。
  * Alter SQL translator rule executor.
  */
 @Setter
@@ -31,6 +32,11 @@ public final class AlterSQLTranslatorRuleExecutor implements GlobalRuleDefinitio
     
     private SQLTranslatorRule rule;
     
+    /**
+     * 收集这条管理语句要求变更的规则配置.
+     *
+     * @see GlobalRuleDefinitionExecutor#buildToBeAlteredRuleConfiguration
+     */
     @Override
     public SQLTranslatorRuleConfiguration buildToBeAlteredRuleConfiguration(final AlterSQLTranslatorRuleStatement sqlStatement) {
         boolean useOriginalSQLWhenTranslatingFailed = null == sqlStatement.getUseOriginalSQLWhenTranslatingFailed()
@@ -39,11 +45,21 @@ public final class AlterSQLTranslatorRuleExecutor implements GlobalRuleDefinitio
         return new SQLTranslatorRuleConfiguration(sqlStatement.getProvider().getName(), sqlStatement.getProvider().getProps(), useOriginalSQLWhenTranslatingFailed);
     }
     
+    /**
+     * 适用的规则类型为 {@code SQLTranslatorRule.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.aware.DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<SQLTranslatorRule> getRuleClass() {
         return SQLTranslatorRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code AlterSQLTranslatorRuleStatement.class}.
+     *
+     * @see GlobalRuleDefinitionExecutor#getType
+     */
     @Override
     public Class<AlterSQLTranslatorRuleStatement> getType() {
         return AlterSQLTranslatorRuleStatement.class;

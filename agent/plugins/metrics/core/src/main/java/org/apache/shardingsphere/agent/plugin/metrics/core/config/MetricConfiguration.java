@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * Agent 插件中的{@code MetricConfiguration}，保存{@code id}、类型、{@code help}。
  * Metric configuration.
  */
 @RequiredArgsConstructor
@@ -39,6 +40,7 @@ public final class MetricConfiguration {
     
     private final List<String> labels;
     
+    /** 配置属性.  */
     private final Map<String, Object> props;
     
     public MetricConfiguration(final String id, final MetricCollectorType type, final String help) {

@@ -32,6 +32,7 @@ import org.apache.shardingsphere.sqlfederation.compiler.sql.ast.converter.segmen
 import java.util.Optional;
 
 /**
+ * 从 {@link #convert} 可进入联邦查询的处理逻辑。
  * Pagination value converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -53,10 +54,22 @@ public final class PaginationValueSQLConverter {
         return Optional.of(getParameterMarkerSQLNode((ParameterMarkerLimitValueSegment) segment));
     }
     
+    /**
+     * 取得字面量SQL节点.
+     *
+     * @param segment 语句片段
+     * @return 字面量SQL节点
+     */
     private static SqlNode getLiteralSQLNode(final NumberLiteralPaginationValueSegment segment) {
         return SqlLiteral.createExactNumeric(String.valueOf(segment.getValue()), SqlParserPos.ZERO);
     }
     
+    /**
+     * 创建 {@code SqlDynamicParam} 作为返回值.
+     *
+     * @param segment 语句片段
+     * @return {@code SqlNode} 类型的结果
+     */
     private static SqlNode getParameterMarkerSQLNode(final ParameterMarkerLimitValueSegment segment) {
         return new SqlDynamicParam(segment.getParameterIndex(), SqlParserPos.ZERO);
     }

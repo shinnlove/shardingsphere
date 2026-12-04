@@ -28,6 +28,7 @@ import javax.validation.constraints.NotNull;
 import java.util.Collection;
 
 /**
+ * 列加密中的{@code EncryptTableRuleConfiguration}，保存名称、列集合。
  * Encrypt table rule configuration.
  */
 @RequiredArgsConstructor

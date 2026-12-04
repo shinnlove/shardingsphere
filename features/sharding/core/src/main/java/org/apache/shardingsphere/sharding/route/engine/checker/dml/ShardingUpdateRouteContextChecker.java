@@ -36,10 +36,17 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.Up
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.route.engine.checker.ShardingRouteContextCheckerFactory#getDMLRouteContextChecker} 构造。调用方可通过 {@link ShardingRouteContextChecker}
+ * 的契约使用该实现。
  * Sharding update route context checker.
  */
 public final class ShardingUpdateRouteContextChecker implements ShardingRouteContextChecker {
     
+    /**
+     * 处理 {@code check} 时使用 {@link ShardingStandardRouteEngine}.
+     *
+     * @see ShardingRouteContextChecker#check
+     */
     @Override
     public void check(final ShardingRule shardingRule, final QueryContext queryContext, final ShardingSphereDatabase database, final ConfigurationProperties props, final RouteContext routeContext) {
         SQLStatementContext sqlStatementContext = queryContext.getSqlStatementContext();

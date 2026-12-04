@@ -32,6 +32,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #resolve} 可进入数据库线协议的处理逻辑。
  * Resolver of Firebird status vector segments that preserves the native gdscode.
  *
  * <p>The backend driver (Jaybird) flattens the status vector into a single message and discards the structured
@@ -60,6 +61,15 @@ public final class FirebirdErrorSegmentResolver {
         return buildSegments(code, message, sqlState, messageArgs);
     }
     
+    /**
+     * 构建片段集合.
+     *
+     * @param code 编码
+     * @param message 消息
+     * @param sqlState SQL状态
+     * @param messageArgs message args
+     * @return 结果集合，元素类型为 {@code Segment}
+     */
     private static List<Segment> buildSegments(final int code, final String message, final String sqlState, final List<Object> messageArgs) {
         List<String> parameters = recoverParameters(code, message);
         if (null != parameters) {
@@ -71,6 +81,15 @@ public final class FirebirdErrorSegmentResolver {
         return Collections.singletonList(new Segment(code, toArguments(message), null));
     }
     
+    /**
+     * 处理 {@code buildTemplatedSegments} 时使用 {@link Segment}.
+     *
+     * @param code 编码
+     * @param parameters 参数列表
+     * @param message 消息
+     * @param messageArgs message args
+     * @return 结果
+     */
     private static List<Segment> buildTemplatedSegments(final int code, final List<String> parameters, final String message, final List<Object> messageArgs) {
         List<Segment> result = new ArrayList<>();
         result.add(new Segment(code, toTypedArguments(parameters, messageArgs), null));
@@ -81,11 +100,25 @@ public final class FirebirdErrorSegmentResolver {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #buildTemplatedSegments}.
+     *
+     * @param params 当前调用的参数列表
+     * @param messageArgs message args
+     * @return 结果集合，元素类型为 {@code Object}
+     */
     private static List<Object> toTypedArguments(final List<String> params, final List<Object> messageArgs) {
         List<String> renderedArgs = messageArgs.stream().map(String::valueOf).collect(Collectors.toList());
         return params.equals(renderedArgs) ? messageArgs : new ArrayList<>(params);
     }
     
+    /**
+     * 满足 {@code literals.length != count + 1 || !message.startsWith(literals[0])}时返回 {@code null}.
+     *
+     * @param code 编码
+     * @param message 消息
+     * @return 结果集合，元素类型为 {@code String}
+     */
     private static List<String> recoverParameters(final int code, final String message) {
         GDSMessage template = GDSExceptionHelper.getMessage(code);
         int count = template.getParamCount();

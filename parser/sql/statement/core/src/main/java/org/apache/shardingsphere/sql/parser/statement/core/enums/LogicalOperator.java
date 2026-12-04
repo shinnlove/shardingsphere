@@ -23,6 +23,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 枚举 SQL 解析中的{@code LogicalOperator} 取值。
  * Logical operator.
  */
 public enum LogicalOperator {
@@ -41,9 +42,10 @@ public enum LogicalOperator {
     }
     
     /**
+     * 使用 Optional 表示查找结果。底层值为空时返回 Optional.empty()。
      * Get logical operator value from text.
      *
-     * @param text text
+     * @param text 文本 (text)
      * @return logical operator value
      */
     public static Optional<LogicalOperator> valueFrom(final String text) {

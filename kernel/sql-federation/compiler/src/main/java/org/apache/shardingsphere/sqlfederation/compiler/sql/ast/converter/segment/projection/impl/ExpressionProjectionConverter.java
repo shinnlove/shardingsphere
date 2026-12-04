@@ -32,15 +32,17 @@ import java.util.Collections;
 import java.util.Optional;
 
 /**
+ * 从 {@link #convert} 可进入联邦查询的处理逻辑。
  * Expression projection converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ExpressionProjectionConverter {
     
     /**
+     * 语句片段为空时返回 {@code Optional.empty()}。
      * Convert expression projection segment to SQL node.
      *
-     * @param segment expression projection segment
+     * @param segment 语句片段 (expression projection segment)
      * @return SQL node
      */
     public static Optional<SqlNode> convert(final ExpressionProjectionSegment segment) {

@@ -20,6 +20,7 @@ package org.apache.shardingsphere.shadow.spi;
 import org.apache.shardingsphere.infra.algorithm.core.ShardingSphereAlgorithm;
 
 /**
+ * 定义 影子库中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.shadow.spi.hint.HintShadowAlgorithm}。
  * Shadow algorithm.
  */
 public interface ShadowAlgorithm extends ShardingSphereAlgorithm {

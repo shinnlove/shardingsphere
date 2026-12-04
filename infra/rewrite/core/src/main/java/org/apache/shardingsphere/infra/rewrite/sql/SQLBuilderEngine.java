@@ -27,12 +27,19 @@ import org.apache.shardingsphere.infra.route.context.RouteUnit;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.rewrite.engine.RouteSQLRewriteEngine#getActualSQL} 构造。
  * SQL builder engine.
  */
 public final class SQLBuilderEngine {
     
     private final AbstractSQLBuilder sqlBuilder;
     
+    /**
+     * 初始化 {@code sqlBuilder}，由 {@code DefaultSQLBuilder} 承担该对象内的相应职责.
+     *
+     * @param sql SQL
+     * @param sqlTokens sql tokens
+     */
     public SQLBuilderEngine(final String sql, final List<SQLToken> sqlTokens) {
         sqlBuilder = new DefaultSQLBuilder(sql, sqlTokens);
     }
@@ -42,6 +49,7 @@ public final class SQLBuilderEngine {
     }
     
     /**
+     * 取 {@code sqlBuilder.toSQL} 的返回值作为本次调用结果。
      * Build SQL.
      *
      * @return SQL string

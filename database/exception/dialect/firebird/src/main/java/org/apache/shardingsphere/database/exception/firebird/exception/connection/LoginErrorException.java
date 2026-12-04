@@ -20,6 +20,7 @@ package org.apache.shardingsphere.database.exception.firebird.exception.connecti
 import org.apache.shardingsphere.database.exception.core.exception.SQLDialectException;
 
 /**
+ * 报告 {@code LoginError} 错误。
  * Login error exception for Firebird.
  */
 public final class LoginErrorException extends SQLDialectException {

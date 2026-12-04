@@ -22,6 +22,8 @@ import lombok.Setter;
 import org.apache.shardingsphere.infra.util.yaml.YamlConfiguration;
 
 /**
+ * 保存 {@code ShadowDataSource} 的 YAML 配置形态。可在 {@link org.apache.shardingsphere.shadow.yaml.swapper.datasource.YamlShadowDataSourceConfigurationSwapper#swapToYamlConfiguration}
+ * 查看构造位置。
  * Shadow data source configuration for YAML.
  */
 @Getter

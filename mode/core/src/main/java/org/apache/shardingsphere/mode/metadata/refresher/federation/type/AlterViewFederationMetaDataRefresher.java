@@ -31,10 +31,16 @@ import java.util.LinkedList;
 import java.util.Optional;
 
 /**
+ * 通过 {@link FederationMetaDataRefresher} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code AlterViewStatement.class}。
  * Alter view federation meta data refresher.
  */
 public final class AlterViewFederationMetaDataRefresher implements FederationMetaDataRefresher<AlterViewStatement> {
     
+    /**
+     * 处理 {@code refresh} 时使用 {@link ShardingSphereView}.
+     *
+     * @see FederationMetaDataRefresher#refresh
+     */
     @Override
     public void refresh(final MetaDataManagerPersistService metaDataManagerPersistService,
                         final DatabaseType databaseType, final ShardingSphereDatabase database, final String schemaName, final AlterViewStatement sqlStatement) {
@@ -53,6 +59,11 @@ public final class AlterViewFederationMetaDataRefresher implements FederationMet
         metaDataManagerPersistService.dropViews(database, schemaName, droppedViews);
     }
     
+    /**
+     * 此实现的类型标识为 {@code AlterViewStatement.class}.
+     *
+     * @see FederationMetaDataRefresher#getType
+     */
     @Override
     public Class<AlterViewStatement> getType() {
         return AlterViewStatement.class;

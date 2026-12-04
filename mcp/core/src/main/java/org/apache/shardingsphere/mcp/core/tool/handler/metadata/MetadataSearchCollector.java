@@ -41,6 +41,9 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
+/**
+ * MCP 服务中的{@code MetadataSearchCollector}，保存{@code metadataQueryFacade}、{@code queryFacade}、{@code governanceMetadataQueryService}.
+ */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class MetadataSearchCollector {
     
@@ -100,6 +103,13 @@ final class MetadataSearchCollector {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #querySchemaSearchHits}.
+     *
+     * @param searchHits search hits
+     * @param databaseName 逻辑数据库名称
+     * @param schemaName Schema 名称
+     */
     private void addSchemaSearchHits(final List<MetadataSearchHit> searchHits, final String databaseName, final String schemaName) {
         if (!schemaName.isEmpty()) {
             metadataQueryFacade.querySchema(databaseName, schemaName).ifPresent(optional -> searchHits.add(createSearchHit(databaseName, optional)));
@@ -149,6 +159,13 @@ final class MetadataSearchCollector {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #queryColumnSearchHits}.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param schemaName Schema 名称
+     * @return 结果
+     */
     private Map<String, TableType> createRelationTypes(final String databaseName, final String schemaName) {
         Map<String, TableType> result = new LinkedHashMap<>();
         metadataQueryFacade.queryTables(databaseName, schemaName).forEach(each -> result.put(each.getName(), TableType.TABLE));
@@ -182,18 +199,50 @@ final class MetadataSearchCollector {
         return result;
     }
     
+    /**
+     * 处理 {@code createSearchHit}，将结果作为 {@code MetadataSearchHit} 交还调用方.
+     *
+     * @param databaseProfile database profile
+     * @return {@code MetadataSearchHit} 类型的结果
+     */
     private MetadataSearchHit createSearchHit(final RuntimeDatabaseProfile databaseProfile) {
         return createSearchHit(databaseProfile.getDatabase(), "", SupportedMCPMetadataObjectType.DATABASE, "", "", databaseProfile.getDatabase());
     }
     
+    /**
+     * 可从本类的 {@link #addSchemaSearchHits} 跟入此方法.
+     *
+     * @param database 数据库
+     * @param schema Schema
+     * @return {@code MetadataSearchHit} 类型的结果
+     */
     private MetadataSearchHit createSearchHit(final String database, final ShardingSphereSchema schema) {
         return createSearchHit(database, schema.getName(), SupportedMCPMetadataObjectType.SCHEMA, "", "", schema.getName());
     }
     
+    /**
+     * 可从本类的 {@link #querySequenceSearchHits} 跟入此方法.
+     *
+     * @param database 数据库
+     * @param schema Schema
+     * @param sequence 序列
+     * @return {@code MetadataSearchHit} 类型的结果
+     */
     private MetadataSearchHit createSearchHit(final String database, final String schema, final MCPSequenceMetadata sequence) {
         return createSearchHit(database, schema, SupportedMCPMetadataObjectType.SEQUENCE, "", "", sequence.getSequence());
     }
     
+    /**
+     * 可从本类的 {@link #queryStorageUnitSearchHits} 和 {@link #createTableSearchHit} 跟入此方法.
+     *
+     * @param database 数据库
+     * @param schema Schema
+     * @param objectType 对象类型
+     * @param table 表
+     * @param view view
+     * @param name 名称
+     * @return {@code MetadataSearchHit} 类型的结果
+     */
     private MetadataSearchHit createSearchHit(final String database, final String schema, final SupportedMCPMetadataObjectType objectType,
                                               final String table, final String view, final String name) {
         MetadataSearchResourceUriFactory.MetadataResourceUris resourceUris = resourceUriFactory.create(database, schema, objectType, table, view, name);
@@ -231,6 +280,9 @@ final class MetadataSearchCollector {
         return createSearchHit(database, schema, SupportedMCPMetadataObjectType.INDEX, table, "", index.getName());
     }
     
+    /**
+     * MCP 服务中的{@code TableSearchScope}，保存Schema、表.
+     */
     @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
     private static final class TableSearchScope {
         

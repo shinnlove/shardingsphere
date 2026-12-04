@@ -26,15 +26,17 @@ import java.util.Locale;
 import java.util.Objects;
 
 /**
+ * 从 {@link #findRequirements} 可进入MCP 服务的处理逻辑。
  * Readwrite-splitting load-balance algorithm property template service.
  */
 public final class ReadwriteSplittingAlgorithmPropertyTemplateService {
     
     /**
+     * 处理 {@code findRequirements} 时使用 {@link AlgorithmPropertyRequirement}。
      * Find load-balance property requirements.
      *
-     * @param algorithmType load-balance algorithm type
-     * @param readStorageUnits read storage units
+     * @param algorithmType 算法类型 (load-balance algorithm type)
+     * @param readStorageUnits 读取存储单元集合 (read storage units)
      * @return property requirements
      */
     public List<AlgorithmPropertyRequirement> findRequirements(final String algorithmType, final Collection<String> readStorageUnits) {

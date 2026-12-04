@@ -26,6 +26,7 @@ import org.apache.shardingsphere.infra.hint.HintValueContext;
 import org.apache.shardingsphere.infra.hint.SQLHintUtils;
 
 /**
+ * 表示 {@code MySQLComStmtPrepare} 协议包。
  * COM_STMT_PREPARE command packet for MySQL.
  * 
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/page_protocol_com_stmt_prepare.html">COM_STMT_PREPARE</a>
@@ -37,6 +38,11 @@ public final class MySQLComStmtPreparePacket extends MySQLCommandPacket implemen
     @Getter
     private final HintValueContext hintValueContext;
     
+    /**
+     * 由 {@code SQLHintUtils.extractHint(originSQL)} 初始化 {@code hintValueContext}.
+     *
+     * @param payload 协议负载
+     */
     public MySQLComStmtPreparePacket(final MySQLPacketPayload payload) {
         super(MySQLCommandPacketType.COM_STMT_PREPARE);
         String originSQL = payload.readStringEOF();
@@ -44,11 +50,21 @@ public final class MySQLComStmtPreparePacket extends MySQLCommandPacket implemen
         sql = SQLHintUtils.removeHint(originSQL);
     }
     
+    /**
+     * 将调用交给 {@code payload.writeStringEOF}.
+     *
+     * @see MySQLCommandPacket#doWrite
+     */
     @Override
     public void doWrite(final MySQLPacketPayload payload) {
         payload.writeStringEOF(sql);
     }
     
+    /**
+     * 返回SQL.
+     *
+     * @see SQLReceivedPacket#getSQL
+     */
     @Override
     public String getSQL() {
         return sql;

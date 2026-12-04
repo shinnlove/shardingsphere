@@ -33,6 +33,7 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.feature.encrypt.EncryptMCPHandlerProvider#getWorkflowDefinitions} 构造。调用方可通过 {@link MCPWorkflowApplyArtifactValidator} 的契约使用该实现。
  * Encrypt workflow apply artifact validator.
  */
 public final class EncryptWorkflowApplyArtifactValidator implements MCPWorkflowApplyArtifactValidator {
@@ -43,6 +44,9 @@ public final class EncryptWorkflowApplyArtifactValidator implements MCPWorkflowA
     
     private final WorkflowValidationSupport validationSupport = new WorkflowValidationSupport();
     
+    /**
+     * 此方法实现 {@link MCPWorkflowApplyArtifactValidator#validate} 定义的契约.
+     */
     @Override
     public List<Map<String, Object>> validate(final WorkflowContextSnapshot snapshot, final Collection<ExecutableWorkflowArtifact> artifacts) {
         List<Map<String, Object>> result = new LinkedList<>();
@@ -52,6 +56,14 @@ public final class EncryptWorkflowApplyArtifactValidator implements MCPWorkflowA
         return result;
     }
     
+    /**
+     * 满足 {@code !isEncryptRuleDistSQL(sql)}时提前结束本次处理.
+     *
+     * @param issues issues
+     * @param snapshot 快照
+     * @param sql SQL
+     * @param displaySql display sql
+     */
     private void addRuleDistSQLIssues(final List<Map<String, Object>> issues, final WorkflowContextSnapshot snapshot, final String sql, final String displaySql) {
         if (!isEncryptRuleDistSQL(sql)) {
             return;
@@ -71,6 +83,13 @@ public final class EncryptWorkflowApplyArtifactValidator implements MCPWorkflowA
         }
     }
     
+    /**
+     * 上层入口见 {@link #addRuleDistSQLIssues}.
+     *
+     * @param issues issues
+     * @param request 请求
+     * @param displaySql display sql
+     */
     private void addAlgorithmIssues(final List<Map<String, Object>> issues, final EncryptWorkflowRequest request, final String displaySql) {
         addEncryptAlgorithmIssue(issues, "encrypt", request.getAlgorithmType(), request.getPrimaryAlgorithmProperties(), displaySql);
         if (Boolean.TRUE.equals(request.getOptions().getRequiresEqualityFilter())) {
@@ -81,6 +100,15 @@ public final class EncryptWorkflowApplyArtifactValidator implements MCPWorkflowA
         }
     }
     
+    /**
+     * {@code algorithmType}为空时提前结束本次处理.
+     *
+     * @param issues issues
+     * @param role role
+     * @param algorithmType 算法类型
+     * @param properties 属性集合
+     * @param displaySql display sql
+     */
     private void addEncryptAlgorithmIssue(final List<Map<String, Object>> issues, final String role, final String algorithmType,
                                           final Map<String, String> properties, final String displaySql) {
         if (algorithmType.isEmpty()) {
@@ -93,6 +121,12 @@ public final class EncryptWorkflowApplyArtifactValidator implements MCPWorkflowA
         }
     }
     
+    /**
+     * 为 {@link #addRuleDistSQLIssues} 计算所需结果，返回路径使用 {@code actualSQL.startsWith("CREATE ENCRYPT RULE")}.
+     *
+     * @param sql SQL
+     * @return 条件满足时返回 true
+     */
     private boolean isEncryptRuleDistSQL(final String sql) {
         String actualSQL = sql.trim().toUpperCase(Locale.ENGLISH);
         return actualSQL.startsWith("CREATE ENCRYPT RULE");

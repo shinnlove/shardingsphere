@@ -22,6 +22,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.database.protocol.firebird.constant.FirebirdArchType;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.protocol.firebird.packet.handshake.FirebirdConnectPacket#parseProtocols} 构造。
  * Firebird protocol.
  */
 @Getter
@@ -37,6 +38,11 @@ public final class FirebirdProtocol {
     
     private final int weight;
     
+    /**
+     * 由 {@code FirebirdProtocolVersion.valueOf(buffer.readInt() & 0xFFFF)} 初始化 {@code version}.
+     *
+     * @param buffer 缓冲区
+     */
     public FirebirdProtocol(final ByteBuf buffer) {
         version = FirebirdProtocolVersion.valueOf(buffer.readInt() & 0xFFFF);
         arch = FirebirdArchType.valueOf(buffer.readInt());

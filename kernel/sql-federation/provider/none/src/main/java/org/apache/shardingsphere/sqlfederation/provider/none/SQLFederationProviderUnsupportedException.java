@@ -20,6 +20,7 @@ package org.apache.shardingsphere.sqlfederation.provider.none;
 import org.apache.shardingsphere.infra.exception.external.server.ShardingSphereServerException;
 
 /**
+ * 在 联邦查询 路径上报告 {@code SQLFederationProviderUnsupported} 错误。可从 {@link NoneSQLFederationExecutor#executeQuery} 的构造位置查看触发条件。
  * SQL federation execution is unsupported by the NONE provider.
  */
 public final class SQLFederationProviderUnsupportedException extends ShardingSphereServerException {

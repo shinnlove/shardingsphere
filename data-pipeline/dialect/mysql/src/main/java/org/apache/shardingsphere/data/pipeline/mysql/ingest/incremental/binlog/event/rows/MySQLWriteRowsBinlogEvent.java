@@ -23,6 +23,8 @@ import java.io.Serializable;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.mysql.ingest.incremental.client.netty.MySQLBinlogEventPacketDecoder#decodeWriteRowsEventV2} 构造。调用方可通过
+ * {@link MySQLBaseRowsBinlogEvent} 的契约使用该实现。
  * MySQL write rows binlog event.
  */
 @Getter

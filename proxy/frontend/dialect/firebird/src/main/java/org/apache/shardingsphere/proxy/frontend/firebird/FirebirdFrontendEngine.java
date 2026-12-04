@@ -31,6 +31,7 @@ import org.apache.shardingsphere.proxy.frontend.firebird.resource.FirebirdConnec
 import org.apache.shardingsphere.proxy.frontend.spi.DatabaseProtocolFrontendEngine;
 
 /**
+ * 通过 {@link DatabaseProtocolFrontendEngine} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "Firebird"}。
  * Frontend engine for Firebird.
  */
 @Getter
@@ -42,11 +43,21 @@ public final class FirebirdFrontendEngine implements DatabaseProtocolFrontendEng
     
     private final DatabasePacketCodecEngine codecEngine = new FirebirdPacketCodecEngine();
     
+    /**
+     * 在此实现中调用 {@code unregisterConnection}.
+     *
+     * @see DatabaseProtocolFrontendEngine#release
+     */
     @Override
     public void release(final ConnectionSession connectionSession) {
         FirebirdConnectionResourceManager.getInstance().unregisterConnection(connectionSession.getConnectionId());
     }
     
+    /**
+     * 在此实现中调用 {@code isInTransaction}.
+     *
+     * @see DatabaseProtocolFrontendEngine#handleException
+     */
     @Override
     public void handleException(final ConnectionSession connectionSession, final Exception exception) {
         if (connectionSession.getTransactionStatus().isInTransaction() && !connectionSession.getConnectionContext().getTransactionContext().isExceptionOccur() && !isRecoverableException(exception)) {
@@ -58,6 +69,11 @@ public final class FirebirdFrontendEngine implements DatabaseProtocolFrontendEng
         return exception instanceof InTransactionException || exception instanceof InvalidBatchStatementTypeException || exception instanceof InvalidBatchHandleException;
     }
     
+    /**
+     * 适用的数据库方言为 {@code "Firebird"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "Firebird";

@@ -25,6 +25,7 @@ import org.apache.shardingsphere.database.protocol.firebird.payload.FirebirdPack
 import java.util.List;
 
 /**
+ * 表示 {@code FirebirdFetchStatement} 协议包。本类型的 {@link #write} 为空实现。
  * Firebird allocate statement packet.
  */
 @Getter
@@ -38,6 +39,11 @@ public final class FirebirdFetchStatementPacket extends FirebirdCommandPacket {
     
     private final int fetchSize;
     
+    /**
+     * 由 {@code payload.readInt4()} 初始化 {@code statementId}.
+     *
+     * @param payload 协议负载
+     */
     public FirebirdFetchStatementPacket(final FirebirdPacketPayload payload) {
         payload.skipReserved(4);
         statementId = payload.readInt4();
@@ -47,9 +53,10 @@ public final class FirebirdFetchStatementPacket extends FirebirdCommandPacket {
     }
     
     /**
+     * 取得长度。
      * Get length of packet.
      *
-     * @param payload Firebird packet payload
+     * @param payload 协议负载 (Firebird packet payload)
      * @return Length of packet
      */
     public static int getLength(final FirebirdPacketPayload payload) {
@@ -58,6 +65,11 @@ public final class FirebirdFetchStatementPacket extends FirebirdCommandPacket {
         return length + 8;
     }
     
+    /**
+     * 此包的写方法为空，调用时不向协议负载追加字段.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final FirebirdPacketPayload payload) {
     }

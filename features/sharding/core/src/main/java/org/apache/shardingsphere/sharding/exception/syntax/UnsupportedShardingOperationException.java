@@ -21,12 +21,19 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.sharding.exception.ShardingSQLException;
 
 /**
+ * 在 数据分片 路径上报告 {@code UnsupportedShardingOperation} 错误。可从 {@link org.apache.shardingsphere.sharding.checker.sql.dml.ShardingTableSupportedChecker#check} 的构造位置查看触发条件。
  * Unsupported sharding operation exception.
  */
 public final class UnsupportedShardingOperationException extends ShardingSQLException {
     
     private static final long serialVersionUID = 1009938372927671322L;
     
+    /**
+     * 以 {@code XOpenSQLState.FEATURE_NOT_SUPPORTED} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param operation operation
+     * @param tableName 表名
+     */
     public UnsupportedShardingOperationException(final String operation, final String tableName) {
         super(XOpenSQLState.FEATURE_NOT_SUPPORTED, 30, "Can not support operation '%s' with sharding table '%s'.", operation, tableName);
     }

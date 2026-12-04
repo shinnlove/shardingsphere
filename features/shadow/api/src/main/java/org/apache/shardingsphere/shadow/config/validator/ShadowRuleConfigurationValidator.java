@@ -28,15 +28,26 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #isValid} 可进入影子库的处理逻辑。
  * Shadow rule configuration validator.
  */
 public final class ShadowRuleConfigurationValidator implements ConstraintValidator<ValidShadowRuleConfiguration, ShadowRuleConfiguration> {
     
+    /**
+     * 实现中调用 {@code isDefaultShadowAlgorithmValid}.
+     */
     @Override
     public boolean isValid(final ShadowRuleConfiguration value, final ConstraintValidatorContext context) {
         return isDefaultShadowAlgorithmValid(value, context) && areTableDataSourcesValid(value, context) && areTableAlgorithmsValid(value, context);
     }
     
+    /**
+     * 满足 {@code null == ruleConfig.getDefaultShadowAlgorithmName()}时返回 {@code true}.
+     *
+     * @param ruleConfig 规则配置
+     * @param context 上下文
+     * @return 条件满足时返回 true
+     */
     private boolean isDefaultShadowAlgorithmValid(final ShadowRuleConfiguration ruleConfig, final ConstraintValidatorContext context) {
         if (null == ruleConfig.getDefaultShadowAlgorithmName()) {
             return true;

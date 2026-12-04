@@ -26,6 +26,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dcl.Gr
 import java.util.Collection;
 
 /**
+ * 表示 {@code GRANT} 的语句模型。解析结果中的{@code columns} 由这个节点保存。
  * Grant statement for SQLServer.
  */
 @Getter
@@ -33,6 +34,13 @@ public final class SQLServerGrantStatement extends GrantStatement {
     
     private final Collection<ColumnSegment> columns;
     
+    /**
+     * 将数据库方言传给 {@code GrantStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param tables 表集合
+     * @param columns 列集合
+     */
     public SQLServerGrantStatement(final DatabaseType databaseType, final Collection<SimpleTableSegment> tables, final Collection<ColumnSegment> columns) {
         super(databaseType, tables);
         this.columns = columns;

@@ -29,14 +29,17 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 在语法树中表示 {@code OUTPUT} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Output segment.
  */
 @RequiredArgsConstructor
 @Getter
 public final class OutputSegment implements SQLSegment {
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     @Setter

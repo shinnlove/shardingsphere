@@ -22,12 +22,20 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import java.sql.SQLException;
 
 /**
+ * 在 单表规则 路径上报告 {@code SingleTablesLoading} 错误。可从 {@link org.apache.shardingsphere.single.datanode.SingleTableDataNodeLoader#loadSchemaTableNames} 的构造位置查看触发条件。
  * Single tables loading exception.
  */
 public final class SingleTablesLoadingException extends SingleDefinitionException {
     
     private static final long serialVersionUID = 698261896187918188L;
     
+    /**
+     * 以 {@code XOpenSQLState.GENERAL_ERROR} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param dataSourceName 数据源名称
+     * @param cause cause
+     */
     public SingleTablesLoadingException(final String databaseName, final String dataSourceName, final SQLException cause) {
         super(XOpenSQLState.GENERAL_ERROR, 2, cause, String.format("Can not load table with database name '%s' and data source name '%s'.", databaseName, dataSourceName));
     }

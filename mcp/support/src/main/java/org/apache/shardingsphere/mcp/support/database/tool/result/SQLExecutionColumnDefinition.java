@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * MCP 服务中的{@code SQLExecutionColumnDefinition}，保存列名、{@code logicalType}、{@code nativeType}。
  * SQL execution column definition.
  */
 @RequiredArgsConstructor

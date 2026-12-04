@@ -21,6 +21,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
+ * 定义 {@code SQL_PATTERN} 常量，其值为 {@code "CREATE BROADCAST TABLE RULE %s;"}。
  * Broadcast convert DistSQL constants.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

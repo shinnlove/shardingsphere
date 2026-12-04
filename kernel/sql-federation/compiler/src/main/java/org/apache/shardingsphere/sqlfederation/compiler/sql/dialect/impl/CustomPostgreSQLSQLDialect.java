@@ -21,6 +21,7 @@ import org.apache.calcite.sql.SqlDialect;
 import org.apache.calcite.sql.dialect.PostgresqlSqlDialect;
 
 /**
+ * 从 {@link #quoteStringLiteral} 可进入联邦查询的处理逻辑。
  * Custom PostgreSQL SQL dialect.
  */
 public final class CustomPostgreSQLSQLDialect extends PostgresqlSqlDialect {

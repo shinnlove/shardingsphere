@@ -27,6 +27,7 @@ import org.apache.shardingsphere.mask.spi.MaskAlgorithm;
 import java.util.Properties;
 
 /**
+ * 通过 {@link MaskAlgorithm} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "KEEP_FROM_X_TO_Y"}。
  * Keep from x to y algorithm.
  */
 public final class KeepFromXToYMaskAlgorithm implements MaskAlgorithm<Object, String> {
@@ -43,6 +44,11 @@ public final class KeepFromXToYMaskAlgorithm implements MaskAlgorithm<Object, St
     
     private Character replaceChar;
     
+    /**
+     * 从配置属性初始化本实现需要的运行参数.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#init
+     */
     @Override
     public void init(final Properties props) {
         fromX = createFromX(props);
@@ -51,21 +57,44 @@ public final class KeepFromXToYMaskAlgorithm implements MaskAlgorithm<Object, St
         ShardingSpherePreconditions.checkState(fromX <= toY, () -> new AlgorithmInitializationException(this, "fromX must be less than or equal to toY"));
     }
     
+    /**
+     * 为 {@link #init} 计算所需结果，返回路径使用 {@code Integer.parseInt(props.getProperty(FROM_X))}.
+     *
+     * @param props 配置属性
+     * @return {@code Integer} 类型的结果
+     */
     private Integer createFromX(final Properties props) {
         MaskAlgorithmPropertiesChecker.checkNotNegativeInteger(props, FROM_X, this);
         return Integer.parseInt(props.getProperty(FROM_X));
     }
     
+    /**
+     * 为 {@link #init} 计算所需结果，返回路径使用 {@code Integer.parseInt(props.getProperty(TO_Y))}.
+     *
+     * @param props 配置属性
+     * @return {@code Integer} 类型的结果
+     */
     private Integer createToY(final Properties props) {
         MaskAlgorithmPropertiesChecker.checkNotNegativeInteger(props, TO_Y, this);
         return Integer.parseInt(props.getProperty(TO_Y));
     }
     
+    /**
+     * 为 {@link #init} 计算所需结果，返回路径使用 {@code props.getProperty(REPLACE_CHAR).charAt(0)}.
+     *
+     * @param props 配置属性
+     * @return {@code Character} 类型的结果
+     */
     private Character createReplaceChar(final Properties props) {
         MaskAlgorithmPropertiesChecker.checkSingleChar(props, REPLACE_CHAR, this);
         return props.getProperty(REPLACE_CHAR).charAt(0);
     }
     
+    /**
+     * 满足 {@code Strings.isNullOrEmpty(result)}时返回 {@code result}.
+     *
+     * @see MaskAlgorithm#mask
+     */
     @HighFrequencyInvocation
     @Override
     public String mask(final Object plainValue) {
@@ -83,6 +112,11 @@ public final class KeepFromXToYMaskAlgorithm implements MaskAlgorithm<Object, St
         return new String(chars);
     }
     
+    /**
+     * 此实现的类型标识为 {@code "KEEP_FROM_X_TO_Y"}.
+     *
+     * @see org.apache.shardingsphere.infra.algorithm.core.ShardingSphereAlgorithm#getType
+     */
     @Override
     public String getType() {
         return "KEEP_FROM_X_TO_Y";

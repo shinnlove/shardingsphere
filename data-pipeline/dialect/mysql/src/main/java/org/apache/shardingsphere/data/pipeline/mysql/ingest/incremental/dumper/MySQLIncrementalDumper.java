@@ -56,6 +56,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
+ * 由 {@link MySQLIncrementalDumperCreator#create} 构造。调用方可通过 {@link AbstractPipelineLifecycleRunnable} 的契约使用该实现。
  * MySQL incremental dumper.
  */
 @Slf4j
@@ -73,6 +74,14 @@ public final class MySQLIncrementalDumper extends AbstractPipelineLifecycleRunna
     
     private final String catalog;
     
+    /**
+     * 初始化 {@code client}，由 {@code MySQLBinlogClient} 承担该对象内的相应职责.
+     *
+     * @param dumperContext dumper context
+     * @param binlogPosition binlog position
+     * @param channel 通信通道
+     * @param metaDataLoader meta data loader
+     */
     public MySQLIncrementalDumper(final IncrementalDumperContext dumperContext, final IngestPosition binlogPosition, final PipelineChannel channel, final PipelineTableMetaDataLoader metaDataLoader) {
         this.dumperContext = dumperContext;
         this.binlogPosition = (MySQLBinlogPosition) binlogPosition;
@@ -88,11 +97,19 @@ public final class MySQLIncrementalDumper extends AbstractPipelineLifecycleRunna
         catalog = connectionProps.getCatalog();
     }
     
+    /**
+     * 生成服务端标识.
+     *
+     * @return {@code int} 类型的结果
+     */
     private int generateServerId() {
         int result = hashCode();
         return Integer.MIN_VALUE == result ? Integer.MAX_VALUE : Math.abs(result);
     }
     
+    /**
+     * 此方法实现 {@link AbstractPipelineLifecycleRunnable#runBlocking} 定义的契约.
+     */
     @Override
     protected void runBlocking() {
         client.connect();
@@ -107,6 +124,11 @@ public final class MySQLIncrementalDumper extends AbstractPipelineLifecycleRunna
         }
     }
     
+    /**
+     * 上层入口见 {@link #consumeBinlogEvents}.
+     *
+     * @param events events
+     */
     private void handleEvents(final List<MySQLBaseBinlogEvent> events) {
         List<Record> dataRecords = new LinkedList<>();
         for (MySQLBaseBinlogEvent each : events) {
@@ -117,6 +139,12 @@ public final class MySQLIncrementalDumper extends AbstractPipelineLifecycleRunna
         }
     }
     
+    /**
+     * 为 {@link #handleEvents} 计算所需结果，返回路径使用 {@code Collections.emptyList()}.
+     *
+     * @param event 事件
+     * @return 结果集合，元素类型为 {@code ? extends Record}
+     */
     private List<? extends Record> handleEvent(final MySQLBaseBinlogEvent event) {
         if (!(event instanceof MySQLBaseRowsBinlogEvent)) {
             return Collections.singletonList(createPlaceholderRecord(event));
@@ -138,17 +166,36 @@ public final class MySQLIncrementalDumper extends AbstractPipelineLifecycleRunna
         return Collections.emptyList();
     }
     
+    /**
+     * 处理 {@code createPlaceholderRecord} 时使用 {@link PlaceholderRecord}、{@link MySQLBinlogPosition}.
+     *
+     * @param event 事件
+     * @return 结果
+     */
     private PlaceholderRecord createPlaceholderRecord(final MySQLBaseBinlogEvent event) {
         PlaceholderRecord result = new PlaceholderRecord(new MySQLBinlogPosition(event.getFileName(), event.getPosition()));
         result.setCommitTime(event.getTimestamp() * 1000L);
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #handleEvent}.
+     *
+     * @param actualTableName 实际表名
+     * @return {@code PipelineTableMetaData} 类型的结果
+     */
     private PipelineTableMetaData getPipelineTableMetaData(final String actualTableName) {
         ShardingSphereIdentifier logicTableName = dumperContext.getCommonContext().getTableNameMapper().getLogicTableName(actualTableName);
         return metaDataLoader.getTableMetaData(dumperContext.getCommonContext().getTableAndSchemaNameMapper().getSchemaName(logicTableName), actualTableName);
     }
     
+    /**
+     * 处理 {@code handleWriteRowsEvent} 时使用 {@link NormalColumn}.
+     *
+     * @param event 事件
+     * @param tableMetaData 表元数据
+     * @return 结果
+     */
     private List<DataRecord> handleWriteRowsEvent(final MySQLWriteRowsBinlogEvent event, final PipelineTableMetaData tableMetaData) {
         List<DataRecord> result = new LinkedList<>();
         for (Serializable[] each : event.getAfterRows()) {
@@ -162,6 +209,13 @@ public final class MySQLIncrementalDumper extends AbstractPipelineLifecycleRunna
         return result;
     }
     
+    /**
+     * 处理 {@code handleUpdateRowsEvent} 时使用 {@link NormalColumn}.
+     *
+     * @param event 事件
+     * @param tableMetaData 表元数据
+     * @return 结果
+     */
     private List<DataRecord> handleUpdateRowsEvent(final MySQLUpdateRowsBinlogEvent event, final PipelineTableMetaData tableMetaData) {
         List<DataRecord> result = new LinkedList<>();
         for (int i = 0; i < event.getBeforeRows().size(); i++) {
@@ -180,6 +234,13 @@ public final class MySQLIncrementalDumper extends AbstractPipelineLifecycleRunna
         return result;
     }
     
+    /**
+     * 处理 {@code handleDeleteRowsEvent} 时使用 {@link NormalColumn}.
+     *
+     * @param event 事件
+     * @param tableMetaData 表元数据
+     * @return 结果
+     */
     private List<DataRecord> handleDeleteRowsEvent(final MySQLDeleteRowsBinlogEvent event, final PipelineTableMetaData tableMetaData) {
         List<DataRecord> result = new LinkedList<>();
         for (Serializable[] each : event.getBeforeRows()) {
@@ -193,6 +254,14 @@ public final class MySQLIncrementalDumper extends AbstractPipelineLifecycleRunna
         return result;
     }
     
+    /**
+     * 创建数据记录.构造过程使用 {@link MySQLBinlogPosition}.
+     *
+     * @param type 类型
+     * @param rowsEvent 数据行事件
+     * @param columnCount 列数量
+     * @return 结果
+     */
     private DataRecord createDataRecord(final PipelineSQLOperationType type, final MySQLBaseRowsBinlogEvent rowsEvent, final int columnCount) {
         String tableName = dumperContext.getCommonContext().getTableNameMapper().getLogicTableName(rowsEvent.getTableName()).toString();
         IngestPosition binlogPosition = new MySQLBinlogPosition(rowsEvent.getFileName(), rowsEvent.getPosition());
@@ -202,6 +271,11 @@ public final class MySQLIncrementalDumper extends AbstractPipelineLifecycleRunna
         return result;
     }
     
+    /**
+     * 将调用交给 {@code client.closeChannel}.
+     *
+     * @see AbstractPipelineLifecycleRunnable#doStop
+     */
     @Override
     protected void doStop() {
         client.closeChannel(true);

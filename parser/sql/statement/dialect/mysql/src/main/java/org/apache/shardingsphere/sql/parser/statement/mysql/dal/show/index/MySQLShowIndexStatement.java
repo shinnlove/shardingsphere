@@ -29,6 +29,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DA
 import java.util.Optional;
 
 /**
+ * 表示 {@code SHOW INDEX} 的语句模型。解析结果中的{@code table}、{@code fromDatabase}、{@code attributes} 由这个节点保存。
  * Show index statement for MySQL.
  */
 @Getter
@@ -40,6 +41,13 @@ public final class MySQLShowIndexStatement extends DALStatement {
     
     private final SQLStatementAttributes attributes;
     
+    /**
+     * 将数据库方言传给 {@code DALStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param table 表
+     * @param fromDatabase 来源于数据库
+     */
     public MySQLShowIndexStatement(final DatabaseType databaseType, final SimpleTableSegment table, final FromDatabaseSegment fromDatabase) {
         super(databaseType);
         this.table = table;
@@ -48,6 +56,7 @@ public final class MySQLShowIndexStatement extends DALStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get from database.
      *
      * @return from database

@@ -33,6 +33,7 @@ import java.util.LinkedList;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sql.parser.statement.core.extractor.TableExtractor#createSimpleTableSegment} 构造。调用方可通过 {@link TableSegment} 的契约使用该实现。
  * Simple table segment.
  */
 @RequiredArgsConstructor
@@ -65,6 +66,11 @@ public final class SimpleTableSegment implements TableSegment, OwnerAvailable {
     @Setter
     private IdentifierValue at;
     
+    /**
+     * 返回片段起始位置.
+     *
+     * @see org.apache.shardingsphere.sql.parser.statement.core.segment.SQLSegment#getStartIndex
+     */
     @Override
     public int getStartIndex() {
         if (null == owner) {
@@ -73,35 +79,66 @@ public final class SimpleTableSegment implements TableSegment, OwnerAvailable {
         return owner.getOwner().isPresent() ? owner.getOwner().get().getStartIndex() : owner.getStartIndex();
     }
     
+    /**
+     * 返回片段末尾在原始文本中的位置.
+     *
+     * @see org.apache.shardingsphere.sql.parser.statement.core.segment.SQLSegment#getStopIndex
+     */
     @Override
     public int getStopIndex() {
         return null == alias ? tableName.getStopIndex() : alias.getStopIndex();
     }
     
+    /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果.
+     *
+     * @see OwnerAvailable#getOwner
+     */
     @Override
     public Optional<OwnerSegment> getOwner() {
         return Optional.ofNullable(owner);
     }
     
+    /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果.
+     *
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     public Optional<IdentifierValue> getDbLink() {
         return Optional.ofNullable(dbLink);
     }
     
+    /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果.
+     *
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     public Optional<IdentifierValue> getAt() {
         return Optional.ofNullable(at);
     }
     
+    /**
+     * 取得别名名称.
+     *
+     * @see org.apache.shardingsphere.sql.parser.statement.core.segment.generic.AliasAvailable#getAliasName
+     */
     @Override
     public Optional<String> getAliasName() {
         return null == alias ? Optional.empty() : Optional.ofNullable(alias.getIdentifier().getValue());
     }
     
+    /**
+     * 使用 Optional 表示查找结果.底层值为空时返回 Optional.empty().
+     *
+     * @see org.apache.shardingsphere.sql.parser.statement.core.segment.generic.AliasAvailable#getAlias
+     */
     @Override
     public Optional<IdentifierValue> getAlias() {
         return Optional.ofNullable(alias).map(AliasSegment::getIdentifier);
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get alias segment.
      *
      * @return alias segment
@@ -111,6 +148,7 @@ public final class SimpleTableSegment implements TableSegment, OwnerAvailable {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get table sample expression.
      *
      * @return table sample expression
@@ -120,6 +158,7 @@ public final class SimpleTableSegment implements TableSegment, OwnerAvailable {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get pivot segment.
      *
      * @return pivot segment

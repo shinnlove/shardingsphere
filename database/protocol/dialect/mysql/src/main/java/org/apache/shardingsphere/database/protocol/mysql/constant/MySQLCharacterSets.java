@@ -34,6 +34,7 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 /**
+ * 枚举 数据库线协议中的{@code MySQLCharacterSets} 取值。
  * Character sets of MySQL.
  *
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/page_protocol_basic_character_set.html">Character Set</a>
@@ -337,6 +338,13 @@ public enum MySQLCharacterSets {
         charset = result;
     }
     
+    /**
+     * 满足 {@code LATIN1_SWEDISH_CI == oldValue || LATIN1_SWEDISH_CI == newValue}时返回 {@code LATIN1_SWEDISH_CI}.
+     *
+     * @param oldValue 原值
+     * @param newValue 新值
+     * @return {@code MySQLCharacterSets} 类型的结果
+     */
     private static MySQLCharacterSets getDefaultCollation(final MySQLCharacterSets oldValue, final MySQLCharacterSets newValue) {
         if (LATIN1_SWEDISH_CI == oldValue || LATIN1_SWEDISH_CI == newValue) {
             return LATIN1_SWEDISH_CI;
@@ -346,9 +354,10 @@ public enum MySQLCharacterSets {
     }
     
     /**
+     * 校验失败的分支使用 {@code UnknownCollationException} 说明失败原因。
      * Get character set by id.
      *
-     * @param id id
+     * @param id 标识 (id)
      * @return MySQL character set
      */
     public static MySQLCharacterSets findById(final int id) {
@@ -359,9 +368,10 @@ public enum MySQLCharacterSets {
     }
     
     /**
+     * 校验失败的分支使用 {@code UnknownCharsetException} 说明失败原因。
      * Get default collation by character set name.
      *
-     * @param characterSetName character set name
+     * @param characterSetName 字符集名称 (character set name)
      * @return default collation
      */
     public static MySQLCharacterSets findByCharacterSetName(final String characterSetName) {
@@ -372,6 +382,7 @@ public enum MySQLCharacterSets {
     }
     
     /**
+     * 校验失败的分支使用 {@code UnknownCollationException} 说明失败原因。
      * Get character set by collation name.
      *
      * @param collationName collation name
@@ -385,6 +396,7 @@ public enum MySQLCharacterSets {
     }
     
     /**
+     * 取得字符集名称。
      * Get character set name.
      *
      * @return character set name
@@ -396,6 +408,7 @@ public enum MySQLCharacterSets {
     }
     
     /**
+     * 从 {@code name().toLowerCase(Locale.ROOT)} 取得结果。
      * Get collation name.
      *
      * @return collation name

@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 物理 SQL 执行中的{@code RawQueryResultColumnMetaData}，保存表名、名称、标签。
  * Raw query result column meta data.
  */
 @RequiredArgsConstructor

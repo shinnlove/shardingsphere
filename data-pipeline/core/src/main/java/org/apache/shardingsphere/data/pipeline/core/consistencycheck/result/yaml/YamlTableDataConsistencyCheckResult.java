@@ -23,6 +23,7 @@ import lombok.Setter;
 import org.apache.shardingsphere.infra.util.yaml.YamlConfiguration;
 
 /**
+ * 保存 {@code TableDataConsistencyCheckResult} 的 YAML 配置形态。可在 {@link YamlTableDataConsistencyCheckResultSwapper#swapToYamlConfiguration} 查看构造位置。
  * Yaml table data consistency check result config.
  */
 @NoArgsConstructor

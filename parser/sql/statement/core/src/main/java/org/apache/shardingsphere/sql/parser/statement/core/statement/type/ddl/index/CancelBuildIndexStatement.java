@@ -27,6 +27,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DD
 import java.util.Collection;
 
 /**
+ * 表示 {@code CANCEL BUILD INDEX} 的语句模型。解析结果中的{@code table}、{@code jobIds}、{@code attributes} 由这个节点保存。
  * Cancel build index statement.
  */
 @Getter
@@ -38,6 +39,13 @@ public final class CancelBuildIndexStatement extends DDLStatement {
     
     private final SQLStatementAttributes attributes;
     
+    /**
+     * 初始化 {@code attributes}，由 {@code SQLStatementAttributes} 承担该对象内的相应职责.
+     *
+     * @param databaseType 数据库方言类型
+     * @param table 表
+     * @param jobIds job ids
+     */
     public CancelBuildIndexStatement(final DatabaseType databaseType, final SimpleTableSegment table, final Collection<String> jobIds) {
         super(databaseType);
         this.table = table;

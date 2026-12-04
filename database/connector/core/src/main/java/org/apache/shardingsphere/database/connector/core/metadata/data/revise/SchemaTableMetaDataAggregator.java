@@ -29,6 +29,7 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 
 /**
+ * 数据库方言适配中的{@code SchemaTableMetaDataAggregator}，保存{@code checkTableMetaDataEnabled}。
  * Schema table meta data aggregator.
  */
 @RequiredArgsConstructor
@@ -53,6 +54,12 @@ public final class SchemaTableMetaDataAggregator {
         return result;
     }
     
+    /**
+     * 校验失败的分支使用 {@code RuleAndStorageMetaDataMismatchedException} 说明失败原因.
+     *
+     * @param logicTableName SQL 中使用的逻辑表名
+     * @param tableMetaDataList 表元数据列表
+     */
     private void checkUniformed(final String logicTableName, final Collection<TableMetaData> tableMetaDataList) {
         TableMetaData sample = tableMetaDataList.iterator().next();
         Collection<TableMetaDataViolation> violations = tableMetaDataList.stream()
@@ -60,6 +67,13 @@ public final class SchemaTableMetaDataAggregator {
         ShardingSpherePreconditions.checkMustEmpty(violations, () -> new RuleAndStorageMetaDataMismatchedException(createErrorReason(logicTableName, violations)));
     }
     
+    /**
+     * 为 {@link #checkUniformed} 计算所需结果，返回路径使用 {@code String.format(result.toString(), logicTableName)}.
+     *
+     * @param logicTableName SQL 中使用的逻辑表名
+     * @param violations violations
+     * @return {@code String} 类型的结果
+     */
     private String createErrorReason(final String logicTableName, final Collection<TableMetaDataViolation> violations) {
         StringBuilder result = new StringBuilder(
                 "Can not get uniformed table structure for logic table '%s', it has different meta data of actual tables are as follows: ").append(System.lineSeparator());

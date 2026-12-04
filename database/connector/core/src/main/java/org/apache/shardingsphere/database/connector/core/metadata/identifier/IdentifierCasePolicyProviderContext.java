@@ -24,6 +24,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import javax.sql.DataSource;
 
 /**
+ * 由 {@link IdentifierNormalizeEngine#resolvePolicy} 创建，用于在该次处理过程中传递上下文。
  * Provider context of identifier case policies.
  */
 @RequiredArgsConstructor

@@ -20,11 +20,13 @@ package org.apache.shardingsphere.database.protocol.postgresql.packet.identifier
 import org.apache.shardingsphere.database.protocol.postgresql.packet.PostgreSQLPacket;
 
 /**
+ * 表示 {@code PostgreSQLIdentifier} 协议包。
  * Identifier packet for PostgreSQL.
  */
 public abstract class PostgreSQLIdentifierPacket extends PostgreSQLPacket {
     
     /**
+     * 取得标识符。
      * Get identifier.
      *
      * @return identifier

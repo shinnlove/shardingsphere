@@ -24,16 +24,18 @@ import org.apache.shardingsphere.mcp.api.MCPRequestContext;
 import org.apache.shardingsphere.mcp.support.MCPFeatureRequestContext;
 
 /**
+ * 从 {@link #validateContextType} 可进入MCP 服务的处理逻辑。
  * MCP request context type utilities.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class MCPRequestContextTypes {
     
     /**
+     * 将调用交给 {@code ShardingSpherePreconditions.checkState}。
      * Validate request context type.
      *
-     * @param contextType context type
-     * @param handlerType handler type
+     * @param contextType 上下文类型 (context type)
+     * @param handlerType 处理器类型 (handler type)
      */
     public static void validateContextType(final Class<?> contextType, final Class<?> handlerType) {
         ShardingSpherePreconditions.checkState(isSupportedContextType(contextType),

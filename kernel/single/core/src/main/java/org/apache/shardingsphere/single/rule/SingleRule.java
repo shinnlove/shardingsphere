@@ -57,6 +57,7 @@ import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
+ * 由 {@link org.apache.shardingsphere.single.rule.builder.SingleRuleBuilder#build} 构造。调用方可通过 {@link DatabaseRule} 的契约使用该实现。
  * Single rule.
  */
 public final class SingleRule implements DatabaseRule {
@@ -79,6 +80,15 @@ public final class SingleRule implements DatabaseRule {
     @Getter
     private final RuleAttributes attributes;
     
+    /**
+     * 初始化 {@code dataSourceNames}，由 {@code CaseInsensitiveSet<>} 承担该对象内的相应职责.
+     *
+     * @param ruleConfig 规则配置
+     * @param databaseName 逻辑数据库名称
+     * @param protocolType 对外使用的数据库协议类型
+     * @param dataSources 数据源集合
+     * @param builtRules built rules
+     */
     public SingleRule(final SingleRuleConfiguration ruleConfig, final String databaseName,
                       final DatabaseType protocolType, final Map<String, DataSource> dataSources, final Collection<ShardingSphereRule> builtRules) {
         configuration = ruleConfig;
@@ -93,6 +103,11 @@ public final class SingleRule implements DatabaseRule {
         attributes = createAttributes(tableMapperRuleAttribute, new AggregatedDataSourceRuleAttribute(aggregatedDataSources));
     }
     
+    /**
+     * 初始化 {@code dataSourceNames}，由 {@code CaseInsensitiveSet<>} 承担该对象内的相应职责.
+     *
+     * @param original 原始
+     */
     private SingleRule(final SingleRule original) {
         configuration = new SingleRuleConfiguration(new LinkedList<>(original.configuration.getTables()), original.defaultDataSource);
         defaultDataSource = original.defaultDataSource;
@@ -107,6 +122,13 @@ public final class SingleRule implements DatabaseRule {
         attributes = createAttributes(tableMapperRuleAttribute, original.attributes.getAttribute(AggregatedDataSourceRuleAttribute.class));
     }
     
+    /**
+     * 创建属性集合.构造过程使用 {@link RuleAttributes}.
+     *
+     * @param tableMapperRuleAttribute table mapper rule attribute
+     * @param aggregatedDataSourceRuleAttribute aggregated data source rule attribute
+     * @return {@code RuleAttributes} 类型的结果
+     */
     private RuleAttributes createAttributes(final SingleTableMapperRuleAttribute tableMapperRuleAttribute, final AggregatedDataSourceRuleAttribute aggregatedDataSourceRuleAttribute) {
         return new RuleAttributes(new SingleDataNodeRuleAttribute(singleTableDataNodes), tableMapperRuleAttribute,
                 new SingleExportableRuleAttribute(tableMapperRuleAttribute), mutableDataNodeRuleAttribute, aggregatedDataSourceRuleAttribute, new SingleUnregisterStorageUnitRuleAttribute());
@@ -149,11 +171,12 @@ public final class SingleRule implements DatabaseRule {
     }
     
     /**
+     * 满足 {@code !isSingleTablesInSameComputeNode(singleTables, database)}时返回 {@code false}。
      * Judge whether all tables are in same compute node or not.
      *
-     * @param dataNodes data nodes
+     * @param dataNodes 实际数据节点集合 (data nodes)
      * @param singleTables single tables
-     * @param database database
+     * @param database 数据库 (database)
      * @return whether all tables are in same compute node or not
      */
     public boolean isAllTablesInSameComputeNode(final Collection<DataNode> dataNodes, final Collection<QualifiedTable> singleTables, final ShardingSphereDatabase database) {
@@ -172,6 +195,13 @@ public final class SingleRule implements DatabaseRule {
         return true;
     }
     
+    /**
+     * 上层入口见 {@link #isAllTablesInSameComputeNode}.
+     *
+     * @param singleTables single tables
+     * @param database 数据库
+     * @return 条件满足时返回 true
+     */
     private boolean isSingleTablesInSameComputeNode(final Collection<QualifiedTable> singleTables, final ShardingSphereDatabase database) {
         String sampleDataSourceName = null;
         for (QualifiedTable each : singleTables) {
@@ -190,6 +220,13 @@ public final class SingleRule implements DatabaseRule {
         return true;
     }
     
+    /**
+     * 由 {@link #isAllTablesInSameComputeNode} 和 {@link #isSingleTablesInSameComputeNode} 复用该处理步骤.
+     *
+     * @param sampleDataSourceName sample data source name
+     * @param dataSourceName 数据源名称
+     * @return 条件满足时返回 true
+     */
     private boolean isDifferentComputeNode(final String sampleDataSourceName, final String dataSourceName) {
         return !sampleDataSourceName.equalsIgnoreCase(dataSourceName);
     }
@@ -212,6 +249,14 @@ public final class SingleRule implements DatabaseRule {
         return result;
     }
     
+    /**
+     * 检查是否包含数据节点.
+     *
+     * @param qualifiedTable qualified table
+     * @param dataNodes 实际数据节点集合
+     * @param identifierContext 标识符上下文
+     * @return 条件满足时返回 true
+     */
     private boolean containsDataNode(final QualifiedTable qualifiedTable, final Collection<DataNode> dataNodes, final DatabaseIdentifierContext identifierContext) {
         for (DataNode each : dataNodes) {
             if (identifierContext.matchesMetaData(IdentifierScope.SCHEMA, each.getSchemaName(), new IdentifierValue(qualifiedTable.getSchemaName()))) {
@@ -222,10 +267,11 @@ public final class SingleRule implements DatabaseRule {
     }
     
     /**
+     * 结果非空时返回 {@code result}。
      * Get qualified tables.
      *
-     * @param sqlStatementContext sql statement context
-     * @param database database
+     * @param sqlStatementContext 已绑定的语句上下文 (sql statement context)
+     * @param database 数据库 (database)
      * @return qualified tables
      */
     public Collection<QualifiedTable> getQualifiedTables(final SQLStatementContext sqlStatementContext, final ShardingSphereDatabase database) {
@@ -238,6 +284,13 @@ public final class SingleRule implements DatabaseRule {
                 .map(optional -> IndexMetaDataUtils.getTableNames(database, optional.getIndexes())).orElse(result);
     }
     
+    /**
+     * 处理 {@code getQualifiedTables} 时使用 {@link QualifiedTable}.
+     *
+     * @param database 数据库
+     * @param tableSegments 表片段集合
+     * @return 结果
+     */
     private Collection<QualifiedTable> getQualifiedTables(final ShardingSphereDatabase database, final Collection<SimpleTableSegment> tableSegments) {
         Collection<QualifiedTable> result = new ArrayList<>(tableSegments.size());
         String schemaName = database.getDefaultSchemaName();
@@ -249,9 +302,10 @@ public final class SingleRule implements DatabaseRule {
     }
     
     /**
+     * 查找表实际数据节点。
      * Find table data node with identifier rules.
      *
-     * @param database database
+     * @param database 数据库 (database)
      * @param qualifiedTable qualified table
      * @return matched data node
      */
@@ -265,6 +319,11 @@ public final class SingleRule implements DatabaseRule {
         return Optional.empty();
     }
     
+    /**
+     * 排序值为 {@code SingleOrder.ORDER}.
+     *
+     * @see ShardingSphereRule#getOrder
+     */
     @Override
     public int getOrder() {
         return SingleOrder.ORDER;

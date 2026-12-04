@@ -33,19 +33,33 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
+ * 通过 {@link TransactionHook} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code GlobalClockRule.class}。
  * Global clock transaction hook.
  */
 public final class GlobalClockTransactionHook implements TransactionHook<GlobalClockRule> {
     
+    /**
+     * 此实现保留空方法体，调用后直接返回.
+     */
     @Override
     public void beforeBegin(final GlobalClockRule rule, final DatabaseType databaseType, final TransactionConnectionContext transactionContext) {
     }
     
+    /**
+     * 在此实现中调用 {@code ifPresent}.
+     *
+     * @see TransactionHook#afterBegin
+     */
     @Override
     public void afterBegin(final GlobalClockRule rule, final DatabaseType databaseType, final TransactionConnectionContext transactionContext) {
         rule.getGlobalClockProvider().ifPresent(optional -> transactionContext.setBeginMillis(optional.getCurrentTimestamp()));
     }
     
+    /**
+     * 满足 {@code !rule.getConfiguration().isEnabled()}时提前结束本次处理.
+     *
+     * @see TransactionHook#afterCreateConnections
+     */
     @Override
     public void afterCreateConnections(final GlobalClockRule rule, final DatabaseType databaseType, final Collection<Connection> connections,
                                        final TransactionConnectionContext transactionContext) throws SQLException {
@@ -58,6 +72,11 @@ public final class GlobalClockTransactionHook implements TransactionHook<GlobalC
         }
     }
     
+    /**
+     * 满足 {@code !globalClockTransactionExecutor.isPresent()}时提前结束本次处理.
+     *
+     * @see TransactionHook#beforeExecuteSQL
+     */
     @Override
     public void beforeExecuteSQL(final GlobalClockRule rule, final DatabaseType databaseType, final Collection<Connection> connections, final TransactionConnectionContext connectionContext,
                                  final TransactionIsolationLevel isolationLevel) throws SQLException {
@@ -73,6 +92,11 @@ public final class GlobalClockTransactionHook implements TransactionHook<GlobalC
         globalClockTransactionExecutor.get().sendSnapshotTimestamp(connections, globalClockProvider.get().getCurrentTimestamp());
     }
     
+    /**
+     * 满足 {@code !rule.getConfiguration().isEnabled()}时提前结束本次处理.
+     *
+     * @see TransactionHook#beforeCommit
+     */
     @Override
     public void beforeCommit(final GlobalClockRule rule, final DatabaseType databaseType, final Collection<Connection> connections,
                              final TransactionConnectionContext transactionContext) throws SQLException {
@@ -86,6 +110,11 @@ public final class GlobalClockTransactionHook implements TransactionHook<GlobalC
         globalClockTransactionExecutor.get().sendCommitTimestamp(connections, globalClockProvider.get().getCurrentTimestamp());
     }
     
+    /**
+     * 满足 {@code !rule.getConfiguration().isEnabled()}时提前结束本次处理.
+     *
+     * @see TransactionHook#afterCommit
+     */
     @Override
     public void afterCommit(final GlobalClockRule rule, final DatabaseType databaseType, final Collection<Connection> connections, final TransactionConnectionContext transactionContext) {
         if (!rule.getConfiguration().isEnabled()) {
@@ -96,24 +125,43 @@ public final class GlobalClockTransactionHook implements TransactionHook<GlobalC
         globalClockProvider.get().getNextTimestamp();
     }
     
+    /**
+     * 此方法实现 {@link TransactionHook#isNeedLockWhenCommit} 定义的契约.
+     */
     @Override
     public boolean isNeedLockWhenCommit(final GlobalClockRule rule) {
         return rule.getConfiguration().isEnabled();
     }
     
+    /**
+     * 此实现保留空方法体，调用后直接返回.
+     */
     @Override
     public void beforeRollback(final GlobalClockRule rule, final DatabaseType databaseType, final Collection<Connection> connections, final TransactionConnectionContext transactionContext) {
     }
     
+    /**
+     * 此实现保留空方法体，调用后直接返回.
+     */
     @Override
     public void afterRollback(final GlobalClockRule rule, final DatabaseType databaseType, final Collection<Connection> connections, final TransactionConnectionContext transactionContext) {
     }
     
+    /**
+     * 排序值为 {@code GlobalClockOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return GlobalClockOrder.ORDER;
     }
     
+    /**
+     * 匹配的目标类型为 {@code GlobalClockRule.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<GlobalClockRule> getTypeClass() {
         return GlobalClockRule.class;

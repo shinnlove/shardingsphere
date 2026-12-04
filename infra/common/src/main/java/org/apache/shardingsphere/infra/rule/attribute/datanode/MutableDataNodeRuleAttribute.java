@@ -28,6 +28,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 继承 {@link RuleAttribute}，声明更具体的接口契约。
  * Mutable data node rule attribute.
  */
 public interface MutableDataNodeRuleAttribute extends RuleAttribute {
@@ -77,10 +78,11 @@ public interface MutableDataNodeRuleAttribute extends RuleAttribute {
     void remove(Collection<String> schemaNames, String tableName);
     
     /**
+     * 查找表实际数据节点。
      * Find table data node.
      *
-     * @param schemaName schema name
-     * @param tableName table name
+     * @param schemaName Schema 名称 (schema name)
+     * @param tableName 表名 (table name)
      * @return table data node
      */
     Optional<DataNode> findTableDataNode(String schemaName, String tableName);

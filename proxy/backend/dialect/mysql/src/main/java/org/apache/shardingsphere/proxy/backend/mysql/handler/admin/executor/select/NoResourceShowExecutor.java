@@ -44,18 +44,26 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.backend.mysql.handler.admin.factory.withoutfrom.MySQLSelectWithoutFromAdminExecutorFactory#mockExecutor} 构造。调用方可通过
+ * {@link DatabaseAdminQueryExecutor} 的契约使用该实现。
  * No resource show executor.
  */
 @RequiredArgsConstructor
 @Getter
 public final class NoResourceShowExecutor implements DatabaseAdminQueryExecutor {
     
+    /** 归并后的结果游标.  */
     private MergedResult mergedResult;
     
     private final SelectStatement sqlStatement;
     
     private Collection<Object> expressions = Collections.emptyList();
     
+    /**
+     * 本方法包含 {@link ProjectionEngine}、{@link TransparentMergedResult} 的构造逻辑.
+     *
+     * @see org.apache.shardingsphere.proxy.backend.handler.admin.executor.DatabaseAdminExecutor#execute
+     */
     @Override
     public void execute(final ConnectionSession connectionSession, final ShardingSphereMetaData metaData) {
         expressions = sqlStatement.getProjections().getProjections().stream().filter(each -> !(each instanceof ShorthandProjectionSegment))
@@ -64,6 +72,11 @@ public final class NoResourceShowExecutor implements DatabaseAdminQueryExecutor 
         mergedResult = new TransparentMergedResult(getQueryResult());
     }
     
+    /**
+     * 取得单个查询结果.
+     *
+     * @return 物理查询结果
+     */
     private QueryResult getQueryResult() {
         List<MemoryQueryResultDataRow> rows = new LinkedList<>();
         if (expressions.isEmpty()) {
@@ -76,6 +89,11 @@ public final class NoResourceShowExecutor implements DatabaseAdminQueryExecutor 
         return new RawMemoryQueryResult(getQueryResultMetaData(), rows);
     }
     
+    /**
+     * 取得单个查询结果元数据.
+     *
+     * @see DatabaseAdminQueryExecutor#getQueryResultMetaData
+     */
     @Override
     public QueryResultMetaData getQueryResultMetaData() {
         if (expressions.isEmpty()) {

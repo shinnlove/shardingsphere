@@ -23,6 +23,7 @@ import org.apache.shardingsphere.distsql.segment.AlgorithmSegment;
 import org.apache.shardingsphere.distsql.segment.DistSQLSegment;
 
 /**
+ * 数据脱敏中的{@code MaskColumnSegment}，保存名称、{@code algorithm}。
  * Mask column segment.
  */
 @RequiredArgsConstructor

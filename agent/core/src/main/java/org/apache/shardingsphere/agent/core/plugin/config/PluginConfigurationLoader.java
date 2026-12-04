@@ -30,6 +30,7 @@ import java.util.Collections;
 import java.util.Map;
 
 /**
+ * 从 {@link #load} 可进入Agent 插件的处理逻辑。
  * Plugin configuration loader.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

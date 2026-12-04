@@ -20,6 +20,7 @@ package org.apache.shardingsphere.infra.parser;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.SQLStatement;
 
 /**
+ * 定义 扩展契约。可从实现 {@link ShardingSphereSQLParserEngine} 进入具体处理。
  * SQL parser engine.
  */
 public interface SQLParserEngine {

@@ -29,6 +29,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.util.SQLUtils;
 import org.apache.shardingsphere.sql.parser.statement.mysql.dal.MySQLUseStatement;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.backend.mysql.handler.admin.MySQLAdminExecutorCreator#create} 构造。调用方可通过 {@link DatabaseAdminUpdateExecutor} 的契约使用该实现。
  * Use database executor for MySQL.
  */
 @RequiredArgsConstructor
@@ -36,6 +37,11 @@ public final class MySQLUseDatabaseExecutor implements DatabaseAdminUpdateExecut
     
     private final MySQLUseStatement sqlStatement;
     
+    /**
+     * 本方法包含 {@link AuthorityChecker}、{@link UnknownDatabaseException} 的构造逻辑.
+     *
+     * @see org.apache.shardingsphere.proxy.backend.handler.admin.executor.DatabaseAdminExecutor#execute
+     */
     @Override
     public void execute(final ConnectionSession connectionSession, final ShardingSphereMetaData metaData) {
         String databaseName = SQLUtils.getExactlyValue(sqlStatement.getDatabase());

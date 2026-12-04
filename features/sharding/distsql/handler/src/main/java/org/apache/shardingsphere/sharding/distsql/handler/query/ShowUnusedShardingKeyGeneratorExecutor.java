@@ -31,6 +31,7 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link ShowUnusedShardingKeyGeneratorsStatement} 对应的 DistSQL 查询操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Show unused sharding key generator executor.
  */
 @Setter
@@ -38,11 +39,21 @@ public final class ShowUnusedShardingKeyGeneratorExecutor implements DistSQLQuer
     
     private ShardingRule rule;
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ShowUnusedShardingKeyGeneratorsStatement sqlStatement) {
         return Arrays.asList("name", "type", "props");
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ShowUnusedShardingKeyGeneratorsStatement sqlStatement, final ContextManager contextManager) {
         Collection<String> inUsedKeyGenerators = UnusedAlgorithmFinder.findInUsedKeyGenerator(rule.getConfiguration());
@@ -50,11 +61,21 @@ public final class ShowUnusedShardingKeyGeneratorExecutor implements DistSQLQuer
                 .map(entry -> new LocalDataQueryResultRow(entry.getKey(), entry.getValue().getType(), entry.getValue().getProps())).collect(Collectors.toList());
     }
     
+    /**
+     * 适用的规则类型为 {@code ShardingRule.class}.
+     *
+     * @see DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<ShardingRule> getRuleClass() {
         return ShardingRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShowUnusedShardingKeyGeneratorsStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ShowUnusedShardingKeyGeneratorsStatement> getType() {
         return ShowUnusedShardingKeyGeneratorsStatement.class;

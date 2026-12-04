@@ -21,6 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.mcp.api.exception.MCPInvalidRequestException;
 
 /**
+ * 在 MCP 服务 路径上报告 {@code ExplainSQLSyntax} 错误。可从 {@link MCPSQLExecutionFacade#executeExplain} 的构造位置查看触发条件。
  * Exception for rejected model-generated EXPLAIN SQL syntax.
  */
 @Getter
@@ -36,6 +37,15 @@ public final class ExplainSQLSyntaxException extends MCPInvalidRequestException 
     
     private final String explainSql;
     
+    /**
+     * 构造时同时保存数据库与Schema.
+     *
+     * @param database 数据库
+     * @param schema Schema
+     * @param sql SQL
+     * @param explainSql explain sql
+     * @param cause cause
+     */
     public ExplainSQLSyntaxException(final String database, final String schema, final String sql, final String explainSql, final RuntimeException cause) {
         super("Generated explain_sql is not valid for the target database.", cause);
         this.database = database;

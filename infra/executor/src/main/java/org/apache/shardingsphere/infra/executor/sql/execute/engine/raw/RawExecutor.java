@@ -33,6 +33,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
+ * 物理 SQL 执行中的{@code RawExecutor}，保存{@code executorEngine}、连接级上下文、{@code processEngine}。
  * Raw executor.
  */
 @RequiredArgsConstructor
@@ -40,16 +41,18 @@ public final class RawExecutor {
     
     private final ExecutorEngine executorEngine;
     
+    /** 连接级上下文.  */
     private final ConnectionContext connectionContext;
     
     private final ProcessEngine processEngine = new ProcessEngine();
     
     /**
+     * 在处理过程中构造 {@link UpdateResult}。
      * Execute.
      *
-     * @param executionGroupContext execution group context
-     * @param queryContext query context
-     * @param callback raw SQL executor callback
+     * @param executionGroupContext 执行分组上下文 (execution group context)
+     * @param queryContext 本次查询的语句、实参及连接上下文 (query context)
+     * @param callback 执行回调 (raw SQL executor callback)
      * @return execute results
      * @throws SQLException SQL exception
      */

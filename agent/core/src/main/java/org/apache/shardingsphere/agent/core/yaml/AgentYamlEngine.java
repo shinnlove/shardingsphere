@@ -27,6 +27,7 @@ import org.yaml.snakeyaml.Yaml;
 import java.io.InputStream;
 
 /**
+ * 从 {@link #unmarshalYamlAgentConfiguration} 可进入Agent 插件的处理逻辑。
  * Agent YAML engine.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -52,6 +53,11 @@ public final class AgentYamlEngine {
         return new Yaml(new AgentYamlConstructor(YamlAdvisorsConfiguration.class, createLoaderOptions())).loadAs(inputStream, YamlAdvisorsConfiguration.class);
     }
     
+    /**
+     * 由 {@link #unmarshalYamlAgentConfiguration} 和 {@link #unmarshalYamlAdvisorsConfiguration} 复用该处理步骤.
+     *
+     * @return 结果
+     */
     private static LoaderOptions createLoaderOptions() {
         LoaderOptions result = new LoaderOptions();
         result.setAllowDuplicateKeys(false);

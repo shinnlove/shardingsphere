@@ -21,6 +21,7 @@ import org.apache.shardingsphere.database.protocol.mysql.packet.command.MySQLCom
 import org.apache.shardingsphere.database.protocol.mysql.packet.command.MySQLCommandPacketType;
 
 /**
+ * 表示 {@code MySQLComResetConnection} 协议包。
  * COM_RESET_CONNECTION packet for MySQL.
  *
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/page_protocol_com_reset_connection.html">COM_RESET_CONNECTION</a>

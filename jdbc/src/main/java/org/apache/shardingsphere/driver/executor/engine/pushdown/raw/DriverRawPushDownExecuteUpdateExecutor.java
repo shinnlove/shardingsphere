@@ -36,18 +36,28 @@ import java.sql.SQLException;
 import java.util.Collection;
 
 /**
+ * JDBC 驱动中的{@code DriverRawPushDownExecuteUpdateExecutor}，保存数据库连接、本次执行的过程标识、配置属性。
  * Driver raw push down execute update executor.
  */
 public final class DriverRawPushDownExecuteUpdateExecutor {
     
     private final ShardingSphereConnection connection;
     
+    /** 本次执行的过程标识.  */
     private final String processId;
     
+    /** 配置属性.  */
     private final ConfigurationProperties props;
     
     private final RawExecutor rawExecutor;
     
+    /**
+     * 由 {@code connection.getProcessId()} 初始化 {@code processId}.
+     *
+     * @param connection 数据库连接
+     * @param metaData 元数据
+     * @param rawExecutor raw executor
+     */
     public DriverRawPushDownExecuteUpdateExecutor(final ShardingSphereConnection connection, final ShardingSphereMetaData metaData, final RawExecutor rawExecutor) {
         this.connection = connection;
         processId = connection.getProcessId();
@@ -56,10 +66,11 @@ public final class DriverRawPushDownExecuteUpdateExecutor {
     }
     
     /**
+     * 在处理过程中构造 {@link RawSQLExecutorCallback}。
      * Execute update.
      *
-     * @param database database
-     * @param executionContext execution context
+     * @param database 数据库 (database)
+     * @param executionContext 下推执行上下文 (execution context)
      * @return updated row count
      * @throws SQLException SQL exception
      */
@@ -75,6 +86,14 @@ public final class DriverRawPushDownExecuteUpdateExecutor {
         return result;
     }
     
+    /**
+     * 处理 {@code createRawExecutionGroupContext} 时使用 {@link RawExecutionPrepareEngine}、{@link ExecutionGroupReportContext}.
+     *
+     * @param database 数据库
+     * @param executionContext 下推执行上下文
+     * @return {@code ExecutionGroupContext<RawSQLExecutionUnit>} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private ExecutionGroupContext<RawSQLExecutionUnit> createRawExecutionGroupContext(final ShardingSphereDatabase database, final ExecutionContext executionContext) throws SQLException {
         int maxConnectionsSizePerQuery = props.<Integer>getValue(ConfigurationPropertyKey.MAX_CONNECTIONS_SIZE_PER_QUERY);
         return new RawExecutionPrepareEngine(maxConnectionsSizePerQuery, database.getRuleMetaData().getRules()).prepare(database.getName(), executionContext,

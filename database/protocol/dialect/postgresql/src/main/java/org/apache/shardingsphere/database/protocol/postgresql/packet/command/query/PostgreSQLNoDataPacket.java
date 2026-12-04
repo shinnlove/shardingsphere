@@ -24,6 +24,7 @@ import org.apache.shardingsphere.database.protocol.postgresql.packet.identifier.
 import org.apache.shardingsphere.database.protocol.postgresql.payload.PostgreSQLPacketPayload;
 
 /**
+ * 表示 {@code PostgreSQLNoData} 协议包。写出时的字段顺序可从 {@link #write} 核对。
  * No data packet for PostgreSQL.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -34,6 +35,7 @@ public final class PostgreSQLNoDataPacket extends PostgreSQLPacket {
     private static final PostgreSQLNoDataPacket INSTANCE = new PostgreSQLNoDataPacket();
     
     /**
+     * 返回当前保存的 {@code INSTANCE}。
      * Get instance of PostgreSQL no data packet.
      *
      * @return got instance
@@ -42,6 +44,11 @@ public final class PostgreSQLNoDataPacket extends PostgreSQLPacket {
         return INSTANCE;
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final PostgreSQLPacketPayload payload) {
         payload.getByteBuf().writeBytes(VALUE);

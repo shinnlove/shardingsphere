@@ -25,6 +25,8 @@ import org.apache.shardingsphere.infra.hint.HintValueContext;
 import org.apache.shardingsphere.proxy.backend.session.ServerPreparedStatement;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.frontend.firebird.command.query.statement.prepare.FirebirdPrepareStatementCommandExecutor#execute} 构造。调用方可通过
+ * {@link ServerPreparedStatement} 的契约使用该实现。
  * Prepared statement for Firebird.
  */
 @RequiredArgsConstructor
@@ -33,6 +35,7 @@ public final class FirebirdServerPreparedStatement implements ServerPreparedStat
     
     private final String sql;
     
+    /** 已绑定的语句上下文.  */
     private final SQLStatementContext sqlStatementContext;
     
     private final HintValueContext hintValueContext;

@@ -25,6 +25,7 @@ import java.util.HashSet;
 import java.util.List;
 
 /**
+ * 由 {@link AggregationUnitFactory#create} 构造。调用方可通过 {@link AggregationUnit} 的契约使用该实现。
  * Distinct sum aggregation unit.
  */
 @RequiredArgsConstructor
@@ -34,6 +35,11 @@ public final class DistinctSumAggregationUnit implements AggregationUnit {
     
     private final Collection<Comparable<?>> values = new HashSet<>();
     
+    /**
+     * 满足 {@code null == values || null == values.get(0)}时提前结束本次处理.
+     *
+     * @see AggregationUnit#merge
+     */
     @Override
     public void merge(final List<Comparable<?>> values) {
         if (null == values || null == values.get(0)) {
@@ -47,6 +53,11 @@ public final class DistinctSumAggregationUnit implements AggregationUnit {
         }
     }
     
+    /**
+     * 返回结果.
+     *
+     * @see AggregationUnit#getResult
+     */
     @Override
     public Comparable<?> getResult() {
         return result;

@@ -33,6 +33,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.ingest.dumper.inventory.InventoryDumper#loadDataRecord} 构造。调用方可通过 {@link Record} 的契约使用该实现。
  * Data record.
  */
 @Getter
@@ -63,6 +64,15 @@ public final class DataRecord extends Record {
         this(type, null, tableName, position, columnCount);
     }
     
+    /**
+     * 初始化 {@code columnMap}，由 {@code CaseInsensitiveMap<>} 承担该对象内的相应职责.
+     *
+     * @param type 类型
+     * @param schemaName Schema 名称
+     * @param tableName 表名
+     * @param position 位置
+     * @param columnCount 列数量
+     */
     public DataRecord(final PipelineSQLOperationType type, final String schemaName, final String tableName, final IngestPosition position, final int columnCount) {
         super(position);
         this.type = type;
@@ -73,9 +83,10 @@ public final class DataRecord extends Record {
     }
     
     /**
+     * 对 {@code columns} 执行追加条目操作。
      * Add a column to record.
      *
-     * @param data column
+     * @param data 待转换的数据 (column)
      */
     public void addColumn(final Column data) {
         columns.add(data);
@@ -87,6 +98,7 @@ public final class DataRecord extends Record {
     }
     
     /**
+     * 委托给 {@code columns.size} 并返回其结果。
      * Return column count.
      *
      * @return count
@@ -96,9 +108,10 @@ public final class DataRecord extends Record {
     }
     
     /**
+     * 取 {@code columns.get} 的返回值作为本次调用结果。
      * Get column by index.
      *
-     * @param index of column
+     * @param index 下标 (of column)
      * @return column
      */
     public Column getColumn(final int index) {
@@ -106,9 +119,10 @@ public final class DataRecord extends Record {
     }
     
     /**
+     * 取 {@code columnMap.get} 的返回值作为本次调用结果。
      * Get column by name.
      *
-     * @param name column name
+     * @param name 名称 (column name)
      * @return column
      */
     public Column getColumn(final String name) {
@@ -116,6 +130,7 @@ public final class DataRecord extends Record {
     }
     
     /**
+     * 创建 {@code Key} 作为返回值。
      * Get key.
      *
      * @return key
@@ -125,6 +140,7 @@ public final class DataRecord extends Record {
     }
     
     /**
+     * 创建 {@code Key} 作为返回值。
      * Get old key.
      *
      * @return key
@@ -133,6 +149,9 @@ public final class DataRecord extends Record {
         return new Key(tableName, oldUniqueKeyValues);
     }
     
+    /**
+     * 数据管道中的{@code Key}，保存表名、{@code uniqueKeyValues}.
+     */
     @RequiredArgsConstructor
     @EqualsAndHashCode
     public static class Key {

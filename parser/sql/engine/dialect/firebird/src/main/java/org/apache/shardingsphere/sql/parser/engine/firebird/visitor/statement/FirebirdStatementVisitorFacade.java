@@ -31,40 +31,76 @@ import org.apache.shardingsphere.sql.parser.engine.firebird.visitor.statement.ty
 import org.apache.shardingsphere.sql.parser.spi.SQLStatementVisitorFacade;
 
 /**
+ * 通过 {@link SQLStatementVisitorFacade} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "Firebird"}。
  * Statement visitor facade for Firebird.
  */
 public final class FirebirdStatementVisitorFacade implements SQLStatementVisitorFacade {
     
+    /**
+     * 返回固定值 {@code FirebirdDMLStatementVisitor.class}.
+     *
+     * @see SQLStatementVisitorFacade#getDMLVisitorClass
+     */
     @Override
     public Class<? extends DMLStatementVisitor> getDMLVisitorClass() {
         return FirebirdDMLStatementVisitor.class;
     }
     
+    /**
+     * 返回固定值 {@code FirebirdDDLStatementVisitor.class}.
+     *
+     * @see SQLStatementVisitorFacade#getDDLVisitorClass
+     */
     @Override
     public Class<? extends DDLStatementVisitor> getDDLVisitorClass() {
         return FirebirdDDLStatementVisitor.class;
     }
     
+    /**
+     * 返回固定值 {@code FirebirdTCLStatementVisitor.class}.
+     *
+     * @see SQLStatementVisitorFacade#getTCLVisitorClass
+     */
     @Override
     public Class<? extends TCLStatementVisitor> getTCLVisitorClass() {
         return FirebirdTCLStatementVisitor.class;
     }
     
+    /**
+     * 此实现抛出 {@code UnsupportedOperationException}.
+     *
+     * @see SQLStatementVisitorFacade#getLCLVisitorClass
+     */
     @Override
     public Class<? extends LCLStatementVisitor> getLCLVisitorClass() {
         throw new UnsupportedOperationException("");
     }
     
+    /**
+     * 返回固定值 {@code FirebirdDCLStatementVisitor.class}.
+     *
+     * @see SQLStatementVisitorFacade#getDCLVisitorClass
+     */
     @Override
     public Class<? extends DCLStatementVisitor> getDCLVisitorClass() {
         return FirebirdDCLStatementVisitor.class;
     }
     
+    /**
+     * 返回固定值 {@code FirebirdDALStatementVisitor.class}.
+     *
+     * @see SQLStatementVisitorFacade#getDALVisitorClass
+     */
     @Override
     public Class<? extends DALStatementVisitor> getDALVisitorClass() {
         return FirebirdDALStatementVisitor.class;
     }
     
+    /**
+     * 适用的数据库方言为 {@code "Firebird"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "Firebird";

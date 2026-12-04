@@ -24,8 +24,16 @@ import org.apache.shardingsphere.proxy.frontend.command.executor.CommandExecutor
 import java.util.Collection;
 import java.util.Collections;
 
+/**
+ * 由 {@link org.apache.shardingsphere.proxy.frontend.firebird.command.FirebirdCommandExecutorFactory#newInstance} 构造.调用方可通过 {@link CommandExecutor} 的契约使用该实现.
+ */
 public class FirebirdBatchSyncCommandExecutor implements CommandExecutor {
     
+    /**
+     * 在处理过程中构造 {@link FirebirdGenericResponsePacket}.
+     *
+     * @see CommandExecutor#execute
+     */
     @Override
     public Collection<DatabasePacket> execute() {
         return Collections.singleton(new FirebirdGenericResponsePacket());

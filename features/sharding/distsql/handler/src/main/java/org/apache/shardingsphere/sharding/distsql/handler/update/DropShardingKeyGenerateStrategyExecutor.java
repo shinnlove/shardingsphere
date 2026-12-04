@@ -32,6 +32,8 @@ import java.util.Collections;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link DropShardingKeyGenerateStrategyStatement} 对应的 DistSQL 更新操作。通过 {@link org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor} 的 SPI
+ * 描述文件注册。
  * Drop sharding key generate strategy executor.
  */
 @DistSQLExecutorCurrentRuleRequired(ShardingRule.class)
@@ -44,6 +46,11 @@ public final class DropShardingKeyGenerateStrategyExecutor
     
     private ShardingRule rule;
     
+    /**
+     * 执行更新前的规则约束检查.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#checkBeforeUpdate
+     */
     @Override
     public void checkBeforeUpdate(final DropShardingKeyGenerateStrategyStatement sqlStatement) {
         if (!sqlStatement.isIfExists()) {
@@ -54,6 +61,11 @@ public final class DropShardingKeyGenerateStrategyExecutor
         }
     }
     
+    /**
+     * 计算该管理语句要求移除的规则配置.
+     *
+     * @see DatabaseRuleDropExecutor#buildToBeDroppedRuleConfiguration
+     */
     @Override
     public ShardingRuleConfiguration buildToBeDroppedRuleConfiguration(final DropShardingKeyGenerateStrategyStatement sqlStatement) {
         ShardingRuleConfiguration result = new ShardingRuleConfiguration();
@@ -65,16 +77,29 @@ public final class DropShardingKeyGenerateStrategyExecutor
         return result;
     }
     
+    /**
+     * 此方法实现 {@link DatabaseRuleDropExecutor#hasAnyOneToBeDropped} 定义的契约.
+     */
     @Override
     public boolean hasAnyOneToBeDropped(final DropShardingKeyGenerateStrategyStatement sqlStatement) {
         return !Collections.disjoint(rule.getConfiguration().getKeyGenerateStrategies().keySet(), sqlStatement.getNames());
     }
     
+    /**
+     * 适用的规则类型为 {@code ShardingRule.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.aware.DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<ShardingRule> getRuleClass() {
         return ShardingRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code DropShardingKeyGenerateStrategyStatement.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#getType
+     */
     @Override
     public Class<DropShardingKeyGenerateStrategyStatement> getType() {
         return DropShardingKeyGenerateStrategyStatement.class;

@@ -23,6 +23,7 @@ import org.apache.shardingsphere.infra.exception.ShardingSpherePreconditions;
 import java.util.Properties;
 
 /**
+ * 通过 {@link org.apache.shardingsphere.shadow.spi.ShadowAlgorithm} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "VALUE_MATCH"}。
  * Column value matched shadow algorithm.
  */
 public final class ColumnValueMatchedShadowAlgorithm extends AbstractColumnMatchedShadowAlgorithm {
@@ -31,23 +32,42 @@ public final class ColumnValueMatchedShadowAlgorithm extends AbstractColumnMatch
     
     private String shadowValue;
     
+    /**
+     * 从配置属性初始化本实现需要的运行参数.
+     *
+     * @see AbstractColumnMatchedShadowAlgorithm#init
+     */
     @Override
     public void init(final Properties props) {
         super.init(props);
         shadowValue = getShadowValue(props);
     }
     
+    /**
+     * 校验失败的分支使用 {@code AlgorithmInitializationException} 说明失败原因.
+     *
+     * @param props 配置属性
+     * @return 结果
+     */
     private String getShadowValue(final Properties props) {
         String result = props.getProperty(VALUE_PROPS_KEY);
         ShardingSpherePreconditions.checkNotNull(result, () -> new AlgorithmInitializationException(this, "Column value match shadow algorithm value cannot be null."));
         return result;
     }
     
+    /**
+     * 此方法实现 {@link AbstractColumnMatchedShadowAlgorithm#matchesShadowValue} 定义的契约.
+     */
     @Override
     protected boolean matchesShadowValue(final Comparable<?> value) {
         return shadowValue.equals(String.valueOf(value));
     }
     
+    /**
+     * 此实现的类型标识为 {@code "VALUE_MATCH"}.
+     *
+     * @see org.apache.shardingsphere.infra.algorithm.core.ShardingSphereAlgorithm#getType
+     */
     @Override
     public String getType() {
         return "VALUE_MATCH";

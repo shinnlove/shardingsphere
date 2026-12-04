@@ -23,6 +23,7 @@ import java.util.Collection;
 import java.util.Map;
 
 /**
+ * 继承 {@link RuleAttribute}，声明更具体的接口契约。
  * Data source mapper rule attribute.
  */
 public interface DataSourceMapperRuleAttribute extends RuleAttribute {

@@ -40,6 +40,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 
 /**
+ * 从 {@link #add} 可进入数据管道的处理逻辑。
  * Pipeline job progress persist service.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -67,9 +68,10 @@ public final class PipelineJobProgressPersistService {
     }
     
     /**
+     * 将调用交给 {@code JOB_PROGRESS_PERSIST_MAP.remove}。
      * Remove job progress persist context.
      *
-     * @param jobId job ID
+     * @param jobId 作业标识 (job ID)
      */
     public static void remove(final String jobId) {
         JOB_PROGRESS_PERSIST_MAP.remove(jobId);
@@ -95,12 +97,25 @@ public final class PipelineJobProgressPersistService {
         getPersistContext(jobId, shardingItem).ifPresent(optional -> PersistJobContextRunnable.persist(jobId, shardingItem, optional));
     }
     
+    /**
+     * 由 {@link #notifyPersist} 和 {@link #persistNow} 复用该处理步骤.
+     *
+     * @param jobId 作业标识
+     * @param shardingItem 分片条目
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<PipelineJobProgressPersistContext> getPersistContext(final String jobId, final int shardingItem) {
         return Optional.ofNullable(JOB_PROGRESS_PERSIST_MAP.getOrDefault(jobId, Collections.emptyMap()).get(shardingItem));
     }
     
+    /**
+     * 从 {@link #run} 可进入数据管道的处理逻辑.
+     */
     private static final class PersistJobContextRunnable implements Runnable {
         
+        /**
+         * 实现中调用 {@code entrySet}.
+         */
         @Override
         public void run() {
             for (Entry<String, Map<Integer, PipelineJobProgressPersistContext>> entry : JOB_PROGRESS_PERSIST_MAP.entrySet()) {
@@ -123,6 +138,13 @@ public final class PipelineJobProgressPersistService {
             }
         }
         
+        /**
+         * 满足 {@code 0L == currentUnhandledEventCount}时提前结束本次处理.
+         *
+         * @param jobId 作业标识
+         * @param shardingItem 分片条目
+         * @param persistContext 持久化上下文
+         */
         private static void persist0(final String jobId, final int shardingItem, final PipelineJobProgressPersistContext persistContext) {
             long currentUnhandledEventCount = persistContext.getUnhandledEventCount().get();
             ShardingSpherePreconditions.checkState(currentUnhandledEventCount >= 0L, () -> new IllegalStateException("Current unhandled event count must be greater than or equal to 0"));

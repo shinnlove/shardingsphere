@@ -26,6 +26,7 @@ import org.apache.shardingsphere.database.connector.core.metadata.database.enums
 import java.util.Collection;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.connector.core.metadata.data.loader.type.TableMetaDataLoader#loadTableMetaData} 构造。
  * Table meta data.
  */
 @RequiredArgsConstructor
@@ -46,6 +47,14 @@ public final class TableMetaData {
     @Setter
     private String storageUnitName;
     
+    /**
+     * 构造时同时保存名称与列集合.
+     *
+     * @param name 名称
+     * @param columns 列集合
+     * @param indexes 索引集合
+     * @param constraints constraints
+     */
     public TableMetaData(final String name, final Collection<ColumnMetaData> columns, final Collection<IndexMetaData> indexes, final Collection<ConstraintMetaData> constraints) {
         this.name = name;
         this.columns = columns;

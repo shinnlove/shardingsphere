@@ -22,10 +22,16 @@ import org.apache.shardingsphere.sharding.route.engine.type.ShardingRouteEngine;
 import org.apache.shardingsphere.sharding.rule.ShardingRule;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.route.engine.type.ShardingRouteEngineFactory#getCursorRouteEngine} 构造。调用方可通过 {@link ShardingRouteEngine} 的契约使用该实现。
  * Sharding ignore route engine.
  */
 public final class ShardingIgnoreRouteEngine implements ShardingRouteEngine {
     
+    /**
+     * 创建 {@link RouteContext} 作为返回值.
+     *
+     * @see ShardingRouteEngine#route
+     */
     @Override
     public RouteContext route(final ShardingRule shardingRule) {
         return new RouteContext();

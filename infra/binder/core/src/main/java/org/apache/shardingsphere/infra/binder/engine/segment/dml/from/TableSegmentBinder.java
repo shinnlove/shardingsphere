@@ -47,16 +47,18 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 为 {@code TABLE} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Table segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class TableSegmentBinder {
     
     /**
+     * 结合绑定上下文处理 {@code TABLE}，为下游补齐能够从元数据取得的语义信息。
      * Bind table segment.
      *
-     * @param segment table segment
-     * @param binderContext SQL statement binder context
+     * @param segment 语句片段 (table segment)
+     * @param binderContext 名称绑定上下文 (SQL statement binder context)
      * @param tableBinderContexts table binder contexts
      * @param outerTableBinderContexts outer table binder contexts
      * @return bound table segment
@@ -98,6 +100,12 @@ public final class TableSegmentBinder {
         return segment;
     }
     
+    /**
+     * 创建投影片段集合.构造过程使用 {@link ColumnProjectionSegment}.
+     *
+     * @param columns 列集合
+     * @return 结果
+     */
     private static Collection<ProjectionSegment> createProjectionSegments(final Collection<ColumnSegment> columns) {
         Collection<ProjectionSegment> result = new LinkedList<>();
         columns.forEach(each -> result.add(new ColumnProjectionSegment(each)));

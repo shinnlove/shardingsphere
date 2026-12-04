@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import javax.validation.constraints.NotBlank;
 
 /**
+ * 影子库中的{@code ShadowDataSourceConfiguration}，保存名称、{@code productionDataSourceName}、{@code shadowDataSourceName}。
  * Shadow data source mapper configuration.
  */
 @RequiredArgsConstructor

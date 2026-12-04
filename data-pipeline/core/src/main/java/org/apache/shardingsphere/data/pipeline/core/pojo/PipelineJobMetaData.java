@@ -22,12 +22,14 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.elasticjob.infra.pojo.JobConfigurationPOJO;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.job.service.PipelineJobManager#createJobInfo} 构造。
  * Pipeline job meta data.
  */
 @RequiredArgsConstructor
 @Getter
 public final class PipelineJobMetaData {
     
+    /** 作业标识.  */
     private final String jobId;
     
     private final boolean active;

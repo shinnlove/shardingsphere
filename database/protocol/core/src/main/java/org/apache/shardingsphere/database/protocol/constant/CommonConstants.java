@@ -25,6 +25,7 @@ import java.nio.charset.Charset;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
+ * 集中定义数据库线协议使用的常量，例如 {@code CHARSET_ATTRIBUTE_KEY}。
  * Common constants for protocol.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

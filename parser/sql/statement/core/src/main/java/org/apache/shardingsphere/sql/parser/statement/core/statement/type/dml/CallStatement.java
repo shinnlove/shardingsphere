@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 表示 {@code CALL} 的语句模型。解析结果中的{@code procedureName}、{@code procedureNameSegment}、{@code parameters} 由这个节点保存。
  * Call statement.
  */
 @Getter
@@ -35,12 +36,21 @@ public final class CallStatement extends DMLStatement {
     
     private final FunctionNameSegment procedureNameSegment;
     
+    /** 参数列表.  */
     private final List<ExpressionSegment> parameters;
     
     public CallStatement(final DatabaseType databaseType, final String procedureName, final List<ExpressionSegment> parameters) {
         this(databaseType, procedureName, null, parameters);
     }
     
+    /**
+     * 将数据库方言传给 {@code DMLStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param procedureName procedure name
+     * @param procedureNameSegment procedure name segment
+     * @param parameters 参数列表
+     */
     public CallStatement(final DatabaseType databaseType, final String procedureName, final FunctionNameSegment procedureNameSegment, final List<ExpressionSegment> parameters) {
         super(databaseType);
         this.procedureName = procedureName;
@@ -49,6 +59,7 @@ public final class CallStatement extends DMLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get procedure name segment.
      *
      * @return procedure name segment

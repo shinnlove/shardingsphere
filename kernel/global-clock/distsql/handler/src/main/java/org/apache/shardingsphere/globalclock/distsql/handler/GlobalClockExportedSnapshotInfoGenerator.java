@@ -27,10 +27,16 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 
 /**
+ * 通过 {@link ExportedSnapshotInfoGenerator} 服务描述文件注册的提供者。
  * Generates GlobalClock snapshot information for exported cluster metadata.
  */
 public final class GlobalClockExportedSnapshotInfoGenerator implements ExportedSnapshotInfoGenerator {
     
+    /**
+     * 满足 {@code !globalClockRule.getConfiguration().isEnabled()}时返回 {@code Optional.empty()}.
+     *
+     * @see ExportedSnapshotInfoGenerator#generate
+     */
     @Override
     public Optional<ExportedSnapshotInfo> generate(final ShardingSphereMetaData metaData) {
         GlobalClockRule globalClockRule = metaData.getGlobalRuleMetaData().getSingleRule(GlobalClockRule.class);

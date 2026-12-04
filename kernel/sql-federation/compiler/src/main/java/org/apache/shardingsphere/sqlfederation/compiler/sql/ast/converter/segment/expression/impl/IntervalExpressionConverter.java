@@ -33,6 +33,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 从 {@link #convert} 可进入联邦查询的处理逻辑。
  * Interval expression converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -52,6 +53,13 @@ public final class IntervalExpressionConverter {
         return new SqlBasicCall(SQLExtensionOperatorTable.INTERVAL_OPERATOR, sqlNodes, SqlParserPos.ZERO);
     }
     
+    /**
+     * 取得时间单元.
+     *
+     * @param unit 处理单元
+     * @return 时间单元
+     * @throws UnsupportedOperationException 请求了当前实现不支持的操作
+     */
     private static TimeUnit getTimeUnit(final IntervalUnit unit) {
         switch (unit) {
             case MICROSECOND:

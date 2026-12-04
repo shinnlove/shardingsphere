@@ -59,6 +59,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
+ * 为 {@code COLUMN} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Column segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -85,11 +86,12 @@ public final class ColumnSegmentBinder {
     private static final String UNKNOWN_SEGMENT_TYPE_MESSAGE = "unknown clause";
     
     /**
+     * 满足 {@code isExcludedColumn(segment, parentSegmentType)}时返回 {@code segment}。
      * Bind column segment.
      *
-     * @param segment column segment
-     * @param parentSegmentType parent segment type
-     * @param binderContext statement binder context
+     * @param segment 语句片段 (column segment)
+     * @param parentSegmentType 父级片段类型 (parent segment type)
+     * @param binderContext 名称绑定上下文 (statement binder context)
      * @param tableBinderContexts table binder contexts
      * @param outerTableBinderContexts outer table binder contexts
      * @return bound column segment
@@ -124,6 +126,16 @@ public final class ColumnSegmentBinder {
         return result;
     }
     
+    /**
+     * 满足 {@code !segment.getOwner().isPresent()}时返回 {@code Optional.empty()}.
+     *
+     * @param segment 语句片段
+     * @param parentSegmentType 父级片段类型
+     * @param binderContext 名称绑定上下文
+     * @param tableBinderContexts table binder contexts
+     * @param outerTableBinderContexts outer table binder contexts
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<ColumnSegment> createNestedObjectColumnSegment(final ColumnSegment segment, final SegmentType parentSegmentType, final SQLStatementBinderContext binderContext,
                                                                            final Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts,
                                                                            final Multimap<CaseInsensitiveString, TableSegmentBinderContext> outerTableBinderContexts) {
@@ -141,6 +153,13 @@ public final class ColumnSegmentBinder {
         return getInputInfoFromTableBinderContexts(candidateTableBinderContexts, candidate, parentSegmentType).getInputColumnSegment().map(optional -> candidate);
     }
     
+    /**
+     * 处理 {@code createNestedObjectColumnSegment} 时使用 {@link ColumnSegment}.
+     *
+     * @param segment 语句片段
+     * @param owner 限定该名称的对象
+     * @return 结果
+     */
     private static ColumnSegment createNestedObjectColumnSegment(final ColumnSegment segment, final OwnerSegment owner) {
         int startIndex = owner.getOwner().map(OwnerSegment::getStartIndex).orElse(owner.getStartIndex());
         ColumnSegment result = new ColumnSegment(startIndex, segment.getStopIndex(), owner.getIdentifier());
@@ -153,6 +172,12 @@ public final class ColumnSegmentBinder {
         return SegmentType.SET_ASSIGNMENT == parentSegmentType && segment.getOwner().isPresent() && EXCLUDED_TABLE_NAME.equalsIgnoreCase(segment.getOwner().get().getIdentifier().getValue());
     }
     
+    /**
+     * 在处理过程中构造 {@link ColumnSegment}.
+     *
+     * @param segment 语句片段
+     * @return 结果
+     */
     private static ColumnSegment copy(final ColumnSegment segment) {
         ColumnSegment result = new ColumnSegment(segment.getStartIndex(), segment.getStopIndex(), segment.getIdentifier());
         result.setNestedObjectAttributes(segment.getNestedObjectAttributes());
@@ -162,6 +187,14 @@ public final class ColumnSegmentBinder {
         return result;
     }
     
+    /**
+     * 处理 {@code isUnparenthesizedFunction} 时使用 {@link DatabaseTypeRegistry}.
+     *
+     * @param segment 语句片段
+     * @param parentSegmentType 父级片段类型
+     * @param binderContext 名称绑定上下文
+     * @return 条件满足时返回 true
+     */
     private static boolean isUnparenthesizedFunction(final ColumnSegment segment, final SegmentType parentSegmentType, final SQLStatementBinderContext binderContext) {
         if (QuoteCharacter.NONE != segment.getIdentifier().getQuoteCharacter() || COLUMN_ONLY_SEGMENT_TYPES.contains(parentSegmentType)) {
             return false;
@@ -170,6 +203,13 @@ public final class ColumnSegmentBinder {
         return functionOption.getUnparenthesizedFunctionNames().contains(segment.getIdentifier().getValue()) || isUnparenthesizedQualifiedFunction(segment, functionOption);
     }
     
+    /**
+     * 上层入口见 {@link #isUnparenthesizedFunction}.
+     *
+     * @param segment 语句片段
+     * @param functionOption 函数选项
+     * @return 条件满足时返回 true
+     */
     private static boolean isUnparenthesizedQualifiedFunction(final ColumnSegment segment, final DialectFunctionOption functionOption) {
         if (!segment.getOwner().isPresent() || segment.getOwner().get().getOwner().isPresent()
                 || QuoteCharacter.NONE != segment.getOwner().get().getIdentifier().getQuoteCharacter()) {
@@ -179,6 +219,13 @@ public final class ColumnSegmentBinder {
         return !functionNames.isEmpty() && functionNames.contains(segment.getOwner().get().getIdentifier().getValue() + '.' + segment.getIdentifier().getValue());
     }
     
+    /**
+     * 处理 {@code bindOwnerTableContext} 时使用 {@link TableSegmentBoundInfo}.
+     *
+     * @param owner 限定该名称的对象
+     * @param inputColumnSegment input column segment
+     * @return 限定该名称的对象
+     */
     private static OwnerSegment bindOwnerTableContext(final OwnerSegment owner, final ColumnSegment inputColumnSegment) {
         IdentifierValue originalDatabase = null == inputColumnSegment ? null : inputColumnSegment.getColumnBoundInfo().getOriginalDatabase();
         IdentifierValue originalSchema = null == inputColumnSegment ? null : inputColumnSegment.getColumnBoundInfo().getOriginalSchema();
@@ -188,6 +235,16 @@ public final class ColumnSegmentBinder {
         return owner;
     }
     
+    /**
+     * 处理 {@code getTableSegmentBinderContexts} 时使用 {@link SimpleTableSegmentBinderContext}.
+     *
+     * @param segment 语句片段
+     * @param parentSegmentType 父级片段类型
+     * @param binderContext 名称绑定上下文
+     * @param tableBinderContexts table binder contexts
+     * @param outerTableBinderContexts outer table binder contexts
+     * @return 结果集合，元素类型为 {@code TableSegmentBinderContext}
+     */
     private static Collection<TableSegmentBinderContext> getTableSegmentBinderContexts(final ColumnSegment segment, final SegmentType parentSegmentType,
                                                                                        final SQLStatementBinderContext binderContext,
                                                                                        final Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts,
@@ -202,6 +259,16 @@ public final class ColumnSegmentBinder {
         return tableBinderContexts.values();
     }
     
+    /**
+     * 限定该名称的对象为空时返回 {@code Collections.emptyList()}.
+     *
+     * @param owner 限定该名称的对象
+     * @param tableBinderContexts table binder contexts
+     * @param outerTableBinderContexts outer table binder contexts
+     * @param binderContext 名称绑定上下文
+     * @param parentSegmentType 父级片段类型
+     * @return 表名称绑定上下文依据归属对象
+     */
     private static Collection<TableSegmentBinderContext> getTableBinderContextByOwner(final String owner, final Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts,
                                                                                       final Multimap<CaseInsensitiveString, TableSegmentBinderContext> outerTableBinderContexts,
                                                                                       final SQLStatementBinderContext binderContext, final SegmentType parentSegmentType) {
@@ -230,6 +297,16 @@ public final class ColumnSegmentBinder {
                 || SegmentType.PREDICATE == parentSegmentType && binderContext.getUsingColumnNames().contains(segment.getIdentifier().getValue());
     }
     
+    /**
+     * 取得列片段信息.
+     *
+     * @param segment 语句片段
+     * @param parentSegmentType 父级片段类型
+     * @param tableBinderContexts table binder contexts
+     * @param outerTableBinderContexts outer table binder contexts
+     * @param binderContext 名称绑定上下文
+     * @return 列片段信息
+     */
     private static ColumnSegmentInfo getColumnSegmentInfo(final ColumnSegment segment, final SegmentType parentSegmentType, final Collection<TableSegmentBinderContext> tableBinderContexts,
                                                           final Multimap<CaseInsensitiveString, TableSegmentBinderContext> outerTableBinderContexts,
                                                           final SQLStatementBinderContext binderContext) {
@@ -280,6 +357,14 @@ public final class ColumnSegmentBinder {
         return !segmentInfo.getInputColumnSegment().isPresent() && (!segment.getOwner().isPresent() || isVariableOwner(segment, variableNames));
     }
     
+    /**
+     * 校验失败的分支使用 {@code AmbiguousColumnException} 说明失败原因.
+     *
+     * @param tableBinderContexts table binder contexts
+     * @param segment 语句片段
+     * @param parentSegmentType 父级片段类型
+     * @return {@code ColumnSegmentInfo} 类型的结果
+     */
     private static ColumnSegmentInfo getInputInfoFromTableBinderContexts(final Collection<TableSegmentBinderContext> tableBinderContexts,
                                                                          final ColumnSegment segment, final SegmentType parentSegmentType) {
         ColumnSegment inputColumnSegment = null;
@@ -306,6 +391,12 @@ public final class ColumnSegmentBinder {
         return null == inputColumnSegment ? TableSourceType.TEMPORARY_TABLE : inputColumnSegment.getColumnBoundInfo().getTableSourceType();
     }
     
+    /**
+     * 取得列片段.
+     *
+     * @param projectionSegment 投影片段
+     * @return 列片段
+     */
     private static ColumnSegment getColumnSegment(final ProjectionSegment projectionSegment) {
         if (projectionSegment instanceof ColumnProjectionSegment) {
             return ((ColumnProjectionSegment) projectionSegment).getColumn();
@@ -330,6 +421,13 @@ public final class ColumnSegmentBinder {
         return modelColumnNames.isEmpty() || !modelColumnNames.contains(segment.getIdentifier().getValue()) ? Optional.empty() : Optional.of(new ColumnSegment(0, 0, segment.getIdentifier()));
     }
     
+    /**
+     * 为 {@link #getColumnSegmentInfo} 计算所需结果，返回路径使用 {@code Optional.empty()}.
+     *
+     * @param segment 语句片段
+     * @param outerTableBinderContexts outer table binder contexts
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<ColumnSegment> findInputColumnSegmentFromOuterTable(final ColumnSegment segment,
                                                                                 final Multimap<CaseInsensitiveString, TableSegmentBinderContext> outerTableBinderContexts) {
         TableSegmentBinderContext[] tableBinderContexts = outerTableBinderContexts.values().toArray(new TableSegmentBinderContext[outerTableBinderContexts.size()]);
@@ -342,6 +440,12 @@ public final class ColumnSegmentBinder {
         return Optional.empty();
     }
     
+    /**
+     * 创建列片段.
+     *
+     * @param projectionSegment 投影片段
+     * @return {@code ColumnSegment} 类型的结果
+     */
     private static ColumnSegment createColumnSegment(final ProjectionSegment projectionSegment) {
         if (projectionSegment instanceof ColumnProjectionSegment) {
             return ((ColumnProjectionSegment) projectionSegment).getColumn();
@@ -357,6 +461,13 @@ public final class ColumnSegmentBinder {
         return new ColumnSegment(0, 0, new IdentifierValue(projectionSegment.getColumnLabel()));
     }
     
+    /**
+     * 为 {@link #getColumnSegmentInfo} 计算所需结果，返回路径使用 {@code Optional.empty()}.
+     *
+     * @param segment 语句片段
+     * @param externalTableBinderContexts external table binder contexts
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<ColumnSegment> findInputColumnSegmentFromExternalTables(final ColumnSegment segment,
                                                                                     final Multimap<CaseInsensitiveString, TableSegmentBinderContext> externalTableBinderContexts) {
         for (TableSegmentBinderContext each : externalTableBinderContexts.values()) {
@@ -368,6 +479,13 @@ public final class ColumnSegmentBinder {
         return Optional.empty();
     }
     
+    /**
+     * {@code variableNames}为空时返回 {@code Optional.empty()}.
+     *
+     * @param segment 语句片段
+     * @param variableNames variable names
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<ColumnSegment> findInputColumnSegmentByVariables(final ColumnSegment segment, final Collection<String> variableNames) {
         if (variableNames.isEmpty()) {
             return Optional.empty();
@@ -378,10 +496,24 @@ public final class ColumnSegmentBinder {
         return Optional.empty();
     }
     
+    /**
+     * 由 {@link #isNeedFindInputColumnByVariables} 和 {@link #findInputColumnSegmentByVariables} 复用该处理步骤.
+     *
+     * @param segment 语句片段
+     * @param variableNames variable names
+     * @return 条件满足时返回 true
+     */
     private static boolean isVariableOwner(final ColumnSegment segment, final Collection<String> variableNames) {
         return segment.getOwner().isPresent() && containsVariableName(variableNames, segment.getOwner().get().getIdentifier().getValue());
     }
     
+    /**
+     * 由 {@link #findInputColumnSegmentByVariables} 和 {@link #isVariableOwner} 复用该处理步骤.
+     *
+     * @param variableNames variable names
+     * @param variableName variable name
+     * @return 条件满足时返回 true
+     */
     private static boolean containsVariableName(final Collection<String> variableNames, final String variableName) {
         for (String each : variableNames) {
             if (each.equalsIgnoreCase(variableName)) {
@@ -391,6 +523,12 @@ public final class ColumnSegmentBinder {
         return false;
     }
     
+    /**
+     * 上层入口见 {@link #findInputColumnSegmentByVariables}.
+     *
+     * @param segment 语句片段
+     * @return 结果
+     */
     private static ColumnSegment createVariableColumnSegment(final ColumnSegment segment) {
         ColumnSegment result = copy(segment);
         segment.getOwner().ifPresent(result::setOwner);
@@ -398,6 +536,14 @@ public final class ColumnSegmentBinder {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #bind}.
+     *
+     * @param tableBinderContexts table binder contexts
+     * @param outerBinderContexts outer binder contexts
+     * @param localBinderContexts local binder contexts
+     * @return 条件满足时返回 true
+     */
     private static boolean isSkipColumnBind(final Collection<TableSegmentBinderContext> tableBinderContexts, final Collection<TableSegmentBinderContext> outerBinderContexts,
                                             final Collection<TableSegmentBinderContext> localBinderContexts) {
         for (TableSegmentBinderContext each : tableBinderContexts) {
@@ -422,10 +568,11 @@ public final class ColumnSegmentBinder {
     }
     
     /**
+     * 校验失败的分支使用 {@code ColumnNotFoundException} 说明失败原因。
      * Bind using column segment.
      *
-     * @param segment using column segment
-     * @param parentSegmentType parent segment type
+     * @param segment 语句片段 (using column segment)
+     * @param parentSegmentType 父级片段类型 (parent segment type)
      * @param tableBinderContexts table binder contexts
      * @return bound using column segment
      */
@@ -442,6 +589,13 @@ public final class ColumnSegmentBinder {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #bindUsingColumn}.
+     *
+     * @param tableBinderContexts table binder contexts
+     * @param columnName 列名
+     * @return 结果
+     */
     private static List<ColumnSegmentInfo> findUsingColumnSegmentInfos(final Collection<TableSegmentBinderContext> tableBinderContexts, final String columnName) {
         List<ColumnSegmentInfo> result = new ArrayList<>(tableBinderContexts.size());
         for (TableSegmentBinderContext each : tableBinderContexts) {
@@ -456,11 +610,12 @@ public final class ColumnSegmentBinder {
     }
     
     /**
+     * 创建列片段绑定后的信息。构造过程使用 {@link TableSegmentBoundInfo}。
      * Create column segment bound info.
      *
-     * @param segment column segment
+     * @param segment 语句片段 (column segment)
      * @param inputColumnSegment input column segment
-     * @param tableSourceType table source type
+     * @param tableSourceType 表来源类型 (table source type)
      * @return created column segment bound info
      */
     public static ColumnSegmentBoundInfo createColumnSegmentBoundInfo(final ColumnSegment segment, final ColumnSegment inputColumnSegment, final TableSourceType tableSourceType) {
@@ -476,6 +631,9 @@ public final class ColumnSegmentBinder {
         return result;
     }
     
+    /**
+     * SQL 绑定中的{@code ColumnSegmentInfo}，保存{@code inputColumnSegment}、{@code tableSourceType}.
+     */
     @RequiredArgsConstructor
     @Getter
     private static class ColumnSegmentInfo {
@@ -484,6 +642,11 @@ public final class ColumnSegmentBinder {
         
         private final TableSourceType tableSourceType;
         
+        /**
+         * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果.
+         *
+         * @return 匹配到的值，无匹配时为 Optional.empty()
+         */
         Optional<ColumnSegment> getInputColumnSegment() {
             return Optional.ofNullable(inputColumnSegment);
         }

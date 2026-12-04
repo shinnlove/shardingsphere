@@ -21,11 +21,13 @@ import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 
 /**
+ * 定义 物理 SQL 执行中的扩展契约。可从实现 {@link org.apache.shardingsphere.infra.executor.sql.execute.result.query.impl.raw.metadata.RawQueryResultMetaData} 进入具体处理。
  * Query result meta data.
  */
 public interface QueryResultMetaData {
     
     /**
+     * 返回列的数量。
      * Get column count.
      *
      * @return column count
@@ -34,54 +36,60 @@ public interface QueryResultMetaData {
     int getColumnCount() throws SQLException;
     
     /**
+     * 取得表名。
      * Get table name.
      *
-     * @param columnIndex column index
+     * @param columnIndex 列下标 (column index)
      * @return table name
      * @throws SQLException SQL exception
      */
     String getTableName(int columnIndex) throws SQLException;
     
     /**
+     * 取得列名。
      * Get column name.
      *
-     * @param columnIndex column index
+     * @param columnIndex 列下标 (column index)
      * @return column name
      * @throws SQLException SQL exception
      */
     String getColumnName(int columnIndex) throws SQLException;
     
     /**
+     * 取得结果列标签。
      * Get column label.
      *
-     * @param columnIndex column index
+     * @param columnIndex 列下标 (column index)
      * @return column label
      * @throws SQLException SQL exception
      */
     String getColumnLabel(int columnIndex) throws SQLException;
     
     /**
+     * 取得列类型。
      * Get column type.
      *
-     * @param columnIndex column index
+     * @param columnIndex 列下标 (column index)
      * @return column type
      * @throws SQLException SQL exception
      */
     int getColumnType(int columnIndex) throws SQLException;
     
     /**
+     * 取得列类型名称。
      * Get column type name.
      *
-     * @param columnIndex column index
+     * @param columnIndex 列下标 (column index)
      * @return column type name
      * @throws SQLException SQL exception
      */
     String getColumnTypeName(int columnIndex) throws SQLException;
     
     /**
+     * 取得列长度。
      * Get column length.
      *
-     * @param columnIndex column index
+     * @param columnIndex 列下标 (column index)
      * @return column length
      * @throws SQLException SQL exception
      */
@@ -124,6 +132,7 @@ public interface QueryResultMetaData {
     boolean isAutoIncrement(int columnIndex) throws SQLException;
     
     /**
+     * 取得JDBC 结果集元数据。
      * Get result set meta data.
      *
      * @return result set meta data

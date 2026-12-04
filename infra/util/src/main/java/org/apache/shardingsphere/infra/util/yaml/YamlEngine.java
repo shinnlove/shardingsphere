@@ -36,6 +36,7 @@ import java.nio.file.Paths;
 import java.util.Collection;
 
 /**
+ * 从 {@link #marshal} 可进入该类型的处理逻辑。
  * YAML engine.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -78,10 +79,11 @@ public final class YamlEngine {
     }
     
     /**
+     * 处理 {@code unmarshal} 时使用 {@link ShardingSphereYamlConstructor}。
      * Unmarshal YAML.
      *
      * @param yamlContent YAML content
-     * @param classType class type
+     * @param classType 类型类型 (class type)
      * @param <T> type of class
      * @return object from YAML
      */
@@ -93,10 +95,11 @@ public final class YamlEngine {
     }
     
     /**
+     * 处理 {@code unmarshal} 时使用 {@link ShardingSphereYamlConstructor}。
      * Unmarshal YAML.
      *
      * @param yamlContent YAML content
-     * @param classType class type
+     * @param classType 类型类型 (class type)
      * @param skipMissingProps true if missing properties should be skipped, false otherwise
      * @param <T> type of class
      * @return object from YAML
@@ -111,9 +114,10 @@ public final class YamlEngine {
     }
     
     /**
+     * 处理 {@code marshal} 时使用 {@link ShardingSphereYamlRepresenter}。
      * Marshal YAML.
      *
-     * @param value object to be marshaled
+     * @param value 值 (object to be marshaled)
      * @return YAML content
      */
     public static String marshal(final Object value) {

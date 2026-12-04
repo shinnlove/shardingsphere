@@ -24,6 +24,7 @@ import org.apache.shardingsphere.mode.node.rule.tuple.annotation.RuleNodeTupleEn
 import org.apache.shardingsphere.parser.config.SQLParserRuleConfiguration;
 
 /**
+ * 保存 {@code SQLParserRule} 的 YAML 配置形态。可在 {@link org.apache.shardingsphere.parser.yaml.swapper.YamlSQLParserRuleConfigurationSwapper#swapToYamlConfiguration} 查看构造位置。
  * SQL parser configuration for YAML.
  */
 @RuleNodeTupleEntity(value = "sql_parser", leaf = true)
@@ -35,6 +36,11 @@ public final class YamlSQLParserRuleConfiguration implements YamlGlobalRuleConfi
     
     private YamlSQLParserCacheOptionRuleConfiguration parseTreeCache;
     
+    /**
+     * 返回固定值 {@code SQLParserRuleConfiguration.class}.
+     *
+     * @see org.apache.shardingsphere.infra.yaml.config.pojo.rule.YamlRuleConfiguration#getRuleConfigurationType
+     */
     @Override
     public Class<SQLParserRuleConfiguration> getRuleConfigurationType() {
         return SQLParserRuleConfiguration.class;

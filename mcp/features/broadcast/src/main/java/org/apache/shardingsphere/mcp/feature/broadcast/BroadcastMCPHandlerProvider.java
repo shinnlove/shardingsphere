@@ -32,25 +32,40 @@ import java.util.Collection;
 import java.util.List;
 
 /**
+ * 通过 {@link org.apache.shardingsphere.mcp.api.MCPHandlerProvider} 服务描述文件注册的提供者。
  * Broadcast MCP handler provider.
  */
 public final class BroadcastMCPHandlerProvider implements MCPWorkflowDefinitionProvider {
     
+    /**
+     * 此方法实现 {@link org.apache.shardingsphere.mcp.api.MCPHandlerProvider#getResourceHandlers} 定义的契约.
+     */
     @Override
     public Collection<MCPResourceHandler<?>> getResourceHandlers() {
         return List.of(new BroadcastRulesHandler(), new BroadcastTableRuleHandler(), new BroadcastRuleCountHandler());
     }
     
+    /**
+     * 此方法实现 {@link org.apache.shardingsphere.mcp.api.MCPHandlerProvider#getToolHandlers} 定义的契约.
+     */
     @Override
     public Collection<MCPToolHandler<?>> getToolHandlers() {
         return List.of(new PlanBroadcastRuleToolHandler());
     }
     
+    /**
+     * 取 {@code List.of} 的返回值作为本次调用结果.
+     *
+     * @see org.apache.shardingsphere.mcp.api.MCPHandlerProvider#getCompletionHandlers
+     */
     @Override
     public Collection<MCPCompletionHandler<?>> getCompletionHandlers() {
         return List.of();
     }
     
+    /**
+     * 此方法实现 {@link MCPWorkflowDefinitionProvider#getWorkflowDefinitions} 定义的契约.
+     */
     @Override
     public Collection<WorkflowRuntimeDefinition> getWorkflowDefinitions() {
         return List.of(new WorkflowRuntimeDefinition(BroadcastFeatureDefinition.WORKFLOW_KIND, new BroadcastWorkflowValidationService()));

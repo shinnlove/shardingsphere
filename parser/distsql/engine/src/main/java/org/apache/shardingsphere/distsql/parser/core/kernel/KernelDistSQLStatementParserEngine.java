@@ -25,6 +25,7 @@ import org.apache.shardingsphere.sql.parser.engine.exception.SQLParsingException
 import org.apache.shardingsphere.sql.parser.statement.core.statement.SQLStatement;
 
 /**
+ * 由 {@link org.apache.shardingsphere.distsql.parser.engine.api.DistSQLStatementParserEngine#parse} 构造。
  * SQL statement parser engine for kernel DistSQL.
  */
 public final class KernelDistSQLStatementParserEngine {
@@ -40,6 +41,14 @@ public final class KernelDistSQLStatementParserEngine {
         return getSQLStatement(sql, (ParseASTNode) astNode);
     }
     
+    /**
+     * 满足 {@code parseASTNode.getRootNode() instanceof ErrorNode}时抛出 {@code SQLParsingException}.
+     *
+     * @param sql SQL
+     * @param parseASTNode 解析AST节点
+     * @return 已解析的 SQL 语句
+     * @throws SQLParsingException 命中方法体中的异常分支
+     */
     private SQLStatement getSQLStatement(final String sql, final ParseASTNode parseASTNode) {
         if (parseASTNode.getRootNode() instanceof ErrorNode) {
             throw new SQLParsingException(sql);

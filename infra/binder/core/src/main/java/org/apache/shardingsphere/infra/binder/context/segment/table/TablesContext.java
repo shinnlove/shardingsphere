@@ -32,6 +32,7 @@ import java.util.LinkedList;
 import java.util.Optional;
 
 /**
+ * SQL 绑定中的{@code TablesContext}，保存{@code simpleTables}、参与语句的表名集合、{@code schemaNames}。
  * Tables context.
  */
 @Getter
@@ -66,6 +67,12 @@ public final class TablesContext {
         }
     }
     
+    /**
+     * 对 {@code simpleTables} 执行追加条目操作.
+     *
+     * @param simpleTable simple table
+     * @param tableName 表名
+     */
     private void handleSimpleTable(final SimpleTableSegment simpleTable, final TableNameSegment tableName) {
         simpleTables.add(simpleTable);
         tableNames.add(tableName.getIdentifier().getValue());
@@ -80,6 +87,7 @@ public final class TablesContext {
     }
     
     /**
+     * 取得逻辑数据库名称。
      * Get database name.
      *
      * @return database name
@@ -89,6 +97,7 @@ public final class TablesContext {
     }
     
     /**
+     * 取得Schema名。
      * Get schema name.
      *
      * @return schema name
@@ -98,6 +107,7 @@ public final class TablesContext {
     }
     
     /**
+     * 取得标识符Schema 名称。
      * Get schema name.
      *
      * @return schema name

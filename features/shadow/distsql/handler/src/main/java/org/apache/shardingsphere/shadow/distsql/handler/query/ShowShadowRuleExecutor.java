@@ -37,6 +37,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link ShowShadowRulesStatement} 对应的 DistSQL 查询操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Show shadow rule executor.
  */
 @Setter
@@ -44,11 +45,21 @@ public final class ShowShadowRuleExecutor implements DistSQLQueryExecutor<ShowSh
     
     private ShadowRule rule;
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ShowShadowRulesStatement sqlStatement) {
         return Arrays.asList("shadow_table", "rule_name", "source_name", "shadow_name", "algorithm_type", "algorithm_props");
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ShowShadowRulesStatement sqlStatement, final ContextManager contextManager) {
         Map<String, Map<String, ShadowTableConfiguration>> dataSourceTableMap = convertToDataSourceTableMap(rule.getConfiguration().getTables());
@@ -59,6 +70,12 @@ public final class ShowShadowRuleExecutor implements DistSQLQueryExecutor<ShowSh
                 .map(each -> buildColumnData(each, dataSourceTableMap, rule.getConfiguration().getShadowAlgorithms())).flatMap(Collection::stream).collect(Collectors.toList());
     }
     
+    /**
+     * 转换到数据源表映射.
+     *
+     * @param tables 表集合
+     * @return 结果
+     */
     private Map<String, Map<String, ShadowTableConfiguration>> convertToDataSourceTableMap(final Map<String, ShadowTableConfiguration> tables) {
         Map<String, Map<String, ShadowTableConfiguration>> result = tables.values().stream().map(ShadowTableConfiguration::getDataSourceNames)
                 .flatMap(Collection::stream).distinct().collect(Collectors.toMap(each -> each, each -> new LinkedHashMap<>()));
@@ -66,10 +83,24 @@ public final class ShowShadowRuleExecutor implements DistSQLQueryExecutor<ShowSh
         return result;
     }
     
+    /**
+     * 最终按 {@code null != sqlStatement.getRuleName() && !sqlStatement.getRuleName().isEmpty()} 判断.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 条件满足时返回 true
+     */
     private boolean isSpecified(final ShowShadowRulesStatement sqlStatement) {
         return null != sqlStatement.getRuleName() && !sqlStatement.getRuleName().isEmpty();
     }
     
+    /**
+     * 构建列数据.构造过程使用 {@link LocalDataQueryResultRow}.
+     *
+     * @param dataSourceConfig 数据源配置
+     * @param dataSourceTableMap 数据源表映射
+     * @param algorithmConfigs algorithm configs
+     * @return 结果
+     */
     private Collection<LocalDataQueryResultRow> buildColumnData(final ShadowDataSourceConfiguration dataSourceConfig, final Map<String, Map<String, ShadowTableConfiguration>> dataSourceTableMap,
                                                                 final Map<String, AlgorithmConfiguration> algorithmConfigs) {
         Map<String, ShadowTableConfiguration> dataSourceTable = dataSourceTableMap.getOrDefault(dataSourceConfig.getName(), Collections.emptyMap());
@@ -82,11 +113,21 @@ public final class ShowShadowRuleExecutor implements DistSQLQueryExecutor<ShowSh
         return result;
     }
     
+    /**
+     * 适用的规则类型为 {@code ShadowRule.class}.
+     *
+     * @see DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<ShadowRule> getRuleClass() {
         return ShadowRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShowShadowRulesStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ShowShadowRulesStatement> getType() {
         return ShowShadowRulesStatement.class;

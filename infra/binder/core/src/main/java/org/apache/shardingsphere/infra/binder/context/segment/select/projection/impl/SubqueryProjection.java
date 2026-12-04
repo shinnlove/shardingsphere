@@ -30,6 +30,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.Iden
 import java.util.Optional;
 
 /**
+ * SQL 绑定中的{@code SubqueryProjection}，保存{@code subquerySegment}、{@code projection}、{@code alias}。
  * Subquery projection.
  */
 @RequiredArgsConstructor
@@ -46,22 +47,42 @@ public final class SubqueryProjection implements Projection {
     
     private final DatabaseType databaseType;
     
+    /**
+     * 取 {@code getColumnLabel} 的返回值作为本次调用结果.
+     *
+     * @see Projection#getColumnName
+     */
     @Override
     public String getColumnName() {
         return getColumnLabel();
     }
     
+    /**
+     * 取得结果列标签.
+     *
+     * @see Projection#getColumnLabel
+     */
     @Override
     public String getColumnLabel() {
         ProjectionIdentifierExtractEngine extractEngine = new ProjectionIdentifierExtractEngine(databaseType);
         return getAlias().map(extractEngine::getIdentifierValue).orElseGet(() -> extractEngine.getColumnNameFromSubquery(subquerySegment));
     }
     
+    /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果.
+     *
+     * @see Projection#getAlias
+     */
     @Override
     public Optional<IdentifierValue> getAlias() {
         return Optional.ofNullable(alias);
     }
     
+    /**
+     * 取 {@code subquerySegment.getText} 的返回值作为本次调用结果.
+     *
+     * @see Projection#getExpression
+     */
     @Override
     public String getExpression() {
         return subquerySegment.getText();

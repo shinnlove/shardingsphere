@@ -26,6 +26,7 @@ import org.apache.shardingsphere.mcp.support.database.capability.MCPDatabaseCapa
 import org.apache.shardingsphere.mcp.support.workflow.WorkflowSessionContext;
 
 /**
+ * MCP 服务中的{@code MCPRuntimeContext}，保存{@code sessionManager}、{@code databaseCapabilityProvider}、{@code activeTransport}。
  * MCP runtime context.
  */
 @Getter
@@ -40,6 +41,13 @@ public final class MCPRuntimeContext {
     @Getter(AccessLevel.NONE)
     private final InMemoryWorkflowSessionStore workflowSessionStore;
     
+    /**
+     * 初始化 {@code workflowSessionStore}，由 {@code InMemoryWorkflowSessionStore} 承担该对象内的相应职责.
+     *
+     * @param sessionManager session manager
+     * @param databaseCapabilityProvider database capability provider
+     * @param activeTransport active transport
+     */
     public MCPRuntimeContext(final MCPSessionManager sessionManager, final MCPDatabaseCapabilityProvider databaseCapabilityProvider, final MCPTransportType activeTransport) {
         this.sessionManager = sessionManager;
         this.databaseCapabilityProvider = databaseCapabilityProvider;
@@ -49,9 +57,10 @@ public final class MCPRuntimeContext {
     }
     
     /**
+     * 取 {@code workflowSessionStore.getSessionContext} 的返回值作为本次调用结果。
      * Get workflow session context.
      *
-     * @param sessionId session identifier
+     * @param sessionId 会话标识 (session identifier)
      * @return session-bound workflow context
      */
     public WorkflowSessionContext getWorkflowSessionContext(final String sessionId) {

@@ -24,6 +24,7 @@ import java.util.Collection;
 import java.util.EnumSet;
 
 /**
+ * 枚举 SQL 解析中的{@code DirectionType} 取值。
  * Direction type.
  */
 @RequiredArgsConstructor
@@ -67,6 +68,7 @@ public enum DirectionType {
     private final String name;
     
     /**
+     * 取 {@code ALL_DIRECTION_TYPES.contains} 的返回值作为本次调用结果。
      * Is all direction type.
      *
      * @param directionType direction type
@@ -77,6 +79,7 @@ public enum DirectionType {
     }
     
     /**
+     * 取 {@code FORWARD_COUNT_DIRECTION_TYPES.contains} 的返回值作为本次调用结果。
      * Is forward count direction type.
      *
      * @param directionType direction type
@@ -87,6 +90,7 @@ public enum DirectionType {
     }
     
     /**
+     * 取 {@code BACKWARD_COUNT_DIRECTION_TYPES.contains} 的返回值作为本次调用结果。
      * Is backward count direction type.
      *
      * @param directionType direction type

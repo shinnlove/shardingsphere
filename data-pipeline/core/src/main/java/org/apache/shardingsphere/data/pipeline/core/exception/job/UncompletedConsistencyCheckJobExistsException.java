@@ -21,12 +21,19 @@ import org.apache.shardingsphere.data.pipeline.core.job.progress.ConsistencyChec
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 在 数据管道 路径上报告 {@code UncompletedConsistencyCheckJobExists} 错误。
  * Uncompleted consistency check job exists exception.
  */
 public final class UncompletedConsistencyCheckJobExistsException extends PipelineJobException {
     
     private static final long serialVersionUID = 2854259384634892428L;
     
+    /**
+     * 以 {@code XOpenSQLState.GENERAL_ERROR} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param jobId 作业标识
+     * @param progress 进度
+     */
     public UncompletedConsistencyCheckJobExistsException(final String jobId, final ConsistencyCheckJobItemProgress progress) {
         super(XOpenSQLState.GENERAL_ERROR, 13, String.format("Uncompleted consistency check job '%s' exists, progress '%s'.", jobId, progress));
     }

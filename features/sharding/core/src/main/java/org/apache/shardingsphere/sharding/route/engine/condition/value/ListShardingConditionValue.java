@@ -27,6 +27,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.route.engine.type.standard.ShardingStandardRouteEngine#getShardingConditions} 构造。调用方可通过 {@link ShardingConditionValue} 的契约使用该实现。
  * Sharding condition value for list values.
  * 
  * @param <T> type of sharding condition value

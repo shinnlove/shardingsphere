@@ -43,15 +43,26 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 通过 {@link DialectPipelineSQLBuilder} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "PostgreSQL"}。
  * PostgreSQL pipeline SQL builder.
  */
 public final class PostgreSQLPipelineSQLBuilder implements DialectPipelineSQLBuilder {
     
+    /**
+     * 构建创建SchemaSQL.
+     *
+     * @see DialectPipelineSQLBuilder#buildCreateSchemaSQL
+     */
     @Override
     public Optional<String> buildCreateSchemaSQL(final String schemaName) {
         return Optional.of(String.format("CREATE SCHEMA IF NOT EXISTS %s", schemaName));
     }
     
+    /**
+     * 满足 {@code dataRecord.getUniqueKeyValue().isEmpty()}时返回 {@code Optional.empty()}.
+     *
+     * @see DialectPipelineSQLBuilder#buildInsertOnDuplicateClause
+     */
     @Override
     public Optional<String> buildInsertOnDuplicateClause(final DataRecord dataRecord, final PipelineSQLSegmentBuilder sqlSegmentBuilder) {
         // TODO without unique key, job has been interrupted, which may lead to data duplication
@@ -70,22 +81,36 @@ public final class PostgreSQLPipelineSQLBuilder implements DialectPipelineSQLBui
         return Optional.of(result.toString());
     }
     
+    /**
+     * 取 {@code String.format} 的返回值作为本次调用结果.
+     *
+     * @see DialectPipelineSQLBuilder#buildCheckEmptyTableSQL
+     */
     @Override
     public String buildCheckEmptyTableSQL(final String qualifiedTableName) {
         return String.format("SELECT * FROM %s LIMIT 1", qualifiedTableName);
     }
     
+    /**
+     * 此方法实现 {@link DialectPipelineSQLBuilder#buildEstimatedCountSQL} 定义的契约.
+     */
     @Override
     public Optional<String> buildEstimatedCountSQL(final String catalogName, final String qualifiedTableName) {
         return Optional.of(String.format("SELECT reltuples::integer FROM pg_class WHERE oid='%s'::regclass::oid;", qualifiedTableName));
     }
     
     // TODO support partitions etc. If user use partition table, after sharding, the partition definition will not be needed. So we need to remove it after supported.
+    /**
+     * 此方法实现 {@link DialectPipelineSQLBuilder#buildCRC32SQL} 定义的契约.
+     */
     @Override
     public Optional<String> buildCRC32SQL(final String qualifiedTableName, final String columnName) {
         return Optional.of(String.format("SELECT pg_catalog.pg_checksum_table('%s', true)", qualifiedTableName));
     }
     
+    /**
+     * 此方法实现 {@link DialectPipelineSQLBuilder#buildSplitByUniqueKeyRangedSubqueryClause} 定义的契约.
+     */
     @Override
     public String buildSplitByUniqueKeyRangedSubqueryClause(final String qualifiedTableName, final String uniqueKey, final boolean hasLowerBound) {
         return hasLowerBound
@@ -93,6 +118,9 @@ public final class PostgreSQLPipelineSQLBuilder implements DialectPipelineSQLBui
                 : String.format("SELECT %s FROM %s ORDER BY %s LIMIT ?", uniqueKey, qualifiedTableName, uniqueKey);
     }
     
+    /**
+     * 此方法实现 {@link DialectPipelineSQLBuilder#buildCreateTableSQLs} 定义的契约.
+     */
     @Override
     public Collection<String> buildCreateTableSQLs(final DataSource dataSource, final String schemaName, final String tableName) throws SQLException {
         try (Connection connection = dataSource.getConnection()) {
@@ -105,6 +133,17 @@ public final class PostgreSQLPipelineSQLBuilder implements DialectPipelineSQLBui
         }
     }
     
+    /**
+     * 处理 {@code loadMaterials} 时使用 {@link PostgreSQLTablePropertiesLoader}、{@link PostgreSQLColumnPropertiesAppender}.
+     *
+     * @param tableName 表名
+     * @param schemaName Schema 名称
+     * @param connection 数据库连接
+     * @param majorVersion major version
+     * @param minorVersion minor version
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Map<String, Object> loadMaterials(final String tableName, final String schemaName, final Connection connection, final int majorVersion, final int minorVersion) throws SQLException {
         Map<String, Object> result = new PostgreSQLTablePropertiesLoader(connection, tableName, schemaName, majorVersion, minorVersion).load();
         new PostgreSQLColumnPropertiesAppender(connection, majorVersion, minorVersion).append(result);
@@ -113,14 +152,38 @@ public final class PostgreSQLPipelineSQLBuilder implements DialectPipelineSQLBui
         return result;
     }
     
+    /**
+     * 生成创建表SQL.
+     *
+     * @param majorVersion major version
+     * @param minorVersion minor version
+     * @param materials materials
+     * @return {@code String} 类型的结果
+     */
     private String generateCreateTableSQL(final int majorVersion, final int minorVersion, final Map<String, Object> materials) {
         return PostgreSQLPipelineFreemarkerManager.getSQLByVersion(materials, "component/table/%s/create.ftl", majorVersion, minorVersion).trim();
     }
     
+    /**
+     * 由 {@link PostgreSQLIndexSQLGenerator} 发起调用，最终取 {@code generate} 的结果，返回类型为 {@code String}.
+     *
+     * @param connection 数据库连接
+     * @param majorVersion major version
+     * @param minorVersion minor version
+     * @param materials materials
+     * @return {@code String} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private String generateCreateIndexSQL(final Connection connection, final int majorVersion, final int minorVersion, final Map<String, Object> materials) throws SQLException {
         return new PostgreSQLIndexSQLGenerator(connection, majorVersion, minorVersion).generate(materials);
     }
     
+    /**
+     * 处理 {@code splitStatements} 时使用 {@link PostgreSQLLexer}.
+     *
+     * @param sql SQL
+     * @return 结果
+     */
     private Collection<String> splitStatements(final String sql) {
         Collection<String> result = new ArrayList<>();
         PostgreSQLLexer lexer = new PostgreSQLLexer(CharStreams.fromString(sql));
@@ -139,6 +202,11 @@ public final class PostgreSQLPipelineSQLBuilder implements DialectPipelineSQLBui
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #loadMaterials}.
+     *
+     * @param context 上下文
+     */
     @SuppressWarnings("unchecked")
     private void formatColumns(final Map<String, Object> context) {
         Collection<Map<String, Object>> columns = (Collection<Map<String, Object>>) context.get("columns");
@@ -158,16 +226,29 @@ public final class PostgreSQLPipelineSQLBuilder implements DialectPipelineSQLBui
         }
     }
     
+    /**
+     * 构建查询当前位置SQL.
+     *
+     * @see DialectPipelineSQLBuilder#buildQueryCurrentPositionSQL
+     */
     @Override
     public Optional<String> buildQueryCurrentPositionSQL() {
         return Optional.of("SELECT * FROM pg_current_wal_lsn()");
     }
     
+    /**
+     * 此方法实现 {@link DialectPipelineSQLBuilder#wrapWithPageQuery} 定义的契约.
+     */
     @Override
     public String wrapWithPageQuery(final String sql) {
         return sql + " LIMIT ?";
     }
     
+    /**
+     * 适用的数据库方言为 {@code "PostgreSQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "PostgreSQL";

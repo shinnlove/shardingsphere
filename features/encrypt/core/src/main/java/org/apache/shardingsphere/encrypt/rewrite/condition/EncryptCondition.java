@@ -22,11 +22,13 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.column.Co
 import java.util.Map;
 
 /**
+ * 定义 列加密中的扩展契约。可从实现 {@link org.apache.shardingsphere.encrypt.rewrite.condition.impl.EncryptInCondition} 进入具体处理。
  * Encrypt condition.
  */
 public interface EncryptCondition {
     
     /**
+     * 取得列片段。
      * Get column segment.
      *
      * @return column segment
@@ -34,6 +36,7 @@ public interface EncryptCondition {
     ColumnSegment getColumnSegment();
     
     /**
+     * 取得表名。
      * Get table name.
      *
      * @return table name
@@ -41,6 +44,7 @@ public interface EncryptCondition {
     String getTableName();
     
     /**
+     * 取得片段起始位置。
      * Get start index.
      *
      * @return start index
@@ -48,6 +52,7 @@ public interface EncryptCondition {
     int getStartIndex();
     
     /**
+     * 取得片段结束位置。
      * Get stop index.
      *
      * @return stop index
@@ -55,6 +60,7 @@ public interface EncryptCondition {
     int getStopIndex();
     
     /**
+     * 取得位置索引映射。
      * Get position index map.
      *
      * @return position index map
@@ -62,6 +68,7 @@ public interface EncryptCondition {
     Map<Integer, Integer> getPositionIndexMap();
     
     /**
+     * 取得位置值映射。
      * Get position value map.
      *
      * @return position value map

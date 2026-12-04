@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 定义 MCP 服务中的{@code MCPWorkflowApplyArtifactValidator} 契约。
  * Workflow apply artifact validator.
  */
 @FunctionalInterface

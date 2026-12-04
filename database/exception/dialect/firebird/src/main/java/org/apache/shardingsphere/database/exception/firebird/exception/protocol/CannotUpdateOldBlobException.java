@@ -21,6 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.database.exception.core.exception.SQLDialectException;
 
 /**
+ * 报告 {@code CannotUpdateOldBlob} 错误。
  * Cannot update old BLOB exception for Firebird.
  */
 @Getter

@@ -26,6 +26,7 @@ import org.apache.shardingsphere.agent.core.advisor.config.AdvisorConfiguration;
 import java.util.Map;
 
 /**
+ * 由 {@link AgentBuilderFactory#create} 构造。
  * Agent junction.
  */
 @RequiredArgsConstructor
@@ -33,17 +34,26 @@ public final class AgentJunction implements Junction<TypeDescription> {
     
     private final Map<String, AdvisorConfiguration> advisorConfigs;
     
+    /**
+     * 实现中调用 {@code containsKey}.
+     */
     @Override
     public boolean matches(final TypeDescription target) {
         return advisorConfigs.containsKey(target.getTypeName());
     }
     
+    /**
+     * 此实现直接返回 null.
+     */
     @SuppressWarnings("NullableProblems")
     @Override
     public <U extends TypeDescription> Junction<U> and(final ElementMatcher<? super U> other) {
         return null;
     }
     
+    /**
+     * 此实现直接返回 null.
+     */
     @SuppressWarnings("NullableProblems")
     @Override
     public <U extends TypeDescription> Junction<U> or(final ElementMatcher<? super U> other) {

@@ -23,6 +23,7 @@ import org.apache.shardingsphere.data.pipeline.core.metadata.node.PipelineMetaDa
 import org.apache.shardingsphere.mode.repository.cluster.ClusterPersistRepository;
 
 /**
+ * 数据管道中的{@code PipelineJobGovernanceRepository}，保存持久化仓库。
  * Pipeline job governance repository.
  */
 @RequiredArgsConstructor
@@ -31,19 +32,21 @@ public final class PipelineJobGovernanceRepository {
     private final ClusterPersistRepository repository;
     
     /**
+     * 将调用交给 {@code repository.persist}。
      * Create job.
      *
-     * @param jobId job ID
-     * @param jobClass job class
+     * @param jobId 作业标识 (job ID)
+     * @param jobClass 作业类型 (job class)
      */
     public void create(final String jobId, final Class<? extends PipelineJob> jobClass) {
         repository.persist(PipelineMetaDataNode.getJobRootPath(jobId), jobClass.getName());
     }
     
     /**
+     * 将调用交给 {@code repository.delete}。
      * Delete job.
      *
-     * @param jobId job id
+     * @param jobId 作业标识 (job id)
      */
     public void delete(final String jobId) {
         repository.delete(PipelineMetaDataNode.getJobRootPath(jobId));

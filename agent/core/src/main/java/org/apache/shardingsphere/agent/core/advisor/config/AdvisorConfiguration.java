@@ -24,6 +24,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 由 {@link org.apache.shardingsphere.agent.core.builder.AgentTransformer#filterInvalidAdviceClass} 构造。
  * Advisor configuration.
  */
 @RequiredArgsConstructor

@@ -27,16 +27,18 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.Exis
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.subquery.SubquerySegment;
 
 /**
+ * 为 {@code EXISTS SUBQUERY EXPRESSION} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Exists subquery expression binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ExistsSubqueryExpressionBinder {
     
     /**
+     * 结合绑定上下文处理 {@code EXISTS SUBQUERY EXPRESSION}，为下游补齐能够从元数据取得的语义信息。
      * Bind exists subquery expression.
      *
-     * @param segment exists subquery expression segment
-     * @param binderContext SQL statement binder context
+     * @param segment 语句片段 (exists subquery expression segment)
+     * @param binderContext 名称绑定上下文 (SQL statement binder context)
      * @param tableBinderContexts table binder contexts
      * @return bound exists subquery expression segment
      */

@@ -22,6 +22,7 @@ import org.apache.shardingsphere.mcp.support.workflow.model.ValidationReport;
 import org.apache.shardingsphere.mcp.support.workflow.model.WorkflowContextSnapshot;
 
 /**
+ * 定义 MCP 服务中的{@code MCPWorkflowRuntimeHandler} 契约。
  * Workflow runtime handler for feature-specific validation of the state visible from ShardingSphere Proxy.
  *
  * <p>Implementations must be side-effect free and repeatable because core workflow execution may poll the report after applying artifacts.</p>

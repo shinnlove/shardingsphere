@@ -26,6 +26,7 @@ import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
 
 /**
+ * 物理 SQL 执行中的{@code ExecutorServiceManager}，保存{@code executorService}。
  * Executor service manager.
  */
 @Getter
@@ -51,6 +52,7 @@ public final class ExecutorServiceManager {
     }
     
     /**
+     * 将调用交给 {@code SHUTDOWN_EXECUTOR.execute}。
      * Close executor service.
      */
     public void close() {

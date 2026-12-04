@@ -18,11 +18,13 @@
 package org.apache.shardingsphere.database.connector.core.metadata.database.metadata.option.keygen;
 
 /**
+ * 定义 数据库方言适配中的扩展契约。可从实现 {@link DefaultGeneratedKeyOption} 进入具体处理。
  * Dialect generated key option.
  */
 public interface DialectGeneratedKeyOption {
     
     /**
+     * 取得列名。
      * Get generated key column name.
      *
      * @return generated key column name

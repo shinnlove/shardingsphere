@@ -20,6 +20,7 @@ package org.apache.shardingsphere.infra.binder.context.segment.insert.values.exp
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.simple.SimpleExpressionSegment;
 
 /**
+ * 定义 SQL 绑定中的扩展契约。可从实现 {@link DerivedLiteralExpressionSegment} 进入具体处理。
  * Derived simple expression segment.
  */
 public interface DerivedSimpleExpressionSegment extends SimpleExpressionSegment {

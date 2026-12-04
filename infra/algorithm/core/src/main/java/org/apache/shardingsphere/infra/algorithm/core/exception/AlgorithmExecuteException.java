@@ -21,12 +21,20 @@ import org.apache.shardingsphere.infra.algorithm.core.ShardingSphereAlgorithm;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 报告 {@code AlgorithmExecute} 错误。
  * Algorithm execute exception.
  */
 public final class AlgorithmExecuteException extends AlgorithmSQLException {
     
     private static final long serialVersionUID = -9099514178650043282L;
     
+    /**
+     * 以 {@code XOpenSQLState.GENERAL_ERROR} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param algorithm 算法
+     * @param reason reason
+     * @param args 调用参数
+     */
     public AlgorithmExecuteException(final ShardingSphereAlgorithm algorithm, final String reason, final Object... args) {
         super(XOpenSQLState.GENERAL_ERROR, 40, "Algorithm '%s' execute failed, reason is: %s.",
                 algorithm.getClass().getSimpleName(), String.format(reason, args));

@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.distsql.handler.executor.variable;
 
 /**
+ * 枚举 DistSQL 执行中的{@code DistSQLVariable} 取值。
  * DistSQL variable.
  */
 public enum DistSQLVariable {

@@ -44,6 +44,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 从 {@link #getPipelineGovernanceFacade} 可进入数据管道的处理逻辑。
  * Pipeline API factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -69,9 +70,10 @@ public final class PipelineAPIFactory {
     }
     
     /**
+     * 从 {@code ElasticJobAPIHolder.getInstance(contextKey).jobStatisticsAPI} 取得结果。
      * Get job statistics API.
      *
-     * @param contextKey context key
+     * @param contextKey 上下文键 (context key)
      * @return job statistics API
      */
     public static JobStatisticsAPI getJobStatisticsAPI(final PipelineContextKey contextKey) {
@@ -79,9 +81,10 @@ public final class PipelineAPIFactory {
     }
     
     /**
+     * 从 {@code ElasticJobAPIHolder.getInstance(contextKey).jobConfigurationAPI} 取得结果。
      * Get job configuration API.
      *
-     * @param contextKey context key
+     * @param contextKey 上下文键 (context key)
      * @return job configuration API
      */
     public static JobConfigurationAPI getJobConfigurationAPI(final PipelineContextKey contextKey) {
@@ -89,9 +92,10 @@ public final class PipelineAPIFactory {
     }
     
     /**
+     * 从 {@code ElasticJobAPIHolder.getInstance(contextKey).jobOperateAPI} 取得结果。
      * Get job operate API.
      *
-     * @param contextKey context key
+     * @param contextKey 上下文键 (context key)
      * @return job operate API
      */
     public static JobOperateAPI getJobOperateAPI(final PipelineContextKey contextKey) {
@@ -99,9 +103,10 @@ public final class PipelineAPIFactory {
     }
     
     /**
+     * 从 {@code ElasticJobAPIHolder.getInstance(contextKey).shardingStatisticsAPI} 取得结果。
      * Get sharding statistics API.
      *
-     * @param contextKey context key
+     * @param contextKey 上下文键 (context key)
      * @return sharding statistics API
      */
     public static ShardingStatisticsAPI getShardingStatisticsAPI(final PipelineContextKey contextKey) {
@@ -109,9 +114,10 @@ public final class PipelineAPIFactory {
     }
     
     /**
+     * 从 {@code RegistryCenterHolder.getInstance(contextKey).registryCenter} 取得结果。
      * Get registry center.
      *
-     * @param contextKey context key
+     * @param contextKey 上下文键 (context key)
      * @return Coordinator registry center
      */
     public static CoordinatorRegistryCenter getRegistryCenter(final PipelineContextKey contextKey) {
@@ -119,9 +125,10 @@ public final class PipelineAPIFactory {
     }
     
     /**
+     * 对 {@code GOVERNANCE_FACADE_MAP} 执行移除对应条目操作。
      * Close pipeline APIs.
      *
-     * @param contextKey context key
+     * @param contextKey 上下文键 (context key)
      */
     public static void close(final PipelineContextKey contextKey) {
         ElasticJobAPIHolder.INSTANCE_MAP.remove(contextKey);
@@ -132,6 +139,9 @@ public final class PipelineAPIFactory {
         }
     }
     
+    /**
+     * 数据管道中的{@code ElasticJobAPIHolder}，保存{@code jobStatisticsAPI}、{@code jobConfigurationAPI}、{@code jobOperateAPI}.
+     */
     private static final class ElasticJobAPIHolder {
         
         private static final Map<PipelineContextKey, ElasticJobAPIHolder> INSTANCE_MAP = new ConcurrentHashMap<>();
@@ -144,6 +154,11 @@ public final class PipelineAPIFactory {
         
         private final ShardingStatisticsAPI shardingStatisticsAPI;
         
+        /**
+         * 初始化 {@code jobStatisticsAPI}，由 {@code JobStatisticsAPIImpl} 承担该对象内的相应职责.
+         *
+         * @param contextKey 上下文键
+         */
         private ElasticJobAPIHolder(final PipelineContextKey contextKey) {
             CoordinatorRegistryCenter registryCenter = getRegistryCenter(contextKey);
             jobStatisticsAPI = new JobStatisticsAPIImpl(registryCenter);
@@ -157,12 +172,20 @@ public final class PipelineAPIFactory {
         }
     }
     
+    /**
+     * 数据管道中的{@code RegistryCenterHolder}，保存{@code registryCenter}.
+     */
     private static final class RegistryCenterHolder {
         
         private static final Map<PipelineContextKey, RegistryCenterHolder> INSTANCE_MAP = new ConcurrentHashMap<>();
         
         private final CoordinatorRegistryCenter registryCenter;
         
+        /**
+         * 由 {@code createRegistryCenter(contextKey)} 初始化 {@code registryCenter}.
+         *
+         * @param contextKey 上下文键
+         */
         private RegistryCenterHolder(final PipelineContextKey contextKey) {
             registryCenter = createRegistryCenter(contextKey);
         }

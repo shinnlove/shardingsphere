@@ -67,6 +67,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 从 {@link #extractCombinedAndPredicates} 可进入SQL 解析的处理逻辑。
  * Expression extractor.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -113,6 +114,12 @@ public final class ExpressionExtractor {
         }
     }
     
+    /**
+     * 处理 {@code createAndPredicate} 时使用 {@link AndPredicate}.
+     *
+     * @param expression 表达式
+     * @return 结果
+     */
     private static AndPredicate createAndPredicate(final ExpressionSegment expression) {
         AndPredicate result = new AndPredicate();
         result.getPredicates().add(expression);
@@ -159,6 +166,12 @@ public final class ExpressionExtractor {
         return result;
     }
     
+    /**
+     * 执行 {@code extractParameterMarkerExpressions} 负责的处理步骤.
+     *
+     * @param segments 片段集合
+     * @param expressions 表达式集合
+     */
     private static void extractParameterMarkerExpressions(final List<ParameterMarkerExpressionSegment> segments, final Collection<ExpressionSegment> expressions) {
         for (ExpressionSegment each : expressions) {
             if (each instanceof ParameterMarkerExpressionSegment) {
@@ -210,6 +223,12 @@ public final class ExpressionExtractor {
         }
     }
     
+    /**
+     * 执行 {@code extractParameterMarkerExpressions} 负责的处理步骤.
+     *
+     * @param segments 片段集合
+     * @param subquerySegment 子查询片段
+     */
     private static void extractParameterMarkerExpressions(final List<ParameterMarkerExpressionSegment> segments, final SubquerySegment subquerySegment) {
         for (ParameterMarkerSegment each : subquerySegment.getSelect().getParameterMarkers()) {
             if (each instanceof ParameterMarkerExpressionSegment) {
@@ -218,6 +237,12 @@ public final class ExpressionExtractor {
         }
     }
     
+    /**
+     * 上层入口见 {@link #extractColumns}.
+     *
+     * @param expression 表达式
+     * @return 结果
+     */
     private static Collection<ExpressionSegment> getAggregationExpressions(final AggregationProjectionSegment expression) {
         if (!expression.getFilter().isPresent()) {
             return expression.getParameters();
@@ -270,9 +295,10 @@ public final class ExpressionExtractor {
     }
     
     /**
+     * 提取各列。
      * Extract column segments.
      *
-     * @param expression expression segment
+     * @param expression 表达式 (expression segment)
      * @param containsSubQuery contains subquery or not
      * @return extracted column segments
      */
@@ -442,6 +468,12 @@ public final class ExpressionExtractor {
         }
     }
     
+    /**
+     * 上层入口见 {@link #extractSubqueryCompareExpressionsFromJoin}.
+     *
+     * @param result 结果
+     * @param joinTableSegment join table segment
+     */
     private static void extractSubqueryCompareExpressionsFromJoinTableSegment(final Collection<ExpressionSegment> result, final JoinTableSegment joinTableSegment) {
         if (null != joinTableSegment.getCondition()) {
             extractSubqueryCompareExpressionsFromExpression(result, joinTableSegment.getCondition());
@@ -454,6 +486,12 @@ public final class ExpressionExtractor {
         }
     }
     
+    /**
+     * 由 {@link #extractSubqueryCompareExpressionsFromProjections} 和 {@link #extractSubqueryCompareExpressionsFromWhere} 复用该处理步骤.
+     *
+     * @param result 结果
+     * @param expressionSegment 表达式片段
+     */
     private static void extractSubqueryCompareExpressionsFromExpression(final Collection<ExpressionSegment> result, final ExpressionSegment expressionSegment) {
         if (expressionSegment instanceof BinaryOperationExpression) {
             BinaryOperationExpression binaryExpression = (BinaryOperationExpression) expressionSegment;
@@ -515,14 +553,32 @@ public final class ExpressionExtractor {
                 || isSubqueryExpression(betweenExpression.getAndExpr());
     }
     
+    /**
+     * 检查是否包含子查询中中.
+     *
+     * @param inExpression 中表达式
+     * @return 条件满足时返回 true
+     */
     private static boolean containsSubqueryInIn(final InExpression inExpression) {
         return isSubqueryExpression(inExpression.getLeft()) || isSubqueryExpression(inExpression.getRight());
     }
     
+    /**
+     * 检查是否包含子查询.
+     *
+     * @param binaryExpression 二进制表达式
+     * @return 条件满足时返回 true
+     */
     private static boolean containsSubquery(final BinaryOperationExpression binaryExpression) {
         return isSubqueryExpression(binaryExpression.getLeft()) || isSubqueryExpression(binaryExpression.getRight());
     }
     
+    /**
+     * 由 {@link #containsSubqueryInBetween} 和 {@link #containsSubqueryInIn} 复用该处理步骤.
+     *
+     * @param expressionSegment 表达式片段
+     * @return 条件满足时返回 true
+     */
     private static boolean isSubqueryExpression(final ExpressionSegment expressionSegment) {
         if (expressionSegment instanceof SubqueryExpressionSegment || expressionSegment instanceof SubquerySegment
                 || expressionSegment instanceof QuantifySubqueryExpression) {

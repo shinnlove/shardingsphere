@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * DistSQL中的{@code ReadOrWriteSegment}，保存{@code workerThread}、{@code batchSize}、{@code shardingSize}。
  * Read or Write configuration segment.
  */
 @RequiredArgsConstructor

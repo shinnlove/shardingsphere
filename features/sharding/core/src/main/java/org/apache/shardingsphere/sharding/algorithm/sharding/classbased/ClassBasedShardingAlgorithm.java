@@ -32,6 +32,7 @@ import java.util.Collection;
 import java.util.Properties;
 
 /**
+ * 通过 {@link org.apache.shardingsphere.sharding.spi.ShardingAlgorithm} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "CLASS_BASED"}。
  * Class based sharding algorithm.
  */
 @SuppressWarnings("rawtypes")
@@ -51,6 +52,11 @@ public final class ClassBasedShardingAlgorithm implements StandardShardingAlgori
     
     private HintShardingAlgorithm hintShardingAlgorithm;
     
+    /**
+     * 从配置属性初始化本实现需要的运行参数.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#init
+     */
     @Override
     public void init(final Properties props) {
         strategy = getStrategy(props);
@@ -58,6 +64,12 @@ public final class ClassBasedShardingAlgorithm implements StandardShardingAlgori
         initAlgorithmInstance(props);
     }
     
+    /**
+     * 取得策略.
+     *
+     * @param props 配置属性
+     * @return 策略
+     */
     private ClassBasedShardingAlgorithmStrategyType getStrategy(final Properties props) {
         String strategy = props.getProperty(STRATEGY_KEY);
         ShardingSpherePreconditions.checkNotEmpty(strategy,
@@ -69,6 +81,12 @@ public final class ClassBasedShardingAlgorithm implements StandardShardingAlgori
         return ClassBasedShardingAlgorithmStrategyType.valueOf(shardingAlgorithmStrategyType);
     }
     
+    /**
+     * 取得算法类型名称.
+     *
+     * @param props 配置属性
+     * @return 算法类型名称
+     */
     private String getAlgorithmClassName(final Properties props) {
         String result = props.getProperty(ALGORITHM_CLASS_NAME_KEY);
         ShardingSpherePreconditions.checkNotEmpty(result, () -> new AlgorithmInitializationException(this, "Sharding algorithm class name can not be null or empty"));
@@ -91,30 +109,55 @@ public final class ClassBasedShardingAlgorithm implements StandardShardingAlgori
         }
     }
     
+    /**
+     * 取 {@code standardShardingAlgorithm.doSharding} 的返回值作为本次调用结果.
+     *
+     * @see ComplexKeysShardingAlgorithm#doSharding
+     */
     @SuppressWarnings("unchecked")
     @Override
     public String doSharding(final Collection<String> availableTargetNames, final PreciseShardingValue<Comparable<?>> shardingValue) {
         return standardShardingAlgorithm.doSharding(availableTargetNames, shardingValue);
     }
     
+    /**
+     * 取 {@code standardShardingAlgorithm.doSharding} 的返回值作为本次调用结果.
+     *
+     * @see ComplexKeysShardingAlgorithm#doSharding
+     */
     @SuppressWarnings("unchecked")
     @Override
     public Collection<String> doSharding(final Collection<String> availableTargetNames, final RangeShardingValue<Comparable<?>> shardingValue) {
         return standardShardingAlgorithm.doSharding(availableTargetNames, shardingValue);
     }
     
+    /**
+     * 取 {@code complexKeysShardingAlgorithm.doSharding} 的返回值作为本次调用结果.
+     *
+     * @see ComplexKeysShardingAlgorithm#doSharding
+     */
     @SuppressWarnings("unchecked")
     @Override
     public Collection<String> doSharding(final Collection<String> availableTargetNames, final ComplexKeysShardingValue<Comparable<?>> shardingValue) {
         return complexKeysShardingAlgorithm.doSharding(availableTargetNames, shardingValue);
     }
     
+    /**
+     * 取 {@code hintShardingAlgorithm.doSharding} 的返回值作为本次调用结果.
+     *
+     * @see ComplexKeysShardingAlgorithm#doSharding
+     */
     @SuppressWarnings("unchecked")
     @Override
     public Collection<String> doSharding(final Collection<String> availableTargetNames, final HintShardingValue<Comparable<?>> shardingValue) {
         return hintShardingAlgorithm.doSharding(availableTargetNames, shardingValue);
     }
     
+    /**
+     * 此实现的类型标识为 {@code "CLASS_BASED"}.
+     *
+     * @see org.apache.shardingsphere.infra.algorithm.core.ShardingSphereAlgorithm#getType
+     */
     @Override
     public String getType() {
         return "CLASS_BASED";

@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.infra.session.connection.cursor;
 
 /**
+ * 定义 {@code FetchGroup} 契约。
  * Fetch group.
  */
 public interface FetchGroup {

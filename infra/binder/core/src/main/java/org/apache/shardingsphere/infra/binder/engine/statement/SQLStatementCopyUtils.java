@@ -22,6 +22,7 @@ import lombok.NoArgsConstructor;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.SQLStatement;
 
 /**
+ * 从 {@link #copyAttributes} 可进入SQL 绑定的处理逻辑。
  * SQL statement copy utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

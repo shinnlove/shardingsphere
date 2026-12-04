@@ -29,6 +29,7 @@ import java.util.Objects;
 import java.util.Properties;
 
 /**
+ * MCP 服务中的{@code RuntimeDatabaseConfiguration}，保存{@code jdbcUrl}、用户名、密码。
  * Runtime database configuration for one logical database binding.
  */
 @AllArgsConstructor
@@ -74,6 +75,11 @@ public final class RuntimeDatabaseConfiguration {
         }
     }
     
+    /**
+     * 加载驱动.
+     *
+     * @param databaseName 逻辑数据库名称
+     */
     private void loadDriver(final String databaseName) {
         try {
             Class.forName(Objects.toString(driverClassName, ""));

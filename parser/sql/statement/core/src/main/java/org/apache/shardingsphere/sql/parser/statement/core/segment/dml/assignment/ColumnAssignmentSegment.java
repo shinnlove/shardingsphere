@@ -25,20 +25,28 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.Expr
 import java.util.List;
 
 /**
+ * 在语法树中表示 {@code COLUMN ASSIGNMENT} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Column Assignment segment.
  */
 @RequiredArgsConstructor
 @Getter
 public final class ColumnAssignmentSegment implements ExpressionSegment {
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     private final List<ColumnSegment> columns;
     
     private final ExpressionSegment value;
     
+    /**
+     * 返回固定值 {@code ""}.
+     *
+     * @see ExpressionSegment#getText
+     */
     @Override
     public String getText() {
         return "";

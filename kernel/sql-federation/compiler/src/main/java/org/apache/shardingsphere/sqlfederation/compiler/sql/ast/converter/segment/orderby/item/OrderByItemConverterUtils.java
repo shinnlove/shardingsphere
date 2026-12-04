@@ -31,15 +31,17 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 从 {@link #convert} 可进入联邦查询的处理逻辑。
  * Order by item converter utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class OrderByItemConverterUtils {
     
     /**
+     * 在处理过程中构造 {@link UnsupportedSQLOperationException}。
      * Convert order by items to SQL node.
      *
-     * @param orderByItems order by items
+     * @param orderByItems 顺序依据条目集合 (order by items)
      * @return SQL nodes converted by order by item
      * @throws UnsupportedSQLOperationException unsupported SQL operation exception
      */

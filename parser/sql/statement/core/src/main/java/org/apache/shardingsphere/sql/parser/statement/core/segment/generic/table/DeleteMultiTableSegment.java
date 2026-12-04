@@ -27,35 +27,58 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 在语法树中表示 {@code DELETE MULTI TABLE} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Delete multi table segment.
  */
 @Getter
 @Setter
 public final class DeleteMultiTableSegment implements TableSegment {
     
+    /** 片段起始位置.  */
     private int startIndex;
     
+    /** 片段结束位置.  */
     private int stopIndex;
     
     private List<SimpleTableSegment> actualDeleteTables = new LinkedList<>();
     
     private TableSegment relationTable;
     
+    /**
+     * 取 {@code Optional.empty} 的返回值作为本次调用结果.
+     *
+     * @see org.apache.shardingsphere.sql.parser.statement.core.segment.generic.AliasAvailable#getAliasName
+     */
     @Override
     public Optional<String> getAliasName() {
         return Optional.empty();
     }
     
+    /**
+     * 取 {@code Optional.empty} 的返回值作为本次调用结果.
+     *
+     * @see org.apache.shardingsphere.sql.parser.statement.core.segment.generic.AliasAvailable#getAlias
+     */
     @Override
     public Optional<IdentifierValue> getAlias() {
         return Optional.empty();
     }
     
+    /**
+     * 取 {@code Optional.empty} 的返回值作为本次调用结果.
+     *
+     * @see org.apache.shardingsphere.sql.parser.statement.core.segment.generic.AliasAvailable#getAliasSegment
+     */
     @Override
     public Optional<AliasSegment> getAliasSegment() {
         return Optional.empty();
     }
     
+    /**
+     * 此节点忽略传入的别名，调用后原状态不变.
+     *
+     * @see org.apache.shardingsphere.sql.parser.statement.core.segment.generic.AliasAvailable#setAlias
+     */
     @Override
     public void setAlias(final AliasSegment alias) {
     }

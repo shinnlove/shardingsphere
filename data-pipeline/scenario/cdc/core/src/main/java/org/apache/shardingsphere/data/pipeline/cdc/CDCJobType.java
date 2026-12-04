@@ -24,20 +24,36 @@ import org.apache.shardingsphere.data.pipeline.core.job.type.PipelineJobType;
 import org.apache.shardingsphere.data.pipeline.core.pojo.PipelineJobTarget;
 
 /**
+ * 通过 {@link PipelineJobType} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "STREAMING"}。
  * CDC job type.
  */
 public final class CDCJobType implements PipelineJobType<CDCJobConfiguration> {
     
+    /**
+     * 取得选项.
+     *
+     * @see PipelineJobType#getOption
+     */
     @Override
     public PipelineJobOption getOption() {
         return new PipelineJobOption("03", CDCJob.class, true, new YamlCDCJobConfigurationSwapper(), false, null, null, true);
     }
     
+    /**
+     * 创建 {@link PipelineJobTarget} 作为返回值.
+     *
+     * @see PipelineJobType#getJobTarget
+     */
     @Override
     public PipelineJobTarget getJobTarget(final CDCJobConfiguration jobConfig) {
         return new PipelineJobTarget(jobConfig.getDatabaseName(), String.join(", ", jobConfig.getSchemaTableNames()));
     }
     
+    /**
+     * 此实现的类型标识为 {@code "STREAMING"}.
+     *
+     * @see PipelineJobType#getType
+     */
     @Override
     public String getType() {
         return "STREAMING";

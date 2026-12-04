@@ -24,6 +24,7 @@ import org.apache.shardingsphere.infra.metadata.user.Grantee;
 import org.apache.shardingsphere.infra.metadata.user.ShardingSphereUser;
 
 /**
+ * 由 {@link AuthoritySQLExecutionChecker#check} 构造。
  * Authority checker.
  */
 @RequiredArgsConstructor

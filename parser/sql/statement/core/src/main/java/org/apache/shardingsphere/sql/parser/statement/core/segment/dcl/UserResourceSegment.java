@@ -23,14 +23,17 @@ import org.apache.shardingsphere.sql.parser.statement.core.enums.UserResourceSpe
 import org.apache.shardingsphere.sql.parser.statement.core.segment.SQLSegment;
 
 /**
+ * 在语法树中表示 {@code USER RESOURCE} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * User resource segment.
  */
 @Getter
 @Setter
 public final class UserResourceSegment implements SQLSegment {
     
+    /** 片段起始位置.  */
     private int startIndex;
     
+    /** 片段结束位置.  */
     private int stopIndex;
     
     private int questions;

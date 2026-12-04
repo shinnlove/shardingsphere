@@ -25,6 +25,7 @@ import org.apache.shardingsphere.mcp.support.database.metadata.jdbc.RuntimeDatab
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mcp.bootstrap.config.yaml.swapper.YamlMCPLaunchConfigurationSwapper#swapToObject} 构造。
  * MCP launch configuration.
  */
 public final class MCPLaunchConfiguration {
@@ -66,6 +67,7 @@ public final class MCPLaunchConfiguration {
     }
     
     /**
+     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因。
      * Get HTTP transport configuration.
      *
      * @return HTTP transport configuration

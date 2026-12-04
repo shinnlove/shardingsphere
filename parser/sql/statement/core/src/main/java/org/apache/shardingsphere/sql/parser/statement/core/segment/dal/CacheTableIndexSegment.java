@@ -25,6 +25,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * SQL 解析中的{@code CacheTableIndexSegment}，保存{@code indexes}。
  * Cache table index segment.
  */
 @Getter

@@ -24,6 +24,7 @@ import org.apache.shardingsphere.infra.spi.type.typed.TypedSPI;
 import org.apache.shardingsphere.infra.spi.type.typed.TypedSPILoader;
 
 /**
+ * 由 {@link TypedProperties#preload} 构造。
  * Typed property value.
  */
 @Getter
@@ -31,10 +32,25 @@ public final class TypedPropertyValue {
     
     private final Object value;
     
+    /**
+     * 由 {@code createTypedValue(key, value)} 初始化 {@code value}.
+     *
+     * @param key 键
+     * @param value 值
+     * @throws TypedPropertyValueException 处理过程中抛出此异常
+     */
     public TypedPropertyValue(final TypedPropertyKey key, final String value) throws TypedPropertyValueException {
         this.value = createTypedValue(key, value);
     }
     
+    /**
+     * 校验失败的分支使用 {@code TypedPropertyValueException} 说明失败原因.
+     *
+     * @param key 键
+     * @param value 值
+     * @return 值
+     * @throws TypedPropertyValueException 处理过程中抛出此异常
+     */
     private Object createTypedValue(final TypedPropertyKey key, final String value) throws TypedPropertyValueException {
         if (boolean.class == key.getType() || Boolean.class == key.getType()) {
             return Boolean.valueOf(value);
@@ -64,6 +80,14 @@ public final class TypedPropertyValue {
         return value;
     }
     
+    /**
+     * 异常分支抛出 {@code TypedPropertyValueException}.
+     *
+     * @param key 键
+     * @param value 值
+     * @return {@code Enum<?>} 类型的结果
+     * @throws TypedPropertyValueException 处理过程中抛出此异常
+     */
     private Enum<?> getEnumValue(final TypedPropertyKey key, final String value) throws TypedPropertyValueException {
         try {
             return (Enum<?>) key.getType().getMethod("valueOf", String.class).invoke(null, value.toUpperCase());
@@ -72,6 +96,13 @@ public final class TypedPropertyValue {
         }
     }
     
+    /**
+     * 取得按类型标识选择的扩展.
+     *
+     * @param key 键
+     * @param value 值
+     * @return 按类型标识选择的扩展
+     */
     @SuppressWarnings("unchecked")
     private TypedSPI getTypedSPI(final TypedPropertyKey key, final String value) {
         return Strings.isNullOrEmpty(value) ? null : TypedSPILoader.getService((Class<? extends TypedSPI>) key.getType(), value);

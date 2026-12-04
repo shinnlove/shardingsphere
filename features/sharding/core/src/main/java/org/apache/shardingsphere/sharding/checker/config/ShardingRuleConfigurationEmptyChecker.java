@@ -21,10 +21,14 @@ import org.apache.shardingsphere.infra.config.rule.checker.DatabaseRuleConfigura
 import org.apache.shardingsphere.sharding.api.config.ShardingRuleConfiguration;
 
 /**
+ * 通过 {@link DatabaseRuleConfigurationEmptyChecker} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code ShardingRuleConfiguration.class}。
  * Sharding rule configuration empty checker.
  */
 public final class ShardingRuleConfigurationEmptyChecker implements DatabaseRuleConfigurationEmptyChecker<ShardingRuleConfiguration> {
     
+    /**
+     * 此方法实现 {@link DatabaseRuleConfigurationEmptyChecker#isEmpty} 定义的契约.
+     */
     @Override
     public boolean isEmpty(final ShardingRuleConfiguration ruleConfig) {
         return ruleConfig.getTables().isEmpty() && ruleConfig.getAutoTables().isEmpty() && ruleConfig.getBindingTableGroups().isEmpty()
@@ -36,6 +40,11 @@ public final class ShardingRuleConfigurationEmptyChecker implements DatabaseRule
                 && ruleConfig.getAuditors().isEmpty();
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShardingRuleConfiguration.class}.
+     *
+     * @see DatabaseRuleConfigurationEmptyChecker#getType
+     */
     @Override
     public Class<ShardingRuleConfiguration> getType() {
         return ShardingRuleConfiguration.class;

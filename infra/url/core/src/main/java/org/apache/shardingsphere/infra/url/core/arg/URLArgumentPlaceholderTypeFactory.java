@@ -23,6 +23,7 @@ import lombok.NoArgsConstructor;
 import java.util.Properties;
 
 /**
+ * 从 {@link #valueOf} 可进入该类型的处理逻辑。
  * URL argument placeholder type factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

@@ -35,6 +35,7 @@ import java.util.Collection;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
+ * 通过 {@link SQLFederationProvider} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "CALCITE"}。
  * Calcite SQL federation provider.
  */
 public final class CalciteSQLFederationProvider implements SQLFederationProvider {
@@ -43,31 +44,59 @@ public final class CalciteSQLFederationProvider implements SQLFederationProvider
     
     private SQLFederationCacheOption executionPlanCache;
     
+    /**
+     * 此方法实现 {@link SQLFederationProvider#initialize} 定义的契约.
+     */
     @Override
     public void initialize(final SQLFederationRuleConfiguration ruleConfig, final Collection<ShardingSphereDatabase> databases) {
         executionPlanCache = ruleConfig.getExecutionPlanCache();
         refresh(databases);
     }
     
+    /**
+     * 将调用交给 {@code compilerContext.set}.
+     *
+     * @see SQLFederationProvider#refresh
+     */
     @Override
     public void refresh(final Collection<ShardingSphereDatabase> databases) {
         compilerContext.set(CompilerContextFactory.create(databases));
     }
     
+    /**
+     * 最终按 {@code sqlStatement instanceof SelectStatement} 判断.
+     *
+     * @see SQLFederationProvider#isSupportedSQLStatement
+     */
     @HighFrequencyInvocation
     @Override
     public boolean isSupportedSQLStatement(final SQLStatement sqlStatement) {
         return sqlStatement instanceof SelectStatement;
     }
     
+    /**
+     * 取 {@code compilerContext.get} 的返回值作为本次调用结果.
+     *
+     * @return {@code CompilerContext} 类型的结果
+     */
     CompilerContext getCompilerContext() {
         return compilerContext.get();
     }
     
+    /**
+     * 返回当前保存的 {@code executionPlanCache}.
+     *
+     * @return {@code SQLFederationCacheOption} 类型的结果
+     */
     SQLFederationCacheOption getExecutionPlanCache() {
         return executionPlanCache;
     }
     
+    /**
+     * 创建 {@link CalciteSQLFederationExecutor} 作为返回值.
+     *
+     * @see SQLFederationProvider#createExecutor
+     */
     @HighFrequencyInvocation
     @Override
     public SQLFederationExecutor createExecutor(final String currentDatabaseName, final String currentSchemaName, final ShardingSphereStatistics statistics,
@@ -75,6 +104,11 @@ public final class CalciteSQLFederationProvider implements SQLFederationProvider
         return new CalciteSQLFederationExecutor(currentDatabaseName, currentSchemaName, statistics, jdbcExecutor, processEngine, this);
     }
     
+    /**
+     * 创建 {@link CalciteSQLFederationExecutor} 作为返回值.
+     *
+     * @see SQLFederationProvider#createPreviewExecutor
+     */
     @HighFrequencyInvocation
     @Override
     public SQLFederationExecutor createPreviewExecutor(final String currentDatabaseName, final String currentSchemaName, final ShardingSphereStatistics statistics,
@@ -82,6 +116,11 @@ public final class CalciteSQLFederationProvider implements SQLFederationProvider
         return new CalciteSQLFederationExecutor(currentDatabaseName, currentSchemaName, statistics, processEngine, this);
     }
     
+    /**
+     * 此实现的类型标识为 {@code "CALCITE"}.
+     *
+     * @see SQLFederationProvider#getType
+     */
     @Override
     public String getType() {
         return "CALCITE";

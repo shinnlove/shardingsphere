@@ -22,20 +22,36 @@ import org.apache.shardingsphere.mcp.support.database.capability.MCPDatabaseCapa
 import java.util.Optional;
 
 /**
+ * 通过 {@link MCPDatabaseCapabilityOption} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "MariaDB"}。
  * MCP database capability option for MariaDB.
  */
 public final class MariaDBMCPDatabaseCapabilityOption implements MCPDatabaseCapabilityOption {
     
+    /**
+     * 此实现对 {@code isExplainSupported} 的判断固定为 {@code true}.
+     *
+     * @see MCPDatabaseCapabilityOption#isExplainSupported
+     */
     @Override
     public boolean isExplainSupported() {
         return true;
     }
     
+    /**
+     * 取得序列查询.
+     *
+     * @see MCPDatabaseCapabilityOption#getSequenceQuery
+     */
     @Override
     public Optional<String> getSequenceQuery() {
         return Optional.of("SELECT TABLE_SCHEMA AS SEQUENCE_SCHEMA, TABLE_NAME AS SEQUENCE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_TYPE = 'SEQUENCE'");
     }
     
+    /**
+     * 此实现的类型标识为 {@code "MariaDB"}.
+     *
+     * @see MCPDatabaseCapabilityOption#getType
+     */
     @Override
     public String getType() {
         return "MariaDB";

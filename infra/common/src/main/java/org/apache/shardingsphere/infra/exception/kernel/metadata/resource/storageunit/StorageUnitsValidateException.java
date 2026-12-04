@@ -24,12 +24,18 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
+ * 报告 {@code StorageUnitsValidate} 错误。
  * Storage units validate exception.
  */
 public final class StorageUnitsValidateException extends ResourceDefinitionException {
     
     private static final long serialVersionUID = 1824912697040264268L;
     
+    /**
+     * 以 {@code XOpenSQLState.CONNECTION_EXCEPTION} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param causes causes
+     */
     public StorageUnitsValidateException(final Map<String, Exception> causes) {
         super(XOpenSQLState.CONNECTION_EXCEPTION, 10, "Storage units validate error, messages are: %s.", causes.entrySet().stream().map(entry -> String.format(
                 "Storage unit name: '%s', error message is: %s", entry.getKey(), entry.getValue().getMessage())).collect(Collectors.joining(System.lineSeparator())));

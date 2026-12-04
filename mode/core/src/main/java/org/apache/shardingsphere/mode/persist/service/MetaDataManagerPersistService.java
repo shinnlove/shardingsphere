@@ -29,14 +29,16 @@ import java.util.Map;
 import java.util.Properties;
 
 /**
+ * 定义 运行模式与元数据治理中的{@code MetaDataManagerPersistService} 契约。
  * Meta data manager persist service.
  */
 public interface MetaDataManagerPersistService {
     
     /**
+     * 创建数据库。
      * Create database.
      *
-     * @param databaseName database name
+     * @param databaseName 逻辑数据库名称 (database name)
      */
     void createDatabase(String databaseName);
     
@@ -48,10 +50,11 @@ public interface MetaDataManagerPersistService {
     void dropDatabase(ShardingSphereDatabase database);
     
     /**
+     * 创建Schema。
      * Create schema.
      *
-     * @param database database
-     * @param schemaName schema name
+     * @param database 数据库 (database)
+     * @param schemaName Schema 名称 (schema name)
      */
     void createSchema(ShardingSphereDatabase database, String schemaName);
     
@@ -73,11 +76,12 @@ public interface MetaDataManagerPersistService {
     void dropSchema(ShardingSphereDatabase database, Collection<String> schemaNames);
     
     /**
+     * 创建表。
      * Create table.
      *
-     * @param database database
-     * @param schemaName schema name
-     * @param table table
+     * @param database 数据库 (database)
+     * @param schemaName Schema 名称 (schema name)
+     * @param table 表 (table)
      */
     void createTable(ShardingSphereDatabase database, String schemaName, ShardingSphereTable table);
     
@@ -118,9 +122,10 @@ public interface MetaDataManagerPersistService {
     void dropViews(ShardingSphereDatabase database, String schemaName, Collection<String> droppedViews);
     
     /**
+     * 注册存储单元集合。
      * Register storage units.
      *
-     * @param databaseName database name
+     * @param databaseName 逻辑数据库名称 (database name)
      * @param toBeRegisteredProps to be registered storage unit properties
      */
     void registerStorageUnits(String databaseName, Map<String, DataSourcePoolProperties> toBeRegisteredProps);
@@ -157,19 +162,21 @@ public interface MetaDataManagerPersistService {
     void alterRuleConfiguration(ShardingSphereDatabase database, RuleConfiguration toBeAlteredRuleConfig);
     
     /**
+     * 移除规则配置条目。
      * Remove rule configuration item.
      *
-     * @param database database
+     * @param database 数据库 (database)
      * @param toBeRemovedRuleItemConfig to be removed rule item config
      */
     void removeRuleConfigurationItem(ShardingSphereDatabase database, RuleConfiguration toBeRemovedRuleItemConfig);
     
     /**
+     * 移除规则配置。
      * Remove rule configuration.
      *
-     * @param database database
+     * @param database 数据库 (database)
      * @param toBeRemovedRuleConfig to be removed rule configuration
-     * @param ruleType rule type
+     * @param ruleType 规则类型 (rule type)
      */
     void removeRuleConfiguration(ShardingSphereDatabase database, RuleConfiguration toBeRemovedRuleConfig, String ruleType);
     

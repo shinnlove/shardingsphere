@@ -20,6 +20,7 @@ package org.apache.shardingsphere.data.pipeline.cdc.distsql.statement.queryable;
 import org.apache.shardingsphere.data.pipeline.distsql.statement.queryable.QueryablePipelineRALStatement;
 
 /**
+ * 扩展 {@link QueryablePipelineRALStatement}，提供 {@code ShowStreamingRuleStatement} 的专用实现。
  * Show streaming rule statement.
  */
 public final class ShowStreamingRuleStatement extends QueryablePipelineRALStatement {

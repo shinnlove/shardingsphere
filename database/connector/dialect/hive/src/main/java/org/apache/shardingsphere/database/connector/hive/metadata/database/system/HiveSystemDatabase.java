@@ -24,27 +24,44 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 通过 {@link DialectSystemDatabase} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "Hive"}。
  * System database of Hive.
  */
 public final class HiveSystemDatabase implements DialectSystemDatabase {
     
     private static final Collection<String> SYSTEM_SCHEMAS = Arrays.asList("information_schema", "sys");
     
+    /**
+     * 取 {@code Collections.emptyList} 的返回值作为本次调用结果.
+     *
+     * @see DialectSystemDatabase#getSystemDatabases
+     */
     @Override
     public Collection<String> getSystemDatabases() {
         return Collections.emptyList();
     }
     
+    /**
+     * 取 {@code Collections.emptyList} 的返回值作为本次调用结果.
+     */
     @Override
     public Collection<String> getSystemSchemas(final String databaseName) {
         return Collections.emptyList();
     }
     
+    /**
+     * 返回当前保存的 {@code SYSTEM_SCHEMAS}.
+     */
     @Override
     public Collection<String> getSystemSchemas() {
         return SYSTEM_SCHEMAS;
     }
     
+    /**
+     * 适用的数据库方言为 {@code "Hive"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "Hive";

@@ -47,6 +47,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
+ * 通过 {@link InlineExpressionParser} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "GROOVY"}。
  * Groovy inline expression parser.
  */
 public final class GroovyInlineExpressionParser implements InlineExpressionParser {
@@ -65,6 +66,11 @@ public final class GroovyInlineExpressionParser implements InlineExpressionParse
     
     private String inlineExpression;
     
+    /**
+     * 从配置属性初始化本实现需要的运行参数.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#init
+     */
     @Override
     public void init(final Properties props) {
         inlineExpression = props.getProperty(INLINE_EXPRESSION_KEY);
@@ -72,6 +78,11 @@ public final class GroovyInlineExpressionParser implements InlineExpressionParse
         updateMaxCacheSize(maxCacheSize);
     }
     
+    /**
+     * 满足 {@code newMaxCacheSize == currentCacheSize}时提前结束本次处理.
+     *
+     * @param newMaxCacheSize 新最大缓存大小
+     */
     private static void updateMaxCacheSize(final long newMaxCacheSize) {
         if (newMaxCacheSize == currentCacheSize) {
             return;
@@ -84,15 +95,31 @@ public final class GroovyInlineExpressionParser implements InlineExpressionParse
         }
     }
     
+    /**
+     * 取 {@code handlePlaceHolder} 的返回值作为本次调用结果.
+     *
+     * @see InlineExpressionParser#handlePlaceHolder
+     */
     @Override
     public String handlePlaceHolder() {
         return handlePlaceHolder(inlineExpression);
     }
     
+    /**
+     * 由 {@link #splitAndEvaluate} 和 {@link #evaluateWithArgs} 复用该处理步骤.
+     *
+     * @param inlineExpression inline expression
+     * @return {@code String} 类型的结果
+     */
     private String handlePlaceHolder(final String inlineExpression) {
         return inlineExpression.contains("$->{") ? inlineExpression.replaceAll("\\$->\\{", "\\${") : inlineExpression;
     }
     
+    /**
+     * 满足 {@code Strings.isNullOrEmpty(inlineExpression)}时返回 {@code Collections.emptyList()}.
+     *
+     * @see InlineExpressionParser#splitAndEvaluate
+     */
     @Override
     public List<String> splitAndEvaluate() {
         if (Strings.isNullOrEmpty(inlineExpression)) {
@@ -104,6 +131,11 @@ public final class GroovyInlineExpressionParser implements InlineExpressionParse
         return flatten(evaluate(GroovyUtils.split(handlePlaceHolder(inlineExpression))));
     }
     
+    /**
+     * 满足 {@code isConstantExpression(inlineExpression)}时返回 {@code inlineExpression}.
+     *
+     * @see InlineExpressionParser#evaluateWithArgs
+     */
     @Override
     public String evaluateWithArgs(final Map<String, Comparable<?>> map) {
         if (isConstantExpression(inlineExpression)) {
@@ -146,6 +178,12 @@ public final class GroovyInlineExpressionParser implements InlineExpressionParse
         return null == script ? expression : script.run();
     }
     
+    /**
+     * 最终按 {@code Strings.isNullOrEmpty(expression) || !isDynamicExpression(expression)} 判断.
+     *
+     * @param expression 表达式
+     * @return 条件满足时返回 true
+     */
     private boolean isConstantExpression(final String expression) {
         return Strings.isNullOrEmpty(expression) || !isDynamicExpression(expression);
     }
@@ -177,6 +215,12 @@ public final class GroovyInlineExpressionParser implements InlineExpressionParse
         return result;
     }
     
+    /**
+     * 为 {@link #assemblyCartesianSegments} 计算所需结果，返回路径使用 {@code Sets.cartesianProduct(result)}.
+     *
+     * @param segment 语句片段
+     * @return 结果集合，元素类型为 {@code List<String>}
+     */
     @SuppressWarnings("unchecked")
     private Set<List<String>> getCartesianValues(final GString segment) {
         List<Set<String>> result = new ArrayList<>(segment.getValues().length);
@@ -217,6 +261,11 @@ public final class GroovyInlineExpressionParser implements InlineExpressionParse
         return result;
     }
     
+    /**
+     * 此实现的类型标识为 {@code "GROOVY"}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#getType
+     */
     @Override
     public String getType() {
         return "GROOVY";

@@ -52,6 +52,9 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 
+/**
+ * MCP 服务中的{@code MCPStatementAnalyzer}，保存{@code ruleDistSQLStatementClassifiers}、{@code parserEngines}.
+ */
 final class MCPStatementAnalyzer {
     
     private static final CacheOption DISABLED_CACHE_OPTION = new CacheOption(0, 0L);
@@ -65,6 +68,14 @@ final class MCPStatementAnalyzer {
     
     private final Map<String, SQLParserEngine> parserEngines = new ConcurrentHashMap<>();
     
+    /**
+     * 语法解析得到的语句对象 属于 {@code TCLStatement}时抛出 {@code MCPUnsupportedSQLStatementException}.
+     *
+     * @param sql SQL
+     * @param databaseCapability database capability
+     * @return {@code ClassificationResult} 类型的结果
+     * @throws MCPUnsupportedSQLStatementException 命中方法体中的异常分支
+     */
     ClassificationResult analyze(final String sql, final MCPDatabaseCapability databaseCapability) {
         String databaseType = databaseCapability.getDatabaseType();
         SQLStatementScanner scanner = new SQLStatementScanner(databaseType, sql);
@@ -91,16 +102,41 @@ final class MCPStatementAnalyzer {
         return new ClassificationResult(statementClass, statementType, actualSql, "", new SQLStatementObjectExtractor().extract(sqlStatement), ruleDistSQL);
     }
     
+    /**
+     * 校验失败的分支使用 {@code MCPInvalidRequestException} 说明失败原因.
+     *
+     * @param actualSql 实际SQL
+     * @param leadingSql leading sql
+     * @param upperLeadingSql upper leading sql
+     * @return {@code ClassificationResult} 类型的结果
+     */
     private ClassificationResult analyzeSavepointStatement(final String actualSql, final String leadingSql, final String upperLeadingSql) {
         String savepointName = extractSavepointName(leadingSql);
         ShardingSpherePreconditions.checkState(!savepointName.isEmpty(), () -> new MCPInvalidRequestException("Savepoint name is required."));
         return createTCLResult(SupportedMCPStatement.SAVEPOINT, extractTransactionStatementType(upperLeadingSql), actualSql, savepointName);
     }
     
+    /**
+     * 创建 {@link ClassificationResult} 作为返回值.
+     *
+     * @param statementClass 语句类型
+     * @param statementType 语句类型
+     * @param sql SQL
+     * @param savepointName savepoint name
+     * @return {@code ClassificationResult} 类型的结果
+     */
     private ClassificationResult createTCLResult(final SupportedMCPStatement statementClass, final String statementType, final String sql, final String savepointName) {
         return new ClassificationResult(statementClass, statementType, sql, savepointName, Set.of(), false);
     }
     
+    /**
+     * 在处理过程中构造 {@link MCPUnsupportedSQLStatementException}.
+     *
+     * @param sql SQL
+     * @param databaseType 数据库方言类型
+     * @return 已解析的 SQL 语句
+     * @throws MCPUnsupportedSQLStatementException 命中方法体中的异常分支
+     */
     private SQLStatement parse(final String sql, final String databaseType) {
         try {
             return parserEngines.computeIfAbsent(databaseType, this::createParserEngine).parse(sql, false);
@@ -113,6 +149,12 @@ final class MCPStatementAnalyzer {
         }
     }
     
+    /**
+     * 查找目标数据库方言，确认解析和访问器 SPI 均可用后，创建禁用缓存的 SQL 解析引擎.
+     *
+     * @param databaseTypeName 数据库方言类型名称
+     * @return {@code SQLParserEngine} 类型的结果
+     */
     private SQLParserEngine createParserEngine(final String databaseTypeName) {
         DatabaseType databaseType = TypedSPILoader.getService(DatabaseType.class, databaseTypeName);
         ShardingSpherePreconditions.checkState(DatabaseTypedSPILoader.findService(DialectSQLParserFacade.class, databaseType).isPresent()
@@ -121,6 +163,15 @@ final class MCPStatementAnalyzer {
         return new ShardingSphereSQLParserEngine(databaseType, DISABLED_CACHE_OPTION, DISABLED_CACHE_OPTION);
     }
     
+    /**
+     * 满足 {@code ruleDistSQL && DDL_STATEMENT_TYPES.contains(leadingKeyword)}时返回 {@code SupportedMCPStatement.DDL}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param leadingKeyword leading keyword
+     * @param ruleDistSQL 规则DistSQL
+     * @return {@code SupportedMCPStatement} 类型的结果
+     * @throws MCPUnsupportedSQLStatementException 命中方法体中的异常分支
+     */
     private SupportedMCPStatement resolveStatementClass(final SQLStatement sqlStatement, final String leadingKeyword, final boolean ruleDistSQL) {
         if (ruleDistSQL && DDL_STATEMENT_TYPES.contains(leadingKeyword)) {
             return SupportedMCPStatement.DDL;
@@ -138,10 +189,25 @@ final class MCPStatementAnalyzer {
         };
     }
     
+    /**
+     * 最终按 {@code expectedKeyword.equals(leadingKeyword) || "WITH".equals(leadingKeyword)} 判断.
+     *
+     * @param leadingKeyword leading keyword
+     * @param expectedKeyword expected keyword
+     * @return 条件满足时返回 true
+     */
     private boolean hasExpectedLeadingKeyword(final String leadingKeyword, final String expectedKeyword) {
         return expectedKeyword.equals(leadingKeyword) || "WITH".equals(leadingKeyword);
     }
     
+    /**
+     * 为 {@link #analyze} 计算所需结果，返回路径使用 {@code leadingKeyword}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param statementClass 语句类型
+     * @param leadingKeyword leading keyword
+     * @return {@code String} 类型的结果
+     */
     private String resolveStatementType(final SQLStatement sqlStatement, final SupportedMCPStatement statementClass, final String leadingKeyword) {
         if (SupportedMCPStatement.QUERY == statementClass) {
             return "SELECT";
@@ -161,6 +227,12 @@ final class MCPStatementAnalyzer {
         return leadingKeyword;
     }
     
+    /**
+     * 语法解析得到的语句对象 属于 {@code DatabaseRuleDefinitionStatement}时返回 {@code true}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 条件满足时返回 true
+     */
     private boolean isRuleDistSQL(final SQLStatement sqlStatement) {
         if (sqlStatement instanceof DatabaseRuleDefinitionStatement) {
             return true;
@@ -183,6 +255,12 @@ final class MCPStatementAnalyzer {
         return "BEGIN".equals(upperSql) || "START TRANSACTION".equals(upperSql) || "COMMIT".equals(upperSql) || "ROLLBACK".equals(upperSql);
     }
     
+    /**
+     * 提取事务语句类型.
+     *
+     * @param upperSql upper sql
+     * @return {@code String} 类型的结果
+     */
     private String extractTransactionStatementType(final String upperSql) {
         if (upperSql.startsWith("START TRANSACTION")) {
             return "START TRANSACTION";
@@ -196,6 +274,12 @@ final class MCPStatementAnalyzer {
         return WHITESPACE_PATTERN.split(upperSql)[0];
     }
     
+    /**
+     * 为 {@link #analyzeSavepointStatement} 计算所需结果，返回路径使用 {@code ""}.
+     *
+     * @param sql SQL
+     * @return {@code String} 类型的结果
+     */
     private String extractSavepointName(final String sql) {
         String[] tokens = WHITESPACE_PATTERN.split(sql);
         if ("SAVEPOINT".equalsIgnoreCase(tokens[0]) && 2 == tokens.length) {

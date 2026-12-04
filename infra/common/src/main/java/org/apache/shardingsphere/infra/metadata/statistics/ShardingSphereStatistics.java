@@ -24,6 +24,7 @@ import java.util.Collections;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.metadata.statistics.builder.ShardingSphereStatisticsFactory#create} 构造。
  * ShardingSphere statistics.
  */
 @Getter
@@ -32,9 +33,10 @@ public final class ShardingSphereStatistics {
     private final Map<String, DatabaseStatistics> databaseStatisticsMap = Collections.synchronizedMap(new CaseInsensitiveMap<>());
     
     /**
+     * 取 {@code databaseStatisticsMap.get} 的返回值作为本次调用结果。
      * Get database statistics.
      *
-     * @param databaseName database name
+     * @param databaseName 逻辑数据库名称 (database name)
      * @return database statistics
      */
     public DatabaseStatistics getDatabaseStatistics(final String databaseName) {
@@ -42,9 +44,10 @@ public final class ShardingSphereStatistics {
     }
     
     /**
+     * 将调用交给 {@code databaseStatisticsMap.put}。
      * Put database statistics.
      *
-     * @param databaseName database name
+     * @param databaseName 逻辑数据库名称 (database name)
      * @param databaseStatistics database statistics
      */
     public void putDatabaseStatistics(final String databaseName, final DatabaseStatistics databaseStatistics) {
@@ -52,18 +55,20 @@ public final class ShardingSphereStatistics {
     }
     
     /**
+     * 将调用交给 {@code databaseStatisticsMap.remove}。
      * Drop database statistics.
      *
-     * @param databaseName database name
+     * @param databaseName 逻辑数据库名称 (database name)
      */
     public void dropDatabaseStatistics(final String databaseName) {
         databaseStatisticsMap.remove(databaseName);
     }
     
     /**
+     * 取 {@code databaseStatisticsMap.containsKey} 的返回值作为本次调用结果。
      * Judge whether contains database statistics.
      *
-     * @param databaseName database name
+     * @param databaseName 逻辑数据库名称 (database name)
      * @return contains database statistics or not
      */
     public boolean containsDatabaseStatistics(final String databaseName) {

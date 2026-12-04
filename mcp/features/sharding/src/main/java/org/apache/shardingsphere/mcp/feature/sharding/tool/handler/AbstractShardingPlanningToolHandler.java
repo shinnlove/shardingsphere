@@ -27,13 +27,26 @@ import org.apache.shardingsphere.mcp.support.workflow.service.WorkflowPlanPayloa
 
 import java.util.Map;
 
+/**
+ * 扩展 {@link MCPToolHandler}，提供 {@code AbstractShardingPlanningToolHandler} 的专用实现.
+ */
 abstract class AbstractShardingPlanningToolHandler implements MCPToolHandler<MCPFeatureRequestContext> {
     
+    /**
+     * 匹配的上下文类型为 {@code MCPFeatureRequestContext.class}.
+     *
+     * @see MCPToolHandler#getContextType
+     */
     @Override
     public Class<MCPFeatureRequestContext> getContextType() {
         return MCPFeatureRequestContext.class;
     }
     
+    /**
+     * 在处理过程中构造 {@link MCPMapPayload}.
+     *
+     * @see MCPToolHandler#handle
+     */
     @Override
     public MCPSuccessPayload handle(final MCPFeatureRequestContext requestContext, final Map<String, Object> arguments) {
         ShardingWorkflowRequest request = bindRequest(arguments);

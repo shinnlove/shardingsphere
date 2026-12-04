@@ -27,6 +27,8 @@ import org.apache.shardingsphere.mode.metadata.manager.ActiveVersionChecker;
 import org.apache.shardingsphere.mode.repository.cluster.listener.DataChangedEventListener;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mode.manager.cluster.dispatch.listener.DataChangedEventListenerRegistry#registerGlobalListeners} 构造。调用方可通过 {@link DataChangedEventListener}
+ * 的契约使用该实现。
  * Global meta data changed listener.
  */
 @RequiredArgsConstructor
@@ -36,6 +38,11 @@ public final class GlobalMetaDataChangedListener implements DataChangedEventList
     
     private final GlobalDataChangedEventHandler handler;
     
+    /**
+     * 在此实现中调用 {@code contains}.
+     *
+     * @see DataChangedEventListener#onChange
+     */
     @Override
     public void onChange(final DataChangedEvent event) {
         if (handler.getSubscribedTypes().contains(event.getType())) {

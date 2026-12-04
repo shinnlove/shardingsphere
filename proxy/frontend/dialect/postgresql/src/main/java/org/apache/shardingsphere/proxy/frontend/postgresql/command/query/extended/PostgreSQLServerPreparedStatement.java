@@ -33,6 +33,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.frontend.postgresql.command.query.extended.parse.PostgreSQLComParseExecutor#execute} 构造。调用方可通过 {@link ServerPreparedStatement} 的契约使用该实现。
  * Prepared statement for PostgreSQL.
  */
 @RequiredArgsConstructor
@@ -42,6 +43,7 @@ public final class PostgreSQLServerPreparedStatement implements ServerPreparedSt
     
     private final String sql;
     
+    /** 已绑定的语句上下文.  */
     private final SQLStatementContext sqlStatementContext;
     
     private final HintValueContext hintValueContext;
@@ -54,6 +56,7 @@ public final class PostgreSQLServerPreparedStatement implements ServerPreparedSt
     private PostgreSQLPacket rowDescription;
     
     /**
+     * 创建 {@link PostgreSQLParameterDescriptionPacket} 作为返回值。
      * Describe parameters of the prepared statement.
      *
      * @return packet of parameter descriptions
@@ -63,6 +66,7 @@ public final class PostgreSQLServerPreparedStatement implements ServerPreparedSt
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Describe rows of the prepared statement.
      *
      * @return packet of row description
@@ -72,8 +76,9 @@ public final class PostgreSQLServerPreparedStatement implements ServerPreparedSt
     }
     
     /**
+     * 参数列表为空时返回 {@code parameters}。
      * Adjust parameters order.
-     * @param parameters parameters in pg marker index order
+     * @param parameters 参数列表 (parameters in pg marker index order)
      * @return parameters in jdbc style marker index order
      */
     public List<Object> adjustParametersOrder(final List<Object> parameters) {

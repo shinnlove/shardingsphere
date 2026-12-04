@@ -30,6 +30,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code YamlMCPToolDescriptor}，保存名称、{@code title}、{@code description}。
  * YAML MCP tool descriptor.
  */
 @Getter

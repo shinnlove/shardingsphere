@@ -27,6 +27,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
+ * {@code DialectSystemSchemaManager}，保存{@code schemaAndTableMap}、{@code schemaAndResourceMap}。
  * Dialect system schema manager.
  */
 public final class DialectSystemSchemaManager {
@@ -86,9 +87,10 @@ public final class DialectSystemSchemaManager {
     }
     
     /**
+     * 取得表集合。
      * Get tables.
      *
-     * @param schemaName schema
+     * @param schemaName Schema 名称 (schema)
      * @return got tables
      */
     public Collection<String> getTables(final String schemaName) {

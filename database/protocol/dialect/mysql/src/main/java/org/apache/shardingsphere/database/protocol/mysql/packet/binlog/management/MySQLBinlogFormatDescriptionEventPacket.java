@@ -26,6 +26,7 @@ import org.apache.shardingsphere.database.protocol.mysql.packet.binlog.MySQLBinl
 import org.apache.shardingsphere.database.protocol.mysql.payload.MySQLPacketPayload;
 
 /**
+ * 表示 {@code MySQLBinlogFormatDescriptionEvent} 协议包。
  * MySQL binlog format description event packet.
  *
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/classbinary__log_1_1Format__description__event.html">FORMAT_DESCRIPTION_EVENT</a>
@@ -43,6 +44,12 @@ public final class MySQLBinlogFormatDescriptionEventPacket extends AbstractMySQL
     
     private final int eventHeaderLength = 19;
     
+    /**
+     * 由 {@code payload.readStringFixByBytes(50)} 初始化 {@code mysqlServerVersion}.
+     *
+     * @param binlogEventHeader binlog event header
+     * @param payload 协议负载
+     */
     public MySQLBinlogFormatDescriptionEventPacket(final MySQLBinlogEventHeader binlogEventHeader, final MySQLPacketPayload payload) {
         super(binlogEventHeader);
         Preconditions.checkArgument(binlogVersion == payload.readInt2(), "Binlog version of FORMAT_DESCRIPTION_EVENT should always 4");
@@ -74,6 +81,11 @@ public final class MySQLBinlogFormatDescriptionEventPacket extends AbstractMySQL
         }
     }
     
+    /**
+     * 此实现保留空方法体，调用后直接返回.
+     *
+     * @see AbstractMySQLBinlogEventPacket#writeEvent
+     */
     @Override
     protected void writeEvent(final MySQLPacketPayload payload) {
     }

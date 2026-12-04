@@ -21,6 +21,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
+ * Proxy 前端协议中的{@code ConnectionIdGenerator}，保存{@code currentId}。
  * Connection ID generator.
  */
 @NoArgsConstructor(access = AccessLevel.NONE)
@@ -31,6 +32,7 @@ public final class ConnectionIdGenerator {
     private int currentId;
     
     /**
+     * 返回当前保存的 {@code INSTANCE}。
      * Get instance.
      *
      * @return instance

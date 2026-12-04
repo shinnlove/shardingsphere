@@ -39,6 +39,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
+ * 枚举 Proxy 后端执行中的{@code MySQLSystemVariable} 取值。
  * System variable for MySQL.
  */
 @RequiredArgsConstructor
@@ -1094,9 +1095,10 @@ public enum MySQLSystemVariable {
     }
     
     /**
+     * 使用 Optional 表示查找结果。底层值为空时返回 Optional.empty()。
      * Find system variable by name.
      *
-     * @param name variable name
+     * @param name 名称 (variable name)
      * @return system variable
      */
     public static Optional<MySQLSystemVariable> findSystemVariable(final String name) {
@@ -1104,10 +1106,11 @@ public enum MySQLSystemVariable {
     }
     
     /**
+     * 取得值。
      * Get value of system variable.
      *
      * @param scope scope
-     * @param connectionSession connection session
+     * @param connectionSession 客户端连接会话 (connection session)
      * @return value
      */
     public String getValue(final MySQLSystemVariableScope scope, final ConnectionSession connectionSession) {
@@ -1127,6 +1130,11 @@ public enum MySQLSystemVariable {
         return variableValueProvider.getOptional(scope, connectionSession, this);
     }
     
+    /**
+     * 校验失败的分支使用 {@code IncorrectGlobalLocalVariableException} 说明失败原因.
+     *
+     * @param scope scope
+     */
     private void validateGetScope(final MySQLSystemVariableScope scope) {
         if (MySQLSystemVariableScope.GLOBAL == scope) {
             ShardingSpherePreconditions.checkState(0 == (MySQLSystemVariableFlag.ONLY_SESSION & scope()),

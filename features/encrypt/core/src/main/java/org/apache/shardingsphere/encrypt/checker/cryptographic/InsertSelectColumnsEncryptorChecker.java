@@ -38,17 +38,19 @@ import java.util.Collection;
 import java.util.Iterator;
 
 /**
+ * 从 {@link #checkIsSame} 可进入列加密的处理逻辑。
  * Insert select columns encryptor comparator.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class InsertSelectColumnsEncryptorChecker {
     
     /**
+     * 校验失败的分支使用 {@code UnsupportedSQLOperationException} 说明失败原因。
      * Check whether same encryptor.
      *
-     * @param insertColumns insert columns
+     * @param insertColumns 插入各列 (insert columns)
      * @param projections projections
-     * @param encryptRule encrypt rule
+     * @param encryptRule 加密规则 (encrypt rule)
      */
     public static void checkIsSame(final Collection<ColumnSegment> insertColumns, final Collection<Projection> projections, final EncryptRule encryptRule) {
         Iterator<ColumnSegment> insertColumnsIterator = insertColumns.iterator();
@@ -91,6 +93,12 @@ public final class InsertSelectColumnsEncryptorChecker {
         return true;
     }
     
+    /**
+     * 最终按 {@code projection instanceof ParameterMarkerProjection} 判断.
+     *
+     * @param projection 投影
+     * @return 条件满足时返回 true
+     */
     private static boolean isLiteralOrParameterMarker(final Projection projection) {
         if (projection instanceof ExpressionProjection) {
             ExpressionSegment expressionSegment = ((ExpressionProjection) projection).getExpressionSegment().getExpr();
@@ -99,6 +107,12 @@ public final class InsertSelectColumnsEncryptorChecker {
         return projection instanceof ParameterMarkerProjection;
     }
     
+    /**
+     * 取得列片段绑定后的信息.
+     *
+     * @param projection 投影
+     * @return 列片段绑定后的信息
+     */
     private static ColumnSegmentBoundInfo getColumnSegmentBoundInfo(final Projection projection) {
         if (projection instanceof ColumnProjection) {
             return ((ColumnProjection) projection).getColumnBoundInfo();

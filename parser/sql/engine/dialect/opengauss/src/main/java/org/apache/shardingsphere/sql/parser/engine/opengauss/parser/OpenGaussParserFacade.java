@@ -22,20 +22,36 @@ import org.apache.shardingsphere.sql.parser.api.parser.SQLParser;
 import org.apache.shardingsphere.sql.parser.spi.DialectSQLParserFacade;
 
 /**
+ * 通过 {@link DialectSQLParserFacade} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "openGauss"}。
  * SQL parser facade for openGauss.
  */
 public final class OpenGaussParserFacade implements DialectSQLParserFacade {
     
+    /**
+     * 使用的词法分析器为 {@code OpenGaussLexer.class}.
+     *
+     * @see DialectSQLParserFacade#getLexerClass
+     */
     @Override
     public Class<? extends SQLLexer> getLexerClass() {
         return OpenGaussLexer.class;
     }
     
+    /**
+     * 使用的语法分析器为 {@code OpenGaussParser.class}.
+     *
+     * @see DialectSQLParserFacade#getParserClass
+     */
     @Override
     public Class<? extends SQLParser> getParserClass() {
         return OpenGaussParser.class;
     }
     
+    /**
+     * 适用的数据库方言为 {@code "openGauss"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "openGauss";

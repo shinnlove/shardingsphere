@@ -29,6 +29,7 @@ import org.apache.shardingsphere.infra.spi.type.typed.TypedSPILoader;
 import java.sql.SQLException;
 
 /**
+ * 从 {@link #newInstance} 可进入Proxy 前端协议的处理逻辑。
  * Error packet factory for MySQL.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -37,6 +38,7 @@ public final class MySQLErrorPacketFactory {
     private static final DatabaseType DATABASE_TYPE = TypedSPILoader.getService(DatabaseType.class, "MySQL");
     
     /**
+     * 在处理过程中构造 {@link MySQLErrPacket}。
      * Create new instance of MySQL error packet.
      *
      * @param cause cause
@@ -47,6 +49,12 @@ public final class MySQLErrorPacketFactory {
         return null == sqlException.getSQLState() ? new MySQLErrPacket(MySQLVendorError.ER_INTERNAL_ERROR, getErrorMessage(sqlException)) : new MySQLErrPacket(sqlException);
     }
     
+    /**
+     * 取得错误消息.
+     *
+     * @param cause cause
+     * @return 错误消息
+     */
     private static String getErrorMessage(final SQLException cause) {
         return null == cause.getNextException() || !Strings.isNullOrEmpty(cause.getMessage()) ? cause.getMessage() : cause.getNextException().getMessage();
     }

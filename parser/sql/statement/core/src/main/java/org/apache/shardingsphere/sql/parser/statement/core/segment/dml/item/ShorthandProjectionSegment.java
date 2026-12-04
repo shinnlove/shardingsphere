@@ -31,6 +31,7 @@ import java.util.LinkedList;
 import java.util.Optional;
 
 /**
+ * 在语法树中表示 {@code SHORTHAND PROJECTION} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Shorthand projection segment.
  */
 @RequiredArgsConstructor
@@ -38,8 +39,10 @@ import java.util.Optional;
 @Setter
 public final class ShorthandProjectionSegment implements ProjectionSegment, OwnerAvailable, AliasAvailable {
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     private OwnerSegment owner;
@@ -48,27 +51,48 @@ public final class ShorthandProjectionSegment implements ProjectionSegment, Owne
     
     private Collection<ProjectionSegment> actualProjectionSegments = new LinkedList<>();
     
+    /**
+     * 取得结果列标签.
+     *
+     * @see ProjectionSegment#getColumnLabel
+     */
     @Override
     public String getColumnLabel() {
         return getAliasName().orElse("*");
     }
     
+    /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果.
+     *
+     * @see OwnerAvailable#getOwner
+     */
     @Override
     public Optional<OwnerSegment> getOwner() {
         return Optional.ofNullable(owner);
     }
     
+    /**
+     * 取得别名名称.
+     *
+     * @see AliasAvailable#getAliasName
+     */
     @Override
     public Optional<String> getAliasName() {
         return null == alias ? Optional.empty() : Optional.ofNullable(alias.getIdentifier().getValue());
     }
     
+    /**
+     * 使用 Optional 表示查找结果.底层值为空时返回 Optional.empty().
+     *
+     * @see AliasAvailable#getAlias
+     */
     @Override
     public Optional<IdentifierValue> getAlias() {
         return Optional.ofNullable(alias).map(AliasSegment::getIdentifier);
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get alias segment.
      *
      * @return alias segment

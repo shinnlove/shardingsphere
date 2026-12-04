@@ -23,6 +23,7 @@ import lombok.ToString;
 import java.util.Objects;
 
 /**
+ * {@code HashColumn}，保存名称、表名、{@code caseSensitive}。
  * Hash column.
  */
 @Getter
@@ -37,6 +38,13 @@ public final class HashColumn {
     
     private final int hashCode;
     
+    /**
+     * 由 {@code Objects.hash(name.toUpperCase(), tableName.toUpperCase())} 初始化 {@code hashCode}.
+     *
+     * @param name 名称
+     * @param tableName 表名
+     * @param caseSensitive case sensitive
+     */
     public HashColumn(final String name, final String tableName, final boolean caseSensitive) {
         this.name = name;
         this.tableName = tableName;
@@ -53,6 +61,9 @@ public final class HashColumn {
         return false;
     }
     
+    /**
+     * 返回当前保存的 {@code hashCode}.
+     */
     @Override
     public int hashCode() {
         return hashCode;

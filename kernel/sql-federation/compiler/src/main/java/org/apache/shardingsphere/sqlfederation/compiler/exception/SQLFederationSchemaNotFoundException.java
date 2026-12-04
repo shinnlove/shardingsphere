@@ -20,12 +20,19 @@ package org.apache.shardingsphere.sqlfederation.compiler.exception;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 在 联邦查询 路径上报告 {@code SQLFederationSchemaNotFound} 错误。
  * SQL federation schema not found exception.
  */
 public final class SQLFederationSchemaNotFoundException extends SQLFederationSQLException {
     
     private static final long serialVersionUID = 557095726937326865L;
     
+    /**
+     * 以 {@code XOpenSQLState.NOT_FOUND} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param schema Schema
+     * @param sql SQL
+     */
     public SQLFederationSchemaNotFoundException(final String schema, final String sql) {
         super(XOpenSQLState.NOT_FOUND, 2, "SQL federation schema '%s' not found in SQL '%s'.", schema, sql);
     }

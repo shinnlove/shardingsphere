@@ -34,6 +34,7 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
+ * 从 {@link #createMaskedRuleArtifactMap} 可进入MCP 服务的处理逻辑。
  * Workflow artifact masking utilities.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -127,6 +128,13 @@ public final class WorkflowArtifactMaskUtils {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #createMaskedRuleArtifactMap}.
+     *
+     * @param request 请求
+     * @param propertyRequirements property requirements
+     * @return 结果
+     */
     private static Map<String, Object> createRedactionPayload(final WorkflowRequest request, final List<AlgorithmPropertyRequirement> propertyRequirements) {
         List<String> redactedProperties = collectSecretPropertyNames(request, propertyRequirements).stream().toList();
         Map<String, Object> result = new LinkedHashMap<>(5, 1F);
@@ -143,6 +151,13 @@ public final class WorkflowArtifactMaskUtils {
         return 0 > separatorIndex ? redactedProperty : redactedProperty.substring(separatorIndex + 1);
     }
     
+    /**
+     * 上层入口见 {@link #maskSensitiveSql}.
+     *
+     * @param request 请求
+     * @param propertyRequirements property requirements
+     * @return 结果
+     */
     private static Set<String> collectSecretValues(final WorkflowRequest request, final List<AlgorithmPropertyRequirement> propertyRequirements) {
         Set<String> result = new LinkedHashSet<>();
         for (AlgorithmPropertyRequirement each : propertyRequirements) {
@@ -159,6 +174,13 @@ public final class WorkflowArtifactMaskUtils {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #createRedactionPayload}.
+     *
+     * @param request 请求
+     * @param propertyRequirements property requirements
+     * @return 结果
+     */
     private static Set<String> collectSecretPropertyNames(final WorkflowRequest request, final List<AlgorithmPropertyRequirement> propertyRequirements) {
         Set<String> result = new LinkedHashSet<>();
         for (AlgorithmPropertyRequirement each : propertyRequirements) {
@@ -175,6 +197,13 @@ public final class WorkflowArtifactMaskUtils {
         return result;
     }
     
+    /**
+     * 取得属性值.
+     *
+     * @param request 请求
+     * @param propertyRequirement property requirement
+     * @return 属性值
+     */
     private static String getPropertyValue(final WorkflowRequest request, final AlgorithmPropertyRequirement propertyRequirement) {
         return request.getAlgorithmProperties(propertyRequirement.getAlgorithmRole()).get(propertyRequirement.getPropertyKey());
     }

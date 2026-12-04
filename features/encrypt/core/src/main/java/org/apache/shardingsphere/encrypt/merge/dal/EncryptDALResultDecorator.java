@@ -38,6 +38,7 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.encrypt.merge.EncryptResultDecoratorEngine#newInstance} 构造。调用方可通过 {@link ResultDecorator} 的契约使用该实现。
  * DAL result decorator for encrypt.
  */
 @RequiredArgsConstructor
@@ -47,6 +48,11 @@ public final class EncryptDALResultDecorator implements ResultDecorator {
     
     private final ShardingSphereMetaData metaData;
     
+    /**
+     * 满足 {@code 1 != simpleTables.size()}时返回 {@code mergedResult}.
+     *
+     * @see ResultDecorator#decorate
+     */
     @Override
     public MergedResult decorate(final MergedResult mergedResult, final QueryContext queryContext) {
         Collection<SimpleTableSegment> simpleTables = queryContext.getSqlStatementContext().getTablesContext().getSimpleTables();

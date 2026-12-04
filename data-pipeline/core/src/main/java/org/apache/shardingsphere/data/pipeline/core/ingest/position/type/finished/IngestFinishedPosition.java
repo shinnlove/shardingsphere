@@ -20,6 +20,7 @@ package org.apache.shardingsphere.data.pipeline.core.ingest.position.type.finish
 import org.apache.shardingsphere.data.pipeline.core.ingest.position.IngestPosition;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.ingest.dumper.inventory.InventoryDumper#consumeResultSetToChannel} 构造。调用方可通过 {@link IngestPosition} 的契约使用该实现。
  * Ingest finished position.
  */
 public final class IngestFinishedPosition implements IngestPosition {

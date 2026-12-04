@@ -20,6 +20,7 @@ package org.apache.shardingsphere.proxy.backend.handler.distsql;
 import org.apache.shardingsphere.proxy.backend.handler.ProxyBackendHandler;
 
 /**
+ * 定义 Proxy 后端执行中的扩展契约。可从实现 {@link DistSQLQueryProxyBackendHandler} 进入具体处理。
  * DistSQL proxy backend handler.
  */
 public interface DistSQLProxyBackendHandler extends ProxyBackendHandler {

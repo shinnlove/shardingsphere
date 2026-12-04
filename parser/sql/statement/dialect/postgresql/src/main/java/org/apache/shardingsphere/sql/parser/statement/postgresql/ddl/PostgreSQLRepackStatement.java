@@ -32,6 +32,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 表示 {@code REPACK} 的语句模型。解析结果中的{@code table}、{@code index}、{@code usingIndex} 由这个节点保存。
  * Repack statement for PostgreSQL.
  */
 @Getter
@@ -50,14 +51,15 @@ public final class PostgreSQLRepackStatement extends DDLStatement {
     private final SQLStatementAttributes attributes;
     
     /**
+     * 将数据库方言传给 {@code DDLStatement}，使解析结果保留该语句所属的方言。
      * Null targets and options represent omitted SQL clauses.
      *
-     * @param databaseType database type
-     * @param table table, or null when no relation is specified
-     * @param index index, or null when no index name is specified
+     * @param databaseType 数据库方言类型 (database type)
+     * @param table 表 (table, or null when no relation is specified)
+     * @param index 下标 (index, or null when no index name is specified)
      * @param usingIndex whether USING INDEX is present
-     * @param columns specified columns
-     * @param options options, or null when no options are specified
+     * @param columns 列集合 (specified columns)
+     * @param options 选项 (options, or null when no options are specified)
      */
     public PostgreSQLRepackStatement(final DatabaseType databaseType, final SimpleTableSegment table, final IndexSegment index, final boolean usingIndex,
                                      final List<ColumnSegment> columns, final PropertiesSegment options) {
@@ -71,6 +73,7 @@ public final class PostgreSQLRepackStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get table.
      *
      * @return table
@@ -80,6 +83,7 @@ public final class PostgreSQLRepackStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get index.
      *
      * @return index
@@ -89,6 +93,7 @@ public final class PostgreSQLRepackStatement extends DDLStatement {
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get options.
      *
      * @return options

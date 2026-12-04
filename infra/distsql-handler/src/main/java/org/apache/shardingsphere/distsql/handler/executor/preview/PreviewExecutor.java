@@ -51,18 +51,30 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link PreviewStatement} 对应的 DistSQL 管理操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Preview executor.
  */
 @Setter
 public final class PreviewExecutor implements DistSQLQueryExecutor<PreviewStatement>, DistSQLExecutorConnectionContextAware {
     
+    /** 连接级上下文.  */
     private DistSQLConnectionContext connectionContext;
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final PreviewStatement sqlStatement) {
         return Arrays.asList("data_source_name", "actual_sql");
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final PreviewStatement sqlStatement, final ContextManager contextManager) {
         ShardingSphereMetaData metaData = contextManager.getMetaDataContexts().getMetaData();
@@ -85,6 +97,11 @@ public final class PreviewExecutor implements DistSQLQueryExecutor<PreviewStatem
         return executionUnits.stream().map(each -> new LocalDataQueryResultRow(each.getDataSourceName(), each.getSqlUnit().getSql())).collect(Collectors.toList());
     }
     
+    /**
+     * 满足 {@code !cursorNameSegment.isPresent()}时提前结束本次处理.
+     *
+     * @param toBePreviewedStatementContext to be previewed statement context
+     */
     private void setUpCursorDefinition(final CursorHeldSQLStatementContext toBePreviewedStatementContext) {
         Optional<CursorNameSegment> cursorNameSegment = toBePreviewedStatementContext.getSqlStatement().getAttributes().getAttribute(CursorSQLStatementAttribute.class).getCursorName();
         if (!cursorNameSegment.isPresent()) {
@@ -96,6 +113,15 @@ public final class PreviewExecutor implements DistSQLQueryExecutor<PreviewStatem
         toBePreviewedStatementContext.setCursorStatementContext(cursorStatementContext);
     }
     
+    /**
+     * 取得待执行的物理 SQL 单元.
+     *
+     * @param contextManager 管理当前实例元数据和运行状态的上下文
+     * @param metaData 元数据
+     * @param queryContext 本次查询的语句、实参及连接上下文
+     * @param database 数据库
+     * @return 待执行的物理 SQL 单元
+     */
     private Collection<ExecutionUnit> getExecutionUnits(final ContextManager contextManager, final ShardingSphereMetaData metaData, final QueryContext queryContext,
                                                         final ShardingSphereDatabase database) {
         for (PreviewExecutionUnitGenerator each : ShardingSphereServiceLoader.getServiceInstances(PreviewExecutionUnitGenerator.class)) {
@@ -107,6 +133,11 @@ public final class PreviewExecutor implements DistSQLQueryExecutor<PreviewStatem
         return new KernelProcessor().generateExecutionContext(queryContext, metaData.getGlobalRuleMetaData(), metaData.getProps()).getExecutionUnits();
     }
     
+    /**
+     * 此实现的类型标识为 {@code PreviewStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<PreviewStatement> getType() {
         return PreviewStatement.class;

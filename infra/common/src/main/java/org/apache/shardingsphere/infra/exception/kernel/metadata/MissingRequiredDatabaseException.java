@@ -21,12 +21,16 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.MetaDataSQLException;
 
 /**
+ * 报告 {@code MissingRequiredDatabase} 错误。
  * Missing required database exception.
  */
 public final class MissingRequiredDatabaseException extends MetaDataSQLException {
     
     private static final long serialVersionUID = -1248634756191801109L;
     
+    /**
+     * 以 {@code XOpenSQLState.NOT_FOUND} 标记该异常所属的 SQL 错误类别.
+     */
     public MissingRequiredDatabaseException() {
         super(XOpenSQLState.NOT_FOUND, 0, "Database is required.");
     }

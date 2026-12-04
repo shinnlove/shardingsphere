@@ -18,11 +18,13 @@
 package org.apache.shardingsphere.database.protocol.binary;
 
 /**
+ * 定义 数据库线协议中的{@code BinaryColumnType} 契约。
  * Binary column type.
  */
 public interface BinaryColumnType {
     
     /**
+     * 取得值。
      * Get database protocol binary column type value.
      *
      * @return database protocol binary column type value

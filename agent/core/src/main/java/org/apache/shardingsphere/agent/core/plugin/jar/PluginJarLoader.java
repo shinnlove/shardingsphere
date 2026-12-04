@@ -35,6 +35,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
+ * 从 {@link #load} 可进入Agent 插件的处理逻辑。
  * Plugin jar loader.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -59,6 +60,12 @@ public final class PluginJarLoader {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #load}.
+     *
+     * @param file 文件
+     * @return 结果
+     */
     @SneakyThrows(IOException.class)
     private static Collection<File> getJarFiles(final File file) {
         Collection<File> result = new LinkedList<>();

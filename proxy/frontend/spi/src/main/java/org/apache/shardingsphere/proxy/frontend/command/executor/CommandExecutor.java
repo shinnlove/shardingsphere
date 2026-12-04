@@ -23,6 +23,7 @@ import java.sql.SQLException;
 import java.util.Collection;
 
 /**
+ * 定义 Proxy 前端协议中的扩展契约。本模块的子类型见 {@link QueryCommandExecutor}。
  * Command executor.
  */
 public interface CommandExecutor {

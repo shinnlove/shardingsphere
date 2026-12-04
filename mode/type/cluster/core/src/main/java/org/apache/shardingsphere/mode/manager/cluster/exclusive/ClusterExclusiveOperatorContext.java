@@ -33,6 +33,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mode.manager.cluster.ClusterContextManagerBuilder#build} 创建，用于在该次处理过程中传递上下文。
  * Cluster exclusive operator context.
  */
 @RequiredArgsConstructor
@@ -44,6 +45,11 @@ public final class ClusterExclusiveOperatorContext implements ExclusiveOperatorC
     
     private final Set<String> exclusiveOperationKeys = ConcurrentHashMap.newKeySet();
     
+    /**
+     * 处理 {@code start} 时使用 {@link RetryExecutor}.
+     *
+     * @see ExclusiveOperatorContext#start
+     */
     @Override
     public Optional<ExclusiveLockHandle> start(final String operationKey, final long timeoutMillis) {
         long startTimeMillis = System.currentTimeMillis();
@@ -58,6 +64,13 @@ public final class ClusterExclusiveOperatorContext implements ExclusiveOperatorC
         return Optional.of(new ClusterExclusiveLockHandle(operationKey, distributedLock, exclusiveOperationKeys));
     }
     
+    /**
+     * 满足 {@code timeoutMillis < 0L}时返回 {@code timeoutMillis}.
+     *
+     * @param startTimeMillis start time millis
+     * @param timeoutMillis timeout millis
+     * @return {@code long} 类型的结果
+     */
     private long getRemainingTimeoutMillis(final long startTimeMillis, final long timeoutMillis) {
         if (timeoutMillis < 0L) {
             return timeoutMillis;
@@ -65,6 +78,9 @@ public final class ClusterExclusiveOperatorContext implements ExclusiveOperatorC
         return Math.max(0L, timeoutMillis - (System.currentTimeMillis() - startTimeMillis));
     }
     
+    /**
+     * 运行模式与元数据治理中的{@code ClusterExclusiveLockHandle}，保存{@code operationKey}、{@code distributedLock}、{@code exclusiveOperationKeys}.
+     */
     @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
     private static final class ClusterExclusiveLockHandle implements ExclusiveLockHandle {
         
@@ -76,6 +92,11 @@ public final class ClusterExclusiveOperatorContext implements ExclusiveOperatorC
         
         private final AtomicBoolean closed = new AtomicBoolean();
         
+        /**
+         * 满足 {@code !closed.compareAndSet(false, true)}时提前结束本次处理.
+         *
+         * @see ExclusiveLockHandle#close
+         */
         @Override
         public void close() {
             if (!closed.compareAndSet(false, true)) {

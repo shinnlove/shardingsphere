@@ -24,6 +24,7 @@ import javax.validation.constraints.NotEmpty;
 import java.util.Properties;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.algorithm.core.yaml.YamlAlgorithmConfigurationSwapper#swapToObject} 构造。
  * Algorithm configuration.
  */
 @Getter
@@ -33,8 +34,15 @@ public final class AlgorithmConfiguration {
     @NotEmpty(message = "Type is required.")
     private final String type;
     
+    /** 配置属性.  */
     private final Properties props;
     
+    /**
+     * 构造时同时保存类型与配置属性.
+     *
+     * @param type 类型
+     * @param props 配置属性
+     */
     public AlgorithmConfiguration(final String type, final Properties props) {
         this.type = type;
         this.props = null == props ? new Properties() : props;

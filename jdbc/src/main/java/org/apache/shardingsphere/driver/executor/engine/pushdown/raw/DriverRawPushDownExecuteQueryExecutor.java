@@ -45,20 +45,31 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
+ * JDBC 驱动中的{@code DriverRawPushDownExecuteQueryExecutor}，保存连接级上下文、本次执行的过程标识、元数据。
  * Driver raw push down execute query executor.
  */
 public final class DriverRawPushDownExecuteQueryExecutor {
     
+    /** 连接级上下文.  */
     private final ConnectionContext connectionContext;
     
+    /** 本次执行的过程标识.  */
     private final String processId;
     
     private final ShardingSphereMetaData metaData;
     
+    /** 配置属性.  */
     private final ConfigurationProperties props;
     
     private final RawExecutor rawExecutor;
     
+    /**
+     * 由 {@code connection.getProcessId()} 初始化 {@code processId}.
+     *
+     * @param connection 数据库连接
+     * @param metaData 元数据
+     * @param rawExecutor raw executor
+     */
     public DriverRawPushDownExecuteQueryExecutor(final ShardingSphereConnection connection, final ShardingSphereMetaData metaData, final RawExecutor rawExecutor) {
         connectionContext = connection.getDatabaseConnectionManager().getConnectionContext();
         processId = connection.getProcessId();
@@ -68,12 +79,13 @@ public final class DriverRawPushDownExecuteQueryExecutor {
     }
     
     /**
+     * 在处理过程中构造 {@link ShardingSphereResultSetFactory}。
      * Execute query.
      *
-     * @param database database
-     * @param queryContext query context
-     * @param statement statement
-     * @param columnLabelAndIndexMap column label and index map
+     * @param database 数据库 (database)
+     * @param queryContext 本次查询的语句、实参及连接上下文 (query context)
+     * @param statement 语句 (statement)
+     * @param columnLabelAndIndexMap 结果列标签与下标的映射 (column label and index map)
      * @return result set
      * @throws SQLException SQL exception
      */
@@ -84,6 +96,14 @@ public final class DriverRawPushDownExecuteQueryExecutor {
                 .newInstance(database, queryContext, queryResults, statement, columnLabelAndIndexMap);
     }
     
+    /**
+     * 取得各目标返回的查询结果.
+     *
+     * @param database 数据库
+     * @param queryContext 本次查询的语句、实参及连接上下文
+     * @return 各目标返回的查询结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private List<QueryResult> getQueryResults(final ShardingSphereDatabase database, final QueryContext queryContext) throws SQLException {
         ExecutionContext executionContext = new KernelProcessor().generateExecutionContext(queryContext, metaData.getGlobalRuleMetaData(), props);
         new PushDownSQLExecutionCheckEngine().check(database, executionContext);
@@ -91,6 +111,14 @@ public final class DriverRawPushDownExecuteQueryExecutor {
                 createRawExecutionGroupContext(database, executionContext), queryContext, new RawSQLExecutorCallback()).stream().map(QueryResult.class::cast).collect(Collectors.toList());
     }
     
+    /**
+     * 处理 {@code createRawExecutionGroupContext} 时使用 {@link RawExecutionPrepareEngine}、{@link ExecutionGroupReportContext}.
+     *
+     * @param database 数据库
+     * @param executionContext 下推执行上下文
+     * @return {@code ExecutionGroupContext<RawSQLExecutionUnit>} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private ExecutionGroupContext<RawSQLExecutionUnit> createRawExecutionGroupContext(final ShardingSphereDatabase database, final ExecutionContext executionContext) throws SQLException {
         int maxConnectionsSizePerQuery = props.<Integer>getValue(ConfigurationPropertyKey.MAX_CONNECTIONS_SIZE_PER_QUERY);
         return new RawExecutionPrepareEngine(maxConnectionsSizePerQuery, database.getRuleMetaData().getRules()).prepare(database.getName(),

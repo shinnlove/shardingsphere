@@ -50,6 +50,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 处理 MySQL COM_QUERY 包中的 SQL，区分多语句和普通单语句，再按当前会话构造后端处理器。带二进制字面量的请求有单独的提取分支。
  * Backend handler factory for MySQL COM_QUERY.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -59,6 +60,14 @@ final class MySQLComQueryBackendHandlerFactory {
     
     private static final char MALFORMED_INPUT_REPLACEMENT = (char) 0xFFFD;
     
+    /**
+     * 在处理过程中构造 {@link MySQLMultiStatementsProxyBackendHandler}.
+     *
+     * @param packet 协议包
+     * @param connectionSession 客户端连接会话
+     * @return {@code ProxyBackendHandler} 类型的结果
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     static ProxyBackendHandler newInstance(final MySQLComQueryPacket packet, final ConnectionSession connectionSession) throws SQLException {
         DatabaseType databaseType = TypedSPILoader.getService(DatabaseType.class, "MySQL");
         String sql = packet.getSQL();
@@ -92,6 +101,18 @@ final class MySQLComQueryBackendHandlerFactory {
         return extractionResult.getBinaryLiteralValues().isEmpty() ? Optional.empty() : Optional.of(extractionResult);
     }
     
+    /**
+     * 处理 {@code createSingleStatementHandler} 时使用 {@link SQLBindEngine}、{@link QueryContext}.
+     *
+     * @param databaseType 数据库方言类型
+     * @param sql SQL
+     * @param sqlStatement 语法解析得到的语句对象
+     * @param binaryLiteralValues 二进制字面量值集合
+     * @param packet 协议包
+     * @param connectionSession 客户端连接会话
+     * @return {@code ProxyBackendHandler} 类型的结果
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     */
     private static ProxyBackendHandler createSingleStatementHandler(final DatabaseType databaseType, final String sql, final SQLStatement sqlStatement,
                                                                     final List<Object> binaryLiteralValues, final MySQLComQueryPacket packet,
                                                                     final ConnectionSession connectionSession) throws SQLException {

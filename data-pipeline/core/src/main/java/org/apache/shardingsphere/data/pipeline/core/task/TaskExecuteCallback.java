@@ -22,6 +22,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.shardingsphere.data.pipeline.core.execute.ExecuteCallback;
 
 /**
+ * 由 {@link InventoryTask#start} 构造。调用方可通过 {@link ExecuteCallback} 的契约使用该实现。
  * Task execute callback.
  */
 @RequiredArgsConstructor
@@ -30,10 +31,16 @@ public final class TaskExecuteCallback implements ExecuteCallback {
     
     private final PipelineTask task;
     
+    /**
+     * 此实现保留空方法体，调用后直接返回.
+     */
     @Override
     public void onSuccess() {
     }
     
+    /**
+     * 此方法实现 {@link ExecuteCallback#onFailure} 定义的契约.
+     */
     @Override
     public void onFailure(final Throwable throwable) {
         log.error("onFailure, task ID={}", task.getTaskId(), throwable);

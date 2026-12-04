@@ -34,6 +34,7 @@ import java.io.IOException;
 import java.util.Locale;
 
 /**
+ * 由 {@link MCPBootstrap#main} 构造。
  * MCP Server launcher.
  */
 @RequiredArgsConstructor
@@ -45,9 +46,10 @@ public final class MCPRuntimeLauncher {
     private final String configPath;
     
     /**
+     * 处理 {@code launch} 时使用 {@link MCPRuntimeContext}、{@link MCPSessionManager}。
      * Launch.
      *
-     * @param config launch configuration
+     * @param config 配置对象 (launch configuration)
      * @return MCP Server
      * @throws IOException when the active server startup fails
      */
@@ -70,6 +72,13 @@ public final class MCPRuntimeLauncher {
         return isHttpTransport(config) ? createHttpStartupLogMessage(config, (StreamableHttpMCPServer) server) : createStdioStartupLogMessage(config);
     }
     
+    /**
+     * 处理 {@code createHttpStartupLogMessage} 时使用 {@link SessionAttributionResolver}.
+     *
+     * @param config 配置对象
+     * @param server 服务端
+     * @return {@code String} 类型的结果
+     */
     private String createHttpStartupLogMessage(final MCPLaunchConfiguration config, final StreamableHttpMCPServer server) {
         String endpoint = String.format("http://%s:%d%s", config.getHttpTransport().getBindHost(), server.getLocalPort(), config.getHttpTransport().getEndpointPath());
         SessionAttributionResolver sessionAttributionResolver = new SessionAttributionResolver(config.getHttpTransport().getSessionAttributionSource());
@@ -82,6 +91,12 @@ public final class MCPRuntimeLauncher {
                 config.getTransportType().name().toLowerCase(Locale.ENGLISH), configPath, config.getDatabases().size(), LOG_PATH);
     }
     
+    /**
+     * 最终按 {@code MCPTransportType.HTTP == config.getTransportType()} 判断.
+     *
+     * @param config 配置对象
+     * @return 条件满足时返回 true
+     */
     private boolean isHttpTransport(final MCPLaunchConfiguration config) {
         return MCPTransportType.HTTP == config.getTransportType();
     }

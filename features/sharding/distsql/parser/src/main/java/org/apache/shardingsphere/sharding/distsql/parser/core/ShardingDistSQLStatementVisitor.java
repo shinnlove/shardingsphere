@@ -134,10 +134,14 @@ import java.util.Properties;
 import java.util.stream.Collectors;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitCreateShardingTableRule} 处理 {@code CreateShardingTableRule} 语法分支。
  * Sharding DistSQL statement visitor.
  */
 public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatementBaseVisitor<ASTNode> implements SQLVisitor<ASTNode> {
     
+    /**
+     * 访问 {@code CreateShardingTableRule} 语法节点，构造 {@code CreateShardingTableRuleStatement}.
+     */
     @Override
     public ASTNode visitCreateShardingTableRule(final CreateShardingTableRuleContext ctx) {
         Collection<AbstractTableRuleSegment> tableRuleSegments = ctx.shardingTableRuleDefinition().stream()
@@ -145,11 +149,17 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
         return new CreateShardingTableRuleStatement(null != ctx.ifNotExists(), tableRuleSegments);
     }
     
+    /**
+     * 访问 {@code CreateShardingTableReferenceRule} 语法节点，构造 {@code CreateShardingTableReferenceRuleStatement}.
+     */
     @Override
     public ASTNode visitCreateShardingTableReferenceRule(final CreateShardingTableReferenceRuleContext ctx) {
         return new CreateShardingTableReferenceRuleStatement(null != ctx.ifNotExists(), getTableReferenceRuleSegments(ctx.tableReferenceRuleDefinition()));
     }
     
+    /**
+     * 访问 {@code CreateShardingKeyGenerateStrategy} 语法节点，构造 {@code CreateShardingKeyGenerateStrategyStatement}、{@code ColumnKeyGenerateStrategyDefinitionSegment}.
+     */
     @Override
     public ASTNode visitCreateShardingKeyGenerateStrategy(final CreateShardingKeyGenerateStrategyContext ctx) {
         String name = IdentifierValueUtils.getValue(ctx.keyGenerateStrategyName());
@@ -165,11 +175,17 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
                         getKeyGeneratorName(definition.keyGenerateAlgorithmDefinition()), getAlgorithmSegment(definition.keyGenerateAlgorithmDefinition())));
     }
     
+    /**
+     * 访问 {@code CreateShardingKeyGenerator} 语法节点，构造 {@code CreateShardingKeyGeneratorStatement}.
+     */
     @Override
     public ASTNode visitCreateShardingKeyGenerator(final CreateShardingKeyGeneratorContext ctx) {
         return new CreateShardingKeyGeneratorStatement(null != ctx.ifNotExists(), IdentifierValueUtils.getValue(ctx.keyGeneratorName()), (AlgorithmSegment) visit(ctx.algorithmDefinition()));
     }
     
+    /**
+     * 访问 {@code AlterShardingKeyGenerateStrategy} 语法节点，构造 {@code AlterShardingKeyGenerateStrategyStatement}、{@code ColumnKeyGenerateStrategyDefinitionSegment}.
+     */
     @Override
     public ASTNode visitAlterShardingKeyGenerateStrategy(final AlterShardingKeyGenerateStrategyContext ctx) {
         String name = IdentifierValueUtils.getValue(ctx.keyGenerateStrategyName());
@@ -185,11 +201,20 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
                         getKeyGeneratorName(definition.keyGenerateAlgorithmDefinition()), getAlgorithmSegment(definition.keyGenerateAlgorithmDefinition())));
     }
     
+    /**
+     * 访问 {@code AlterShardingKeyGenerator} 语法节点，构造 {@code AlterShardingKeyGeneratorStatement}.
+     */
     @Override
     public ASTNode visitAlterShardingKeyGenerator(final AlterShardingKeyGeneratorContext ctx) {
         return new AlterShardingKeyGeneratorStatement(IdentifierValueUtils.getValue(ctx.keyGeneratorName()), (AlgorithmSegment) visit(ctx.algorithmDefinition()));
     }
     
+    /**
+     * 取得表引用规则片段集合.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 表引用规则片段集合
+     */
     private Collection<TableReferenceRuleSegment> getTableReferenceRuleSegments(final List<TableReferenceRuleDefinitionContext> ctx) {
         Collection<TableReferenceRuleSegment> result = new LinkedList<>();
         for (TableReferenceRuleDefinitionContext each : ctx) {
@@ -200,6 +225,9 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
         return result;
     }
     
+    /**
+     * 访问 {@code AlterShardingTableRule} 语法节点，构造 {@code AlterShardingTableRuleStatement}.
+     */
     @Override
     public ASTNode visitAlterShardingTableRule(final AlterShardingTableRuleContext ctx) {
         List<AbstractTableRuleSegment> tableRuleSegments = ctx.shardingTableRuleDefinition().stream()
@@ -207,21 +235,33 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
         return new AlterShardingTableRuleStatement(tableRuleSegments);
     }
     
+    /**
+     * 访问 {@code AlterShardingTableReferenceRule} 语法节点，构造 {@code AlterShardingTableReferenceRuleStatement}.
+     */
     @Override
     public ASTNode visitAlterShardingTableReferenceRule(final AlterShardingTableReferenceRuleContext ctx) {
         return new AlterShardingTableReferenceRuleStatement(getTableReferenceRuleSegments(ctx.tableReferenceRuleDefinition()));
     }
     
+    /**
+     * 访问 {@code DropShardingTableRule} 语法节点，构造 {@code DropShardingTableRuleStatement}.
+     */
     @Override
     public ASTNode visitDropShardingTableRule(final DropShardingTableRuleContext ctx) {
         return new DropShardingTableRuleStatement(null != ctx.ifExists(), ctx.tableName().stream().map(each -> (TableNameSegment) visit(each)).collect(Collectors.toList()));
     }
     
+    /**
+     * 访问 {@code DropShardingTableReferenceRule} 语法节点，构造 {@code DropShardingTableReferenceRuleStatement}.
+     */
     @Override
     public ASTNode visitDropShardingTableReferenceRule(final DropShardingTableReferenceRuleContext ctx) {
         return new DropShardingTableReferenceRuleStatement(null != ctx.ifExists(), ctx.ruleName().stream().map(IdentifierValueUtils::getValue).collect(Collectors.toList()));
     }
     
+    /**
+     * 访问 {@code CreateDefaultShardingStrategy} 语法节点，构造 {@code IdentifierValue}、{@code CreateDefaultShardingStrategyStatement}.
+     */
     @Override
     public ASTNode visitCreateDefaultShardingStrategy(final CreateDefaultShardingStrategyContext ctx) {
         ShardingStrategyContext shardingStrategyContext = ctx.shardingStrategy();
@@ -237,6 +277,9 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
         return new CreateDefaultShardingStrategyStatement(null != ctx.ifNotExists(), defaultType, strategyType, shardingColumn, algorithmSegment);
     }
     
+    /**
+     * 访问 {@code AlterDefaultShardingStrategy} 语法节点，构造 {@code IdentifierValue}、{@code AlterDefaultShardingStrategyStatement}.
+     */
     @Override
     public ASTNode visitAlterDefaultShardingStrategy(final AlterDefaultShardingStrategyContext ctx) {
         String defaultType = new IdentifierValue(ctx.type.getText()).getValue();
@@ -251,39 +294,60 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
         return new AlterDefaultShardingStrategyStatement(defaultType, strategyType, shardingColumn, algorithmSegment);
     }
     
+    /**
+     * 访问 {@code DropDefaultShardingStrategy} 语法节点，构造 {@code DropDefaultShardingStrategyStatement}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitDropDefaultShardingStrategy(final DropDefaultShardingStrategyContext ctx) {
         return new DropDefaultShardingStrategyStatement(null != ctx.ifExists(), new IdentifierValue(ctx.type.getText()).getValue().toLowerCase());
     }
     
+    /**
+     * 访问 {@code DropShardingAlgorithm} 语法节点，构造 {@code DropShardingAlgorithmStatement}.
+     */
     @Override
     public ASTNode visitDropShardingAlgorithm(final DropShardingAlgorithmContext ctx) {
         return new DropShardingAlgorithmStatement(null != ctx.ifExists(), ctx.shardingAlgorithmName().stream().map(IdentifierValueUtils::getValue).collect(Collectors.toList()));
     }
     
+    /**
+     * 访问 {@code DropShardingKeyGenerateStrategy} 语法节点，构造 {@code DropShardingKeyGenerateStrategyStatement}.
+     */
     @Override
     public ASTNode visitDropShardingKeyGenerateStrategy(final DropShardingKeyGenerateStrategyContext ctx) {
         return new DropShardingKeyGenerateStrategyStatement(null != ctx.ifExists(),
                 ctx.keyGenerateStrategyName().stream().map(IdentifierValueUtils::getValue).collect(Collectors.toList()));
     }
     
+    /**
+     * 访问 {@code ShowShardingTableRules} 语法节点，构造 {@code ShowShardingTableRulesStatement}、{@code FromDatabaseSegment}.
+     */
     @Override
     public ASTNode visitShowShardingTableRules(final ShowShardingTableRulesContext ctx) {
         return new ShowShardingTableRulesStatement(null == ctx.tableRule() ? null : IdentifierValueUtils.getValue(ctx.tableRule().tableName()),
                 null == ctx.databaseName() ? null : new FromDatabaseSegment(ctx.FROM().getSymbol().getStartIndex(), (DatabaseSegment) visit(ctx.databaseName())));
     }
     
+    /**
+     * 访问 {@code ShowShardingAlgorithms} 语法节点，构造 {@code ShowShardingAlgorithmsStatement}、{@code FromDatabaseSegment}.
+     */
     @Override
     public ASTNode visitShowShardingAlgorithms(final ShowShardingAlgorithmsContext ctx) {
         return new ShowShardingAlgorithmsStatement(null == ctx.databaseName() ? null : new FromDatabaseSegment(ctx.FROM().getSymbol().getStartIndex(), (DatabaseSegment) visit(ctx.databaseName())));
     }
     
+    /**
+     * 访问 {@code ShowShardingKeyGenerateStrategies} 语法节点，构造 {@code ShowShardingKeyGenerateStrategiesStatement}、{@code FromDatabaseSegment}.
+     */
     @Override
     public ASTNode visitShowShardingKeyGenerateStrategies(final ShowShardingKeyGenerateStrategiesContext ctx) {
         return new ShowShardingKeyGenerateStrategiesStatement(null == ctx.keyGenerateStrategyName() ? null : IdentifierValueUtils.getValue(ctx.keyGenerateStrategyName()),
                 null == ctx.databaseName() ? null : new FromDatabaseSegment(ctx.FROM().getSymbol().getStartIndex(), (DatabaseSegment) visit(ctx.databaseName())));
     }
     
+    /**
+     * 访问 {@code ShardingTableRuleDefinition} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitShardingTableRuleDefinition(final ShardingTableRuleDefinitionContext ctx) {
         if (null != ctx.shardingTableRule()) {
@@ -295,6 +359,9 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
         return null;
     }
     
+    /**
+     * 访问 {@code ShardingTableRule} 语法节点，构造 {@code TableRuleSegment}.
+     */
     @Override
     public ASTNode visitShardingTableRule(final ShardingTableRuleContext ctx) {
         KeyGenerateStrategySegment keyGenerateSegment = null == ctx.keyGenerateDefinition() ? null : (KeyGenerateStrategySegment) visit(ctx.keyGenerateDefinition());
@@ -307,6 +374,13 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
         return result;
     }
     
+    /**
+     * 访问 {@code AuditDefinition} 语法节点，构造 {@code ShardingAuditorSegment}、{@code AuditStrategySegment}.
+     *
+     * @param tableName 表名
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code ASTNode} 类型的结果
+     */
     private ASTNode visitAuditDefinition(final String tableName, final AuditDefinitionContext ctx) {
         if (null == ctx) {
             return null;
@@ -321,12 +395,18 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
         return new AuditStrategySegment(shardingAuditorSegments, Boolean.parseBoolean(IdentifierValueUtils.getValue(ctx.auditAllowHintDisable())));
     }
     
+    /**
+     * 访问 {@code ShowShardingTableNodes} 语法节点，构造 {@code ShowShardingTableNodesStatement}、{@code FromDatabaseSegment}.
+     */
     @Override
     public ASTNode visitShowShardingTableNodes(final ShowShardingTableNodesContext ctx) {
         return new ShowShardingTableNodesStatement(null == ctx.tableName() ? null : IdentifierValueUtils.getValue(ctx.tableName()),
                 null == ctx.databaseName() ? null : new FromDatabaseSegment(ctx.FROM().getSymbol().getStartIndex(), (DatabaseSegment) visit(ctx.databaseName())));
     }
     
+    /**
+     * 访问 {@code ShardingAutoTableRule} 语法节点，构造 {@code AutoTableRuleSegment}.
+     */
     @Override
     public ASTNode visitShardingAutoTableRule(final ShardingAutoTableRuleContext ctx) {
         KeyGenerateStrategySegment keyGenerateSegment = null == ctx.keyGenerateDefinition() ? null : (KeyGenerateStrategySegment) visit(ctx.keyGenerateDefinition());
@@ -339,6 +419,9 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
         return result;
     }
     
+    /**
+     * 访问 {@code KeyGenerateDefinition} 语法节点，构造 {@code KeyGenerateStrategySegment}.
+     */
     @Override
     public ASTNode visitKeyGenerateDefinition(final KeyGenerateDefinitionContext ctx) {
         return null == ctx
@@ -347,6 +430,9 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
                         getAlgorithmSegment(ctx.keyGenerateAlgorithmDefinition()), getKeyGeneratorName(ctx.keyGenerateAlgorithmDefinition()));
     }
     
+    /**
+     * 访问 {@code ShardingStrategy} 语法节点，构造 {@code ShardingStrategySegment}.
+     */
     @Override
     public ASTNode visitShardingStrategy(final ShardingStrategyContext ctx) {
         String strategyType = IdentifierValueUtils.getValue(ctx.strategyType());
@@ -358,27 +444,60 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
         return new ShardingStrategySegment(strategyType, shardingColumn, algorithmSegment);
     }
     
+    /**
+     * 取得资源集合.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 资源集合
+     */
     private Collection<String> getResources(final StorageUnitsContext ctx) {
         return ctx.storageUnit().stream().map(IdentifierValueUtils::getValue).collect(Collectors.toList());
     }
     
+    /**
+     * 取得数据节点集合.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 数据节点集合
+     */
     private Collection<String> getDataNodes(final DataNodesContext ctx) {
         return ctx.dataNode().stream().map(this::getIdentifierValueForDataNodes).collect(Collectors.toList());
     }
     
+    /**
+     * 访问 {@code AlgorithmDefinition} 语法节点，构造 {@code AlgorithmSegment}.
+     */
     @Override
     public ASTNode visitAlgorithmDefinition(final AlgorithmDefinitionContext ctx) {
         return new AlgorithmSegment(IdentifierValueUtils.getValue(ctx.algorithmTypeName()), getProperties(ctx.propertiesDefinition()));
     }
     
+    /**
+     * 取得主键生成器名称.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 主键生成器名称
+     */
     private String getKeyGeneratorName(final KeyGenerateAlgorithmDefinitionContext ctx) {
         return null == ctx.keyGeneratorName() ? null : IdentifierValueUtils.getValue(ctx.keyGeneratorName());
     }
     
+    /**
+     * 取得算法片段.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 算法片段
+     */
     private AlgorithmSegment getAlgorithmSegment(final KeyGenerateAlgorithmDefinitionContext ctx) {
         return null == ctx.algorithmDefinition() ? null : (AlgorithmSegment) visit(ctx.algorithmDefinition());
     }
     
+    /**
+     * {@code context}为空时返回 {@code null}.
+     *
+     * @param context 上下文
+     * @return 标识符值用于实际数据节点集合
+     */
     private String getIdentifierValueForDataNodes(final ParseTree context) {
         if (null == context) {
             return null;
@@ -387,6 +506,12 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
         return value.startsWith("'") ? value.substring(1, value.length() - 1) : value.trim();
     }
     
+    /**
+     * 满足 {@code null == ctx || null == ctx.properties()}时返回 {@code result}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 配置属性
+     */
     private Properties getProperties(final PropertiesDefinitionContext ctx) {
         Properties result = new Properties();
         if (null == ctx || null == ctx.properties()) {
@@ -398,43 +523,67 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
         return result;
     }
     
+    /**
+     * 访问 {@code TableName} 语法节点，构造 {@code TableNameSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitTableName(final TableNameContext ctx) {
         return new TableNameSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), new IdentifierValue(ctx.getText()));
     }
     
+    /**
+     * 访问 {@code ShowShardingTableReferenceRules} 语法节点，构造 {@code ShowShardingTableReferenceRulesStatement}、{@code FromDatabaseSegment}.
+     */
     @Override
     public ASTNode visitShowShardingTableReferenceRules(final ShowShardingTableReferenceRulesContext ctx) {
         return new ShowShardingTableReferenceRulesStatement(null == ctx.ruleName() ? null : IdentifierValueUtils.getValue(ctx.ruleName()),
                 null == ctx.databaseName() ? null : new FromDatabaseSegment(ctx.FROM().getSymbol().getStartIndex(), (DatabaseSegment) visit(ctx.databaseName())));
     }
     
+    /**
+     * 访问 {@code DatabaseName} 语法节点，构造 {@code DatabaseSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitDatabaseName(final DatabaseNameContext ctx) {
         return new DatabaseSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), new IdentifierValue(ctx.getText()));
     }
     
+    /**
+     * 访问 {@code ShowShardingKeyGenerators} 语法节点，构造 {@code ShowShardingKeyGeneratorsStatement}、{@code FromDatabaseSegment}.
+     */
     @Override
     public ASTNode visitShowShardingKeyGenerators(final ShowShardingKeyGeneratorsContext ctx) {
         return new ShowShardingKeyGeneratorsStatement(null == ctx.keyGeneratorName() ? null : IdentifierValueUtils.getValue(ctx.keyGeneratorName()),
                 null == ctx.databaseName() ? null : new FromDatabaseSegment(ctx.FROM().getSymbol().getStartIndex(), (DatabaseSegment) visit(ctx.databaseName())));
     }
     
+    /**
+     * 访问 {@code DropShardingKeyGenerator} 语法节点，构造 {@code DropShardingKeyGeneratorStatement}.
+     */
     @Override
     public ASTNode visitDropShardingKeyGenerator(final DropShardingKeyGeneratorContext ctx) {
         return new DropShardingKeyGeneratorStatement(null != ctx.ifExists(), ctx.keyGeneratorName().stream().map(IdentifierValueUtils::getValue).collect(Collectors.toList()));
     }
     
+    /**
+     * 访问 {@code DropShardingAuditor} 语法节点，构造 {@code DropShardingAuditorStatement}.
+     */
     @Override
     public ASTNode visitDropShardingAuditor(final DropShardingAuditorContext ctx) {
         return new DropShardingAuditorStatement(null != ctx.ifExists(), ctx.auditorName().stream().map(IdentifierValueUtils::getValue).collect(Collectors.toList()));
     }
     
+    /**
+     * 访问 {@code ShowShardingAuditors} 语法节点，构造 {@code ShowShardingAuditorsStatement}、{@code FromDatabaseSegment}.
+     */
     @Override
     public ASTNode visitShowShardingAuditors(final ShowShardingAuditorsContext ctx) {
         return new ShowShardingAuditorsStatement(null == ctx.databaseName() ? null : new FromDatabaseSegment(ctx.FROM().getSymbol().getStartIndex(), (DatabaseSegment) visit(ctx.databaseName())));
     }
     
+    /**
+     * 访问 {@code ShowDefaultShardingStrategy} 语法节点，构造 {@code ShowDefaultShardingStrategyStatement}、{@code FromDatabaseSegment}.
+     */
     @Override
     public ASTNode visitShowDefaultShardingStrategy(final ShowDefaultShardingStrategyContext ctx) {
         return new ShowDefaultShardingStrategyStatement(null == ctx.databaseName()
@@ -442,57 +591,93 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
                 : new FromDatabaseSegment(ctx.FROM().getSymbol().getStartIndex(), (DatabaseSegment) visit(ctx.databaseName())));
     }
     
+    /**
+     * 访问 {@code ShowUnusedShardingAlgorithms} 语法节点，构造 {@code ShowUnusedShardingAlgorithmsStatement}、{@code FromDatabaseSegment}.
+     */
     @Override
     public ASTNode visitShowUnusedShardingAlgorithms(final ShowUnusedShardingAlgorithmsContext ctx) {
         return new ShowUnusedShardingAlgorithmsStatement(
                 null == ctx.databaseName() ? null : new FromDatabaseSegment(ctx.FROM().getSymbol().getStartIndex(), (DatabaseSegment) visit(ctx.databaseName())));
     }
     
+    /**
+     * 构建分片列.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code String} 类型的结果
+     */
     private String buildShardingColumn(final AutoShardingColumnDefinitionContext ctx) {
         return null == ctx.shardingColumn() ? null : IdentifierValueUtils.getValue(ctx.shardingColumn().columnName());
     }
     
+    /**
+     * 构建分片列.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code String} 类型的结果
+     */
     private String buildShardingColumn(final ShardingColumnDefinitionContext ctx) {
         String result = Optional.ofNullable(ctx.shardingColumn()).map(optional -> IdentifierValueUtils.getValue(optional.columnName()))
                 .orElseGet(() -> ctx.shardingColumns().columnName().stream().map(IdentifierValueUtils::getValue).collect(Collectors.joining(",")));
         return result.isEmpty() ? null : result;
     }
     
+    /**
+     * 访问 {@code ShowUnusedShardingKeyGenerators} 语法节点，构造 {@code ShowUnusedShardingKeyGeneratorsStatement}、{@code FromDatabaseSegment}.
+     */
     @Override
     public ASTNode visitShowUnusedShardingKeyGenerators(final ShowUnusedShardingKeyGeneratorsContext ctx) {
         return new ShowUnusedShardingKeyGeneratorsStatement(
                 null == ctx.databaseName() ? null : new FromDatabaseSegment(ctx.FROM().getSymbol().getStartIndex(), (DatabaseSegment) visit(ctx.databaseName())));
     }
     
+    /**
+     * 访问 {@code ShowUnusedShardingAuditors} 语法节点，构造 {@code ShowUnusedShardingAuditorsStatement}、{@code FromDatabaseSegment}.
+     */
     @Override
     public ASTNode visitShowUnusedShardingAuditors(final ShowUnusedShardingAuditorsContext ctx) {
         return new ShowUnusedShardingAuditorsStatement(
                 null == ctx.databaseName() ? null : new FromDatabaseSegment(ctx.FROM().getSymbol().getStartIndex(), (DatabaseSegment) visit(ctx.databaseName())));
     }
     
+    /**
+     * 访问 {@code ShowShardingTableRulesUsedAlgorithm} 语法节点，构造 {@code ShowShardingTableRulesUsedAlgorithmStatement}、{@code FromDatabaseSegment}.
+     */
     @Override
     public ASTNode visitShowShardingTableRulesUsedAlgorithm(final ShowShardingTableRulesUsedAlgorithmContext ctx) {
         return new ShowShardingTableRulesUsedAlgorithmStatement(IdentifierValueUtils.getValue(ctx.shardingAlgorithmName()),
                 null == ctx.databaseName() ? null : new FromDatabaseSegment(ctx.FROM().getSymbol().getStartIndex(), (DatabaseSegment) visit(ctx.databaseName())));
     }
     
+    /**
+     * 访问 {@code ShowShardingTableRulesUsedKeyGenerator} 语法节点，构造 {@code ShowShardingTableRulesUsedKeyGeneratorStatement}、{@code FromDatabaseSegment}.
+     */
     @Override
     public ASTNode visitShowShardingTableRulesUsedKeyGenerator(final ShowShardingTableRulesUsedKeyGeneratorContext ctx) {
         return new ShowShardingTableRulesUsedKeyGeneratorStatement(IdentifierValueUtils.getValue(ctx.keyGeneratorName()),
                 null == ctx.databaseName() ? null : new FromDatabaseSegment(ctx.FROM().getSymbol().getStartIndex(), (DatabaseSegment) visit(ctx.databaseName())));
     }
     
+    /**
+     * 访问 {@code ShowShardingTableRulesUsedAuditor} 语法节点，构造 {@code ShowShardingTableRulesUsedAuditorStatement}、{@code FromDatabaseSegment}.
+     */
     @Override
     public ASTNode visitShowShardingTableRulesUsedAuditor(final ShowShardingTableRulesUsedAuditorContext ctx) {
         return new ShowShardingTableRulesUsedAuditorStatement(IdentifierValueUtils.getValue(ctx.auditorName()),
                 null == ctx.databaseName() ? null : new FromDatabaseSegment(ctx.FROM().getSymbol().getStartIndex(), (DatabaseSegment) visit(ctx.databaseName())));
     }
     
+    /**
+     * 访问 {@code CountShardingRule} 语法节点，构造 {@code CountRuleStatement}、{@code FromDatabaseSegment}.
+     */
     @Override
     public ASTNode visitCountShardingRule(final CountShardingRuleContext ctx) {
         return new CountRuleStatement(null == ctx.databaseName() ? null : new FromDatabaseSegment(ctx.FROM().getSymbol().getStartIndex(), (DatabaseSegment) visit(ctx.databaseName())), "SHARDING");
     }
     
+    /**
+     * 访问 {@code ShowShardingAlgorithmPlugins} 语法节点，构造 {@code ShowPluginsStatement}.
+     */
     @Override
     public ASTNode visitShowShardingAlgorithmPlugins(final ShowShardingAlgorithmPluginsContext ctx) {
         return new ShowPluginsStatement("SHARDING_ALGORITHM");

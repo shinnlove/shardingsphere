@@ -22,11 +22,13 @@ import org.apache.shardingsphere.infra.rewrite.sql.token.common.pojo.SQLToken;
 import org.apache.shardingsphere.infra.rewrite.sql.token.common.pojo.Substitutable;
 
 /**
+ * 由 {@link org.apache.shardingsphere.encrypt.rewrite.token.generator.ddl.EncryptAlterTableTokenGenerator#createAddColumnClauseCloseToken} 构造。调用方可通过 {@link SQLToken} 的契约使用该实现。
  * Column token for encrypt.
  */
 @Getter
 public final class EncryptColumnToken extends SQLToken implements Substitutable {
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     private final String columnName;
@@ -39,6 +41,15 @@ public final class EncryptColumnToken extends SQLToken implements Substitutable 
         this(startIndex, stopIndex, columnName, dataType, false);
     }
     
+    /**
+     * 构造时同时保存片段结束位置与列名.
+     *
+     * @param startIndex 片段起始位置
+     * @param stopIndex 片段结束位置
+     * @param columnName 列名
+     * @param dataType 数据类型
+     * @param lastColumn last column
+     */
     public EncryptColumnToken(final int startIndex, final int stopIndex, final String columnName, final String dataType, final boolean lastColumn) {
         super(startIndex);
         this.stopIndex = stopIndex;

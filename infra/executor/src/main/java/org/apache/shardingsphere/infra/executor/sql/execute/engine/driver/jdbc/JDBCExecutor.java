@@ -28,6 +28,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
+ * 将已准备的 JDBC 执行组交给 ExecutorEngine，通过回调执行每个物理任务。连接上下文参与决定是否串行。
  * JDBC executor.
  */
 @RequiredArgsConstructor
@@ -35,30 +36,33 @@ public final class JDBCExecutor {
     
     private final ExecutorEngine executorEngine;
     
+    /** 连接级上下文.  */
     private final ConnectionContext connectionContext;
     
     /**
+     * 将分组交给 ExecutorEngine。连接上下文显示已开始分布式事务时，传入串行执行标志。
      * Execute.
      *
-     * @param executionGroupContext execution group context
-     * @param callback JDBC execute callback
+     * @param executionGroupContext 执行分组上下文 (execution group context)
+     * @param callback 执行回调 (JDBC execute callback)
      * @param <T> class type of return value
      * @return execute result
-     * @throws SQLException SQL exception
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求 (SQL exception)
      */
     public <T> List<T> execute(final ExecutionGroupContext<JDBCExecutionUnit> executionGroupContext, final JDBCExecutorCallback<T> callback) throws SQLException {
         return execute(executionGroupContext, null, callback);
     }
     
     /**
+     * 将分组交给 ExecutorEngine。连接上下文显示已开始分布式事务时，传入串行执行标志。
      * Execute.
      *
-     * @param executionGroupContext execution group context
+     * @param executionGroupContext 执行分组上下文 (execution group context)
      * @param firstCallback first JDBC execute callback
-     * @param callback JDBC execute callback
+     * @param callback 执行回调 (JDBC execute callback)
      * @param <T> class type of return value
      * @return execute result
-     * @throws SQLException SQL exception
+     * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求 (SQL exception)
      */
     public <T> List<T> execute(final ExecutionGroupContext<JDBCExecutionUnit> executionGroupContext,
                                final JDBCExecutorCallback<T> firstCallback, final JDBCExecutorCallback<T> callback) throws SQLException {

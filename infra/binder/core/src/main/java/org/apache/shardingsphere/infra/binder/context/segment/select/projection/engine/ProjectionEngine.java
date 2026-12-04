@@ -46,6 +46,7 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
+ * SQL 绑定中的{@code ProjectionEngine}，保存数据库方言类型、{@code aggregationAverageDerivedColumnCount}、{@code aggregationDistinctDerivedColumnCount}。
  * Projection engine.
  */
 @RequiredArgsConstructor
@@ -58,9 +59,10 @@ public final class ProjectionEngine {
     private int aggregationDistinctDerivedColumnCount;
     
     /**
+     * 创建投影。
      * Create projection.
      *
-     * @param projectionSegment projection segment
+     * @param projectionSegment 投影片段 (projection segment)
      * @return projection
      */
     public Optional<Projection> createProjection(final ProjectionSegment projectionSegment) {
@@ -88,16 +90,34 @@ public final class ProjectionEngine {
         return Optional.empty();
     }
     
+    /**
+     * 创建 {@link ParameterMarkerProjection} 作为返回值.
+     *
+     * @param projectionSegment 投影片段
+     * @return {@code ParameterMarkerProjection} 类型的结果
+     */
     private ParameterMarkerProjection createProjection(final ParameterMarkerExpressionSegment projectionSegment) {
         return new ParameterMarkerProjection(projectionSegment.getParameterMarkerIndex(), projectionSegment.getParameterMarkerType(), projectionSegment.getAlias().orElse(null));
     }
     
+    /**
+     * 创建投影.构造过程使用 {@link SubqueryProjection}.
+     *
+     * @param projectionSegment 投影片段
+     * @return {@code SubqueryProjection} 类型的结果
+     */
     private SubqueryProjection createProjection(final SubqueryProjectionSegment projectionSegment) {
         Projection subqueryProjection = createProjection(projectionSegment.getSubquery().getSelect().getProjections().getProjections().iterator().next())
                 .orElseThrow(() -> new IllegalArgumentException("Subquery projection must have at least one projection column."));
         return new SubqueryProjection(projectionSegment, subqueryProjection, projectionSegment.getAlias().orElse(null), databaseType);
     }
     
+    /**
+     * 创建投影.构造过程使用 {@link ShorthandProjection}.
+     *
+     * @param projectionSegment 投影片段
+     * @return {@code ShorthandProjection} 类型的结果
+     */
     private ShorthandProjection createProjection(final ShorthandProjectionSegment projectionSegment) {
         IdentifierValue owner = projectionSegment.getOwner().map(OwnerSegment::getIdentifier).orElse(null);
         Collection<Projection> projections = new ArrayList<>(projectionSegment.getActualProjectionSegments().size());
@@ -105,6 +125,12 @@ public final class ProjectionEngine {
         return new ShorthandProjection(owner, projections);
     }
     
+    /**
+     * 创建投影.构造过程使用 {@link ColumnProjection}.
+     *
+     * @param projectionSegment 投影片段
+     * @return {@code ColumnProjection} 类型的结果
+     */
     private ColumnProjection createProjection(final ColumnProjectionSegment projectionSegment) {
         IdentifierValue owner = projectionSegment.getColumn().getOwner().isPresent() ? projectionSegment.getColumn().getOwner().get().getIdentifier() : null;
         IdentifierValue alias = projectionSegment.getAliasName().isPresent() ? projectionSegment.getAlias().orElse(null) : null;
@@ -112,10 +138,22 @@ public final class ProjectionEngine {
                 projectionSegment.getColumn().getRightParentheses().orElse(null), projectionSegment.getColumn().getColumnBoundInfo(), true);
     }
     
+    /**
+     * 创建 {@link ExpressionProjection} 作为返回值.
+     *
+     * @param projectionSegment 投影片段
+     * @return {@code ExpressionProjection} 类型的结果
+     */
     private ExpressionProjection createProjection(final ExpressionProjectionSegment projectionSegment) {
         return new ExpressionProjection(projectionSegment, projectionSegment.getAlias().orElse(null), databaseType);
     }
     
+    /**
+     * 创建投影.构造过程使用 {@link IdentifierValue}.
+     *
+     * @param projectionSegment 投影片段
+     * @return 结果
+     */
     private Projection createProjection(final AggregationDistinctProjectionSegment projectionSegment) {
         if (projectionSegment.getWindow().isPresent()) {
             return createExpressionProjection(projectionSegment);
@@ -131,6 +169,12 @@ public final class ProjectionEngine {
         return result;
     }
     
+    /**
+     * 创建投影.构造过程使用 {@link AggregationProjection}.
+     *
+     * @param projectionSegment 投影片段
+     * @return 结果
+     */
     private Projection createProjection(final AggregationProjectionSegment projectionSegment) {
         if (projectionSegment.getWindow().isPresent()) {
             return createExpressionProjection(projectionSegment);
@@ -145,12 +189,23 @@ public final class ProjectionEngine {
         return result;
     }
     
+    /**
+     * 创建表达式投影.构造过程使用 {@link ExpressionProjectionSegment}.
+     *
+     * @param projectionSegment 投影片段
+     * @return {@code ExpressionProjection} 类型的结果
+     */
     private ExpressionProjection createExpressionProjection(final AggregationProjectionSegment projectionSegment) {
         ExpressionProjectionSegment expressionSegment =
                 new ExpressionProjectionSegment(projectionSegment.getStartIndex(), projectionSegment.getStopIndex(), projectionSegment.getExpression(), projectionSegment);
         return new ExpressionProjection(expressionSegment, projectionSegment.getAlias().orElse(null), databaseType);
     }
     
+    /**
+     * 处理 {@code appendAverageDistinctDerivedProjection} 时使用 {@link AggregationProjectionSegment}、{@link AggregationDistinctProjection}.
+     *
+     * @param averageDistinctProjection average distinct projection
+     */
     private void appendAverageDistinctDerivedProjection(final AggregationDistinctProjection averageDistinctProjection) {
         String distinctInnerExpression = averageDistinctProjection.getDistinctInnerExpression();
         String countAlias = DerivedColumn.AVG_COUNT_ALIAS.getDerivedColumnAlias(aggregationAverageDerivedColumnCount);
@@ -167,6 +222,11 @@ public final class ProjectionEngine {
         aggregationAverageDerivedColumnCount++;
     }
     
+    /**
+     * 处理 {@code appendAverageDerivedProjection} 时使用 {@link AggregationProjectionSegment}、{@link AggregationProjection}.
+     *
+     * @param averageProjection average projection
+     */
     private void appendAverageDerivedProjection(final AggregationProjection averageProjection) {
         String countAlias = DerivedColumn.AVG_COUNT_ALIAS.getDerivedColumnAlias(aggregationAverageDerivedColumnCount);
         String innerExpression = averageProjection.getExpression().substring(averageProjection.getExpression().indexOf(Paren.PARENTHESES.getLeftParen()));

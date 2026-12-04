@@ -26,6 +26,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
+ * 处理 YAML 表示和配置对象之间的映射。
  * YAML data source configuration swapper.
  */
 public final class YamlDataSourceConfigurationSwapper {
@@ -35,6 +36,7 @@ public final class YamlDataSourceConfigurationSwapper {
     private static final String CUSTOM_POOL_PROPS_KEY = "customPoolProps";
     
     /**
+     * 取得数据源连接池属性集合映射。
      * Get data source pool properties.
      *
      * @param yamlRootConfig YAML root configuration
@@ -45,6 +47,7 @@ public final class YamlDataSourceConfigurationSwapper {
     }
     
     /**
+     * 取得数据源连接池属性集合映射。
      * Get data source pool properties.
      *
      * @param yamlDataSourceConfigs YAML data source configurations
@@ -57,9 +60,10 @@ public final class YamlDataSourceConfigurationSwapper {
     }
     
     /**
+     * 处理 {@code swapToDataSourcePoolProperties} 时使用 {@link DataSourcePoolProperties}。
      * Swap to data source pool properties.
      *
-     * @param yamlConfig YAML configurations
+     * @param yamlConfig YAML 配置对象 (YAML configurations)
      * @return data source pool properties
      */
     public DataSourcePoolProperties swapToDataSourcePoolProperties(final Map<String, Object> yamlConfig) {
@@ -67,6 +71,12 @@ public final class YamlDataSourceConfigurationSwapper {
         return new DataSourcePoolProperties(yamlConfig.get(DATA_SOURCE_CLASS_NAME_KEY).toString(), getProperties(yamlConfig));
     }
     
+    /**
+     * 取得属性集合.
+     *
+     * @param yamlConfig YAML 配置对象
+     * @return 属性集合
+     */
     @SuppressWarnings({"rawtypes", "unchecked"})
     private Map<String, Object> getProperties(final Map<String, Object> yamlConfig) {
         Map<String, Object> result = new HashMap<>(yamlConfig);

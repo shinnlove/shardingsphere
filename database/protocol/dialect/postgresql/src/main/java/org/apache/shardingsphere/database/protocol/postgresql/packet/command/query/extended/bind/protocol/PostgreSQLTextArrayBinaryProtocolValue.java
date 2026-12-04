@@ -32,6 +32,7 @@ import java.util.Iterator;
 import java.util.LinkedList;
 
 /**
+ * 由 {@link PostgreSQLBinaryProtocolValueFactory#setStringArrayBinaryProtocolValue} 构造。调用方可通过 {@link PostgreSQLBinaryProtocolValue} 的契约使用该实现。
  * Binary protocol value for text array for PostgreSQL.
  */
 @Slf4j
@@ -41,11 +42,21 @@ public final class PostgreSQLTextArrayBinaryProtocolValue implements PostgreSQLB
     
     private static final int NULL_ELEMENT_LENGTH = -1;
     
+    /**
+     * 取得列长度.
+     *
+     * @see PostgreSQLBinaryProtocolValue#getColumnLength
+     */
     @Override
     public int getColumnLength(final PostgreSQLPacketPayload payload, final Object value) {
         throw new UnsupportedSQLOperationException("PostgreSQLTextArrayBinaryProtocolValue.getColumnLength()");
     }
     
+    /**
+     * 从协议负载解码当前值.
+     *
+     * @see PostgreSQLBinaryProtocolValue#read
+     */
     @Override
     public Object read(final PostgreSQLPacketPayload payload, final int parameterValueLength) {
         if (ARRAY_HEADER_LENGTH == parameterValueLength) {
@@ -58,6 +69,13 @@ public final class PostgreSQLTextArrayBinaryProtocolValue implements PostgreSQLB
         return getTextArray(extractArrayElements(dataBytes));
     }
     
+    /**
+     * 异常分支抛出 {@code SQLWrapperException}.
+     *
+     * @param elements elements
+     * @return {@code Object} 类型的结果
+     * @throws SQLWrapperException 命中方法体中的异常分支
+     */
     private Object getTextArray(final Collection<String> elements) {
         try {
             PGobject result = new PGobject();
@@ -69,6 +87,12 @@ public final class PostgreSQLTextArrayBinaryProtocolValue implements PostgreSQLB
         }
     }
     
+    /**
+     * 为 {@link #getTextArray} 计算所需结果，返回路径使用 {@code sb.toString()}.
+     *
+     * @param elements elements
+     * @return {@code String} 类型的结果
+     */
     private String getArrayString(final Collection<String> elements) {
         StringBuilder sb = new StringBuilder();
         sb.append("{");
@@ -92,6 +116,12 @@ public final class PostgreSQLTextArrayBinaryProtocolValue implements PostgreSQLB
         return value.replace("\\", "\\\\").replace("\"", "\\\"");
     }
     
+    /**
+     * 上层入口见 {@link #read}.
+     *
+     * @param data 待转换的数据
+     * @return 结果
+     */
     private Collection<String> extractArrayElements(final byte[] data) {
         ByteBuffer buffer = ByteBuffer.wrap(data);
         Collection<String> result = new LinkedList<>();
@@ -112,6 +142,11 @@ public final class PostgreSQLTextArrayBinaryProtocolValue implements PostgreSQLB
         return result;
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see PostgreSQLBinaryProtocolValue#write
+     */
     @Override
     public void write(final PostgreSQLPacketPayload payload, final Object value) {
         throw new UnsupportedSQLOperationException("PostgreSQLTextArrayBinaryProtocolValue.write()");

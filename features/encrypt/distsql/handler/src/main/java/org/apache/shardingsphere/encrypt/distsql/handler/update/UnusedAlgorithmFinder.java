@@ -26,6 +26,7 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #findUnusedEncryptor} 可进入列加密的处理逻辑。
  * Unused algorithm finder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

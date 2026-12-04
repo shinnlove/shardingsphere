@@ -26,12 +26,18 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mode.manager.standalone.StandaloneContextManagerBuilder#build} 创建，用于在该次处理过程中传递上下文。
  * Standalone lock context.
  */
 public final class StandaloneExclusiveOperatorContext implements ExclusiveOperatorContext {
     
     private final Set<String> exclusiveOperationKeys = ConcurrentHashMap.newKeySet();
     
+    /**
+     * 处理 {@code start}，将结果作为 {@code Optional<ExclusiveLockHandle>} 交还调用方.
+     *
+     * @see ExclusiveOperatorContext#start
+     */
     @Override
     public Optional<ExclusiveLockHandle> start(final String operationKey, final long timeoutMillis) {
         return new RetryExecutor(timeoutMillis, 50L).execute(arg -> exclusiveOperationKeys.add(operationKey), null)

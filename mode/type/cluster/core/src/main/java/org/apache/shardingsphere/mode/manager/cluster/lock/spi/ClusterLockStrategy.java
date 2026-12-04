@@ -22,6 +22,7 @@ import org.apache.shardingsphere.infra.spi.type.typed.TypedSPI;
 import org.apache.shardingsphere.mode.manager.ContextManager;
 
 /**
+ * 继承 {@link TypedSPI}，声明更具体的接口契约。
  * Cluster lock strategy.
  */
 @SingletonSPI

@@ -34,6 +34,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 由 {@link WorkflowApplyOutcome#createResponse} 构造。
  * Builds workflow apply response payloads.
  */
 public final class WorkflowApplyResponseBuilder {
@@ -41,11 +42,12 @@ public final class WorkflowApplyResponseBuilder {
     private static final String STATUS_PREVIEW = "preview";
     
     /**
+     * 由 {@link #buildFailureResponse} 和 {@link #buildPreviewResponse} 复用该处理步骤。
      * Build workflow apply response payload.
      *
-     * @param snapshot workflow snapshot
-     * @param status workflow status
-     * @param executionMode execution mode
+     * @param snapshot 快照 (workflow snapshot)
+     * @param status 状态 (workflow status)
+     * @param executionMode 执行模式 (execution mode)
      * @param issues workflow issues
      * @param stepResults step results
      * @param manualArtifactPackage manual artifact package
@@ -108,6 +110,13 @@ public final class WorkflowApplyResponseBuilder {
         return result;
     }
     
+    /**
+     * 满足 {@code WorkflowLifecycle.EXECUTION_MODE_PREVIEW.equals(executionMode)}时返回 {@code MCPResponseMode.PREVIEW}.
+     *
+     * @param status 状态
+     * @param executionMode 执行模式
+     * @return {@code String} 类型的结果
+     */
     private String resolveResponseMode(final String status, final String executionMode) {
         if (WorkflowLifecycle.EXECUTION_MODE_PREVIEW.equals(executionMode)) {
             return MCPResponseMode.PREVIEW;
@@ -118,6 +127,16 @@ public final class WorkflowApplyResponseBuilder {
         return WorkflowLifecycle.STATUS_COMPLETED.equals(status) ? MCPResponseMode.EXECUTED : MCPResponseMode.TERMINAL;
     }
     
+    /**
+     * 上层入口见 {@link #build}.
+     *
+     * @param planId plan id
+     * @param status 状态
+     * @param executionMode 执行模式
+     * @param issues issues
+     * @param stepResults step results
+     * @return {@code String} 类型的结果
+     */
     private String createSummary(final String planId, final String status, final String executionMode, final Collection<Map<String, Object>> issues,
                                  final Collection<Map<String, Object>> stepResults) {
         if (WorkflowLifecycle.EXECUTION_MODE_PREVIEW.equals(executionMode)) {
@@ -149,6 +168,13 @@ public final class WorkflowApplyResponseBuilder {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #buildPreviewResponse}.
+     *
+     * @param applyExecutionMode 应用执行模式
+     * @param previewArtifacts preview artifacts
+     * @return 结果
+     */
     private Map<String, Object> createPreviewReviewFocus(final String applyExecutionMode, final List<Map<String, Object>> previewArtifacts) {
         Map<String, Object> result = new LinkedHashMap<>(5, 1F);
         result.put("artifact_categories", previewArtifacts.stream().map(each -> (String) each.get("artifact_type")).distinct().toList());
@@ -162,6 +188,12 @@ public final class WorkflowApplyResponseBuilder {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #buildPreviewResponse}.
+     *
+     * @param previewArtifacts preview artifacts
+     * @return {@code String} 类型的结果
+     */
     private String createReviewSummary(final List<Map<String, Object>> previewArtifacts) {
         if (previewArtifacts.isEmpty()) {
             return "Previewed 0 workflow artifacts. Nothing has been applied.";
@@ -178,6 +210,14 @@ public final class WorkflowApplyResponseBuilder {
         return Map.of(WorkflowFieldNames.PLAN_ID, "server_generated", WorkflowFieldNames.EXECUTION_MODE, "server_defaulted");
     }
     
+    /**
+     * 上层入口见 {@link #buildPreviewResponse}.
+     *
+     * @param snapshot 快照
+     * @param applyExecutionMode 应用执行模式
+     * @param previewArtifacts preview artifacts
+     * @return 结果集合，元素类型为 {@code Map<String,Object>}
+     */
     private List<Map<String, Object>> createPreviewNextActions(final WorkflowContextSnapshot snapshot, final String applyExecutionMode,
                                                                final List<Map<String, Object>> previewArtifacts) {
         if (previewArtifacts.isEmpty()) {
@@ -200,10 +240,24 @@ public final class WorkflowApplyResponseBuilder {
                 : "Confirm the preview_artifacts.approval_step values to approve before execution.";
     }
     
+    /**
+     * 创建执行参数列表.
+     *
+     * @param snapshot 快照
+     * @param executionMode 执行模式
+     * @return 按键组织的结果映射
+     */
     private Map<String, Object> createExecutionArguments(final WorkflowContextSnapshot snapshot, final String executionMode) {
         return Map.of(WorkflowFieldNames.PLAN_ID, snapshot.getPlanId(), WorkflowFieldNames.EXECUTION_MODE, executionMode);
     }
     
+    /**
+     * 上层入口见 {@link #build}.
+     *
+     * @param planId plan id
+     * @param manualArtifactPackage manual artifact package
+     * @return 结果
+     */
     private Map<String, Object> createManualArtifactSummary(final String planId, final Map<String, Object> manualArtifactPackage) {
         int distSqlArtifactCount = getCollectionSize(manualArtifactPackage, WorkflowArtifactPayloadUtils.PAYLOAD_KEY_DISTSQL_ARTIFACTS);
         Map<String, Object> result = new LinkedHashMap<>(7, 1F);
@@ -218,6 +272,13 @@ public final class WorkflowApplyResponseBuilder {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #createManualArtifactSummary}.
+     *
+     * @param payload 协议负载
+     * @param key 键
+     * @return {@code int} 类型的结果
+     */
     private int getCollectionSize(final Map<String, Object> payload, final String key) {
         Object value = payload.get(key);
         return value instanceof Collection ? ((Collection<?>) value).size() : 0;

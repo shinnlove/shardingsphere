@@ -24,6 +24,7 @@ import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Supplier;
 
 /**
+ * MCP 服务中的{@code MCPSessionExecutionCoordinator}，保存{@code sessionManager}。
  * MCP session execution coordinator.
  */
 @RequiredArgsConstructor
@@ -51,9 +52,10 @@ public final class MCPSessionExecutionCoordinator {
     }
     
     /**
+     * {@code executionLock}为空时提前结束本次处理。
      * Close one session.
      *
-     * @param sessionId session id
+     * @param sessionId 会话标识 (session id)
      */
     public void closeSession(final String sessionId) {
         ReentrantLock executionLock = sessionManager.findExecutionLock(sessionId);
@@ -79,6 +81,13 @@ public final class MCPSessionExecutionCoordinator {
         }
     }
     
+    /**
+     * 最终按 {@code executionLock == sessionManager.findExecutionLock(sessionId)} 判断.
+     *
+     * @param sessionId 会话标识
+     * @param executionLock 执行锁
+     * @return 条件满足时返回 true
+     */
     private boolean isCurrentExecutionLock(final String sessionId, final ReentrantLock executionLock) {
         return executionLock == sessionManager.findExecutionLock(sessionId);
     }

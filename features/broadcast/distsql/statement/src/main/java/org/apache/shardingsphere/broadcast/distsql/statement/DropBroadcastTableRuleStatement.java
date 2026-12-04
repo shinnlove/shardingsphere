@@ -23,6 +23,7 @@ import org.apache.shardingsphere.distsql.statement.type.rdl.rule.database.type.D
 import java.util.Collection;
 
 /**
+ * 广播表中的{@code DropBroadcastTableRuleStatement}，保存{@code tables}。
  * Drop broadcast table rule statement.
  */
 @Getter

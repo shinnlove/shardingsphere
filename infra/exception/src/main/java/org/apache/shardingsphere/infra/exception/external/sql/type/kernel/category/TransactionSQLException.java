@@ -21,6 +21,7 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.SQLState;
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.KernelSQLException;
 
 /**
+ * 报告 {@code TransactionSQL} 错误。
  * Transaction SQL exception.
  */
 public abstract class TransactionSQLException extends KernelSQLException {
@@ -29,10 +30,27 @@ public abstract class TransactionSQLException extends KernelSQLException {
     
     private static final int KERNEL_CODE = 4;
     
+    /**
+     * 把SQL 状态码传给 {@code KernelSQLException}，使捕获方可读取这次失败的信息.
+     *
+     * @param sqlState SQL状态
+     * @param errorCode 错误编码
+     * @param reason reason
+     * @param messageArgs message args
+     */
     protected TransactionSQLException(final SQLState sqlState, final int errorCode, final String reason, final Object... messageArgs) {
         super(sqlState, KERNEL_CODE, errorCode, reason, messageArgs);
     }
     
+    /**
+     * 把SQL 状态码传给 {@code KernelSQLException}，使捕获方可读取这次失败的信息.
+     *
+     * @param sqlState SQL状态
+     * @param errorCode 错误编码
+     * @param cause cause
+     * @param reason reason
+     * @param messageArgs message args
+     */
     protected TransactionSQLException(final SQLState sqlState, final int errorCode, final Exception cause, final String reason, final Object... messageArgs) {
         super(sqlState, KERNEL_CODE, errorCode, cause, reason, messageArgs);
     }

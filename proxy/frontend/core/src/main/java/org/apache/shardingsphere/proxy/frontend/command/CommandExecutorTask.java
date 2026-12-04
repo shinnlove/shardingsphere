@@ -47,6 +47,7 @@ import java.util.Collections;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.frontend.state.impl.OKProxyState#execute} 构造。
  * Command executor task.
  */
 @RequiredArgsConstructor
@@ -55,6 +56,7 @@ public final class CommandExecutorTask implements Runnable {
     
     private final DatabaseProtocolFrontendEngine databaseProtocolFrontendEngine;
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
     private final ChannelHandlerContext context;
@@ -90,11 +92,22 @@ public final class CommandExecutorTask implements Runnable {
         }
     }
     
+    /**
+     * 上层入口见 {@link #run}.
+     */
     private void fillLogMDC() {
         MDC.put(LogMDCConstants.DATABASE_KEY, connectionSession.getUsedDatabaseName());
         MDC.put(LogMDCConstants.USER_KEY, connectionSession.getConnectionContext().getGrantee().toString());
     }
     
+    /**
+     * 为 {@link #run} 计算所需结果，返回路径使用 {@code doExecuteCommand(context, commandExecuteEngine, commandExecutor)}.
+     *
+     * @param context 上下文
+     * @param payload 协议负载
+     * @return 条件满足时返回 true
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private boolean executeCommand(final ChannelHandlerContext context, final PacketPayload payload) throws SQLException {
         CommandExecuteEngine commandExecuteEngine = databaseProtocolFrontendEngine.getCommandExecuteEngine();
         CommandPacketType type = commandExecuteEngine.getCommandPacketType(payload);
@@ -103,6 +116,15 @@ public final class CommandExecutorTask implements Runnable {
         return doExecuteCommand(context, commandExecuteEngine, commandExecutor);
     }
     
+    /**
+     * 上层入口见 {@link #executeCommand}.
+     *
+     * @param context 上下文
+     * @param commandExecuteEngine command execute engine
+     * @param commandExecutor command executor
+     * @return 条件满足时返回 true
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private boolean doExecuteCommand(final ChannelHandlerContext context, final CommandExecuteEngine commandExecuteEngine, final CommandExecutor commandExecutor) throws SQLException {
         boolean result;
         try {
@@ -144,6 +166,11 @@ public final class CommandExecutorTask implements Runnable {
         }
     }
     
+    /**
+     * 由 {@link #run} 和 {@link #processClosedExceptions} 复用该处理步骤.
+     *
+     * @param cause cause
+     */
     private void processException(final Exception cause) {
         if (ExpectedExceptions.isExpected(cause.getClass())) {
             log.debug("Exception occur: ", cause);
@@ -155,6 +182,12 @@ public final class CommandExecutorTask implements Runnable {
         context.flush();
     }
     
+    /**
+     * 处理 {@code finish} 时使用 {@link WriteCompleteEvent}.
+     *
+     * @param isNeedFlush is need flush
+     * @param sqlShowEnabled sql show enabled
+     */
     private void finish(final boolean isNeedFlush, final boolean sqlShowEnabled) {
         connectionSession.clearQueryContext();
         Collection<SQLException> exceptions = Collections.emptyList();
@@ -177,6 +210,11 @@ public final class CommandExecutorTask implements Runnable {
         ((ByteBuf) message).release();
     }
     
+    /**
+     * {@code exceptions}为空时提前结束本次处理.
+     *
+     * @param exceptions exceptions
+     */
     private void processClosedExceptions(final Collection<SQLException> exceptions) {
         if (exceptions.isEmpty()) {
             return;
@@ -188,6 +226,9 @@ public final class CommandExecutorTask implements Runnable {
         processException(ex);
     }
     
+    /**
+     * 将调用交给 {@code MDC.clear}.
+     */
     private void clearLogMDC() {
         MDC.clear();
     }

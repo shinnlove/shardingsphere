@@ -27,6 +27,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
+ * 从 {@link #validate} 可进入影子库的处理逻辑。
  * Column shadow value validator.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -40,10 +41,11 @@ public final class ColumnShadowValueValidator {
     }
     
     /**
+     * 将调用交给 {@code UNSUPPORTED_TYPES.forEach}。
      * Validate shadow value.
      *
-     * @param table table name
-     * @param column column name
+     * @param table 表 (table name)
+     * @param column 列 (column name)
      * @param shadowValue shadow value
      * @throws UnsupportedShadowColumnTypeException unsupported shadow column type exception
      */

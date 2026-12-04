@@ -29,12 +29,14 @@ import java.util.List;
 import java.util.Properties;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.cdc.api.CDCJobAPI#buildJobConfiguration} 构造。调用方可通过 {@link PipelineJobConfiguration} 的契约使用该实现。
  * CDC job configuration.
  */
 @RequiredArgsConstructor
 @Getter
 public final class CDCJobConfiguration implements PipelineJobConfiguration {
     
+    /** 作业标识.  */
     private final String jobId;
     
     private final String databaseName;
@@ -59,17 +61,26 @@ public final class CDCJobConfiguration implements PipelineJobConfiguration {
     
     private final int retryTimes;
     
+    /**
+     * 取 {@code jobShardingDataNodes.size} 的返回值作为本次调用结果.
+     *
+     * @see PipelineJobConfiguration#getJobShardingCount
+     */
     @Override
     public int getJobShardingCount() {
         return jobShardingDataNodes.size();
     }
     
+    /**
+     * 由 {@link org.apache.shardingsphere.data.pipeline.cdc.api.CDCJobAPI#buildJobConfiguration} 构造.
+     */
     @RequiredArgsConstructor
     @Getter
     public static class SinkConfiguration {
         
         private final CDCSinkType sinkType;
         
+        /** 配置属性.  */
         private final Properties props;
     }
 }

@@ -39,6 +39,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.encrypt.rewrite.parameter.EncryptParameterRewritersRegistry#getParameterRewriters} 构造。调用方可通过 {@link ParameterRewriter} 的契约使用该实现。
  * Insert value parameter rewriter for encrypt.
  */
 @RequiredArgsConstructor
@@ -48,12 +49,20 @@ public final class EncryptInsertValueParameterRewriter implements ParameterRewri
     
     private final ShardingSphereDatabase database;
     
+    /**
+     * 此方法实现 {@link ParameterRewriter#isNeedRewrite} 定义的契约.
+     */
     @Override
     public boolean isNeedRewrite(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext instanceof InsertStatementContext && !((InsertStatementContext) sqlStatementContext).getSqlStatement().getSetAssignment().isPresent()
                 && null == ((InsertStatementContext) sqlStatementContext).getInsertSelectContext();
     }
     
+    /**
+     * 满足 {@code !encryptTable.isPresent()}时提前结束本次处理.
+     *
+     * @see ParameterRewriter#rewrite
+     */
     @Override
     public void rewrite(final ParameterBuilder paramBuilder, final SQLStatementContext sqlStatementContext, final List<Object> params) {
         InsertStatementContext insertStatementContext = (InsertStatementContext) sqlStatementContext;
@@ -92,6 +101,14 @@ public final class EncryptInsertValueParameterRewriter implements ParameterRewri
         }
     }
     
+    /**
+     * 取得列下标.
+     *
+     * @param paramBuilder 保存参数改写结果的构建器
+     * @param insertStatementContext 插入语句上下文
+     * @param encryptLogicColumnName 加密逻辑列名
+     * @return 列下标
+     */
     private int getColumnIndex(final GroupedParameterBuilder paramBuilder, final InsertStatementContext insertStatementContext, final String encryptLogicColumnName) {
         List<String> columnNames;
         if (paramBuilder.getDerivedColumnName().isPresent()) {

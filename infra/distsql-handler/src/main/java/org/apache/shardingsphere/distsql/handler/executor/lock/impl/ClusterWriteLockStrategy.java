@@ -22,15 +22,26 @@ import org.apache.shardingsphere.mode.manager.cluster.lock.spi.ClusterLockStrate
 import org.apache.shardingsphere.mode.state.ShardingSphereState;
 
 /**
+ * 通过 {@link ClusterLockStrategy} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "WRITE"}。
  * Cluster write lock strategy.
  */
 public class ClusterWriteLockStrategy implements ClusterLockStrategy {
     
+    /**
+     * 在此实现中调用 {@code update}.
+     *
+     * @see ClusterLockStrategy#lock
+     */
     @Override
     public void lock(final ContextManager contextManager) {
         contextManager.getPersistServiceFacade().getStateService().update(ShardingSphereState.READ_ONLY);
     }
     
+    /**
+     * 此实现的类型标识为 {@code "WRITE"}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#getType
+     */
     @Override
     public String getType() {
         return "WRITE";

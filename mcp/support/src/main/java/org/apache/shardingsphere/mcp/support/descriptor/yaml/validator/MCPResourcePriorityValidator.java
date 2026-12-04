@@ -21,10 +21,14 @@ import javax.validation.ConstraintValidator;
 import javax.validation.ConstraintValidatorContext;
 
 /**
+ * 从 {@link #isValid} 可进入MCP 服务的处理逻辑。
  * MCP resource priority validator.
  */
 public final class MCPResourcePriorityValidator implements ConstraintValidator<MCPResourcePriority, Double> {
     
+    /**
+     * 值为空时返回 {@code true}.
+     */
     @Override
     public boolean isValid(final Double value, final ConstraintValidatorContext context) {
         if (null == value) {

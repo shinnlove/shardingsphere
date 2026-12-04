@@ -37,18 +37,20 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 从 {@link #loadCreatedView} 可进入运行模式与元数据治理的处理逻辑。
  * View meta data refresher loader for push down refresh.
  */
 public final class ViewMetaDataRefresherLoader {
     
     /**
+     * 处理 {@code loadCreatedView} 时使用 {@link RuleMetaData}、{@link GenericSchemaBuilderMaterial}。
      * Load created view meta data.
      *
-     * @param database database
-     * @param logicDataSourceName logic data source name
-     * @param schemaName schema name
+     * @param database 数据库 (database)
+     * @param logicDataSourceName 逻辑数据源名称 (logic data source name)
+     * @param schemaName Schema 名称 (schema name)
      * @param viewIdentifierValue view identifier value
-     * @param props configuration properties
+     * @param props 配置属性 (configuration properties)
      * @return loaded view table meta data
      * @throws SQLException SQL exception
      */
@@ -76,14 +78,15 @@ public final class ViewMetaDataRefresherLoader {
     }
     
     /**
+     * 处理 {@code loadAlteredView} 时使用 {@link RuleMetaData}、{@link GenericSchemaBuilderMaterial}。
      * Load altered view meta data.
      *
-     * @param database database
-     * @param logicDataSourceName logic data source name
-     * @param schemaName schema name
+     * @param database 数据库 (database)
+     * @param logicDataSourceName 逻辑数据源名称 (logic data source name)
+     * @param schemaName Schema 名称 (schema name)
      * @param viewIdentifierValue view identifier value
      * @param viewDefinition view definition
-     * @param props configuration properties
+     * @param props 配置属性 (configuration properties)
      * @return loaded view schema meta data
      * @throws SQLException SQL exception
      */

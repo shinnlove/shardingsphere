@@ -42,6 +42,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
+ * 数据管道中的{@code InventoryTaskSplitter}，保存数据源、{@code dumperContext}、{@code importerConfig}。
  * Inventory task splitter.
  */
 @RequiredArgsConstructor
@@ -55,9 +56,10 @@ public final class InventoryTaskSplitter {
     private final ImporterConfiguration importerConfig;
     
     /**
+     * 处理 {@code split} 时使用 {@link InventoryDumperContextSplitter}、{@link UniqueKeyInventoryDataRecordPositionCreator}。
      * Split inventory data to multi-tasks.
      *
-     * @param jobItemContext job item context
+     * @param jobItemContext 作业分片上下文 (job item context)
      * @return split inventory data task
      */
     public List<InventoryTask> split(final TransmissionJobItemContext jobItemContext) {

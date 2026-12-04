@@ -20,6 +20,7 @@ package org.apache.shardingsphere.infra.config.rule.scope;
 import org.apache.shardingsphere.infra.config.rule.RuleConfiguration;
 
 /**
+ * 继承 {@link RuleConfiguration}，声明更具体的接口契约。
  * Global rule configuration.
  */
 public interface GlobalRuleConfiguration extends RuleConfiguration {

@@ -28,6 +28,7 @@ import java.util.Collection;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.rule.checker.ShardingRuleChecker#checkBindingTableConfiguration} 构造。
  * Binding table checked configuration.
  */
 @RequiredArgsConstructor

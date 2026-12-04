@@ -35,6 +35,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
 /**
+ * 数据管道中的{@code PipelineDistributedBarrier}，保存{@code contextKey}、{@code repositoryLazyInitializer}、{@code countDownLatchHolders}。
  * Pipeline distributed barrier.
  */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
@@ -50,9 +51,10 @@ public final class PipelineDistributedBarrier {
     private final Map<String, InnerCountDownLatchHolder> countDownLatchHolders = new ConcurrentHashMap<>();
     
     /**
+     * 结果有值时返回 {@code result}。
      * Get instance.
      *
-     * @param contextKey context key
+     * @param contextKey 上下文键 (context key)
      * @return instance
      */
     public static PipelineDistributedBarrier getInstance(final PipelineContextKey contextKey) {
@@ -64,6 +66,11 @@ public final class PipelineDistributedBarrier {
         return INSTANCE_MAP.get(contextKey);
     }
     
+    /**
+     * 取 {@code repositoryLazyInitializer.get} 的返回值作为本次调用结果.
+     *
+     * @return 仓库
+     */
     @SneakyThrows(ConcurrentException.class)
     private ClusterPersistRepository getRepository() {
         return repositoryLazyInitializer.get();
@@ -161,6 +168,9 @@ public final class PipelineDistributedBarrier {
         }
     }
     
+    /**
+     * 数据管道中的{@code InnerCountDownLatchHolder}，保存{@code totalCount}、{@code countDownLatch}.
+     */
     @RequiredArgsConstructor
     private static final class InnerCountDownLatchHolder {
         
@@ -169,17 +179,34 @@ public final class PipelineDistributedBarrier {
         
         private final CountDownLatch countDownLatch = new CountDownLatch(1);
         
+        /**
+         * 取 {@code countDownLatch.await} 的返回值作为本次调用结果.
+         *
+         * @param timeout timeout
+         * @param timeUnit 时间单元
+         * @return 条件满足时返回 true
+         * @throws InterruptedException 处理过程中抛出此异常
+         */
         public boolean awaitLatchReleasing(final long timeout, final TimeUnit timeUnit) throws InterruptedException {
             return countDownLatch.await(timeout, timeUnit);
         }
         
+        /**
+         * 将调用交给 {@code countDownLatch.countDown}.
+         */
         public void releaseLatch() {
             countDownLatch.countDown();
         }
     }
     
+    /**
+     * 从 {@link #initialize} 可进入数据管道的处理逻辑.
+     */
     private class PersistRepositoryLazyInitializer extends LazyInitializer<ClusterPersistRepository> {
         
+        /**
+         * 实现中调用 {@code getRepository}.
+         */
         @Override
         protected ClusterPersistRepository initialize() {
             return (ClusterPersistRepository) PipelineContextManager.getContext(contextKey).getPersistServiceFacade().getRepository();

@@ -21,6 +21,7 @@ import org.apache.shardingsphere.database.connector.core.metadata.database.enums
 import org.apache.shardingsphere.sql.parser.statement.core.enums.OrderDirection;
 
 /**
+ * 扩展 {@link OrderByItemSegment}，提供 {@code TextOrderByItemSegment} 的专用实现。
  * Order by item segment for text.
  */
 public abstract class TextOrderByItemSegment extends OrderByItemSegment {
@@ -30,6 +31,7 @@ public abstract class TextOrderByItemSegment extends OrderByItemSegment {
     }
     
     /**
+     * 取得文本。
      * Get text.
      *
      * @return text

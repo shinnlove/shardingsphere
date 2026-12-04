@@ -39,10 +39,14 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
+ * 通过 {@link RuleConfigurationToDistSQLConverter} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code ShardingRuleConfiguration.class}。
  * Sharding rule configuration to DistSQL converter.
  */
 public final class ShardingRuleConfigurationToDistSQLConverter implements RuleConfigurationToDistSQLConverter<ShardingRuleConfiguration> {
     
+    /**
+     * 此方法实现 {@link RuleConfigurationToDistSQLConverter#convert} 定义的契约.
+     */
     @Override
     public String convert(final ShardingRuleConfiguration ruleConfig) {
         if (ruleConfig.getTables().isEmpty() && ruleConfig.getAutoTables().isEmpty()) {
@@ -61,6 +65,12 @@ public final class ShardingRuleConfigurationToDistSQLConverter implements RuleCo
         return result.toString();
     }
     
+    /**
+     * 转换逻辑表的分片拓扑规则集合.
+     *
+     * @param ruleConfig 规则配置
+     * @return {@code String} 类型的结果
+     */
     private String convertShardingTableRules(final ShardingRuleConfiguration ruleConfig) {
         StringBuilder result = new StringBuilder();
         result.append(ShardingConvertDistSQLConstants.CREATE_SHARDING_TABLE_RULE).append(convertTableRules(ruleConfig));
@@ -71,6 +81,12 @@ public final class ShardingRuleConfigurationToDistSQLConverter implements RuleCo
         return result.toString();
     }
     
+    /**
+     * 转换表规则集合.
+     *
+     * @param ruleConfig 规则配置
+     * @return {@code String} 类型的结果
+     */
     private String convertTableRules(final ShardingRuleConfiguration ruleConfig) {
         if (ruleConfig.getTables().isEmpty()) {
             return "";
@@ -80,6 +96,13 @@ public final class ShardingRuleConfigurationToDistSQLConverter implements RuleCo
                 .collect(Collectors.joining(DistSQLConstants.COMMA));
     }
     
+    /**
+     * 转换表策略.
+     *
+     * @param tableRuleConfig 表规则配置
+     * @param ruleConfig 规则配置
+     * @return {@code String} 类型的结果
+     */
     private String convertTableStrategy(final ShardingTableRuleConfiguration tableRuleConfig, final ShardingRuleConfiguration ruleConfig) {
         return convertShardingStrategy(tableRuleConfig.getDatabaseShardingStrategy(), ShardingConvertDistSQLConstants.DATABASE_STRATEGY, ruleConfig.getShardingAlgorithms())
                 + convertShardingStrategy(tableRuleConfig.getTableShardingStrategy(), ShardingConvertDistSQLConstants.TABLE_STRATEGY, ruleConfig.getShardingAlgorithms())
@@ -87,6 +110,12 @@ public final class ShardingRuleConfigurationToDistSQLConverter implements RuleCo
                 + convertAuditStrategy(ruleConfig.getAuditors(), null == tableRuleConfig.getAuditStrategy() ? ruleConfig.getDefaultAuditStrategy() : tableRuleConfig.getAuditStrategy());
     }
     
+    /**
+     * 转换自动表规则集合.
+     *
+     * @param ruleConfig 规则配置
+     * @return {@code String} 类型的结果
+     */
     private String convertAutoTableRules(final ShardingRuleConfiguration ruleConfig) {
         if (ruleConfig.getAutoTables().isEmpty()) {
             return "";
@@ -96,6 +125,13 @@ public final class ShardingRuleConfigurationToDistSQLConverter implements RuleCo
                 .collect(Collectors.joining(DistSQLConstants.COMMA));
     }
     
+    /**
+     * 转换自动表策略.
+     *
+     * @param autoTableRuleConfig 自动表规则配置
+     * @param ruleConfig 规则配置
+     * @return {@code String} 类型的结果
+     */
     private String convertAutoTableStrategy(final ShardingAutoTableRuleConfiguration autoTableRuleConfig, final ShardingRuleConfiguration ruleConfig) {
         StringBuilder result = new StringBuilder();
         StandardShardingStrategyConfiguration strategyConfig = (StandardShardingStrategyConfiguration) autoTableRuleConfig.getShardingStrategy();
@@ -107,6 +143,13 @@ public final class ShardingRuleConfigurationToDistSQLConverter implements RuleCo
         return result.toString();
     }
     
+    /**
+     * 由 {@link #convertTableStrategy} 和 {@link #convertAutoTableStrategy} 复用该处理步骤.
+     *
+     * @param keyGenerators 主键生成器
+     * @param keyGenerateStrategyConfig key generate strategy config
+     * @return {@code String} 类型的结果
+     */
     private String convertKeyGenerateStrategy(final Map<String, AlgorithmConfiguration> keyGenerators, final KeyGenerateStrategyConfiguration keyGenerateStrategyConfig) {
         if (null == keyGenerateStrategyConfig) {
             return "";
@@ -118,21 +161,46 @@ public final class ShardingRuleConfigurationToDistSQLConverter implements RuleCo
         return result.toString();
     }
     
+    /**
+     * 由 {@link #convertTableStrategy} 和 {@link #convertAutoTableStrategy} 复用该处理步骤.
+     *
+     * @param ruleConfig 规则配置
+     * @param logicTable 逻辑表
+     * @return {@code KeyGenerateStrategyConfiguration} 类型的结果
+     */
     private KeyGenerateStrategyConfiguration getKeyGenerateStrategyConfiguration(final ShardingRuleConfiguration ruleConfig, final String logicTable) {
         return ruleConfig.getKeyGenerateStrategies().values().stream().filter(ColumnKeyGenerateStrategiesRuleConfiguration.class::isInstance)
                 .map(ColumnKeyGenerateStrategiesRuleConfiguration.class::cast).filter(each -> logicTable.equalsIgnoreCase(each.getLogicTable())).findFirst()
                 .map(each -> new KeyGenerateStrategyConfiguration(each.getKeyGenerateColumn(), each.getKeyGeneratorName())).orElse(null);
     }
     
+    /**
+     * 转换分片绑定表规则集合.
+     *
+     * @param ruleConfig 规则配置
+     * @return {@code String} 类型的结果
+     */
     private String convertShardingBindingTableRules(final ShardingRuleConfiguration ruleConfig) {
         return ShardingConvertDistSQLConstants.SHARDING_BINDING_TABLE_RULES + convertShardingBindingTableRules(ruleConfig.getBindingTableGroups()) + DistSQLConstants.SEMI;
     }
     
+    /**
+     * 转换分片绑定表规则集合.
+     *
+     * @param bindingTableGroups 绑定表分组集合
+     * @return {@code String} 类型的结果
+     */
     private String convertShardingBindingTableRules(final Collection<ShardingTableReferenceRuleConfiguration> bindingTableGroups) {
         return bindingTableGroups.stream()
                 .map(each -> String.format(ShardingConvertDistSQLConstants.BINDING_TABLES, each.getName(), each.getReference())).collect(Collectors.joining(DistSQLConstants.COMMA));
     }
     
+    /**
+     * 转换默认分片策略.
+     *
+     * @param ruleConfig 规则配置
+     * @return {@code String} 类型的结果
+     */
     private String convertDefaultShardingStrategy(final ShardingRuleConfiguration ruleConfig) {
         StringBuilder result = new StringBuilder();
         if (null != ruleConfig.getDefaultDatabaseShardingStrategy()) {
@@ -149,6 +217,14 @@ public final class ShardingRuleConfigurationToDistSQLConverter implements RuleCo
         return result.toString();
     }
     
+    /**
+     * 转换分片策略.
+     *
+     * @param strategyConfig 策略配置
+     * @param strategyType 策略类型
+     * @param shardingAlgorithms 按名称索引的分片算法
+     * @return {@code String} 类型的结果
+     */
     private String convertShardingStrategy(final ShardingStrategyConfiguration strategyConfig, final String strategyType, final Map<String, AlgorithmConfiguration> shardingAlgorithms) {
         if (null == strategyConfig) {
             return "";
@@ -180,6 +256,13 @@ public final class ShardingRuleConfigurationToDistSQLConverter implements RuleCo
         return result.toString();
     }
     
+    /**
+     * 转换审计策略.
+     *
+     * @param auditors auditors
+     * @param auditStrategy 审计策略
+     * @return {@code String} 类型的结果
+     */
     private String convertAuditStrategy(final Map<String, AlgorithmConfiguration> auditors, final ShardingAuditStrategyConfiguration auditStrategy) {
         return null == auditStrategy
                 ? ""
@@ -187,10 +270,22 @@ public final class ShardingRuleConfigurationToDistSQLConverter implements RuleCo
                         + String.format(ShardingConvertDistSQLConstants.AUDIT_STRATEGY, convertAlgorithmTypes(auditStrategy.getAuditorNames(), auditors), auditStrategy.isAllowHintDisable());
     }
     
+    /**
+     * 转换算法类型集合.
+     *
+     * @param auditorNames auditor names
+     * @param auditors auditors
+     * @return {@code String} 类型的结果
+     */
     private String convertAlgorithmTypes(final Collection<String> auditorNames, final Map<String, AlgorithmConfiguration> auditors) {
         return auditorNames.stream().map(each -> AlgorithmDistSQLConverter.getAlgorithmType(auditors.get(each))).collect(Collectors.joining(DistSQLConstants.COMMA));
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShardingRuleConfiguration.class}.
+     *
+     * @see RuleConfigurationToDistSQLConverter#getType
+     */
     @Override
     public Class<ShardingRuleConfiguration> getType() {
         return ShardingRuleConfiguration.class;

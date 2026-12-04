@@ -25,6 +25,7 @@ import org.apache.shardingsphere.database.connector.mysql.metadata.database.MySQ
 import java.util.Collections;
 
 /**
+ * 通过 {@link org.apache.shardingsphere.database.connector.core.metadata.database.metadata.DialectDatabaseMetaData} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "MariaDB"}。
  * Database meta data of MariaDB.
  */
 public final class MariaDBDatabaseMetaData extends AbstractDelegatingDialectDatabaseMetaData {
@@ -33,12 +34,22 @@ public final class MariaDBDatabaseMetaData extends AbstractDelegatingDialectData
         super(new MySQLDatabaseMetaData());
     }
     
+    /**
+     * 创建 {@link DialectTransactionOption} 作为返回值.
+     *
+     * @see AbstractDelegatingDialectDatabaseMetaData#getTransactionOption
+     */
     @Override
     public DialectTransactionOption getTransactionOption() {
         return new DialectTransactionOption(false, DDLCommitPolicy.NO_ADDITIONAL_COMMIT, true, false, true, false, false,
                 Collections.singleton("org.mariadb.jdbc.MariaDbDataSource"));
     }
     
+    /**
+     * 适用的数据库方言为 {@code "MariaDB"}.
+     *
+     * @see AbstractDelegatingDialectDatabaseMetaData#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "MariaDB";

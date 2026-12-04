@@ -25,15 +25,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 从 {@link #convert} 可进入联邦查询的处理逻辑。
  * Owner converter.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class OwnerConverter {
     
     /**
+     * 语句片段为空时返回 {@code result}。
      * Convert ower segment.
      *
-     * @param segment owner segment
+     * @param segment 语句片段 (owner segment)
      * @return owners
      */
     public static List<String> convert(final OwnerSegment segment) {

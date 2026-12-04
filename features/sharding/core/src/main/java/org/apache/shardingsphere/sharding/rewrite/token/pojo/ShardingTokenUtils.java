@@ -29,17 +29,19 @@ import java.util.Collection;
 import java.util.Map;
 
 /**
+ * 从 {@link #getLogicAndActualTableMap} 可进入数据分片的处理逻辑。
  * Sharding token utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ShardingTokenUtils {
     
     /**
+     * 取得逻辑和实际表映射。
      * Get logic and actual table map.
      *
-     * @param routeUnit route unit
-     * @param sqlStatementContext SQL statement context
-     * @param rule sharding rule
+     * @param routeUnit 一个目标数据源及其表映射 (route unit)
+     * @param sqlStatementContext 已绑定的语句上下文 (SQL statement context)
+     * @param rule 当前规则 (sharding rule)
      * @return key is logic table name, values is actual table belong to this data source
      */
     public static Map<String, String> getLogicAndActualTableMap(final RouteUnit routeUnit, final SQLStatementContext sqlStatementContext, final ShardingRule rule) {

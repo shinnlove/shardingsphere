@@ -22,20 +22,36 @@ import org.apache.shardingsphere.database.connector.core.metadata.database.metad
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.connector.postgresql.metadata.database.PostgreSQLDatabaseMetaData#getSQLOption} 构造。调用方可通过 {@link DialectSQLOption} 的契约使用该实现。
  * SQL option of PostgreSQL.
  */
 public final class PostgreSQLSQLOption implements DialectSQLOption {
     
+    /**
+     * 此实现对 {@code isSupportWholeRowProjection} 的判断固定为 {@code true}.
+     *
+     * @see DialectSQLOption#isSupportWholeRowProjection
+     */
     @Override
     public boolean isSupportWholeRowProjection() {
         return true;
     }
     
+    /**
+     * 取 {@code Optional.of} 的返回值作为本次调用结果.
+     *
+     * @see DialectSQLOption#getInsertConflictProposedRowAlias
+     */
     @Override
     public Optional<String> getInsertConflictProposedRowAlias() {
         return Optional.of("excluded");
     }
     
+    /**
+     * 此实现对 {@code isSupportCTENameShadowing} 的判断固定为 {@code true}.
+     *
+     * @see DialectSQLOption#isSupportCTENameShadowing
+     */
     @Override
     public boolean isSupportCTENameShadowing() {
         return true;

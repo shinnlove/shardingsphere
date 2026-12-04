@@ -30,6 +30,7 @@ import java.util.LinkedList;
 import java.util.Map;
 
 /**
+ * 保存 {@code AuthorityRule} 的 YAML 配置形态。可在 {@link org.apache.shardingsphere.authority.yaml.swapper.YamlAuthorityRuleConfigurationSwapper#swapToYamlConfiguration} 查看构造位置。
  * Authority rule configuration for YAML.
  */
 @RuleNodeTupleEntity(value = "authority", leaf = true)
@@ -45,6 +46,11 @@ public final class YamlAuthorityRuleConfiguration implements YamlGlobalRuleConfi
     
     private String defaultAuthenticator;
     
+    /**
+     * 返回固定值 {@code AuthorityRuleConfiguration.class}.
+     *
+     * @see org.apache.shardingsphere.infra.yaml.config.pojo.rule.YamlRuleConfiguration#getRuleConfigurationType
+     */
     @Override
     public Class<AuthorityRuleConfiguration> getRuleConfigurationType() {
         return AuthorityRuleConfiguration.class;

@@ -38,6 +38,7 @@ import java.util.Collection;
 import java.util.List;
 
 /**
+ * 从 {@link #create} 可进入JDBC 驱动的处理逻辑。
  * Creates JDBC result sets for DistSQL local rows.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -82,6 +83,9 @@ public final class DistSQLResultSet {
         return (ResultSet) Proxy.newProxyInstance(DistSQLResultSet.class.getClassLoader(), new Class<?>[]{ResultSet.class}, new LifecycleHandler(result, statement));
     }
     
+    /**
+     * JDBC 驱动中的{@code LifecycleHandler}，保存{@code delegate}、语句、{@code closed}.
+     */
     private static final class LifecycleHandler implements InvocationHandler {
         
         private final CachedRowSet delegate;
@@ -95,6 +99,9 @@ public final class DistSQLResultSet {
             this.statement = statement;
         }
         
+        /**
+         * 满足 {@code "isClosed".equals(method.getName())}时返回 {@code closed}.
+         */
         @Override
         public Object invoke(final Object proxy, final Method method, final Object[] args) throws Throwable {
             if ("equals".equals(method.getName())) {

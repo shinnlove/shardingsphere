@@ -31,6 +31,7 @@ import java.util.Collections;
 import java.util.stream.Collectors;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitLock} 处理 {@code Lock} 语法分支。
  * LCL statement visitor for openGauss.
  */
 public final class OpenGaussLCLStatementVisitor extends OpenGaussStatementVisitor implements LCLStatementVisitor {
@@ -39,11 +40,20 @@ public final class OpenGaussLCLStatementVisitor extends OpenGaussStatementVisito
         super(databaseType);
     }
     
+    /**
+     * 访问 {@code Lock} 语法节点，构造 {@code LockStatement}.
+     */
     @Override
     public ASTNode visitLock(final LockContext ctx) {
         return new LockStatement(getDatabaseType(), null == ctx.relationExprList() ? Collections.emptyList() : getLockTables(ctx.relationExprList().relationExpr()));
     }
     
+    /**
+     * 取得锁表集合.
+     *
+     * @param relationExprContexts relation expr contexts
+     * @return 锁表集合
+     */
     private Collection<SimpleTableSegment> getLockTables(final Collection<RelationExprContext> relationExprContexts) {
         return relationExprContexts.stream().map(each -> (SimpleTableSegment) visit(each.qualifiedName())).collect(Collectors.toList());
     }

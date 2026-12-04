@@ -35,6 +35,7 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
+ * 把路由层的分片条件适配为标准算法接口。离散值逐个走精确分片，范围值调用范围重载，因此同一个算法可对两者采取不同策略。
  * Standard sharding strategy.
  */
 @Getter
@@ -42,8 +43,15 @@ public final class StandardShardingStrategy implements ShardingStrategy {
     
     private final Collection<String> shardingColumns;
     
+    /** 执行分片计算的算法.  */
     private final StandardShardingAlgorithm<?> shardingAlgorithm;
     
+    /**
+     * 由 {@code Collections.unmodifiableCollection(shardingColumns)} 初始化 {@code shardingColumns}.
+     *
+     * @param shardingColumn 分片列
+     * @param shardingAlgorithm 执行分片计算的算法
+     */
     public StandardShardingStrategy(final String shardingColumn, final StandardShardingAlgorithm<?> shardingAlgorithm) {
         ShardingSpherePreconditions.checkNotNull(shardingColumn, () -> new MissingRequiredShardingConfigurationException("Standard sharding column"));
         ShardingSpherePreconditions.checkNotNull(shardingAlgorithm, () -> new MissingRequiredShardingConfigurationException("Standard sharding algorithm"));
@@ -53,6 +61,14 @@ public final class StandardShardingStrategy implements ShardingStrategy {
         this.shardingAlgorithm = shardingAlgorithm;
     }
     
+    /**
+     * 此方法实现 {@link ShardingStrategy#doSharding} 定义的契约.
+     *
+     * @param availableTargetNames 算法可选择的目标名
+     * @param shardingConditionValues 一组分片条件值集合
+     * @param dataNodeInfo 实际节点名称的前后缀等信息
+     * @param props 配置属性
+     */
     @SuppressWarnings("rawtypes")
     @Override
     public Collection<String> doSharding(final Collection<String> availableTargetNames, final Collection<ShardingConditionValue> shardingConditionValues,
@@ -63,6 +79,14 @@ public final class StandardShardingStrategy implements ShardingStrategy {
                 : doSharding(availableTargetNames, (RangeShardingConditionValue) shardingConditionValue, dataNodeInfo);
     }
     
+    /**
+     * 处理 {@code doSharding} 时使用 {@link PreciseShardingValue}.
+     *
+     * @param availableTargetNames 算法可选择的目标名
+     * @param shardingValue 传给策略的分片值
+     * @param dataNodeInfo 实际节点名称的前后缀等信息
+     * @return 结果
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private Collection<String> doSharding(final Collection<String> availableTargetNames, final ListShardingConditionValue<?> shardingValue, final DataNodeInfo dataNodeInfo) {
         Collection<String> result = new CaseInsensitiveSet<>(shardingValue.getValues().size(), 1F);
@@ -77,6 +101,14 @@ public final class StandardShardingStrategy implements ShardingStrategy {
         return result;
     }
     
+    /**
+     * 处理 {@code doSharding} 时使用 {@link RangeShardingValue}.
+     *
+     * @param availableTargetNames 算法可选择的目标名
+     * @param shardingValue 传给策略的分片值
+     * @param dataNodeInfo 实际节点名称的前后缀等信息
+     * @return 结果集合，元素类型为 {@code String}
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private Collection<String> doSharding(final Collection<String> availableTargetNames, final RangeShardingConditionValue<?> shardingValue, final DataNodeInfo dataNodeInfo) {
         Collection<String> result = shardingAlgorithm.doSharding(availableTargetNames,

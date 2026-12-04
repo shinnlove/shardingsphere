@@ -31,16 +31,25 @@ import org.apache.shardingsphere.infra.metadata.database.schema.model.ShardingSp
 import java.util.Collection;
 
 /**
+ * 扩展 {@link SupportedSQLChecker}，提供 {@code EncryptInsertSelectSupportedChecker} 的专用实现。
  * Insert select supported checker for encrypt.
  */
 @HighFrequencyInvocation
 public final class EncryptInsertSelectSupportedChecker implements SupportedSQLChecker<InsertStatementContext, EncryptRule> {
     
+    /**
+     * 此方法实现 {@link SupportedSQLChecker#isCheck} 定义的契约.
+     */
     @Override
     public boolean isCheck(final SQLStatementContext sqlStatementContext) {
         return sqlStatementContext instanceof InsertStatementContext && ((InsertStatementContext) sqlStatementContext).getSqlStatement().getInsertSelect().isPresent();
     }
     
+    /**
+     * 校验失败的分支使用 {@code UnsupportedEncryptSQLException} 说明失败原因.
+     *
+     * @see SupportedSQLChecker#check
+     */
     @Override
     public void check(final EncryptRule rule, final ShardingSphereDatabase database, final ShardingSphereSchema currentSchema, final InsertStatementContext sqlStatementContext) {
         Collection<String> tableNames = SQLStatementContextExtractor.getTableNames(database, sqlStatementContext);

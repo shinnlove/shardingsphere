@@ -26,6 +26,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sharding.route.engine.checker.util.ShardingRouteContextCheckUtils#createShardingConditions} 构造。
  * Sharding condition.
  */
 @Getter
@@ -34,6 +35,7 @@ public class ShardingCondition {
     
     private final List<ShardingConditionValue> values = new LinkedList<>();
     
+    /** 片段起始位置.  */
     @Setter
     private int startIndex;
 }

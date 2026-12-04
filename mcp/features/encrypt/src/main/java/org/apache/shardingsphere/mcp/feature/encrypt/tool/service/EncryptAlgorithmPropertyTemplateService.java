@@ -24,6 +24,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
+ * 从 {@link #findRequirements} 可进入MCP 服务的处理逻辑。
  * Algorithm property template service.
  */
 public final class EncryptAlgorithmPropertyTemplateService {

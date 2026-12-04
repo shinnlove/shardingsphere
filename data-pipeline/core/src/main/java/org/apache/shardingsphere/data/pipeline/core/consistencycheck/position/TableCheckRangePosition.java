@@ -25,6 +25,7 @@ import lombok.ToString;
 import org.apache.shardingsphere.data.pipeline.core.ingest.position.type.pk.UniqueKeyIngestPosition;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.consistencycheck.position.yaml.YamlTableCheckRangePositionSwapper#swapToObject} 构造。
  * Table check range position.
  */
 @AllArgsConstructor
@@ -38,6 +39,7 @@ public final class TableCheckRangePosition {
     
     private final String sourceDataNode;
     
+    /** SQL 中使用的逻辑表名.  */
     private final String logicTableName;
     
     private final UniqueKeyIngestPosition<?> sourceRange;

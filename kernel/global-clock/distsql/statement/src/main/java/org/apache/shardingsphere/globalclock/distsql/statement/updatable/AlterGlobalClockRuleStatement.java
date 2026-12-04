@@ -24,6 +24,7 @@ import org.apache.shardingsphere.distsql.statement.type.rdl.rule.global.GlobalRu
 import java.util.Properties;
 
 /**
+ * {@code AlterGlobalClockRuleStatement}，保存类型、{@code provider}、{@code enabled}。
  * Alter global clock rule statement.
  */
 @RequiredArgsConstructor
@@ -36,5 +37,6 @@ public final class AlterGlobalClockRuleStatement extends GlobalRuleDefinitionSta
     
     private final boolean enabled;
     
+    /** 配置属性.  */
     private final Properties props;
 }

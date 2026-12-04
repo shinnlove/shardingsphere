@@ -42,6 +42,7 @@ import org.apache.shardingsphere.elasticjob.api.ShardingContext;
 import java.sql.SQLException;
 
 /**
+ * 数据管道中的{@code DistributedPipelineJobExecutor}，保存执行回调、{@code jobRunnerManager}。
  * Distributed pipeline job executor.
  */
 @RequiredArgsConstructor
@@ -55,9 +56,10 @@ public final class DistributedPipelineJobExecutor {
     private final PipelineJobRunnerManager jobRunnerManager = new PipelineJobRunnerManager();
     
     /**
+     * 在处理过程中构造 {@link PipelineJobItemManager}。
      * Execute job.
      *
-     * @param shardingContext sharding context
+     * @param shardingContext 分片上下文 (sharding context)
      */
     @SuppressWarnings("unchecked")
     public void execute(final ShardingContext shardingContext) {
@@ -96,6 +98,13 @@ public final class DistributedPipelineJobExecutor {
         }
     }
     
+    /**
+     * 满足 {@code !jobRunnerManager.addTasksRunner(shardingItem, tasksRunner)}时返回 {@code false}.
+     *
+     * @param jobItemContext 作业分片上下文
+     * @param governanceFacade governance facade
+     * @return 条件满足时返回 true
+     */
     @SuppressWarnings("unchecked")
     private boolean execute(final PipelineJobItemContext jobItemContext, final PipelineGovernanceFacade governanceFacade) {
         int shardingItem = jobItemContext.getShardingItem();
@@ -111,6 +120,14 @@ public final class DistributedPipelineJobExecutor {
         return true;
     }
     
+    /**
+     * 满足 {@code !jobType.getOption().isTransmissionJob()}时返回 {@code null}.
+     *
+     * @param jobId 作业标识
+     * @param jobType 作业类型
+     * @param contextKey 上下文键
+     * @return {@code TransmissionProcessContext} 类型的结果
+     */
     private TransmissionProcessContext createTransmissionProcessContext(final String jobId, final PipelineJobType<?> jobType, final PipelineContextKey contextKey) {
         if (!jobType.getOption().isTransmissionJob()) {
             return null;
@@ -119,6 +136,12 @@ public final class DistributedPipelineJobExecutor {
         return new TransmissionProcessContext(jobId, processConfig);
     }
     
+    /**
+     * 在处理过程中构造 {@link PipelineInternalException}.
+     *
+     * @param jobItemContext 作业分片上下文
+     * @throws PipelineInternalException 命中方法体中的异常分支
+     */
     @SuppressWarnings("unchecked")
     private void prepare(final PipelineJobItemContext jobItemContext) {
         try {

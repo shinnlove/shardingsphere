@@ -24,6 +24,7 @@ import java.util.Arrays;
 import java.util.Collection;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.connector.mysql.metadata.database.MySQLDatabaseMetaData#getFunctionOption} 构造。调用方可通过 {@link DialectFunctionOption} 的契约使用该实现。
  * MySQL function option.
  */
 public final class MySQLFunctionOption implements DialectFunctionOption {
@@ -32,6 +33,11 @@ public final class MySQLFunctionOption implements DialectFunctionOption {
             "CURRENT_DATE", "CURRENT_TIME", "CURRENT_TIMESTAMP", "CURRENT_USER", "DEFAULT", "LOCALTIME",
             "LOCALTIMESTAMP", "SESSION_USER", "SYSTEM_USER", "UTC_DATE", "UTC_TIME", "UTC_TIMESTAMP"));
     
+    /**
+     * 返回当前保存的 {@code UNPARENTHESIZED_FUNCTION_NAMES}.
+     *
+     * @see DialectFunctionOption#getUnparenthesizedFunctionNames
+     */
     @Override
     public Collection<String> getUnparenthesizedFunctionNames() {
         return UNPARENTHESIZED_FUNCTION_NAMES;

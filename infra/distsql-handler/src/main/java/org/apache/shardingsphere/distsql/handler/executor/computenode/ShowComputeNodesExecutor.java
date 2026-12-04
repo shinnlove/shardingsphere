@@ -30,15 +30,26 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link ShowComputeNodesStatement} 对应的 DistSQL 管理操作。通过 {@link DistSQLQueryExecutor} 的 SPI 描述文件注册。
  * Show compute nodes executor.
  */
 public final class ShowComputeNodesExecutor implements DistSQLQueryExecutor<ShowComputeNodesStatement> {
     
+    /**
+     * 取得当前对象提供的列名集合.
+     *
+     * @see DistSQLQueryExecutor#getColumnNames
+     */
     @Override
     public Collection<String> getColumnNames(final ShowComputeNodesStatement sqlStatement) {
         return Arrays.asList("instance_id", "instance_type", "host", "port", "status", "mode_type", "worker_id", "version", "database_name");
     }
     
+    /**
+     * 组装查询输出的数据行，供调用方按结果列读取.
+     *
+     * @see DistSQLQueryExecutor#getRows
+     */
     @Override
     public Collection<LocalDataQueryResultRow> getRows(final ShowComputeNodesStatement sqlStatement, final ContextManager contextManager) {
         String modeType = contextManager.getComputeNodeInstanceContext().getModeConfiguration().getType();
@@ -46,6 +57,13 @@ public final class ShowComputeNodesExecutor implements DistSQLQueryExecutor<Show
         return instances.stream().map(each -> buildRow(each, modeType)).collect(Collectors.toList());
     }
     
+    /**
+     * 构建行.构造过程使用 {@link LocalDataQueryResultRow}.
+     *
+     * @param instance instance
+     * @param modeType 模式类型
+     * @return {@code LocalDataQueryResultRow} 类型的结果
+     */
     private LocalDataQueryResultRow buildRow(final ComputeNodeInstance instance, final String modeType) {
         InstanceMetaData instanceMetaData = instance.getMetaData();
         return new LocalDataQueryResultRow(instanceMetaData.getId(), instanceMetaData.getType(), instanceMetaData.getIp(),
@@ -53,6 +71,11 @@ public final class ShowComputeNodesExecutor implements DistSQLQueryExecutor<Show
                 instance.getState().getCurrentState(), modeType, instance.getWorkerId(), instanceMetaData.getVersion(), instanceMetaData.getDatabaseName());
     }
     
+    /**
+     * 此实现的类型标识为 {@code ShowComputeNodesStatement.class}.
+     *
+     * @see DistSQLQueryExecutor#getType
+     */
     @Override
     public Class<ShowComputeNodesStatement> getType() {
         return ShowComputeNodesStatement.class;

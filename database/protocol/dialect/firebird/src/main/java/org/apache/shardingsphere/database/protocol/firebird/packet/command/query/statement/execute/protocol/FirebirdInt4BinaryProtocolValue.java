@@ -22,15 +22,26 @@ import org.apache.shardingsphere.database.protocol.firebird.payload.FirebirdPack
 import java.math.BigDecimal;
 
 /**
+ * 由 {@link FirebirdBinaryProtocolValueFactory#setInt4BinaryProtocolValue} 构造。调用方可通过 {@link FirebirdBinaryProtocolValue} 的契约使用该实现。
  * Binary protocol value for int4 for Firebird.
  */
 public final class FirebirdInt4BinaryProtocolValue implements FirebirdBinaryProtocolValue {
     
+    /**
+     * 取 {@code payload.readInt4} 的返回值作为本次调用结果.
+     *
+     * @see FirebirdBinaryProtocolValue#read
+     */
     @Override
     public Object read(final FirebirdPacketPayload payload) {
         return payload.readInt4();
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see FirebirdBinaryProtocolValue#write
+     */
     @Override
     public void write(final FirebirdPacketPayload payload, final Object value) {
         if (value instanceof BigDecimal) {
@@ -42,6 +53,11 @@ public final class FirebirdInt4BinaryProtocolValue implements FirebirdBinaryProt
         }
     }
     
+    /**
+     * 返回固定值 {@code 4}.
+     *
+     * @see FirebirdBinaryProtocolValue#getLength
+     */
     @Override
     public int getLength(final FirebirdPacketPayload payload) {
         return 4;

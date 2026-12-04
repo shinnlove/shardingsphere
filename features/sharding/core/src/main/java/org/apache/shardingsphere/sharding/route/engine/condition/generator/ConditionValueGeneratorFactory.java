@@ -34,6 +34,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 从 {@link #generate} 可进入数据分片的处理逻辑。
  * Condition value generator factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

@@ -20,6 +20,7 @@ package org.apache.shardingsphere.database.exception.core.exception.protocol;
 import org.apache.shardingsphere.database.exception.core.exception.SQLDialectException;
 
 /**
+ * 报告 {@code DatabaseProtocol} 错误。
  * Database protocol exception.
  */
 public final class DatabaseProtocolException extends SQLDialectException {

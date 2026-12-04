@@ -26,6 +26,7 @@ import org.apache.shardingsphere.database.protocol.mysql.constant.MySQLConstants
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
+ * 从 {@link #channelRead} 可进入数据库线协议的处理逻辑。
  * Handle MySQL sequence ID before sending to downstream.
  */
 public final class MySQLSequenceIdInboundHandler extends ChannelInboundHandlerAdapter {

@@ -21,6 +21,7 @@ import org.apache.shardingsphere.infra.spi.annotation.SingletonSPI;
 import org.apache.shardingsphere.infra.spi.type.typed.TypedSPI;
 
 /**
+ * 继承 {@link TypedSPI}，声明更具体的接口契约。
  * Stateless factory for CDC sinks.
  * Implementations must keep connection and delivery state in each created sink rather than in the shared factory.
  */

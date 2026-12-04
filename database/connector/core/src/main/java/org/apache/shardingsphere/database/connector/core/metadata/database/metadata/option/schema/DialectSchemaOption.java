@@ -21,6 +21,7 @@ import java.sql.Connection;
 import java.util.Optional;
 
 /**
+ * 定义 数据库方言适配中的扩展契约。可从实现 {@link DefaultSchemaOption} 进入具体处理。
  * Dialect schema option.
  */
 public interface DialectSchemaOption {
@@ -33,14 +34,16 @@ public interface DialectSchemaOption {
     boolean isSchemaAvailable();
     
     /**
+     * 取得Schema。
      * Get schema.
      *
-     * @param connection connection
+     * @param connection 数据库连接 (connection)
      * @return schema
      */
     String getSchema(Connection connection);
     
     /**
+     * 取得默认Schema。
      * Get default schema name.
      *
      * @return default schema name
@@ -48,6 +51,7 @@ public interface DialectSchemaOption {
     Optional<String> getDefaultSchema();
     
     /**
+     * 取得默认系统Schema。
      * Get default system schema name.
      *
      * @return default system schema name

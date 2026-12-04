@@ -24,6 +24,7 @@ import org.apache.shardingsphere.database.protocol.postgresql.packet.identifier.
 import org.apache.shardingsphere.database.protocol.postgresql.payload.PostgreSQLPacketPayload;
 
 /**
+ * 表示 {@code PostgreSQLUnsupportedCommand} 协议包。本类型的 {@link #write} 为空实现。
  * Unsupported command packet for PostgreSQL.
  */
 @RequiredArgsConstructor
@@ -32,6 +33,11 @@ public final class PostgreSQLUnsupportedCommandPacket extends PostgreSQLCommandP
     
     private final PostgreSQLIdentifierTag identifier;
     
+    /**
+     * 此包的写方法为空，调用时不向协议负载追加字段.
+     *
+     * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
+     */
     @Override
     protected void write(final PostgreSQLPacketPayload payload) {
     }

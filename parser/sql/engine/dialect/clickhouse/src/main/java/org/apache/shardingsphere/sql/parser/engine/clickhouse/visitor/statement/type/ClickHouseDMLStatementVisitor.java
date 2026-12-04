@@ -83,6 +83,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitInsert} 处理 {@code Insert} 语法分支。
  * DML Statement visitor for ClickHouse.
  */
 public final class ClickHouseDMLStatementVisitor extends ClickHouseStatementVisitor implements DMLStatementVisitor {
@@ -91,6 +92,9 @@ public final class ClickHouseDMLStatementVisitor extends ClickHouseStatementVisi
         super(databaseType);
     }
     
+    /**
+     * 访问 {@code Insert} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     @HighFrequencyInvocation
     public ASTNode visitInsert(final InsertContext ctx) {
@@ -113,6 +117,9 @@ public final class ClickHouseDMLStatementVisitor extends ClickHouseStatementVisi
         return result;
     }
     
+    /**
+     * 访问 {@code InsertValuesClause} 语法节点，构造 {@code InsertColumnsSegment}.
+     */
     @Override
     @HighFrequencyInvocation
     public ASTNode visitInsertValuesClause(final InsertValuesClauseContext ctx) {
@@ -126,6 +133,12 @@ public final class ClickHouseDMLStatementVisitor extends ClickHouseStatementVisi
         return InsertStatement.builder().databaseType(getDatabaseType()).insertColumns(insertColumns).values(values).build();
     }
     
+    /**
+     * 创建插入各列.构造过程使用 {@link InsertColumnsSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code InsertColumnsSegment} 类型的结果
+     */
     private InsertColumnsSegment createInsertColumns(final InsertColumnNamesContext ctx) {
         Collection<ColumnSegment> columns = new ArrayList<>(ctx.columnName().size());
         for (ClickHouseStatementParser.ColumnNameContext each : ctx.columnName()) {
@@ -134,6 +147,9 @@ public final class ClickHouseDMLStatementVisitor extends ClickHouseStatementVisi
         return new InsertColumnsSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), columns);
     }
     
+    /**
+     * 访问 {@code InsertSelectClause} 语法节点，构造 {@code InsertColumnsSegment}、{@code SubquerySegment}.
+     */
     @Override
     @HighFrequencyInvocation
     public ASTNode visitInsertSelectClause(final ClickHouseStatementParser.InsertSelectClauseContext ctx) {
@@ -145,6 +161,9 @@ public final class ClickHouseDMLStatementVisitor extends ClickHouseStatementVisi
         return InsertStatement.builder().databaseType(getDatabaseType()).insertColumns(insertColumns).insertSelect(subquery).build();
     }
     
+    /**
+     * 访问 {@code Update} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitUpdate(final ClickHouseStatementParser.UpdateContext ctx) {
         UpdateStatement.UpdateStatementBuilder result = UpdateStatement.builder()
@@ -159,18 +178,27 @@ public final class ClickHouseDMLStatementVisitor extends ClickHouseStatementVisi
         return updateStatement;
     }
     
+    /**
+     * 访问 {@code SetAssignmentsClause} 语法节点，构造 {@code SetAssignmentSegment}.
+     */
     @Override
     public ASTNode visitSetAssignmentsClause(final ClickHouseStatementParser.SetAssignmentsClauseContext ctx) {
         return new SetAssignmentSegment(
                 ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.assignment().stream().map(each -> (ColumnAssignmentSegment) visit(each)).collect(Collectors.toList()));
     }
     
+    /**
+     * 访问 {@code AssignmentValues} 语法节点，构造 {@code InsertValuesSegment}.
+     */
     @Override
     public ASTNode visitAssignmentValues(final AssignmentValuesContext ctx) {
         return new InsertValuesSegment(
                 ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.assignmentValue().stream().map(each -> (ExpressionSegment) visit(each)).collect(Collectors.toList()));
     }
     
+    /**
+     * 访问 {@code Assignment} 语法节点，构造 {@code ColumnAssignmentSegment}.
+     */
     @Override
     public ASTNode visitAssignment(final ClickHouseStatementParser.AssignmentContext ctx) {
         ColumnSegment column = (ColumnSegment) visitColumnName(ctx.columnName());
@@ -180,12 +208,18 @@ public final class ClickHouseDMLStatementVisitor extends ClickHouseStatementVisi
         return result;
     }
     
+    /**
+     * 访问 {@code AssignmentValue} 语法节点，构造 {@code CommonExpressionSegment}.
+     */
     @Override
     public ASTNode visitAssignmentValue(final ClickHouseStatementParser.AssignmentValueContext ctx) {
         ExprContext expr = ctx.expr();
         return null == expr ? new CommonExpressionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.getText(), Collections.emptyList()) : visit(expr);
     }
     
+    /**
+     * 访问 {@code Delete} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitDelete(final DeleteContext ctx) {
         DeleteStatement.DeleteStatementBuilder result = DeleteStatement.builder().databaseType(getDatabaseType()).table((SimpleTableSegment) visit(ctx.tableName()));
@@ -197,6 +231,9 @@ public final class ClickHouseDMLStatementVisitor extends ClickHouseStatementVisi
         return deleteStatement;
     }
     
+    /**
+     * 访问 {@code SingleTableClause} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitSingleTableClause(final ClickHouseStatementParser.SingleTableClauseContext ctx) {
         SimpleTableSegment result = (SimpleTableSegment) visit(ctx.tableName());
@@ -206,6 +243,9 @@ public final class ClickHouseDMLStatementVisitor extends ClickHouseStatementVisi
         return result;
     }
     
+    /**
+     * 访问 {@code Select} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     @HighFrequencyInvocation
     public ASTNode visitSelect(final ClickHouseStatementParser.SelectContext ctx) {
@@ -216,6 +256,9 @@ public final class ClickHouseDMLStatementVisitor extends ClickHouseStatementVisi
         return result;
     }
     
+    /**
+     * 访问 {@code WithClause} 语法节点，构造 {@code CollectionValue}、{@code ParameterMarkerExpressionSegment}.
+     */
     @Override
     @HighFrequencyInvocation
     public ASTNode visitWithClause(final ClickHouseStatementParser.WithClauseContext ctx) {
@@ -231,12 +274,18 @@ public final class ClickHouseDMLStatementVisitor extends ClickHouseStatementVisi
         return result;
     }
     
+    /**
+     * 将 {@code CombineClause} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitCombineClause(final ClickHouseStatementParser.CombineClauseContext ctx) {
         // TODO :Unsupported for union SQL.
         return visit(ctx.selectClause(0));
     }
     
+    /**
+     * 访问 {@code SelectClause} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitSelectClause(final SelectClauseContext ctx) {
         ProjectionsSegment projections = (ProjectionsSegment) visit(ctx.projections());
@@ -262,6 +311,9 @@ public final class ClickHouseDMLStatementVisitor extends ClickHouseStatementVisi
         return result.build();
     }
     
+    /**
+     * 访问 {@code HavingClause} 语法节点，构造 {@code HavingSegment}.
+     */
     @Override
     public ASTNode visitHavingClause(final ClickHouseStatementParser.HavingClauseContext ctx) {
         return new HavingSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (ExpressionSegment) visit(ctx.expr()));
@@ -271,11 +323,17 @@ public final class ClickHouseDMLStatementVisitor extends ClickHouseStatementVisi
         return ((BooleanLiteralValue) visit(ctx.duplicateSpecification())).getValue();
     }
     
+    /**
+     * 访问 {@code DuplicateSpecification} 语法节点，构造 {@code BooleanLiteralValue}.
+     */
     @Override
     public ASTNode visitDuplicateSpecification(final ClickHouseStatementParser.DuplicateSpecificationContext ctx) {
         return new BooleanLiteralValue(null != ctx.DISTINCT());
     }
     
+    /**
+     * 访问 {@code Projections} 语法节点，构造 {@code ShorthandProjectionSegment}、{@code ProjectionsSegment}.
+     */
     @Override
     public ASTNode visitProjections(final ClickHouseStatementParser.ProjectionsContext ctx) {
         Collection<ProjectionSegment> projections = new LinkedList<>();
@@ -290,6 +348,9 @@ public final class ClickHouseDMLStatementVisitor extends ClickHouseStatementVisi
         return result;
     }
     
+    /**
+     * 访问 {@code Projection} 语法节点，构造 {@code ShorthandProjectionSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitProjection(final ClickHouseStatementParser.ProjectionContext ctx) {
         // FIXME :The stop index of project is the stop index of projection, instead of alias.
@@ -310,6 +371,9 @@ public final class ClickHouseDMLStatementVisitor extends ClickHouseStatementVisi
         return createProjection(ctx, alias);
     }
     
+    /**
+     * 访问 {@code Alias} 语法节点，构造 {@code AliasSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitAlias(final ClickHouseStatementParser.AliasContext ctx) {
         return null == ctx.identifier()
@@ -317,6 +381,13 @@ public final class ClickHouseDMLStatementVisitor extends ClickHouseStatementVisi
                 : new AliasSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), (IdentifierValue) visit(ctx.identifier()));
     }
     
+    /**
+     * 创建投影.构造过程使用 {@link ExpressionProjectionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param alias 别名
+     * @return 结果
+     */
     private ASTNode createProjection(final ClickHouseStatementParser.ProjectionContext ctx, final AliasSegment alias) {
         ASTNode projection = visit(ctx.expr());
         if (projection instanceof AggregationProjectionSegment) {
@@ -383,11 +454,17 @@ public final class ClickHouseDMLStatementVisitor extends ClickHouseStatementVisi
         return result;
     }
     
+    /**
+     * 将 {@code FromClause} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitFromClause(final ClickHouseStatementParser.FromClauseContext ctx) {
         return visit(ctx.tableReferences());
     }
     
+    /**
+     * 访问 {@code TableReferences} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitTableReferences(final ClickHouseStatementParser.TableReferencesContext ctx) {
         TableSegment result = (TableSegment) visit(ctx.escapedTableReference(0));
@@ -399,6 +476,13 @@ public final class ClickHouseDMLStatementVisitor extends ClickHouseStatementVisi
         return result;
     }
     
+    /**
+     * 处理 {@code generateJoinTableSourceFromEscapedTableReference} 时使用 {@link JoinTableSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param tableSegment 表片段
+     * @return 结果
+     */
     private JoinTableSegment generateJoinTableSourceFromEscapedTableReference(final ClickHouseStatementParser.EscapedTableReferenceContext ctx, final TableSegment tableSegment) {
         JoinTableSegment result = new JoinTableSegment();
         result.setStartIndex(tableSegment.getStartIndex());
@@ -409,11 +493,17 @@ public final class ClickHouseDMLStatementVisitor extends ClickHouseStatementVisi
         return result;
     }
     
+    /**
+     * 将 {@code EscapedTableReference} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitEscapedTableReference(final ClickHouseStatementParser.EscapedTableReferenceContext ctx) {
         return visit(ctx.tableReference());
     }
     
+    /**
+     * 访问 {@code TableReference} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitTableReference(final ClickHouseStatementParser.TableReferenceContext ctx) {
         TableSegment result;
@@ -428,6 +518,9 @@ public final class ClickHouseDMLStatementVisitor extends ClickHouseStatementVisi
         return result;
     }
     
+    /**
+     * 访问 {@code TableFactor} 语法节点，构造 {@code FunctionTableSegment}、{@code SubquerySegment}.
+     */
     @Override
     public ASTNode visitTableFactor(final ClickHouseStatementParser.TableFactorContext ctx) {
         if (null != ctx.regularFunction()) {
@@ -456,6 +549,13 @@ public final class ClickHouseDMLStatementVisitor extends ClickHouseStatementVisi
         return visit(ctx.tableReferences());
     }
     
+    /**
+     * 访问 {@code JoinedTable} 语法节点，构造 {@code JoinTableSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @param tableSegment 表片段
+     * @return 结果
+     */
     private JoinTableSegment visitJoinedTable(final ClickHouseStatementParser.JoinedTableContext ctx, final TableSegment tableSegment) {
         JoinTableSegment result = new JoinTableSegment();
         result.setLeft(tableSegment);
@@ -470,6 +570,12 @@ public final class ClickHouseDMLStatementVisitor extends ClickHouseStatementVisi
         return result;
     }
     
+    /**
+     * 为 {@link #visitJoinedTable} 计算所需结果，返回路径使用 {@code JoinType.INNER.name()}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code String} 类型的结果
+     */
     private String getJoinType(final ClickHouseStatementParser.JoinedTableContext ctx) {
         if (null != ctx.LEFT()) {
             return JoinType.LEFT.name();
@@ -495,16 +601,25 @@ public final class ClickHouseDMLStatementVisitor extends ClickHouseStatementVisi
         }
     }
     
+    /**
+     * 访问 {@code WhereClause} 语法节点，构造 {@code WhereSegment}.
+     */
     @Override
     public ASTNode visitWhereClause(final ClickHouseStatementParser.WhereClauseContext ctx) {
         return new WhereSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (ExpressionSegment) visit(ctx.expr()));
     }
     
+    /**
+     * 访问 {@code GroupByClause} 语法节点，构造 {@code GroupBySegment}.
+     */
     @Override
     public ASTNode visitGroupByClause(final ClickHouseStatementParser.GroupByClauseContext ctx) {
         return new GroupBySegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.orderByItem().stream().map(each -> (OrderByItemSegment) visit(each)).collect(Collectors.toList()));
     }
     
+    /**
+     * 将 {@code Subquery} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitSubquery(final SubqueryContext ctx) {
         return visit(ctx.combineClause());

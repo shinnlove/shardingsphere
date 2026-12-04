@@ -22,6 +22,7 @@ import org.apache.shardingsphere.distsql.segment.AlgorithmSegment;
 import org.apache.shardingsphere.distsql.statement.type.rdl.rule.database.type.CreateRuleStatement;
 
 /**
+ * 数据分片中的{@code CreateDefaultShardingStrategyStatement}，保存{@code defaultType}、{@code strategyType}、{@code shardingColumn}。
  * Create default sharding strategy statement.
  */
 @Getter

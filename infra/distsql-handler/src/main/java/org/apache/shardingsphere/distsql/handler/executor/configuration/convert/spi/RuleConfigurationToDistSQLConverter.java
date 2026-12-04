@@ -22,6 +22,7 @@ import org.apache.shardingsphere.infra.spi.annotation.SingletonSPI;
 import org.apache.shardingsphere.infra.spi.type.typed.TypedSPI;
 
 /**
+ * 继承 {@link TypedSPI}，声明更具体的接口契约。
  * Rule configuration to DistSQL converter.
  * 
  * @param <T> type of rule configuration
@@ -37,6 +38,11 @@ public interface RuleConfigurationToDistSQLConverter<T extends RuleConfiguration
      */
     String convert(T ruleConfig);
     
+    /**
+     * 取得类型.
+     *
+     * @see TypedSPI#getType
+     */
     @Override
     Class<T> getType();
 }

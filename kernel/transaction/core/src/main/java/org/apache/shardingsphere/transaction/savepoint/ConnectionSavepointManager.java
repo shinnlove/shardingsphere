@@ -33,6 +33,7 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 从 {@link #getInstance} 可进入事务管理的处理逻辑。
  * Connection savepoint manager for local transaction.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -43,6 +44,7 @@ public final class ConnectionSavepointManager {
     private static final Map<Connection, Map<String, Savepoint>> CONNECTION_SAVEPOINT_MAP = new ConcurrentHashMap<>(128, 1F);
     
     /**
+     * 返回当前保存的 {@code INSTANCE}。
      * Get instance of connection savepoint manager.
      *
      * @return instance of connection savepoint manager
@@ -63,6 +65,12 @@ public final class ConnectionSavepointManager {
         getConnectionSavepoints(connection).put(savepointName, result);
     }
     
+    /**
+     * 上层入口见 {@link #setSavepoint}.
+     *
+     * @param connection 数据库连接
+     * @return 结果
+     */
     private Map<String, Savepoint> getConnectionSavepoints(final Connection connection) {
         Map<String, Savepoint> result = CONNECTION_SAVEPOINT_MAP.get(connection);
         if (null == result) {
@@ -86,9 +94,10 @@ public final class ConnectionSavepointManager {
     }
     
     /**
+     * 满足 {@code !result.isPresent()}时提前结束本次处理。
      * Release savepoint.
      *
-     * @param connection connection
+     * @param connection 数据库连接 (connection)
      * @param savepointName savepoint name
      * @throws SQLException SQL exception
      */
@@ -114,9 +123,10 @@ public final class ConnectionSavepointManager {
     }
     
     /**
+     * 将调用交给 {@code CONNECTION_SAVEPOINT_MAP.remove}。
      * Transaction finished.
      *
-     * @param connection connection
+     * @param connection 数据库连接 (connection)
      */
     public void transactionFinished(final Connection connection) {
         CONNECTION_SAVEPOINT_MAP.remove(connection);

@@ -21,6 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 
 /**
+ * 表示 {@code XA PREPARE} 的语句模型。解析结果中的{@code xid} 由这个节点保存。
  * XA prepare statement.
  */
 @Getter
@@ -28,6 +29,12 @@ public final class XAPrepareStatement extends XAStatement {
     
     private final String xid;
     
+    /**
+     * 将数据库方言传给 {@code XAStatement}，使解析结果保留该语句所属的方言.
+     *
+     * @param databaseType 数据库方言类型
+     * @param xid xid
+     */
     public XAPrepareStatement(final DatabaseType databaseType, final String xid) {
         super(databaseType);
         this.xid = xid;

@@ -32,14 +32,17 @@ import java.util.LinkedList;
 import java.util.Optional;
 
 /**
+ * 在语法树中表示 {@code AGGREGATION PROJECTION} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Aggregation projection segment.
  */
 @RequiredArgsConstructor
 @Getter
 public class AggregationProjectionSegment implements ProjectionSegment, AliasAvailable, ExpressionSegment {
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     private final AggregationType type;
@@ -48,6 +51,7 @@ public class AggregationProjectionSegment implements ProjectionSegment, AliasAva
     
     private final String separator;
     
+    /** 参数列表.  */
     private final Collection<ExpressionSegment> parameters = new LinkedList<>();
     
     @Setter
@@ -63,22 +67,38 @@ public class AggregationProjectionSegment implements ProjectionSegment, AliasAva
         this(startIndex, stopIndex, type, expression, null);
     }
     
+    /**
+     * 取得结果列标签.
+     *
+     * @see ProjectionSegment#getColumnLabel
+     */
     @Override
     public String getColumnLabel() {
         return getAliasName().orElse(expression);
     }
     
+    /**
+     * 取得别名名称.
+     *
+     * @see AliasAvailable#getAliasName
+     */
     @Override
     public final Optional<String> getAliasName() {
         return null == alias ? Optional.empty() : Optional.ofNullable(alias.getIdentifier().getValue());
     }
     
+    /**
+     * 使用 Optional 表示查找结果.底层值为空时返回 Optional.empty().
+     *
+     * @see AliasAvailable#getAlias
+     */
     @Override
     public final Optional<IdentifierValue> getAlias() {
         return Optional.ofNullable(alias).map(AliasSegment::getIdentifier);
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get alias segment.
      *
      * @return alias segment
@@ -87,16 +107,27 @@ public class AggregationProjectionSegment implements ProjectionSegment, AliasAva
         return Optional.ofNullable(alias);
     }
     
+    /**
+     * 返回表达式.
+     *
+     * @see ExpressionSegment#getText
+     */
     @Override
     public String getText() {
         return expression;
     }
     
+    /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果.
+     *
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     public Optional<String> getSeparator() {
         return Optional.ofNullable(separator);
     }
     
     /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果。
      * Get window.
      *
      * @return window
@@ -106,11 +137,11 @@ public class AggregationProjectionSegment implements ProjectionSegment, AliasAva
     }
     
     /**
+     * 取得聚合函数的 FILTER 谓词，语句中省略该子句时返回 Optional.empty()。
      * Get aggregate filter predicate.
      *
      * @return aggregate filter predicate
      */
-    
     public Optional<ExpressionSegment> getFilter() {
         return Optional.ofNullable(filter);
     }

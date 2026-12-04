@@ -21,12 +21,20 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.sharding.exception.ShardingSQLException;
 
 /**
+ * 在 数据分片 路径上报告 {@code ShardingAlgorithmClassImplementation} 错误。可从
+ * {@link org.apache.shardingsphere.sharding.algorithm.sharding.classbased.ClassBasedShardingAlgorithmFactory#newInstance} 的构造位置查看触发条件。
  * Sharding algorithm class implementation exception.
  */
 public final class ShardingAlgorithmClassImplementationException extends ShardingSQLException {
     
     private static final long serialVersionUID = 3053033454701332815L;
     
+    /**
+     * 以 {@code XOpenSQLState.GENERAL_ERROR} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param shardingAlgorithmClassName 执行分片计算的算法类型名称
+     * @param superShardingAlgorithmClass super sharding algorithm class
+     */
     public ShardingAlgorithmClassImplementationException(final String shardingAlgorithmClassName, final Class<?> superShardingAlgorithmClass) {
         super(XOpenSQLState.GENERAL_ERROR, 50, "Sharding algorithm class '%s' should be implement '%s'.", shardingAlgorithmClassName, superShardingAlgorithmClass.getName());
     }

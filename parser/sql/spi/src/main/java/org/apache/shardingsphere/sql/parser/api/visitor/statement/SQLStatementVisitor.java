@@ -21,6 +21,7 @@ import org.apache.shardingsphere.sql.parser.api.ASTNode;
 import org.apache.shardingsphere.sql.parser.api.visitor.SQLVisitor;
 
 /**
+ * 定义 SQL 解析中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.sql.parser.api.visitor.statement.type.DALStatementVisitor}。
  * SQL statement visitor.
  */
 public interface SQLStatementVisitor extends SQLVisitor<ASTNode> {

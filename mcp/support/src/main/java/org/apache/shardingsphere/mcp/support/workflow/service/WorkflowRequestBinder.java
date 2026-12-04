@@ -27,16 +27,18 @@ import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 
 /**
+ * 从 {@link #bindCommonPlanningFields} 可进入MCP 服务的处理逻辑。
  * Workflow request binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class WorkflowRequestBinder {
     
     /**
+     * 处理 {@code bindPlanningRequest} 时使用 {@link WorkflowPlanningArguments}。
      * Bind workflow planning request from MCP arguments.
      *
      * @param requestSupplier request supplier
-     * @param arguments raw MCP arguments
+     * @param arguments 参数列表 (raw MCP arguments)
      * @param featureArgumentBinder feature-specific argument binder
      * @param <T> request type
      * @return bound workflow request
@@ -51,9 +53,10 @@ public final class WorkflowRequestBinder {
     }
     
     /**
+     * 取 {@code bindPlanningRequest} 的返回值作为本次调用结果。
      * Bind workflow planning request from MCP arguments.
      *
-     * @param arguments raw MCP arguments
+     * @param arguments 参数列表 (raw MCP arguments)
      * @param featureArgumentBinder feature-specific argument binder
      * @return bound workflow request
      */

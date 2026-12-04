@@ -32,17 +32,19 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 为 {@code CASE WHEN EXPRESSION} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Case when expression binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class CaseWhenExpressionBinder {
     
     /**
+     * 结合绑定上下文处理 {@code CASE WHEN EXPRESSION}，为下游补齐能够从元数据取得的语义信息。
      * Bind case when expression.
      *
-     * @param segment case when expression
-     * @param parentSegmentType parent segment type
-     * @param binderContext SQL statement binder context
+     * @param segment 语句片段 (case when expression)
+     * @param parentSegmentType 父级片段类型 (parent segment type)
+     * @param binderContext 名称绑定上下文 (SQL statement binder context)
      * @param tableBinderContexts table binder contexts
      * @param outerTableBinderContexts outer table binder contexts
      * @return bound case when expression

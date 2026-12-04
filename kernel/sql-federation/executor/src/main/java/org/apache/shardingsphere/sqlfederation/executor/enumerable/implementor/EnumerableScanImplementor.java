@@ -71,11 +71,13 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 联邦查询中的{@code EnumerableScanImplementor}，保存本次查询的语句、实参及连接上下文、{@code compilerContext}、{@code executorContext}。
  * Enumerable scan implementor.
  */
 @RequiredArgsConstructor
 public final class EnumerableScanImplementor implements ScanImplementor {
     
+    /** 本次查询的语句、实参及连接上下文.  */
     private final QueryContext queryContext;
     
     private final CompilerContext compilerContext;
@@ -84,6 +86,11 @@ public final class EnumerableScanImplementor implements ScanImplementor {
     
     private final ProcessEngine processEngine = new ProcessEngine();
     
+    /**
+     * 处理 {@code implement} 时使用 {@link SystemDatabase}、{@link KernelProcessor}.
+     *
+     * @see ScanImplementor#implement
+     */
     @Override
     public Enumerable<Object> implement(final ShardingSphereTable table, final ScanImplementorContext scanContext) {
         SQLStatementContext sqlStatementContext = queryContext.getSqlStatementContext();
@@ -102,6 +109,14 @@ public final class EnumerableScanImplementor implements ScanImplementor {
         return createJDBCEnumerable(scanQueryContext, queryContext.getMetaData().getDatabase(executorContext.getCurrentDatabaseName()), executionContext);
     }
     
+    /**
+     * 处理 {@code createMemoryEnumerable} 时使用 {@link DatabaseTypeRegistry}.
+     *
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @param databaseType 数据库方言类型
+     * @param table 表
+     * @return {@code Enumerable<Object>} 类型的结果
+     */
     private Enumerable<Object> createMemoryEnumerable(final SQLStatementContext sqlStatementContext, final DatabaseType databaseType, final ShardingSphereTable table) {
         Optional<DialectDriverQuerySystemCatalogOption> driverQuerySystemCatalogOption = new DatabaseTypeRegistry(databaseType).getDialectDatabaseMetaData().getDriverQuerySystemCatalogOption();
         if (driverQuerySystemCatalogOption.isPresent() && driverQuerySystemCatalogOption.get().isSystemTable(table.getName())) {
@@ -124,6 +139,15 @@ public final class EnumerableScanImplementor implements ScanImplementor {
         };
     }
     
+    /**
+     * 创建本次查询的语句、实参及连接上下文.构造过程使用 {@link HintValueContext}.
+     *
+     * @param metaData 元数据
+     * @param sqlString SQL字符串
+     * @param databaseType 数据库方言类型
+     * @param useCache 是否启用缓存
+     * @return 本次查询的语句、实参及连接上下文
+     */
     private QueryContext createQueryContext(final ShardingSphereMetaData metaData, final ScanImplementorContext sqlString, final DatabaseType databaseType, final boolean useCache) {
         String sql = sqlString.getSql().replace(System.lineSeparator(), " ");
         SQLStatement sqlStatement = compilerContext.getSqlParserRule().getSQLParserEngine(databaseType).parse(sql, useCache);
@@ -132,6 +156,12 @@ public final class EnumerableScanImplementor implements ScanImplementor {
         return new QueryContext(sqlStatementContext, sql, getParameters(sqlString.getParamIndexes()), hintValueContext, queryContext.getConnectionContext(), metaData, useCache);
     }
     
+    /**
+     * 取得参数列表.
+     *
+     * @param paramIndexes param indexes
+     * @return 参数列表
+     */
     private List<Object> getParameters(final int[] paramIndexes) {
         return null == paramIndexes
                 ? Collections.emptyList()
@@ -176,12 +206,26 @@ public final class EnumerableScanImplementor implements ScanImplementor {
         }
     }
     
+    /**
+     * 在处理过程中构造 {@link ExecutionGroupReportContext}.
+     *
+     * @param database 数据库
+     * @param executionContext 下推执行上下文
+     * @return {@code ExecutionGroupContext<JDBCExecutionUnit>} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private ExecutionGroupContext<JDBCExecutionUnit> prepare(final ShardingSphereDatabase database, final ExecutionContext executionContext) throws SQLException {
         // TODO pass grantee from proxy and jdbc adapter
         return executorContext.getPrepareEngine().prepare(database.getName(), executionContext, executorContext.getConnectionOffsets(), executionContext.getExecutionUnits(),
                 new ExecutionGroupReportContext(executorContext.getProcessId(), database.getName()));
     }
     
+    /**
+     * 取得语句集合.
+     *
+     * @param inputGroups input groups
+     * @return 语句集合
+     */
     private Collection<Statement> getStatements(final Collection<ExecutionGroup<JDBCExecutionUnit>> inputGroups) {
         Collection<Statement> result = new LinkedList<>();
         for (ExecutionGroup<JDBCExecutionUnit> each : inputGroups) {
@@ -192,6 +236,11 @@ public final class EnumerableScanImplementor implements ScanImplementor {
         return result;
     }
     
+    /**
+     * 设置参数列表.
+     *
+     * @param inputGroups input groups
+     */
     private void setParameters(final Collection<ExecutionGroup<JDBCExecutionUnit>> inputGroups) {
         for (ExecutionGroup<JDBCExecutionUnit> each : inputGroups) {
             for (JDBCExecutionUnit executionUnit : each.getInputs()) {
@@ -202,6 +251,12 @@ public final class EnumerableScanImplementor implements ScanImplementor {
         }
     }
     
+    /**
+     * 设置参数列表.
+     *
+     * @param preparedStatement 预编译语句
+     * @param params 当前调用的参数列表
+     */
     @SneakyThrows(SQLException.class)
     private void setParameters(final PreparedStatement preparedStatement, final List<Object> params) {
         for (int i = 0; i < params.size(); i++) {

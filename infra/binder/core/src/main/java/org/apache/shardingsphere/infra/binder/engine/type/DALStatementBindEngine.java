@@ -27,15 +27,17 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.Ex
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.FlushStatement;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.binder.engine.SQLBindEngine#bindSQLStatement} 构造。
  * DAL statement bind engine.
  */
 public final class DALStatementBindEngine {
     
     /**
+     * 本方法包含 {@link AnalyzeTableStatementBinder}、{@link ExplainStatementBinder}、{@link FlushStatementBinder} 的构造逻辑。
      * Bind DAL statement.
      *
-     * @param statement to be bound DAL statement
-     * @param binderContext binder context
+     * @param statement 语句 (to be bound DAL statement)
+     * @param binderContext 名称绑定上下文 (binder context)
      * @return bound DAL statement
      */
     public DALStatement bind(final DALStatement statement, final SQLStatementBinderContext binderContext) {

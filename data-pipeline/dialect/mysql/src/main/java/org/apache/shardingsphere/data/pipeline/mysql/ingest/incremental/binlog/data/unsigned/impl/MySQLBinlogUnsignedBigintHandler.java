@@ -22,12 +22,16 @@ import org.apache.shardingsphere.data.pipeline.mysql.ingest.incremental.binlog.d
 import java.math.BigInteger;
 
 /**
+ * 扩展 {@link MySQLBinlogUnsignedNumberHandler}，提供 {@code MySQLBinlogUnsignedBigintHandler} 的专用实现。
  * MySQL binlog unsigned bigint handler.
  */
 public final class MySQLBinlogUnsignedBigintHandler implements MySQLBinlogUnsignedNumberHandler<Long> {
     
     private static final BigInteger BIGINT_MODULO = new BigInteger("18446744073709551616");
     
+    /**
+     * 此方法实现 {@link MySQLBinlogUnsignedNumberHandler#handle} 定义的契约.
+     */
     @Override
     public Number handle(final Long value) {
         return value < 0L ? BIGINT_MODULO.add(BigInteger.valueOf(value)) : BigInteger.valueOf(value);

@@ -25,10 +25,16 @@ import org.apache.shardingsphere.data.pipeline.core.ingest.position.type.placeho
 import java.sql.ResultSet;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.preparer.inventory.splitter.InventoryTaskSplitter#split} 构造。调用方可通过 {@link InventoryDataRecordPositionCreator} 的契约使用该实现。
  * Placeholder inventory data record position creator.
  */
 public final class PlaceholderInventoryDataRecordPositionCreator implements InventoryDataRecordPositionCreator {
     
+    /**
+     * 创建 {@link IngestPlaceholderPosition} 作为此分支的返回值.
+     *
+     * @see InventoryDataRecordPositionCreator#create
+     */
     @Override
     public IngestPosition create(final InventoryDumperContext dumperContext, final ResultSet resultSet) {
         return new IngestPlaceholderPosition();

@@ -46,6 +46,8 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
+ * 由 {@link org.apache.shardingsphere.driver.jdbc.core.datasource.metadata.ShardingSphereDatabaseMetaData#createDatabaseMetaDataResultSet} 构造。调用方可通过
+ * {@link AbstractUnsupportedDatabaseMetaDataResultSet} 的契约使用该实现。
  * Database meta data result set.
  */
 public final class DatabaseMetaDataResultSet extends AbstractUnsupportedDatabaseMetaDataResultSet {
@@ -72,6 +74,13 @@ public final class DatabaseMetaDataResultSet extends AbstractUnsupportedDatabase
     
     private DatabaseMetaDataObject currentDatabaseMetaDataObject;
     
+    /**
+     * 由 {@code resultSet.getType()} 初始化 {@code type}.
+     *
+     * @param resultSet JDBC 结果集
+     * @param rules 已启用的规则
+     * @throws SQLException 处理过程中抛出此异常
+     */
     public DatabaseMetaDataResultSet(final ResultSet resultSet, final Collection<ShardingSphereRule> rules) throws SQLException {
         this.resultSet = resultSet;
         this.rules = rules;
@@ -82,6 +91,12 @@ public final class DatabaseMetaDataResultSet extends AbstractUnsupportedDatabase
         databaseMetaDataObjectIterator = initIterator(resultSet);
     }
     
+    /**
+     * 初始化索引映射.
+     *
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Map<String, Integer> initIndexMap() throws SQLException {
         Map<String, Integer> result = new CaseInsensitiveMap<>();
         for (int i = 1; i <= resultSetMetaData.getColumnCount(); i++) {
@@ -90,6 +105,13 @@ public final class DatabaseMetaDataResultSet extends AbstractUnsupportedDatabase
         return result;
     }
     
+    /**
+     * 初始化迭代器.
+     *
+     * @param resultSet JDBC 结果集
+     * @return {@code Iterator<DatabaseMetaDataObject>} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Iterator<DatabaseMetaDataObject> initIterator(final ResultSet resultSet) throws SQLException {
         Collection<DatabaseMetaDataObject> result = new LinkedList<>();
         Collection<DatabaseMetaDataObject> removeDuplicationSet = new HashSet<>();
@@ -105,6 +127,15 @@ public final class DatabaseMetaDataResultSet extends AbstractUnsupportedDatabase
         return result.iterator();
     }
     
+    /**
+     * 生成数据库元数据对象.
+     *
+     * @param tableNameColumnIndex 表名列下标
+     * @param indexNameColumnIndex 索引名称列下标
+     * @param resultSet JDBC 结果集
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private DatabaseMetaDataObject generateDatabaseMetaDataObject(final int tableNameColumnIndex, final int indexNameColumnIndex, final ResultSet resultSet) throws SQLException {
         DatabaseMetaDataObject result = new DatabaseMetaDataObject(resultSetMetaData.getColumnCount());
         Optional<DataNodeRuleAttribute> ruleAttribute = findDataNodeRuleAttribute();
@@ -124,6 +155,11 @@ public final class DatabaseMetaDataResultSet extends AbstractUnsupportedDatabase
         return result;
     }
     
+    /**
+     * 查找实际数据节点规则属性.
+     *
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<DataNodeRuleAttribute> findDataNodeRuleAttribute() {
         for (ShardingSphereRule each : rules) {
             Optional<DataNodeRuleAttribute> ruleAttribute = each.getAttributes().findAttribute(DataNodeRuleAttribute.class);
@@ -134,6 +170,9 @@ public final class DatabaseMetaDataResultSet extends AbstractUnsupportedDatabase
         return Optional.empty();
     }
     
+    /**
+     * 推进结果游标，返回是否存在下一行.
+     */
     @Override
     public boolean next() throws SQLException {
         checkClosed();
@@ -156,16 +195,25 @@ public final class DatabaseMetaDataResultSet extends AbstractUnsupportedDatabase
         return false;
     }
     
+    /**
+     * 取 {@code getBigDecimal} 的返回值作为本次调用结果.
+     */
     @Override
     public BigDecimal getBigDecimal(final int columnIndex, final int scale) throws SQLException {
         return getBigDecimal(columnIndex, true, scale);
     }
     
+    /**
+     * 实现中调用 {@code getBigDecimal}.
+     */
     @Override
     public BigDecimal getBigDecimal(final String columnLabel, final int scale) throws SQLException {
         return getBigDecimal(findColumn(columnLabel), scale);
     }
     
+    /**
+     * 取 {@code getBigDecimal} 的返回值作为本次调用结果.
+     */
     @Override
     public BigDecimal getBigDecimal(final int columnIndex) throws SQLException {
         return getBigDecimal(columnIndex, false, 0);
@@ -177,16 +225,25 @@ public final class DatabaseMetaDataResultSet extends AbstractUnsupportedDatabase
         return (BigDecimal) ResultSetUtils.convertBigDecimalValue(currentDatabaseMetaDataObject.getObject(columnIndex), needScale, scale);
     }
     
+    /**
+     * 实现中调用 {@code getBigDecimal}.
+     */
     @Override
     public BigDecimal getBigDecimal(final String columnLabel) throws SQLException {
         return getBigDecimal(findColumn(columnLabel));
     }
     
+    /**
+     * 取 {@code resultSet.getStatement} 的返回值作为本次调用结果.
+     */
     @Override
     public Statement getStatement() throws SQLException {
         return resultSet.getStatement();
     }
     
+    /**
+     * 取得字符串.
+     */
     @Override
     public String getString(final int columnIndex) throws SQLException {
         checkClosed();
@@ -194,21 +251,33 @@ public final class DatabaseMetaDataResultSet extends AbstractUnsupportedDatabase
         return (String) ResultSetUtils.convertValue(currentDatabaseMetaDataObject.getObject(columnIndex), String.class);
     }
     
+    /**
+     * 取得字符串.
+     */
     @Override
     public String getString(final String columnLabel) throws SQLException {
         return getString(findColumn(columnLabel));
     }
     
+    /**
+     * 取 {@code getString} 的返回值作为本次调用结果.
+     */
     @Override
     public String getNString(final int columnIndex) throws SQLException {
         return getString(columnIndex);
     }
     
+    /**
+     * 取 {@code getString} 的返回值作为本次调用结果.
+     */
     @Override
     public String getNString(final String columnLabel) throws SQLException {
         return getString(columnLabel);
     }
     
+    /**
+     * 取得布尔值.
+     */
     @Override
     public boolean getBoolean(final int columnIndex) throws SQLException {
         checkClosed();
@@ -216,6 +285,9 @@ public final class DatabaseMetaDataResultSet extends AbstractUnsupportedDatabase
         return (boolean) ResultSetUtils.convertValue(currentDatabaseMetaDataObject.getObject(columnIndex), boolean.class);
     }
     
+    /**
+     * 取得布尔值.
+     */
     @Override
     public boolean getBoolean(final String columnLabel) throws SQLException {
         return getBoolean(findColumn(columnLabel));
@@ -228,6 +300,9 @@ public final class DatabaseMetaDataResultSet extends AbstractUnsupportedDatabase
         return (byte) ResultSetUtils.convertValue(currentDatabaseMetaDataObject.getObject(columnIndex), byte.class);
     }
     
+    /**
+     * 实现中调用 {@code getByte}.
+     */
     @Override
     public byte getByte(final String columnLabel) throws SQLException {
         return getByte(findColumn(columnLabel));
@@ -240,6 +315,9 @@ public final class DatabaseMetaDataResultSet extends AbstractUnsupportedDatabase
         return (short) ResultSetUtils.convertValue(currentDatabaseMetaDataObject.getObject(columnIndex), short.class);
     }
     
+    /**
+     * 实现中调用 {@code getShort}.
+     */
     @Override
     public short getShort(final String columnLabel) throws SQLException {
         return getShort(findColumn(columnLabel));
@@ -252,11 +330,17 @@ public final class DatabaseMetaDataResultSet extends AbstractUnsupportedDatabase
         return (int) ResultSetUtils.convertValue(currentDatabaseMetaDataObject.getObject(columnIndex), int.class);
     }
     
+    /**
+     * 实现中调用 {@code getInt}.
+     */
     @Override
     public int getInt(final String columnLabel) throws SQLException {
         return getInt(findColumn(columnLabel));
     }
     
+    /**
+     * 取得长整数.
+     */
     @Override
     public long getLong(final int columnIndex) throws SQLException {
         checkClosed();
@@ -264,6 +348,9 @@ public final class DatabaseMetaDataResultSet extends AbstractUnsupportedDatabase
         return (long) ResultSetUtils.convertValue(currentDatabaseMetaDataObject.getObject(columnIndex), long.class);
     }
     
+    /**
+     * 取得长整数.
+     */
     @Override
     public long getLong(final String columnLabel) throws SQLException {
         return getLong(findColumn(columnLabel));
@@ -276,6 +363,9 @@ public final class DatabaseMetaDataResultSet extends AbstractUnsupportedDatabase
         return (float) ResultSetUtils.convertValue(currentDatabaseMetaDataObject.getObject(columnIndex), float.class);
     }
     
+    /**
+     * 实现中调用 {@code getFloat}.
+     */
     @Override
     public float getFloat(final String columnLabel) throws SQLException {
         return getFloat(findColumn(columnLabel));
@@ -288,6 +378,9 @@ public final class DatabaseMetaDataResultSet extends AbstractUnsupportedDatabase
         return (double) ResultSetUtils.convertValue(currentDatabaseMetaDataObject.getObject(columnIndex), double.class);
     }
     
+    /**
+     * 实现中调用 {@code getDouble}.
+     */
     @Override
     public double getDouble(final String columnLabel) throws SQLException {
         return getDouble(findColumn(columnLabel));
@@ -300,6 +393,9 @@ public final class DatabaseMetaDataResultSet extends AbstractUnsupportedDatabase
         return (byte[]) ResultSetUtils.convertValue(currentDatabaseMetaDataObject.getObject(columnIndex), byte[].class);
     }
     
+    /**
+     * 实现中调用 {@code getBytes}.
+     */
     @Override
     public byte[] getBytes(final String columnLabel) throws SQLException {
         return getBytes(findColumn(columnLabel));
@@ -312,11 +408,17 @@ public final class DatabaseMetaDataResultSet extends AbstractUnsupportedDatabase
         return (Date) ResultSetUtils.convertValue(currentDatabaseMetaDataObject.getObject(columnIndex), Date.class);
     }
     
+    /**
+     * 实现中调用 {@code getDate}.
+     */
     @Override
     public Date getDate(final String columnLabel) throws SQLException {
         return getDate(findColumn(columnLabel));
     }
     
+    /**
+     * 取得时间.
+     */
     @Override
     public Time getTime(final int columnIndex) throws SQLException {
         checkClosed();
@@ -324,11 +426,17 @@ public final class DatabaseMetaDataResultSet extends AbstractUnsupportedDatabase
         return (Time) ResultSetUtils.convertValue(currentDatabaseMetaDataObject.getObject(columnIndex), Time.class);
     }
     
+    /**
+     * 取得时间.
+     */
     @Override
     public Time getTime(final String columnLabel) throws SQLException {
         return getTime(findColumn(columnLabel));
     }
     
+    /**
+     * 取得时间戳.
+     */
     @Override
     public Timestamp getTimestamp(final int columnIndex) throws SQLException {
         checkClosed();
@@ -336,11 +444,17 @@ public final class DatabaseMetaDataResultSet extends AbstractUnsupportedDatabase
         return (Timestamp) ResultSetUtils.convertValue(currentDatabaseMetaDataObject.getObject(columnIndex), Timestamp.class);
     }
     
+    /**
+     * 取得时间戳.
+     */
     @Override
     public Timestamp getTimestamp(final String columnLabel) throws SQLException {
         return getTimestamp(findColumn(columnLabel));
     }
     
+    /**
+     * 取得URL.
+     */
     @Override
     public URL getURL(final int columnIndex) throws SQLException {
         checkClosed();
@@ -348,17 +462,26 @@ public final class DatabaseMetaDataResultSet extends AbstractUnsupportedDatabase
         return (URL) ResultSetUtils.convertValue(currentDatabaseMetaDataObject.getObject(columnIndex), URL.class);
     }
     
+    /**
+     * 取得URL.
+     */
     @Override
     public URL getURL(final String columnLabel) throws SQLException {
         return getURL(findColumn(columnLabel));
     }
     
+    /**
+     * 取得元数据.
+     */
     @Override
     public ResultSetMetaData getMetaData() throws SQLException {
         checkClosed();
         return resultSetMetaData;
     }
     
+    /**
+     * 取得对象.
+     */
     @Override
     public Object getObject(final int columnIndex) throws SQLException {
         checkClosed();
@@ -366,11 +489,17 @@ public final class DatabaseMetaDataResultSet extends AbstractUnsupportedDatabase
         return currentDatabaseMetaDataObject.getObject(columnIndex);
     }
     
+    /**
+     * 取得对象.
+     */
     @Override
     public Object getObject(final String columnLabel) throws SQLException {
         return getObject(findColumn(columnLabel));
     }
     
+    /**
+     * 查找列.
+     */
     @Override
     public int findColumn(final String columnLabel) throws SQLException {
         checkClosed();
@@ -380,6 +509,9 @@ public final class DatabaseMetaDataResultSet extends AbstractUnsupportedDatabase
         return columnLabelIndexMap.get(columnLabel);
     }
     
+    /**
+     * 以 {@code type} 作为对外的类型标识.
+     */
     @Override
     public int getType() throws SQLException {
         checkClosed();
@@ -392,56 +524,101 @@ public final class DatabaseMetaDataResultSet extends AbstractUnsupportedDatabase
         return concurrency;
     }
     
+    /**
+     * 将调用交给 {@code resultSet.setFetchDirection}.
+     */
     @Override
     public void setFetchDirection(final int direction) throws SQLException {
         resultSet.setFetchDirection(direction);
     }
     
+    /**
+     * 取 {@code resultSet.getFetchDirection} 的返回值作为本次调用结果.
+     */
     @Override
     public int getFetchDirection() throws SQLException {
         return resultSet.getFetchDirection();
     }
     
+    /**
+     * 取 {@code resultSet.getFetchSize} 的返回值作为本次调用结果.
+     */
     @Override
     public int getFetchSize() throws SQLException {
         return resultSet.getFetchSize();
     }
     
+    /**
+     * 将调用交给 {@code resultSet.setFetchSize}.
+     */
     @Override
     public void setFetchSize(final int rows) throws SQLException {
         resultSet.setFetchSize(rows);
     }
     
+    /**
+     * 返回当前保存的 {@code closed}.
+     */
     @Override
     public boolean isClosed() {
         return closed;
     }
     
+    /**
+     * 异常分支抛出 {@code ResultSetClosedException}.
+     *
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void checkClosed() throws SQLException {
         if (closed) {
             throw new ResultSetClosedException().toSQLException();
         }
     }
     
+    /**
+     * 检查列下标.
+     *
+     * @param columnIndex 列下标
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private void checkColumnIndex(final int columnIndex) throws SQLException {
         if (columnIndex < 1 || columnIndex > resultSetMetaData.getColumnCount()) {
             throw new ColumnIndexOutOfRangeException(columnIndex).toSQLException();
         }
     }
     
+    /**
+     * JDBC 驱动中的{@code DatabaseMetaDataObject}，保存{@code objects}.
+     */
     @EqualsAndHashCode
     private static final class DatabaseMetaDataObject {
         
         private final List<Object> objects;
         
+        /**
+         * 由 {@code new ArrayList<>(columnCount)} 初始化 {@code objects}.
+         *
+         * @param columnCount 列数量
+         */
         private DatabaseMetaDataObject(final int columnCount) {
             objects = new ArrayList<>(columnCount);
         }
         
+        /**
+         * 将调用交给 {@code objects.add}.
+         *
+         * @param object 对象
+         */
         public void addObject(final Object object) {
             objects.add(object);
         }
         
+        /**
+         * 取 {@code objects.get} 的返回值作为本次调用结果.
+         *
+         * @param index 下标
+         * @return 对象
+         */
         public Object getObject(final int index) {
             return objects.get(index - 1);
         }

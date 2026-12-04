@@ -26,6 +26,7 @@ import org.apache.shardingsphere.mode.repository.cluster.exception.ClusterReposi
 import java.util.Optional;
 
 /**
+ * 运行模式与元数据治理中的{@code ReservationPersistService}，保存持久化仓库。
  * Reservation persist service.
  */
 @RequiredArgsConstructor

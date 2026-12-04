@@ -20,6 +20,7 @@ package org.apache.shardingsphere.mode.repository.cluster.listener;
 import org.apache.shardingsphere.mode.event.DataChangedEvent;
 
 /**
+ * 定义 运行模式与元数据治理中的{@code DataChangedEventListener} 契约。
  * Data changed listener.
  */
 public interface DataChangedEventListener {

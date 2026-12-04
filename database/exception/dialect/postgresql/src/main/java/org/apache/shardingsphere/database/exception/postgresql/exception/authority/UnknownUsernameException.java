@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.database.exception.core.exception.SQLDialectException;
 
 /**
+ * 报告 {@code UnknownUsername} 错误。
  * Unknown username exception.
  */
 @RequiredArgsConstructor

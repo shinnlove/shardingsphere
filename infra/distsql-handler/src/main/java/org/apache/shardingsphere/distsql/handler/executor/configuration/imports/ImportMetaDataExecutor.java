@@ -32,10 +32,16 @@ import java.io.IOException;
 import java.nio.charset.Charset;
 
 /**
+ * 执行与 {@link ImportMetaDataStatement} 对应的 DistSQL 管理操作。通过 {@link DistSQLUpdateExecutor} 的 SPI 描述文件注册。
  * Import meta data executor.
  */
 public final class ImportMetaDataExecutor implements DistSQLUpdateExecutor<ImportMetaDataStatement> {
     
+    /**
+     * 在处理过程中构造 {@link MetaDataImportExecutor}.
+     *
+     * @see DistSQLUpdateExecutor#executeUpdate
+     */
     @Override
     public void executeUpdate(final ImportMetaDataStatement sqlStatement, final ContextManager contextManager) {
         String jsonMetaDataConfig = sqlStatement.getFilePath().isPresent() ? getMetaDataFromFile(sqlStatement) : getMetaDataFromConsole(sqlStatement);
@@ -44,6 +50,13 @@ public final class ImportMetaDataExecutor implements DistSQLUpdateExecutor<Impor
         new MetaDataImportExecutor(contextManager).importClusterConfigurations(exportedMetaData);
     }
     
+    /**
+     * 校验失败的分支使用 {@code FileIOException} 说明失败原因.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     * @return 元数据来源于文件
+     * @throws FileIOException 命中方法体中的异常分支
+     */
     private String getMetaDataFromFile(final ImportMetaDataStatement sqlStatement) {
         if (!sqlStatement.getFilePath().isPresent()) {
             return "";
@@ -60,6 +73,11 @@ public final class ImportMetaDataExecutor implements DistSQLUpdateExecutor<Impor
         return new String(Base64.decodeBase64(sqlStatement.getMetaDataValue()));
     }
     
+    /**
+     * 此实现的类型标识为 {@code ImportMetaDataStatement.class}.
+     *
+     * @see DistSQLUpdateExecutor#getType
+     */
     @Override
     public Class<ImportMetaDataStatement> getType() {
         return ImportMetaDataStatement.class;

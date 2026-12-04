@@ -20,12 +20,18 @@ package org.apache.shardingsphere.data.pipeline.core.exception.job;
 import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLState;
 
 /**
+ * 在 数据管道 路径上报告 {@code PrepareJobWithTargetTableNotEmpty} 错误。
  * Prepare job with target table not empty exception.
  */
 public final class PrepareJobWithTargetTableNotEmptyException extends PipelineJobException {
     
     private static final long serialVersionUID = -8462039913248251254L;
     
+    /**
+     * 以 {@code XOpenSQLState.GENERAL_ERROR} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param tableName 表名
+     */
     public PrepareJobWithTargetTableNotEmptyException(final String tableName) {
         super(XOpenSQLState.GENERAL_ERROR, 5, String.format("Target table '%s' is not empty.", tableName));
     }

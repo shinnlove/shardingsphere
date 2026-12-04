@@ -27,15 +27,17 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 从 {@link #close} 可进入该类型的处理逻辑。
  * Data sources closer.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class DataSourcesCloser {
     
     /**
+     * 关闭本对象所管理的底层资源。
      * Close data sources.
      *
-     * @param dataSources data sources
+     * @param dataSources 数据源集合 (data sources)
      */
     public static void close(final Collection<DataSource> dataSources) {
         Collection<Exception> causes = new LinkedList<>();

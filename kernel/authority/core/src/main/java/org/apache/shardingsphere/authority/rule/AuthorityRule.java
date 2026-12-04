@@ -35,6 +35,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.authority.rule.builder.AuthorityRuleBuilder#build} 构造。调用方可通过 {@link GlobalRule} 的契约使用该实现。
  * Authority rule.
  */
 public final class AuthorityRule implements GlobalRule {
@@ -80,9 +81,10 @@ public final class AuthorityRule implements GlobalRule {
     }
     
     /**
+     * 查找用户。
      * Find user.
      *
-     * @param grantee grantee user
+     * @param grantee 访问主体 (grantee user)
      * @return found user
      */
     @HighFrequencyInvocation
@@ -111,6 +113,11 @@ public final class AuthorityRule implements GlobalRule {
         return Optional.empty();
     }
     
+    /**
+     * 排序值为 {@code AuthorityOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.rule.ShardingSphereRule#getOrder
+     */
     @Override
     public int getOrder() {
         return AuthorityOrder.ORDER;

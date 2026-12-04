@@ -23,6 +23,7 @@ import org.apache.shardingsphere.mode.node.path.NodePath;
 import org.apache.shardingsphere.mode.node.path.engine.generator.NodePathGenerator;
 
 /**
+ * 由 {@link YamlRuleNodeTupleSwapperEngine#swapToNamedTuples} 构造。
  * Rule node tuple.
  */
 @RequiredArgsConstructor
@@ -34,6 +35,7 @@ public final class RuleNodeTuple {
     private final String content;
     
     /**
+     * 取 {@code NodePathGenerator.toPath} 的返回值作为本次调用结果。
      * Get path.
      *
      * @return path

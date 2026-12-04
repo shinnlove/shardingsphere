@@ -21,6 +21,7 @@ import lombok.ToString;
 import org.apache.shardingsphere.data.pipeline.core.ingest.position.IngestPosition;
 
 /**
+ * 扩展 {@link Record}，提供 {@code PlaceholderRecord} 的专用实现。
  * Placeholder record.
  */
 @ToString(callSuper = true)

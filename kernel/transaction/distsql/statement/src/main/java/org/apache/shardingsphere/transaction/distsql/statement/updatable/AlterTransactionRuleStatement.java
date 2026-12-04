@@ -23,6 +23,7 @@ import org.apache.shardingsphere.distsql.statement.type.rdl.rule.global.GlobalRu
 import org.apache.shardingsphere.transaction.distsql.segment.TransactionProviderSegment;
 
 /**
+ * 事务管理中的{@code AlterTransactionRuleStatement}，保存{@code defaultType}、{@code provider}。
  * Alter transaction rule statement.
  */
 @RequiredArgsConstructor

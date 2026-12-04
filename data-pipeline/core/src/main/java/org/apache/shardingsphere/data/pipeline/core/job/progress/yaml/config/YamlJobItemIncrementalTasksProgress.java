@@ -22,6 +22,7 @@ import lombok.Setter;
 import org.apache.shardingsphere.data.pipeline.core.task.progress.IncrementalTaskDelay;
 
 /**
+ * 由 {@link org.apache.shardingsphere.data.pipeline.core.job.progress.yaml.swapper.YamlJobItemIncrementalTasksProgressSwapper#swapToYaml} 构造。
  * YAML job item incremental tasks progress.
  */
 @Getter

@@ -24,12 +24,14 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
+ * 由 {@link PipelineJobProgressPersistService#add} 创建，用于在该次处理过程中传递上下文。
  * Pipeline job progress persist context.
  */
 @RequiredArgsConstructor
 @Getter
 public final class PipelineJobProgressPersistContext {
     
+    /** 作业标识.  */
     private final String jobId;
     
     private final int shardingItem;

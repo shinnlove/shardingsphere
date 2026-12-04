@@ -28,6 +28,7 @@ import org.apache.shardingsphere.mcp.support.database.metadata.jdbc.RuntimeDatab
 import java.util.Map;
 
 /**
+ * 将 YAML 节点转换为 {@code MCPLaunchConfiguration}，供规则或配置的 Java API 使用。可在 {@link org.apache.shardingsphere.mcp.bootstrap.config.loader.MCPConfigurationLoader#load} 查看构造位置。
  * YAML MCP launch configuration swapper.
  */
 public final class YamlMCPLaunchConfigurationSwapper implements YamlConfigurationSwapper<YamlMCPLaunchConfiguration, MCPLaunchConfiguration> {
@@ -36,6 +37,11 @@ public final class YamlMCPLaunchConfigurationSwapper implements YamlConfiguratio
     
     private final YamlRuntimeDatabaseConfigurationsSwapper runtimeDatabasesSwapper = new YamlRuntimeDatabaseConfigurationsSwapper();
     
+    /**
+     * 将 Java 配置写成对应的 YAML 配置节点.
+     *
+     * @see YamlConfigurationSwapper#swapToYamlConfiguration
+     */
     @Override
     public YamlMCPLaunchConfiguration swapToYamlConfiguration(final MCPLaunchConfiguration data) {
         YamlMCPLaunchConfiguration result = new YamlMCPLaunchConfiguration();
@@ -44,6 +50,11 @@ public final class YamlMCPLaunchConfigurationSwapper implements YamlConfiguratio
         return result;
     }
     
+    /**
+     * 从 YAML 节点还原对应的 Java 配置对象.
+     *
+     * @see YamlConfigurationSwapper#swapToObject
+     */
     @Override
     public MCPLaunchConfiguration swapToObject(final YamlMCPLaunchConfiguration yamlConfig) {
         MCPConfigurationValidator.validate(yamlConfig, "MCP launch configuration");
@@ -54,6 +65,12 @@ public final class YamlMCPLaunchConfigurationSwapper implements YamlConfiguratio
                 : new MCPLaunchConfiguration(runtimeDatabases);
     }
     
+    /**
+     * 处理 {@code createYamlTransportConfiguration} 时使用 {@link YamlMCPTransportConfiguration}.
+     *
+     * @param data 待转换的数据
+     * @return 结果
+     */
     private YamlMCPTransportConfiguration createYamlTransportConfiguration(final MCPLaunchConfiguration data) {
         YamlMCPTransportConfiguration result = new YamlMCPTransportConfiguration();
         result.setType(data.getTransportType());

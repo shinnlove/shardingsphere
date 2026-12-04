@@ -24,6 +24,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 从 {@link #getBucketsMap} 可进入Agent 插件的处理逻辑。
  * Histogram bucket utils.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

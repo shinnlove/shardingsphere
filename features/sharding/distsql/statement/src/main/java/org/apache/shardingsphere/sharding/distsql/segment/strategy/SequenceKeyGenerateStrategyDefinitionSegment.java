@@ -21,6 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.distsql.segment.AlgorithmSegment;
 
 /**
+ * 数据分片中的{@code SequenceKeyGenerateStrategyDefinitionSegment}，保存{@code sequenceName}。
  * Sequence key generate strategy definition segment.
  */
 @Getter

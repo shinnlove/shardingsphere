@@ -28,15 +28,17 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 从 {@link #recommendLoadBalanceAlgorithms} 可进入MCP 服务的处理逻辑。
  * Readwrite-splitting load-balance algorithm recommendation service.
  */
 public final class ReadwriteSplittingAlgorithmRecommendationService {
     
     /**
+     * 处理 {@code recommendLoadBalanceAlgorithms} 时使用 {@link WorkflowIssue}。
      * Recommend load-balance algorithms.
      *
-     * @param request workflow request
-     * @param algorithms load-balance algorithms reported by the current Proxy
+     * @param request 请求 (workflow request)
+     * @param algorithms 算法集合 (load-balance algorithms reported by the current Proxy)
      * @param issues workflow issues
      * @return selected candidates
      */
@@ -66,6 +68,12 @@ public final class ReadwriteSplittingAlgorithmRecommendationService {
         return AlgorithmCandidate.builder().algorithmRole("primary").algorithmType(algorithmType).recommendationScore(score).recommendationReason(reason).riskNotes("").build();
     }
     
+    /**
+     * 上层入口见 {@link #recommendLoadBalanceAlgorithms}.
+     *
+     * @param algorithmRows 算法数据行
+     * @return {@code String} 类型的结果
+     */
     private String resolveRecommendedAlgorithm(final List<Map<String, Object>> algorithmRows) {
         for (String each : List.of("ROUND_ROBIN", "RANDOM", "WEIGHT")) {
             if (WorkflowAlgorithmUtils.containsAlgorithm(algorithmRows, each, "type", "name")) {

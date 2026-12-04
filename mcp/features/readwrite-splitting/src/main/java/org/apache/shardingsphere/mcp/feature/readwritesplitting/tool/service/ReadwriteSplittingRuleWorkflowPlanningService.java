@@ -39,6 +39,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
+ * MCP 服务中的{@code ReadwriteSplittingRuleWorkflowPlanningService}，保存{@code planningSupport}、{@code inspectionService}、{@code algorithmRecommendationService}。
  * Readwrite-splitting rule workflow planning service.
  */
 public final class ReadwriteSplittingRuleWorkflowPlanningService {
@@ -102,6 +103,13 @@ public final class ReadwriteSplittingRuleWorkflowPlanningService {
         return workflowSessionContext.persist(result, WorkflowLifecycle.STEP_REVIEW, WorkflowLifecycle.STATUS_PLANNED);
     }
     
+    /**
+     * 上层入口见 {@link #plan}.
+     *
+     * @param snapshot 快照
+     * @param request 请求
+     * @return 结果
+     */
     private ReadwriteSplittingRuleWorkflowRequest prepareSnapshot(final WorkflowContextSnapshot snapshot, final ReadwriteSplittingRuleWorkflowRequest request) {
         ReadwriteSplittingRuleWorkflowRequest result = ReadwriteSplittingRuleWorkflowRequest.merge(snapshot.getRequest(), request);
         planningSupport.prepareSnapshot(snapshot, ReadwriteSplittingFeatureDefinition.RULE_WORKFLOW_KIND, result, null,
@@ -111,6 +119,14 @@ public final class ReadwriteSplittingRuleWorkflowPlanningService {
         return result;
     }
     
+    /**
+     * 处理 {@code ensurePlanningContext} 时使用 {@link WorkflowIssue}.
+     *
+     * @param request 请求
+     * @param clarifiedIntent clarified intent
+     * @param snapshot 快照
+     * @return 条件满足时返回 true
+     */
     private boolean ensurePlanningContext(final ReadwriteSplittingRuleWorkflowRequest request, final ClarifiedIntent clarifiedIntent, final WorkflowContextSnapshot snapshot) {
         if (request.getDatabase().isEmpty()) {
             clarifiedIntent.getClarificationMessages().add("Please provide logical database first.");
@@ -137,6 +153,13 @@ public final class ReadwriteSplittingRuleWorkflowPlanningService {
                 && !request.getTransactionalReadQueryStrategy().isEmpty();
     }
     
+    /**
+     * 处理 {@code addMissingInputs} 时使用 {@link WorkflowIssue}.
+     *
+     * @param request 请求
+     * @param clarifiedIntent clarified intent
+     * @param snapshot 快照
+     */
     private void addMissingInputs(final ReadwriteSplittingRuleWorkflowRequest request, final ClarifiedIntent clarifiedIntent, final WorkflowContextSnapshot snapshot) {
         List<String> missingInputs = new LinkedList<>();
         addMissingInput(missingInputs, request.getRuleName(), ReadwriteSplittingFeatureDefinition.RULE_FIELD);
@@ -162,6 +185,16 @@ public final class ReadwriteSplittingRuleWorkflowPlanningService {
         }
     }
     
+    /**
+     * 处理 {@code ensureLifecycleState} 时使用 {@link WorkflowIssue}.
+     *
+     * @param clarifiedIntent clarified intent
+     * @param request 请求
+     * @param rules 已启用的规则
+     * @param snapshot 快照
+     * @param queryFacade query facade
+     * @return 条件满足时返回 true
+     */
     private boolean ensureLifecycleState(final ClarifiedIntent clarifiedIntent, final ReadwriteSplittingRuleWorkflowRequest request, final List<Map<String, Object>> rules,
                                          final WorkflowContextSnapshot snapshot, final MCPFeatureQueryFacade queryFacade) {
         boolean ruleExists = containsRule(rules, queryFacade, request.getDatabase(), request.getRuleName());
@@ -185,6 +218,15 @@ public final class ReadwriteSplittingRuleWorkflowPlanningService {
         return true;
     }
     
+    /**
+     * 检查是否包含规则.
+     *
+     * @param rules 已启用的规则
+     * @param queryFacade query facade
+     * @param databaseName 逻辑数据库名称
+     * @param ruleName 规则名称
+     * @return 条件满足时返回 true
+     */
     private boolean containsRule(final List<Map<String, Object>> rules, final MCPFeatureQueryFacade queryFacade, final String databaseName, final String ruleName) {
         return rules.stream().anyMatch(each -> queryFacade.isSameIdentifier(databaseName, IdentifierScope.TABLE, ruleName, WorkflowRuleValueUtils.getRuleValue(each, "name")));
     }

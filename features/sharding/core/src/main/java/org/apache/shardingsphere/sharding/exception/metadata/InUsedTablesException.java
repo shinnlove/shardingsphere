@@ -23,12 +23,18 @@ import org.apache.shardingsphere.sharding.exception.ShardingSQLException;
 import java.util.Collection;
 
 /**
+ * 在 数据分片 路径上报告 {@code InUsedTables} 错误。可从 {@link org.apache.shardingsphere.sharding.route.engine.checker.ddl.ShardingDropTableRouteContextChecker#checkTableInUsed} 的构造位置查看触发条件。
  * In used tables exception.
  */
 public final class InUsedTablesException extends ShardingSQLException {
     
     private static final long serialVersionUID = 8939233348292246498L;
     
+    /**
+     * 以 {@code XOpenSQLState.CHECK_OPTION_VIOLATION} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param inUsedTables in used tables
+     */
     public InUsedTablesException(final Collection<String> inUsedTables) {
         super(XOpenSQLState.CHECK_OPTION_VIOLATION, 6, "Actual tables '%s' are in use.", inUsedTables);
     }

@@ -25,12 +25,19 @@ import org.apache.shardingsphere.data.pipeline.core.job.progress.yaml.config.Yam
 import java.util.stream.Collectors;
 
 /**
+ * 将 YAML 节点转换为 {@code ConsistencyCheckJobItemProgress}，供规则或配置的 Java API 使用。可在
+ * {@link org.apache.shardingsphere.data.pipeline.core.job.type.PipelineJobOption#getYamlJobItemProgressSwapper} 查看构造位置。
  * YAML data check job item progress swapper.
  */
 public final class YamlConsistencyCheckJobItemProgressSwapper implements YamlPipelineJobItemProgressSwapper<YamlConsistencyCheckJobItemProgress, ConsistencyCheckJobItemProgress> {
     
     private final YamlTableCheckRangePositionSwapper tableCheckPositionSwapper = new YamlTableCheckRangePositionSwapper();
     
+    /**
+     * 将 Java 配置写成对应的 YAML 配置节点.
+     *
+     * @see org.apache.shardingsphere.infra.util.yaml.swapper.YamlConfigurationSwapper#swapToYamlConfiguration
+     */
     @Override
     public YamlConsistencyCheckJobItemProgress swapToYamlConfiguration(final ConsistencyCheckJobItemProgress data) {
         YamlConsistencyCheckJobItemProgress result = new YamlConsistencyCheckJobItemProgress();
@@ -46,6 +53,11 @@ public final class YamlConsistencyCheckJobItemProgressSwapper implements YamlPip
         return result;
     }
     
+    /**
+     * 从 YAML 节点还原对应的 Java 配置对象.
+     *
+     * @see org.apache.shardingsphere.infra.util.yaml.swapper.YamlConfigurationSwapper#swapToObject
+     */
     @Override
     public ConsistencyCheckJobItemProgress swapToObject(final YamlConsistencyCheckJobItemProgress yamlConfig) {
         ConsistencyCheckJobItemProgress result = new ConsistencyCheckJobItemProgress(yamlConfig.getTableNames(), yamlConfig.getIgnoredTableNames(), yamlConfig.getCheckedRecordsCount(),
@@ -57,6 +69,11 @@ public final class YamlConsistencyCheckJobItemProgressSwapper implements YamlPip
         return result;
     }
     
+    /**
+     * 返回固定值 {@code YamlConsistencyCheckJobItemProgress.class}.
+     *
+     * @see YamlPipelineJobItemProgressSwapper#getYamlProgressClass
+     */
     @Override
     public Class<YamlConsistencyCheckJobItemProgress> getYamlProgressClass() {
         return YamlConsistencyCheckJobItemProgress.class;

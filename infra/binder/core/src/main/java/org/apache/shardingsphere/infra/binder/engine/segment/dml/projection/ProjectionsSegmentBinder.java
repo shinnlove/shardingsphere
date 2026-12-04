@@ -61,17 +61,19 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
+ * 为 {@code PROJECTIONS} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Projections segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ProjectionsSegmentBinder {
     
     /**
+     * 结合绑定上下文处理 {@code PROJECTIONS}，为下游补齐能够从元数据取得的语义信息。
      * Bind projections segment.
      *
-     * @param segment table segment
-     * @param binderContext statement binder context
-     * @param boundTableSegment bound table segment
+     * @param segment 语句片段 (table segment)
+     * @param binderContext 名称绑定上下文 (statement binder context)
+     * @param boundTableSegment 绑定后的表片段 (bound table segment)
      * @param tableBinderContexts table binder contexts
      * @param outerTableBinderContexts outer table binder contexts
      * @return bound projections segment
@@ -95,6 +97,17 @@ public final class ProjectionsSegmentBinder {
         return result;
     }
     
+    /**
+     * 结合绑定上下文处理 {@code PROJECTIONS}，为下游补齐能够从元数据取得的语义信息.
+     *
+     * @param binderContext 名称绑定上下文
+     * @param boundTableSegment 绑定后的表片段
+     * @param boundProjections bound projections
+     * @param tableBinderContexts table binder contexts
+     * @param outerTableBinderContexts outer table binder contexts
+     * @param projectionSegment 投影片段
+     * @return {@code ProjectionSegment} 类型的结果
+     */
     private static ProjectionSegment bind(final SQLStatementBinderContext binderContext, final TableSegment boundTableSegment, final Collection<ProjectionSegment> boundProjections,
                                           final Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts,
                                           final Multimap<CaseInsensitiveString, TableSegmentBinderContext> outerTableBinderContexts, final ProjectionSegment projectionSegment) {
@@ -112,6 +125,16 @@ public final class ProjectionsSegmentBinder {
         }
     }
     
+    /**
+     * 结合绑定上下文处理 {@code PROJECTIONS}，为下游补齐能够从元数据取得的语义信息.
+     *
+     * @param projectionSegment 投影片段
+     * @param binderContext 名称绑定上下文
+     * @param boundTableSegment 绑定后的表片段
+     * @param tableBinderContexts table binder contexts
+     * @param outerTableBinderContexts outer table binder contexts
+     * @return {@code ProjectionSegment} 类型的结果
+     */
     private static ProjectionSegment bind(final ProjectionSegment projectionSegment, final SQLStatementBinderContext binderContext, final TableSegment boundTableSegment,
                                           final Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts,
                                           final Multimap<CaseInsensitiveString, TableSegmentBinderContext> outerTableBinderContexts) {
@@ -154,6 +177,16 @@ public final class ProjectionsSegmentBinder {
         return projectionSegment;
     }
     
+    /**
+     * 满足 {@code !(projectionSegment instanceof ExpressionProjectionSegment)}时返回 {@code Optional.empty()}.
+     *
+     * @param projectionSegment 投影片段
+     * @param binderContext 名称绑定上下文
+     * @param boundTableSegment 绑定后的表片段
+     * @param tableBinderContexts table binder contexts
+     * @param outerTableBinderContexts outer table binder contexts
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<ShorthandProjectionSegment> bindRowExpansionProjection(final ProjectionSegment projectionSegment, final SQLStatementBinderContext binderContext,
                                                                                    final TableSegment boundTableSegment,
                                                                                    final Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts,
@@ -225,10 +258,22 @@ public final class ProjectionsSegmentBinder {
         return isTableAliasOrName(boundTableSegment, columnName) || tableBinderContexts.containsKey(CaseInsensitiveString.of(columnName));
     }
     
+    /**
+     * 由 {@link DatabaseTypeRegistry} 发起调用，最终取 {@code isSupportWholeRowProjection} 的结果，返回类型为 {@code boolean}.
+     *
+     * @param binderContext 名称绑定上下文
+     * @return 条件满足时返回 true
+     */
     private static boolean isSupportWholeRowProjection(final SQLStatementBinderContext binderContext) {
         return new DatabaseTypeRegistry(binderContext.getSqlStatement().getDatabaseType()).getDialectDatabaseMetaData().getSQLOption().isSupportWholeRowProjection();
     }
     
+    /**
+     * 处理 {@code createWholeRowProjection} 时使用 {@link ExpressionProjectionSegment}.
+     *
+     * @param projectionSegment 投影片段
+     * @return 结果
+     */
     private static ExpressionProjectionSegment createWholeRowProjection(final ColumnProjectionSegment projectionSegment) {
         ColumnSegment columnSegment = projectionSegment.getColumn();
         ExpressionProjectionSegment result = new ExpressionProjectionSegment(columnSegment.getStartIndex(), columnSegment.getStopIndex(), columnSegment.getExpression());
@@ -236,6 +281,13 @@ public final class ProjectionsSegmentBinder {
         return result;
     }
     
+    /**
+     * {@code tableSegment}为空时返回 {@code false}.
+     *
+     * @param tableSegment 表片段
+     * @param identifier 标识符
+     * @return 条件满足时返回 true
+     */
     private static boolean isTableAliasOrName(final TableSegment tableSegment, final String identifier) {
         if (null == tableSegment) {
             return false;
@@ -253,6 +305,13 @@ public final class ProjectionsSegmentBinder {
         return false;
     }
     
+    /**
+     * 处理 {@code createCurrentTableBinderContexts} 时使用 {@link IdentifierValue}、{@link SimpleTableSegmentBinderContext}.
+     *
+     * @param binderContext 名称绑定上下文
+     * @param projections projections
+     * @return 结果
+     */
     private static Multimap<CaseInsensitiveString, TableSegmentBinderContext> createCurrentTableBinderContexts(final SQLStatementBinderContext binderContext,
                                                                                                                final Collection<ProjectionSegment> projections) {
         Multimap<CaseInsensitiveString, TableSegmentBinderContext> result = LinkedHashMultimap.create();

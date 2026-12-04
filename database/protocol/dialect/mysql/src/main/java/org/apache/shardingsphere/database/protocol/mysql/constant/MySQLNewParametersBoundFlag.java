@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.database.exception.core.exception.protocol.DatabaseProtocolException;
 
 /**
+ * 枚举 数据库线协议中的{@code MySQLNewParametersBoundFlag} 取值。
  * New parameters bound flag for MySQL.
  */
 @RequiredArgsConstructor
@@ -35,9 +36,10 @@ public enum MySQLNewParametersBoundFlag {
     private final int value;
     
     /**
+     * 校验失败的分支使用 {@code DatabaseProtocolException} 说明失败原因。
      * Value of new parameters bound flag.
      *
-     * @param value value
+     * @param value 值 (value)
      * @return new parameters bound flag
      * @throws DatabaseProtocolException database protocol exception
      */

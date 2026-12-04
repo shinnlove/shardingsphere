@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.mode.manager.cluster.persist.coordinator.database;
 
 /**
+ * 枚举 运行模式与元数据治理中的{@code ClusterDatabaseListenerCoordinatorType} 取值。
  * Cluster database listener coordinator type.
  */
 public enum ClusterDatabaseListenerCoordinatorType {

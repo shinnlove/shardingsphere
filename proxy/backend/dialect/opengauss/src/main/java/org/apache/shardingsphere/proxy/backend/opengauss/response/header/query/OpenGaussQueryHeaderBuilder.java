@@ -32,6 +32,7 @@ import java.sql.Types;
 import java.util.Collection;
 
 /**
+ * 通过 {@link QueryHeaderBuilder} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "openGauss"}。
  * Query header builder for openGauss.
  */
 public final class OpenGaussQueryHeaderBuilder implements QueryHeaderBuilder {
@@ -40,12 +41,22 @@ public final class OpenGaussQueryHeaderBuilder implements QueryHeaderBuilder {
     
     private final ColumnTypeOIDResolver columnTypeOIDResolver = new OpenGaussColumnTypeOIDResolver();
     
+    /**
+     * 取 {@code delegate.build} 的返回值作为本次调用结果.
+     *
+     * @see QueryHeaderBuilder#build
+     */
     @Override
     public QueryHeader build(final ShardingSphereResultSetMetaData resultSetMetaData, final ShardingSphereDatabase database, final String columnName, final String columnLabel,
                              final int columnIndex) throws SQLException {
         return delegate.build(resultSetMetaData, database, columnName, columnLabel, columnIndex);
     }
     
+    /**
+     * 在此实现中调用 {@code getColumnType}.
+     *
+     * @see QueryHeaderBuilder#appendProtocolAttributes
+     */
     @Override
     @HighFrequencyInvocation
     public void appendProtocolAttributes(final Collection<QueryHeader> queryHeaders, final ResultSet resultSet) throws SQLException {
@@ -57,6 +68,11 @@ public final class OpenGaussQueryHeaderBuilder implements QueryHeaderBuilder {
         }
     }
     
+    /**
+     * 适用的数据库方言为 {@code "openGauss"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "openGauss";

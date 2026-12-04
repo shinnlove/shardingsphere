@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shardingsphere.database.exception.core.exception.SQLDialectException;
 
 /**
+ * 报告 {@code NoSuchTable} 错误。
  * No such table exception.
  */
 @RequiredArgsConstructor

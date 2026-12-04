@@ -40,6 +40,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.backend.mysql.handler.admin.factory.MySQLShowAdminExecutorFactory#newInstance} 构造。调用方可通过 {@link DatabaseAdminQueryExecutor} 的契约使用该实现。
  * Show process list executor for MySQL.
  */
 @RequiredArgsConstructor
@@ -47,15 +48,27 @@ public final class MySQLShowProcessListExecutor implements DatabaseAdminQueryExe
     
     private final MySQLShowProcessListStatement sqlStatement;
     
+    /** 归并后的结果游标.  */
     @Getter
     private MergedResult mergedResult;
     
+    /**
+     * 在处理过程中构造 {@link LocalDataMergedResult}.
+     *
+     * @see org.apache.shardingsphere.proxy.backend.handler.admin.executor.DatabaseAdminExecutor#execute
+     */
     @Override
     public void execute(final ConnectionSession connectionSession, final ShardingSphereMetaData metaData) {
         Collection<Process> processes = ProxyContext.getInstance().getContextManager().getPersistServiceFacade().getModeFacade().getProcessService().getProcessList();
         mergedResult = new LocalDataMergedResult(processes.stream().map(this::getQueryResultRow).collect(Collectors.toList()));
     }
     
+    /**
+     * 取得单个查询结果行.
+     *
+     * @param process 处理
+     * @return 单个查询结果行
+     */
     private LocalDataQueryResultRow getQueryResultRow(final Process process) {
         List<Object> rowValues = new ArrayList<>(8);
         rowValues.add(process.getId());
@@ -80,6 +93,11 @@ public final class MySQLShowProcessListExecutor implements DatabaseAdminQueryExe
         return new LocalDataQueryResultRow(rowValues.toArray());
     }
     
+    /**
+     * 取得单个查询结果元数据.
+     *
+     * @see DatabaseAdminQueryExecutor#getQueryResultMetaData
+     */
     @Override
     public QueryResultMetaData getQueryResultMetaData() {
         List<RawQueryResultColumnMetaData> columns = new ArrayList<>(8);

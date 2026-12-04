@@ -34,6 +34,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
+ * 从 {@link #createUnsupportedToolRecovery} 可进入MCP 服务的处理逻辑。
  * MCP basic recovery payload factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -97,6 +98,12 @@ final class MCPBasicRecoveryPayloadFactory {
         return result;
     }
     
+    /**
+     * 为 {@link #createToolArgumentContractViolationRecovery} 计算所需结果，返回路径使用 {@code "Retry with a value that matches the declared inputSchema type."}.
+     *
+     * @param cause cause
+     * @return {@code String} 类型的结果
+     */
     private static String createToolArgumentContractModelAction(final MCPToolArgumentContractViolationException cause) {
         if ("unknown_argument".equals(cause.getCategory())) {
             return "Remove arguments that are not declared by the tool inputSchema before retrying.";
@@ -107,6 +114,12 @@ final class MCPBasicRecoveryPayloadFactory {
         return "Retry with a value that matches the declared inputSchema type.";
     }
     
+    /**
+     * 上层入口见 {@link #createToolArgumentContractViolationRecovery}.
+     *
+     * @param cause cause
+     * @return 结果集合，元素类型为 {@code Map<String,Object>}
+     */
     private static List<Map<String, Object>> createToolArgumentContractNextActions(final MCPToolArgumentContractViolationException cause) {
         if (cause.getSuggestedArguments().isEmpty()) {
             return List.of(MCPNextActionUtils.askUser("Ask the user for a value that matches the tool inputSchema.", List.of(cause.getArgumentPath())));
@@ -138,6 +151,17 @@ final class MCPBasicRecoveryPayloadFactory {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #createInvalidToolArgumentRecovery}.
+     *
+     * @param fieldName 字段名称
+     * @param suggestedValue suggested value
+     * @param sourceTool 来源工具
+     * @param targetTool 目标工具
+     * @param minimumValue minimum value
+     * @param maximumValue maximum value
+     * @return 结果
+     */
     private static Map<String, Object> createInvalidIntegerArgumentRecovery(final String fieldName, final int suggestedValue, final String sourceTool, final String targetTool,
                                                                             final int minimumValue, final int maximumValue) {
         Map<String, Object> result = MCPRecoveryPayloadSupport.createBaseRecovery("invalid_integer_argument", "Retry with an integer value inside the documented bounds.");
@@ -157,6 +181,14 @@ final class MCPBasicRecoveryPayloadFactory {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #createInvalidIntegerArgumentRecovery}.
+     *
+     * @param fieldName 字段名称
+     * @param targetTool 目标工具
+     * @param suggestedArguments suggested arguments
+     * @return 结果集合，元素类型为 {@code Map<String,Object>}
+     */
     private static List<Map<String, Object>> createInvalidIntegerArgumentNextActions(final String fieldName, final String targetTool, final Map<String, Object> suggestedArguments) {
         if (targetTool.isEmpty()) {
             return List.of(MCPNextActionUtils.askUser("Ask the user for a bounded integer value before retrying.", List.of(fieldName)));
@@ -164,6 +196,12 @@ final class MCPBasicRecoveryPayloadFactory {
         return List.of(MCPNextActionUtils.retryTool(targetTool, "Retry with a bounded integer argument.", suggestedArguments));
     }
     
+    /**
+     * 由 {@link #createMissingArgumentRecovery} 和 {@link #createMissingArgumentNextActions} 复用该处理步骤.
+     *
+     * @param argumentName 参数名称
+     * @return 结果集合，元素类型为 {@code Map<String,Object>}
+     */
     private static List<Map<String, Object>> createMissingArgumentResourcesToRead(final String argumentName) {
         if (WorkflowFieldNames.DATABASE.equals(argumentName)) {
             return MCPRecoveryPayloadSupport.createResourceHintList(
@@ -176,6 +214,12 @@ final class MCPBasicRecoveryPayloadFactory {
         return List.of();
     }
     
+    /**
+     * 上层入口见 {@link #createMissingArgumentRecovery}.
+     *
+     * @param argumentName 参数名称
+     * @return 结果集合，元素类型为 {@code Map<String,Object>}
+     */
     private static List<Map<String, Object>> createMissingArgumentNextActions(final String argumentName) {
         List<Map<String, Object>> resources = createMissingArgumentResourcesToRead(argumentName);
         if (resources.isEmpty()) {

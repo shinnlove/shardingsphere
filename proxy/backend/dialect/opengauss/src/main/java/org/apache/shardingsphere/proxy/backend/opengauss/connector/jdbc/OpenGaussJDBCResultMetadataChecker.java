@@ -26,17 +26,28 @@ import java.sql.Statement;
 import java.util.Collection;
 
 /**
+ * 通过 {@link DialectJDBCResultMetadataChecker} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "openGauss"}。
  * JDBC result metadata checker for openGauss.
  */
 public final class OpenGaussJDBCResultMetadataChecker implements DialectJDBCResultMetadataChecker {
     
     private final PostgreSQLJDBCResultMetadataChecker delegate = new PostgreSQLJDBCResultMetadataChecker();
     
+    /**
+     * 将调用交给 {@code delegate.check}.
+     *
+     * @see DialectJDBCResultMetadataChecker#check
+     */
     @Override
     public void check(final Collection<ExecutionUnit> executionUnits, final Statement statement, final String sql) throws SQLException {
         delegate.check(executionUnits, statement, sql);
     }
     
+    /**
+     * 适用的数据库方言为 {@code "openGauss"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "openGauss";

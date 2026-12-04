@@ -44,6 +44,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
+ * 由 {@link org.apache.shardingsphere.sqlfederation.compiler.planner.rule.converter.EnumerableScanConverterRule#convert} 构造。
  * Enumerable scan.
  */
 @Getter
@@ -53,6 +54,15 @@ public final class EnumerableScan extends TableScan implements EnumerableRel {
     
     private final RelDataType pushDownRowType;
     
+    /**
+     * 由 {@code createSQLString(pushDownRelNode, databaseType)} 初始化 {@code sqlString}.
+     *
+     * @param cluster cluster
+     * @param traitSet trait set
+     * @param table 表
+     * @param pushDownRelNode push down rel node
+     * @param databaseType 数据库方言类型
+     */
     public EnumerableScan(final RelOptCluster cluster, final RelTraitSet traitSet, final RelOptTable table, final RelNode pushDownRelNode, final String databaseType) {
         super(cluster, traitSet.replace(EnumerableConvention.INSTANCE), Collections.emptyList(), table);
         sqlString = createSQLString(pushDownRelNode, databaseType);
@@ -65,16 +75,25 @@ public final class EnumerableScan extends TableScan implements EnumerableRel {
         this.pushDownRowType = pushDownRowType;
     }
     
+    /**
+     * 创建 {@link EnumerableScan} 作为返回值.
+     */
     @Override
     public RelNode copy(final RelTraitSet traitSet, final List<RelNode> inputs) {
         return new EnumerableScan(getCluster(), traitSet, table, sqlString, pushDownRowType);
     }
     
+    /**
+     * 实现中调用 {@code item}.
+     */
     @Override
     public RelWriter explainTerms(final RelWriter relWriter) {
         return super.explainTerms(relWriter).item("sql", sqlString.getSql().replaceAll(System.lineSeparator(), " ")).item("dynamicParameters", sqlString.getDynamicParameters());
     }
     
+    /**
+     * 返回当前保存的 {@code pushDownRowType}.
+     */
     @Override
     public RelDataType deriveRowType() {
         return pushDownRowType;
@@ -88,11 +107,24 @@ public final class EnumerableScan extends TableScan implements EnumerableRel {
                 Expressions.constant(sqlString.getSql().replace("u&'\\", "'\\u")), Expressions.constant(paramIndexes))));
     }
     
+    /**
+     * 创建SQL字符串.
+     *
+     * @param scanContext scan context
+     * @param databaseType 数据库方言类型
+     * @return {@code SqlString} 类型的结果
+     */
     private SqlString createSQLString(final RelNode scanContext, final String databaseType) {
         SqlDialect sqlDialect = SQLDialectFactory.getSQLDialect(databaseType);
         return new RelToSqlConverter(sqlDialect).visitRoot(scanContext).asStatement().toSqlString(sqlDialect);
     }
     
+    /**
+     * 上层入口见 {@link #implement}.
+     *
+     * @param dynamicParameters dynamic parameters
+     * @return 结果
+     */
     private int[] getParamIndexes(final Collection<Integer> dynamicParameters) {
         int[] result = new int[dynamicParameters.size()];
         int index = 0;

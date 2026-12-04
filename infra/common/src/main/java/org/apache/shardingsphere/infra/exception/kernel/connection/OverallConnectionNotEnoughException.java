@@ -21,12 +21,20 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.ConnectionSQLException;
 
 /**
+ * 报告 {@code OverallConnectionNotEnough} 错误。
  * Overall connection not enough exception.
  */
 public final class OverallConnectionNotEnoughException extends ConnectionSQLException {
     
     private static final long serialVersionUID = -1297088138042287804L;
     
+    /**
+     * 以 {@code XOpenSQLState.CONNECTION_EXCEPTION} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param desiredSize desired size
+     * @param actualSize 实际大小
+     * @param cause cause
+     */
     public OverallConnectionNotEnoughException(final int desiredSize, final int actualSize, final Exception cause) {
         super(XOpenSQLState.CONNECTION_EXCEPTION, 0, cause, "Can not get %d connections one time, partition succeed connection(%d) have released. "
                 + "Please consider increasing the 'maxPoolSize' of the data sources or decreasing the 'max-connections-size-per-query' in properties.", desiredSize, actualSize);

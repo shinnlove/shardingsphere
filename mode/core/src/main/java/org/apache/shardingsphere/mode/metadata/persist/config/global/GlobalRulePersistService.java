@@ -34,6 +34,7 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
+ * 运行模式与元数据治理中的{@code GlobalRulePersistService}，保存持久化仓库、{@code versionPersistService}、{@code yamlSwapperEngine}。
  * Global rule persist service.
  */
 public final class GlobalRulePersistService {
@@ -46,6 +47,12 @@ public final class GlobalRulePersistService {
     
     private final YamlRuleNodeTupleSwapperEngine tupleSwapperEngine;
     
+    /**
+     * 初始化 {@code yamlSwapperEngine}，由 {@code YamlRuleConfigurationSwapperEngine} 承担该对象内的相应职责.
+     *
+     * @param repository 持久化仓库
+     * @param versionPersistService version persist service
+     */
     public GlobalRulePersistService(final PersistRepository repository, final VersionPersistService versionPersistService) {
         this.repository = repository;
         this.versionPersistService = versionPersistService;
@@ -54,6 +61,7 @@ public final class GlobalRulePersistService {
     }
     
     /**
+     * 在处理过程中构造 {@link GlobalRuleNodePath}。
      * Load global rule configurations.
      *
      * @return global rule configurations
@@ -63,9 +71,10 @@ public final class GlobalRulePersistService {
     }
     
     /**
+     * 本方法包含 {@link VersionNodePath}、{@link GlobalRuleNodePath} 的构造逻辑。
      * Load global rule configuration.
      *
-     * @param ruleType rule type to be loaded
+     * @param ruleType 规则类型 (rule type to be loaded)
      * @return global rule configuration
      */
     public RuleConfiguration load(final String ruleType) {
@@ -85,6 +94,11 @@ public final class GlobalRulePersistService {
         }
     }
     
+    /**
+     * 将调用交给 {@code versionPersistService.persist}.
+     *
+     * @param tuple tuple
+     */
     private void persistTuple(final RuleNodeTuple tuple) {
         versionPersistService.persist(new VersionNodePath(tuple.getNodePath()), tuple.getContent());
     }

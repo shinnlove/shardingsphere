@@ -51,51 +51,82 @@ import java.util.Properties;
 import java.util.stream.Collectors;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitCreateMaskRule} 处理 {@code CreateMaskRule} 语法分支。
  * SQL statement visitor for mask DistSQL.
  */
 public final class MaskDistSQLStatementVisitor extends MaskDistSQLStatementBaseVisitor<ASTNode> implements SQLVisitor<ASTNode> {
     
+    /**
+     * 访问 {@code CreateMaskRule} 语法节点，构造 {@code CreateMaskRuleStatement}.
+     */
     @Override
     public ASTNode visitCreateMaskRule(final CreateMaskRuleContext ctx) {
         return new CreateMaskRuleStatement(null != ctx.ifNotExists(), ctx.maskRuleDefinition().stream().map(each -> (MaskRuleSegment) visit(each)).collect(Collectors.toList()));
     }
     
+    /**
+     * 访问 {@code AlterMaskRule} 语法节点，构造 {@code AlterMaskRuleStatement}.
+     */
     @Override
     public ASTNode visitAlterMaskRule(final AlterMaskRuleContext ctx) {
         return new AlterMaskRuleStatement(ctx.maskRuleDefinition().stream().map(each -> (MaskRuleSegment) visit(each)).collect(Collectors.toList()));
     }
     
+    /**
+     * 访问 {@code DropMaskRule} 语法节点，构造 {@code DropMaskRuleStatement}.
+     */
     @Override
     public ASTNode visitDropMaskRule(final DropMaskRuleContext ctx) {
         return new DropMaskRuleStatement(null != ctx.ifExists(), ctx.ruleName().stream().map(IdentifierValueUtils::getValue).collect(Collectors.toList()));
     }
     
+    /**
+     * 访问 {@code ShowMaskRules} 语法节点，构造 {@code ShowMaskRulesStatement}、{@code FromDatabaseSegment}.
+     */
     @Override
     public ASTNode visitShowMaskRules(final ShowMaskRulesContext ctx) {
         return new ShowMaskRulesStatement(null == ctx.RULE() ? null : IdentifierValueUtils.getValue(ctx.ruleName()),
                 null == ctx.databaseName() ? null : new FromDatabaseSegment(ctx.FROM().getSymbol().getStartIndex(), (DatabaseSegment) visit(ctx.databaseName())));
     }
     
+    /**
+     * 访问 {@code CountMaskRule} 语法节点，构造 {@code CountRuleStatement}、{@code FromDatabaseSegment}.
+     */
     @Override
     public ASTNode visitCountMaskRule(final CountMaskRuleContext ctx) {
         return new CountRuleStatement(null == ctx.databaseName() ? null : new FromDatabaseSegment(ctx.FROM().getSymbol().getStartIndex(), (DatabaseSegment) visit(ctx.databaseName())), "MASK");
     }
     
+    /**
+     * 访问 {@code MaskRuleDefinition} 语法节点，构造 {@code MaskRuleSegment}.
+     */
     @Override
     public ASTNode visitMaskRuleDefinition(final MaskRuleDefinitionContext ctx) {
         return new MaskRuleSegment(IdentifierValueUtils.getValue(ctx.ruleName()), ctx.columnDefinition().stream().map(each -> (MaskColumnSegment) visit(each)).collect(Collectors.toList()));
     }
     
+    /**
+     * 访问 {@code ColumnDefinition} 语法节点，构造 {@code MaskColumnSegment}.
+     */
     @Override
     public ASTNode visitColumnDefinition(final ColumnDefinitionContext ctx) {
         return new MaskColumnSegment(IdentifierValueUtils.getValue(ctx.columnName()), (AlgorithmSegment) visit(ctx.algorithmDefinition()));
     }
     
+    /**
+     * 访问 {@code AlgorithmDefinition} 语法节点，构造 {@code AlgorithmSegment}.
+     */
     @Override
     public ASTNode visitAlgorithmDefinition(final AlgorithmDefinitionContext ctx) {
         return new AlgorithmSegment(IdentifierValueUtils.getValue(ctx.algorithmTypeName()), getProperties(ctx.propertiesDefinition()));
     }
     
+    /**
+     * 满足 {@code null == ctx || null == ctx.properties()}时返回 {@code result}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 配置属性
+     */
     private Properties getProperties(final PropertiesDefinitionContext ctx) {
         Properties result = new Properties();
         if (null == ctx || null == ctx.properties()) {
@@ -107,11 +138,17 @@ public final class MaskDistSQLStatementVisitor extends MaskDistSQLStatementBaseV
         return result;
     }
     
+    /**
+     * 访问 {@code DatabaseName} 语法节点，构造 {@code DatabaseSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitDatabaseName(final DatabaseNameContext ctx) {
         return new DatabaseSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), new IdentifierValue(ctx.getText()));
     }
     
+    /**
+     * 访问 {@code ShowMaskAlgorithmPlugins} 语法节点，构造 {@code ShowPluginsStatement}.
+     */
     @Override
     public ASTNode visitShowMaskAlgorithmPlugins(final ShowMaskAlgorithmPluginsContext ctx) {
         return new ShowPluginsStatement("MASK_ALGORITHM");

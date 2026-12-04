@@ -31,6 +31,7 @@ import java.util.Collections;
 import java.util.Map;
 
 /**
+ * 影子库中的{@code ShadowTableHintDataSourceMappingsRetriever}，保存{@code operationType}、{@code isShadow}。
  * Shadow table hint data source mappings retriever.
  */
 @HighFrequencyInvocation
@@ -41,6 +42,9 @@ public final class ShadowTableHintDataSourceMappingsRetriever implements ShadowT
     
     private final boolean isShadow;
     
+    /**
+     * 此方法实现 {@link ShadowTableDataSourceMappingsRetriever#retrieve} 定义的契约.
+     */
     @Override
     public Map<String, String> retrieve(final ShadowRule rule, final Collection<String> shadowTables) {
         return shadowTables.isEmpty() && isMatchDefaultAlgorithm(rule) ? rule.getAllShadowDataSourceMappings() : findShadowDataSourceMappingsBySQLHints(rule, shadowTables);
@@ -52,6 +56,13 @@ public final class ShadowTableHintDataSourceMappingsRetriever implements ShadowT
                 .filter(optional -> HintShadowAlgorithmDeterminer.isShadow((HintShadowAlgorithm<Comparable<?>>) optional, new ShadowCondition(), rule, isShadow)).isPresent();
     }
     
+    /**
+     * 处理 {@code findShadowDataSourceMappingsBySQLHints} 时使用 {@link ShadowCondition}.
+     *
+     * @param rule 当前规则
+     * @param shadowTables shadow tables
+     * @return 按键组织的结果映射
+     */
     private Map<String, String> findShadowDataSourceMappingsBySQLHints(final ShadowRule rule, final Collection<String> shadowTables) {
         for (String each : shadowTables) {
             if (containsShadowInSQLHints(rule, each, new ShadowCondition(each, operationType))) {
@@ -61,6 +72,14 @@ public final class ShadowTableHintDataSourceMappingsRetriever implements ShadowT
         return Collections.emptyMap();
     }
     
+    /**
+     * 上层入口见 {@link #findShadowDataSourceMappingsBySQLHints}.
+     *
+     * @param rule 当前规则
+     * @param tableName 表名
+     * @param shadowCondition shadow condition
+     * @return 条件满足时返回 true
+     */
     private boolean containsShadowInSQLHints(final ShadowRule rule, final String tableName, final ShadowCondition shadowCondition) {
         for (HintShadowAlgorithm<Comparable<?>> each : rule.getHintShadowAlgorithms(tableName)) {
             if (HintShadowAlgorithmDeterminer.isShadow(each, shadowCondition, rule, isShadow)) {

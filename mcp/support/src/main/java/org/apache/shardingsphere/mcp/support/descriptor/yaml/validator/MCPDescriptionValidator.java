@@ -21,10 +21,14 @@ import javax.validation.ConstraintValidator;
 import javax.validation.ConstraintValidatorContext;
 
 /**
+ * 从 {@link #isValid} 可进入MCP 服务的处理逻辑。
  * MCP description validator.
  */
 public final class MCPDescriptionValidator implements ConstraintValidator<MCPDescription, String> {
     
+    /**
+     * 满足 {@code null == value || value.isBlank()}时返回 {@code false}.
+     */
     @Override
     public boolean isValid(final String value, final ConstraintValidatorContext context) {
         if (null == value || value.isBlank()) {

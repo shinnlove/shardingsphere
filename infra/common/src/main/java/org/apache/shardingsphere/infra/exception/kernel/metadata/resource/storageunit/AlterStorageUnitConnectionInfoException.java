@@ -23,12 +23,18 @@ import org.apache.shardingsphere.infra.exception.kernel.metadata.resource.Resour
 import java.util.Collection;
 
 /**
+ * 报告 {@code AlterStorageUnitConnectionInfo} 错误。
  * Alter storage unit connection info exception.
  */
 public final class AlterStorageUnitConnectionInfoException extends ResourceDefinitionException {
     
     private static final long serialVersionUID = 525999625052706626L;
     
+    /**
+     * 以 {@code XOpenSQLState.FEATURE_NOT_SUPPORTED} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param storageUnitNames 存储单元名称集合
+     */
     public AlterStorageUnitConnectionInfoException(final Collection<String> storageUnitNames) {
         super(XOpenSQLState.FEATURE_NOT_SUPPORTED, 11, "Can not alter connection info in storage units: '%s'.", storageUnitNames);
     }

@@ -57,6 +57,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
+ * 由 {@link SQLFederationSchema#createTableMap} 构造。
  * SQL federation table.
  */
 @RequiredArgsConstructor
@@ -92,6 +93,7 @@ public final class SQLFederationTable extends AbstractTable implements Modifiabl
     }
     
     /**
+     * 将调用交给 {@code SCAN_IMPLEMENTOR_HOLDER.set}。
      * Set scan implementor.
      *
      * @param scanImplementor scan implementor
@@ -101,17 +103,24 @@ public final class SQLFederationTable extends AbstractTable implements Modifiabl
     }
     
     /**
+     * 将调用交给 {@code SCAN_IMPLEMENTOR_HOLDER.remove}。
      * Clear scan implementor.
      */
     public void clearScanImplementor() {
         SCAN_IMPLEMENTOR_HOLDER.remove();
     }
     
+    /**
+     * 取 {@code SQLFederationDataTypeBuilder.build} 的返回值作为本次调用结果.
+     */
     @Override
     public RelDataType getRowType(final RelDataTypeFactory typeFactory) {
         return SQLFederationDataTypeBuilder.build(table, protocolType, typeFactory);
     }
     
+    /**
+     * 取得表达式.
+     */
     @Override
     public Expression getExpression(final SchemaPlus schema, final String tableName, final Class clazz) {
         return Schemas.tableExpression(schema, getElementType(), tableName, clazz);
@@ -122,27 +131,42 @@ public final class SQLFederationTable extends AbstractTable implements Modifiabl
         return Object[].class;
     }
     
+    /**
+     * 此实现抛出 {@code UnsupportedSQLOperationException}.
+     */
     @Override
     public <T> Queryable<T> asQueryable(final QueryProvider queryProvider, final SchemaPlus schema, final String tableName) {
         throw new UnsupportedSQLOperationException("asQueryable");
     }
     
+    /**
+     * 实现中调用 {@code create}.
+     */
     @Override
     public RelNode toRel(final ToRelContext context, final RelOptTable relOptTable) {
         return LogicalTableScan.create(context.getCluster(), relOptTable, Collections.emptyList());
     }
     
+    /**
+     * 此实现抛出 {@code UnsupportedOperationException}.
+     */
     @Override
     public Collection<Object[]> getModifiableCollection() {
         throw new UnsupportedOperationException();
     }
     
+    /**
+     * 实现中调用 {@code create}.
+     */
     @Override
     public TableModify toModificationRel(final RelOptCluster relOptCluster, final RelOptTable table, final CatalogReader schema,
                                          final RelNode relNode, final Operation operation, final List<String> updateColumnList, final List<RexNode> sourceExpressionList, final boolean flattened) {
         return LogicalTableModify.create(table, schema, relNode, operation, updateColumnList, sourceExpressionList, flattened);
     }
     
+    /**
+     * 返回固定值 {@code "SQLFederationTable"}.
+     */
     @Override
     public String toString() {
         return "SQLFederationTable";

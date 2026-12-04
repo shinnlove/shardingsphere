@@ -37,20 +37,36 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
+ * 通过 {@link GlobalDataChangedEventHandler} 服务描述文件注册的提供者。
  * Statistics changed handler.
  */
 public final class StatisticsChangedHandler implements GlobalDataChangedEventHandler {
     
+    /**
+     * 创建 {@link StatisticsDatabaseNodePath} 作为返回值.
+     *
+     * @see GlobalDataChangedEventHandler#getSubscribedNodePath
+     */
     @Override
     public NodePath getSubscribedNodePath() {
         return new StatisticsDatabaseNodePath(null);
     }
     
+    /**
+     * 取 {@code Arrays.asList} 的返回值作为本次调用结果.
+     *
+     * @see GlobalDataChangedEventHandler#getSubscribedTypes
+     */
     @Override
     public Collection<Type> getSubscribedTypes() {
         return Arrays.asList(Type.ADDED, Type.UPDATED, Type.DELETED);
     }
     
+    /**
+     * 满足 {@code !databaseName.isPresent()}时提前结束本次处理.
+     *
+     * @see GlobalDataChangedEventHandler#handle
+     */
     @Override
     public void handle(final ContextManager contextManager, final DataChangedEvent event) {
         StatisticsManager statisticsManager = contextManager.getMetaDataContextManager().getStatisticsManager();

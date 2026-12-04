@@ -26,6 +26,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.item.Subq
 import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.IdentifierValue;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.binder.context.segment.select.projection.impl.ColumnProjection#createColumnLabel} 构造。
  * Projection identifier extract engine.
  */
 @RequiredArgsConstructor
@@ -34,9 +35,10 @@ public final class ProjectionIdentifierExtractEngine {
     private final DatabaseType databaseType;
     
     /**
+     * 取得标识符值。
      * Get identifier value.
      *
-     * @param identifierValue identifier value
+     * @param identifierValue 标识符值 (identifier value)
      * @return identifier value
      */
     public String getIdentifierValue(final IdentifierValue identifierValue) {

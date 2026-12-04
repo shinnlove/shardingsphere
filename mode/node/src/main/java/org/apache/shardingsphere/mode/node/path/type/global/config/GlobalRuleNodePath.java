@@ -25,6 +25,7 @@ import org.apache.shardingsphere.mode.node.path.engine.searcher.NodePathPattern;
 import org.apache.shardingsphere.mode.node.path.engine.searcher.NodePathSearchCriteria;
 
 /**
+ * 由 {@link org.apache.shardingsphere.mode.node.rule.tuple.YamlRuleNodeTupleSwapperEngine#swapToTuple} 构造。调用方可通过 {@link NodePath} 的契约使用该实现。
  * Global rule node path.
  */
 @NodePathEntity("/rules/${ruleType}")

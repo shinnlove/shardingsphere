@@ -40,6 +40,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 执行与 {@link DropShadowRuleStatement} 对应的 DistSQL 更新操作。通过 {@link org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor} 的 SPI 描述文件注册。
  * Drop shadow rule executor.
  */
 @DistSQLExecutorCurrentRuleRequired(ShadowRule.class)
@@ -50,6 +51,11 @@ public final class DropShadowRuleExecutor implements DatabaseRuleDropExecutor<Dr
     
     private ShadowRule rule;
     
+    /**
+     * 执行更新前的规则约束检查.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#checkBeforeUpdate
+     */
     @Override
     public void checkBeforeUpdate(final DropShadowRuleStatement sqlStatement) {
         if (!sqlStatement.isIfExists()) {
@@ -57,20 +63,38 @@ public final class DropShadowRuleExecutor implements DatabaseRuleDropExecutor<Dr
         }
     }
     
+    /**
+     * 将调用交给 {@code ShadowRuleStatementChecker.checkExisted}.
+     *
+     * @param sqlStatement 语法解析得到的语句对象
+     */
     private void checkRuleExisted(final DropShadowRuleStatement sqlStatement) {
         ShadowRuleStatementChecker.checkExisted(sqlStatement.getNames(), getDataSourceNames(),
                 notExistedRuleNames -> new MissingRequiredRuleException("Shadow", database.getName(), notExistedRuleNames));
     }
     
+    /**
+     * 取得数据源名称集合.
+     *
+     * @return 数据源名称集合
+     */
     private Collection<String> getDataSourceNames() {
         return rule.getConfiguration().getDataSources().stream().map(ShadowDataSourceConfiguration::getName).collect(Collectors.toList());
     }
     
+    /**
+     * 此方法实现 {@link DatabaseRuleDropExecutor#hasAnyOneToBeDropped} 定义的契约.
+     */
     @Override
     public boolean hasAnyOneToBeDropped(final DropShadowRuleStatement sqlStatement) {
         return !Collections.disjoint(sqlStatement.getNames(), getDataSourceNames());
     }
     
+    /**
+     * 计算该管理语句要求移除的规则配置.
+     *
+     * @see DatabaseRuleDropExecutor#buildToBeDroppedRuleConfiguration
+     */
     @Override
     public ShadowRuleConfiguration buildToBeDroppedRuleConfiguration(final DropShadowRuleStatement sqlStatement) {
         ShadowRuleConfiguration result = new ShadowRuleConfiguration();
@@ -89,6 +113,11 @@ public final class DropShadowRuleExecutor implements DatabaseRuleDropExecutor<Dr
         return result;
     }
     
+    /**
+     * 收集这条管理语句要求变更的规则配置.
+     *
+     * @see DatabaseRuleDropExecutor#buildToBeAlteredRuleConfiguration
+     */
     @Override
     public ShadowRuleConfiguration buildToBeAlteredRuleConfiguration(final DropShadowRuleStatement sqlStatement) {
         Map<String, ShadowTableConfiguration> tables = new LinkedHashMap<>();
@@ -110,11 +139,21 @@ public final class DropShadowRuleExecutor implements DatabaseRuleDropExecutor<Dr
         dataSourceRuleConfig.ifPresent(optional -> rule.getConfiguration().getDataSources().remove(optional));
     }
     
+    /**
+     * 适用的规则类型为 {@code ShadowRule.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.aware.DistSQLExecutorRuleAware#getRuleClass
+     */
     @Override
     public Class<ShadowRule> getRuleClass() {
         return ShadowRule.class;
     }
     
+    /**
+     * 此实现的类型标识为 {@code DropShadowRuleStatement.class}.
+     *
+     * @see org.apache.shardingsphere.distsql.handler.executor.spi.update.rule.database.DatabaseRuleDefinitionExecutor#getType
+     */
     @Override
     public Class<DropShadowRuleStatement> getType() {
         return DropShadowRuleStatement.class;

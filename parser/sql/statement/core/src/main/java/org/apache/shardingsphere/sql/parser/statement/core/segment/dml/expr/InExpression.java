@@ -25,6 +25,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 在语法树中表示 {@code IN EXPRESSION} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * In expression.
  */
 @RequiredArgsConstructor
@@ -32,8 +33,10 @@ import java.util.LinkedList;
 @Setter
 public final class InExpression implements ExpressionSegment {
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     private final ExpressionSegment left;
@@ -43,6 +46,7 @@ public final class InExpression implements ExpressionSegment {
     private final boolean not;
     
     /**
+     * 取得表达式列表。
      * Get expression list from right.
      *
      * @return expression list.
@@ -57,6 +61,11 @@ public final class InExpression implements ExpressionSegment {
         return result;
     }
     
+    /**
+     * 取得文本.
+     *
+     * @see ExpressionSegment#getText
+     */
     @Override
     public String getText() {
         String operator = not ? " NOT IN " : " IN ";

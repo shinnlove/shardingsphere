@@ -31,6 +31,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.encrypt.rewrite.condition.EncryptConditionEngine#createInEncryptCondition} 构造。调用方可通过 {@link EncryptCondition} 的契约使用该实现。
  * Encrypt condition.
  */
 @Getter
@@ -42,14 +43,25 @@ public final class EncryptInCondition implements EncryptCondition {
     
     private final String tableName;
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     private final Map<Integer, Integer> positionIndexMap = new LinkedHashMap<>();
     
     private final Map<Integer, Object> positionValueMap = new LinkedHashMap<>();
     
+    /**
+     * 构造时同时保存表名与片段起始位置.
+     *
+     * @param columnSegment 列片段
+     * @param tableName 表名
+     * @param startIndex 片段起始位置
+     * @param stopIndex 片段结束位置
+     * @param expressionSegments 表达式片段集合
+     */
     public EncryptInCondition(final ColumnSegment columnSegment, final String tableName, final int startIndex, final int stopIndex, final List<ExpressionSegment> expressionSegments) {
         this.columnSegment = columnSegment;
         this.tableName = tableName;

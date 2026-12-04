@@ -23,20 +23,36 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 /**
+ * 通过 {@link DialectResultSetMapper} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "PostgreSQL"}。
  * Result set mapper of PostgreSQL.
  */
 public final class PostgreSQLResultSetMapper implements DialectResultSetMapper {
     
+    /**
+     * 取 {@code resultSet.getShort} 的返回值作为本次调用结果.
+     *
+     * @see DialectResultSetMapper#getSmallintValue
+     */
     @Override
     public Object getSmallintValue(final ResultSet resultSet, final int columnIndex) throws SQLException {
         return resultSet.getShort(columnIndex);
     }
     
+    /**
+     * 取 {@code resultSet.getDate} 的返回值作为本次调用结果.
+     *
+     * @see DialectResultSetMapper#getDateValue
+     */
     @Override
     public Object getDateValue(final ResultSet resultSet, final int columnIndex) throws SQLException {
         return resultSet.getDate(columnIndex);
     }
     
+    /**
+     * 适用的数据库方言为 {@code "PostgreSQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "PostgreSQL";

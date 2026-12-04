@@ -21,12 +21,19 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.sharding.exception.ShardingSQLException;
 
 /**
+ * 在 数据分片 路径上报告 {@code NotImplementComparableValue} 错误。可从 {@link org.apache.shardingsphere.sharding.merge.dql.orderby.OrderByValue#toComparable} 的构造位置查看触发条件。
  * Not implement comparable value exception.
  */
 public final class NotImplementComparableValueException extends ShardingSQLException {
     
     private static final long serialVersionUID = 1442602803378775261L;
     
+    /**
+     * 以 {@code XOpenSQLState.CHECK_OPTION_VIOLATION} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param segmentType 片段类型
+     * @param value 值
+     */
     public NotImplementComparableValueException(final String segmentType, final Object value) {
         super(XOpenSQLState.CHECK_OPTION_VIOLATION, 24, "%s value '%s' must implements Comparable.", segmentType, value);
     }

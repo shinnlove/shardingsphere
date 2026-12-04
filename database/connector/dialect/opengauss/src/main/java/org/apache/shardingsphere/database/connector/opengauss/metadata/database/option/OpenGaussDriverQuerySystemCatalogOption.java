@@ -24,6 +24,8 @@ import java.util.Arrays;
 import java.util.Collection;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.connector.opengauss.metadata.database.OpenGaussDatabaseMetaData#getDriverQuerySystemCatalogOption} 构造。调用方可通过
+ * {@link DialectDriverQuerySystemCatalogOption} 的契约使用该实现。
  * Driver query system catalog option for openGauss.
  */
 public final class OpenGaussDriverQuerySystemCatalogOption implements DialectDriverQuerySystemCatalogOption {
@@ -39,31 +41,61 @@ public final class OpenGaussDriverQuerySystemCatalogOption implements DialectDri
     
     private static final Collection<String> SYSTEM_CATALOG_TABLES = new CaseInsensitiveSet<>(Arrays.asList(DATABASE_DATA_TABLE, TABLE_DATA_TABLE, ROLE_DATA_TABLE));
     
+    /**
+     * 取 {@code SYSTEM_CATALOG_QUERY_EXPRESSIONS.contains} 的返回值作为本次调用结果.
+     *
+     * @see DialectDriverQuerySystemCatalogOption#isSystemCatalogQueryExpressions
+     */
     @Override
     public boolean isSystemCatalogQueryExpressions(final String projectionExpression) {
         return SYSTEM_CATALOG_QUERY_EXPRESSIONS.contains(projectionExpression);
     }
     
+    /**
+     * 取 {@code SYSTEM_CATALOG_TABLES.contains} 的返回值作为本次调用结果.
+     *
+     * @see DialectDriverQuerySystemCatalogOption#isSystemTable
+     */
     @Override
     public boolean isSystemTable(final String tableName) {
         return SYSTEM_CATALOG_TABLES.contains(tableName);
     }
     
+    /**
+     * 取 {@code DATABASE_DATA_TABLE.equalsIgnoreCase} 的返回值作为本次调用结果.
+     *
+     * @see DialectDriverQuerySystemCatalogOption#isDatabaseDataTable
+     */
     @Override
     public boolean isDatabaseDataTable(final String tableName) {
         return DATABASE_DATA_TABLE.equalsIgnoreCase(tableName);
     }
     
+    /**
+     * 取 {@code TABLE_DATA_TABLE.equalsIgnoreCase} 的返回值作为本次调用结果.
+     *
+     * @see DialectDriverQuerySystemCatalogOption#isTableDataTable
+     */
     @Override
     public boolean isTableDataTable(final String tableName) {
         return TABLE_DATA_TABLE.equalsIgnoreCase(tableName);
     }
     
+    /**
+     * 取 {@code ROLE_DATA_TABLE.equalsIgnoreCase} 的返回值作为本次调用结果.
+     *
+     * @see DialectDriverQuerySystemCatalogOption#isRoleDataTable
+     */
     @Override
     public boolean isRoleDataTable(final String tableName) {
         return ROLE_DATA_TABLE.equalsIgnoreCase(tableName);
     }
     
+    /**
+     * 返回固定值 {@code "PG"}.
+     *
+     * @see DialectDriverQuerySystemCatalogOption#getDatCompatibility
+     */
     @Override
     public String getDatCompatibility() {
         return "PG";

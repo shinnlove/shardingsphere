@@ -21,6 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.database.protocol.mysql.payload.MySQLPacketPayload;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.protocol.mysql.packet.binlog.row.MySQLBinlogRowsEventPacket#readRow} 构造。
  * Null bitmap for MySQL.
  *
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/page_protocol_binary_resultset.html#sect_protocol_binary_resultset_row_null_bitmap">NULL-Bitmap</a>
@@ -32,11 +33,23 @@ public final class MySQLNullBitmap {
     @Getter
     private final int[] nullBitmap;
     
+    /**
+     * 初始化 {@code nullBitmap}，由 {@code int[calculateLength} 承担该对象内的相应职责.
+     *
+     * @param columnsNumbers columns numbers
+     * @param offset 偏移量
+     */
     public MySQLNullBitmap(final int columnsNumbers, final int offset) {
         this.offset = offset;
         nullBitmap = new int[calculateLength(columnsNumbers, offset)];
     }
     
+    /**
+     * 初始化 {@code nullBitmap}，由 {@code int[calculateLength} 承担该对象内的相应职责.
+     *
+     * @param columnNumbers column numbers
+     * @param payload 协议负载
+     */
     public MySQLNullBitmap(final int columnNumbers, final MySQLPacketPayload payload) {
         offset = 0;
         nullBitmap = new int[calculateLength(columnNumbers, 0)];
@@ -54,9 +67,10 @@ public final class MySQLNullBitmap {
     }
     
     /**
+     * 最终按 {@code (nullBitmap[getBytePosition(index)] & (1 << getBitPosition(index))) != 0} 判断。
      * Judge parameter is null or not null.
      *
-     * @param index column index
+     * @param index 下标 (column index)
      * @return parameter is null or not null
      */
     public boolean isNullParameter(final int index) {
@@ -72,10 +86,22 @@ public final class MySQLNullBitmap {
         nullBitmap[getBytePosition(index)] |= 1 << getBitPosition(index);
     }
     
+    /**
+     * 由 {@link #isNullParameter} 和 {@link #setNullBit} 复用该处理步骤.
+     *
+     * @param index 下标
+     * @return {@code int} 类型的结果
+     */
     private int getBytePosition(final int index) {
         return (index + offset) / 8;
     }
     
+    /**
+     * 由 {@link #isNullParameter} 和 {@link #setNullBit} 复用该处理步骤.
+     *
+     * @param index 下标
+     * @return {@code int} 类型的结果
+     */
     private int getBitPosition(final int index) {
         return (index + offset) % 8;
     }

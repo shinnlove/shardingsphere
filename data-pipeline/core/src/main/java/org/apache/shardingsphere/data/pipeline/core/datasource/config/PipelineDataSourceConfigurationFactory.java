@@ -25,15 +25,17 @@ import org.apache.shardingsphere.data.pipeline.api.type.StandardPipelineDataSour
 import org.apache.shardingsphere.infra.exception.generic.UnsupportedSQLOperationException;
 
 /**
+ * 从 {@link #newInstance} 可进入数据管道的处理逻辑。
  * Pipeline data source configuration factory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class PipelineDataSourceConfigurationFactory {
     
     /**
+     * 本方法包含 {@link StandardPipelineDataSourceConfiguration}、{@link ShardingSpherePipelineDataSourceConfiguration}、{@link UnsupportedSQLOperationException} 的构造逻辑。
      * Create new instance of pipeline data source configuration.
      *
-     * @param type type of pipeline data source configuration
+     * @param type 类型 (type of pipeline data source configuration)
      * @param param parameter of pipeline data source configuration
      * @return created instance
      * @throws UnsupportedSQLOperationException unsupported SQL operation exception

@@ -35,6 +35,7 @@ import java.time.Duration;
 import java.util.Optional;
 
 /**
+ * MCP 服务中的{@code MCPSyncServerFactory}，保存{@code jsonMapper}、{@code resourceSpecificationFactory}、{@code toolSpecificationFactory}。
  * MCP sync server factory.
  */
 public final class MCPSyncServerFactory {
@@ -51,6 +52,12 @@ public final class MCPSyncServerFactory {
     
     private final MCPCompletionSpecificationFactory completionSpecificationFactory;
     
+    /**
+     * 初始化 {@code resourceSpecificationFactory}，由 {@code MCPResourceSpecificationFactory} 承担该对象内的相应职责.
+     *
+     * @param runtimeContext runtime context
+     * @param jsonMapper json mapper
+     */
     public MCPSyncServerFactory(final MCPRuntimeContext runtimeContext, final McpJsonMapper jsonMapper) {
         this.jsonMapper = jsonMapper;
         resourceSpecificationFactory = new MCPResourceSpecificationFactory(runtimeContext);

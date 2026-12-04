@@ -26,16 +26,18 @@ import org.apache.shardingsphere.sql.parser.engine.api.CacheOption;
 import org.apache.shardingsphere.sql.parser.engine.core.ParseASTNode;
 
 /**
+ * 从 {@link #build} 可进入SQL 解析的处理逻辑。
  * Parse tree cache builder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ParseTreeCacheBuilder {
     
     /**
+     * 在处理过程中构造 {@link ParseTreeCacheLoader}。
      * Build parse tree cache.
      *
-     * @param option cache option
-     * @param databaseType database type
+     * @param option 选项 (cache option)
+     * @param databaseType 数据库方言类型 (database type)
      * @return built parse tree cache
      */
     public static LoadingCache<String, ParseASTNode> build(final CacheOption option, final DatabaseType databaseType) {

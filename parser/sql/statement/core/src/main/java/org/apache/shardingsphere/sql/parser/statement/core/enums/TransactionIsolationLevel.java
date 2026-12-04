@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * 枚举 SQL 解析中的{@code TransactionIsolationLevel} 取值。
  * Transaction isolation level.
  */
 @RequiredArgsConstructor

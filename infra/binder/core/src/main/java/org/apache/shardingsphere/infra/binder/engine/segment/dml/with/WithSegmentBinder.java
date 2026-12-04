@@ -33,16 +33,18 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
+ * 为 {@code WITH} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * With segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class WithSegmentBinder {
     
     /**
+     * 结合绑定上下文处理 {@code WITH}，为下游补齐能够从元数据取得的语义信息。
      * Bind with segment.
      *
-     * @param segment with segment
-     * @param binderContext SQL statement binder context
+     * @param segment 语句片段 (with segment)
+     * @param binderContext 名称绑定上下文 (SQL statement binder context)
      * @param tableBinderContexts table binder contexts
      * @return bound with segment
      */
@@ -59,6 +61,12 @@ public final class WithSegmentBinder {
         return new WithSegment(segment.getStartIndex(), segment.getStopIndex(), boundCommonTableExpressions, segment.isRecursive());
     }
     
+    /**
+     * 校验失败的分支使用 {@code DuplicateCommonTableExpressionAliasException} 说明失败原因.
+     *
+     * @param segment 语句片段
+     * @param binderContext 名称绑定上下文
+     */
     private static void checkAliasesInWithClause(final WithSegment segment, final SQLStatementBinderContext binderContext) {
         Collection<CommonTableExpressionSegment> commonTableExpressions = segment.getCommonTableExpressions();
         Collection<String> aliases = new CaseInsensitiveSet<>(commonTableExpressions.size(), 1F);

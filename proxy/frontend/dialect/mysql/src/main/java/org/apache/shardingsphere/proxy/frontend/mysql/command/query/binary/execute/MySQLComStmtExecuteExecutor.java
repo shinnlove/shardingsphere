@@ -60,6 +60,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
+ * 由 {@link org.apache.shardingsphere.proxy.frontend.mysql.command.MySQLCommandExecutorFactory#newInstance} 构造。调用方可通过 {@link QueryCommandExecutor} 的契约使用该实现。
  * COM_STMT_EXECUTE command executor for MySQL.
  */
 @RequiredArgsConstructor
@@ -67,6 +68,7 @@ public final class MySQLComStmtExecuteExecutor implements QueryCommandExecutor {
     
     private final MySQLComStmtExecutePacket packet;
     
+    /** 客户端连接会话.  */
     private final ConnectionSession connectionSession;
     
     private ProxyBackendHandler proxyBackendHandler;
@@ -78,6 +80,11 @@ public final class MySQLComStmtExecuteExecutor implements QueryCommandExecutor {
     @Getter
     private ResponseType responseType;
     
+    /**
+     * 在处理过程中构造 {@link QueryContext}.
+     *
+     * @see org.apache.shardingsphere.proxy.frontend.command.executor.CommandExecutor#execute
+     */
     @Override
     public Collection<DatabasePacket> execute() throws SQLException {
         MySQLServerPreparedStatement preparedStatement = updateAndGetPreparedStatement();
@@ -104,10 +111,25 @@ public final class MySQLComStmtExecuteExecutor implements QueryCommandExecutor {
         return responseHeader instanceof QueryResponseHeader ? processQuery((QueryResponseHeader) responseHeader) : processUpdate((UpdateResponseHeader) responseHeader);
     }
     
+    /**
+     * 读取参数列表.
+     *
+     * @param preparedStatement 预编译语句
+     * @param longDataIndexes 长整数数据索引集合
+     * @return 结果集合，元素类型为 {@code Object}
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private List<Object> readParameters(final MySQLServerPreparedStatement preparedStatement, final Set<Integer> longDataIndexes) throws SQLException {
         return packet.readParameters(getParameterTypes(preparedStatement), longDataIndexes, preparedStatement.getParameterColumnTypes());
     }
     
+    /**
+     * {@code parameterTypes}非空时返回 {@code parameterTypes}.
+     *
+     * @param preparedStatement 预编译语句
+     * @return 参数类型集合
+     * @throws UnsupportedPreparedStatementException 命中方法体中的异常分支
+     */
     private List<MySQLPreparedStatementParameterType> getParameterTypes(final MySQLServerPreparedStatement preparedStatement) {
         List<MySQLPreparedStatementParameterType> parameterTypes = preparedStatement.getParameterTypes();
         if (!parameterTypes.isEmpty()) {
@@ -131,6 +153,12 @@ public final class MySQLComStmtExecuteExecutor implements QueryCommandExecutor {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #getParameterTypes}.
+     *
+     * @param expectedParamCount expected param count
+     * @return 条件满足时返回 true
+     */
     private boolean isAllParametersNull(final int expectedParamCount) {
         for (int i = 0; i < expectedParamCount; i++) {
             if (!packet.getNullBitmap().isNullParameter(i)) {
@@ -149,6 +177,13 @@ public final class MySQLComStmtExecuteExecutor implements QueryCommandExecutor {
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #execute}.
+     *
+     * @param queryResponseHeader 查询响应头
+     * @return 结果集合，元素类型为 {@code DatabasePacket}
+     * @throws SQLException 处理过程中抛出此异常
+     */
     @HighFrequencyInvocation
     private Collection<DatabasePacket> processQuery(final QueryResponseHeader queryResponseHeader) throws SQLException {
         queryHeaders = queryResponseHeader.getQueryHeaders();
@@ -158,22 +193,44 @@ public final class MySQLComStmtExecuteExecutor implements QueryCommandExecutor {
         return ResponsePacketBuilder.buildQueryResponsePackets(queryResponseHeader, characterSet, ServerStatusFlagCalculator.calculateFor(connectionSession, true));
     }
     
+    /**
+     * 上层入口见 {@link #execute}.
+     *
+     * @param updateResponseHeader 更新响应头
+     * @return 结果集合，元素类型为 {@code DatabasePacket}
+     */
     private Collection<DatabasePacket> processUpdate(final UpdateResponseHeader updateResponseHeader) {
         responseType = ResponseType.UPDATE;
         return ResponsePacketBuilder.buildUpdateResponsePackets(updateResponseHeader, ServerStatusFlagCalculator.calculateFor(connectionSession, true));
     }
     
+    /**
+     * 取 {@code proxyBackendHandler.next} 的返回值作为本次调用结果.
+     *
+     * @see QueryCommandExecutor#next
+     */
     @Override
     public boolean next() throws SQLException {
         return proxyBackendHandler.next();
     }
     
+    /**
+     * 创建 {@link MySQLBinaryResultSetRowPacket} 作为返回值.
+     *
+     * @see QueryCommandExecutor#getQueryRowPacket
+     */
     @Override
     @HighFrequencyInvocation
     public MySQLPacket getQueryRowPacket() throws SQLException {
         return new MySQLBinaryResultSetRowPacket(createBinaryRow(proxyBackendHandler.getRowData().getCells()));
     }
     
+    /**
+     * 创建二进制行.构造过程使用 {@link BinaryCell}.
+     *
+     * @param cells cells
+     * @return {@code BinaryRow} 类型的结果
+     */
     @HighFrequencyInvocation
     private BinaryRow createBinaryRow(final Collection<QueryResponseCell> cells) {
         Collection<BinaryCell> result = new ArrayList<>(cells.size());
@@ -187,6 +244,11 @@ public final class MySQLComStmtExecuteExecutor implements QueryCommandExecutor {
         return new BinaryRow(result);
     }
     
+    /**
+     * 关闭底层委托持有的资源.
+     *
+     * @see org.apache.shardingsphere.proxy.frontend.command.executor.CommandExecutor#close
+     */
     @Override
     public void close() throws SQLException {
         if (null != proxyBackendHandler) {

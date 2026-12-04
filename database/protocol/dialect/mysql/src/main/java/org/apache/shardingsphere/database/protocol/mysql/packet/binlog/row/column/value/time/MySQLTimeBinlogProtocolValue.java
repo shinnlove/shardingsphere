@@ -24,6 +24,8 @@ import org.apache.shardingsphere.database.protocol.mysql.payload.MySQLPacketPayl
 import java.io.Serializable;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.protocol.mysql.packet.binlog.row.column.value.MySQLBinlogProtocolValueFactory#registerTimeTypeValue} 构造。调用方可通过
+ * {@link MySQLBinlogProtocolValue} 的契约使用该实现。
  * TIME type value of MySQL binlog protocol.
  * Stored as a 3 byte value with the values stored as multiples of 100. This means that the stored value is in the format HHMMSS
  * <p>
@@ -34,6 +36,11 @@ import java.io.Serializable;
  */
 public final class MySQLTimeBinlogProtocolValue implements MySQLBinlogProtocolValue {
     
+    /**
+     * 满足 {@code 0 == time}时返回 {@code MySQLTimeValueUtils.ZERO_OF_TIME}.
+     *
+     * @see MySQLBinlogProtocolValue#read
+     */
     @Override
     public Serializable read(final MySQLBinlogColumnDef columnDef, final MySQLPacketPayload payload) {
         int time = payload.getByteBuf().readUnsignedMediumLE();

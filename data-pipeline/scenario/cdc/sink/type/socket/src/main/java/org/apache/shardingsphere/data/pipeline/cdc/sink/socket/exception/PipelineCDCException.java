@@ -22,6 +22,7 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.SQLState;
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.PipelineSQLException;
 
 /**
+ * 在 数据管道 路径上报告 {@code PipelineCDC} 错误。
  * Pipeline CDC exception.
  */
 public abstract class PipelineCDCException extends PipelineSQLException {
@@ -30,10 +31,23 @@ public abstract class PipelineCDCException extends PipelineSQLException {
     
     private static final int CDC_CODE = 4;
     
+    /**
+     * 把SQL 状态码传给 {@code PipelineSQLException}，使捕获方可读取这次失败的信息.
+     *
+     * @param sqlState SQL状态
+     * @param errorCode 错误编码
+     * @param reason reason
+     */
     protected PipelineCDCException(final SQLState sqlState, final int errorCode, final String reason) {
         super(sqlState, getErrorCode(errorCode), reason);
     }
     
+    /**
+     * 取得错误编码.
+     *
+     * @param errorCode 错误编码
+     * @return 错误编码
+     */
     private static int getErrorCode(final int errorCode) {
         Preconditions.checkArgument(errorCode >= 0 && errorCode < 100, "The value range of error code should be [0, 100).");
         return CDC_CODE * 100 + errorCode;

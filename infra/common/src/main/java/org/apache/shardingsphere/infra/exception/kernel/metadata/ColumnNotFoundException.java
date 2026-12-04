@@ -21,12 +21,19 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.XOpenSQLS
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.MetaDataSQLException;
 
 /**
+ * 报告 {@code ColumnNotFound} 错误。
  * Column not found exception.
  */
 public final class ColumnNotFoundException extends MetaDataSQLException {
     
     private static final long serialVersionUID = -1305402273592303335L;
     
+    /**
+     * 以 {@code XOpenSQLState.NOT_FOUND} 标记该异常所属的 SQL 错误类别.
+     *
+     * @param columnExpression 列表达式
+     * @param segmentTypeMessage 片段类型消息
+     */
     public ColumnNotFoundException(final String columnExpression, final String segmentTypeMessage) {
         super(XOpenSQLState.NOT_FOUND, 3, "Unknown column '%s' in '%s'.", columnExpression, segmentTypeMessage);
     }

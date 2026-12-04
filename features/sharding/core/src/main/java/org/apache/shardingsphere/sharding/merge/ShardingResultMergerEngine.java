@@ -33,10 +33,21 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DA
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
+ * 分片规则的结果处理扩展。根据语句类别选择 DQL、DDL、DAL 或透传归并器，普通 SELECT 从这里分派给 ShardingDQLResultMerger。
  * Result merger engine for sharding.
  */
 public final class ShardingResultMergerEngine implements ResultMergerEngine<ShardingRule> {
     
+    /**
+     * 本方法包含 {@link ShardingDQLResultMerger}、{@link ShardingDDLResultMerger}、{@link ShardingDALResultMerger} 的构造逻辑.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param protocolType 对外使用的数据库协议类型
+     * @param shardingRule 运行时分片规则
+     * @param props 配置属性
+     * @param sqlStatementContext 已绑定的语句上下文
+     * @see ResultMergerEngine#newInstance
+     */
     @Override
     public ResultMerger newInstance(final String databaseName, final DatabaseType protocolType, final ShardingRule shardingRule, final ConfigurationProperties props,
                                     final SQLStatementContext sqlStatementContext) {
@@ -52,11 +63,21 @@ public final class ShardingResultMergerEngine implements ResultMergerEngine<Shar
         return new TransparentResultMerger();
     }
     
+    /**
+     * 排序值为 {@code ShardingOrder.ORDER}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getOrder
+     */
     @Override
     public int getOrder() {
         return ShardingOrder.ORDER;
     }
     
+    /**
+     * 匹配的目标类型为 {@code ShardingRule.class}.
+     *
+     * @see org.apache.shardingsphere.infra.spi.type.ordered.OrderedSPI#getTypeClass
+     */
     @Override
     public Class<ShardingRule> getTypeClass() {
         return ShardingRule.class;

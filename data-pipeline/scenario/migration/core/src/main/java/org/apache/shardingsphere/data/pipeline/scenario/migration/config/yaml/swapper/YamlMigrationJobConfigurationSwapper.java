@@ -31,12 +31,18 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 
 /**
+ * 将 YAML 节点转换为 {@code MigrationJobConfiguration}，供规则或配置的 Java API 使用。可在 {@link org.apache.shardingsphere.data.pipeline.scenario.migration.MigrationJobType#getOption} 查看构造位置。
  * YAML migration job configuration swapper.
  */
 public final class YamlMigrationJobConfigurationSwapper implements YamlPipelineJobConfigurationSwapper<YamlMigrationJobConfiguration, MigrationJobConfiguration> {
     
     private final YamlPipelineDataSourceConfigurationSwapper dataSourceConfigSwapper = new YamlPipelineDataSourceConfigurationSwapper();
     
+    /**
+     * 将 Java 配置写成对应的 YAML 配置节点.
+     *
+     * @see org.apache.shardingsphere.infra.util.yaml.swapper.YamlConfigurationSwapper#swapToYamlConfiguration
+     */
     @Override
     public YamlMigrationJobConfiguration swapToYamlConfiguration(final MigrationJobConfiguration data) {
         YamlMigrationJobConfiguration result = new YamlMigrationJobConfiguration();
@@ -56,6 +62,11 @@ public final class YamlMigrationJobConfigurationSwapper implements YamlPipelineJ
         return result;
     }
     
+    /**
+     * 从 YAML 节点还原对应的 Java 配置对象.
+     *
+     * @see YamlPipelineJobConfigurationSwapper#swapToObject
+     */
     @Override
     public MigrationJobConfiguration swapToObject(final YamlMigrationJobConfiguration yamlConfig) {
         return new MigrationJobConfiguration(yamlConfig.getJobId(), yamlConfig.getDatabaseName(),
@@ -68,6 +79,11 @@ public final class YamlMigrationJobConfigurationSwapper implements YamlPipelineJ
                 yamlConfig.getConcurrency(), yamlConfig.getRetryTimes());
     }
     
+    /**
+     * 从 YAML 节点还原对应的 Java 配置对象.
+     *
+     * @see YamlPipelineJobConfigurationSwapper#swapToObject
+     */
     @Override
     public MigrationJobConfiguration swapToObject(final String jobParam) {
         return swapToObject(YamlEngine.unmarshal(jobParam, YamlMigrationJobConfiguration.class, true));

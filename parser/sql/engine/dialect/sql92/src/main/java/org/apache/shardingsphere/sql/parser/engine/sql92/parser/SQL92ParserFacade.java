@@ -22,20 +22,36 @@ import org.apache.shardingsphere.sql.parser.api.parser.SQLParser;
 import org.apache.shardingsphere.sql.parser.spi.DialectSQLParserFacade;
 
 /**
+ * 通过 {@link DialectSQLParserFacade} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "SQL92"}。
  * SQL parser facade for SQL92.
  */
 public final class SQL92ParserFacade implements DialectSQLParserFacade {
     
+    /**
+     * 使用的词法分析器为 {@code SQL92Lexer.class}.
+     *
+     * @see DialectSQLParserFacade#getLexerClass
+     */
     @Override
     public Class<? extends SQLLexer> getLexerClass() {
         return SQL92Lexer.class;
     }
     
+    /**
+     * 使用的语法分析器为 {@code SQL92Parser.class}.
+     *
+     * @see DialectSQLParserFacade#getParserClass
+     */
     @Override
     public Class<? extends SQLParser> getParserClass() {
         return SQL92Parser.class;
     }
     
+    /**
+     * 适用的数据库方言为 {@code "SQL92"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "SQL92";

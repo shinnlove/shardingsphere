@@ -28,6 +28,7 @@ import java.util.Collections;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.shadow.route.retriever.ShadowDataSourceMappingsRetrieverFactory#newInstance} 构造。调用方可通过 {@link ShadowDataSourceMappingsRetriever} 的契约使用该实现。
  * Shadow hint data source mappings retriever.
  */
 @RequiredArgsConstructor
@@ -35,6 +36,11 @@ public final class ShadowHintDataSourceMappingsRetriever implements ShadowDataSo
     
     private final HintValueContext hintValueContext;
     
+    /**
+     * 处理 {@code retrieve} 时使用 {@link ShadowCondition}.
+     *
+     * @see ShadowDataSourceMappingsRetriever#retrieve
+     */
     @Override
     public Map<String, String> retrieve(final ShadowRule rule) {
         ShadowCondition shadowCondition = new ShadowCondition();

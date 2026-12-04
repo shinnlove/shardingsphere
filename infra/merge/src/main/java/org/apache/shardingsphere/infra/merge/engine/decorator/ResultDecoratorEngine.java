@@ -27,6 +27,7 @@ import org.apache.shardingsphere.infra.rule.ShardingSphereRule;
 import java.util.Optional;
 
 /**
+ * 继承 {@link ResultProcessEngine}，声明更具体的接口契约。
  * Result decorator engine.
  *
  * @param <T> type of rule

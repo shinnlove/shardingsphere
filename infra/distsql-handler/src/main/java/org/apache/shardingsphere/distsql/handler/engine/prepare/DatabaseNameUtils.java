@@ -26,16 +26,18 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.t
 import java.util.Optional;
 
 /**
+ * 从 {@link #getDatabaseName} 可进入DistSQL 执行的处理逻辑。
  * Database name utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class DatabaseNameUtils {
     
     /**
+     * 取得逻辑数据库名称。
      * Get database name.
      *
-     * @param sqlStatement SQL statement
-     * @param currentDatabaseName current database name
+     * @param sqlStatement 语法解析得到的语句对象 (SQL statement)
+     * @param currentDatabaseName 会话当前选用的数据库名 (current database name)
      * @return database name
      */
     public static String getDatabaseName(final SQLStatement sqlStatement, final String currentDatabaseName) {

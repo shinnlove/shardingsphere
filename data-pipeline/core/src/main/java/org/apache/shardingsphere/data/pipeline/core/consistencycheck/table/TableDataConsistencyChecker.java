@@ -21,6 +21,7 @@ import org.apache.shardingsphere.database.connector.core.spi.DatabaseSupportedTy
 import org.apache.shardingsphere.infra.algorithm.core.ShardingSphereAlgorithm;
 
 /**
+ * 定义 数据管道中的扩展契约。可从实现 {@link DataMatchTableDataConsistencyChecker} 进入具体处理。
  * Table data consistency checker.
  */
 public interface TableDataConsistencyChecker extends ShardingSphereAlgorithm, DatabaseSupportedTypedSPI, AutoCloseable {

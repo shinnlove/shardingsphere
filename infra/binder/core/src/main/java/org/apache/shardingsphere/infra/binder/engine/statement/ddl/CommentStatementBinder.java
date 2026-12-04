@@ -32,10 +32,16 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.Co
 import java.util.Optional;
 
 /**
+ * 为 {@code COMMENT} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.engine.type.DDLStatementBindEngine#bind} 查看构造位置。
  * Comment statement binder.
  */
 public final class CommentStatementBinder implements SQLStatementBinder<CommentStatement> {
     
+    /**
+     * 结合绑定上下文处理 {@code COMMENT}，为下游补齐能够从元数据取得的语义信息.
+     *
+     * @see SQLStatementBinder#bind
+     */
     @Override
     public CommentStatement bind(final CommentStatement sqlStatement, final SQLStatementBinderContext binderContext) {
         Multimap<CaseInsensitiveString, TableSegmentBinderContext> tableBinderContexts = LinkedHashMultimap.create();

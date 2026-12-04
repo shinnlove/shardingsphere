@@ -21,6 +21,7 @@ import org.apache.shardingsphere.database.protocol.mysql.packet.command.MySQLCom
 import org.apache.shardingsphere.database.protocol.mysql.packet.command.MySQLCommandPacketType;
 
 /**
+ * 表示 {@code MySQLComPing} 协议包。
  * COM_PING command packet for MySQL.
  * 
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/page_protocol_com_ping.html">COM_PING</a>

@@ -35,31 +35,50 @@ import org.apache.shardingsphere.transaction.distsql.statement.updatable.AlterTr
 import java.util.Properties;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitShowTransactionRule} 处理 {@code ShowTransactionRule} 语法分支。
  * SQL statement visitor for transaction DistSQL.
  */
 public final class TransactionDistSQLStatementVisitor extends TransactionDistSQLStatementBaseVisitor<ASTNode> implements SQLVisitor<ASTNode> {
     
+    /**
+     * 访问 {@code ShowTransactionRule} 语法节点，构造 {@code ShowTransactionRuleStatement}.
+     */
     @Override
     public ASTNode visitShowTransactionRule(final ShowTransactionRuleContext ctx) {
         return new ShowTransactionRuleStatement();
     }
     
+    /**
+     * 将 {@code AlterTransactionRule} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitAlterTransactionRule(final AlterTransactionRuleContext ctx) {
         return visit(ctx.transactionRuleDefinition());
     }
     
+    /**
+     * 访问 {@code TransactionRuleDefinition} 语法节点，构造 {@code AlterTransactionRuleStatement}、{@code TransactionProviderSegment}.
+     */
     @Override
     public ASTNode visitTransactionRuleDefinition(final TransactionRuleDefinitionContext ctx) {
         return null == ctx.providerDefinition() ? new AlterTransactionRuleStatement(IdentifierValueUtils.getValue(ctx.defaultType()), new TransactionProviderSegment(null, null))
                 : new AlterTransactionRuleStatement(IdentifierValueUtils.getValue(ctx.defaultType()), (TransactionProviderSegment) visit(ctx.providerDefinition()));
     }
     
+    /**
+     * 访问 {@code ProviderDefinition} 语法节点，构造 {@code TransactionProviderSegment}.
+     */
     @Override
     public ASTNode visitProviderDefinition(final ProviderDefinitionContext ctx) {
         return new TransactionProviderSegment(IdentifierValueUtils.getValue(ctx.providerName()), getProperties(ctx.propertiesDefinition()));
     }
     
+    /**
+     * 满足 {@code null == ctx || null == ctx.properties()}时返回 {@code result}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 配置属性
+     */
     private Properties getProperties(final PropertiesDefinitionContext ctx) {
         Properties result = new Properties();
         if (null == ctx || null == ctx.properties()) {

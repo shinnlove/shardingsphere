@@ -22,6 +22,7 @@ import org.apache.shardingsphere.sql.parser.api.visitor.statement.type.DCLStatem
 import org.apache.shardingsphere.sql.parser.engine.clickhouse.visitor.statement.ClickHouseStatementVisitor;
 
 /**
+ * 扩展 {@link ClickHouseStatementVisitor}，提供 {@code ClickHouseDCLStatementVisitor} 的专用实现。
  * DCL statement visitor for ClickHouse.
  */
 public final class ClickHouseDCLStatementVisitor extends ClickHouseStatementVisitor implements DCLStatementVisitor {

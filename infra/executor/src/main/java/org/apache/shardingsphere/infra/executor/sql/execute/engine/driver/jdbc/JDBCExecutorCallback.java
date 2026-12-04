@@ -39,6 +39,7 @@ import java.util.LinkedList;
 import java.util.Optional;
 
 /**
+ * 物理 SQL 执行中的{@code JDBCExecutorCallback}，保存对外使用的数据库协议类型、存储资源元数据、语法解析得到的语句对象。
  * JDBC executor callback.
  *
  * @param <T> class type of return value
@@ -57,6 +58,9 @@ public abstract class JDBCExecutorCallback<T> implements ExecutorCallback<JDBCEx
     
     private final ProcessEngine processEngine = new ProcessEngine();
     
+    /**
+     * 此方法实现 {@link ExecutorCallback#execute} 定义的契约.
+     */
     @Override
     public final Collection<T> execute(final Collection<JDBCExecutionUnit> executionUnits, final boolean isTrunkThread, final String processId) throws SQLException {
         // TODO It is better to judge whether need sane result before execute, can avoid exception thrown
@@ -74,6 +78,15 @@ public abstract class JDBCExecutorCallback<T> implements ExecutorCallback<JDBCEx
      * To make sure SkyWalking will be available at the next release of ShardingSphere, a new plugin should be provided to SkyWalking project if this API changed.
      *
      * @see <a href="https://github.com/apache/skywalking/blob/master/docs/en/guides/Java-Plugin-Development-Guide.md#user-content-plugin-development-guide">Plugin Development Guide</a>
+     */
+    /**
+     * 在处理过程中构造 {@link SPISQLExecutionHook}.
+     *
+     * @param jdbcExecutionUnit jdbc execution unit
+     * @param isTrunkThread is trunk thread
+     * @param processId 本次执行的过程标识
+     * @return {@code T} 类型的结果
+     * @throws SQLException 处理过程中抛出此异常
      */
     private T execute(final JDBCExecutionUnit jdbcExecutionUnit, final boolean isTrunkThread, final String processId) throws SQLException {
         SQLExecutorExceptionHandler.setExceptionThrown(isExceptionThrown);

@@ -34,6 +34,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
+ * 从 {@link #safeIntersection} 可进入SQL 解析的处理逻辑。
  * Safe number operation utility class.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -137,6 +138,13 @@ public final class SafeNumberOperationUtils {
         return sourceClasses.equals(targetClasses);
     }
     
+    /**
+     * 取得范围目标数值类型.
+     *
+     * @param sourceRange 来源范围
+     * @param targetRange 目标范围
+     * @return 范围目标数值类型
+     */
     private static Class<?> getRangeTargetNumericType(final Range<Comparable<?>> sourceRange, final Range<Comparable<?>> targetRange) {
         Comparable<?> sourceRangeLowerEndpoint = sourceRange.hasLowerBound() ? sourceRange.lowerEndpoint() : null;
         Comparable<?> sourceRangeUpperEndpoint = sourceRange.hasUpperBound() ? sourceRange.upperEndpoint() : null;
@@ -145,6 +153,13 @@ public final class SafeNumberOperationUtils {
         return getTargetNumericType(Arrays.asList(sourceRangeLowerEndpoint, sourceRangeUpperEndpoint, targetRangeLowerEndpoint, targetRangeUpperEndpoint)).orElse(null);
     }
     
+    /**
+     * 创建目标数值类型范围.
+     *
+     * @param range 范围
+     * @param clazz clazz
+     * @return {@code Range<Comparable<?>>} 类型的结果
+     */
     private static Range<Comparable<?>> createTargetNumericTypeRange(final Range<Comparable<?>> range, final Class<?> clazz) {
         if (range.hasLowerBound() && range.hasUpperBound()) {
             Comparable<?> lowerEndpoint = parseNumberByClazz(range.lowerEndpoint().toString(), clazz);
@@ -162,6 +177,12 @@ public final class SafeNumberOperationUtils {
         return Range.upTo(upperEndpoint, range.upperBoundType());
     }
     
+    /**
+     * 取得目标数值类型.
+     *
+     * @param endpoints endpoints
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private static Optional<Class<?>> getTargetNumericType(final List<Comparable<?>> endpoints) {
         Set<Class<?>> classes = endpoints.stream().filter(Objects::nonNull).map(Comparable::getClass).collect(Collectors.toSet());
         Class<?> clazz = null;
@@ -181,6 +202,13 @@ public final class SafeNumberOperationUtils {
         return Optional.ofNullable(clazz);
     }
     
+    /**
+     * 由 {@link #safeClosed} 和 {@link #safeContains} 复用该处理步骤.
+     *
+     * @param number 编号
+     * @param clazz clazz
+     * @return {@code Comparable<?>} 类型的结果
+     */
     @SneakyThrows(ReflectiveOperationException.class)
     private static Comparable<?> parseNumberByClazz(final String number, final Class<?> clazz) {
         return (Comparable<?>) clazz.getConstructor(String.class).newInstance(number);

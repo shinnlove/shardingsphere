@@ -34,6 +34,7 @@ import java.util.Map.Entry;
 import java.util.TreeMap;
 
 /**
+ * 处理 YAML 表示和配置对象之间的映射。可在 {@link org.apache.shardingsphere.distsql.handler.executor.configuration.imports.ImportDatabaseConfigurationExecutor#executeUpdate} 查看构造位置。
  * YAML database configuration swapper for import.
  */
 public final class YamlDatabaseConfigurationSwapper {
@@ -55,6 +56,7 @@ public final class YamlDatabaseConfigurationSwapper {
     }
     
     /**
+     * 满足 {@code null == yamlRuleConfigs || yamlRuleConfigs.isEmpty()}时返回 {@code Collections.emptyList()}。
      * Swap YAML rules to rule configurations in import order.
      *
      * @param yamlRuleConfigs YAML rule configurations, or {@code null} if absent

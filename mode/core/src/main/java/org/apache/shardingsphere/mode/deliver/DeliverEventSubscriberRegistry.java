@@ -23,6 +23,7 @@ import org.apache.shardingsphere.infra.util.eventbus.EventBusContext;
 import java.util.Collection;
 
 /**
+ * 运行模式与元数据治理中的{@code DeliverEventSubscriberRegistry}，保存事件总线上下文。
  * Cluster event subscriber registry.
  */
 @RequiredArgsConstructor
@@ -31,6 +32,7 @@ public final class DeliverEventSubscriberRegistry {
     private final EventBusContext eventBusContext;
     
     /**
+     * 将调用交给 {@code subscribers.forEach}。
      * Register deliver event subscribers.
      *
      * @param subscribers to be registered subscribers

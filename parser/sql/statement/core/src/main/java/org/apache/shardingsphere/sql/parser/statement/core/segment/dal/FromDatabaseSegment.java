@@ -23,17 +23,20 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.SQLSegment;
 import org.apache.shardingsphere.sql.parser.statement.core.segment.generic.DatabaseSegment;
 
 /**
+ * 在语法树中表示 {@code FROM DATABASE} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * From database segment.
  */
 @RequiredArgsConstructor
 @Getter
 public final class FromDatabaseSegment implements SQLSegment {
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
     private final DatabaseSegment database;
     
     /**
+     * 委托给 {@code database.getStopIndex} 并返回其结果。
      * Get stop index.
      *
      * @return stop index

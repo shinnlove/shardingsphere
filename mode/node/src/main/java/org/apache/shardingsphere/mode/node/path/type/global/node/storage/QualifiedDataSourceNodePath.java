@@ -26,6 +26,7 @@ import org.apache.shardingsphere.mode.node.path.engine.searcher.NodePathPattern;
 import org.apache.shardingsphere.mode.node.path.engine.searcher.NodePathSearchCriteria;
 
 /**
+ * 运行模式与元数据治理中的{@code QualifiedDataSourceNodePath}，保存{@code qualifiedDataSource}。
  * Qualified data source node path.
  */
 @NodePathEntity("/nodes/qualified_data_sources/${qualifiedDataSource}")

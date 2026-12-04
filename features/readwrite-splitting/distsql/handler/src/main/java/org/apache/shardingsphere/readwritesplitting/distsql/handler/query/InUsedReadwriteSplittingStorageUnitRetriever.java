@@ -26,10 +26,14 @@ import java.util.Collection;
 import java.util.HashSet;
 
 /**
+ * 通过 {@link InUsedStorageUnitRetriever} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code ReadwriteSplittingRule.class}。
  * In used readwrite-splitting storage unit retriever.
  */
 public final class InUsedReadwriteSplittingStorageUnitRetriever implements InUsedStorageUnitRetriever<ReadwriteSplittingRule> {
     
+    /**
+     * 此方法实现 {@link InUsedStorageUnitRetriever#getInUsedResources} 定义的契约.
+     */
     @Override
     public Collection<String> getInUsedResources(final ShowRulesUsedStorageUnitStatement sqlStatement, final ReadwriteSplittingRule rule) {
         Collection<String> result = new HashSet<>(1, 1F);
@@ -44,6 +48,11 @@ public final class InUsedReadwriteSplittingStorageUnitRetriever implements InUse
         return result;
     }
     
+    /**
+     * 此实现的类型标识为 {@code ReadwriteSplittingRule.class}.
+     *
+     * @see InUsedStorageUnitRetriever#getType
+     */
     @Override
     public Class<ReadwriteSplittingRule> getType() {
         return ReadwriteSplittingRule.class;

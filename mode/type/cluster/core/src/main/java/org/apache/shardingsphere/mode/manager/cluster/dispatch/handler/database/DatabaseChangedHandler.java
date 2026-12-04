@@ -21,14 +21,16 @@ import org.apache.shardingsphere.mode.event.DataChangedEvent;
 import org.apache.shardingsphere.mode.node.path.NodePath;
 
 /**
+ * 定义 运行模式与元数据治理中的扩展契约。本模块的子类型见 {@link DatabaseLeafValueChangedHandler}。
  * Database changed handler.
  */
 public interface DatabaseChangedHandler {
     
     /**
+     * 声明此监听器订阅的仓库节点路径。
      * Get subscribed node path.
      *
-     * @param databaseName database name
+     * @param databaseName 逻辑数据库名称 (database name)
      * @return subscribed node path
      */
     NodePath getSubscribedNodePath(String databaseName);

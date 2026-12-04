@@ -211,6 +211,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 将方言语法树上匹配的规则节点转换为框架可消费的解析结果。例如 {@link #visitCreateView} 处理 {@code CreateView} 语法分支。
  * DDL statement visitor for MySQL.
  */
 public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implements DDLStatementVisitor {
@@ -219,12 +220,20 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
     
     private final MySQLTCLStatementVisitor tclStatementVisitor;
     
+    /**
+     * 初始化 {@code dalStatementVisitor}，由 {@code MySQLDALStatementVisitor} 承担该对象内的相应职责.
+     *
+     * @param databaseType 数据库方言类型
+     */
     public MySQLDDLStatementVisitor(final DatabaseType databaseType) {
         super(databaseType);
         dalStatementVisitor = new MySQLDALStatementVisitor(databaseType);
         tclStatementVisitor = new MySQLTCLStatementVisitor(databaseType);
     }
     
+    /**
+     * 访问 {@code CreateView} 语法节点，构造 {@code CreateViewStatement}.
+     */
     @Override
     public ASTNode visitCreateView(final CreateViewContext ctx) {
         CreateViewStatement result = new CreateViewStatement(getDatabaseType());
@@ -235,6 +244,9 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code AlterView} 语法节点，构造 {@code AlterViewStatement}.
+     */
     @Override
     public ASTNode visitAlterView(final AlterViewContext ctx) {
         AlterViewStatement result = new AlterViewStatement(getDatabaseType());
@@ -244,27 +256,42 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code DropView} 语法节点，构造 {@code DropViewStatement}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitDropView(final DropViewContext ctx) {
         return new DropViewStatement(getDatabaseType(), ((CollectionValue<SimpleTableSegment>) visit(ctx.viewNames())).getValue(), null != ctx.ifExists());
     }
     
+    /**
+     * 访问 {@code CreateDatabase} 语法节点，构造 {@code CreateDatabaseStatement}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitCreateDatabase(final CreateDatabaseContext ctx) {
         return new CreateDatabaseStatement(getDatabaseType(), new IdentifierValue(ctx.databaseName().getText()).getValue(), null != ctx.ifNotExists());
     }
     
+    /**
+     * 访问 {@code AlterDatabase} 语法节点，构造 {@code AlterDatabaseStatement}.
+     */
     @Override
     public ASTNode visitAlterDatabase(final AlterDatabaseContext ctx) {
         return new AlterDatabaseStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropDatabase} 语法节点，构造 {@code DropDatabaseStatement}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitDropDatabase(final DropDatabaseContext ctx) {
         return new DropDatabaseStatement(getDatabaseType(), new IdentifierValue(ctx.databaseName().getText()).getValue(), null != ctx.ifExists());
     }
     
+    /**
+     * 访问 {@code CreateTable} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitCreateTable(final CreateTableContext ctx) {
@@ -298,6 +325,9 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code CreateTableOptions} 语法节点，构造 {@code CreateTableOptionSegment}、{@code CommentSegment}.
+     */
     @Override
     public ASTNode visitCreateTableOptions(final CreateTableOptionsContext ctx) {
         CreateTableOptionSegment result = new CreateTableOptionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex());
@@ -317,6 +347,9 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code CreateDefinitionClause} 语法节点，构造 {@code CollectionValue}.
+     */
     @Override
     public ASTNode visitCreateDefinitionClause(final CreateDefinitionClauseContext ctx) {
         CollectionValue<CreateDefinitionSegment> result = new CollectionValue<>();
@@ -331,11 +364,17 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 将 {@code CreateLikeClause} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitCreateLikeClause(final CreateLikeClauseContext ctx) {
         return visit(ctx.tableName());
     }
     
+    /**
+     * 访问 {@code AlterTable} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitAlterTable(final AlterTableContext ctx) {
@@ -349,6 +388,12 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return result.build();
     }
     
+    /**
+     * 设置变更定义.
+     *
+     * @param alterTableStatement 变更表语句
+     * @param alterDefinitionSegment 变更定义片段
+     */
     private void setAlterDefinition(final AlterTableStatement.AlterTableStatementBuilder alterTableStatement, final AlterDefinitionSegment alterDefinitionSegment) {
         if (alterDefinitionSegment instanceof AddColumnDefinitionSegment) {
             alterTableStatement.addColumnDefinition((AddColumnDefinitionSegment) alterDefinitionSegment);
@@ -381,6 +426,13 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         }
     }
     
+    /**
+     * 生成列定义片段.
+     *
+     * @param column 列
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private ColumnDefinitionSegment generateColumnDefinitionSegment(final ColumnSegment column, final FieldDefinitionContext ctx) {
         DataTypeSegment dataTypeSegment = (DataTypeSegment) visit(ctx.dataType());
         boolean isPrimaryKey = ctx.columnAttribute().stream().anyMatch(each -> null != each.KEY() && null == each.UNIQUE());
@@ -391,15 +443,27 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 取得文本.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 文本
+     */
     private String getText(final ParserRuleContext ctx) {
         return ctx.start.getInputStream().getText(new Interval(ctx.start.getStartIndex(), ctx.stop.getStopIndex()));
     }
     
+    /**
+     * 访问 {@code AlterConstraint} 语法节点，构造 {@code ModifyConstraintDefinitionSegment}.
+     */
     @Override
     public ASTNode visitAlterConstraint(final AlterConstraintContext ctx) {
         return new ModifyConstraintDefinitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (ConstraintSegment) visit(ctx.constraintName()));
     }
     
+    /**
+     * 访问 {@code AlterList} 语法节点，构造 {@code CollectionValue}.
+     */
     @Override
     public ASTNode visitAlterList(final AlterListContext ctx) {
         CollectionValue<AlterDefinitionSegment> result = new CollectionValue<>();
@@ -417,6 +481,12 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 取得变更定义片段集合.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 变更定义片段集合
+     */
     private Collection<AlterDefinitionSegment> getAlterDefinitionSegments(final AlterListContext ctx) {
         Collection<AlterDefinitionSegment> result = new LinkedList<>();
         for (AlterListItemContext each : ctx.alterListItem()) {
@@ -425,6 +495,13 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 取得变更定义片段.
+     *
+     * @param alterListContext 变更列表上下文
+     * @param alterListItemContext 变更列表条目上下文
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<AlterDefinitionSegment> getAlterDefinitionSegment(final AlterListContext alterListContext, final AlterListItemContext alterListItemContext) {
         if (alterListItemContext instanceof AddColumnContext) {
             return Optional.of((AddColumnDefinitionSegment) visit(alterListItemContext));
@@ -459,6 +536,13 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return Optional.empty();
     }
     
+    /**
+     * 取得删除条目定义片段.
+     *
+     * @param alterListContext 变更列表上下文
+     * @param alterTableDrop 变更表删除
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<AlterDefinitionSegment> getDropItemDefinitionSegment(final AlterListContext alterListContext, final AlterTableDropContext alterTableDrop) {
         if (null != alterTableDrop.CHECK() || null != alterTableDrop.CONSTRAINT()) {
             ConstraintSegment constraint = new ConstraintSegment(alterTableDrop.identifier().getStart().getStartIndex(), alterTableDrop.identifier().getStop().getStopIndex(),
@@ -480,6 +564,9 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return Optional.empty();
     }
     
+    /**
+     * 访问 {@code AlterAlgorithmOption} 语法节点，构造 {@code AlgorithmTypeSegment}.
+     */
     @Override
     public ASTNode visitAlterAlgorithmOption(final AlterAlgorithmOptionContext ctx) {
         AlgorithmOption algorithmOption = null;
@@ -495,6 +582,9 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return new AlgorithmTypeSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), algorithmOption);
     }
     
+    /**
+     * 访问 {@code AlterLockOption} 语法节点，构造 {@code LockTableSegment}.
+     */
     @Override
     public ASTNode visitAlterLockOption(final AlterLockOptionContext ctx) {
         LockTableOption lockOption = null;
@@ -510,6 +600,9 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return new LockTableSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), lockOption);
     }
     
+    /**
+     * 访问 {@code AlterConvert} 语法节点，构造 {@code ConvertTableDefinitionSegment}.
+     */
     @Override
     public ASTNode visitAlterConvert(final AlterConvertContext ctx) {
         ConvertTableDefinitionSegment result = new ConvertTableDefinitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (CharsetNameSegment) visit(ctx.charsetName()));
@@ -519,21 +612,35 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code CharsetName} 语法节点，构造 {@code CharsetNameSegment}.
+     *
+     * @see MySQLStatementVisitor#visitCharsetName
+     */
     @Override
     public ASTNode visitCharsetName(final CharsetNameContext ctx) {
         return new CharsetNameSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), ctx.getText());
     }
     
+    /**
+     * 访问 {@code AddTableConstraint} 语法节点，构造 {@code AddConstraintDefinitionSegment}.
+     */
     @Override
     public ASTNode visitAddTableConstraint(final AddTableConstraintContext ctx) {
         return new AddConstraintDefinitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (ConstraintDefinitionSegment) visit(ctx.tableConstraintDef()));
     }
     
+    /**
+     * 访问 {@code AlterCheck} 语法节点，构造 {@code ModifyConstraintDefinitionSegment}.
+     */
     @Override
     public ASTNode visitAlterCheck(final AlterCheckContext ctx) {
         return new ModifyConstraintDefinitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (ConstraintSegment) visit(ctx.constraintName()));
     }
     
+    /**
+     * 访问 {@code AlterRenameTable} 语法节点，构造 {@code RenameTableDefinitionSegment}.
+     */
     @Override
     public ASTNode visitAlterRenameTable(final AlterRenameTableContext ctx) {
         RenameTableDefinitionSegment result = new RenameTableDefinitionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex());
@@ -541,6 +648,9 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code RenameTable} 语法节点，构造 {@code RenameTableStatement}.
+     */
     @Override
     public ASTNode visitRenameTable(final RenameTableContext ctx) {
         Collection<RenameTableDefinitionSegment> renameTables = new LinkedList<>();
@@ -552,6 +662,13 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return new RenameTableStatement(getDatabaseType(), renameTables);
     }
     
+    /**
+     * 处理 {@code createRenameTableDefinitionSegment} 时使用 {@link RenameTableDefinitionSegment}.
+     *
+     * @param tableName 表名
+     * @param renameTableName rename table name
+     * @return 结果
+     */
     private RenameTableDefinitionSegment createRenameTableDefinitionSegment(final TableNameContext tableName, final TableNameContext renameTableName) {
         RenameTableDefinitionSegment result = new RenameTableDefinitionSegment(tableName.start.getStartIndex(), renameTableName.stop.getStopIndex());
         result.setTable((SimpleTableSegment) visit(tableName));
@@ -559,6 +676,12 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 处理 {@code generateModifyColumnDefinitionSegment} 时使用 {@link ColumnSegment}、{@link ModifyColumnDefinitionSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private ModifyColumnDefinitionSegment generateModifyColumnDefinitionSegment(final ModifyColumnContext ctx) {
         ColumnSegment column = new ColumnSegment(ctx.columnInternalRef.start.getStartIndex(), ctx.columnInternalRef.stop.getStopIndex(), (IdentifierValue) visit(ctx.columnInternalRef));
         ModifyColumnDefinitionSegment result = new ModifyColumnDefinitionSegment(
@@ -569,6 +692,12 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 处理 {@code generateModifyColumnDefinitionSegment} 时使用 {@link ChangeColumnDefinitionSegment}、{@link ColumnSegment}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private ChangeColumnDefinitionSegment generateModifyColumnDefinitionSegment(final ChangeColumnContext ctx) {
         ChangeColumnDefinitionSegment result = new ChangeColumnDefinitionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (ColumnDefinitionSegment) visit(ctx.columnDefinition()));
         result.setPreviousColumn(new ColumnSegment(ctx.columnInternalRef.getStart().getStartIndex(), ctx.columnInternalRef.getStop().getStopIndex(),
@@ -579,6 +708,9 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code AddColumn} 语法节点，构造 {@code AddColumnDefinitionSegment}.
+     */
     @Override
     public ASTNode visitAddColumn(final AddColumnContext ctx) {
         Collection<ColumnDefinitionSegment> columnDefinitions = new LinkedList<>();
@@ -600,6 +732,9 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code RenameColumn} 语法节点，构造 {@code RenameColumnSegment}.
+     */
     @Override
     public ASTNode visitRenameColumn(final RenameColumnContext ctx) {
         ColumnSegment oldColumnSegment = (ColumnSegment) visit(ctx.oldColumn());
@@ -607,6 +742,9 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return new RenameColumnSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), oldColumnSegment, newColumnSegment);
     }
     
+    /**
+     * 访问 {@code ColumnDefinition} 语法节点，构造 {@code ColumnSegment}、{@code ColumnDefinitionSegment}.
+     */
     @Override
     public ASTNode visitColumnDefinition(final ColumnDefinitionContext ctx) {
         ColumnSegment column = new ColumnSegment(ctx.column_name.start.getStartIndex(), ctx.column_name.stop.getStopIndex(), (IdentifierValue) visit(ctx.column_name));
@@ -625,6 +763,12 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 上层入口见 {@link #visitColumnDefinition}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private Collection<SimpleTableSegment> getReferencedTables(final ColumnDefinitionContext ctx) {
         Collection<SimpleTableSegment> result = new LinkedList<>();
         if (null != ctx.referenceDefinition()) {
@@ -633,6 +777,9 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code TableConstraintDef} 语法节点，构造 {@code ConstraintDefinitionSegment}.
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     @Override
     public ASTNode visitTableConstraintDef(final TableConstraintDefContext ctx) {
@@ -667,6 +814,9 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code KeyListWithExpression} 语法节点，构造 {@code CollectionValue}.
+     */
     @Override
     public ASTNode visitKeyListWithExpression(final KeyListWithExpressionContext ctx) {
         CollectionValue<ColumnSegment> result = new CollectionValue<>();
@@ -678,11 +828,17 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 将 {@code ReferenceDefinition} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitReferenceDefinition(final ReferenceDefinitionContext ctx) {
         return visit(ctx.tableName());
     }
     
+    /**
+     * 访问 {@code Place} 语法节点，构造 {@code ColumnFirstPositionSegment}、{@code ColumnAfterPositionSegment}.
+     */
     @Override
     public ASTNode visitPlace(final PlaceContext ctx) {
         ColumnSegment columnName = null;
@@ -694,17 +850,26 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
                 : new ColumnAfterPositionSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), columnName);
     }
     
+    /**
+     * 访问 {@code DropTable} 语法节点，构造 {@code DropTableStatement}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitDropTable(final DropTableContext ctx) {
         return new DropTableStatement(getDatabaseType(), ((CollectionValue<SimpleTableSegment>) visit(ctx.tableList())).getValue(), null != ctx.ifExists(), null != ctx.TEMPORARY(), false);
     }
     
+    /**
+     * 访问 {@code TruncateTable} 语法节点，构造 {@code TruncateStatement}.
+     */
     @Override
     public ASTNode visitTruncateTable(final TruncateTableContext ctx) {
         return new TruncateStatement(getDatabaseType(), Collections.singleton((SimpleTableSegment) visit(ctx.tableName())), Collections.emptyList());
     }
     
+    /**
+     * 访问 {@code CreateIndex} 语法节点，构造 {@code IndexNameSegment}、{@code IdentifierValue}.
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     @Override
     public ASTNode visitCreateIndex(final CreateIndexContext ctx) {
@@ -733,6 +898,9 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
                 .build();
     }
     
+    /**
+     * 访问 {@code DropIndex} 语法节点，构造 {@code IndexNameSegment}、{@code IdentifierValue}.
+     */
     @Override
     public ASTNode visitDropIndex(final DropIndexContext ctx) {
         AlgorithmTypeSegment algorithmType = null;
@@ -755,6 +923,9 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
                 .build();
     }
     
+    /**
+     * 访问 {@code RenameIndex} 语法节点，构造 {@code RenameIndexDefinitionSegment}.
+     */
     @Override
     public ASTNode visitRenameIndex(final RenameIndexContext ctx) {
         IndexSegment indexNameSegment = (IndexSegment) visitIndexName(ctx.indexName(0));
@@ -762,6 +933,9 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return new RenameIndexDefinitionSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), indexNameSegment, renameIndexName);
     }
     
+    /**
+     * 访问 {@code KeyParts} 语法节点，构造 {@code CollectionValue}.
+     */
     @Override
     public ASTNode visitKeyParts(final KeyPartsContext ctx) {
         CollectionValue<ColumnSegment> result = new CollectionValue<>();
@@ -774,6 +948,9 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code CreateProcedure} 语法节点，构造 {@code CreateProcedureStatement}.
+     */
     @Override
     public ASTNode visitCreateProcedure(final CreateProcedureContext ctx) {
         CreateProcedureStatement result = new CreateProcedureStatement(getDatabaseType());
@@ -784,6 +961,11 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code FunctionName} 语法节点，构造 {@code FunctionNameSegment}.
+     *
+     * @see MySQLStatementVisitor#visitFunctionName
+     */
     @Override
     public ASTNode visitFunctionName(final FunctionNameContext ctx) {
         FunctionNameSegment result = new FunctionNameSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex(), (IdentifierValue) visit(ctx.identifier()));
@@ -793,21 +975,33 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code AlterProcedure} 语法节点，构造 {@code AlterProcedureStatement}.
+     */
     @Override
     public ASTNode visitAlterProcedure(final AlterProcedureContext ctx) {
         return new AlterProcedureStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropProcedure} 语法节点，构造 {@code DropProcedureStatement}.
+     */
     @Override
     public ASTNode visitDropProcedure(final DropProcedureContext ctx) {
         return new DropProcedureStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateFunction} 语法节点，构造 {@code CreateFunctionStatement}.
+     */
     @Override
     public ASTNode visitCreateFunction(final CreateFunctionContext ctx) {
         return new CreateFunctionStatement(getDatabaseType(), (FunctionNameSegment) visit(ctx.functionName()), (RoutineBodySegment) visit(ctx.routineBody()), Collections.emptyList());
     }
     
+    /**
+     * 访问 {@code RoutineBody} 语法节点，构造 {@code RoutineBodySegment}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitRoutineBody(final RoutineBodyContext ctx) {
@@ -819,16 +1013,25 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 将 {@code SimpleStatement} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitSimpleStatement(final SimpleStatementContext ctx) {
         return visit(ctx.validStatement());
     }
     
+    /**
+     * 将 {@code CompoundStatement} 分支交给 {@code visit} 处理.
+     */
     @Override
     public ASTNode visitCompoundStatement(final CompoundStatementContext ctx) {
         return visit(ctx.beginStatement());
     }
     
+    /**
+     * 访问 {@code BeginStatement} 语法节点，构造 {@code CollectionValue}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitBeginStatement(final BeginStatementContext ctx) {
@@ -839,6 +1042,9 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code ValidStatement} 语法节点，构造 {@code CollectionValue}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitValidStatement(final ValidStatementContext ctx) {
@@ -856,6 +1062,12 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 处理 {@code createValidStatementSegment} 时使用 {@link ValidStatementSegment}、{@link StartTransactionStatement}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 结果
+     */
     private ValidStatementSegment createValidStatementSegment(final ValidStatementContext ctx) {
         ValidStatementSegment result = new ValidStatementSegment(ctx.start.getStartIndex(), ctx.stop.getStopIndex());
         SQLStatement sqlStatement = null;
@@ -896,12 +1108,18 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code AnalyzeTable} 语法节点，构造 {@code AnalyzeTableStatement}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitAnalyzeTable(final AnalyzeTableContext ctx) {
         return new AnalyzeTableStatement(getDatabaseType(), ((CollectionValue<SimpleTableSegment>) visit(ctx.tableList())).getValue());
     }
     
+    /**
+     * 访问 {@code DoStatement} 语法节点，构造 {@code DoStatement}.
+     */
     @Override
     public ASTNode visitDoStatement(final DoStatementContext ctx) {
         List<ExpressionSegment> expressions = new LinkedList<>();
@@ -911,12 +1129,21 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return new DoStatement(getDatabaseType(), expressions);
     }
     
+    /**
+     * 访问 {@code Explain} 语法节点，构造 {@code ExplainStatement}、{@code MySQLDescribeStatement}.
+     */
     @Override
     public ASTNode visitExplain(final ExplainContext ctx) {
         return null == ctx.tableName() ? new ExplainStatement(getDatabaseType(), getExplainableSQLStatement(ctx).orElse(null))
                 : new MySQLDescribeStatement(getDatabaseType(), (SimpleTableSegment) visit(ctx.tableName()), getColumnWildcard(ctx));
     }
     
+    /**
+     * 为 {@link #visitExplain} 计算所需结果，返回路径使用 {@code Optional.empty()}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<SQLStatement> getExplainableSQLStatement(final ExplainContext ctx) {
         if (null != ctx.explainableStatement()) {
             return Optional.of((SQLStatement) visit(ctx.explainableStatement()));
@@ -936,6 +1163,12 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return Optional.empty();
     }
     
+    /**
+     * 上层入口见 {@link #visitExplain}.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code ColumnSegment} 类型的结果
+     */
     private ColumnSegment getColumnWildcard(final ExplainContext ctx) {
         if (null != ctx.columnRef()) {
             return (ColumnSegment) visit(ctx.columnRef());
@@ -946,6 +1179,9 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return null;
     }
     
+    /**
+     * 访问 {@code FlowControlStatement} 语法节点，构造 {@code CollectionValue}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitFlowControlStatement(final FlowControlStatementContext ctx) {
@@ -968,6 +1204,9 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code CaseStatement} 语法节点，构造 {@code CollectionValue}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitCaseStatement(final CaseStatementContext ctx) {
@@ -978,6 +1217,9 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code IfStatement} 语法节点，构造 {@code CollectionValue}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitIfStatement(final IfStatementContext ctx) {
@@ -988,6 +1230,9 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code LoopStatement} 语法节点，构造 {@code CollectionValue}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitLoopStatement(final LoopStatementContext ctx) {
@@ -998,6 +1243,9 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code RepeatStatement} 语法节点，构造 {@code CollectionValue}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitRepeatStatement(final RepeatStatementContext ctx) {
@@ -1008,6 +1256,9 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code WhileStatement} 语法节点，构造 {@code CollectionValue}.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public ASTNode visitWhileStatement(final WhileStatementContext ctx) {
@@ -1018,81 +1269,129 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         return result;
     }
     
+    /**
+     * 访问 {@code AlterFunction} 语法节点，构造 {@code AlterFunctionStatement}.
+     */
     @Override
     public ASTNode visitAlterFunction(final AlterFunctionContext ctx) {
         return new AlterFunctionStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropFunction} 语法节点，构造 {@code DropFunctionStatement}.
+     */
     @Override
     public ASTNode visitDropFunction(final DropFunctionContext ctx) {
         return new DropFunctionStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateEvent} 语法节点，构造 {@code MySQLCreateEventStatement}.
+     */
     @Override
     public ASTNode visitCreateEvent(final CreateEventContext ctx) {
         return new MySQLCreateEventStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterEvent} 语法节点，构造 {@code MySQLAlterEventStatement}.
+     */
     @Override
     public ASTNode visitAlterEvent(final AlterEventContext ctx) {
         return new MySQLAlterEventStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropEvent} 语法节点，构造 {@code MySQLDropEventStatement}.
+     */
     @Override
     public ASTNode visitDropEvent(final DropEventContext ctx) {
         return new MySQLDropEventStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterInstance} 语法节点，构造 {@code MySQLAlterInstanceStatement}.
+     */
     @Override
     public ASTNode visitAlterInstance(final AlterInstanceContext ctx) {
         return new MySQLAlterInstanceStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateLogfileGroup} 语法节点，构造 {@code MySQLCreateLogfileGroupStatement}.
+     */
     @Override
     public ASTNode visitCreateLogfileGroup(final CreateLogfileGroupContext ctx) {
         return new MySQLCreateLogfileGroupStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterLogfileGroup} 语法节点，构造 {@code MySQLAlterLogfileGroupStatement}.
+     */
     @Override
     public ASTNode visitAlterLogfileGroup(final AlterLogfileGroupContext ctx) {
         return new MySQLAlterLogfileGroupStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropLogfileGroup} 语法节点，构造 {@code MySQLDropLogfileGroupStatement}.
+     */
     @Override
     public ASTNode visitDropLogfileGroup(final DropLogfileGroupContext ctx) {
         return new MySQLDropLogfileGroupStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateServer} 语法节点，构造 {@code CreateServerStatement}.
+     */
     @Override
     public ASTNode visitCreateServer(final CreateServerContext ctx) {
         return new CreateServerStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterServer} 语法节点，构造 {@code AlterServerStatement}.
+     */
     @Override
     public ASTNode visitAlterServer(final AlterServerContext ctx) {
         return new AlterServerStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropServer} 语法节点，构造 {@code DropServerStatement}.
+     */
     @Override
     public ASTNode visitDropServer(final DropServerContext ctx) {
         return new DropServerStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateTrigger} 语法节点，构造 {@code CreateTriggerStatement}.
+     */
     @Override
     public ASTNode visitCreateTrigger(final CreateTriggerContext ctx) {
         return new CreateTriggerStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code DropTrigger} 语法节点，构造 {@code DropTriggerStatement}.
+     */
     @Override
     public ASTNode visitDropTrigger(final DropTriggerContext ctx) {
         return new DropTriggerStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code CreateTablespace} 语法节点，构造 {@code CreateTablespaceStatement}.
+     */
     @Override
     public ASTNode visitCreateTablespace(final CreateTablespaceContext ctx) {
         return new CreateTablespaceStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code AlterTablespace} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitAlterTablespace(final AlterTablespaceContext ctx) {
         if (null != ctx.alterTablespaceInnodb()) {
@@ -1102,37 +1401,61 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
         }
     }
     
+    /**
+     * 访问 {@code AlterTablespaceInnodb} 语法节点，构造 {@code AlterTablespaceStatement}.
+     */
     @Override
     public ASTNode visitAlterTablespaceInnodb(final AlterTablespaceInnodbContext ctx) {
         return new AlterTablespaceStatement(getDatabaseType(),
                 null == ctx.tablespace ? null : createTablespaceSegment(ctx.tablespace), null == ctx.renameTablespace ? null : createTablespaceSegment(ctx.renameTablespace));
     }
     
+    /**
+     * 访问 {@code AlterTablespaceNdb} 语法节点，构造 {@code AlterTablespaceStatement}.
+     */
     @Override
     public ASTNode visitAlterTablespaceNdb(final AlterTablespaceNdbContext ctx) {
         return new AlterTablespaceStatement(getDatabaseType(),
                 null == ctx.tablespace ? null : createTablespaceSegment(ctx.tablespace), null == ctx.renameTableSpace ? null : createTablespaceSegment(ctx.renameTableSpace));
     }
     
+    /**
+     * 创建 {@link TablespaceSegment} 作为返回值.
+     *
+     * @param ctx 当前语法规则的解析上下文
+     * @return {@code TablespaceSegment} 类型的结果
+     */
     private TablespaceSegment createTablespaceSegment(final IdentifierContext ctx) {
         return new TablespaceSegment(ctx.getStart().getStartIndex(), ctx.getStop().getStopIndex(), (IdentifierValue) visit(ctx));
     }
     
+    /**
+     * 访问 {@code DropTablespace} 语法节点，构造 {@code DropTablespaceStatement}.
+     */
     @Override
     public ASTNode visitDropTablespace(final DropTablespaceContext ctx) {
         return new DropTablespaceStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code Prepare} 语法节点，返回 {@code ASTNode} 供上层访问器组合.
+     */
     @Override
     public ASTNode visitPrepare(final PrepareContext ctx) {
         return PrepareStatement.builder().databaseType(getDatabaseType()).build();
     }
     
+    /**
+     * 访问 {@code ExecuteStmt} 语法节点，构造 {@code ExecuteStatement}.
+     */
     @Override
     public ASTNode visitExecuteStmt(final ExecuteStmtContext ctx) {
         return new ExecuteStatement(getDatabaseType());
     }
     
+    /**
+     * 访问 {@code Deallocate} 语法节点，构造 {@code DeallocateStatement}.
+     */
     @Override
     public ASTNode visitDeallocate(final DeallocateContext ctx) {
         return new DeallocateStatement(getDatabaseType());

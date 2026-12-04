@@ -35,10 +35,14 @@ import java.util.Collections;
 import java.util.List;
 
 /**
+ * 扩展 {@link BackendDataSource}，提供 {@code JDBCBackendDataSource} 的专用实现。
  * Backend data source of JDBC.
  */
 public final class JDBCBackendDataSource implements BackendDataSource {
     
+    /**
+     * 此方法实现 {@link BackendDataSource#getConnections} 定义的契约.
+     */
     @Override
     public List<Connection> getConnections(final String databaseName, final String dataSourceName, final int connectionSize, final ConnectionMode connectionMode,
                                            final TransactionOptionReplayCallback transactionOptionReplayCallback) throws SQLException {
@@ -62,6 +66,18 @@ public final class JDBCBackendDataSource implements BackendDataSource {
         }
     }
     
+    /**
+     * 校验失败的分支使用 {@code OverallConnectionNotEnoughException} 说明失败原因.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param dataSourceName 数据源名称
+     * @param dataSource 数据源
+     * @param connectionSize 连接大小
+     * @param transactionOptionReplayCallback 事务选项重放语句设置及参数的回调
+     * @return 结果
+     * @throws SQLException 处理过程中抛出此异常
+     * @throws OverallConnectionNotEnoughException 命中方法体中的异常分支
+     */
     private List<Connection> createConnections(final String databaseName, final String dataSourceName, final DataSource dataSource, final int connectionSize,
                                                final TransactionOptionReplayCallback transactionOptionReplayCallback) throws SQLException {
         List<Connection> result = new ArrayList<>(connectionSize);
@@ -78,6 +94,16 @@ public final class JDBCBackendDataSource implements BackendDataSource {
         return result;
     }
     
+    /**
+     * 创建连接.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param dataSourceName 数据源名称
+     * @param dataSource 数据源
+     * @param transactionOptionReplayCallback 事务选项重放语句设置及参数的回调
+     * @return 数据库连接
+     * @throws SQLException 处理过程中抛出此异常
+     */
     private Connection createConnection(final String databaseName, final String dataSourceName, final DataSource dataSource,
                                         final TransactionOptionReplayCallback transactionOptionReplayCallback) throws SQLException {
         TransactionRule transactionRule = ProxyContext.getInstance().getContextManager().getMetaDataContexts().getMetaData().getGlobalRuleMetaData().getSingleRule(TransactionRule.class);

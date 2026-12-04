@@ -32,40 +32,76 @@ import org.apache.shardingsphere.sql.parser.engine.postgresql.visitor.statement.
 import org.apache.shardingsphere.sql.parser.spi.SQLStatementVisitorFacade;
 
 /**
+ * 通过 {@link SQLStatementVisitorFacade} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "PostgreSQL"}。
  * Statement visitor facade for PostgreSQL.
  */
 public final class PostgreSQLStatementVisitorFacade implements SQLStatementVisitorFacade {
     
+    /**
+     * 返回固定值 {@code PostgreSQLDMLStatementVisitor.class}.
+     *
+     * @see SQLStatementVisitorFacade#getDMLVisitorClass
+     */
     @Override
     public Class<? extends DMLStatementVisitor> getDMLVisitorClass() {
         return PostgreSQLDMLStatementVisitor.class;
     }
     
+    /**
+     * 返回固定值 {@code PostgreSQLDDLStatementVisitor.class}.
+     *
+     * @see SQLStatementVisitorFacade#getDDLVisitorClass
+     */
     @Override
     public Class<? extends DDLStatementVisitor> getDDLVisitorClass() {
         return PostgreSQLDDLStatementVisitor.class;
     }
     
+    /**
+     * 返回固定值 {@code PostgreSQLTCLStatementVisitor.class}.
+     *
+     * @see SQLStatementVisitorFacade#getTCLVisitorClass
+     */
     @Override
     public Class<? extends TCLStatementVisitor> getTCLVisitorClass() {
         return PostgreSQLTCLStatementVisitor.class;
     }
     
+    /**
+     * 返回固定值 {@code PostgreSQLLCLStatementVisitor.class}.
+     *
+     * @see SQLStatementVisitorFacade#getLCLVisitorClass
+     */
     @Override
     public Class<? extends LCLStatementVisitor> getLCLVisitorClass() {
         return PostgreSQLLCLStatementVisitor.class;
     }
     
+    /**
+     * 返回固定值 {@code PostgreSQLDCLStatementVisitor.class}.
+     *
+     * @see SQLStatementVisitorFacade#getDCLVisitorClass
+     */
     @Override
     public Class<? extends DCLStatementVisitor> getDCLVisitorClass() {
         return PostgreSQLDCLStatementVisitor.class;
     }
     
+    /**
+     * 返回固定值 {@code PostgreSQLDALStatementVisitor.class}.
+     *
+     * @see SQLStatementVisitorFacade#getDALVisitorClass
+     */
     @Override
     public Class<? extends DALStatementVisitor> getDALVisitorClass() {
         return PostgreSQLDALStatementVisitor.class;
     }
     
+    /**
+     * 适用的数据库方言为 {@code "PostgreSQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "PostgreSQL";

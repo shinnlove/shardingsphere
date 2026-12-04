@@ -18,12 +18,18 @@
 package org.apache.shardingsphere.data.pipeline.cdc.client.exception;
 
 /**
+ * 在 数据管道 路径上报告 {@code ServerResult} 错误。可从 {@link org.apache.shardingsphere.data.pipeline.cdc.client.util.ResponseFuture#waitResponseResult} 的构造位置查看触发条件。
  * Server result exception.
  */
 public final class ServerResultException extends RuntimeException {
     
     private static final long serialVersionUID = 6661736945772674919L;
     
+    /**
+     * 把错误信息传给 {@code RuntimeException}，使捕获方可读取这次失败的信息.
+     *
+     * @param message 消息
+     */
     public ServerResultException(final String message) {
         super(message);
     }

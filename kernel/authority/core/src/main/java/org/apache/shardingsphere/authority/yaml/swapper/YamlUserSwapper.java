@@ -23,10 +23,16 @@ import org.apache.shardingsphere.infra.metadata.user.Grantee;
 import org.apache.shardingsphere.infra.util.yaml.swapper.YamlConfigurationSwapper;
 
 /**
+ * 将 YAML 节点转换为 {@code UserConfiguration}，供规则或配置的 Java API 使用。
  * YAML user swapper.
  */
 public final class YamlUserSwapper implements YamlConfigurationSwapper<YamlUserConfiguration, UserConfiguration> {
     
+    /**
+     * 将 Java 配置写成对应的 YAML 配置节点.
+     *
+     * @see YamlConfigurationSwapper#swapToYamlConfiguration
+     */
     @Override
     public YamlUserConfiguration swapToYamlConfiguration(final UserConfiguration data) {
         YamlUserConfiguration result = new YamlUserConfiguration();
@@ -37,6 +43,11 @@ public final class YamlUserSwapper implements YamlConfigurationSwapper<YamlUserC
         return result;
     }
     
+    /**
+     * 从 YAML 节点还原对应的 Java 配置对象.
+     *
+     * @see YamlConfigurationSwapper#swapToObject
+     */
     @Override
     public UserConfiguration swapToObject(final YamlUserConfiguration yamlConfig) {
         Grantee grantee = new Grantee(yamlConfig.getUser());

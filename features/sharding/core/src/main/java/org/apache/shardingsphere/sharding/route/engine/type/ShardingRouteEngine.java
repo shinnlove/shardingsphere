@@ -21,6 +21,7 @@ import org.apache.shardingsphere.infra.route.context.RouteContext;
 import org.apache.shardingsphere.sharding.rule.ShardingRule;
 
 /**
+ * 定义 数据分片中的扩展契约。可从实现 {@link org.apache.shardingsphere.sharding.route.engine.type.ignore.ShardingIgnoreRouteEngine} 进入具体处理。
  * Sharding route engine.
  */
 public interface ShardingRouteEngine {

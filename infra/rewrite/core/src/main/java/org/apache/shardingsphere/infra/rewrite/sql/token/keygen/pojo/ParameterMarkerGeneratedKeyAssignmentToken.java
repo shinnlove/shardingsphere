@@ -18,6 +18,8 @@
 package org.apache.shardingsphere.infra.rewrite.sql.token.keygen.pojo;
 
 /**
+ * 由 {@link org.apache.shardingsphere.infra.rewrite.sql.token.keygen.generator.GeneratedKeyAssignmentTokenGenerator#generateSQLToken} 构造。调用方可通过 {@link GeneratedKeyAssignmentToken}
+ * 的契约使用该实现。
  * Generated key assignment token for parameter marker.
  */
 public final class ParameterMarkerGeneratedKeyAssignmentToken extends GeneratedKeyAssignmentToken {
@@ -26,6 +28,11 @@ public final class ParameterMarkerGeneratedKeyAssignmentToken extends GeneratedK
         super(startIndex, columnName);
     }
     
+    /**
+     * 返回固定值 {@code "?"}.
+     *
+     * @see GeneratedKeyAssignmentToken#getRightValue
+     */
     @Override
     protected String getRightValue() {
         return "?";

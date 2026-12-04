@@ -25,14 +25,16 @@ import java.util.Locale;
 import java.util.Objects;
 
 /**
+ * 从 {@link #findAlgorithmRequirements} 可进入MCP 服务的处理逻辑。
  * Sharding algorithm and key-generator property template service.
  */
 public final class ShardingAlgorithmPropertyTemplateService {
     
     /**
+     * 处理 {@code findAlgorithmRequirements} 时使用 {@link AlgorithmPropertyRequirement}。
      * Find sharding algorithm requirements.
      *
-     * @param algorithmType sharding algorithm type
+     * @param algorithmType 算法类型 (sharding algorithm type)
      * @return property requirements
      */
     public List<AlgorithmPropertyRequirement> findAlgorithmRequirements(final String algorithmType) {
@@ -47,9 +49,10 @@ public final class ShardingAlgorithmPropertyTemplateService {
     }
     
     /**
+     * 处理 {@code findKeyGeneratorRequirements} 时使用 {@link AlgorithmPropertyRequirement}。
      * Find key-generator requirements.
      *
-     * @param keyGeneratorType key-generator type
+     * @param keyGeneratorType 主键生成器类型 (key-generator type)
      * @return property requirements
      */
     public List<AlgorithmPropertyRequirement> findKeyGeneratorRequirements(final String keyGeneratorType) {

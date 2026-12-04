@@ -31,6 +31,7 @@ import java.util.Base64;
 import java.util.List;
 
 /**
+ * 数据管道中的{@code UniqueKeyIngestPosition}，保存类型、{@code range}。
  * Unique key ingest position.
  *
  * @param <T> type of value
@@ -71,6 +72,12 @@ public final class UniqueKeyIngestPosition<T> implements IngestPosition {
         return ofUnsplit();
     }
     
+    /**
+     * 为 {@link #newInstance} 计算所需结果，返回路径使用 {@code BigInteger.valueOf(number.longValue())}.
+     *
+     * @param number 编号
+     * @return {@code BigInteger} 类型的结果
+     */
     private static BigInteger convertToBigInteger(final Number number) {
         if (number instanceof BigInteger) {
             return (BigInteger) number;
@@ -79,9 +86,10 @@ public final class UniqueKeyIngestPosition<T> implements IngestPosition {
     }
     
     /**
+     * 创建 {@link UniqueKeyIngestPosition} 作为返回值。
      * Create integer unique key ingest position.
      *
-     * @param range range
+     * @param range 范围 (range)
      * @return integer unique key ingest position
      */
     public static UniqueKeyIngestPosition<BigInteger> ofInteger(final Range<BigInteger> range) {
@@ -89,9 +97,10 @@ public final class UniqueKeyIngestPosition<T> implements IngestPosition {
     }
     
     /**
+     * 创建 {@link UniqueKeyIngestPosition} 作为返回值。
      * Create string unique key ingest position.
      *
-     * @param range range
+     * @param range 范围 (range)
      * @return string unique key ingest position
      */
     public static UniqueKeyIngestPosition<String> ofString(final Range<String> range) {
@@ -99,9 +108,10 @@ public final class UniqueKeyIngestPosition<T> implements IngestPosition {
     }
     
     /**
+     * 创建 {@link UniqueKeyIngestPosition} 作为返回值。
      * Create binary unique key ingest position.
      *
-     * @param range range
+     * @param range 范围 (range)
      * @return binary unique key ingest position
      */
     public static UniqueKeyIngestPosition<byte[]> ofBinary(final Range<byte[]> range) {
@@ -109,6 +119,7 @@ public final class UniqueKeyIngestPosition<T> implements IngestPosition {
     }
     
     /**
+     * 创建 {@link UniqueKeyIngestPosition} 作为返回值。
      * Create unsplit unique key ingest position.
      *
      * @return unsplit unique key ingest position
@@ -118,9 +129,10 @@ public final class UniqueKeyIngestPosition<T> implements IngestPosition {
     }
     
     /**
+     * 校验失败的分支使用 {@code IllegalArgumentException} 说明失败原因。
      * Create new instance by text.
      *
-     * @param text text
+     * @param text 文本 (text)
      * @return unique key position
      * @throws IllegalArgumentException illegal argument exception
      */
@@ -150,6 +162,7 @@ public final class UniqueKeyIngestPosition<T> implements IngestPosition {
     }
     
     /**
+     * 校验失败的分支使用 {@code RuntimeException} 说明失败原因。
      * Encode to text.
      *
      * @return encoded text
@@ -178,6 +191,7 @@ public final class UniqueKeyIngestPosition<T> implements IngestPosition {
     }
     
     /**
+     * 取 {@code range.getLowerBound} 的返回值作为本次调用结果。
      * Get lower bound.
      *
      * @return lower bound
@@ -187,6 +201,7 @@ public final class UniqueKeyIngestPosition<T> implements IngestPosition {
     }
     
     /**
+     * 取 {@code range.getUpperBound} 的返回值作为本次调用结果。
      * Get upper bound.
      *
      * @return upper bound
@@ -195,6 +210,9 @@ public final class UniqueKeyIngestPosition<T> implements IngestPosition {
         return range.getUpperBound();
     }
     
+    /**
+     * 取 {@code encode} 的返回值作为本次调用结果.
+     */
     @Override
     public String toString() {
         // TODO Add encode() method in IngestPosition interface, and remove .toString() invocations.

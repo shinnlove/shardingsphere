@@ -28,6 +28,7 @@ import org.apache.shardingsphere.agent.plugin.metrics.core.config.MetricConfigur
 import java.util.Collections;
 
 /**
+ * Agent 插件中的{@code CurrentConnectionsCountAdvice}，保存配置对象。
  * Current connections count advice for ShardingSphere-Proxy.
  */
 public final class CurrentConnectionsCountAdvice extends AbstractInstanceMethodAdvice {
@@ -35,6 +36,11 @@ public final class CurrentConnectionsCountAdvice extends AbstractInstanceMethodA
     private final MetricConfiguration config = new MetricConfiguration("proxy_current_connections",
             MetricCollectorType.GAUGE, "Current connections of ShardingSphere-Proxy", Collections.emptyList(), Collections.emptyMap());
     
+    /**
+     * 在此实现中调用 {@code getName}.
+     *
+     * @see org.apache.shardingsphere.agent.api.advice.type.InstanceMethodAdvice#beforeMethod
+     */
     @Override
     public void beforeMethod(final TargetAdviceObject target, final TargetAdviceMethod method, final Object[] args, final String pluginType) {
         switch (method.getName()) {

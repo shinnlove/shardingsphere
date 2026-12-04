@@ -24,6 +24,7 @@ import org.apache.shardingsphere.infra.util.yaml.swapper.YamlConfigurationSwappe
 import org.apache.shardingsphere.infra.yaml.config.pojo.mode.YamlPersistRepositoryConfiguration;
 
 /**
+ * 处理 YAML 表示和配置对象之间的映射。
  * YAML persist repository configuration swapper.
  * 
  * @param <T> type of persist repository configuration

@@ -27,6 +27,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.Iden
 import java.util.Optional;
 
 /**
+ * 在语法树中表示 {@code PROCEDURE CALL NAME} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * PL/SQL procedure call name segment.
  */
 @RequiredArgsConstructor
@@ -34,14 +35,21 @@ import java.util.Optional;
 @Setter
 public final class ProcedureCallNameSegment implements SQLSegment {
     
+    /** 片段起始位置.  */
     private final int startIndex;
     
+    /** 片段结束位置.  */
     private final int stopIndex;
     
     private final IdentifierValue identifier;
     
     private PackageSegment packageSegment;
     
+    /**
+     * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果.
+     *
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     public Optional<PackageSegment> getPackageSegment() {
         return Optional.ofNullable(packageSegment);
     }

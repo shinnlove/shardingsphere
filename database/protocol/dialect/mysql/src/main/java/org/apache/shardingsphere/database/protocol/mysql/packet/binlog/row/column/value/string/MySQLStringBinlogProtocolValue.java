@@ -26,10 +26,17 @@ import org.apache.shardingsphere.infra.exception.generic.UnsupportedSQLOperation
 import java.io.Serializable;
 
 /**
+ * 由 {@link org.apache.shardingsphere.database.protocol.mysql.packet.binlog.row.column.value.MySQLBinlogProtocolValueFactory#registerStringTypeValue} 构造。调用方可通过
+ * {@link MySQLBinlogProtocolValue} 的契约使用该实现。
  * STRING type value of MySQL binlog protocol.
  */
 public final class MySQLStringBinlogProtocolValue implements MySQLBinlogProtocolValue {
     
+    /**
+     * 从协议负载解码当前值.
+     *
+     * @see MySQLBinlogProtocolValue#read
+     */
     @Override
     public Serializable read(final MySQLBinlogColumnDef columnDef, final MySQLPacketPayload payload) {
         int type = columnDef.getColumnMeta() >> 8;
@@ -51,10 +58,25 @@ public final class MySQLStringBinlogProtocolValue implements MySQLBinlogProtocol
         }
     }
     
+    /**
+     * 读取实际长度.
+     *
+     * @param length 长度
+     * @param payload 协议负载
+     * @return {@code int} 类型的结果
+     */
     private int readActualLength(final int length, final MySQLPacketPayload payload) {
         return length < 256 ? payload.getByteBuf().readUnsignedByte() : payload.getByteBuf().readUnsignedShortLE();
     }
     
+    /**
+     * 异常分支抛出 {@code UnsupportedSQLOperationException}.
+     *
+     * @param meta meta
+     * @param payload 协议负载
+     * @return {@code Serializable} 类型的结果
+     * @throws UnsupportedSQLOperationException 语句属于当前路径不支持的操作
+     */
     private Serializable readEnumValue(final int meta, final MySQLPacketPayload payload) {
         switch (meta) {
             case 1:

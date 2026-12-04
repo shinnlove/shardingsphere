@@ -23,6 +23,7 @@ import org.apache.shardingsphere.infra.spi.type.typed.TypedSPI;
 import org.apache.shardingsphere.mode.repository.cluster.ClusterPersistRepositoryConfiguration;
 
 /**
+ * 继承 {@link TypedSPI}，声明更具体的接口契约。
  * Coordinator registry center provider.
  *
  * <p>Implementations must not retain invocation state or create resources in their constructor or SPI initialization method.</p>

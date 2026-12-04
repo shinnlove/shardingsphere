@@ -23,6 +23,7 @@ import lombok.Setter;
 import java.util.Map;
 
 /**
+ * 由 {@link org.apache.shardingsphere.distsql.handler.executor.configuration.export.ClusterExportMetaDataGenerator#generateJsonFormat} 构造。
  * Exported meta data.
  */
 @Getter
@@ -31,6 +32,7 @@ public class ExportedMetaData {
     
     private Map<String, String> databases;
     
+    /** 配置属性.  */
     private String props;
     
     private String rules;

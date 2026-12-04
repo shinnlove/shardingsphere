@@ -30,15 +30,26 @@ import java.sql.Clob;
 import java.sql.SQLException;
 
 /**
+ * 由 {@link MySQLBinaryProtocolValueFactory#setByteLenencBinaryProtocolValue} 构造。调用方可通过 {@link MySQLBinaryProtocolValue} 的契约使用该实现。
  * Binary protocol value for byte lenenc for MySQL. Actually this is string lenenc, but converting to {@link String} may corrupt the raw bytes.
  */
 public final class MySQLByteLenencBinaryProtocolValue implements MySQLBinaryProtocolValue {
     
+    /**
+     * 取 {@code payload.readStringLenencByBytes} 的返回值作为本次调用结果.
+     *
+     * @see MySQLBinaryProtocolValue#read
+     */
     @Override
     public Object read(final MySQLPacketPayload payload, final boolean unsigned) {
         return payload.readStringLenencByBytes();
     }
     
+    /**
+     * 按协议字段顺序将当前包编码到输出负载.
+     *
+     * @see MySQLBinaryProtocolValue#write
+     */
     @Override
     public void write(final MySQLPacketPayload payload, final Object value) {
         if (value instanceof byte[]) {
@@ -52,6 +63,13 @@ public final class MySQLByteLenencBinaryProtocolValue implements MySQLBinaryProt
         }
     }
     
+    /**
+     * 异常分支抛出 {@code UnknownSQLException}.
+     *
+     * @param value 值
+     * @return {@code byte[]} 类型的结果
+     * @throws UnknownSQLException 命中方法体中的异常分支
+     */
     private byte[] readBlob(final Blob value) {
         try (InputStream inputStream = value.getBinaryStream()) {
             return ByteStreams.toByteArray(inputStream);
@@ -60,6 +78,13 @@ public final class MySQLByteLenencBinaryProtocolValue implements MySQLBinaryProt
         }
     }
     
+    /**
+     * 异常分支抛出 {@code UnknownSQLException}.
+     *
+     * @param value 值
+     * @return {@code String} 类型的结果
+     * @throws UnknownSQLException 命中方法体中的异常分支
+     */
     private String readClob(final Clob value) {
         try (Reader reader = value.getCharacterStream()) {
             return CharStreams.toString(reader);

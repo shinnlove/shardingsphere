@@ -28,6 +28,7 @@ import java.util.Arrays;
 import java.util.Collection;
 
 /**
+ * 通过 {@link DialectProxyStateSupportedSQLProvider} 服务描述文件注册的提供者。注册实现返回的匹配标识为 {@code "MySQL"}。
  * Proxy state supported SQL provider for MySQL.
  */
 public final class MySQLProxyStateSupportedSQLProvider implements DialectProxyStateSupportedSQLProvider {
@@ -36,16 +37,31 @@ public final class MySQLProxyStateSupportedSQLProvider implements DialectProxySt
     
     private static final Collection<Class<? extends SQLStatement>> SUPPORTED_SQL_STATEMENT_TYPES_ON_UNAVAILABLE_STATE = Arrays.asList(MySQLShowDatabasesStatement.class, MySQLUseStatement.class);
     
+    /**
+     * 返回当前保存的 {@code UNSUPPORTED_SQL_STATEMENT_TYPES_ON_READY_STATE}.
+     *
+     * @see DialectProxyStateSupportedSQLProvider#getUnsupportedSQLStatementTypesOnReadyState
+     */
     @Override
     public Collection<Class<? extends SQLStatement>> getUnsupportedSQLStatementTypesOnReadyState() {
         return UNSUPPORTED_SQL_STATEMENT_TYPES_ON_READY_STATE;
     }
     
+    /**
+     * 返回当前保存的 {@code SUPPORTED_SQL_STATEMENT_TYPES_ON_UNAVAILABLE_STATE}.
+     *
+     * @see DialectProxyStateSupportedSQLProvider#getSupportedSQLStatementTypesOnUnavailableState
+     */
     @Override
     public Collection<Class<? extends SQLStatement>> getSupportedSQLStatementTypesOnUnavailableState() {
         return SUPPORTED_SQL_STATEMENT_TYPES_ON_UNAVAILABLE_STATE;
     }
     
+    /**
+     * 适用的数据库方言为 {@code "MySQL"}.
+     *
+     * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
+     */
     @Override
     public String getDatabaseType() {
         return "MySQL";

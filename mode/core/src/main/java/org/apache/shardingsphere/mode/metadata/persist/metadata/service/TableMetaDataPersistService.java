@@ -34,6 +34,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
+ * 运行模式与元数据治理中的{@code TableMetaDataPersistService}，保存持久化仓库、{@code versionPersistService}、{@code swapper}。
  * Table meta data persist enabled service.
  */
 @RequiredArgsConstructor
@@ -46,10 +47,11 @@ public final class TableMetaDataPersistService {
     private final YamlTableSwapper swapper = new YamlTableSwapper();
     
     /**
+     * 在处理过程中构造 {@link TableMetaDataNodePath}。
      * Load table meta data.
      *
-     * @param databaseName database name
-     * @param schemaName schema name
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param schemaName Schema 名称 (schema name)
      * @return table meta data
      */
     public Collection<ShardingSphereTable> load(final String databaseName, final String schemaName) {
@@ -59,17 +61,26 @@ public final class TableMetaDataPersistService {
     }
     
     /**
+     * 取 {@code loadByPath} 的返回值作为本次调用结果。
      * Load table meta data.
      *
-     * @param databaseName database name
-     * @param schemaName schema name
-     * @param tableName table name
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param schemaName Schema 名称 (schema name)
+     * @param tableName 表名 (table name)
      * @return table meta data
      */
     public Optional<ShardingSphereTable> load(final String databaseName, final String schemaName, final String tableName) {
         return loadByPath(databaseName, schemaName, tableName);
     }
     
+    /**
+     * 满足 {@code Strings.isNullOrEmpty(activeVersion)}时返回 {@code Optional.empty()}.
+     *
+     * @param databaseName 逻辑数据库名称
+     * @param schemaName Schema 名称
+     * @param tableName 表名
+     * @return 匹配到的值，无匹配时为 Optional.empty()
+     */
     private Optional<ShardingSphereTable> loadByPath(final String databaseName, final String schemaName, final String tableName) {
         VersionNodePath versionNodePath = new VersionNodePath(new TableMetaDataNodePath(databaseName, schemaName, tableName));
         String activeVersion = repository.query(versionNodePath.getActiveVersionPath());
@@ -98,22 +109,24 @@ public final class TableMetaDataPersistService {
     }
     
     /**
+     * 将调用交给 {@code repository.delete}。
      * Drop table meta data.
      *
-     * @param databaseName database name
-     * @param schemaName schema name
-     * @param tableName table name
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param schemaName Schema 名称 (schema name)
+     * @param tableName 表名 (table name)
      */
     public void drop(final String databaseName, final String schemaName, final String tableName) {
         repository.delete(NodePathGenerator.toPath(new TableMetaDataNodePath(databaseName, schemaName, tableName)));
     }
     
     /**
+     * 将调用交给 {@code tables.forEach}。
      * Drop table meta data.
      *
-     * @param databaseName database name
-     * @param schemaName schema name
-     * @param tables table meta data
+     * @param databaseName 逻辑数据库名称 (database name)
+     * @param schemaName Schema 名称 (schema name)
+     * @param tables 表集合 (table meta data)
      */
     public void drop(final String databaseName, final String schemaName, final Collection<ShardingSphereTable> tables) {
         tables.forEach(each -> drop(databaseName, schemaName, each.getName()));

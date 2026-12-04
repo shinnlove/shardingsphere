@@ -18,6 +18,7 @@
 package org.apache.shardingsphere.mcp.api.transport;
 
 /**
+ * 枚举 MCP 服务中的{@code MCPTransportType} 取值。
  * MCP transport type supported by ShardingSphere MCP runtime.
  */
 public enum MCPTransportType {

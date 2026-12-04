@@ -21,12 +21,22 @@ import org.apache.shardingsphere.infra.exception.external.sql.sqlstate.SQLState;
 import org.apache.shardingsphere.infra.exception.external.sql.type.kernel.category.MetaDataSQLException;
 
 /**
+ * 在 运行模式与元数据治理 路径上报告 {@code MetaDataPersist} 错误。
  * Meta data persist exception.
  */
 public abstract class MetaDataPersistException extends MetaDataSQLException {
     
     private static final long serialVersionUID = 8997644844343785667L;
     
+    /**
+     * 把SQL 状态码传给 {@code MetaDataSQLException}，使捕获方可读取这次失败的信息.
+     *
+     * @param sqlState SQL状态
+     * @param errorCode 错误编码
+     * @param cause cause
+     * @param reason reason
+     * @param messageArgs message args
+     */
     protected MetaDataPersistException(final SQLState sqlState, final int errorCode, final Exception cause, final String reason, final Object... messageArgs) {
         super(sqlState, errorCode, cause, reason, messageArgs);
     }

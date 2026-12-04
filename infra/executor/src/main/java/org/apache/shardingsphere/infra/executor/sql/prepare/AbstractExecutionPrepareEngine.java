@@ -65,12 +65,15 @@ public abstract class AbstractExecutionPrepareEngine<T> implements ExecutionPrep
     }
     
     /**
-     * 实现中调用 {@code prepare}.
+     * 没有指定连接偏移时，以空映射委托给五参数 prepare。该重载按物理库分组，未指定偏移的库从 0 开始准备连接.
      *
      * @param databaseName 逻辑数据库名称
      * @param executionContext 下推执行上下文
      * @param executionUnits 待执行的物理 SQL 单元
+     * @param reportContext 传入执行组的报告上下文
+     * @return 已按库和连接约束准备的执行组上下文
      * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     * @see ExecutionPrepareEngine#prepare
      */
     @Override
     public final ExecutionGroupContext<T> prepare(final String databaseName, final ExecutionContext executionContext, final Collection<ExecutionUnit> executionUnits,

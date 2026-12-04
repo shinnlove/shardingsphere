@@ -21,7 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.data.pipeline.mysql.ingest.incremental.binlog.event.MySQLBaseBinlogEvent;
 
 /**
- * 数据管道中的{@code MySQLBaseRowsBinlogEvent}，保存逻辑数据库名称、表名。
+ * 数据管道中的{@code MySQLBaseRowsBinlogEvent}，保存源 MySQL 物理库名、表名。
  * MySQL rows base event.
  */
 @Getter
@@ -32,12 +32,12 @@ public abstract class MySQLBaseRowsBinlogEvent extends MySQLBaseBinlogEvent {
     private final String tableName;
     
     /**
-     * 构造时同时保存逻辑数据库名称与表名.
+     * 构造时同时保存源 MySQL 物理库名与表名.
      *
      * @param fileName 文件名称
      * @param position 位置
      * @param timestamp 时间戳
-     * @param databaseName 逻辑数据库名称
+     * @param databaseName 源 MySQL 物理库名
      * @param tableName 表名
      */
     protected MySQLBaseRowsBinlogEvent(final String fileName, final long position, final long timestamp, final String databaseName, final String tableName) {

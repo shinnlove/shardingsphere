@@ -128,9 +128,11 @@ public final class ShardingSphereDataSource extends AbstractDataSourceAdapter im
     }
     
     /**
-     * 实现中调用 {@code values}.
+     * 逐个调用当前逻辑库所辖存储单元的底层 DataSource，将登录超时设置为相同的秒数.
      *
+     * @param seconds 底层数据源建立连接时使用的登录超时秒数
      * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     * @see javax.sql.CommonDataSource#setLoginTimeout(int)
      */
     @Override
     public void setLoginTimeout(final int seconds) throws SQLException {

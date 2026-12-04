@@ -44,7 +44,7 @@ public final class MySQLQueryBinlogEvent extends MySQLBaseBinlogEvent {
     private final String sql;
     
     /**
-     * 构造时同时保存逻辑数据库名称与SQL.
+     * 构造时同时保存源 MySQL 物理库名与事件 SQL.
      *
      * @param fileName 文件名称
      * @param position 位置
@@ -52,7 +52,7 @@ public final class MySQLQueryBinlogEvent extends MySQLBaseBinlogEvent {
      * @param threadId 线程标识
      * @param executionTime 执行时间
      * @param errorCode 错误编码
-     * @param databaseName 逻辑数据库名称
+     * @param databaseName 源 MySQL 物理库名
      * @param sql SQL
      */
     public MySQLQueryBinlogEvent(final String fileName, final long position, final long timestamp,

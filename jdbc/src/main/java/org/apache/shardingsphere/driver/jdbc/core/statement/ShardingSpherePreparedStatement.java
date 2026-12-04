@@ -279,9 +279,11 @@ public final class ShardingSpherePreparedStatement extends AbstractPreparedState
     }
     
     /**
-     * 实现中调用 {@code isEmpty}.
+     * 执行当前预编译更新并返回受影响行数。已缓存物理语句时重放参数，DistSQL 更新返回 0，普通更新调用驱动执行器并收集已生成的键.
      *
+     * @return 此次更新影响的行数，DistSQL 更新返回 0
      * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     * @see java.sql.PreparedStatement#executeUpdate()
      */
     @Override
     public int executeUpdate() throws SQLException {
@@ -315,9 +317,11 @@ public final class ShardingSpherePreparedStatement extends AbstractPreparedState
     }
     
     /**
-     * 实现中调用 {@code isEmpty}.
+     * 执行当前预编译语句并报告首个结果的种类。缓存路径委托物理语句，DistSQL 区分查询与更新，普通 SQL 交给驱动执行器.
      *
+     * @return 首个结果为 ResultSet 时返回 true，为更新计数或没有结果时返回 false
      * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
+     * @see java.sql.PreparedStatement#execute()
      */
     @Override
     public boolean execute() throws SQLException {

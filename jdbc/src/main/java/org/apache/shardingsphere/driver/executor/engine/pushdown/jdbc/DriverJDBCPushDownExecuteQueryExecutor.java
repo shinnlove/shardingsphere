@@ -89,7 +89,7 @@ public final class DriverJDBCPushDownExecuteQueryExecutor {
     }
     
     /**
-     * 在处理过程中构造 {@link ShardingSphereResultSetFactory}。
+     * 取得各物理执行组的查询结果，再由 {@link ShardingSphereResultSetFactory} 结合逻辑语句与列标签索引创建应用读取的 ResultSet.
      * Execute query.
      *
      * @param database 数据库 (database)

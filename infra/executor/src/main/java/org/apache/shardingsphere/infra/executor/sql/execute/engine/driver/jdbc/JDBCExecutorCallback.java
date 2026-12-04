@@ -80,7 +80,7 @@ public abstract class JDBCExecutorCallback<T> implements ExecutorCallback<JDBCEx
      * @see <a href="https://github.com/apache/skywalking/blob/master/docs/en/guides/Java-Plugin-Development-Guide.md#user-content-plugin-development-guide">Plugin Development Guide</a>
      */
     /**
-     * 在处理过程中构造 {@link SPISQLExecutionHook}.
+     * 可在本方法内定位到 {@link SPISQLExecutionHook} 的构造表达式.
      *
      * @param jdbcExecutionUnit jdbc execution unit
      * @param isTrunkThread is trunk thread

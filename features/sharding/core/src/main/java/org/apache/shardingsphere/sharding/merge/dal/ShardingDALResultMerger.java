@@ -45,7 +45,7 @@ public final class ShardingDALResultMerger implements ResultMerger {
     private final ShardingRule rule;
     
     /**
-     * 在处理过程中构造 {@link TransparentMergedResult}.
+     * 可在本方法内定位到 {@link TransparentMergedResult} 的构造表达式.
      *
      * @see ResultMerger#merge
      */

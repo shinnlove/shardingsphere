@@ -183,7 +183,7 @@ public final class FetchStreamMergedResult extends StreamMergedResult {
     }
     
     /**
-     * 在处理过程中构造 {@link JDBCMemoryQueryResult}.
+     * 可在本方法内定位到 {@link JDBCMemoryQueryResult} 的构造表达式.
      *
      * @param queryResult 单个查询结果
      * @param databaseType 数据库方言类型

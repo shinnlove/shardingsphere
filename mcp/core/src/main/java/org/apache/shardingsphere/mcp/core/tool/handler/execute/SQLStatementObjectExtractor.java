@@ -71,7 +71,7 @@ final class SQLStatementObjectExtractor {
     private static final Set<String> NAMESPACE_PRIVILEGE_OBJECT_TYPES = Set.of("DATABASE", "SCHEMA");
     
     /**
-     * 在处理过程中构造 {@link TableExtractor}.
+     * 可在本方法内定位到 {@link TableExtractor} 的构造表达式.
      *
      * @param sqlStatement 语法解析得到的语句对象
      * @return 结果

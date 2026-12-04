@@ -49,7 +49,7 @@ public final class OpenGaussComBatchBindExecutor implements CommandExecutor {
     private final ConnectionSession connectionSession;
     
     /**
-     * 在处理过程中构造 {@link PostgreSQLBatchedStatementsExecutor}.
+     * 可在本方法内定位到 {@link PostgreSQLBatchedStatementsExecutor} 的构造表达式.
      *
      * @see CommandExecutor#execute
      */

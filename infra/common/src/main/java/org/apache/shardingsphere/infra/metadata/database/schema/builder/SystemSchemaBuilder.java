@@ -55,7 +55,7 @@ public final class SystemSchemaBuilder {
     private static final YamlTableSwapper TABLE_SWAPPER = new YamlTableSwapper();
     
     /**
-     * 在处理过程中构造 {@link SystemDatabase}。
+     * 可在本方法内定位到 {@link SystemDatabase} 的构造表达式.
      * Build system schema.
      *
      * @param databaseName 逻辑数据库名称 (database name)

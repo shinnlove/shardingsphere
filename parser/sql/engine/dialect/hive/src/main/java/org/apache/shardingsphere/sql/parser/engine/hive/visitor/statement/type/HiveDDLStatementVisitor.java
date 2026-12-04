@@ -139,7 +139,7 @@ public final class HiveDDLStatementVisitor extends HiveStatementVisitor implemen
     }
     
     /**
-     * 访问 {@code AlterTable} 语法节点，构造 {@code LiteralExpressionSegment}、{@code NumberLiteralValue}.
+     * 访问 {@code AlterTable} 语法节点。本方法内可定位到 {@code LiteralExpressionSegment}、{@code NumberLiteralValue} 的构造表达式.
      */
     @Override
     public ASTNode visitAlterTable(final AlterTableContext ctx) {
@@ -260,7 +260,7 @@ public final class HiveDDLStatementVisitor extends HiveStatementVisitor implemen
     }
     
     /**
-     * 访问 {@code CreateDefinitionClause} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code CreateDefinitionClause} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @Override
     public ASTNode visitCreateDefinitionClause(final CreateDefinitionClauseContext ctx) {
@@ -275,7 +275,7 @@ public final class HiveDDLStatementVisitor extends HiveStatementVisitor implemen
     }
     
     /**
-     * 访问 {@code ColumnDefinition} 语法节点，构造 {@code ColumnSegment}、{@code IdentifierValue}.
+     * 访问 {@code ColumnDefinition} 语法节点。本方法内可定位到 {@code ColumnSegment}、{@code IdentifierValue} 的构造表达式.
      */
     @Override
     public ASTNode visitColumnDefinition(final ColumnDefinitionContext ctx) {
@@ -287,7 +287,7 @@ public final class HiveDDLStatementVisitor extends HiveStatementVisitor implemen
     }
     
     /**
-     * 访问 {@code ChangeColumn} 语法节点，构造 {@code ColumnSegment}、{@code IdentifierValue}.
+     * 访问 {@code ChangeColumn} 语法节点。本方法内可定位到 {@code ColumnSegment}、{@code IdentifierValue} 的构造表达式.
      */
     @Override
     public ASTNode visitChangeColumn(final ChangeColumnContext ctx) {
@@ -314,7 +314,7 @@ public final class HiveDDLStatementVisitor extends HiveStatementVisitor implemen
     }
     
     /**
-     * 访问 {@code AddColumns} 语法节点，构造 {@code AddColumnDefinitionSegment}.
+     * 访问 {@code AddColumns} 语法节点。本方法内可定位到 {@code AddColumnDefinitionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAddColumns(final AddColumnsContext ctx) {
@@ -326,7 +326,7 @@ public final class HiveDDLStatementVisitor extends HiveStatementVisitor implemen
     }
     
     /**
-     * 访问 {@code ReplaceColumns} 语法节点，构造 {@code ReplaceColumnDefinitionSegment}.
+     * 访问 {@code ReplaceColumns} 语法节点。本方法内可定位到 {@code ReplaceColumnDefinitionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitReplaceColumns(final ReplaceColumnsContext ctx) {
@@ -348,7 +348,7 @@ public final class HiveDDLStatementVisitor extends HiveStatementVisitor implemen
     }
     
     /**
-     * 访问 {@code DataTypeClause} 语法节点，构造 {@code DataTypeSegment}.
+     * 访问 {@code DataTypeClause} 语法节点。本方法内可定位到 {@code DataTypeSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitDataTypeClause(final DataTypeClauseContext ctx) {
@@ -370,7 +370,7 @@ public final class HiveDDLStatementVisitor extends HiveStatementVisitor implemen
     }
     
     /**
-     * 访问 {@code TableNameWithDb} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     * 访问 {@code TableNameWithDb} 语法节点。本方法内可定位到 {@code SimpleTableSegment}、{@code TableNameSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitTableNameWithDb(final TableNameWithDbContext ctx) {
@@ -396,7 +396,7 @@ public final class HiveDDLStatementVisitor extends HiveStatementVisitor implemen
     }
     
     /**
-     * 访问 {@code CreateView} 语法节点，构造 {@code CreateViewStatement}.
+     * 访问 {@code CreateView} 语法节点。本方法内可定位到 {@code CreateViewStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitCreateView(final CreateViewContext ctx) {
@@ -418,7 +418,7 @@ public final class HiveDDLStatementVisitor extends HiveStatementVisitor implemen
     }
     
     /**
-     * 访问 {@code ViewNameWithDb} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     * 访问 {@code ViewNameWithDb} 语法节点。本方法内可定位到 {@code SimpleTableSegment}、{@code TableNameSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitViewNameWithDb(final ViewNameWithDbContext ctx) {
@@ -444,7 +444,7 @@ public final class HiveDDLStatementVisitor extends HiveStatementVisitor implemen
     }
     
     /**
-     * 访问 {@code AlterView} 语法节点，构造 {@code AlterViewStatement}.
+     * 访问 {@code AlterView} 语法节点。本方法内可定位到 {@code AlterViewStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitAlterView(final AlterViewContext ctx) {
@@ -486,7 +486,7 @@ public final class HiveDDLStatementVisitor extends HiveStatementVisitor implemen
     }
     
     /**
-     * 访问 {@code CreateIndex} 语法节点，构造 {@code ColumnSegment}、{@code IdentifierValue}.
+     * 访问 {@code CreateIndex} 语法节点，组装并返回 {@code CreateIndexStatement}.
      */
     @Override
     public ASTNode visitCreateIndex(final CreateIndexContext ctx) {

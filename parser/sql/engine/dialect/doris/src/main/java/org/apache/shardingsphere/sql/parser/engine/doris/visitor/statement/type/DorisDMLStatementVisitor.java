@@ -114,7 +114,7 @@ public final class DorisDMLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code Call} 语法节点，构造 {@code CallStatement}.
+     * 访问 {@code Call} 语法节点。本方法内可定位到 {@code CallStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitCall(final CallContext ctx) {
@@ -124,7 +124,7 @@ public final class DorisDMLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code DoStatement} 语法节点，构造 {@code DoStatement}.
+     * 访问 {@code DoStatement} 语法节点。本方法内可定位到 {@code DoStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitDoStatement(final DoStatementContext ctx) {
@@ -159,7 +159,7 @@ public final class DorisDMLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code BrokerLoadStatement} 语法节点，构造 {@code DorisBrokerLoadStatement}、{@code DatabaseSegment}.
+     * 访问 {@code BrokerLoadStatement} 语法节点。本方法内可定位到 {@code DorisBrokerLoadStatement}、{@code DatabaseSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitBrokerLoadStatement(final BrokerLoadStatementContext ctx) {
@@ -316,7 +316,7 @@ public final class DorisDMLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code DorisLoadDataStatement} 语法节点，构造 {@code LiteralValueSegment}、{@code MySQLLoadDataStatement}.
+     * 访问 {@code DorisLoadDataStatement} 语法节点。本方法内可定位到 {@code LiteralValueSegment}、{@code MySQLLoadDataStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitDorisLoadDataStatement(final DorisLoadDataStatementContext ctx) {
@@ -380,7 +380,7 @@ public final class DorisDMLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code CreateRoutineLoad} 语法节点，构造 {@code DorisCreateRoutineLoadStatement}、{@code JobNameSegment}.
+     * 访问 {@code CreateRoutineLoad} 语法节点。本方法内可定位到 {@code DorisCreateRoutineLoadStatement}、{@code JobNameSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitCreateRoutineLoad(final CreateRoutineLoadContext ctx) {
@@ -462,7 +462,7 @@ public final class DorisDMLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code AlterRoutineLoad} 语法节点，构造 {@code DorisAlterRoutineLoadStatement}、{@code JobNameSegment}.
+     * 访问 {@code AlterRoutineLoad} 语法节点。本方法内可定位到 {@code DorisAlterRoutineLoadStatement}、{@code JobNameSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAlterRoutineLoad(final AlterRoutineLoadContext ctx) {
@@ -505,7 +505,7 @@ public final class DorisDMLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code PauseRoutineLoad} 语法节点，构造 {@code DorisPauseRoutineLoadStatement}、{@code JobNameSegment}.
+     * 访问 {@code PauseRoutineLoad} 语法节点。本方法内可定位到 {@code DorisPauseRoutineLoadStatement}、{@code JobNameSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitPauseRoutineLoad(final PauseRoutineLoadContext ctx) {
@@ -524,7 +524,7 @@ public final class DorisDMLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ResumeRoutineLoad} 语法节点，构造 {@code DorisResumeRoutineLoadStatement}、{@code JobNameSegment}.
+     * 访问 {@code ResumeRoutineLoad} 语法节点。本方法内可定位到 {@code DorisResumeRoutineLoadStatement}、{@code JobNameSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitResumeRoutineLoad(final ResumeRoutineLoadContext ctx) {
@@ -543,7 +543,7 @@ public final class DorisDMLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code StopRoutineLoad} 语法节点，构造 {@code DorisStopRoutineLoadStatement}、{@code JobNameSegment}.
+     * 访问 {@code StopRoutineLoad} 语法节点。本方法内可定位到 {@code DorisStopRoutineLoadStatement}、{@code JobNameSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitStopRoutineLoad(final StopRoutineLoadContext ctx) {
@@ -591,7 +591,7 @@ public final class DorisDMLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code IndexHint} 语法节点，构造 {@code IndexHintSegment}.
+     * 访问 {@code IndexHint} 语法节点。本方法内可定位到 {@code IndexHintSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitIndexHint(final IndexHintContext ctx) {
@@ -630,7 +630,7 @@ public final class DorisDMLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code WindowFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code WindowFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitWindowFunction(final WindowFunctionContext ctx) {

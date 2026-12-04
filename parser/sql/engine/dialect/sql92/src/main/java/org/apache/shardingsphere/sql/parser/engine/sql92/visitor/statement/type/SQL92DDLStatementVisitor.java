@@ -99,7 +99,7 @@ public final class SQL92DDLStatementVisitor extends SQL92StatementVisitor implem
     }
     
     /**
-     * 访问 {@code CreateDefinitionClause} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code CreateDefinitionClause} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @Override
     public ASTNode visitCreateDefinitionClause(final CreateDefinitionClauseContext ctx) {
@@ -119,7 +119,7 @@ public final class SQL92DDLStatementVisitor extends SQL92StatementVisitor implem
     }
     
     /**
-     * 访问 {@code ColumnDefinition} 语法节点，构造 {@code ColumnDefinitionSegment}.
+     * 访问 {@code ColumnDefinition} 语法节点。本方法内可定位到 {@code ColumnDefinitionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitColumnDefinition(final ColumnDefinitionContext ctx) {
@@ -171,7 +171,7 @@ public final class SQL92DDLStatementVisitor extends SQL92StatementVisitor implem
     }
     
     /**
-     * 访问 {@code ConstraintDefinition} 语法节点，构造 {@code ConstraintDefinitionSegment}.
+     * 访问 {@code ConstraintDefinition} 语法节点。本方法内可定位到 {@code ConstraintDefinitionSegment} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -223,7 +223,7 @@ public final class SQL92DDLStatementVisitor extends SQL92StatementVisitor implem
     }
     
     /**
-     * 访问 {@code AlterDefinitionClause} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code AlterDefinitionClause} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override

@@ -56,7 +56,7 @@ public final class DefaultSchemaNameResolver {
     }
     
     /**
-     * 在处理过程中构造 {@link DatabaseTypeRegistry}.
+     * 可在本方法内定位到 {@link DatabaseTypeRegistry} 的构造表达式.
      *
      * @param databaseType 数据库方言类型
      * @param databaseName 逻辑数据库名称

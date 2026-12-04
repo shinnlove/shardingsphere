@@ -60,7 +60,7 @@ public final class PostgreSQLSelectAdminExecutorFactory {
     }
     
     /**
-     * 在处理过程中构造 {@link DatabaseMetaDataExecutor}。
+     * 可在本方法内定位到 {@link DatabaseMetaDataExecutor} 的构造表达式.
      * Create new instance of database admin executor.
      *
      * @param selectStatementContext 选择语句上下文 (select statement context)

@@ -127,7 +127,7 @@ public final class SingleTableDataNodeLoader {
     }
     
     /**
-     * 在处理过程中构造 {@link DataNode}.
+     * 可在本方法内定位到 {@link DataNode} 的构造表达式.
      *
      * @param databaseName 逻辑数据库名称
      * @param storageType 存储类型

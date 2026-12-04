@@ -67,7 +67,7 @@ public final class OpenGaussDALStatementVisitor extends OpenGaussStatementVisito
     }
     
     /**
-     * 访问 {@code Show} 语法节点，构造 {@code ShowStatement}.
+     * 访问 {@code Show} 语法节点。本方法内可定位到 {@code ShowStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShow(final ShowContext ctx) {
@@ -87,7 +87,7 @@ public final class OpenGaussDALStatementVisitor extends OpenGaussStatementVisito
     }
     
     /**
-     * 访问 {@code Set} 语法节点，构造 {@code SetStatement}.
+     * 访问 {@code Set} 语法节点。本方法内可定位到 {@code SetStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitSet(final SetContext ctx) {
@@ -128,7 +128,7 @@ public final class OpenGaussDALStatementVisitor extends OpenGaussStatementVisito
     }
     
     /**
-     * 访问 {@code ResetParameter} 语法节点，构造 {@code PostgreSQLResetParameterStatement}.
+     * 访问 {@code ResetParameter} 语法节点。本方法内可定位到 {@code PostgreSQLResetParameterStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitResetParameter(final ResetParameterContext ctx) {
@@ -136,7 +136,7 @@ public final class OpenGaussDALStatementVisitor extends OpenGaussStatementVisito
     }
     
     /**
-     * 访问 {@code AnalyzeTable} 语法节点，构造 {@code AnalyzeTableStatement}.
+     * 访问 {@code AnalyzeTable} 语法节点。本方法内可定位到 {@code AnalyzeTableStatement} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -146,7 +146,7 @@ public final class OpenGaussDALStatementVisitor extends OpenGaussStatementVisito
     }
     
     /**
-     * 访问 {@code VacuumRelationList} 语法节点，构造 {@code CollectionValue}、{@code TableNameSegment}.
+     * 访问 {@code VacuumRelationList} 语法节点。本方法内可定位到 {@code CollectionValue}、{@code TableNameSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitVacuumRelationList(final VacuumRelationListContext ctx) {

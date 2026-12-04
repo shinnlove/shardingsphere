@@ -52,7 +52,7 @@ public final class SQLFederationDistSQLStatementVisitor extends SQLFederationDis
     }
     
     /**
-     * 访问 {@code SqlFederationRuleDefinition} 语法节点，构造 {@code AlterSQLFederationRuleStatement}.
+     * 访问 {@code SqlFederationRuleDefinition} 语法节点。本方法内可定位到 {@code AlterSQLFederationRuleStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitSqlFederationRuleDefinition(final SqlFederationRuleDefinitionContext ctx) {
@@ -63,7 +63,7 @@ public final class SQLFederationDistSQLStatementVisitor extends SQLFederationDis
     }
     
     /**
-     * 访问 {@code CacheOption} 语法节点，构造 {@code CacheOptionSegment}.
+     * 访问 {@code CacheOption} 语法节点。本方法内可定位到 {@code CacheOptionSegment} 的构造表达式.
      */
     @Override
     public CacheOptionSegment visitCacheOption(final CacheOptionContext ctx) {

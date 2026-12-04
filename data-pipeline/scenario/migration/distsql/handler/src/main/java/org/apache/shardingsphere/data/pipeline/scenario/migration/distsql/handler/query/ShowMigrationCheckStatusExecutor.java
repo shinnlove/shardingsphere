@@ -60,7 +60,7 @@ public final class ShowMigrationCheckStatusExecutor implements DistSQLQueryExecu
     }
     
     /**
-     * 在处理过程中构造 {@link LocalDataQueryResultRow}.
+     * 可在本方法内定位到 {@link LocalDataQueryResultRow} 的构造表达式.
      *
      * @param info 一致性检查作业分片的信息
      * @return {@code LocalDataQueryResultRow} 类型的结果

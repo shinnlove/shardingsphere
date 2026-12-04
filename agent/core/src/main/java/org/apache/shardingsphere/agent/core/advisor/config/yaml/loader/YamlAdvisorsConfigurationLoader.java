@@ -32,7 +32,7 @@ import java.io.InputStream;
 public final class YamlAdvisorsConfigurationLoader {
     
     /**
-     * 在处理过程中构造 {@link YamlAdvisorsConfiguration}。
+     * 可在本方法内定位到 {@link YamlAdvisorsConfiguration} 的构造表达式.
      * Load advisors configuration.
      *
      * @param inputStream input stream

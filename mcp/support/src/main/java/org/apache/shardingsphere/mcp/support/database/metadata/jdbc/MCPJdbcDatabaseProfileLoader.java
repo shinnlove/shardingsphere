@@ -58,7 +58,7 @@ public final class MCPJdbcDatabaseProfileLoader {
     }
     
     /**
-     * 在处理过程中构造 {@link RuntimeDatabaseProfile}。
+     * 可在本方法内定位到 {@link RuntimeDatabaseProfile} 的构造表达式.
      * Load runtime database profile.
      *
      * @param databaseName 逻辑数据库名称 (database name)

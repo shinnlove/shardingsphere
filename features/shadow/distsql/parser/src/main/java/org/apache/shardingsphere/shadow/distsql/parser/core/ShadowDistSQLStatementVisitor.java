@@ -102,7 +102,7 @@ public final class ShadowDistSQLStatementVisitor extends ShadowDistSQLStatementB
     }
     
     /**
-     * 访问 {@code ShadowRuleDefinition} 语法节点，构造 {@code ShadowRuleSegment}.
+     * 访问 {@code ShadowRuleDefinition} 语法节点。本方法内可定位到 {@code ShadowRuleSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitShadowRuleDefinition(final ShadowRuleDefinitionContext ctx) {
@@ -116,7 +116,7 @@ public final class ShadowDistSQLStatementVisitor extends ShadowDistSQLStatementB
     }
     
     /**
-     * 访问 {@code ShowShadowAlgorithms} 语法节点，构造 {@code ShowShadowAlgorithmsStatement}、{@code FromDatabaseSegment}.
+     * 访问 {@code ShowShadowAlgorithms} 语法节点。本方法内可定位到 {@code ShowShadowAlgorithmsStatement}、{@code FromDatabaseSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitShowShadowAlgorithms(final ShowShadowAlgorithmsContext ctx) {
@@ -124,7 +124,7 @@ public final class ShadowDistSQLStatementVisitor extends ShadowDistSQLStatementB
     }
     
     /**
-     * 访问 {@code ShowDefaultShadowAlgorithm} 语法节点，构造 {@code ShowDefaultShadowAlgorithmStatement}、{@code FromDatabaseSegment}.
+     * 访问 {@code ShowDefaultShadowAlgorithm} 语法节点。本方法内可定位到 {@code ShowDefaultShadowAlgorithmStatement}、{@code FromDatabaseSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitShowDefaultShadowAlgorithm(final ShowDefaultShadowAlgorithmContext ctx) {
@@ -168,7 +168,7 @@ public final class ShadowDistSQLStatementVisitor extends ShadowDistSQLStatementB
     }
     
     /**
-     * 访问 {@code DropShadowRule} 语法节点，构造 {@code DropShadowRuleStatement}、{@code IdentifierValue}.
+     * 访问 {@code DropShadowRule} 语法节点。本方法内可定位到 {@code DropShadowRuleStatement}、{@code IdentifierValue} 的构造表达式.
      */
     @Override
     public ASTNode visitDropShadowRule(final DropShadowRuleContext ctx) {
@@ -176,7 +176,7 @@ public final class ShadowDistSQLStatementVisitor extends ShadowDistSQLStatementB
     }
     
     /**
-     * 访问 {@code DropShadowAlgorithm} 语法节点，构造 {@code DropShadowAlgorithmStatement}.
+     * 访问 {@code DropShadowAlgorithm} 语法节点。本方法内可定位到 {@code DropShadowAlgorithmStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitDropShadowAlgorithm(final DropShadowAlgorithmContext ctx) {
@@ -194,7 +194,7 @@ public final class ShadowDistSQLStatementVisitor extends ShadowDistSQLStatementB
     }
     
     /**
-     * 访问 {@code ShowShadowRules} 语法节点，构造 {@code FromDatabaseSegment}、{@code ShowShadowRulesStatement}.
+     * 访问 {@code ShowShadowRules} 语法节点。本方法内可定位到 {@code FromDatabaseSegment}、{@code ShowShadowRulesStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowShadowRules(final ShowShadowRulesContext ctx) {
@@ -204,7 +204,7 @@ public final class ShadowDistSQLStatementVisitor extends ShadowDistSQLStatementB
     }
     
     /**
-     * 访问 {@code ShowShadowTableRules} 语法节点，构造 {@code FromDatabaseSegment}、{@code ShowShadowTableRulesStatement}.
+     * 访问 {@code ShowShadowTableRules} 语法节点。本方法内可定位到 {@code FromDatabaseSegment}、{@code ShowShadowTableRulesStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowShadowTableRules(final ShowShadowTableRulesContext ctx) {
@@ -232,7 +232,7 @@ public final class ShadowDistSQLStatementVisitor extends ShadowDistSQLStatementB
     }
     
     /**
-     * 访问 {@code CountShadowRule} 语法节点，构造 {@code CountRuleStatement}、{@code FromDatabaseSegment}.
+     * 访问 {@code CountShadowRule} 语法节点。本方法内可定位到 {@code CountRuleStatement}、{@code FromDatabaseSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitCountShadowRule(final CountShadowRuleContext ctx) {

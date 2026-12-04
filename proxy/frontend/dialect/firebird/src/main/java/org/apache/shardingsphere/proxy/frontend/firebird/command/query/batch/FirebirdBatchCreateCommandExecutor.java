@@ -126,7 +126,7 @@ public final class FirebirdBatchCreateCommandExecutor implements CommandExecutor
         private final boolean multiError;
         
         /**
-         * 在处理过程中构造 {@link DatabaseProtocolException}.
+         * 可在本方法内定位到 {@link DatabaseProtocolException} 的构造表达式.
          *
          * @param batchParametersBuffer 批量参数列表缓冲区
          * @return {@code BatchParameters} 类型的结果

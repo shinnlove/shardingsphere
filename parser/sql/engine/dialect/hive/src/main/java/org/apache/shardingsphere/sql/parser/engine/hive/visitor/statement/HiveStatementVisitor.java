@@ -228,7 +228,7 @@ public abstract class HiveStatementVisitor extends HiveStatementBaseVisitor<ASTN
     }
     
     /**
-     * 访问 {@code TableName} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     * 访问 {@code TableName} 语法节点。本方法内可定位到 {@code SimpleTableSegment}、{@code TableNameSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitTableName(final TableNameContext ctx) {
@@ -242,7 +242,7 @@ public abstract class HiveStatementVisitor extends HiveStatementBaseVisitor<ASTN
     }
     
     /**
-     * 访问 {@code ViewName} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     * 访问 {@code ViewName} 语法节点。本方法内可定位到 {@code SimpleTableSegment}、{@code TableNameSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitViewName(final ViewNameContext ctx) {
@@ -264,7 +264,7 @@ public abstract class HiveStatementVisitor extends HiveStatementBaseVisitor<ASTN
     }
     
     /**
-     * 访问 {@code FunctionName} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code FunctionName} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitFunctionName(final FunctionNameContext ctx) {
@@ -293,7 +293,7 @@ public abstract class HiveStatementVisitor extends HiveStatementBaseVisitor<ASTN
     }
     
     /**
-     * 访问 {@code TableList} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code TableList} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @Override
     public ASTNode visitTableList(final TableListContext ctx) {
@@ -305,7 +305,7 @@ public abstract class HiveStatementVisitor extends HiveStatementBaseVisitor<ASTN
     }
     
     /**
-     * 访问 {@code ViewNames} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code ViewNames} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @Override
     public final ASTNode visitViewNames(final ViewNamesContext ctx) {
@@ -317,7 +317,7 @@ public abstract class HiveStatementVisitor extends HiveStatementBaseVisitor<ASTN
     }
     
     /**
-     * 访问 {@code ColumnNames} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code ColumnNames} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @Override
     public final ASTNode visitColumnNames(final ColumnNamesContext ctx) {
@@ -329,7 +329,7 @@ public abstract class HiveStatementVisitor extends HiveStatementBaseVisitor<ASTN
     }
     
     /**
-     * 访问 {@code Expr} 语法节点，构造 {@code NotExpression}.
+     * 访问 {@code Expr} 语法节点。本方法内可定位到 {@code NotExpression} 的构造表达式.
      */
     @Override
     public final ASTNode visitExpr(final ExprContext ctx) {
@@ -363,7 +363,7 @@ public abstract class HiveStatementVisitor extends HiveStatementBaseVisitor<ASTN
     }
     
     /**
-     * 访问 {@code BooleanPrimary} 语法节点，构造 {@code LiteralExpressionSegment}、{@code BinaryOperationExpression}.
+     * 访问 {@code BooleanPrimary} 语法节点。本方法内可定位到 {@code LiteralExpressionSegment}、{@code BinaryOperationExpression} 的构造表达式.
      */
     @Override
     public final ASTNode visitBooleanPrimary(final BooleanPrimaryContext ctx) {
@@ -566,7 +566,7 @@ public abstract class HiveStatementVisitor extends HiveStatementBaseVisitor<ASTN
     }
     
     /**
-     * 访问 {@code BitExpr} 语法节点，构造 {@code BinaryOperationExpression}.
+     * 访问 {@code BitExpr} 语法节点。本方法内可定位到 {@code BinaryOperationExpression} 的构造表达式.
      */
     @Override
     public final ASTNode visitBitExpr(final BitExprContext ctx) {
@@ -581,7 +581,7 @@ public abstract class HiveStatementVisitor extends HiveStatementBaseVisitor<ASTN
     }
     
     /**
-     * 访问 {@code SimpleExpr} 语法节点，构造 {@code SubquerySegment}、{@code SubqueryExpressionSegment}.
+     * 访问 {@code SimpleExpr} 语法节点。本方法内可定位到 {@code SubquerySegment}、{@code SubqueryExpressionSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitSimpleExpr(final SimpleExprContext ctx) {
@@ -677,7 +677,7 @@ public abstract class HiveStatementVisitor extends HiveStatementBaseVisitor<ASTN
     }
     
     /**
-     * 访问 {@code RemainSimpleExpr} 语法节点，构造 {@code CommonExpressionSegment}.
+     * 访问 {@code RemainSimpleExpr} 语法节点。本方法内可定位到 {@code CommonExpressionSegment} 的构造表达式.
      *
      * @param ctx 当前语法规则的解析上下文
      * @return {@code ASTNode} 类型的结果
@@ -703,7 +703,7 @@ public abstract class HiveStatementVisitor extends HiveStatementBaseVisitor<ASTN
     }
     
     /**
-     * 访问 {@code ColumnRef} 语法节点，构造 {@code ColumnSegment}、{@code OwnerSegment}.
+     * 访问 {@code ColumnRef} 语法节点。本方法内可定位到 {@code ColumnSegment}、{@code OwnerSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitColumnRef(final ColumnRefContext ctx) {

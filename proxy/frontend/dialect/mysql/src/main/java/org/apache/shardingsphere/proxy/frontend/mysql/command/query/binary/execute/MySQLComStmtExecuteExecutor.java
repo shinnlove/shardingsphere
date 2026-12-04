@@ -81,7 +81,7 @@ public final class MySQLComStmtExecuteExecutor implements QueryCommandExecutor {
     private ResponseType responseType;
     
     /**
-     * 在处理过程中构造 {@link QueryContext}.
+     * 可在本方法内定位到 {@link QueryContext} 的构造表达式.
      *
      * @see org.apache.shardingsphere.proxy.frontend.command.executor.CommandExecutor#execute
      */

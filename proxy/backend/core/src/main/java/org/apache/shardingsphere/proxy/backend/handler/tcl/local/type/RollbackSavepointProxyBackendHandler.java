@@ -60,7 +60,7 @@ public final class RollbackSavepointProxyBackendHandler implements ProxyBackendH
     }
     
     /**
-     * 在处理过程中构造 {@link UpdateResponseHeader}.
+     * 可在本方法内定位到 {@link UpdateResponseHeader} 的构造表达式.
      *
      * @see ProxyBackendHandler#execute
      */

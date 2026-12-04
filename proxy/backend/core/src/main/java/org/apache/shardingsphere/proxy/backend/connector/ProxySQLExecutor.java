@@ -244,7 +244,7 @@ public final class ProxySQLExecutor {
     }
     
     /**
-     * 在处理过程中构造 {@link DatabaseTypeRegistry}。
+     * 从当前会话的逻辑库读取规则和单库连接上限，判断是否返回生成键。存在原始执行规则时进入 rawExecute，其余请求走驱动执行分支.
      * Execute SQL.
      *
      * @param executionContext 下推执行上下文 (execution context)

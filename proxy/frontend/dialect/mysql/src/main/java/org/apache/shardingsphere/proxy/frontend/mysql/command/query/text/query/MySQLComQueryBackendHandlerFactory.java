@@ -61,7 +61,7 @@ final class MySQLComQueryBackendHandlerFactory {
     private static final char MALFORMED_INPUT_REPLACEMENT = (char) 0xFFFD;
     
     /**
-     * 在处理过程中构造 {@link MySQLMultiStatementsProxyBackendHandler}.
+     * 解析 COM_QUERY 中的 SQL，普通单条语句交给 {@link #createSingleStatementHandler}。仅在没有提取出的二进制实参且 {@link #areMultiStatements} 成立时创建多语句处理器.
      *
      * @param packet 协议包
      * @param connectionSession 客户端连接会话

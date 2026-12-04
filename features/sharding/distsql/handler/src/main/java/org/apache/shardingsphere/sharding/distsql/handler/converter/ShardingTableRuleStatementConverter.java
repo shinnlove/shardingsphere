@@ -63,7 +63,7 @@ import java.util.stream.Collectors;
 public final class ShardingTableRuleStatementConverter {
     
     /**
-     * 在处理过程中构造 {@link ShardingRuleConfiguration}。
+     * 可在本方法内定位到 {@link ShardingRuleConfiguration} 的构造表达式.
      * Convert sharding table rule segments to sharding rule configuration.
      *
      * @param rules 本次 DistSQL 语句声明的分片规则定义 (sharding table rule statements)

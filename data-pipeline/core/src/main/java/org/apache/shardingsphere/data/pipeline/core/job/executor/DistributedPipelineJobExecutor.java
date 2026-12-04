@@ -56,7 +56,7 @@ public final class DistributedPipelineJobExecutor {
     private final PipelineJobRunnerManager jobRunnerManager = new PipelineJobRunnerManager();
     
     /**
-     * 在处理过程中构造 {@link PipelineJobItemManager}。
+     * 可在本方法内定位到 {@link PipelineJobItemManager} 的构造表达式.
      * Execute job.
      *
      * @param shardingContext 分片上下文 (sharding context)
@@ -137,7 +137,7 @@ public final class DistributedPipelineJobExecutor {
     }
     
     /**
-     * 在处理过程中构造 {@link PipelineInternalException}.
+     * 可在本方法内定位到 {@link PipelineInternalException} 的构造表达式.
      *
      * @param jobItemContext 作业分片上下文
      * @throws PipelineInternalException 命中方法体中的异常分支

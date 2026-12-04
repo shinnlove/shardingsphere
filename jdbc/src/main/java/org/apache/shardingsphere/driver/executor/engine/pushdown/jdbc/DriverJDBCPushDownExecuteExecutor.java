@@ -82,7 +82,7 @@ public final class DriverJDBCPushDownExecuteExecutor {
     private DatabaseType storageType;
     
     /**
-     * 在处理过程中构造 {@link DriverTransactionalExecutor}。
+     * 可在本方法内定位到 {@link DriverTransactionalExecutor} 的构造表达式.
      * Execute.
      *
      * @param database 数据库 (database)

@@ -56,7 +56,7 @@ public final class UnicastDatabaseProxyBackendHandler implements DatabaseProxyBa
     private DatabaseProxyConnector databaseProxyConnector;
     
     /**
-     * 在处理过程中构造 {@link EmptyStorageUnitException}.
+     * 可在本方法内定位到 {@link EmptyStorageUnitException} 的构造表达式.
      *
      * @see org.apache.shardingsphere.proxy.backend.handler.ProxyBackendHandler#execute
      */

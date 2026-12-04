@@ -36,7 +36,7 @@ import java.nio.charset.Charset;
 public final class MySQLBinlogBinaryStringHandler {
     
     /**
-     * 在处理过程中构造 {@link DatabaseTypeRegistry}。
+     * 可在本方法内定位到 {@link DatabaseTypeRegistry} 的构造表达式.
      * Handle binary string value.
      *
      * @param columnMetaData 列元数据 (column meta data)

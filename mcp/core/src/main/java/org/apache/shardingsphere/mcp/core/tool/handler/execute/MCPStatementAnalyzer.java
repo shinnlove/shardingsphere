@@ -130,7 +130,7 @@ final class MCPStatementAnalyzer {
     }
     
     /**
-     * 在处理过程中构造 {@link MCPUnsupportedSQLStatementException}.
+     * 可在本方法内定位到 {@link MCPUnsupportedSQLStatementException} 的构造表达式.
      *
      * @param sql SQL
      * @param databaseType 数据库方言类型

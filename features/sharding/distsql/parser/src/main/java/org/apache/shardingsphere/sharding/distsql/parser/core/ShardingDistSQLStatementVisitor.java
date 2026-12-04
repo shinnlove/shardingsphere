@@ -140,7 +140,7 @@ import java.util.stream.Collectors;
 public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatementBaseVisitor<ASTNode> implements SQLVisitor<ASTNode> {
     
     /**
-     * 访问 {@code CreateShardingTableRule} 语法节点，构造 {@code CreateShardingTableRuleStatement}.
+     * 访问 {@code CreateShardingTableRule} 语法节点。本方法内可定位到 {@code CreateShardingTableRuleStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitCreateShardingTableRule(final CreateShardingTableRuleContext ctx) {
@@ -158,7 +158,7 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
     }
     
     /**
-     * 访问 {@code CreateShardingKeyGenerateStrategy} 语法节点，构造 {@code CreateShardingKeyGenerateStrategyStatement}、{@code ColumnKeyGenerateStrategyDefinitionSegment}.
+     * 访问 {@code CreateShardingKeyGenerateStrategy} 语法节点。本方法内可定位到 {@code CreateShardingKeyGenerateStrategyStatement}、{@code ColumnKeyGenerateStrategyDefinitionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitCreateShardingKeyGenerateStrategy(final CreateShardingKeyGenerateStrategyContext ctx) {
@@ -184,7 +184,7 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
     }
     
     /**
-     * 访问 {@code AlterShardingKeyGenerateStrategy} 语法节点，构造 {@code AlterShardingKeyGenerateStrategyStatement}、{@code ColumnKeyGenerateStrategyDefinitionSegment}.
+     * 访问 {@code AlterShardingKeyGenerateStrategy} 语法节点。本方法内可定位到 {@code AlterShardingKeyGenerateStrategyStatement}、{@code ColumnKeyGenerateStrategyDefinitionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAlterShardingKeyGenerateStrategy(final AlterShardingKeyGenerateStrategyContext ctx) {
@@ -226,7 +226,7 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
     }
     
     /**
-     * 访问 {@code AlterShardingTableRule} 语法节点，构造 {@code AlterShardingTableRuleStatement}.
+     * 访问 {@code AlterShardingTableRule} 语法节点。本方法内可定位到 {@code AlterShardingTableRuleStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitAlterShardingTableRule(final AlterShardingTableRuleContext ctx) {
@@ -244,7 +244,7 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
     }
     
     /**
-     * 访问 {@code DropShardingTableRule} 语法节点，构造 {@code DropShardingTableRuleStatement}.
+     * 访问 {@code DropShardingTableRule} 语法节点。本方法内可定位到 {@code DropShardingTableRuleStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitDropShardingTableRule(final DropShardingTableRuleContext ctx) {
@@ -260,7 +260,7 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
     }
     
     /**
-     * 访问 {@code CreateDefaultShardingStrategy} 语法节点，构造 {@code IdentifierValue}、{@code CreateDefaultShardingStrategyStatement}.
+     * 访问 {@code CreateDefaultShardingStrategy} 语法节点。本方法内可定位到 {@code IdentifierValue}、{@code CreateDefaultShardingStrategyStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitCreateDefaultShardingStrategy(final CreateDefaultShardingStrategyContext ctx) {
@@ -278,7 +278,7 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
     }
     
     /**
-     * 访问 {@code AlterDefaultShardingStrategy} 语法节点，构造 {@code IdentifierValue}、{@code AlterDefaultShardingStrategyStatement}.
+     * 访问 {@code AlterDefaultShardingStrategy} 语法节点。本方法内可定位到 {@code IdentifierValue}、{@code AlterDefaultShardingStrategyStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitAlterDefaultShardingStrategy(final AlterDefaultShardingStrategyContext ctx) {
@@ -320,7 +320,7 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
     }
     
     /**
-     * 访问 {@code ShowShardingTableRules} 语法节点，构造 {@code ShowShardingTableRulesStatement}、{@code FromDatabaseSegment}.
+     * 访问 {@code ShowShardingTableRules} 语法节点。本方法内可定位到 {@code ShowShardingTableRulesStatement}、{@code FromDatabaseSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitShowShardingTableRules(final ShowShardingTableRulesContext ctx) {
@@ -329,7 +329,7 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
     }
     
     /**
-     * 访问 {@code ShowShardingAlgorithms} 语法节点，构造 {@code ShowShardingAlgorithmsStatement}、{@code FromDatabaseSegment}.
+     * 访问 {@code ShowShardingAlgorithms} 语法节点。本方法内可定位到 {@code ShowShardingAlgorithmsStatement}、{@code FromDatabaseSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitShowShardingAlgorithms(final ShowShardingAlgorithmsContext ctx) {
@@ -337,7 +337,7 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
     }
     
     /**
-     * 访问 {@code ShowShardingKeyGenerateStrategies} 语法节点，构造 {@code ShowShardingKeyGenerateStrategiesStatement}、{@code FromDatabaseSegment}.
+     * 访问 {@code ShowShardingKeyGenerateStrategies} 语法节点。本方法内可定位到 {@code ShowShardingKeyGenerateStrategiesStatement}、{@code FromDatabaseSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitShowShardingKeyGenerateStrategies(final ShowShardingKeyGenerateStrategiesContext ctx) {
@@ -360,7 +360,7 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
     }
     
     /**
-     * 访问 {@code ShardingTableRule} 语法节点，构造 {@code TableRuleSegment}.
+     * 访问 {@code ShardingTableRule} 语法节点。本方法内可定位到 {@code TableRuleSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitShardingTableRule(final ShardingTableRuleContext ctx) {
@@ -375,7 +375,7 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
     }
     
     /**
-     * 访问 {@code AuditDefinition} 语法节点，构造 {@code ShardingAuditorSegment}、{@code AuditStrategySegment}.
+     * 访问 {@code AuditDefinition} 语法节点。本方法内可定位到 {@code ShardingAuditorSegment}、{@code AuditStrategySegment} 的构造表达式.
      *
      * @param tableName 表名
      * @param ctx 当前语法规则的解析上下文
@@ -396,7 +396,7 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
     }
     
     /**
-     * 访问 {@code ShowShardingTableNodes} 语法节点，构造 {@code ShowShardingTableNodesStatement}、{@code FromDatabaseSegment}.
+     * 访问 {@code ShowShardingTableNodes} 语法节点。本方法内可定位到 {@code ShowShardingTableNodesStatement}、{@code FromDatabaseSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitShowShardingTableNodes(final ShowShardingTableNodesContext ctx) {
@@ -405,7 +405,7 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
     }
     
     /**
-     * 访问 {@code ShardingAutoTableRule} 语法节点，构造 {@code AutoTableRuleSegment}.
+     * 访问 {@code ShardingAutoTableRule} 语法节点。本方法内可定位到 {@code AutoTableRuleSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitShardingAutoTableRule(final ShardingAutoTableRuleContext ctx) {
@@ -420,7 +420,7 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
     }
     
     /**
-     * 访问 {@code KeyGenerateDefinition} 语法节点，构造 {@code KeyGenerateStrategySegment}.
+     * 访问 {@code KeyGenerateDefinition} 语法节点。本方法内可定位到 {@code KeyGenerateStrategySegment} 的构造表达式.
      */
     @Override
     public ASTNode visitKeyGenerateDefinition(final KeyGenerateDefinitionContext ctx) {
@@ -431,7 +431,7 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
     }
     
     /**
-     * 访问 {@code ShardingStrategy} 语法节点，构造 {@code ShardingStrategySegment}.
+     * 访问 {@code ShardingStrategy} 语法节点。本方法内可定位到 {@code ShardingStrategySegment} 的构造表达式.
      */
     @Override
     public ASTNode visitShardingStrategy(final ShardingStrategyContext ctx) {
@@ -532,7 +532,7 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
     }
     
     /**
-     * 访问 {@code ShowShardingTableReferenceRules} 语法节点，构造 {@code ShowShardingTableReferenceRulesStatement}、{@code FromDatabaseSegment}.
+     * 访问 {@code ShowShardingTableReferenceRules} 语法节点。本方法内可定位到 {@code ShowShardingTableReferenceRulesStatement}、{@code FromDatabaseSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitShowShardingTableReferenceRules(final ShowShardingTableReferenceRulesContext ctx) {
@@ -549,7 +549,7 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
     }
     
     /**
-     * 访问 {@code ShowShardingKeyGenerators} 语法节点，构造 {@code ShowShardingKeyGeneratorsStatement}、{@code FromDatabaseSegment}.
+     * 访问 {@code ShowShardingKeyGenerators} 语法节点。本方法内可定位到 {@code ShowShardingKeyGeneratorsStatement}、{@code FromDatabaseSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitShowShardingKeyGenerators(final ShowShardingKeyGeneratorsContext ctx) {
@@ -574,7 +574,7 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
     }
     
     /**
-     * 访问 {@code ShowShardingAuditors} 语法节点，构造 {@code ShowShardingAuditorsStatement}、{@code FromDatabaseSegment}.
+     * 访问 {@code ShowShardingAuditors} 语法节点。本方法内可定位到 {@code ShowShardingAuditorsStatement}、{@code FromDatabaseSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitShowShardingAuditors(final ShowShardingAuditorsContext ctx) {
@@ -582,7 +582,7 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
     }
     
     /**
-     * 访问 {@code ShowDefaultShardingStrategy} 语法节点，构造 {@code ShowDefaultShardingStrategyStatement}、{@code FromDatabaseSegment}.
+     * 访问 {@code ShowDefaultShardingStrategy} 语法节点。本方法内可定位到 {@code ShowDefaultShardingStrategyStatement}、{@code FromDatabaseSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitShowDefaultShardingStrategy(final ShowDefaultShardingStrategyContext ctx) {
@@ -592,7 +592,7 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
     }
     
     /**
-     * 访问 {@code ShowUnusedShardingAlgorithms} 语法节点，构造 {@code ShowUnusedShardingAlgorithmsStatement}、{@code FromDatabaseSegment}.
+     * 访问 {@code ShowUnusedShardingAlgorithms} 语法节点。本方法内可定位到 {@code ShowUnusedShardingAlgorithmsStatement}、{@code FromDatabaseSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitShowUnusedShardingAlgorithms(final ShowUnusedShardingAlgorithmsContext ctx) {
@@ -623,7 +623,7 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
     }
     
     /**
-     * 访问 {@code ShowUnusedShardingKeyGenerators} 语法节点，构造 {@code ShowUnusedShardingKeyGeneratorsStatement}、{@code FromDatabaseSegment}.
+     * 访问 {@code ShowUnusedShardingKeyGenerators} 语法节点。本方法内可定位到 {@code ShowUnusedShardingKeyGeneratorsStatement}、{@code FromDatabaseSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitShowUnusedShardingKeyGenerators(final ShowUnusedShardingKeyGeneratorsContext ctx) {
@@ -632,7 +632,7 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
     }
     
     /**
-     * 访问 {@code ShowUnusedShardingAuditors} 语法节点，构造 {@code ShowUnusedShardingAuditorsStatement}、{@code FromDatabaseSegment}.
+     * 访问 {@code ShowUnusedShardingAuditors} 语法节点。本方法内可定位到 {@code ShowUnusedShardingAuditorsStatement}、{@code FromDatabaseSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitShowUnusedShardingAuditors(final ShowUnusedShardingAuditorsContext ctx) {
@@ -641,7 +641,7 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
     }
     
     /**
-     * 访问 {@code ShowShardingTableRulesUsedAlgorithm} 语法节点，构造 {@code ShowShardingTableRulesUsedAlgorithmStatement}、{@code FromDatabaseSegment}.
+     * 访问 {@code ShowShardingTableRulesUsedAlgorithm} 语法节点。本方法内可定位到 {@code ShowShardingTableRulesUsedAlgorithmStatement}、{@code FromDatabaseSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitShowShardingTableRulesUsedAlgorithm(final ShowShardingTableRulesUsedAlgorithmContext ctx) {
@@ -650,7 +650,7 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
     }
     
     /**
-     * 访问 {@code ShowShardingTableRulesUsedKeyGenerator} 语法节点，构造 {@code ShowShardingTableRulesUsedKeyGeneratorStatement}、{@code FromDatabaseSegment}.
+     * 访问 {@code ShowShardingTableRulesUsedKeyGenerator} 语法节点。本方法内可定位到 {@code ShowShardingTableRulesUsedKeyGeneratorStatement}、{@code FromDatabaseSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitShowShardingTableRulesUsedKeyGenerator(final ShowShardingTableRulesUsedKeyGeneratorContext ctx) {
@@ -659,7 +659,7 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
     }
     
     /**
-     * 访问 {@code ShowShardingTableRulesUsedAuditor} 语法节点，构造 {@code ShowShardingTableRulesUsedAuditorStatement}、{@code FromDatabaseSegment}.
+     * 访问 {@code ShowShardingTableRulesUsedAuditor} 语法节点。本方法内可定位到 {@code ShowShardingTableRulesUsedAuditorStatement}、{@code FromDatabaseSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitShowShardingTableRulesUsedAuditor(final ShowShardingTableRulesUsedAuditorContext ctx) {
@@ -668,7 +668,7 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
     }
     
     /**
-     * 访问 {@code CountShardingRule} 语法节点，构造 {@code CountRuleStatement}、{@code FromDatabaseSegment}.
+     * 访问 {@code CountShardingRule} 语法节点。本方法内可定位到 {@code CountRuleStatement}、{@code FromDatabaseSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitCountShardingRule(final CountShardingRuleContext ctx) {

@@ -90,7 +90,7 @@ public final class WALEventConverter {
     }
     
     /**
-     * 在处理过程中构造 {@link UnsupportedSQLOperationException}。
+     * 可在本方法内定位到 {@link UnsupportedSQLOperationException} 的构造表达式.
      * Convert WAL event to {@code Record}.
      *
      * @param event 事件 (WAL event)

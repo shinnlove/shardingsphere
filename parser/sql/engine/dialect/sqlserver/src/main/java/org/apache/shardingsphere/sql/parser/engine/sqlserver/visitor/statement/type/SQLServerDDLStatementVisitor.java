@@ -193,7 +193,7 @@ public final class SQLServerDDLStatementVisitor extends SQLServerStatementVisito
     }
     
     /**
-     * 访问 {@code ColumnDefinition} 语法节点，构造 {@code ColumnDefinitionSegment}.
+     * 访问 {@code ColumnDefinition} 语法节点。本方法内可定位到 {@code ColumnDefinitionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitColumnDefinition(final ColumnDefinitionContext ctx) {
@@ -250,7 +250,7 @@ public final class SQLServerDDLStatementVisitor extends SQLServerStatementVisito
     }
     
     /**
-     * 访问 {@code TableConstraint} 语法节点，构造 {@code ConstraintDefinitionSegment}.
+     * 访问 {@code TableConstraint} 语法节点。本方法内可定位到 {@code ConstraintDefinitionSegment} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -301,7 +301,7 @@ public final class SQLServerDDLStatementVisitor extends SQLServerStatementVisito
     }
     
     /**
-     * 访问 {@code AlterDefinitionClause} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code AlterDefinitionClause} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -326,7 +326,7 @@ public final class SQLServerDDLStatementVisitor extends SQLServerStatementVisito
     }
     
     /**
-     * 访问 {@code AddColumnSpecification} 语法节点，构造 {@code CollectionValue}、{@code AddColumnDefinitionSegment}.
+     * 访问 {@code AddColumnSpecification} 语法节点。本方法内可定位到 {@code CollectionValue}、{@code AddColumnDefinitionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAddColumnSpecification(final AddColumnSpecificationContext ctx) {
@@ -358,7 +358,7 @@ public final class SQLServerDDLStatementVisitor extends SQLServerStatementVisito
     }
     
     /**
-     * 访问 {@code DropColumnSpecification} 语法节点，构造 {@code DropColumnDefinitionSegment}.
+     * 访问 {@code DropColumnSpecification} 语法节点。本方法内可定位到 {@code DropColumnDefinitionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitDropColumnSpecification(final DropColumnSpecificationContext ctx) {
@@ -409,7 +409,7 @@ public final class SQLServerDDLStatementVisitor extends SQLServerStatementVisito
     }
     
     /**
-     * 访问 {@code AlterIndex} 语法节点，构造 {@code AlterIndexStatement}.
+     * 访问 {@code AlterIndex} 语法节点。本方法内可定位到 {@code AlterIndexStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitAlterIndex(final AlterIndexContext ctx) {
@@ -438,7 +438,7 @@ public final class SQLServerDDLStatementVisitor extends SQLServerStatementVisito
     }
     
     /**
-     * 访问 {@code AlterTableDropConstraint} 语法节点，构造 {@code CollectionValue}、{@code DropConstraintDefinitionSegment}.
+     * 访问 {@code AlterTableDropConstraint} 语法节点。本方法内可定位到 {@code CollectionValue}、{@code DropConstraintDefinitionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAlterTableDropConstraint(final AlterTableDropConstraintContext ctx) {
@@ -627,7 +627,7 @@ public final class SQLServerDDLStatementVisitor extends SQLServerStatementVisito
     }
     
     /**
-     * 访问 {@code DropView} 语法节点，构造 {@code DropViewStatement}.
+     * 访问 {@code DropView} 语法节点。本方法内可定位到 {@code DropViewStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitDropView(final DropViewContext ctx) {
@@ -651,7 +651,7 @@ public final class SQLServerDDLStatementVisitor extends SQLServerStatementVisito
     }
     
     /**
-     * 访问 {@code DeclareVariable} 语法节点，构造 {@code DeclareVariableStatement}.
+     * 访问 {@code DeclareVariable} 语法节点。本方法内可定位到 {@code DeclareVariableStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitDeclareVariable(final DeclareVariableContext ctx) {
@@ -666,7 +666,7 @@ public final class SQLServerDDLStatementVisitor extends SQLServerStatementVisito
     }
     
     /**
-     * 访问 {@code VariableTableColumnDefinition} 语法节点，构造 {@code ColumnDefinitionSegment}.
+     * 访问 {@code VariableTableColumnDefinition} 语法节点。本方法内可定位到 {@code ColumnDefinitionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitVariableTableColumnDefinition(final VariableTableColumnDefinitionContext ctx) {

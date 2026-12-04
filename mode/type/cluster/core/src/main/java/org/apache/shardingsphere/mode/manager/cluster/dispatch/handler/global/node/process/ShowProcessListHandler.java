@@ -57,7 +57,7 @@ public final class ShowProcessListHandler implements GlobalDataChangedEventHandl
     }
     
     /**
-     * 在处理过程中构造 {@link ClusterProcessPersistCoordinator}.
+     * 可在本方法内定位到 {@link ClusterProcessPersistCoordinator} 的构造表达式.
      *
      * @see GlobalDataChangedEventHandler#handle
      */

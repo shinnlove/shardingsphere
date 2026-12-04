@@ -112,7 +112,7 @@ public final class MigrationDistSQLStatementVisitor extends MigrationDistSQLStat
     }
     
     /**
-     * 访问 {@code TransmissionRule} 语法节点，构造 {@code TransmissionRuleSegment}.
+     * 访问 {@code TransmissionRule} 语法节点。本方法内可定位到 {@code TransmissionRuleSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitTransmissionRule(final TransmissionRuleContext ctx) {
@@ -295,7 +295,7 @@ public final class MigrationDistSQLStatementVisitor extends MigrationDistSQLStat
     }
     
     /**
-     * 访问 {@code CheckMigration} 语法节点，构造 {@code CheckMigrationStatement}.
+     * 访问 {@code CheckMigration} 语法节点。本方法内可定位到 {@code CheckMigrationStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitCheckMigration(final CheckMigrationContext ctx) {
@@ -329,7 +329,7 @@ public final class MigrationDistSQLStatementVisitor extends MigrationDistSQLStat
     }
     
     /**
-     * 访问 {@code StorageUnitDefinition} 语法节点，构造 {@code HostnameAndPortBasedDataSourceSegment}、{@code URLBasedDataSourceSegment}.
+     * 访问 {@code StorageUnitDefinition} 语法节点。本方法内可定位到 {@code HostnameAndPortBasedDataSourceSegment}、{@code URLBasedDataSourceSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitStorageUnitDefinition(final MigrationDistSQLStatementParser.StorageUnitDefinitionContext ctx) {
@@ -370,7 +370,7 @@ public final class MigrationDistSQLStatementVisitor extends MigrationDistSQLStat
     }
     
     /**
-     * 访问 {@code RegisterMigrationSourceStorageUnit} 语法节点，构造 {@code RegisterMigrationSourceStorageUnitStatement}.
+     * 访问 {@code RegisterMigrationSourceStorageUnit} 语法节点。本方法内可定位到 {@code RegisterMigrationSourceStorageUnitStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitRegisterMigrationSourceStorageUnit(final RegisterMigrationSourceStorageUnitContext ctx) {
@@ -382,7 +382,7 @@ public final class MigrationDistSQLStatementVisitor extends MigrationDistSQLStat
     }
     
     /**
-     * 访问 {@code UnregisterMigrationSourceStorageUnit} 语法节点，构造 {@code UnregisterMigrationSourceStorageUnitStatement}、{@code IdentifierValue}.
+     * 访问 {@code UnregisterMigrationSourceStorageUnit} 语法节点。本方法内可定位到 {@code UnregisterMigrationSourceStorageUnitStatement}、{@code IdentifierValue} 的构造表达式.
      */
     @Override
     public ASTNode visitUnregisterMigrationSourceStorageUnit(final UnregisterMigrationSourceStorageUnitContext ctx) {

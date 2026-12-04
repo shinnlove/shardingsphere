@@ -49,7 +49,7 @@ final class MCPCallToolResultFactory {
     private final JsonSchemaValidator outputSchemaValidator = new DefaultJsonSchemaValidator(((JacksonMcpJsonMapper) jsonMapper).getObjectMapper());
     
     /**
-     * 在处理过程中构造 {@link MCPErrorPayload}.
+     * 可在本方法内定位到 {@link MCPErrorPayload} 的构造表达式.
      *
      * @param descriptor 描述符
      * @param successPayload success payload

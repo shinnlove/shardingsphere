@@ -62,7 +62,7 @@ import java.util.Optional;
 public final class SQLStatementContextFactory {
     
     /**
-     * 在处理过程中构造 {@link CommonSQLStatementContext}。
+     * 可在本方法内定位到 {@link CommonSQLStatementContext} 的构造表达式.
      * Create SQL statement context.
      *
      * @param metaData 元数据 (metadata)

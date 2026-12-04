@@ -84,7 +84,7 @@ public final class MergeEngine {
     }
     
     /**
-     * 在处理过程中构造 {@link TransparentMergedResult}。
+     * 先让规则归并器处理查询结果。没有适用归并器时用首个物理结果创建透明游标，再依次应用结果装饰器.
      * Merge.
      *
      * @param queryResults 各目标返回的查询结果 (query results)

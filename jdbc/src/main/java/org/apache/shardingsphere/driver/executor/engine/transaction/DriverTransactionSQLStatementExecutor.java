@@ -53,7 +53,7 @@ public final class DriverTransactionSQLStatementExecutor {
     }
     
     /**
-     * 在处理过程中构造 {@link ShardingSphereSavepoint}。
+     * 可在本方法内定位到 {@link ShardingSphereSavepoint} 的构造表达式.
      * Execute TCL statement.
      *
      * @param sqlStatement 语法解析得到的语句对象 (SQL statement)

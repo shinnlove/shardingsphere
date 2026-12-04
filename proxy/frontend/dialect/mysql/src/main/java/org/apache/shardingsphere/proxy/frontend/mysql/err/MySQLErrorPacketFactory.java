@@ -38,7 +38,7 @@ public final class MySQLErrorPacketFactory {
     private static final DatabaseType DATABASE_TYPE = TypedSPILoader.getService(DatabaseType.class, "MySQL");
     
     /**
-     * 在处理过程中构造 {@link MySQLErrPacket}。
+     * 可在本方法内定位到 {@link MySQLErrPacket} 的构造表达式.
      * Create new instance of MySQL error packet.
      *
      * @param cause cause

@@ -51,7 +51,7 @@ final class DistSQLStatementExecutor {
     private final Statement statement;
     
     /**
-     * 在处理过程中构造 {@link DistSQLQueryExecuteEngine}.
+     * 可在本方法内定位到 {@link DistSQLQueryExecuteEngine} 的构造表达式.
      *
      * @param queryContext 本次查询的语句、实参及连接上下文
      * @return JDBC 结果集
@@ -67,7 +67,7 @@ final class DistSQLStatementExecutor {
     }
     
     /**
-     * 在处理过程中构造 {@link DistSQLUpdateExecuteEngine}.
+     * 可在本方法内定位到 {@link DistSQLUpdateExecuteEngine} 的构造表达式.
      *
      * @param queryContext 本次查询的语句、实参及连接上下文
      * @throws SQLException 处理过程中抛出此异常

@@ -57,7 +57,7 @@ import java.util.stream.Collectors;
 public final class ReadwriteSplittingDistSQLStatementVisitor extends ReadwriteSplittingDistSQLStatementBaseVisitor<ASTNode> implements SQLVisitor<ASTNode> {
     
     /**
-     * 访问 {@code CreateReadwriteSplittingRule} 语法节点，构造 {@code CreateReadwriteSplittingRuleStatement}.
+     * 访问 {@code CreateReadwriteSplittingRule} 语法节点。本方法内可定位到 {@code CreateReadwriteSplittingRuleStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitCreateReadwriteSplittingRule(final CreateReadwriteSplittingRuleContext ctx) {
@@ -66,7 +66,7 @@ public final class ReadwriteSplittingDistSQLStatementVisitor extends ReadwriteSp
     }
     
     /**
-     * 访问 {@code AlterReadwriteSplittingRule} 语法节点，构造 {@code AlterReadwriteSplittingRuleStatement}.
+     * 访问 {@code AlterReadwriteSplittingRule} 语法节点。本方法内可定位到 {@code AlterReadwriteSplittingRuleStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitAlterReadwriteSplittingRule(final AlterReadwriteSplittingRuleContext ctx) {
@@ -82,7 +82,7 @@ public final class ReadwriteSplittingDistSQLStatementVisitor extends ReadwriteSp
     }
     
     /**
-     * 访问 {@code AlterReadwriteSplittingStorageUnitStatus} 语法节点，构造 {@code FromDatabaseSegment}、{@code AlterReadwriteSplittingStorageUnitStatusStatement}.
+     * 访问 {@code AlterReadwriteSplittingStorageUnitStatus} 语法节点。本方法内可定位到 {@code FromDatabaseSegment}、{@code AlterReadwriteSplittingStorageUnitStatusStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitAlterReadwriteSplittingStorageUnitStatus(final AlterReadwriteSplittingStorageUnitStatusContext ctx) {
@@ -92,7 +92,7 @@ public final class ReadwriteSplittingDistSQLStatementVisitor extends ReadwriteSp
     }
     
     /**
-     * 访问 {@code ShowReadwriteSplittingRules} 语法节点，构造 {@code ShowReadwriteSplittingRulesStatement}、{@code FromDatabaseSegment}.
+     * 访问 {@code ShowReadwriteSplittingRules} 语法节点。本方法内可定位到 {@code ShowReadwriteSplittingRulesStatement}、{@code FromDatabaseSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitShowReadwriteSplittingRules(final ShowReadwriteSplittingRulesContext ctx) {
@@ -101,7 +101,7 @@ public final class ReadwriteSplittingDistSQLStatementVisitor extends ReadwriteSp
     }
     
     /**
-     * 访问 {@code ReadwriteSplittingRuleDefinition} 语法节点，构造 {@code ReadwriteSplittingRuleSegment}.
+     * 访问 {@code ReadwriteSplittingRuleDefinition} 语法节点。本方法内可定位到 {@code ReadwriteSplittingRuleSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitReadwriteSplittingRuleDefinition(final ReadwriteSplittingRuleDefinitionContext ctx) {
@@ -128,7 +128,7 @@ public final class ReadwriteSplittingDistSQLStatementVisitor extends ReadwriteSp
     }
     
     /**
-     * 访问 {@code ShowStatusFromReadwriteSplittingRules} 语法节点，构造 {@code FromDatabaseSegment}、{@code ShowStatusFromReadwriteSplittingRulesStatement}.
+     * 访问 {@code ShowStatusFromReadwriteSplittingRules} 语法节点。本方法内可定位到 {@code FromDatabaseSegment}、{@code ShowStatusFromReadwriteSplittingRulesStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowStatusFromReadwriteSplittingRules(final ShowStatusFromReadwriteSplittingRulesContext ctx) {
@@ -138,7 +138,7 @@ public final class ReadwriteSplittingDistSQLStatementVisitor extends ReadwriteSp
     }
     
     /**
-     * 访问 {@code CountReadwriteSplittingRule} 语法节点，构造 {@code CountRuleStatement}、{@code FromDatabaseSegment}.
+     * 访问 {@code CountReadwriteSplittingRule} 语法节点。本方法内可定位到 {@code CountRuleStatement}、{@code FromDatabaseSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitCountReadwriteSplittingRule(final CountReadwriteSplittingRuleContext ctx) {

@@ -47,7 +47,7 @@ public final class RawExecutor {
     private final ProcessEngine processEngine = new ProcessEngine();
     
     /**
-     * 在处理过程中构造 {@link UpdateResult}。
+     * 可在本方法内定位到 {@link UpdateResult} 的构造表达式.
      * Execute.
      *
      * @param executionGroupContext 执行分组上下文 (execution group context)

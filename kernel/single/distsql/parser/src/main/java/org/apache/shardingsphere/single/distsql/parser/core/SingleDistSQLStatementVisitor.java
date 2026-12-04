@@ -61,7 +61,7 @@ import java.util.stream.Collectors;
 public final class SingleDistSQLStatementVisitor extends SingleDistSQLStatementBaseVisitor<ASTNode> implements SQLVisitor<ASTNode> {
     
     /**
-     * 访问 {@code CountSingleTable} 语法节点，构造 {@code CountRuleStatement}、{@code FromDatabaseSegment}.
+     * 访问 {@code CountSingleTable} 语法节点。本方法内可定位到 {@code CountRuleStatement}、{@code FromDatabaseSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitCountSingleTable(final CountSingleTableContext ctx) {
@@ -69,7 +69,7 @@ public final class SingleDistSQLStatementVisitor extends SingleDistSQLStatementB
     }
     
     /**
-     * 访问 {@code SetDefaultSingleTableStorageUnit} 语法节点，构造 {@code SetDefaultSingleTableStorageUnitStatement}.
+     * 访问 {@code SetDefaultSingleTableStorageUnit} 语法节点。本方法内可定位到 {@code SetDefaultSingleTableStorageUnitStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitSetDefaultSingleTableStorageUnit(final SetDefaultSingleTableStorageUnitContext ctx) {
@@ -77,7 +77,7 @@ public final class SingleDistSQLStatementVisitor extends SingleDistSQLStatementB
     }
     
     /**
-     * 访问 {@code ShowDefaultSingleTableStorageUnit} 语法节点，构造 {@code ShowDefaultSingleTableStorageUnitStatement}、{@code FromDatabaseSegment}.
+     * 访问 {@code ShowDefaultSingleTableStorageUnit} 语法节点。本方法内可定位到 {@code ShowDefaultSingleTableStorageUnitStatement}、{@code FromDatabaseSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitShowDefaultSingleTableStorageUnit(final ShowDefaultSingleTableStorageUnitContext ctx) {
@@ -86,7 +86,7 @@ public final class SingleDistSQLStatementVisitor extends SingleDistSQLStatementB
     }
     
     /**
-     * 访问 {@code ShowSingleTables} 语法节点，构造 {@code FromDatabaseSegment}、{@code ShowSingleTablesStatement}.
+     * 访问 {@code ShowSingleTables} 语法节点。本方法内可定位到 {@code FromDatabaseSegment}、{@code ShowSingleTablesStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowSingleTables(final ShowSingleTablesContext ctx) {
@@ -104,7 +104,7 @@ public final class SingleDistSQLStatementVisitor extends SingleDistSQLStatementB
     }
     
     /**
-     * 访问 {@code UnloadSingleTable} 语法节点，构造 {@code UnloadSingleTableStatement}.
+     * 访问 {@code UnloadSingleTable} 语法节点。本方法内可定位到 {@code UnloadSingleTableStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitUnloadSingleTable(final UnloadSingleTableContext ctx) {
@@ -147,7 +147,7 @@ public final class SingleDistSQLStatementVisitor extends SingleDistSQLStatementB
     }
     
     /**
-     * 访问 {@code ShowUnloadedSingleTables} 语法节点，构造 {@code ShowUnloadedSingleTablesStatement}.
+     * 访问 {@code ShowUnloadedSingleTables} 语法节点。本方法内可定位到 {@code ShowUnloadedSingleTablesStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowUnloadedSingleTables(final ShowUnloadedSingleTablesContext ctx) {
@@ -155,7 +155,7 @@ public final class SingleDistSQLStatementVisitor extends SingleDistSQLStatementB
     }
     
     /**
-     * 访问 {@code ShowUnloadedSingleTablesWithFromClause} 语法节点，构造 {@code FromDatabaseSegment}、{@code ShowUnloadedSingleTablesStatement}.
+     * 访问 {@code ShowUnloadedSingleTablesWithFromClause} 语法节点。本方法内可定位到 {@code FromDatabaseSegment}、{@code ShowUnloadedSingleTablesStatement} 的构造表达式.
      *
      * @param fromCtx from ctx
      * @param ctx 当前语法规则的解析上下文

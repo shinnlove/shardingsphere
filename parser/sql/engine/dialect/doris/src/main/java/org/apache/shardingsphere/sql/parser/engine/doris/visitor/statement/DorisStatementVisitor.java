@@ -399,7 +399,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code TableName} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     * 访问 {@code TableName} 语法节点。本方法内可定位到 {@code SimpleTableSegment}、{@code TableNameSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitTableName(final TableNameContext ctx) {
@@ -413,7 +413,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code ViewName} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     * 访问 {@code ViewName} 语法节点。本方法内可定位到 {@code SimpleTableSegment}、{@code TableNameSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitViewName(final ViewNameContext ctx) {
@@ -435,7 +435,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code FunctionName} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code FunctionName} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitFunctionName(final FunctionNameContext ctx) {
@@ -464,7 +464,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code TableList} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code TableList} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @Override
     public ASTNode visitTableList(final TableListContext ctx) {
@@ -476,7 +476,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code ViewNames} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code ViewNames} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @Override
     public final ASTNode visitViewNames(final ViewNamesContext ctx) {
@@ -488,7 +488,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code ColumnNames} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code ColumnNames} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @Override
     public final ASTNode visitColumnNames(final ColumnNamesContext ctx) {
@@ -500,7 +500,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code ViewColumnDefinition} 语法节点，构造 {@code ViewColumnSegment}.
+     * 访问 {@code ViewColumnDefinition} 语法节点。本方法内可定位到 {@code ViewColumnSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitViewColumnDefinition(final ViewColumnDefinitionContext ctx) {
@@ -510,7 +510,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code ViewColumnDefinitions} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code ViewColumnDefinitions} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @Override
     public final ASTNode visitViewColumnDefinitions(final ViewColumnDefinitionsContext ctx) {
@@ -522,7 +522,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code Expr} 语法节点，构造 {@code NotExpression}.
+     * 访问 {@code Expr} 语法节点。本方法内可定位到 {@code NotExpression} 的构造表达式.
      */
     @Override
     public final ASTNode visitExpr(final ExprContext ctx) {
@@ -556,7 +556,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code BooleanPrimary} 语法节点，构造 {@code LiteralExpressionSegment}、{@code BinaryOperationExpression}.
+     * 访问 {@code BooleanPrimary} 语法节点。本方法内可定位到 {@code LiteralExpressionSegment}、{@code BinaryOperationExpression} 的构造表达式.
      */
     @Override
     public final ASTNode visitBooleanPrimary(final BooleanPrimaryContext ctx) {
@@ -750,7 +750,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code BitExpr} 语法节点，构造 {@code BinaryOperationExpression}.
+     * 访问 {@code BitExpr} 语法节点。本方法内可定位到 {@code BinaryOperationExpression} 的构造表达式.
      */
     @Override
     public final ASTNode visitBitExpr(final BitExprContext ctx) {
@@ -765,7 +765,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code SimpleExpr} 语法节点，构造 {@code SubquerySegment}、{@code SubqueryExpressionSegment}.
+     * 访问 {@code SimpleExpr} 语法节点。本方法内可定位到 {@code SubquerySegment}、{@code SubqueryExpressionSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitSimpleExpr(final SimpleExprContext ctx) {
@@ -840,7 +840,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code ArrayExpression} 语法节点，构造 {@code ListExpression}.
+     * 访问 {@code ArrayExpression} 语法节点。本方法内可定位到 {@code ListExpression} 的构造表达式.
      */
     @Override
     public ASTNode visitArrayExpression(final ArrayExpressionContext ctx) {
@@ -852,7 +852,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code ColumnRef} 语法节点，构造 {@code ColumnSegment}、{@code OwnerSegment}.
+     * 访问 {@code ColumnRef} 语法节点。本方法内可定位到 {@code ColumnSegment}、{@code OwnerSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitColumnRef(final ColumnRefContext ctx) {
@@ -897,7 +897,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code LockClauseList} 语法节点，构造 {@code LockSegment}.
+     * 访问 {@code LockClauseList} 语法节点。本方法内可定位到 {@code LockSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitLockClauseList(final LockClauseListContext ctx) {
@@ -960,7 +960,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code SelectIntoExpression} 语法节点，构造 {@code OutfileSegment}.
+     * 访问 {@code SelectIntoExpression} 语法节点。本方法内可定位到 {@code OutfileSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitSelectIntoExpression(final SelectIntoExpressionContext ctx) {
@@ -1048,7 +1048,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code WithClause} 语法节点，构造 {@code WithSegment}.
+     * 访问 {@code WithClause} 语法节点。本方法内可定位到 {@code WithSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitWithClause(final WithClauseContext ctx) {
@@ -1060,7 +1060,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code CteClause} 语法节点，构造 {@code CommonTableExpressionSegment}、{@code SubquerySegment}.
+     * 访问 {@code CteClause} 语法节点。本方法内可定位到 {@code CommonTableExpressionSegment}、{@code SubquerySegment} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -1075,7 +1075,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code QueryExpressionBody} 语法节点，构造 {@code SubquerySegment}.
+     * 访问 {@code QueryExpressionBody} 语法节点。本方法内可定位到 {@code SubquerySegment} 的构造表达式.
      */
     @Override
     public ASTNode visitQueryExpressionBody(final QueryExpressionBodyContext ctx) {
@@ -1113,7 +1113,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code QuerySpecification} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     * 访问 {@code QuerySpecification} 语法节点。本方法内可定位到 {@code SimpleTableSegment}、{@code TableNameSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitQuerySpecification(final QuerySpecificationContext ctx) {
@@ -1235,7 +1235,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code UdfFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code UdfFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitUdfFunction(final UdfFunctionContext ctx) {
@@ -1249,7 +1249,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code AggregationFunction} 语法节点，构造 {@code ExpressionProjectionSegment}.
+     * 访问 {@code AggregationFunction} 语法节点。本方法内可定位到 {@code ExpressionProjectionSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitAggregationFunction(final AggregationFunctionContext ctx) {
@@ -1260,7 +1260,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code JsonFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code JsonFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitJsonFunction(final JsonFunctionContext ctx) {
@@ -1362,7 +1362,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code WindowSpecification} 语法节点，构造 {@code WindowItemSegment}、{@code CommonExpressionSegment}.
+     * 访问 {@code WindowSpecification} 语法节点。本方法内可定位到 {@code WindowItemSegment}、{@code CommonExpressionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitWindowSpecification(final WindowSpecificationContext ctx) {
@@ -1394,7 +1394,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code SpecialFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code SpecialFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitSpecialFunction(final SpecialFunctionContext ctx) {
@@ -1454,7 +1454,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code GroupConcatFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code GroupConcatFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitGroupConcatFunction(final GroupConcatFunctionContext ctx) {
@@ -1509,7 +1509,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code InstrFunction} 语法节点，构造 {@code FunctionSegment}、{@code LiteralExpressionSegment}.
+     * 访问 {@code InstrFunction} 语法节点。本方法内可定位到 {@code FunctionSegment}、{@code LiteralExpressionSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitInstrFunction(final InstrFunctionContext ctx) {
@@ -1522,7 +1522,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     // DORIS ADDED END
     
     /**
-     * 访问 {@code CastFunction} 语法节点，构造 {@code FunctionSegment}、{@code DataTypeSegment}.
+     * 访问 {@code CastFunction} 语法节点。本方法内可定位到 {@code FunctionSegment}、{@code DataTypeSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitCastFunction(final CastFunctionContext ctx) {
@@ -1548,7 +1548,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code CastType} 语法节点，构造 {@code DataTypeSegment}.
+     * 访问 {@code CastType} 语法节点。本方法内可定位到 {@code DataTypeSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitCastType(final CastTypeContext ctx) {
@@ -1589,7 +1589,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code SubstringFunction} 语法节点，构造 {@code FunctionSegment}、{@code LiteralExpressionSegment}.
+     * 访问 {@code SubstringFunction} 语法节点。本方法内可定位到 {@code FunctionSegment}、{@code LiteralExpressionSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitSubstringFunction(final SubstringFunctionContext ctx) {
@@ -1614,7 +1614,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code CharFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code CharFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitCharFunction(final CharFunctionContext ctx) {
@@ -1627,7 +1627,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code TrimFunction} 语法节点，构造 {@code FunctionSegment}、{@code LiteralExpressionSegment}.
+     * 访问 {@code TrimFunction} 语法节点。本方法内可定位到 {@code FunctionSegment}、{@code LiteralExpressionSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitTrimFunction(final TrimFunctionContext ctx) {
@@ -1661,7 +1661,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code ValuesFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code ValuesFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitValuesFunction(final ValuesFunctionContext ctx) {
@@ -1700,7 +1700,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code CompleteRegularFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code CompleteRegularFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitCompleteRegularFunction(final CompleteRegularFunctionContext ctx) {
@@ -1711,7 +1711,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code ShorthandRegularFunction} 语法节点，构造 {@code FunctionSegment}、{@code LiteralExpressionSegment}.
+     * 访问 {@code ShorthandRegularFunction} 语法节点。本方法内可定位到 {@code FunctionSegment}、{@code LiteralExpressionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitShorthandRegularFunction(final ShorthandRegularFunctionContext ctx) {
@@ -1730,7 +1730,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code RemainSimpleExpr} 语法节点，构造 {@code UnaryOperationExpression}、{@code RowExpression}.
+     * 访问 {@code RemainSimpleExpr} 语法节点。本方法内可定位到 {@code UnaryOperationExpression}、{@code RowExpression} 的构造表达式.
      *
      * @param ctx 当前语法规则的解析上下文
      * @return {@code ASTNode} 类型的结果
@@ -1776,7 +1776,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code CaseExpression} 语法节点，构造 {@code CaseWhenExpression}.
+     * 访问 {@code CaseExpression} 语法节点。本方法内可定位到 {@code CaseWhenExpression} 的构造表达式.
      */
     @Override
     public ASTNode visitCaseExpression(final CaseExpressionContext ctx) {
@@ -1808,7 +1808,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code SystemVariable} 语法节点，构造 {@code VariableSegment}.
+     * 访问 {@code SystemVariable} 语法节点。本方法内可定位到 {@code VariableSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitSystemVariable(final SystemVariableContext ctx) {
@@ -1820,7 +1820,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code MatchExpression} 语法节点，构造 {@code MatchAgainstExpression}.
+     * 访问 {@code MatchExpression} 语法节点。本方法内可定位到 {@code MatchAgainstExpression} 的构造表达式.
      */
     @Override
     public final ASTNode visitMatchExpression(final MatchExpressionContext ctx) {
@@ -1834,7 +1834,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code DataType} 语法节点，构造 {@code DataTypeSegment}.
+     * 访问 {@code DataType} 语法节点。本方法内可定位到 {@code DataTypeSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitDataType(final DataTypeContext ctx) {
@@ -1895,7 +1895,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code OrderByClause} 语法节点，构造 {@code OrderBySegment}.
+     * 访问 {@code OrderByClause} 语法节点。本方法内可定位到 {@code OrderBySegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitOrderByClause(final OrderByClauseContext ctx) {
@@ -1907,7 +1907,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code OrderByItem} 语法节点，构造 {@code IndexOrderByItemSegment}、{@code ColumnOrderByItemSegment}.
+     * 访问 {@code OrderByItem} 语法节点。本方法内可定位到 {@code IndexOrderByItemSegment}、{@code ColumnOrderByItemSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitOrderByItem(final OrderByItemContext ctx) {
@@ -1964,7 +1964,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code InsertSelectClause} 语法节点，构造 {@code InsertColumnsSegment}.
+     * 访问 {@code InsertSelectClause} 语法节点，组装并返回 {@code InsertStatement}.
      */
     @Override
     public ASTNode visitInsertSelectClause(final InsertSelectClauseContext ctx) {
@@ -1994,7 +1994,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code InsertValuesClause} 语法节点，构造 {@code InsertColumnsSegment}.
+     * 访问 {@code InsertValuesClause} 语法节点，组装并返回 {@code InsertStatement}.
      */
     @Override
     public ASTNode visitInsertValuesClause(final InsertValuesClauseContext ctx) {
@@ -2029,7 +2029,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code OnDuplicateKeyClause} 语法节点，构造 {@code OnDuplicateKeyColumnsSegment}.
+     * 访问 {@code OnDuplicateKeyClause} 语法节点。本方法内可定位到 {@code OnDuplicateKeyColumnsSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitOnDuplicateKeyClause(final OnDuplicateKeyClauseContext ctx) {
@@ -2072,7 +2072,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code ReplaceSelectClause} 语法节点，构造 {@code InsertColumnsSegment}.
+     * 访问 {@code ReplaceSelectClause} 语法节点，组装并返回 {@code InsertStatement}.
      */
     @Override
     public ASTNode visitReplaceSelectClause(final ReplaceSelectClauseContext ctx) {
@@ -2101,7 +2101,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code ReplaceValuesClause} 语法节点，构造 {@code InsertColumnsSegment}.
+     * 访问 {@code ReplaceValuesClause} 语法节点，组装并返回 {@code InsertStatement}.
      */
     @Override
     public ASTNode visitReplaceValuesClause(final ReplaceValuesClauseContext ctx) {
@@ -2160,7 +2160,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code SetAssignmentsClause} 语法节点，构造 {@code SetAssignmentSegment}.
+     * 访问 {@code SetAssignmentsClause} 语法节点。本方法内可定位到 {@code SetAssignmentSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitSetAssignmentsClause(final SetAssignmentsClauseContext ctx) {
@@ -2172,7 +2172,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code AssignmentValues} 语法节点，构造 {@code InsertValuesSegment}.
+     * 访问 {@code AssignmentValues} 语法节点。本方法内可定位到 {@code InsertValuesSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAssignmentValues(final AssignmentValuesContext ctx) {
@@ -2196,7 +2196,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code AssignmentValue} 语法节点，构造 {@code CommonExpressionSegment}.
+     * 访问 {@code AssignmentValue} 语法节点。本方法内可定位到 {@code CommonExpressionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAssignmentValue(final AssignmentValueContext ctx) {
@@ -2319,7 +2319,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code SelectSpecification} 语法节点，构造 {@code BooleanLiteralValue}.
+     * 访问 {@code SelectSpecification} 语法节点。本方法内可定位到 {@code BooleanLiteralValue} 的构造表达式.
      */
     @Override
     public ASTNode visitSelectSpecification(final SelectSpecificationContext ctx) {
@@ -2330,7 +2330,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code DuplicateSpecification} 语法节点，构造 {@code BooleanLiteralValue}.
+     * 访问 {@code DuplicateSpecification} 语法节点。本方法内可定位到 {@code BooleanLiteralValue} 的构造表达式.
      */
     @Override
     public ASTNode visitDuplicateSpecification(final DuplicateSpecificationContext ctx) {
@@ -2342,7 +2342,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code Projections} 语法节点，构造 {@code ShorthandProjectionSegment}、{@code ProjectionsSegment}.
+     * 访问 {@code Projections} 语法节点。本方法内可定位到 {@code ShorthandProjectionSegment}、{@code ProjectionsSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitProjections(final ProjectionsContext ctx) {
@@ -2359,7 +2359,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code Projection} 语法节点，构造 {@code ColumnProjectionSegment}、{@code SubqueryProjectionSegment}.
+     * 访问 {@code Projection} 语法节点。本方法内可定位到 {@code ColumnProjectionSegment}、{@code SubqueryProjectionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitProjection(final ProjectionContext ctx) {
@@ -2505,7 +2505,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code TableReferences} 语法节点，构造 {@code FunctionTableSegment}.
+     * 访问 {@code TableReferences} 语法节点。本方法内可定位到 {@code FunctionTableSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitTableReferences(final TableReferencesContext ctx) {
@@ -2571,7 +2571,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code TableFactor} 语法节点，构造 {@code SubquerySegment}、{@code SubqueryTableSegment}.
+     * 访问 {@code TableFactor} 语法节点。本方法内可定位到 {@code SubquerySegment}、{@code SubqueryTableSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitTableFactor(final TableFactorContext ctx) {
@@ -2606,7 +2606,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code JoinedTable} 语法节点，构造 {@code JoinTableSegment}.
+     * 访问 {@code JoinedTable} 语法节点。本方法内可定位到 {@code JoinTableSegment} 的构造表达式.
      *
      * @param ctx 当前语法规则的解析上下文
      * @param tableSegment 表片段
@@ -2687,7 +2687,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code GroupByClause} 语法节点，构造 {@code GroupBySegment}.
+     * 访问 {@code GroupByClause} 语法节点。本方法内可定位到 {@code GroupBySegment} 的构造表达式.
      */
     @Override
     public ASTNode visitGroupByClause(final GroupByClauseContext ctx) {
@@ -2699,7 +2699,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code LimitClause} 语法节点，构造 {@code LimitSegment}.
+     * 访问 {@code LimitClause} 语法节点。本方法内可定位到 {@code LimitSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitLimitClause(final LimitClauseContext ctx) {
@@ -2719,7 +2719,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code LimitRowCount} 语法节点，构造 {@code NumberLiteralLimitValueSegment}、{@code ParameterMarkerLimitValueSegment}.
+     * 访问 {@code LimitRowCount} 语法节点。本方法内可定位到 {@code NumberLiteralLimitValueSegment}、{@code ParameterMarkerLimitValueSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitLimitRowCount(final LimitRowCountContext ctx) {
@@ -2741,7 +2741,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code LimitOffset} 语法节点，构造 {@code NumberLiteralLimitValueSegment}、{@code ParameterMarkerLimitValueSegment}.
+     * 访问 {@code LimitOffset} 语法节点。本方法内可定位到 {@code NumberLiteralLimitValueSegment}、{@code ParameterMarkerLimitValueSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitLimitOffset(final LimitOffsetContext ctx) {
@@ -2755,7 +2755,7 @@ public abstract class DorisStatementVisitor extends DorisStatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code CollateClause} 语法节点，构造 {@code LiteralExpressionSegment}、{@code ParameterMarkerExpressionSegment}.
+     * 访问 {@code CollateClause} 语法节点。本方法内可定位到 {@code LiteralExpressionSegment}、{@code ParameterMarkerExpressionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitCollateClause(final CollateClauseContext ctx) {

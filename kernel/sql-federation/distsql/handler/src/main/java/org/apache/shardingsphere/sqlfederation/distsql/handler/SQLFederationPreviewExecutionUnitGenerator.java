@@ -53,7 +53,7 @@ import java.util.Optional;
 public final class SQLFederationPreviewExecutionUnitGenerator implements PreviewExecutionUnitGenerator {
     
     /**
-     * 在处理过程中构造 {@link SQLFederationEngine}.
+     * 可在本方法内定位到 {@link SQLFederationEngine} 的构造表达式.
      *
      * @see PreviewExecutionUnitGenerator#generate
      */

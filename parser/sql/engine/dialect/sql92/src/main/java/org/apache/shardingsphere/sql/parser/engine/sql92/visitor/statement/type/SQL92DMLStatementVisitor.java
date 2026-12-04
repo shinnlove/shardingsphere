@@ -130,7 +130,7 @@ public final class SQL92DMLStatementVisitor extends SQL92StatementVisitor implem
     }
     
     /**
-     * 访问 {@code InsertValuesClause} 语法节点，构造 {@code InsertColumnsSegment}.
+     * 访问 {@code InsertValuesClause} 语法节点。本方法内可定位到 {@code InsertColumnsSegment} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -179,7 +179,7 @@ public final class SQL92DMLStatementVisitor extends SQL92StatementVisitor implem
     }
     
     /**
-     * 访问 {@code SetAssignmentsClause} 语法节点，构造 {@code SetAssignmentSegment}.
+     * 访问 {@code SetAssignmentsClause} 语法节点。本方法内可定位到 {@code SetAssignmentSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitSetAssignmentsClause(final SetAssignmentsClauseContext ctx) {
@@ -191,7 +191,7 @@ public final class SQL92DMLStatementVisitor extends SQL92StatementVisitor implem
     }
     
     /**
-     * 访问 {@code AssignmentValues} 语法节点，构造 {@code InsertValuesSegment}.
+     * 访问 {@code AssignmentValues} 语法节点。本方法内可定位到 {@code InsertValuesSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAssignmentValues(final AssignmentValuesContext ctx) {
@@ -217,7 +217,7 @@ public final class SQL92DMLStatementVisitor extends SQL92StatementVisitor implem
     }
     
     /**
-     * 访问 {@code AssignmentValue} 语法节点，构造 {@code CommonExpressionSegment}.
+     * 访问 {@code AssignmentValue} 语法节点。本方法内可定位到 {@code CommonExpressionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAssignmentValue(final AssignmentValueContext ctx) {
@@ -355,7 +355,7 @@ public final class SQL92DMLStatementVisitor extends SQL92StatementVisitor implem
     }
     
     /**
-     * 访问 {@code Projections} 语法节点，构造 {@code ShorthandProjectionSegment}、{@code ProjectionsSegment}.
+     * 访问 {@code Projections} 语法节点。本方法内可定位到 {@code ShorthandProjectionSegment}、{@code ProjectionsSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitProjections(final ProjectionsContext ctx) {
@@ -372,7 +372,7 @@ public final class SQL92DMLStatementVisitor extends SQL92StatementVisitor implem
     }
     
     /**
-     * 访问 {@code Projection} 语法节点，构造 {@code ShorthandProjectionSegment}、{@code IdentifierValue}.
+     * 访问 {@code Projection} 语法节点。本方法内可定位到 {@code ShorthandProjectionSegment}、{@code IdentifierValue} 的构造表达式.
      */
     @Override
     public ASTNode visitProjection(final ProjectionContext ctx) {
@@ -395,7 +395,7 @@ public final class SQL92DMLStatementVisitor extends SQL92StatementVisitor implem
     }
     
     /**
-     * 访问 {@code Alias} 语法节点，构造 {@code AliasSegment}、{@code IdentifierValue}.
+     * 访问 {@code Alias} 语法节点。本方法内可定位到 {@code AliasSegment}、{@code IdentifierValue} 的构造表达式.
      */
     @Override
     public ASTNode visitAlias(final AliasContext ctx) {
@@ -531,7 +531,7 @@ public final class SQL92DMLStatementVisitor extends SQL92StatementVisitor implem
     }
     
     /**
-     * 访问 {@code TableFactor} 语法节点，构造 {@code SubquerySegment}、{@code SubqueryTableSegment}.
+     * 访问 {@code TableFactor} 语法节点。本方法内可定位到 {@code SubquerySegment}、{@code SubqueryTableSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitTableFactor(final TableFactorContext ctx) {
@@ -555,7 +555,7 @@ public final class SQL92DMLStatementVisitor extends SQL92StatementVisitor implem
     }
     
     /**
-     * 访问 {@code JoinedTable} 语法节点，构造 {@code JoinTableSegment}.
+     * 访问 {@code JoinedTable} 语法节点。本方法内可定位到 {@code JoinTableSegment} 的构造表达式.
      *
      * @param ctx 当前语法规则的解析上下文
      * @param tableSegment 表片段
@@ -614,7 +614,7 @@ public final class SQL92DMLStatementVisitor extends SQL92StatementVisitor implem
     }
     
     /**
-     * 访问 {@code GroupByClause} 语法节点，构造 {@code GroupBySegment}.
+     * 访问 {@code GroupByClause} 语法节点。本方法内可定位到 {@code GroupBySegment} 的构造表达式.
      */
     @Override
     public ASTNode visitGroupByClause(final GroupByClauseContext ctx) {

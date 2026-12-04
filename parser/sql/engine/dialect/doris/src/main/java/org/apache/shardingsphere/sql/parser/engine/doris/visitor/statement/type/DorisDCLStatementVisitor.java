@@ -129,7 +129,7 @@ public final class DorisDCLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code GrantRoleOrPrivilegeTo} 语法节点，构造 {@code MySQLGrantStatement}.
+     * 访问 {@code GrantRoleOrPrivilegeTo} 语法节点。本方法内可定位到 {@code MySQLGrantStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitGrantRoleOrPrivilegeTo(final GrantRoleOrPrivilegeToContext ctx) {
@@ -142,7 +142,7 @@ public final class DorisDCLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code GrantRoleOrPrivilegeOnTo} 语法节点，构造 {@code MySQLGrantStatement}.
+     * 访问 {@code GrantRoleOrPrivilegeOnTo} 语法节点。本方法内可定位到 {@code MySQLGrantStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitGrantRoleOrPrivilegeOnTo(final GrantRoleOrPrivilegeOnToContext ctx) {
@@ -163,7 +163,7 @@ public final class DorisDCLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code GrantProxy} 语法节点，构造 {@code MySQLGrantStatement}、{@code PrivilegeSegment}.
+     * 访问 {@code GrantProxy} 语法节点。本方法内可定位到 {@code MySQLGrantStatement}、{@code PrivilegeSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitGrantProxy(final GrantProxyContext ctx) {
@@ -244,7 +244,7 @@ public final class DorisDCLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code StaticPrivilegeSelect} 语法节点，构造 {@code PrivilegeSegment}、{@code IdentifierValue}.
+     * 访问 {@code StaticPrivilegeSelect} 语法节点。本方法内可定位到 {@code PrivilegeSegment}、{@code IdentifierValue} 的构造表达式.
      */
     @Override
     public ASTNode visitStaticPrivilegeSelect(final StaticPrivilegeSelectContext ctx) {
@@ -258,7 +258,7 @@ public final class DorisDCLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code StaticPrivilegeInsert} 语法节点，构造 {@code PrivilegeSegment}、{@code IdentifierValue}.
+     * 访问 {@code StaticPrivilegeInsert} 语法节点。本方法内可定位到 {@code PrivilegeSegment}、{@code IdentifierValue} 的构造表达式.
      */
     @Override
     public ASTNode visitStaticPrivilegeInsert(final StaticPrivilegeInsertContext ctx) {
@@ -272,7 +272,7 @@ public final class DorisDCLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code StaticPrivilegeUpdate} 语法节点，构造 {@code PrivilegeSegment}、{@code IdentifierValue}.
+     * 访问 {@code StaticPrivilegeUpdate} 语法节点。本方法内可定位到 {@code PrivilegeSegment}、{@code IdentifierValue} 的构造表达式.
      */
     @Override
     public ASTNode visitStaticPrivilegeUpdate(final StaticPrivilegeUpdateContext ctx) {
@@ -286,7 +286,7 @@ public final class DorisDCLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code StaticPrivilegeReferences} 语法节点，构造 {@code PrivilegeSegment}、{@code IdentifierValue}.
+     * 访问 {@code StaticPrivilegeReferences} 语法节点。本方法内可定位到 {@code PrivilegeSegment}、{@code IdentifierValue} 的构造表达式.
      */
     @Override
     public ASTNode visitStaticPrivilegeReferences(final StaticPrivilegeReferencesContext ctx) {
@@ -552,7 +552,7 @@ public final class DorisDCLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code RevokeFrom} 语法节点，构造 {@code MySQLRevokeStatement}.
+     * 访问 {@code RevokeFrom} 语法节点。本方法内可定位到 {@code MySQLRevokeStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitRevokeFrom(final RevokeFromContext ctx) {
@@ -569,7 +569,7 @@ public final class DorisDCLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code RevokeOnFrom} 语法节点，构造 {@code MySQLRevokeStatement}、{@code PrivilegeSegment}.
+     * 访问 {@code RevokeOnFrom} 语法节点。本方法内可定位到 {@code MySQLRevokeStatement}、{@code PrivilegeSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitRevokeOnFrom(final RevokeOnFromContext ctx) {
@@ -593,7 +593,7 @@ public final class DorisDCLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code CreateUser} 语法节点，构造 {@code MySQLCreateUserStatement}.
+     * 访问 {@code CreateUser} 语法节点。本方法内可定位到 {@code MySQLCreateUserStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitCreateUser(final CreateUserContext ctx) {
@@ -619,7 +619,7 @@ public final class DorisDCLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code RequireClause} 语法节点，构造 {@code TLSOptionSegment}.
+     * 访问 {@code RequireClause} 语法节点。本方法内可定位到 {@code TLSOptionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitRequireClause(final RequireClauseContext ctx) {
@@ -646,7 +646,7 @@ public final class DorisDCLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ConnectOptions} 语法节点，构造 {@code UserResourceSegment}、{@code NumberLiteralValue}.
+     * 访问 {@code ConnectOptions} 语法节点。本方法内可定位到 {@code UserResourceSegment}、{@code NumberLiteralValue} 的构造表达式.
      */
     @Override
     public ASTNode visitConnectOptions(final ConnectOptionsContext ctx) {
@@ -750,7 +750,7 @@ public final class DorisDCLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code AccountLockPasswordExpireOptions} 语法节点，构造 {@code PasswordOrLockOptionSegment}.
+     * 访问 {@code AccountLockPasswordExpireOptions} 语法节点。本方法内可定位到 {@code PasswordOrLockOptionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAccountLockPasswordExpireOptions(final AccountLockPasswordExpireOptionsContext ctx) {
@@ -863,7 +863,7 @@ public final class DorisDCLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code Username} 语法节点，构造 {@code UserSegment}、{@code IdentifierValue}.
+     * 访问 {@code Username} 语法节点。本方法内可定位到 {@code UserSegment}、{@code IdentifierValue} 的构造表达式.
      */
     @Override
     public ASTNode visitUsername(final UsernameContext ctx) {

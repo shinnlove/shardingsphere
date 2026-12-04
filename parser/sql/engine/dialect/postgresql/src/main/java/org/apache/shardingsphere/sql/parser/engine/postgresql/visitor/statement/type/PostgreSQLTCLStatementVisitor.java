@@ -62,7 +62,7 @@ public final class PostgreSQLTCLStatementVisitor extends PostgreSQLStatementVisi
     }
     
     /**
-     * 访问 {@code SetTransaction} 语法节点，构造 {@code SetTransactionStatement}.
+     * 访问 {@code SetTransaction} 语法节点。本方法内可定位到 {@code SetTransactionStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitSetTransaction(final SetTransactionContext ctx) {

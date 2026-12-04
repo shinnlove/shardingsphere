@@ -148,7 +148,7 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
     }
     
     /**
-     * 访问 {@code InsertValuesClause} 语法节点，构造 {@code InsertColumnsSegment}.
+     * 访问 {@code InsertValuesClause} 语法节点，组装并返回 {@code InsertStatement}.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -207,7 +207,7 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
     }
     
     /**
-     * 访问 {@code SetAssignmentsClause} 语法节点，构造 {@code SetAssignmentSegment}.
+     * 访问 {@code SetAssignmentsClause} 语法节点。本方法内可定位到 {@code SetAssignmentSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitSetAssignmentsClause(final SetAssignmentsClauseContext ctx) {
@@ -219,7 +219,7 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
     }
     
     /**
-     * 访问 {@code AssignmentValues} 语法节点，构造 {@code InsertValuesSegment}.
+     * 访问 {@code AssignmentValues} 语法节点。本方法内可定位到 {@code InsertValuesSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAssignmentValues(final AssignmentValuesContext ctx) {
@@ -243,7 +243,7 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
     }
     
     /**
-     * 访问 {@code AssignmentValue} 语法节点，构造 {@code CommonExpressionSegment}.
+     * 访问 {@code AssignmentValue} 语法节点。本方法内可定位到 {@code CommonExpressionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAssignmentValue(final AssignmentValueContext ctx) {
@@ -294,7 +294,7 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
     }
     
     /**
-     * 访问 {@code CombineClause} 语法节点，构造 {@code SubquerySegment}、{@code CombineSegment}.
+     * 访问 {@code CombineClause} 语法节点。本方法内可定位到 {@code SubquerySegment}、{@code CombineSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitCombineClause(final CombineClauseContext ctx) {
@@ -400,7 +400,7 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
     }
     
     /**
-     * 访问 {@code FirstSkipClause} 语法节点，构造 {@code LimitSegment}.
+     * 访问 {@code FirstSkipClause} 语法节点。本方法内可定位到 {@code LimitSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitFirstSkipClause(final FirstSkipClauseContext ctx) {
@@ -410,7 +410,7 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
     }
     
     /**
-     * 访问 {@code LimitClause} 语法节点，构造 {@code LimitSegment}.
+     * 访问 {@code LimitClause} 语法节点。本方法内可定位到 {@code LimitSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitLimitClause(final LimitClauseContext ctx) {
@@ -434,7 +434,7 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
     }
     
     /**
-     * 访问 {@code LimitValue} 语法节点，构造 {@code NumberLiteralLimitValueSegment}、{@code ParameterMarkerLimitValueSegment}.
+     * 访问 {@code LimitValue} 语法节点。本方法内可定位到 {@code NumberLiteralLimitValueSegment}、{@code ParameterMarkerLimitValueSegment} 的构造表达式.
      *
      * @param ctx 当前语法规则的解析上下文
      * @return {@code ASTNode} 类型的结果
@@ -453,7 +453,7 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
     }
     
     /**
-     * 访问 {@code FirstValue} 语法节点，构造 {@code NumberLiteralLimitValueSegment}、{@code ParameterMarkerLimitValueSegment}.
+     * 访问 {@code FirstValue} 语法节点。本方法内可定位到 {@code NumberLiteralLimitValueSegment}、{@code ParameterMarkerLimitValueSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitFirstValue(final FirstValueContext ctx) {
@@ -468,7 +468,7 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
     }
     
     /**
-     * 访问 {@code SkipValue} 语法节点，构造 {@code NumberLiteralLimitValueSegment}、{@code ParameterMarkerLimitValueSegment}.
+     * 访问 {@code SkipValue} 语法节点。本方法内可定位到 {@code NumberLiteralLimitValueSegment}、{@code ParameterMarkerLimitValueSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitSkipValue(final SkipValueContext ctx) {
@@ -499,7 +499,7 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
     }
     
     /**
-     * 访问 {@code Projections} 语法节点，构造 {@code ProjectionsSegment}、{@code ShorthandProjectionSegment}.
+     * 访问 {@code Projections} 语法节点。本方法内可定位到 {@code ProjectionsSegment}、{@code ShorthandProjectionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitProjections(final ProjectionsContext ctx) {
@@ -514,7 +514,7 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
     }
     
     /**
-     * 访问 {@code Projection} 语法节点，构造 {@code ShorthandProjectionSegment}、{@code IdentifierValue}.
+     * 访问 {@code Projection} 语法节点。本方法内可定位到 {@code ShorthandProjectionSegment}、{@code IdentifierValue} 的构造表达式.
      */
     @Override
     public ASTNode visitProjection(final ProjectionContext ctx) {
@@ -653,7 +653,7 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
     }
     
     /**
-     * 访问 {@code JoinedTable} 语法节点，构造 {@code JoinTableSegment}.
+     * 访问 {@code JoinedTable} 语法节点。本方法内可定位到 {@code JoinTableSegment} 的构造表达式.
      *
      * @param ctx 当前语法规则的解析上下文
      * @param tableSegment 表片段
@@ -702,7 +702,7 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
     }
     
     /**
-     * 访问 {@code TableFactor} 语法节点，构造 {@code SubquerySegment}、{@code SubqueryTableSegment}.
+     * 访问 {@code TableFactor} 语法节点。本方法内可定位到 {@code SubquerySegment}、{@code SubqueryTableSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitTableFactor(final TableFactorContext ctx) {
@@ -742,7 +742,7 @@ public final class FirebirdDMLStatementVisitor extends FirebirdStatementVisitor 
     }
     
     /**
-     * 访问 {@code GroupByClause} 语法节点，构造 {@code GroupBySegment}.
+     * 访问 {@code GroupByClause} 语法节点。本方法内可定位到 {@code GroupBySegment} 的构造表达式.
      */
     @Override
     public ASTNode visitGroupByClause(final GroupByClauseContext ctx) {

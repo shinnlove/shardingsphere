@@ -68,7 +68,7 @@ public final class RuntimeStatusHandler implements MCPResourceHandler<MCPFeature
     }
     
     /**
-     * 在处理过程中构造 {@link MCPMapPayload}.
+     * 可在本方法内定位到 {@link MCPMapPayload} 的构造表达式.
      *
      * @see MCPResourceHandler#handle
      */

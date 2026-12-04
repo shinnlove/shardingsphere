@@ -57,7 +57,7 @@ public final class DataSourcePoolPropertiesCreator {
     }
     
     /**
-     * 在处理过程中构造 {@link DataSourcePoolProperties}。
+     * 可在本方法内定位到 {@link DataSourcePoolProperties} 的构造表达式.
      * Create data source properties.
      *
      * @param dataSource 数据源 (data source)

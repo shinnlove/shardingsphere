@@ -137,7 +137,7 @@ public final class SQLServerTCLStatementVisitor extends SQLServerStatementVisito
     }
     
     /**
-     * 访问 {@code BeginDistributedTransaction} 语法节点，构造 {@code XABeginStatement}.
+     * 访问 {@code BeginDistributedTransaction} 语法节点。本方法内可定位到 {@code XABeginStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitBeginDistributedTransaction(final BeginDistributedTransactionContext ctx) {

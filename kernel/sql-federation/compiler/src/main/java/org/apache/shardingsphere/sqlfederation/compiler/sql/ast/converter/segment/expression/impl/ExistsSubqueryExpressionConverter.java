@@ -36,7 +36,7 @@ import java.util.Collections;
 public final class ExistsSubqueryExpressionConverter {
     
     /**
-     * 在处理过程中构造 {@link SelectStatementConverter}。
+     * 可在本方法内定位到 {@link SelectStatementConverter} 的构造表达式.
      * Convert exists subquery expression to SQL node.
      *
      * @param expression 表达式 (exists subquery expression)

@@ -125,7 +125,7 @@ public final class FirebirdDDLStatementVisitor extends FirebirdStatementVisitor 
     }
     
     /**
-     * 访问 {@code CreateDefinitionClause} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code CreateDefinitionClause} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @Override
     public ASTNode visitCreateDefinitionClause(final CreateDefinitionClauseContext ctx) {
@@ -145,7 +145,7 @@ public final class FirebirdDDLStatementVisitor extends FirebirdStatementVisitor 
     }
     
     /**
-     * 访问 {@code ColumnDefinition} 语法节点，构造 {@code ColumnDefinitionSegment}.
+     * 访问 {@code ColumnDefinition} 语法节点。本方法内可定位到 {@code ColumnDefinitionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitColumnDefinition(final ColumnDefinitionContext ctx) {
@@ -187,7 +187,7 @@ public final class FirebirdDDLStatementVisitor extends FirebirdStatementVisitor 
     }
     
     /**
-     * 访问 {@code ConstraintDefinition} 语法节点，构造 {@code ConstraintDefinitionSegment}.
+     * 访问 {@code ConstraintDefinition} 语法节点。本方法内可定位到 {@code ConstraintDefinitionSegment} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -249,7 +249,7 @@ public final class FirebirdDDLStatementVisitor extends FirebirdStatementVisitor 
     }
     
     /**
-     * 访问 {@code AlterDefinitionClause} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code AlterDefinitionClause} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -287,7 +287,7 @@ public final class FirebirdDDLStatementVisitor extends FirebirdStatementVisitor 
     }
     
     /**
-     * 访问 {@code ModifyColumnSpecification} 语法节点，构造 {@code ColumnDefinitionSegment}、{@code ModifyColumnDefinitionSegment}.
+     * 访问 {@code ModifyColumnSpecification} 语法节点。本方法内可定位到 {@code ColumnDefinitionSegment}、{@code ModifyColumnDefinitionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitModifyColumnSpecification(final ModifyColumnSpecificationContext ctx) {
@@ -419,7 +419,7 @@ public final class FirebirdDDLStatementVisitor extends FirebirdStatementVisitor 
     }
     
     /**
-     * 访问 {@code ExecuteStmt} 语法节点，构造 {@code ExecuteStatement}、{@code ParameterMarkerExpressionSegment}.
+     * 访问 {@code ExecuteStmt} 语法节点。本方法内可定位到 {@code ExecuteStatement}、{@code ParameterMarkerExpressionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitExecuteStmt(final ExecuteStmtContext ctx) {

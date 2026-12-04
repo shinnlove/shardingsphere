@@ -85,7 +85,7 @@ public final class SQLServerDCLStatementVisitor extends SQLServerStatementVisito
     }
     
     /**
-     * 访问 {@code Grant} 语法节点，构造 {@code SQLServerGrantStatement}.
+     * 访问 {@code Grant} 语法节点。本方法内可定位到 {@code SQLServerGrantStatement} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -107,7 +107,7 @@ public final class SQLServerDCLStatementVisitor extends SQLServerStatementVisito
     }
     
     /**
-     * 访问 {@code Revoke} 语法节点，构造 {@code SQLServerRevokeStatement}.
+     * 访问 {@code Revoke} 语法节点。本方法内可定位到 {@code SQLServerRevokeStatement} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -139,7 +139,7 @@ public final class SQLServerDCLStatementVisitor extends SQLServerStatementVisito
     }
     
     /**
-     * 访问 {@code Securable} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     * 访问 {@code Securable} 语法节点。本方法内可定位到 {@code SimpleTableSegment}、{@code TableNameSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitSecurable(final SecurableContext ctx) {
@@ -152,7 +152,7 @@ public final class SQLServerDCLStatementVisitor extends SQLServerStatementVisito
     }
     
     /**
-     * 访问 {@code CreateUser} 语法节点，构造 {@code CreateUserStatement}.
+     * 访问 {@code CreateUser} 语法节点。本方法内可定位到 {@code CreateUserStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitCreateUser(final CreateUserContext ctx) {
@@ -189,7 +189,7 @@ public final class SQLServerDCLStatementVisitor extends SQLServerStatementVisito
     }
     
     /**
-     * 访问 {@code IgnoredNameIdentifier} 语法节点，构造 {@code IdentifierValue}.
+     * 访问 {@code IgnoredNameIdentifier} 语法节点。本方法内可定位到 {@code IdentifierValue} 的构造表达式.
      */
     @Override
     public ASTNode visitIgnoredNameIdentifier(final IgnoredNameIdentifierContext ctx) {
@@ -228,7 +228,7 @@ public final class SQLServerDCLStatementVisitor extends SQLServerStatementVisito
     }
     
     /**
-     * 访问 {@code Deny} 语法节点，构造 {@code SQLServerDenyUserStatement}.
+     * 访问 {@code Deny} 语法节点。本方法内可定位到 {@code SQLServerDenyUserStatement} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -316,7 +316,7 @@ public final class SQLServerDCLStatementVisitor extends SQLServerStatementVisito
     }
     
     /**
-     * 访问 {@code CreateLogin} 语法节点，构造 {@code SQLServerCreateLoginStatement}、{@code LoginSegment}.
+     * 访问 {@code CreateLogin} 语法节点。本方法内可定位到 {@code SQLServerCreateLoginStatement}、{@code LoginSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitCreateLogin(final CreateLoginContext ctx) {
@@ -328,7 +328,7 @@ public final class SQLServerDCLStatementVisitor extends SQLServerStatementVisito
     }
     
     /**
-     * 访问 {@code AlterLogin} 语法节点，构造 {@code SQLServerAlterLoginStatement}、{@code LoginSegment}.
+     * 访问 {@code AlterLogin} 语法节点。本方法内可定位到 {@code SQLServerAlterLoginStatement}、{@code LoginSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAlterLogin(final AlterLoginContext ctx) {
@@ -348,7 +348,7 @@ public final class SQLServerDCLStatementVisitor extends SQLServerStatementVisito
     }
     
     /**
-     * 访问 {@code SetUser} 语法节点，构造 {@code SQLServerSetUserStatement}.
+     * 访问 {@code SetUser} 语法节点。本方法内可定位到 {@code SQLServerSetUserStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitSetUser(final SetUserContext ctx) {

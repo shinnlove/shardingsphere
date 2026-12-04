@@ -96,7 +96,7 @@ public final class CDCDistSQLStatementVisitor extends CDCDistSQLStatementBaseVis
     }
     
     /**
-     * 访问 {@code TransmissionRule} 语法节点，构造 {@code TransmissionRuleSegment}.
+     * 访问 {@code TransmissionRule} 语法节点。本方法内可定位到 {@code TransmissionRuleSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitTransmissionRule(final TransmissionRuleContext ctx) {

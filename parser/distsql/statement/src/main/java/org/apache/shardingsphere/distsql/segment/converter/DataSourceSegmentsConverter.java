@@ -37,7 +37,7 @@ import java.util.Map;
 public final class DataSourceSegmentsConverter {
     
     /**
-     * 在处理过程中构造 {@link DataSourcePoolProperties}。
+     * 可在本方法内定位到 {@link DataSourcePoolProperties} 的构造表达式.
      * Convert data source segments to data source properties map.
      *
      * @param databaseType 数据库方言类型 (database type)

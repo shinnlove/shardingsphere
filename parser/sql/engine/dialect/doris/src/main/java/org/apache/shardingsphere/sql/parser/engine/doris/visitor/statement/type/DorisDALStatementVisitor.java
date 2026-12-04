@@ -425,7 +425,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ShowStatus} 语法节点，构造 {@code MySQLShowStatusStatement}.
+     * 访问 {@code ShowStatus} 语法节点。本方法内可定位到 {@code MySQLShowStatusStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowStatus(final ShowStatusContext ctx) {
@@ -491,7 +491,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ShowBinlogEvents} 语法节点，构造 {@code MySQLShowBinlogEventsStatement}.
+     * 访问 {@code ShowBinlogEvents} 语法节点。本方法内可定位到 {@code MySQLShowBinlogEventsStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowBinlogEvents(final ShowBinlogEventsContext ctx) {
@@ -500,7 +500,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ShowErrors} 语法节点，构造 {@code MySQLShowErrorsStatement}.
+     * 访问 {@code ShowErrors} 语法节点。本方法内可定位到 {@code MySQLShowErrorsStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowErrors(final ShowErrorsContext ctx) {
@@ -508,7 +508,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ShowWarnings} 语法节点，构造 {@code MySQLShowWarningsStatement}.
+     * 访问 {@code ShowWarnings} 语法节点。本方法内可定位到 {@code MySQLShowWarningsStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowWarnings(final ShowWarningsContext ctx) {
@@ -516,7 +516,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ResetStatement} 语法节点，构造 {@code MySQLResetStatement}.
+     * 访问 {@code ResetStatement} 语法节点。本方法内可定位到 {@code MySQLResetStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitResetStatement(final ResetStatementContext ctx) {
@@ -528,7 +528,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ResetPersist} 语法节点，构造 {@code MySQLResetPersistStatement}、{@code IdentifierValue}.
+     * 访问 {@code ResetPersist} 语法节点。本方法内可定位到 {@code MySQLResetPersistStatement}、{@code IdentifierValue} 的构造表达式.
      */
     @Override
     public ASTNode visitResetPersist(final ResetPersistContext ctx) {
@@ -536,7 +536,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ResetOption} 语法节点，构造 {@code ResetMasterOptionSegment}、{@code ResetSlaveOptionSegment}.
+     * 访问 {@code ResetOption} 语法节点。本方法内可定位到 {@code ResetMasterOptionSegment}、{@code ResetSlaveOptionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitResetOption(final ResetOptionContext ctx) {
@@ -604,7 +604,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code CacheIndex} 语法节点，构造 {@code IdentifierValue}、{@code PartitionDefinitionSegment}.
+     * 访问 {@code CacheIndex} 语法节点。本方法内可定位到 {@code IdentifierValue}、{@code PartitionDefinitionSegment} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -621,7 +621,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code CacheTableIndexList} 语法节点，构造 {@code CacheTableIndexSegment}.
+     * 访问 {@code CacheTableIndexList} 语法节点。本方法内可定位到 {@code CacheTableIndexSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitCacheTableIndexList(final CacheTableIndexListContext ctx) {
@@ -633,7 +633,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code PartitionList} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code PartitionList} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @Override
     public ASTNode visitPartitionList(final PartitionListContext ctx) {
@@ -662,7 +662,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code Flush} 语法节点，构造 {@code MySQLFlushStatement}.
+     * 访问 {@code Flush} 语法节点。本方法内可定位到 {@code MySQLFlushStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitFlush(final FlushContext ctx) {
@@ -670,7 +670,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code TablesOption} 语法节点，构造 {@code MySQLFlushStatement}.
+     * 访问 {@code TablesOption} 语法节点。本方法内可定位到 {@code MySQLFlushStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitTablesOption(final TablesOptionContext ctx) {
@@ -686,7 +686,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code Kill} 语法节点，构造 {@code MySQLKillStatement}.
+     * 访问 {@code Kill} 语法节点。本方法内可定位到 {@code MySQLKillStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitKill(final KillContext ctx) {
@@ -700,7 +700,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code LoadIndexInfo} 语法节点，构造 {@code MySQLLoadIndexInfoStatement}.
+     * 访问 {@code LoadIndexInfo} 语法节点。本方法内可定位到 {@code MySQLLoadIndexInfoStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitLoadIndexInfo(final LoadIndexInfoContext ctx) {
@@ -708,7 +708,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code LoadTableIndexList} 语法节点，构造 {@code LoadTableIndexSegment}.
+     * 访问 {@code LoadTableIndexList} 语法节点。本方法内可定位到 {@code LoadTableIndexSegment} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -726,7 +726,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code InstallPlugin} 语法节点，构造 {@code MySQLInstallPluginStatement}.
+     * 访问 {@code InstallPlugin} 语法节点。本方法内可定位到 {@code MySQLInstallPluginStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitInstallPlugin(final InstallPluginContext ctx) {
@@ -806,7 +806,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code CloneAction} 语法节点，构造 {@code CloneActionSegment}、{@code CloneInstanceSegment}.
+     * 访问 {@code CloneAction} 语法节点。本方法内可定位到 {@code CloneActionSegment}、{@code CloneInstanceSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitCloneAction(final CloneActionContext ctx) {
@@ -855,7 +855,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code Explain} 语法节点，构造 {@code ExplainStatement}、{@code MySQLDescribeStatement}.
+     * 访问 {@code Explain} 语法节点。本方法内可定位到 {@code ExplainStatement}、{@code MySQLDescribeStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitExplain(final ExplainContext ctx) {
@@ -936,7 +936,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ShowProfile} 语法节点，构造 {@code MySQLShowProfileStatement}.
+     * 访问 {@code ShowProfile} 语法节点。本方法内可定位到 {@code MySQLShowProfileStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowProfile(final ShowProfileContext ctx) {
@@ -952,7 +952,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ShowDatabases} 语法节点，构造 {@code MySQLShowDatabasesStatement}.
+     * 访问 {@code ShowDatabases} 语法节点。本方法内可定位到 {@code MySQLShowDatabasesStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowDatabases(final ShowDatabasesContext ctx) {
@@ -995,7 +995,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ShowEvents} 语法节点，构造 {@code MySQLShowEventsStatement}.
+     * 访问 {@code ShowEvents} 语法节点。本方法内可定位到 {@code MySQLShowEventsStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowEvents(final ShowEventsContext ctx) {
@@ -1006,7 +1006,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ShowTables} 语法节点，构造 {@code MySQLShowTablesStatement}.
+     * 访问 {@code ShowTables} 语法节点。本方法内可定位到 {@code MySQLShowTablesStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowTables(final ShowTablesContext ctx) {
@@ -1017,7 +1017,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ShowTriggers} 语法节点，构造 {@code MySQLShowTriggersStatement}.
+     * 访问 {@code ShowTriggers} 语法节点。本方法内可定位到 {@code MySQLShowTriggersStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowTriggers(final ShowTriggersContext ctx) {
@@ -1036,7 +1036,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ShowTableStatus} 语法节点，构造 {@code MySQLShowTableStatusStatement}.
+     * 访问 {@code ShowTableStatus} 语法节点。本方法内可定位到 {@code MySQLShowTableStatusStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowTableStatus(final ShowTableStatusContext ctx) {
@@ -1047,7 +1047,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ShowColumns} 语法节点，构造 {@code MySQLShowColumnsStatement}.
+     * 访问 {@code ShowColumns} 语法节点。本方法内可定位到 {@code MySQLShowColumnsStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowColumns(final ShowColumnsContext ctx) {
@@ -1058,7 +1058,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ShowFilter} 语法节点，构造 {@code ShowFilterSegment}.
+     * 访问 {@code ShowFilter} 语法节点。本方法内可定位到 {@code ShowFilterSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitShowFilter(final ShowFilterContext ctx) {
@@ -1073,7 +1073,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ShowIndex} 语法节点，构造 {@code MySQLShowIndexStatement}.
+     * 访问 {@code ShowIndex} 语法节点。本方法内可定位到 {@code MySQLShowIndexStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowIndex(final ShowIndexContext ctx) {
@@ -1098,7 +1098,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ShowRelaylogEvent} 语法节点，构造 {@code MySQLShowRelayLogEventsStatement}.
+     * 访问 {@code ShowRelaylogEvent} 语法节点。本方法内可定位到 {@code MySQLShowRelayLogEventsStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowRelaylogEvent(final ShowRelaylogEventContext ctx) {
@@ -1139,7 +1139,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ShowReplicaStatus} 语法节点，构造 {@code MySQLShowReplicaStatusStatement}.
+     * 访问 {@code ShowReplicaStatus} 语法节点。本方法内可定位到 {@code MySQLShowReplicaStatusStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowReplicaStatus(final ShowReplicaStatusContext ctx) {
@@ -1147,7 +1147,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ShowSlaveStatus} 语法节点，构造 {@code MySQLShowSlaveStatusStatement}.
+     * 访问 {@code ShowSlaveStatus} 语法节点。本方法内可定位到 {@code MySQLShowSlaveStatusStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowSlaveStatus(final ShowSlaveStatusContext ctx) {
@@ -1183,7 +1183,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ShowVariables} 语法节点，构造 {@code MySQLShowVariablesStatement}.
+     * 访问 {@code ShowVariables} 语法节点。本方法内可定位到 {@code MySQLShowVariablesStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowVariables(final ShowVariablesContext ctx) {
@@ -1193,7 +1193,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ShowCharacterSet} 语法节点，构造 {@code MySQLShowCharacterSetStatement}.
+     * 访问 {@code ShowCharacterSet} 语法节点。本方法内可定位到 {@code MySQLShowCharacterSetStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowCharacterSet(final ShowCharacterSetContext ctx) {
@@ -1203,7 +1203,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ShowCollation} 语法节点，构造 {@code MySQLShowCollationStatement}.
+     * 访问 {@code ShowCollation} 语法节点。本方法内可定位到 {@code MySQLShowCollationStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowCollation(final ShowCollationContext ctx) {
@@ -1213,7 +1213,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ShowFunctionStatus} 语法节点，构造 {@code MySQLShowFunctionStatusStatement}.
+     * 访问 {@code ShowFunctionStatus} 语法节点。本方法内可定位到 {@code MySQLShowFunctionStatusStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowFunctionStatus(final ShowFunctionStatusContext ctx) {
@@ -1223,7 +1223,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code DescFunction} 语法节点，构造 {@code DorisDescFunctionStatement}、{@code FunctionNameSegment}.
+     * 访问 {@code DescFunction} 语法节点。本方法内可定位到 {@code DorisDescFunctionStatement}、{@code FunctionNameSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitDescFunction(final DescFunctionContext ctx) {
@@ -1239,7 +1239,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ShowFunctions} 语法节点，构造 {@code DorisShowFunctionsStatement}.
+     * 访问 {@code ShowFunctions} 语法节点。本方法内可定位到 {@code DorisShowFunctionsStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowFunctions(final ShowFunctionsContext ctx) {
@@ -1258,7 +1258,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ShowProcedureStatus} 语法节点，构造 {@code MySQLShowProcedureStatusStatement}.
+     * 访问 {@code ShowProcedureStatus} 语法节点。本方法内可定位到 {@code MySQLShowProcedureStatusStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowProcedureStatus(final ShowProcedureStatusContext ctx) {
@@ -1268,7 +1268,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ShowOpenTables} 语法节点，构造 {@code MySQLShowOpenTablesStatement}.
+     * 访问 {@code ShowOpenTables} 语法节点。本方法内可定位到 {@code MySQLShowOpenTablesStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowOpenTables(final ShowOpenTablesContext ctx) {
@@ -1430,7 +1430,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code UnsetVariable} 语法节点，构造 {@code UnsetVariableStatement}.
+     * 访问 {@code UnsetVariable} 语法节点。本方法内可定位到 {@code UnsetVariableStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitUnsetVariable(final UnsetVariableContext ctx) {
@@ -1456,7 +1456,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code SetCharacter} 语法节点，构造 {@code VariableSegment}、{@code SetStatement}.
+     * 访问 {@code SetCharacter} 语法节点。本方法内可定位到 {@code VariableSegment}、{@code SetStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitSetCharacter(final SetCharacterContext ctx) {
@@ -1486,7 +1486,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ShowQueryStats} 语法节点，构造 {@code DorisShowQueryStatsStatement}.
+     * 访问 {@code ShowQueryStats} 语法节点。本方法内可定位到 {@code DorisShowQueryStatsStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowQueryStats(final ShowQueryStatsContext ctx) {
@@ -1506,7 +1506,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ShowDataSkew} 语法节点，构造 {@code DorisShowDataSkewStatement}.
+     * 访问 {@code ShowDataSkew} 语法节点。本方法内可定位到 {@code DorisShowDataSkewStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowDataSkew(final ShowDataSkewContext ctx) {
@@ -1527,7 +1527,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code InstallComponent} 语法节点，构造 {@code MySQLInstallComponentStatement}.
+     * 访问 {@code InstallComponent} 语法节点。本方法内可定位到 {@code MySQLInstallComponentStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitInstallComponent(final InstallComponentContext ctx) {
@@ -1535,7 +1535,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code UninstallComponent} 语法节点，构造 {@code MySQLUninstallComponentStatement}.
+     * 访问 {@code UninstallComponent} 语法节点。本方法内可定位到 {@code MySQLUninstallComponentStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitUninstallComponent(final UninstallComponentContext ctx) {
@@ -1588,7 +1588,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code CreateRepository} 语法节点，构造 {@code DorisCreateRepositoryStatement}、{@code RepositoryNameSegment}.
+     * 访问 {@code CreateRepository} 语法节点。本方法内可定位到 {@code DorisCreateRepositoryStatement}、{@code RepositoryNameSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitCreateRepository(final CreateRepositoryContext ctx) {
@@ -1612,7 +1612,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code AlterResource} 语法节点，构造 {@code DorisAlterResourceStatement}.
+     * 访问 {@code AlterResource} 语法节点。本方法内可定位到 {@code DorisAlterResourceStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitAlterResource(final AlterResourceContext ctx) {
@@ -1627,7 +1627,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code CreateResource} 语法节点，构造 {@code DorisCreateResourceStatement}.
+     * 访问 {@code CreateResource} 语法节点。本方法内可定位到 {@code DorisCreateResourceStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitCreateResource(final CreateResourceContext ctx) {
@@ -1716,7 +1716,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code AdminCleanTrash} 语法节点，构造 {@code DorisAdminCleanTrashStatement}.
+     * 访问 {@code AdminCleanTrash} 语法节点。本方法内可定位到 {@code DorisAdminCleanTrashStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitAdminCleanTrash(final AdminCleanTrashContext ctx) {
@@ -1728,7 +1728,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code AdminRebalanceDisk} 语法节点，构造 {@code DorisAdminRebalanceDiskStatement}.
+     * 访问 {@code AdminRebalanceDisk} 语法节点。本方法内可定位到 {@code DorisAdminRebalanceDiskStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitAdminRebalanceDisk(final AdminRebalanceDiskContext ctx) {
@@ -1740,7 +1740,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code AdminCancelRebalanceDisk} 语法节点，构造 {@code DorisAdminCancelRebalanceDiskStatement}.
+     * 访问 {@code AdminCancelRebalanceDisk} 语法节点。本方法内可定位到 {@code DorisAdminCancelRebalanceDiskStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitAdminCancelRebalanceDisk(final AdminCancelRebalanceDiskContext ctx) {
@@ -1752,7 +1752,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code AdminRepair} 语法节点，构造 {@code DorisAdminRepairStatement}.
+     * 访问 {@code AdminRepair} 语法节点。本方法内可定位到 {@code DorisAdminRepairStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitAdminRepair(final AdminRepairContext ctx) {
@@ -1761,7 +1761,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code AdminCancelRepair} 语法节点，构造 {@code DorisAdminCancelRepairStatement}.
+     * 访问 {@code AdminCancelRepair} 语法节点。本方法内可定位到 {@code DorisAdminCancelRepairStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitAdminCancelRepair(final AdminCancelRepairContext ctx) {
@@ -1840,7 +1840,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code AdminCopyTablet} 语法节点，构造 {@code DorisAdminCopyTabletStatement}.
+     * 访问 {@code AdminCopyTablet} 语法节点。本方法内可定位到 {@code DorisAdminCopyTabletStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitAdminCopyTablet(final AdminCopyTabletContext ctx) {
@@ -1853,7 +1853,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code AdminCheckTablet} 语法节点，构造 {@code DorisAdminCheckTabletStatement}.
+     * 访问 {@code AdminCheckTablet} 语法节点。本方法内可定位到 {@code DorisAdminCheckTabletStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitAdminCheckTablet(final AdminCheckTabletContext ctx) {
@@ -1919,7 +1919,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code DropSqlBlockRule} 语法节点，构造 {@code DorisDropSqlBlockRuleStatement}、{@code RuleNameSegment}.
+     * 访问 {@code DropSqlBlockRule} 语法节点。本方法内可定位到 {@code DorisDropSqlBlockRuleStatement}、{@code RuleNameSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitDropSqlBlockRule(final DropSqlBlockRuleContext ctx) {
@@ -1932,7 +1932,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ShowSqlBlockRule} 语法节点，构造 {@code DorisShowSqlBlockRuleStatement}、{@code RuleNameSegment}.
+     * 访问 {@code ShowSqlBlockRule} 语法节点。本方法内可定位到 {@code DorisShowSqlBlockRuleStatement}、{@code RuleNameSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitShowSqlBlockRule(final ShowSqlBlockRuleContext ctx) {
@@ -1957,7 +1957,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ShowRoutineLoad} 语法节点，构造 {@code DorisShowRoutineLoadStatement}.
+     * 访问 {@code ShowRoutineLoad} 语法节点。本方法内可定位到 {@code DorisShowRoutineLoadStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowRoutineLoad(final ShowRoutineLoadContext ctx) {
@@ -1971,7 +1971,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ShowCreateRoutineLoad} 语法节点，构造 {@code DorisShowCreateRoutineLoadStatement}.
+     * 访问 {@code ShowCreateRoutineLoad} 语法节点。本方法内可定位到 {@code DorisShowCreateRoutineLoadStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowCreateRoutineLoad(final ShowCreateRoutineLoadContext ctx) {
@@ -1996,7 +1996,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ShowResources} 语法节点，构造 {@code DorisShowResourcesStatement}.
+     * 访问 {@code ShowResources} 语法节点。本方法内可定位到 {@code DorisShowResourcesStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowResources(final ShowResourcesContext ctx) {
@@ -2037,7 +2037,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ShowLoad} 语法节点，构造 {@code DorisShowLoadStatement}.
+     * 访问 {@code ShowLoad} 语法节点。本方法内可定位到 {@code DorisShowLoadStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowLoad(final ShowLoadContext ctx) {
@@ -2058,7 +2058,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ShowStreamLoad} 语法节点，构造 {@code DorisShowStreamLoadStatement}.
+     * 访问 {@code ShowStreamLoad} 语法节点。本方法内可定位到 {@code DorisShowStreamLoadStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowStreamLoad(final ShowStreamLoadContext ctx) {
@@ -2079,7 +2079,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code QualifiedJobName} 语法节点，构造 {@code IdentifierValue}、{@code DatabaseSegment}.
+     * 访问 {@code QualifiedJobName} 语法节点。本方法内可定位到 {@code IdentifierValue}、{@code DatabaseSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitQualifiedJobName(final QualifiedJobNameContext ctx) {
@@ -2096,7 +2096,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ShowBuildIndex} 语法节点，构造 {@code ShowBuildIndexStatement}.
+     * 访问 {@code ShowBuildIndex} 语法节点。本方法内可定位到 {@code ShowBuildIndexStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowBuildIndex(final ShowBuildIndexContext ctx) {
@@ -2118,7 +2118,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ShowAlterTable} 语法节点，构造 {@code ShowAlterTableStatement}.
+     * 访问 {@code ShowAlterTable} 语法节点。本方法内可定位到 {@code ShowAlterTableStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowAlterTable(final ShowAlterTableContext ctx) {
@@ -2264,7 +2264,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ShowSyncJob} 语法节点，构造 {@code DorisShowSyncJobStatement}.
+     * 访问 {@code ShowSyncJob} 语法节点。本方法内可定位到 {@code DorisShowSyncJobStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowSyncJob(final ShowSyncJobContext ctx) {
@@ -2287,7 +2287,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ShowData} 语法节点，构造 {@code DorisShowDataStatement}.
+     * 访问 {@code ShowData} 语法节点。本方法内可定位到 {@code DorisShowDataStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowData(final ShowDataContext ctx) {
@@ -2303,7 +2303,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ShowFile} 语法节点，构造 {@code DorisShowFileStatement}.
+     * 访问 {@code ShowFile} 语法节点。本方法内可定位到 {@code DorisShowFileStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowFile(final ShowFileContext ctx) {
@@ -2315,7 +2315,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ShowTrash} 语法节点，构造 {@code DorisShowTrashStatement}.
+     * 访问 {@code ShowTrash} 语法节点。本方法内可定位到 {@code DorisShowTrashStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowTrash(final ShowTrashContext ctx) {
@@ -2327,7 +2327,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ShowEncryptKeys} 语法节点，构造 {@code DorisShowEncryptKeysStatement}.
+     * 访问 {@code ShowEncryptKeys} 语法节点。本方法内可定位到 {@code DorisShowEncryptKeysStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowEncryptKeys(final ShowEncryptKeysContext ctx) {
@@ -2343,7 +2343,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code Backup} 语法节点，构造 {@code DorisBackupStatement}、{@code RepositoryNameSegment}.
+     * 访问 {@code Backup} 语法节点。本方法内可定位到 {@code DorisBackupStatement}、{@code RepositoryNameSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitBackup(final BackupContext ctx) {
@@ -2374,7 +2374,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code CancelBackup} 语法节点，构造 {@code DorisCancelBackupStatement}.
+     * 访问 {@code CancelBackup} 语法节点。本方法内可定位到 {@code DorisCancelBackupStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitCancelBackup(final CancelBackupContext ctx) {
@@ -2387,7 +2387,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ShowLoadWarnings} 语法节点，构造 {@code DorisShowLoadWarningsStatement}.
+     * 访问 {@code ShowLoadWarnings} 语法节点。本方法内可定位到 {@code DorisShowLoadWarningsStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowLoadWarnings(final ShowLoadWarningsContext ctx) {
@@ -2408,7 +2408,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code CancelLoadStatement} 语法节点，构造 {@code DorisCancelLoadStatement}.
+     * 访问 {@code CancelLoadStatement} 语法节点。本方法内可定位到 {@code DorisCancelLoadStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitCancelLoadStatement(final CancelLoadStatementContext ctx) {
@@ -2431,7 +2431,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ShowTransaction} 语法节点，构造 {@code DorisShowTransactionStatement}.
+     * 访问 {@code ShowTransaction} 语法节点。本方法内可定位到 {@code DorisShowTransactionStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowTransaction(final ShowTransactionContext ctx) {
@@ -2446,7 +2446,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code RecoverDatabase} 语法节点，构造 {@code DorisRecoverStatement}.
+     * 访问 {@code RecoverDatabase} 语法节点。本方法内可定位到 {@code DorisRecoverStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitRecoverDatabase(final RecoverDatabaseContext ctx) {
@@ -2462,7 +2462,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code RecoverTable} 语法节点，构造 {@code DorisRecoverStatement}.
+     * 访问 {@code RecoverTable} 语法节点。本方法内可定位到 {@code DorisRecoverStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitRecoverTable(final RecoverTableContext ctx) {
@@ -2478,7 +2478,7 @@ public final class DorisDALStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code RecoverPartition} 语法节点，构造 {@code DorisRecoverStatement}.
+     * 访问 {@code RecoverPartition} 语法节点。本方法内可定位到 {@code DorisRecoverStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitRecoverPartition(final RecoverPartitionContext ctx) {

@@ -322,7 +322,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code StringLiterals} 语法节点，构造 {@code StringLiteralValue}.
+     * 访问 {@code StringLiterals} 语法节点。本方法内可定位到 {@code StringLiteralValue} 的构造表达式.
      */
     @Override
     public final ASTNode visitStringLiterals(final StringLiteralsContext ctx) {
@@ -392,7 +392,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code RegularIdentifier} 语法节点，构造 {@code IdentifierValue}.
+     * 访问 {@code RegularIdentifier} 语法节点。本方法内可定位到 {@code IdentifierValue} 的构造表达式.
      */
     @Override
     public final ASTNode visitRegularIdentifier(final RegularIdentifierContext ctx) {
@@ -425,7 +425,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code TableName} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     * 访问 {@code TableName} 语法节点。本方法内可定位到 {@code SimpleTableSegment}、{@code TableNameSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitTableName(final TableNameContext ctx) {
@@ -457,7 +457,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code ColumnName} 语法节点，构造 {@code ColumnSegment}、{@code OwnerSegment}.
+     * 访问 {@code ColumnName} 语法节点。本方法内可定位到 {@code ColumnSegment}、{@code OwnerSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitColumnName(final ColumnNameContext ctx) {
@@ -505,7 +505,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code TableNames} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code TableNames} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @Override
     public final ASTNode visitTableNames(final TableNamesContext ctx) {
@@ -517,7 +517,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code ColumnNames} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code ColumnNames} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @Override
     public final ASTNode visitColumnNames(final ColumnNamesContext ctx) {
@@ -529,7 +529,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code ColumnNamesWithSort} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code ColumnNamesWithSort} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @Override
     public ASTNode visitColumnNamesWithSort(final ColumnNamesWithSortContext ctx) {
@@ -541,7 +541,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code Expr} 语法节点，构造 {@code ParenthesesSegment}、{@code BinaryOperationExpression}.
+     * 访问 {@code Expr} 语法节点。本方法内可定位到 {@code ParenthesesSegment}、{@code BinaryOperationExpression} 的构造表达式.
      */
     @Override
     public final ASTNode visitExpr(final ExprContext ctx) {
@@ -589,7 +589,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code BooleanPrimary} 语法节点，构造 {@code LiteralExpressionSegment}、{@code BinaryOperationExpression}.
+     * 访问 {@code BooleanPrimary} 语法节点。本方法内可定位到 {@code LiteralExpressionSegment}、{@code BinaryOperationExpression} 的构造表达式.
      */
     @Override
     public final ASTNode visitBooleanPrimary(final BooleanPrimaryContext ctx) {
@@ -713,7 +713,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code BitExpr} 语法节点，构造 {@code BinaryOperationExpression}.
+     * 访问 {@code BitExpr} 语法节点。本方法内可定位到 {@code BinaryOperationExpression} 的构造表达式.
      */
     @Override
     public final ASTNode visitBitExpr(final BitExprContext ctx) {
@@ -761,7 +761,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code SimpleExpr} 语法节点，构造 {@code SubquerySegment}、{@code ParameterMarkerExpressionSegment}.
+     * 访问 {@code SimpleExpr} 语法节点。本方法内可定位到 {@code SubquerySegment}、{@code ParameterMarkerExpressionSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitSimpleExpr(final SimpleExprContext ctx) {
@@ -811,7 +811,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code RemainSimpleExpr} 语法节点，构造 {@code CommonExpressionSegment}.
+     * 访问 {@code RemainSimpleExpr} 语法节点。本方法内可定位到 {@code CommonExpressionSegment} 的构造表达式.
      *
      * @param ctx 当前语法规则的解析上下文
      * @return {@code ASTNode} 类型的结果
@@ -831,7 +831,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code CaseExpression} 语法节点，构造 {@code CaseWhenExpression}.
+     * 访问 {@code CaseExpression} 语法节点。本方法内可定位到 {@code CaseWhenExpression} 的构造表达式.
      */
     @Override
     public ASTNode visitCaseExpression(final CaseExpressionContext ctx) {
@@ -864,7 +864,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code AggregationFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code AggregationFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitAggregationFunction(final AggregationFunctionContext ctx) {
@@ -933,7 +933,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code SpecialFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code SpecialFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitSpecialFunction(final SpecialFunctionContext ctx) {
@@ -983,7 +983,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code VectorSearchFunction} 语法节点，构造 {@code FunctionSegment}、{@code LiteralExpressionSegment}.
+     * 访问 {@code VectorSearchFunction} 语法节点。本方法内可定位到 {@code FunctionSegment}、{@code LiteralExpressionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitVectorSearchFunction(final VectorSearchFunctionContext ctx) {
@@ -1020,7 +1020,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code FreetextTableFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code FreetextTableFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitFreetextTableFunction(final FreetextTableFunctionContext ctx) {
@@ -1032,7 +1032,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code AiFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code AiFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAiFunction(final AiFunctionContext ctx) {
@@ -1043,7 +1043,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code AiGenerateEmbeddingsFunction} 语法节点，构造 {@code FunctionSegment}、{@code LiteralExpressionSegment}.
+     * 访问 {@code AiGenerateEmbeddingsFunction} 语法节点。本方法内可定位到 {@code FunctionSegment}、{@code LiteralExpressionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAiGenerateEmbeddingsFunction(final AiGenerateEmbeddingsFunctionContext ctx) {
@@ -1065,7 +1065,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code XmlMethodCall} 语法节点，构造 {@code FunctionSegment}、{@code OwnerSegment}.
+     * 访问 {@code XmlMethodCall} 语法节点。本方法内可定位到 {@code FunctionSegment}、{@code OwnerSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitXmlMethodCall(final XmlMethodCallContext ctx) {
@@ -1114,7 +1114,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code TrimFunction} 语法节点，构造 {@code FunctionSegment}、{@code LiteralExpressionSegment}.
+     * 访问 {@code TrimFunction} 语法节点。本方法内可定位到 {@code FunctionSegment}、{@code LiteralExpressionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitTrimFunction(final TrimFunctionContext ctx) {
@@ -1138,7 +1138,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code GraphFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code GraphFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitGraphFunction(final GraphFunctionContext ctx) {
@@ -1165,7 +1165,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code ConversionFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code ConversionFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitConversionFunction(final ConversionFunctionContext ctx) {
@@ -1185,7 +1185,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code ParseFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code ParseFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitParseFunction(final ParseFunctionContext ctx) {
@@ -1199,7 +1199,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code TryParseFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code TryParseFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitTryParseFunction(final TryParseFunctionContext ctx) {
@@ -1213,7 +1213,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code WindowFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code WindowFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitWindowFunction(final WindowFunctionContext ctx) {
@@ -1264,7 +1264,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code JsonFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code JsonFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitJsonFunction(final JsonFunctionContext ctx) {
@@ -1278,7 +1278,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code JsonArrayFunction} 语法节点，构造 {@code LiteralExpressionSegment}.
+     * 访问 {@code JsonArrayFunction} 语法节点。本方法内可定位到 {@code LiteralExpressionSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitJsonArrayFunction(final JsonArrayFunctionContext ctx) {
@@ -1290,7 +1290,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code JsonObjectFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code JsonObjectFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitJsonObjectFunction(final JsonObjectFunctionContext ctx) {
@@ -1315,7 +1315,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code JsonKeyValue} 语法节点，构造 {@code KeyValueSegment}.
+     * 访问 {@code JsonKeyValue} 语法节点。本方法内可定位到 {@code KeyValueSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitJsonKeyValue(final JsonKeyValueContext ctx) {
@@ -1328,7 +1328,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code CastFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code CastFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitCastFunction(final CastFunctionContext ctx) {
@@ -1347,7 +1347,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code ConvertFunction} 语法节点，构造 {@code FunctionSegment}、{@code LiteralExpressionSegment}.
+     * 访问 {@code ConvertFunction} 语法节点。本方法内可定位到 {@code FunctionSegment}、{@code LiteralExpressionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitConvertFunction(final ConvertFunctionContext ctx) {
@@ -1362,7 +1362,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code CharFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code CharFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitCharFunction(final CharFunctionContext ctx) {
@@ -1384,7 +1384,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code OpenRowSetFunction} 语法节点，构造 {@code LiteralExpressionSegment}.
+     * 访问 {@code OpenRowSetFunction} 语法节点。本方法内可定位到 {@code LiteralExpressionSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitOpenRowSetFunction(final OpenRowSetFunctionContext ctx) {
@@ -1404,7 +1404,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code OpenDatasourceFunction} 语法节点，构造 {@code FunctionSegment}、{@code LiteralExpressionSegment}.
+     * 访问 {@code OpenDatasourceFunction} 语法节点。本方法内可定位到 {@code FunctionSegment}、{@code LiteralExpressionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitOpenDatasourceFunction(final OpenDatasourceFunctionContext ctx) {
@@ -1435,7 +1435,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code OrderByItem} 语法节点，构造 {@code ColumnOrderByItemSegment}、{@code IndexOrderByItemSegment}.
+     * 访问 {@code OrderByItem} 语法节点。本方法内可定位到 {@code ColumnOrderByItemSegment}、{@code IndexOrderByItemSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitOrderByItem(final OrderByItemContext ctx) {
@@ -1453,7 +1453,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code DataType} 语法节点，构造 {@code DataTypeSegment}.
+     * 访问 {@code DataType} 语法节点。本方法内可定位到 {@code DataTypeSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitDataType(final DataTypeContext ctx) {
@@ -1469,7 +1469,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code DataTypeLength} 语法节点，构造 {@code DataTypeLengthSegment}.
+     * 访问 {@code DataTypeLength} 语法节点。本方法内可定位到 {@code DataTypeLengthSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitDataTypeLength(final DataTypeLengthContext ctx) {
@@ -1488,7 +1488,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code ViewName} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     * 访问 {@code ViewName} 语法节点。本方法内可定位到 {@code SimpleTableSegment}、{@code TableNameSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitViewName(final ViewNameContext ctx) {
@@ -1521,7 +1521,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code SelectClause} 语法节点，构造 {@code WithSegment}.
+     * 解析 SELECT 投影及各个可选子句，最后组装 SelectStatement。遇到带 CTE 集合的 WITH 子句时才创建 WithSegment.
      */
     @Override
     public ASTNode visitSelectClause(final SelectClauseContext ctx) {
@@ -1657,7 +1657,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code Projections} 语法节点，构造 {@code ProjectionsSegment}.
+     * 访问 {@code Projections} 语法节点。本方法内可定位到 {@code ProjectionsSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitProjections(final ProjectionsContext ctx) {
@@ -1713,7 +1713,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code GroupByClause} 语法节点，构造 {@code GroupBySegment}.
+     * 访问 {@code GroupByClause} 语法节点。本方法内可定位到 {@code GroupBySegment} 的构造表达式.
      */
     @Override
     public ASTNode visitGroupByClause(final GroupByClauseContext ctx) {
@@ -1930,7 +1930,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code PredictFunction} 语法节点，构造 {@code FunctionSegment}、{@code LiteralExpressionSegment}.
+     * 访问 {@code PredictFunction} 语法节点。本方法内可定位到 {@code FunctionSegment}、{@code LiteralExpressionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitPredictFunction(final PredictFunctionContext ctx) {
@@ -1951,7 +1951,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code WithTableHint} 语法节点，构造 {@code WithTableHintSegment}、{@code TableHintLimitedSegment}.
+     * 访问 {@code WithTableHint} 语法节点。本方法内可定位到 {@code WithTableHintSegment}、{@code TableHintLimitedSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitWithTableHint(final WithTableHintContext ctx) {
@@ -2007,7 +2007,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code Exec} 语法节点，构造 {@code ExecSegment}.
+     * 访问 {@code Exec} 语法节点。本方法内可定位到 {@code ExecSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitExec(final ExecContext ctx) {
@@ -2026,7 +2026,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code ProcedureName} 语法节点，构造 {@code FunctionNameSegment}、{@code OwnerSegment}.
+     * 访问 {@code ProcedureName} 语法节点。本方法内可定位到 {@code FunctionNameSegment}、{@code OwnerSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitProcedureName(final ProcedureNameContext ctx) {
@@ -2038,7 +2038,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code OutputClause} 语法节点，构造 {@code OutputSegment}、{@code ProjectionsSegment}.
+     * 访问 {@code OutputClause} 语法节点。本方法内可定位到 {@code OutputSegment}、{@code ProjectionsSegment} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -2306,7 +2306,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code SetAssignmentsClause} 语法节点，构造 {@code SetAssignmentSegment}.
+     * 访问 {@code SetAssignmentsClause} 语法节点。本方法内可定位到 {@code SetAssignmentSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitSetAssignmentsClause(final SetAssignmentsClauseContext ctx) {
@@ -2318,7 +2318,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code AssignmentValues} 语法节点，构造 {@code InsertValuesSegment}.
+     * 访问 {@code AssignmentValues} 语法节点。本方法内可定位到 {@code InsertValuesSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAssignmentValues(final AssignmentValuesContext ctx) {
@@ -2342,7 +2342,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code AssignmentValue} 语法节点，构造 {@code CommonExpressionSegment}.
+     * 访问 {@code AssignmentValue} 语法节点。本方法内可定位到 {@code CommonExpressionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAssignmentValue(final AssignmentValueContext ctx) {
@@ -2379,7 +2379,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code SingleTableClause} 语法节点，构造 {@code FunctionTableSegment}.
+     * 访问 {@code SingleTableClause} 语法节点。本方法内可定位到 {@code FunctionTableSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitSingleTableClause(final SingleTableClauseContext ctx) {
@@ -2435,7 +2435,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code Projection} 语法节点，构造 {@code ShorthandProjectionSegment}、{@code IdentifierValue}.
+     * 访问 {@code Projection} 语法节点。本方法内可定位到 {@code ShorthandProjectionSegment}、{@code IdentifierValue} 的构造表达式.
      */
     @Override
     public ASTNode visitProjection(final ProjectionContext ctx) {
@@ -2460,7 +2460,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code Top} 语法节点，构造 {@code NumberLiteralRowNumberValueSegment}、{@code TopProjectionSegment}.
+     * 访问 {@code Top} 语法节点。本方法内可定位到 {@code NumberLiteralRowNumberValueSegment}、{@code TopProjectionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitTop(final TopContext ctx) {
@@ -2478,7 +2478,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code Alias} 语法节点，构造 {@code AliasSegment}、{@code IdentifierValue}.
+     * 访问 {@code Alias} 语法节点。本方法内可定位到 {@code AliasSegment}、{@code IdentifierValue} 的构造表达式.
      */
     @Override
     public ASTNode visitAlias(final AliasContext ctx) {
@@ -2608,7 +2608,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code TableFactor} 语法节点，构造 {@code SubquerySegment}、{@code SubqueryTableSegment}.
+     * 访问 {@code TableFactor} 语法节点。本方法内可定位到 {@code SubquerySegment}、{@code SubqueryTableSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitTableFactor(final TableFactorContext ctx) {
@@ -2663,7 +2663,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code PivotTable} 语法节点，构造 {@code FunctionTableSegment}.
+     * 访问 {@code PivotTable} 语法节点。本方法内可定位到 {@code FunctionTableSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitPivotTable(final PivotTableContext ctx) {
@@ -2676,7 +2676,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code PivotClause} 语法节点，构造 {@code FunctionSegment}、{@code LiteralExpressionSegment}.
+     * 访问 {@code PivotClause} 语法节点。本方法内可定位到 {@code FunctionSegment}、{@code LiteralExpressionSegment} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -2714,7 +2714,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code PivotValueList} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code PivotValueList} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @Override
     public ASTNode visitPivotValueList(final PivotValueListContext ctx) {
@@ -2726,7 +2726,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code PivotValue} 语法节点，构造 {@code LiteralExpressionSegment}.
+     * 访问 {@code PivotValue} 语法节点。本方法内可定位到 {@code LiteralExpressionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitPivotValue(final PivotValueContext ctx) {
@@ -2737,7 +2737,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code JoinedTable} 语法节点，构造 {@code JoinTableSegment}.
+     * 访问 {@code JoinedTable} 语法节点。本方法内可定位到 {@code JoinTableSegment} 的构造表达式.
      *
      * @param ctx 当前语法规则的解析上下文
      * @param tableSegment 表片段
@@ -2826,7 +2826,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code UpdateStatistics} 语法节点，构造 {@code SQLServerUpdateStatisticsStatement}.
+     * 访问 {@code UpdateStatistics} 语法节点。本方法内可定位到 {@code SQLServerUpdateStatisticsStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitUpdateStatistics(final UpdateStatisticsContext ctx) {
@@ -2842,7 +2842,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code StatisticsWithClause} 语法节点，构造 {@code StatisticsStrategySegment}.
+     * 访问 {@code StatisticsWithClause} 语法节点。本方法内可定位到 {@code StatisticsStrategySegment} 的构造表达式.
      */
     @Override
     public ASTNode visitStatisticsWithClause(final StatisticsWithClauseContext ctx) {
@@ -2857,7 +2857,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code SampleOption} 语法节点，构造 {@code SampleOptionSegment}.
+     * 访问 {@code SampleOption} 语法节点。本方法内可定位到 {@code SampleOptionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitSampleOption(final SampleOptionContext ctx) {
@@ -2892,7 +2892,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code StatisticsOptions} 语法节点，构造 {@code StatisticsOptionSegment}.
+     * 访问 {@code StatisticsOptions} 语法节点。本方法内可定位到 {@code StatisticsOptionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitStatisticsOptions(final StatisticsOptionsContext ctx) {
@@ -2922,7 +2922,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code Merge} 语法节点，构造 {@code ExpressionWithParamsSegment}.
+     * 访问 {@code Merge} 语法节点。本方法内可定位到 {@code ExpressionWithParamsSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitMerge(final MergeContext ctx) {
@@ -2963,7 +2963,7 @@ public abstract class SQLServerStatementVisitor extends SQLServerStatementBaseVi
     }
     
     /**
-     * 访问 {@code MergeWhenClause} 语法节点，构造 {@code MergeWhenAndThenSegment}.
+     * 访问 {@code MergeWhenClause} 语法节点。本方法内可定位到 {@code MergeWhenAndThenSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitMergeWhenClause(final MergeWhenClauseContext ctx) {

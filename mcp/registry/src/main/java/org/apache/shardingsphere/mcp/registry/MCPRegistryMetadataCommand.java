@@ -75,7 +75,7 @@ public final class MCPRegistryMetadataCommand {
     }
     
     /**
-     * 在处理过程中构造 {@link JsonTypeReference}。
+     * 可在本方法内定位到 {@link JsonTypeReference} 的构造表达式.
      * Execute metadata preparation or validation.
      *
      * @param args 调用参数 (command arguments)

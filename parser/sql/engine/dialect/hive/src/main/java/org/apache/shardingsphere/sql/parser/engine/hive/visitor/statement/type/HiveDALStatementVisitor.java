@@ -88,7 +88,7 @@ public final class HiveDALStatementVisitor extends HiveStatementVisitor implemen
     }
     
     /**
-     * 访问 {@code Use} 语法节点，构造 {@code IdentifierValue}、{@code MySQLUseStatement}.
+     * 访问 {@code Use} 语法节点。本方法内可定位到 {@code IdentifierValue}、{@code MySQLUseStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitUse(final UseContext ctx) {
@@ -105,7 +105,7 @@ public final class HiveDALStatementVisitor extends HiveStatementVisitor implemen
     }
     
     /**
-     * 访问 {@code ShowDatabases} 语法节点，构造 {@code ShowFilterSegment}、{@code MySQLShowDatabasesStatement}.
+     * 访问 {@code ShowDatabases} 语法节点。本方法内可定位到 {@code ShowFilterSegment}、{@code MySQLShowDatabasesStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowDatabases(final ShowDatabasesContext ctx) {
@@ -137,7 +137,7 @@ public final class HiveDALStatementVisitor extends HiveStatementVisitor implemen
     }
     
     /**
-     * 访问 {@code ShowTables} 语法节点，构造 {@code FromDatabaseSegment}、{@code ShowLikeSegment}.
+     * 访问 {@code ShowTables} 语法节点。本方法内可定位到 {@code FromDatabaseSegment}、{@code ShowLikeSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitShowTables(final ShowTablesContext ctx) {
@@ -207,7 +207,7 @@ public final class HiveDALStatementVisitor extends HiveStatementVisitor implemen
     }
     
     /**
-     * 访问 {@code ShowIndex} 语法节点，构造 {@code MySQLShowIndexStatement}.
+     * 访问 {@code ShowIndex} 语法节点。本方法内可定位到 {@code MySQLShowIndexStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowIndex(final ShowIndexContext ctx) {
@@ -233,7 +233,7 @@ public final class HiveDALStatementVisitor extends HiveStatementVisitor implemen
     }
     
     /**
-     * 访问 {@code ShowColumns} 语法节点，构造 {@code ShowFilterSegment}、{@code MySQLShowColumnsStatement}.
+     * 访问 {@code ShowColumns} 语法节点。本方法内可定位到 {@code ShowFilterSegment}、{@code MySQLShowColumnsStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowColumns(final ShowColumnsContext ctx) {
@@ -318,7 +318,7 @@ public final class HiveDALStatementVisitor extends HiveStatementVisitor implemen
     }
     
     /**
-     * 访问 {@code DescribeTable} 语法节点，构造 {@code MySQLDescribeStatement}.
+     * 访问 {@code DescribeTable} 语法节点。本方法内可定位到 {@code MySQLDescribeStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitDescribeTable(final DescribeTableContext ctx) {

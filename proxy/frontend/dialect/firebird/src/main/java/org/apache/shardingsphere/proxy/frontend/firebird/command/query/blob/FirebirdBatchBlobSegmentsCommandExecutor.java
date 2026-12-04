@@ -44,7 +44,7 @@ public final class FirebirdBatchBlobSegmentsCommandExecutor implements CommandEx
     private final ConnectionSession connectionSession;
     
     /**
-     * 在处理过程中构造 {@link FirebirdGenericResponsePacket}.
+     * 可在本方法内定位到 {@link FirebirdGenericResponsePacket} 的构造表达式.
      *
      * @see CommandExecutor#execute
      */

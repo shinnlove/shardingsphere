@@ -289,7 +289,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     private final Collection<ParameterMarkerSegment> parameterMarkerSegments = new LinkedList<>();
     
     /**
-     * 访问 {@code ParameterMarker} 语法节点，构造 {@code ParameterMarkerValue}、{@code NumberLiteralValue}.
+     * 访问 {@code ParameterMarker} 语法节点。本方法内可定位到 {@code ParameterMarkerValue}、{@code NumberLiteralValue} 的构造表达式.
      */
     @Override
     public final ASTNode visitParameterMarker(final ParameterMarkerContext ctx) {
@@ -459,7 +459,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code TableName} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     * 访问 {@code TableName} 语法节点。本方法内可定位到 {@code SimpleTableSegment}、{@code TableNameSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitTableName(final TableNameContext ctx) {
@@ -472,7 +472,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code ColumnName} 语法节点，构造 {@code ColumnSegment}.
+     * 访问 {@code ColumnName} 语法节点。本方法内可定位到 {@code ColumnSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitColumnName(final ColumnNameContext ctx) {
@@ -502,7 +502,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code TableNames} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code TableNames} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @Override
     public final ASTNode visitTableNames(final TableNamesContext ctx) {
@@ -514,7 +514,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code ColumnNames} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code ColumnNames} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @Override
     public final ASTNode visitColumnNames(final ColumnNamesContext ctx) {
@@ -741,7 +741,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code CExpr} 语法节点，构造 {@code ParameterMarkerExpressionSegment}、{@code CommonExpressionSegment}.
+     * 访问 {@code CExpr} 语法节点。本方法内可定位到 {@code ParameterMarkerExpressionSegment}、{@code CommonExpressionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitCExpr(final CExprContext ctx) {
@@ -818,7 +818,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code ExplicitRow} 语法节点，构造 {@code RowExpression}.
+     * 访问 {@code ExplicitRow} 语法节点。本方法内可定位到 {@code RowExpression} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -860,7 +860,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code CaseExpr} 语法节点，构造 {@code CaseWhenExpression}.
+     * 访问 {@code CaseExpr} 语法节点。本方法内可定位到 {@code CaseWhenExpression} 的构造表达式.
      */
     @Override
     public ASTNode visitCaseExpr(final CaseExprContext ctx) {
@@ -876,7 +876,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code FuncExpr} 语法节点，构造 {@code CommonExpressionSegment}.
+     * 访问 {@code FuncExpr} 语法节点。本方法内可定位到 {@code CommonExpressionSegment} 的构造表达式.
      */
     @Override
     @HighFrequencyInvocation
@@ -1006,7 +1006,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code OverClause} 语法节点，构造 {@code WindowItemSegment}.
+     * 访问 {@code OverClause} 语法节点。本方法内可定位到 {@code WindowItemSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitOverClause(final OverClauseContext ctx) {
@@ -1019,7 +1019,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code FunctionExprCommonSubexpr} 语法节点，构造 {@code TypeCastExpression}、{@code FunctionSegment}.
+     * 访问 {@code FunctionExprCommonSubexpr} 语法节点。本方法内可定位到 {@code TypeCastExpression}、{@code FunctionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitFunctionExprCommonSubexpr(final FunctionExprCommonSubexprContext ctx) {
@@ -1177,7 +1177,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code AexprConst} 语法节点，构造 {@code BooleanLiteralValue}、{@code NullLiteralValue}.
+     * 访问 {@code AexprConst} 语法节点。本方法内可定位到 {@code BooleanLiteralValue}、{@code NullLiteralValue} 的构造表达式.
      */
     @Override
     public ASTNode visitAexprConst(final AexprConstContext ctx) {
@@ -1253,7 +1253,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code Columnref} 语法节点，构造 {@code CommonExpressionSegment}、{@code ColumnSegment}.
+     * 访问 {@code Columnref} 语法节点。本方法内可定位到 {@code CommonExpressionSegment}、{@code ColumnSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitColumnref(final ColumnrefContext ctx) {
@@ -1338,7 +1338,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code ExprList} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code ExprList} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @Override
     public ASTNode visitExprList(final ExprListContext ctx) {
@@ -1364,7 +1364,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code BExpr} 语法节点，构造 {@code TypeCastExpression}、{@code UnaryOperationExpression}.
+     * 访问 {@code BExpr} 语法节点。本方法内可定位到 {@code TypeCastExpression}、{@code UnaryOperationExpression} 的构造表达式.
      */
     @Override
     public ASTNode visitBExpr(final BExprContext ctx) {
@@ -1441,7 +1441,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code DataTypeName} 语法节点，构造 {@code KeywordValue}.
+     * 访问 {@code DataTypeName} 语法节点。本方法内可定位到 {@code KeywordValue} 的构造表达式.
      */
     @Override
     public final ASTNode visitDataTypeName(final DataTypeNameContext ctx) {
@@ -1451,7 +1451,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code SortClause} 语法节点，构造 {@code OrderBySegment}.
+     * 访问 {@code SortClause} 语法节点。本方法内可定位到 {@code OrderBySegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitSortClause(final SortClauseContext ctx) {
@@ -1460,7 +1460,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code Sortby} 语法节点，构造 {@code ColumnOrderByItemSegment}、{@code IndexOrderByItemSegment}.
+     * 访问 {@code Sortby} 语法节点。本方法内可定位到 {@code ColumnOrderByItemSegment}、{@code IndexOrderByItemSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitSortby(final SortbyContext ctx) {
@@ -1500,7 +1500,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code DataType} 语法节点，构造 {@code DataTypeSegment}.
+     * 访问 {@code DataType} 语法节点。本方法内可定位到 {@code DataTypeSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitDataType(final DataTypeContext ctx) {
@@ -1515,7 +1515,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code DataTypeLength} 语法节点，构造 {@code DataTypeLengthSegment}.
+     * 访问 {@code DataTypeLength} 语法节点。本方法内可定位到 {@code DataTypeLengthSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitDataTypeLength(final DataTypeLengthContext ctx) {
@@ -1562,7 +1562,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code OptOnConflict} 语法节点，构造 {@code OnDuplicateKeyColumnsSegment}.
+     * 访问 {@code OptOnConflict} 语法节点。本方法内可定位到 {@code OnDuplicateKeyColumnsSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitOptOnConflict(final OptOnConflictContext ctx) {
@@ -1608,7 +1608,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code InsertTarget} 语法节点，构造 {@code AliasSegment}.
+     * 访问 {@code InsertTarget} 语法节点。本方法内可定位到 {@code AliasSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitInsertTarget(final InsertTargetContext ctx) {
@@ -1621,7 +1621,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code QualifiedNameList} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code QualifiedNameList} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -1637,7 +1637,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code QualifiedName} 语法节点，构造 {@code TableNameSegment}、{@code OwnerSegment}.
+     * 访问 {@code QualifiedName} 语法节点。本方法内可定位到 {@code TableNameSegment}、{@code OwnerSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitQualifiedName(final QualifiedNameContext ctx) {
@@ -1659,7 +1659,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code InsertRest} 语法节点，构造 {@code InsertColumnsSegment}、{@code SubquerySegment}.
+     * 访问 {@code InsertRest} 语法节点。本方法内可定位到 {@code InsertColumnsSegment}、{@code SubquerySegment} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -1687,7 +1687,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code InsertColumnList} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code InsertColumnList} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -1701,7 +1701,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code InsertColumnItem} 语法节点，构造 {@code ColumnSegment}、{@code OwnerSegment}.
+     * 访问 {@code InsertColumnItem} 语法节点。本方法内可定位到 {@code ColumnSegment}、{@code OwnerSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitInsertColumnItem(final InsertColumnItemContext ctx) {
@@ -1774,7 +1774,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code SetClause} 语法节点，构造 {@code ColumnAssignmentSegment}.
+     * 访问 {@code SetClause} 语法节点。本方法内可定位到 {@code ColumnAssignmentSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitSetClause(final SetClauseContext ctx) {
@@ -1802,7 +1802,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code SetClauseValue} 语法节点，构造 {@code RowExpression}.
+     * 访问 {@code SetClauseValue} 语法节点。本方法内可定位到 {@code RowExpression} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -1816,7 +1816,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code SetTarget} 语法节点，构造 {@code ColumnSegment}.
+     * 访问 {@code SetTarget} 语法节点。本方法内可定位到 {@code ColumnSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitSetTarget(final SetTargetContext ctx) {
@@ -1854,7 +1854,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code RelationExprOptAlias} 语法节点，构造 {@code AliasSegment}.
+     * 访问 {@code RelationExprOptAlias} 语法节点。本方法内可定位到 {@code AliasSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitRelationExprOptAlias(final RelationExprOptAliasContext ctx) {
@@ -1946,7 +1946,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code WhereOrCurrentClause} 语法节点，构造 {@code WhereSegment}、{@code CommonExpressionSegment}.
+     * 访问 {@code WhereOrCurrentClause} 语法节点。本方法内可定位到 {@code WhereSegment}、{@code CommonExpressionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitWhereOrCurrentClause(final WhereOrCurrentClauseContext ctx) {
@@ -1960,7 +1960,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code ReturningClause} 语法节点，构造 {@code ReturningSegment}、{@code AliasSegment}.
+     * 访问 {@code ReturningClause} 语法节点。本方法内可定位到 {@code ReturningSegment}、{@code AliasSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitReturningClause(final ReturningClauseContext ctx) {
@@ -1977,7 +1977,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code Merge} 语法节点，构造 {@code ExpressionWithParamsSegment}.
+     * 访问 {@code Merge} 语法节点。本方法内可定位到 {@code ExpressionWithParamsSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitMerge(final MergeContext ctx) {
@@ -2002,7 +2002,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code MergeWhenClause} 语法节点，构造 {@code MergeWhenAndThenSegment}.
+     * 访问 {@code MergeWhenClause} 语法节点。本方法内可定位到 {@code MergeWhenAndThenSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitMergeWhenClause(final MergeWhenClauseContext ctx) {
@@ -2069,7 +2069,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code WithClause} 语法节点，构造 {@code WithSegment}.
+     * 访问 {@code WithClause} 语法节点。本方法内可定位到 {@code WithSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitWithClause(final WithClauseContext ctx) {
@@ -2081,7 +2081,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code CommonTableExpr} 语法节点，构造 {@code SubquerySegment}、{@code CommonTableExpressionSegment}.
+     * 访问 {@code CommonTableExpr} 语法节点。本方法内可定位到 {@code SubquerySegment}、{@code CommonTableExpressionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitCommonTableExpr(final CommonTableExprContext ctx) {
@@ -2150,7 +2150,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code SelectClauseN} 语法节点，构造 {@code CombineSegment}.
+     * 访问 {@code SelectClauseN} 语法节点。本方法内可定位到 {@code CombineSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitSelectClauseN(final SelectClauseNContext ctx) {
@@ -2195,7 +2195,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code SimpleSelect} 语法节点，构造 {@code ProjectionsSegment}、{@code ShorthandProjectionSegment}.
+     * 访问 {@code SimpleSelect} 语法节点。本方法内可定位到 {@code ProjectionsSegment}、{@code ShorthandProjectionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitSimpleSelect(final SimpleSelectContext ctx) {
@@ -2357,7 +2357,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code GroupClause} 语法节点，构造 {@code GroupBySegment}.
+     * 访问 {@code GroupClause} 语法节点。本方法内可定位到 {@code GroupBySegment} 的构造表达式.
      */
     @Override
     public ASTNode visitGroupClause(final GroupClauseContext ctx) {
@@ -2395,7 +2395,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code GroupByItem} 语法节点，构造 {@code ColumnOrderByItemSegment}、{@code IndexOrderByItemSegment}.
+     * 访问 {@code GroupByItem} 语法节点。本方法内可定位到 {@code ColumnOrderByItemSegment}、{@code IndexOrderByItemSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitGroupByItem(final GroupByItemContext ctx) {
@@ -2450,7 +2450,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code TargetList} 语法节点，构造 {@code ProjectionsSegment}.
+     * 访问 {@code TargetList} 语法节点。本方法内可定位到 {@code ProjectionsSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitTargetList(final TargetListContext ctx) {
@@ -2465,7 +2465,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code TargetEl} 语法节点，构造 {@code AliasSegment}.
+     * 访问 {@code TargetEl} 语法节点。本方法内可定位到 {@code AliasSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitTargetEl(final TargetElContext ctx) {
@@ -2579,7 +2579,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code FromList} 语法节点，构造 {@code JoinTableSegment}.
+     * 访问 {@code FromList} 语法节点。本方法内可定位到 {@code JoinTableSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitFromList(final FromListContext ctx) {
@@ -2596,7 +2596,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code TableReference} 语法节点，构造 {@code FunctionTableSegment}.
+     * 访问 {@code TableReference} 语法节点。本方法内可定位到 {@code FunctionTableSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitTableReference(final TableReferenceContext ctx) {
@@ -2758,7 +2758,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code JsonTablePath} 语法节点，构造 {@code LiteralExpressionSegment}.
+     * 访问 {@code JsonTablePath} 语法节点。本方法内可定位到 {@code LiteralExpressionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitJsonTablePath(final JsonTablePathContext ctx) {
@@ -2772,7 +2772,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code XmlTable} 语法节点，构造 {@code XmlTableOptionsSegment}、{@code XmlTableFunctionSegment}.
+     * 访问 {@code XmlTable} 语法节点。本方法内可定位到 {@code XmlTableOptionsSegment}、{@code XmlTableFunctionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitXmlTable(final XmlTableContext ctx) {
@@ -2844,7 +2844,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code FuncApplication} 语法节点，构造 {@code FunctionSegment}、{@code OwnerSegment}.
+     * 访问 {@code FuncApplication} 语法节点。本方法内可定位到 {@code FunctionSegment}、{@code OwnerSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitFuncApplication(final FuncApplicationContext ctx) {
@@ -2932,7 +2932,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code JoinQual} 语法节点，构造 {@code AliasSegment}.
+     * 访问 {@code JoinQual} 语法节点。本方法内可定位到 {@code AliasSegment} 的构造表达式.
      *
      * @param ctx 当前语法规则的解析上下文
      * @param joinTableSource join table source
@@ -2968,7 +2968,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code AliasClause} 语法节点，构造 {@code AliasSegment}.
+     * 访问 {@code AliasClause} 语法节点。本方法内可定位到 {@code AliasSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAliasClause(final AliasClauseContext ctx) {
@@ -3157,7 +3157,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code ExecuteStmt} 语法节点，构造 {@code ExecuteStatement}.
+     * 访问 {@code ExecuteStmt} 语法节点。本方法内可定位到 {@code ExecuteStatement} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -3183,7 +3183,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code AnyName} 语法节点，构造 {@code CollectionValue}、{@code NameSegment}.
+     * 访问 {@code AnyName} 语法节点。本方法内可定位到 {@code CollectionValue}、{@code NameSegment} 的构造表达式.
      */
     @Override
     @SuppressWarnings("unchecked")
@@ -3197,7 +3197,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
     }
     
     /**
-     * 访问 {@code Attrs} 语法节点，构造 {@code CollectionValue}、{@code NameSegment}.
+     * 访问 {@code Attrs} 语法节点。本方法内可定位到 {@code CollectionValue}、{@code NameSegment} 的构造表达式.
      */
     @Override
     @SuppressWarnings("unchecked")

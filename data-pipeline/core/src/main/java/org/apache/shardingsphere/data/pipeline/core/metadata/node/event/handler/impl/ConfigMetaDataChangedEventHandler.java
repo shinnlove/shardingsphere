@@ -49,7 +49,7 @@ public final class ConfigMetaDataChangedEventHandler implements PipelineMetaData
     }
     
     /**
-     * 在处理过程中构造 {@link JobConfigurationChangedProcessEngine}.
+     * 可在本方法内定位到 {@link JobConfigurationChangedProcessEngine} 的构造表达式.
      *
      * @see PipelineMetaDataChangedEventHandler#handle
      */

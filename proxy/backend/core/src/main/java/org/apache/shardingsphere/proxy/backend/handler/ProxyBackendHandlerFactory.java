@@ -108,7 +108,7 @@ public final class ProxyBackendHandlerFactory {
     }
     
     /**
-     * 在处理过程中构造 {@link SkipProxyBackendHandler}。
+     * 可在本方法内定位到 {@link SkipProxyBackendHandler} 的构造表达式.
      * Create new instance of backend handler.
      *
      * @param databaseType 数据库方言类型 (database type)

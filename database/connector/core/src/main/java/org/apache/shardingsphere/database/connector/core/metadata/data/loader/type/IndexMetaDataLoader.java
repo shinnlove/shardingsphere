@@ -42,7 +42,7 @@ public final class IndexMetaDataLoader {
     private static final int ORACLE_VIEW_NOT_APPROPRIATE_VENDOR_CODE = 1702;
     
     /**
-     * 在处理过程中构造 {@link IndexMetaData}。
+     * 可在本方法内定位到 {@link IndexMetaData} 的构造表达式.
      * Load index meta data list.
      * In a few jdbc implementation(eg. oracle), return value of getIndexInfo contains a statistics record that not an index itself and INDEX_NAME is null.
      *

@@ -57,7 +57,7 @@ public final class TransactionDistSQLStatementVisitor extends TransactionDistSQL
     }
     
     /**
-     * 访问 {@code TransactionRuleDefinition} 语法节点，构造 {@code AlterTransactionRuleStatement}、{@code TransactionProviderSegment}.
+     * 访问 {@code TransactionRuleDefinition} 语法节点。本方法内可定位到 {@code AlterTransactionRuleStatement}、{@code TransactionProviderSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitTransactionRuleDefinition(final TransactionRuleDefinitionContext ctx) {

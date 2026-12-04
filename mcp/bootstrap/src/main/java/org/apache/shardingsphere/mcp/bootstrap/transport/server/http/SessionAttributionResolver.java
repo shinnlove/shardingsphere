@@ -44,7 +44,7 @@ public final class SessionAttributionResolver {
     private final SessionAttributionSourceConfiguration config;
     
     /**
-     * 在处理过程中构造 {@link MCPSessionIdentity}。
+     * 可在本方法内定位到 {@link MCPSessionIdentity} 的构造表达式.
      * Resolve session identity from HTTP request.
      *
      * @param request 请求 (HTTP request)
@@ -65,7 +65,7 @@ public final class SessionAttributionResolver {
     }
     
     /**
-     * 在处理过程中构造 {@link MCPSessionIdentity}。
+     * 可在本方法内定位到 {@link MCPSessionIdentity} 的构造表达式.
      * Resolve session identity from header map.
      *
      * @param headers headers

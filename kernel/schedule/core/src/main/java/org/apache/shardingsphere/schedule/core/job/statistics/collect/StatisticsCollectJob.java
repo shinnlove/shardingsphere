@@ -35,7 +35,7 @@ public final class StatisticsCollectJob implements SimpleJob {
     private final ContextManager contextManager;
     
     /**
-     * 在处理过程中构造 {@link StatisticsRefreshEngine}.
+     * 可在本方法内定位到 {@link StatisticsRefreshEngine} 的构造表达式.
      */
     @Override
     public void execute(final ShardingContext shardingContext) {

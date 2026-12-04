@@ -300,7 +300,7 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
     }
     
     /**
-     * 访问 {@code CreateDefinitionClause} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code CreateDefinitionClause} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @Override
     public ASTNode visitCreateDefinitionClause(final CreateDefinitionClauseContext ctx) {
@@ -368,7 +368,7 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
     }
     
     /**
-     * 访问 {@code AlterDefinitionClause} 语法节点，构造 {@code CollectionValue}、{@code SetSchemaDefinitionSegment}.
+     * 访问 {@code AlterDefinitionClause} 语法节点。本方法内可定位到 {@code CollectionValue}、{@code SetSchemaDefinitionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAlterDefinitionClause(final AlterDefinitionClauseContext ctx) {
@@ -507,7 +507,7 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
     }
     
     /**
-     * 访问 {@code AddColumnSpecification} 语法节点，构造 {@code CollectionValue}、{@code AddColumnDefinitionSegment}.
+     * 访问 {@code AddColumnSpecification} 语法节点。本方法内可定位到 {@code CollectionValue}、{@code AddColumnDefinitionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAddColumnSpecification(final AddColumnSpecificationContext ctx) {
@@ -523,7 +523,7 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
     }
     
     /**
-     * 访问 {@code ColumnDefinition} 语法节点，构造 {@code ColumnDefinitionSegment}.
+     * 访问 {@code ColumnDefinition} 语法节点。本方法内可定位到 {@code ColumnDefinitionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitColumnDefinition(final ColumnDefinitionContext ctx) {
@@ -551,7 +551,7 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
     }
     
     /**
-     * 访问 {@code TableConstraintUsingIndex} 语法节点，构造 {@code ConstraintDefinitionSegment}.
+     * 访问 {@code TableConstraintUsingIndex} 语法节点。本方法内可定位到 {@code ConstraintDefinitionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitTableConstraintUsingIndex(final TableConstraintUsingIndexContext ctx) {
@@ -566,7 +566,7 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
     }
     
     /**
-     * 访问 {@code TableConstraint} 语法节点，构造 {@code ConstraintDefinitionSegment}.
+     * 访问 {@code TableConstraint} 语法节点。本方法内可定位到 {@code ConstraintDefinitionSegment} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -585,7 +585,7 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
     }
     
     /**
-     * 访问 {@code ModifyColumnSpecification} 语法节点，构造 {@code ColumnDefinitionSegment}、{@code ModifyColumnDefinitionSegment}.
+     * 访问 {@code ModifyColumnSpecification} 语法节点。本方法内可定位到 {@code ColumnDefinitionSegment}、{@code ModifyColumnDefinitionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitModifyColumnSpecification(final ModifyColumnSpecificationContext ctx) {
@@ -662,7 +662,7 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
     }
     
     /**
-     * 访问 {@code IndexParams} 语法节点，构造 {@code CollectionValue}、{@code ColumnSegment}.
+     * 访问 {@code IndexParams} 语法节点。本方法内可定位到 {@code CollectionValue}、{@code ColumnSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitIndexParams(final IndexParamsContext ctx) {
@@ -711,7 +711,7 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
     }
     
     /**
-     * 访问 {@code AlterIndex} 语法节点，构造 {@code AlterIndexStatement}.
+     * 访问 {@code AlterIndex} 语法节点。本方法内可定位到 {@code AlterIndexStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitAlterIndex(final AlterIndexContext ctx) {
@@ -762,7 +762,7 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
     }
     
     /**
-     * 访问 {@code IndexNames} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code IndexNames} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @Override
     public ASTNode visitIndexNames(final IndexNamesContext ctx) {
@@ -782,7 +782,7 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
     }
     
     /**
-     * 访问 {@code TableNamesClause} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code TableNamesClause} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @Override
     public ASTNode visitTableNamesClause(final TableNamesClauseContext ctx) {
@@ -874,7 +874,7 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
     }
     
     /**
-     * 访问 {@code AlterView} 语法节点，构造 {@code AlterViewStatement}、{@code SimpleTableSegment}.
+     * 访问 {@code AlterView} 语法节点。本方法内可定位到 {@code AlterViewStatement}、{@code SimpleTableSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAlterView(final AlterViewContext ctx) {
@@ -1104,7 +1104,7 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
     }
     
     /**
-     * 访问 {@code CreateSchema} 语法节点，构造 {@code CreateSchemaStatement}、{@code IdentifierValue}.
+     * 访问 {@code CreateSchema} 语法节点。本方法内可定位到 {@code CreateSchemaStatement}、{@code IdentifierValue} 的构造表达式.
      */
     @Override
     public ASTNode visitCreateSchema(final CreateSchemaContext ctx) {
@@ -1119,7 +1119,7 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
     }
     
     /**
-     * 访问 {@code AlterSchema} 语法节点，构造 {@code AlterSchemaStatement}.
+     * 访问 {@code AlterSchema} 语法节点。本方法内可定位到 {@code AlterSchemaStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitAlterSchema(final AlterSchemaContext ctx) {
@@ -1144,7 +1144,7 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
     }
     
     /**
-     * 访问 {@code NameList} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code NameList} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -1398,7 +1398,7 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
     }
     
     /**
-     * 访问 {@code Close} 语法节点，构造 {@code CloseStatement}.
+     * 访问 {@code Close} 语法节点。本方法内可定位到 {@code CloseStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitClose(final CloseContext ctx) {
@@ -1406,7 +1406,7 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
     }
     
     /**
-     * 访问 {@code Move} 语法节点，构造 {@code MoveStatement}.
+     * 访问 {@code Move} 语法节点。本方法内可定位到 {@code MoveStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitMove(final MoveContext ctx) {
@@ -1414,7 +1414,7 @@ public final class OpenGaussDDLStatementVisitor extends OpenGaussStatementVisito
     }
     
     /**
-     * 访问 {@code Fetch} 语法节点，构造 {@code FetchStatement}.
+     * 访问 {@code Fetch} 语法节点。本方法内可定位到 {@code FetchStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitFetch(final FetchContext ctx) {

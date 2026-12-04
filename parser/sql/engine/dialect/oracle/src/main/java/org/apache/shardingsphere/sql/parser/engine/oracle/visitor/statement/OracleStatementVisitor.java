@@ -502,7 +502,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code DateTimeLiterals} 语法节点，构造 {@code DateTimeLiteralValue}.
+     * 访问 {@code DateTimeLiterals} 语法节点。本方法内可定位到 {@code DateTimeLiteralValue} 的构造表达式.
      */
     @Override
     public ASTNode visitDateTimeLiterals(final DateTimeLiteralsContext ctx) {
@@ -521,7 +521,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code StringLiterals} 语法节点，构造 {@code StringLiteralValue}.
+     * 访问 {@code StringLiterals} 语法节点。本方法内可定位到 {@code StringLiteralValue} 的构造表达式.
      */
     @Override
     public final ASTNode visitStringLiterals(final StringLiteralsContext ctx) {
@@ -580,7 +580,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code Identifier} 语法节点，构造 {@code IdentifierValue}.
+     * 访问 {@code Identifier} 语法节点。本方法内可定位到 {@code IdentifierValue} 的构造表达式.
      */
     @Override
     public final ASTNode visitIdentifier(final IdentifierContext ctx) {
@@ -613,7 +613,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code TableName} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     * 访问 {@code TableName} 语法节点。本方法内可定位到 {@code SimpleTableSegment}、{@code TableNameSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitTableName(final TableNameContext ctx) {
@@ -627,7 +627,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code ColumnName} 语法节点，构造 {@code FunctionSegment}、{@code ColumnSegment}.
+     * 访问 {@code ColumnName} 语法节点。本方法内可定位到 {@code FunctionSegment}、{@code ColumnSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitColumnName(final ColumnNameContext ctx) {
@@ -680,7 +680,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code ViewName} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     * 访问 {@code ViewName} 语法节点。本方法内可定位到 {@code SimpleTableSegment}、{@code TableNameSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitViewName(final ViewNameContext ctx) {
@@ -694,7 +694,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code MaterializedViewName} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     * 访问 {@code MaterializedViewName} 语法节点。本方法内可定位到 {@code SimpleTableSegment}、{@code TableNameSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitMaterializedViewName(final MaterializedViewNameContext ctx) {
@@ -749,7 +749,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code ConstraintName} 语法节点，构造 {@code IdentifierValue}、{@code ConstraintSegment}.
+     * 访问 {@code ConstraintName} 语法节点。本方法内可定位到 {@code IdentifierValue}、{@code ConstraintSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitConstraintName(final ConstraintNameContext ctx) {
@@ -758,7 +758,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code TableNames} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code TableNames} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @Override
     public final ASTNode visitTableNames(final TableNamesContext ctx) {
@@ -770,7 +770,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code ColumnNames} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code ColumnNames} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @Override
     public final ASTNode visitColumnNames(final ColumnNamesContext ctx) {
@@ -782,7 +782,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code Expr} 语法节点，构造 {@code NotExpression}.
+     * 访问 {@code Expr} 语法节点。本方法内可定位到 {@code NotExpression} 的构造表达式.
      */
     @Override
     public final ASTNode visitExpr(final ExprContext ctx) {
@@ -811,7 +811,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code ParenthesizedExpression} 语法节点，构造 {@code ParenthesesSegment}.
+     * 访问 {@code ParenthesizedExpression} 语法节点。本方法内可定位到 {@code ParenthesesSegment} 的构造表达式.
      *
      * @param ctx 当前语法规则的解析上下文
      * @param leftParentheses left parentheses
@@ -880,7 +880,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code BooleanPrimary} 语法节点，构造 {@code LiteralExpressionSegment}、{@code BinaryOperationExpression}.
+     * 访问 {@code BooleanPrimary} 语法节点。本方法内可定位到 {@code LiteralExpressionSegment}、{@code BinaryOperationExpression} 的构造表达式.
      */
     @Override
     public final ASTNode visitBooleanPrimary(final BooleanPrimaryContext ctx) {
@@ -937,7 +937,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code Predicate} 语法节点，构造 {@code CommonExpressionSegment}.
+     * 访问 {@code Predicate} 语法节点。本方法内可定位到 {@code CommonExpressionSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitPredicate(final PredicateContext ctx) {
@@ -1050,7 +1050,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code BitExpr} 语法节点，构造 {@code BinaryOperationExpression}.
+     * 访问 {@code BitExpr} 语法节点。本方法内可定位到 {@code BinaryOperationExpression} 的构造表达式.
      */
     @Override
     public final ASTNode visitBitExpr(final BitExprContext ctx) {
@@ -1094,7 +1094,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code SimpleExpr} 语法节点，构造 {@code SubquerySegment}、{@code OuterJoinExpression}.
+     * 访问 {@code SimpleExpr} 语法节点。本方法内可定位到 {@code SubquerySegment}、{@code OuterJoinExpression} 的构造表达式.
      */
     @Override
     public final ASTNode visitSimpleExpr(final SimpleExprContext ctx) {
@@ -1136,7 +1136,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code Pseudorecord} 语法节点，构造 {@code CommonExpressionSegment}、{@code ColumnSegment}.
+     * 访问 {@code Pseudorecord} 语法节点。本方法内可定位到 {@code CommonExpressionSegment}、{@code ColumnSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitPseudorecord(final PseudorecordContext ctx) {
@@ -1191,7 +1191,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code RemainSimpleExpr} 语法节点，构造 {@code BinaryOperationExpression}、{@code UnaryOperationExpression}.
+     * 访问 {@code RemainSimpleExpr} 语法节点。本方法内可定位到 {@code BinaryOperationExpression}、{@code UnaryOperationExpression} 的构造表达式.
      *
      * @param ctx 当前语法规则的解析上下文
      * @param startIndex 片段起始位置
@@ -1227,7 +1227,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code CaseExpression} 语法节点，构造 {@code CaseWhenExpression}.
+     * 访问 {@code CaseExpression} 语法节点。本方法内可定位到 {@code CaseWhenExpression} 的构造表达式.
      */
     @Override
     public ASTNode visitCaseExpression(final CaseExpressionContext ctx) {
@@ -1254,7 +1254,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code IntervalExpression} 语法节点，构造 {@code IntervalExpressionProjection}.
+     * 访问 {@code IntervalExpression} 语法节点。本方法内可定位到 {@code IntervalExpressionProjection} 的构造表达式.
      */
     @Override
     public ASTNode visitIntervalExpression(final IntervalExpressionContext ctx) {
@@ -1269,7 +1269,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code IntervalDayToSecondExpression} 语法节点，构造 {@code IntervalDayToSecondExpression}.
+     * 访问 {@code IntervalDayToSecondExpression} 语法节点。本方法内可定位到 {@code IntervalDayToSecondExpression} 的构造表达式.
      */
     @Override
     public ASTNode visitIntervalDayToSecondExpression(final IntervalDayToSecondExpressionContext ctx) {
@@ -1285,7 +1285,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code IntervalYearToMonthExpression} 语法节点，构造 {@code IntervalYearToMonthExpression}.
+     * 访问 {@code IntervalYearToMonthExpression} 语法节点。本方法内可定位到 {@code IntervalYearToMonthExpression} 的构造表达式.
      */
     @Override
     public ASTNode visitIntervalYearToMonthExpression(final IntervalYearToMonthExpressionContext ctx) {
@@ -1327,7 +1327,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code AnalyticFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code AnalyticFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAnalyticFunction(final AnalyticFunctionContext ctx) {
@@ -1370,7 +1370,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code WmConcatFunction} 语法节点，构造 {@code FunctionSegment}、{@code OwnerSegment}.
+     * 访问 {@code WmConcatFunction} 语法节点。本方法内可定位到 {@code FunctionSegment}、{@code OwnerSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitWmConcatFunction(final WmConcatFunctionContext ctx) {
@@ -1483,7 +1483,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code AnalyticClause} 语法节点，构造 {@code WindowItemSegment}.
+     * 访问 {@code AnalyticClause} 语法节点。本方法内可定位到 {@code WindowItemSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAnalyticClause(final AnalyticClauseContext ctx) {
@@ -1519,7 +1519,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code XmlFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code XmlFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitXmlFunction(final XmlFunctionContext ctx) {
@@ -1565,7 +1565,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code XmlElementFunction} 语法节点，构造 {@code XmlElementFunctionSegment}.
+     * 访问 {@code XmlElementFunction} 语法节点。本方法内可定位到 {@code XmlElementFunctionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitXmlElementFunction(final XmlElementFunctionContext ctx) {
@@ -1591,7 +1591,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code XmlAggFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code XmlAggFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitXmlAggFunction(final XmlAggFunctionContext ctx) {
@@ -1615,7 +1615,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code XmlColattvalFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code XmlColattvalFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitXmlColattvalFunction(final XmlColattvalFunctionContext ctx) {
@@ -1626,7 +1626,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code XmlExistsFunction} 语法节点，构造 {@code XmlQueryAndExistsFunctionSegment}.
+     * 访问 {@code XmlExistsFunction} 语法节点。本方法内可定位到 {@code XmlQueryAndExistsFunctionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitXmlExistsFunction(final XmlExistsFunctionContext ctx) {
@@ -1638,7 +1638,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code XmlForestFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code XmlForestFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitXmlForestFunction(final XmlForestFunctionContext ctx) {
@@ -1657,7 +1657,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code XmlPiFunction} 语法节点，构造 {@code XmlPiFunctionSegment}.
+     * 访问 {@code XmlPiFunction} 语法节点。本方法内可定位到 {@code XmlPiFunctionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitXmlPiFunction(final XmlPiFunctionContext ctx) {
@@ -1670,7 +1670,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code XmlQueryFunction} 语法节点，构造 {@code XmlQueryAndExistsFunctionSegment}.
+     * 访问 {@code XmlQueryFunction} 语法节点。本方法内可定位到 {@code XmlQueryAndExistsFunctionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitXmlQueryFunction(final XmlQueryFunctionContext ctx) {
@@ -1682,7 +1682,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code XmlRootFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code XmlRootFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitXmlRootFunction(final XmlRootFunctionContext ctx) {
@@ -1693,7 +1693,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code XmlSerializeFunction} 语法节点，构造 {@code XmlSerializeFunctionSegment}.
+     * 访问 {@code XmlSerializeFunction} 语法节点。本方法内可定位到 {@code XmlSerializeFunctionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitXmlSerializeFunction(final XmlSerializeFunctionContext ctx) {
@@ -1706,7 +1706,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code XmlTableFunction} 语法节点，构造 {@code XmlTableFunctionSegment}.
+     * 访问 {@code XmlTableFunction} 语法节点。本方法内可定位到 {@code XmlTableFunctionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitXmlTableFunction(final XmlTableFunctionContext ctx) {
@@ -1716,7 +1716,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code XmlNamespacesClause} 语法节点，构造 {@code XmlNamespacesClauseSegment}.
+     * 访问 {@code XmlNamespacesClause} 语法节点。本方法内可定位到 {@code XmlNamespacesClauseSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitXmlNamespacesClause(final XmlNamespacesClauseContext ctx) {
@@ -1753,7 +1753,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code XmlTableOptions} 语法节点，构造 {@code XmlTableOptionsSegment}.
+     * 访问 {@code XmlTableOptions} 语法节点。本方法内可定位到 {@code XmlTableOptionsSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitXmlTableOptions(final XmlTableOptionsContext ctx) {
@@ -1769,7 +1769,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code XmlTableColumn} 语法节点，构造 {@code XmlTableColumnSegment}.
+     * 访问 {@code XmlTableColumn} 语法节点。本方法内可定位到 {@code XmlTableColumnSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitXmlTableColumn(final XmlTableColumnContext ctx) {
@@ -1780,7 +1780,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code XmlIsSchemaValidFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code XmlIsSchemaValidFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitXmlIsSchemaValidFunction(final XmlIsSchemaValidFunctionContext ctx) {
@@ -1893,7 +1893,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code JsonObjectFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code JsonObjectFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitJsonObjectFunction(final JsonObjectFunctionContext ctx) {
@@ -1933,7 +1933,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code ToDateFunction} 语法节点，构造 {@code FunctionSegment}、{@code LiteralExpressionSegment}.
+     * 访问 {@code ToDateFunction} 语法节点。本方法内可定位到 {@code FunctionSegment}、{@code LiteralExpressionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitToDateFunction(final ToDateFunctionContext ctx) {
@@ -1945,7 +1945,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code TranslateFunction} 语法节点，构造 {@code FunctionSegment}、{@code LiteralExpressionSegment}.
+     * 访问 {@code TranslateFunction} 语法节点。本方法内可定位到 {@code FunctionSegment}、{@code LiteralExpressionSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitTranslateFunction(final TranslateFunctionContext ctx) {
@@ -1967,7 +1967,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code CastFunction} 语法节点，构造 {@code FunctionSegment}、{@code SubqueryExpressionSegment}.
+     * 访问 {@code CastFunction} 语法节点。本方法内可定位到 {@code FunctionSegment}、{@code SubqueryExpressionSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitCastFunction(final CastFunctionContext ctx) {
@@ -1988,7 +1988,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code CharFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code CharFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitCharFunction(final CharFunctionContext ctx) {
@@ -2023,7 +2023,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code FirstOrLastValueFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code FirstOrLastValueFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitFirstOrLastValueFunction(final FirstOrLastValueFunctionContext ctx) {
@@ -2035,7 +2035,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code TrimFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code TrimFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitTrimFunction(final TrimFunctionContext ctx) {
@@ -2056,7 +2056,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code RegularFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code RegularFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitRegularFunction(final RegularFunctionContext ctx) {
@@ -2137,7 +2137,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code DataTypeName} 语法节点，构造 {@code KeywordValue}.
+     * 访问 {@code DataTypeName} 语法节点。本方法内可定位到 {@code KeywordValue} 的构造表达式.
      */
     @Override
     public final ASTNode visitDataTypeName(final DataTypeNameContext ctx) {
@@ -2149,7 +2149,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code OrderByClause} 语法节点，构造 {@code OrderBySegment}.
+     * 访问 {@code OrderByClause} 语法节点。本方法内可定位到 {@code OrderBySegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitOrderByClause(final OrderByClauseContext ctx) {
@@ -2161,7 +2161,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code OrderByItem} 语法节点，构造 {@code ColumnOrderByItemSegment}、{@code IndexOrderByItemSegment}.
+     * 访问 {@code OrderByItem} 语法节点。本方法内可定位到 {@code ColumnOrderByItemSegment}、{@code IndexOrderByItemSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitOrderByItem(final OrderByItemContext ctx) {
@@ -2193,7 +2193,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code DataType} 语法节点，构造 {@code DataTypeSegment}.
+     * 访问 {@code DataType} 语法节点。本方法内可定位到 {@code DataTypeSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitDataType(final DataTypeContext ctx) {
@@ -2244,7 +2244,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
     }
     
     /**
-     * 访问 {@code DataTypeLength} 语法节点，构造 {@code DataTypeLengthSegment}.
+     * 访问 {@code DataTypeLength} 语法节点。本方法内可定位到 {@code DataTypeLengthSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitDataTypeLength(final DataTypeLengthContext ctx) {

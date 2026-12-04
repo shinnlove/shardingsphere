@@ -124,7 +124,7 @@ public final class PrestoDDLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code CreateDefinitionClause} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code CreateDefinitionClause} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @Override
     public ASTNode visitCreateDefinitionClause(final CreateDefinitionClauseContext ctx) {
@@ -175,7 +175,7 @@ public final class PrestoDDLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code FunctionName} 语法节点，构造 {@code FunctionNameSegment}.
+     * 访问 {@code FunctionName} 语法节点。本方法内可定位到 {@code FunctionNameSegment} 的构造表达式.
      *
      * @see PrestoStatementVisitor#visitFunctionName
      */

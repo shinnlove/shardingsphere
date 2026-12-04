@@ -119,7 +119,7 @@ public final class MetaDataLoader {
     }
     
     /**
-     * 在处理过程中构造 {@link SchemaMetaData}.
+     * 可在本方法内定位到 {@link SchemaMetaData} 的构造表达式.
      *
      * @param schemaMetaDataMap Schema元数据映射
      * @param addedSchemaMetaDataList added schema meta data list

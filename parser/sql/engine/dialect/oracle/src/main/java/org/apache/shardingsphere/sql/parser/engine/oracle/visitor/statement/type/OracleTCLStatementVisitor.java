@@ -64,7 +64,7 @@ public final class OracleTCLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code Rollback} 语法节点，构造 {@code RollbackStatement}.
+     * 访问 {@code Rollback} 语法节点。本方法内可定位到 {@code RollbackStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitRollback(final RollbackContext ctx) {

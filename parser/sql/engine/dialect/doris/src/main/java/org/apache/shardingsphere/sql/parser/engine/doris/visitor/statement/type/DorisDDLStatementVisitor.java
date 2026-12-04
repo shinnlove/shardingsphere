@@ -319,7 +319,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code CreateView} 语法节点，构造 {@code CreateViewStatement}、{@code ViewColumnSegment}.
+     * 访问 {@code CreateView} 语法节点。本方法内可定位到 {@code CreateViewStatement}、{@code ViewColumnSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitCreateView(final CreateViewContext ctx) {
@@ -344,7 +344,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code AlterView} 语法节点，构造 {@code AlterViewStatement}、{@code ViewColumnSegment}.
+     * 访问 {@code AlterView} 语法节点。本方法内可定位到 {@code AlterViewStatement}、{@code ViewColumnSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAlterView(final AlterViewContext ctx) {
@@ -375,7 +375,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code CreateDatabase} 语法节点，构造 {@code CreateDatabaseStatement}、{@code IdentifierValue}.
+     * 访问 {@code CreateDatabase} 语法节点。本方法内可定位到 {@code CreateDatabaseStatement}、{@code IdentifierValue} 的构造表达式.
      */
     @Override
     public ASTNode visitCreateDatabase(final CreateDatabaseContext ctx) {
@@ -387,7 +387,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code AlterDatabase} 语法节点，构造 {@code AlterDatabaseStatement}、{@code IdentifierValue}.
+     * 访问 {@code AlterDatabase} 语法节点。本方法内可定位到 {@code AlterDatabaseStatement}、{@code IdentifierValue} 的构造表达式.
      */
     @Override
     public ASTNode visitAlterDatabase(final AlterDatabaseContext ctx) {
@@ -495,7 +495,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code DropDatabase} 语法节点，构造 {@code DropDatabaseStatement}、{@code IdentifierValue}.
+     * 访问 {@code DropDatabase} 语法节点。本方法内可定位到 {@code DropDatabaseStatement}、{@code IdentifierValue} 的构造表达式.
      */
     @Override
     public ASTNode visitDropDatabase(final DropDatabaseContext ctx) {
@@ -507,7 +507,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code AlterCatalog} 语法节点，构造 {@code AlterCatalogStatement}、{@code IdentifierValue}.
+     * 访问 {@code AlterCatalog} 语法节点。本方法内可定位到 {@code AlterCatalogStatement}、{@code IdentifierValue} 的构造表达式.
      */
     @Override
     public ASTNode visitAlterCatalog(final AlterCatalogContext ctx) {
@@ -541,7 +541,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code AlterJob} 语法节点，构造 {@code DorisAlterJobStatement}、{@code JobNameSegment}.
+     * 访问 {@code AlterJob} 语法节点。本方法内可定位到 {@code DorisAlterJobStatement}、{@code JobNameSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAlterJob(final AlterJobContext ctx) {
@@ -575,7 +575,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ResumeSyncJob} 语法节点，构造 {@code DorisResumeSyncJobStatement}、{@code JobNameSegment}.
+     * 访问 {@code ResumeSyncJob} 语法节点。本方法内可定位到 {@code DorisResumeSyncJobStatement}、{@code JobNameSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitResumeSyncJob(final ResumeSyncJobContext ctx) {
@@ -589,7 +589,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code PauseSyncJob} 语法节点，构造 {@code DorisPauseSyncJobStatement}、{@code JobNameSegment}.
+     * 访问 {@code PauseSyncJob} 语法节点。本方法内可定位到 {@code DorisPauseSyncJobStatement}、{@code JobNameSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitPauseSyncJob(final PauseSyncJobContext ctx) {
@@ -603,7 +603,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code StopSyncJob} 语法节点，构造 {@code DorisStopSyncJobStatement}、{@code JobNameSegment}.
+     * 访问 {@code StopSyncJob} 语法节点。本方法内可定位到 {@code DorisStopSyncJobStatement}、{@code JobNameSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitStopSyncJob(final StopSyncJobContext ctx) {
@@ -617,7 +617,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code CreateSyncJob} 语法节点，构造 {@code DorisCreateSyncJobStatement}、{@code JobNameSegment}.
+     * 访问 {@code CreateSyncJob} 语法节点。本方法内可定位到 {@code DorisCreateSyncJobStatement}、{@code JobNameSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitCreateSyncJob(final CreateSyncJobContext ctx) {
@@ -635,7 +635,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ChannelDescription} 语法节点，构造 {@code ChannelDescriptionSegment}.
+     * 访问 {@code ChannelDescription} 语法节点。本方法内可定位到 {@code ChannelDescriptionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitChannelDescription(final ChannelDescriptionContext ctx) {
@@ -651,7 +651,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code BinlogDescription} 语法节点，构造 {@code BinlogDescriptionSegment}、{@code PropertiesSegment}.
+     * 访问 {@code BinlogDescription} 语法节点。本方法内可定位到 {@code BinlogDescriptionSegment}、{@code PropertiesSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitBinlogDescription(final BinlogDescriptionContext ctx) {
@@ -677,7 +677,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code CreateJob} 语法节点，构造 {@code DorisCreateJobStatement}、{@code JobNameSegment}.
+     * 访问 {@code CreateJob} 语法节点。本方法内可定位到 {@code DorisCreateJobStatement}、{@code JobNameSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitCreateJob(final CreateJobContext ctx) {
@@ -692,7 +692,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code CreateStreamingJob} 语法节点，构造 {@code DorisCreateStreamingJobStatement}、{@code JobNameSegment}.
+     * 访问 {@code CreateStreamingJob} 语法节点。本方法内可定位到 {@code DorisCreateStreamingJobStatement}、{@code JobNameSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitCreateStreamingJob(final CreateStreamingJobContext ctx) {
@@ -767,7 +767,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code CreateTable} 语法节点，构造 {@code RollupSegment}、{@code IdentifierValue}.
+     * 访问 {@code CreateTable} 语法节点，组装并返回 {@code CreateTableStatement}.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -817,7 +817,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code CreateTableOptions} 语法节点，构造 {@code CreateTableOptionSegment}、{@code CommentSegment}.
+     * 访问 {@code CreateTableOptions} 语法节点。本方法内可定位到 {@code CreateTableOptionSegment}、{@code CommentSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitCreateTableOptions(final CreateTableOptionsContext ctx) {
@@ -833,7 +833,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code CreateDefinitionClause} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code CreateDefinitionClause} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @Override
     public ASTNode visitCreateDefinitionClause(final CreateDefinitionClauseContext ctx) {
@@ -858,7 +858,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code CreateFile} 语法节点，构造 {@code CreateFileStatement}、{@code IdentifierValue}.
+     * 访问 {@code CreateFile} 语法节点。本方法内可定位到 {@code CreateFileStatement}、{@code IdentifierValue} 的构造表达式.
      */
     @Override
     public ASTNode visitCreateFile(final CreateFileContext ctx) {
@@ -874,7 +874,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code DropFile} 语法节点，构造 {@code DropFileStatement}、{@code IdentifierValue}.
+     * 访问 {@code DropFile} 语法节点。本方法内可定位到 {@code DropFileStatement}、{@code IdentifierValue} 的构造表达式.
      */
     @Override
     public ASTNode visitDropFile(final DropFileContext ctx) {
@@ -972,7 +972,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code DistributedbyClause} 语法节点，构造 {@code ModifyDistributionSegment}.
+     * 访问 {@code DistributedbyClause} 语法节点。本方法内可定位到 {@code ModifyDistributionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitDistributedbyClause(final DistributedbyClauseContext ctx) {
@@ -992,7 +992,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ModifyDistributionClause} 语法节点，构造 {@code ModifyDistributionSegment}.
+     * 访问 {@code ModifyDistributionClause} 语法节点。本方法内可定位到 {@code ModifyDistributionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitModifyDistributionClause(final ModifyDistributionClauseContext ctx) {
@@ -1106,7 +1106,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code AlterList} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code AlterList} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @Override
     public ASTNode visitAlterList(final AlterListContext ctx) {
@@ -1235,7 +1235,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code AlterAlgorithmOption} 语法节点，构造 {@code AlgorithmTypeSegment}.
+     * 访问 {@code AlterAlgorithmOption} 语法节点。本方法内可定位到 {@code AlgorithmTypeSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAlterAlgorithmOption(final AlterAlgorithmOptionContext ctx) {
@@ -1253,7 +1253,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code AlterLockOption} 语法节点，构造 {@code LockTableSegment}.
+     * 访问 {@code AlterLockOption} 语法节点。本方法内可定位到 {@code LockTableSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAlterLockOption(final AlterLockOptionContext ctx) {
@@ -1271,7 +1271,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code AlterConvert} 语法节点，构造 {@code ConvertTableDefinitionSegment}.
+     * 访问 {@code AlterConvert} 语法节点。本方法内可定位到 {@code ConvertTableDefinitionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAlterConvert(final AlterConvertContext ctx) {
@@ -1317,7 +1317,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ReplaceTable} 语法节点，构造 {@code ReplaceTableDefinitionSegment}.
+     * 访问 {@code ReplaceTable} 语法节点。本方法内可定位到 {@code ReplaceTableDefinitionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitReplaceTable(final ReplaceTableContext ctx) {
@@ -1330,7 +1330,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code RenameTable} 语法节点，构造 {@code RenameTableStatement}.
+     * 访问 {@code RenameTable} 语法节点。本方法内可定位到 {@code RenameTableStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitRenameTable(final RenameTableContext ctx) {
@@ -1407,7 +1407,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code AddColumn} 语法节点，构造 {@code AddColumnDefinitionSegment}、{@code IndexSegment}.
+     * 访问 {@code AddColumn} 语法节点。本方法内可定位到 {@code AddColumnDefinitionSegment}、{@code IndexSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAddColumn(final AddColumnContext ctx) {
@@ -1440,7 +1440,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code AlterTableOrder} 语法节点，构造 {@code OrderByColumnDefinitionSegment}、{@code IndexSegment}.
+     * 访问 {@code AlterTableOrder} 语法节点。本方法内可定位到 {@code OrderByColumnDefinitionSegment}、{@code IndexSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAlterTableOrder(final AlterTableOrderContext ctx) {
@@ -1471,7 +1471,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ColumnDefinition} 语法节点，构造 {@code ColumnSegment}、{@code ColumnDefinitionSegment}.
+     * 访问 {@code ColumnDefinition} 语法节点。本方法内可定位到 {@code ColumnSegment}、{@code ColumnDefinitionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitColumnDefinition(final ColumnDefinitionContext ctx) {
@@ -1504,7 +1504,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code TableConstraintDef} 语法节点，构造 {@code ConstraintDefinitionSegment}.
+     * 访问 {@code TableConstraintDef} 语法节点。本方法内可定位到 {@code ConstraintDefinitionSegment} 的构造表达式.
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     @Override
@@ -1541,7 +1541,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code KeyListWithExpression} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code KeyListWithExpression} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @Override
     public ASTNode visitKeyListWithExpression(final KeyListWithExpressionContext ctx) {
@@ -1563,7 +1563,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code Place} 语法节点，构造 {@code ColumnFirstPositionSegment}、{@code ColumnAfterPositionSegment}.
+     * 访问 {@code Place} 语法节点。本方法内可定位到 {@code ColumnFirstPositionSegment}、{@code ColumnAfterPositionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitPlace(final PlaceContext ctx) {
@@ -1587,7 +1587,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code TruncateTable} 语法节点，构造 {@code PartitionSegment}、{@code TruncateStatement}.
+     * 访问 {@code TruncateTable} 语法节点。本方法内可定位到 {@code PartitionSegment}、{@code TruncateStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitTruncateTable(final TruncateTableContext ctx) {
@@ -1599,7 +1599,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code CreateIndex} 语法节点，构造 {@code IndexNameSegment}、{@code IdentifierValue}.
+     * 访问 {@code CreateIndex} 语法节点。本方法内可定位到 {@code IndexNameSegment}、{@code IdentifierValue} 的构造表达式.
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     @Override
@@ -1635,7 +1635,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code DropIndex} 语法节点，构造 {@code IndexNameSegment}、{@code IdentifierValue}.
+     * 访问 {@code DropIndex} 语法节点，组装并返回 {@code DropIndexStatement}.
      */
     @Override
     public ASTNode visitDropIndex(final DropIndexContext ctx) {
@@ -1671,7 +1671,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code BuildIndex} 语法节点，构造 {@code IndexNameSegment}、{@code IdentifierValue}.
+     * 访问 {@code BuildIndex} 语法节点。本方法内可定位到 {@code IndexNameSegment}、{@code IdentifierValue} 的构造表达式.
      */
     @Override
     public ASTNode visitBuildIndex(final BuildIndexContext ctx) {
@@ -1685,7 +1685,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code CancelBuildIndex} 语法节点，构造 {@code CancelBuildIndexStatement}.
+     * 访问 {@code CancelBuildIndex} 语法节点。本方法内可定位到 {@code CancelBuildIndexStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitCancelBuildIndex(final CancelBuildIndexContext ctx) {
@@ -1694,7 +1694,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code CancelAlterTable} 语法节点，构造 {@code CancelAlterTableStatement}.
+     * 访问 {@code CancelAlterTable} 语法节点。本方法内可定位到 {@code CancelAlterTableStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitCancelAlterTable(final CancelAlterTableContext ctx) {
@@ -1711,7 +1711,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code AddRollup} 语法节点，构造 {@code CollectionValue}、{@code RollupSegment}.
+     * 访问 {@code AddRollup} 语法节点。本方法内可定位到 {@code CollectionValue}、{@code RollupSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAddRollup(final AddRollupContext ctx) {
@@ -1733,7 +1733,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code DropRollup} 语法节点，构造 {@code CollectionValue}、{@code RollupSegment}.
+     * 访问 {@code DropRollup} 语法节点。本方法内可定位到 {@code CollectionValue}、{@code RollupSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitDropRollup(final DropRollupContext ctx) {
@@ -1791,7 +1791,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code AddPartitionDoris} 语法节点，构造 {@code PartitionSegment}、{@code AddPartitionDefinitionSegment}.
+     * 访问 {@code AddPartitionDoris} 语法节点。本方法内可定位到 {@code PartitionSegment}、{@code AddPartitionDefinitionSegment} 的构造表达式.
      *
      * @param ctx 当前语法规则的解析上下文
      * @return 结果
@@ -1826,7 +1826,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code DorisPartitionDesc} 语法节点，构造 {@code PartitionValuesSegment}.
+     * 访问 {@code DorisPartitionDesc} 语法节点。本方法内可定位到 {@code PartitionValuesSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitDorisPartitionDesc(final DorisPartitionDescContext ctx) {
@@ -1855,7 +1855,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code AddPartitionsDoris} 语法节点，构造 {@code AddPartitionsSegment}、{@code IdentifierValue}.
+     * 访问 {@code AddPartitionsDoris} 语法节点。本方法内可定位到 {@code AddPartitionsSegment}、{@code IdentifierValue} 的构造表达式.
      *
      * @param ctx 当前语法规则的解析上下文
      * @return 结果
@@ -1875,7 +1875,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ModifyPartitionDoris} 语法节点，构造 {@code PropertiesSegment}、{@code ModifyPartitionDefinitionSegment}.
+     * 访问 {@code ModifyPartitionDoris} 语法节点。本方法内可定位到 {@code PropertiesSegment}、{@code ModifyPartitionDefinitionSegment} 的构造表达式.
      *
      * @param ctx 当前语法规则的解析上下文
      * @return 结果
@@ -1913,7 +1913,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code AlterColocateGroup} 语法节点，构造 {@code ColocateGroupSegment}、{@code OwnerSegment}.
+     * 访问 {@code AlterColocateGroup} 语法节点。本方法内可定位到 {@code ColocateGroupSegment}、{@code OwnerSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAlterColocateGroup(final AlterColocateGroupContext ctx) {
@@ -1983,7 +1983,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code KeyParts} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code KeyParts} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @Override
     public ASTNode visitKeyParts(final KeyPartsContext ctx) {
@@ -2009,7 +2009,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code FunctionName} 语法节点，构造 {@code FunctionNameSegment}.
+     * 访问 {@code FunctionName} 语法节点。本方法内可定位到 {@code FunctionNameSegment} 的构造表达式.
      *
      * @see DorisStatementVisitor#visitFunctionName
      */
@@ -2039,7 +2039,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code CreateFunction} 语法节点，构造 {@code DorisCreateFunctionStatement}.
+     * 访问 {@code CreateFunction} 语法节点。本方法内可定位到 {@code DorisCreateFunctionStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitCreateFunction(final CreateFunctionContext ctx) {
@@ -2126,7 +2126,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code RoutineBody} 语法节点，构造 {@code RoutineBodySegment}.
+     * 访问 {@code RoutineBody} 语法节点。本方法内可定位到 {@code RoutineBodySegment} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -2156,7 +2156,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code BeginStatement} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code BeginStatement} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -2169,7 +2169,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ValidStatement} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code ValidStatement} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -2221,7 +2221,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code FlowControlStatement} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code FlowControlStatement} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -2246,7 +2246,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code CaseStatement} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code CaseStatement} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -2259,7 +2259,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code IfStatement} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code IfStatement} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -2272,7 +2272,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code LoopStatement} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code LoopStatement} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -2285,7 +2285,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code RepeatStatement} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code RepeatStatement} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -2298,7 +2298,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code WhileStatement} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code WhileStatement} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -2319,7 +2319,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code DorisDropFunction} 语法节点，构造 {@code DorisDropFunctionStatement}.
+     * 访问 {@code DorisDropFunction} 语法节点。本方法内可定位到 {@code DorisDropFunctionStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitDorisDropFunction(final DorisDropFunctionContext ctx) {
@@ -2449,7 +2449,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code AlterTablespaceInnodb} 语法节点，构造 {@code AlterTablespaceStatement}.
+     * 访问 {@code AlterTablespaceInnodb} 语法节点。本方法内可定位到 {@code AlterTablespaceStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitAlterTablespaceInnodb(final AlterTablespaceInnodbContext ctx) {
@@ -2458,7 +2458,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code AlterTablespaceNdb} 语法节点，构造 {@code AlterTablespaceStatement}.
+     * 访问 {@code AlterTablespaceNdb} 语法节点。本方法内可定位到 {@code AlterTablespaceStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitAlterTablespaceNdb(final AlterTablespaceNdbContext ctx) {
@@ -2517,7 +2517,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code RefreshMaterializedView} 语法节点，构造 {@code DorisRefreshMaterializedViewStatement}.
+     * 访问 {@code RefreshMaterializedView} 语法节点。本方法内可定位到 {@code DorisRefreshMaterializedViewStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitRefreshMaterializedView(final RefreshMaterializedViewContext ctx) {
@@ -2541,7 +2541,7 @@ public final class DorisDDLStatementVisitor extends DorisStatementVisitor implem
     }
     
     /**
-     * 访问 {@code DropEncryptKey} 语法节点，构造 {@code EncryptKeyNameSegment}、{@code DropEncryptKeyStatement}.
+     * 访问 {@code DropEncryptKey} 语法节点。本方法内可定位到 {@code EncryptKeyNameSegment}、{@code DropEncryptKeyStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitDropEncryptKey(final DropEncryptKeyContext ctx) {

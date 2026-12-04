@@ -39,7 +39,7 @@ import java.util.stream.Collectors;
 public final class DatabaseTypeFactory {
     
     /**
-     * 在处理过程中构造 {@link UnsupportedStorageTypeException}。
+     * 可在本方法内定位到 {@link UnsupportedStorageTypeException} 的构造表达式.
      * Get database type.
      *
      * @param url 连接地址 (database URL)

@@ -41,7 +41,7 @@ import java.util.stream.Collectors;
 public final class MaskRuleStatementConverter {
     
     /**
-     * 在处理过程中构造 {@link MaskRuleConfiguration}。
+     * 可在本方法内定位到 {@link MaskRuleConfiguration} 的构造表达式.
      * Convert mask rule segments to mask rule configuration.
      *
      * @param ruleSegments 规则片段集合 (mask rule segments)

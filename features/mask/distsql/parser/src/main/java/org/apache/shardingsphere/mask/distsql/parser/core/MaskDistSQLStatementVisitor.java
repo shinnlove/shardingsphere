@@ -57,7 +57,7 @@ import java.util.stream.Collectors;
 public final class MaskDistSQLStatementVisitor extends MaskDistSQLStatementBaseVisitor<ASTNode> implements SQLVisitor<ASTNode> {
     
     /**
-     * 访问 {@code CreateMaskRule} 语法节点，构造 {@code CreateMaskRuleStatement}.
+     * 访问 {@code CreateMaskRule} 语法节点。本方法内可定位到 {@code CreateMaskRuleStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitCreateMaskRule(final CreateMaskRuleContext ctx) {
@@ -65,7 +65,7 @@ public final class MaskDistSQLStatementVisitor extends MaskDistSQLStatementBaseV
     }
     
     /**
-     * 访问 {@code AlterMaskRule} 语法节点，构造 {@code AlterMaskRuleStatement}.
+     * 访问 {@code AlterMaskRule} 语法节点。本方法内可定位到 {@code AlterMaskRuleStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitAlterMaskRule(final AlterMaskRuleContext ctx) {
@@ -81,7 +81,7 @@ public final class MaskDistSQLStatementVisitor extends MaskDistSQLStatementBaseV
     }
     
     /**
-     * 访问 {@code ShowMaskRules} 语法节点，构造 {@code ShowMaskRulesStatement}、{@code FromDatabaseSegment}.
+     * 访问 {@code ShowMaskRules} 语法节点。本方法内可定位到 {@code ShowMaskRulesStatement}、{@code FromDatabaseSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitShowMaskRules(final ShowMaskRulesContext ctx) {
@@ -90,7 +90,7 @@ public final class MaskDistSQLStatementVisitor extends MaskDistSQLStatementBaseV
     }
     
     /**
-     * 访问 {@code CountMaskRule} 语法节点，构造 {@code CountRuleStatement}、{@code FromDatabaseSegment}.
+     * 访问 {@code CountMaskRule} 语法节点。本方法内可定位到 {@code CountRuleStatement}、{@code FromDatabaseSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitCountMaskRule(final CountMaskRuleContext ctx) {
@@ -98,7 +98,7 @@ public final class MaskDistSQLStatementVisitor extends MaskDistSQLStatementBaseV
     }
     
     /**
-     * 访问 {@code MaskRuleDefinition} 语法节点，构造 {@code MaskRuleSegment}.
+     * 访问 {@code MaskRuleDefinition} 语法节点。本方法内可定位到 {@code MaskRuleSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitMaskRuleDefinition(final MaskRuleDefinitionContext ctx) {

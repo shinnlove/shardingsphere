@@ -227,7 +227,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code LockClauseList} 语法节点，构造 {@code LockSegment}.
+     * 访问 {@code LockClauseList} 语法节点。本方法内可定位到 {@code LockSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitLockClauseList(final LockClauseListContext ctx) {
@@ -277,7 +277,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code QueryExpressionBody} 语法节点，构造 {@code SubquerySegment}.
+     * 访问 {@code QueryExpressionBody} 语法节点。本方法内可定位到 {@code SubquerySegment} 的构造表达式.
      */
     @Override
     public ASTNode visitQueryExpressionBody(final QueryExpressionBodyContext ctx) {
@@ -319,7 +319,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code QuerySpecification} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     * 访问 {@code QuerySpecification} 语法节点。本方法内可定位到 {@code SimpleTableSegment}、{@code TableNameSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitQuerySpecification(final QuerySpecificationContext ctx) {
@@ -383,7 +383,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code TableStatement} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     * 访问 {@code TableStatement} 语法节点。本方法内可定位到 {@code SimpleTableSegment}、{@code TableNameSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitTableStatement(final TableStatementContext ctx) {
@@ -395,7 +395,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code WindowClause} 语法节点，构造 {@code WindowSegment}.
+     * 访问 {@code WindowClause} 语法节点。本方法内可定位到 {@code WindowSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitWindowClause(final WindowClauseContext ctx) {
@@ -407,7 +407,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code WindowItem} 语法节点，构造 {@code WindowItemSegment}、{@code IdentifierValue}.
+     * 访问 {@code WindowItem} 语法节点。本方法内可定位到 {@code WindowItemSegment}、{@code IdentifierValue} 的构造表达式.
      */
     @Override
     public ASTNode visitWindowItem(final WindowItemContext ctx) {
@@ -488,7 +488,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code UdfFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code UdfFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitUdfFunction(final UdfFunctionContext ctx) {
@@ -502,7 +502,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code AggregationFunction} 语法节点，构造 {@code ExpressionProjectionSegment}.
+     * 访问 {@code AggregationFunction} 语法节点。本方法内可定位到 {@code ExpressionProjectionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAggregationFunction(final AggregationFunctionContext ctx) {
@@ -513,7 +513,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code JsonFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code JsonFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitJsonFunction(final JsonFunctionContext ctx) {
@@ -585,7 +585,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code SpecialFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code SpecialFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitSpecialFunction(final SpecialFunctionContext ctx) {
@@ -629,7 +629,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code GroupConcatFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code GroupConcatFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitGroupConcatFunction(final GroupConcatFunctionContext ctx) {
@@ -650,7 +650,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code CastFunction} 语法节点，构造 {@code FunctionSegment}、{@code DataTypeSegment}.
+     * 访问 {@code CastFunction} 语法节点。本方法内可定位到 {@code FunctionSegment}、{@code DataTypeSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitCastFunction(final CastFunctionContext ctx) {
@@ -680,7 +680,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code CastType} 语法节点，构造 {@code DataTypeSegment}.
+     * 访问 {@code CastType} 语法节点。本方法内可定位到 {@code DataTypeSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitCastType(final CastTypeContext ctx) {
@@ -700,7 +700,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code ConvertFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code ConvertFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitConvertFunction(final ConvertFunctionContext ctx) {
@@ -726,7 +726,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code SubstringFunction} 语法节点，构造 {@code FunctionSegment}、{@code LiteralExpressionSegment}.
+     * 访问 {@code SubstringFunction} 语法节点。本方法内可定位到 {@code FunctionSegment}、{@code LiteralExpressionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitSubstringFunction(final SubstringFunctionContext ctx) {
@@ -751,7 +751,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code CharFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code CharFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitCharFunction(final CharFunctionContext ctx) {
@@ -764,7 +764,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code TrimFunction} 语法节点，构造 {@code FunctionSegment}、{@code LiteralExpressionSegment}.
+     * 访问 {@code TrimFunction} 语法节点。本方法内可定位到 {@code FunctionSegment}、{@code LiteralExpressionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitTrimFunction(final TrimFunctionContext ctx) {
@@ -798,7 +798,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code ValuesFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code ValuesFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitValuesFunction(final ValuesFunctionContext ctx) {
@@ -827,7 +827,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code CompleteRegularFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code CompleteRegularFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitCompleteRegularFunction(final CompleteRegularFunctionContext ctx) {
@@ -838,7 +838,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code ShorthandRegularFunction} 语法节点，构造 {@code FunctionSegment}、{@code LiteralExpressionSegment}.
+     * 访问 {@code ShorthandRegularFunction} 语法节点。本方法内可定位到 {@code FunctionSegment}、{@code LiteralExpressionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitShorthandRegularFunction(final ShorthandRegularFunctionContext ctx) {
@@ -857,7 +857,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code CaseExpression} 语法节点，构造 {@code CaseWhenExpression}.
+     * 访问 {@code CaseExpression} 语法节点。本方法内可定位到 {@code CaseWhenExpression} 的构造表达式.
      */
     @Override
     public ASTNode visitCaseExpression(final CaseExpressionContext ctx) {
@@ -889,7 +889,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code SystemVariable} 语法节点，构造 {@code VariableSegment}.
+     * 访问 {@code SystemVariable} 语法节点。本方法内可定位到 {@code VariableSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitSystemVariable(final SystemVariableContext ctx) {
@@ -923,7 +923,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code OrderByClause} 语法节点，构造 {@code OrderBySegment}.
+     * 访问 {@code OrderByClause} 语法节点。本方法内可定位到 {@code OrderBySegment} 的构造表达式.
      */
     @Override
     public ASTNode visitOrderByClause(final OrderByClauseContext ctx) {
@@ -935,7 +935,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code OrderByItem} 语法节点，构造 {@code IndexOrderByItemSegment}、{@code ColumnOrderByItemSegment}.
+     * 访问 {@code OrderByItem} 语法节点。本方法内可定位到 {@code IndexOrderByItemSegment}、{@code ColumnOrderByItemSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitOrderByItem(final OrderByItemContext ctx) {
@@ -992,7 +992,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code InsertSelectClause} 语法节点，构造 {@code InsertColumnsSegment}.
+     * 访问 {@code InsertSelectClause} 语法节点，组装并返回 {@code InsertStatement}.
      */
     @Override
     public ASTNode visitInsertSelectClause(final InsertSelectClauseContext ctx) {
@@ -1021,7 +1021,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code InsertValuesClause} 语法节点，构造 {@code InsertColumnsSegment}.
+     * 访问 {@code InsertValuesClause} 语法节点，组装并返回 {@code InsertStatement}.
      */
     @Override
     public ASTNode visitInsertValuesClause(final InsertValuesClauseContext ctx) {
@@ -1053,7 +1053,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code OnDuplicateKeyClause} 语法节点，构造 {@code OnDuplicateKeyColumnsSegment}.
+     * 访问 {@code OnDuplicateKeyClause} 语法节点。本方法内可定位到 {@code OnDuplicateKeyColumnsSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitOnDuplicateKeyClause(final OnDuplicateKeyClauseContext ctx) {
@@ -1103,7 +1103,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code SetAssignmentsClause} 语法节点，构造 {@code SetAssignmentSegment}.
+     * 访问 {@code SetAssignmentsClause} 语法节点。本方法内可定位到 {@code SetAssignmentSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitSetAssignmentsClause(final SetAssignmentsClauseContext ctx) {
@@ -1115,7 +1115,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code AssignmentValues} 语法节点，构造 {@code InsertValuesSegment}.
+     * 访问 {@code AssignmentValues} 语法节点。本方法内可定位到 {@code InsertValuesSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAssignmentValues(final AssignmentValuesContext ctx) {
@@ -1139,7 +1139,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code AssignmentValue} 语法节点，构造 {@code CommonExpressionSegment}.
+     * 访问 {@code AssignmentValue} 语法节点。本方法内可定位到 {@code CommonExpressionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAssignmentValue(final AssignmentValueContext ctx) {
@@ -1263,7 +1263,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code SelectSpecification} 语法节点，构造 {@code BooleanLiteralValue}.
+     * 访问 {@code SelectSpecification} 语法节点。本方法内可定位到 {@code BooleanLiteralValue} 的构造表达式.
      */
     @Override
     public ASTNode visitSelectSpecification(final SelectSpecificationContext ctx) {
@@ -1274,7 +1274,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code DuplicateSpecification} 语法节点，构造 {@code BooleanLiteralValue}.
+     * 访问 {@code DuplicateSpecification} 语法节点。本方法内可定位到 {@code BooleanLiteralValue} 的构造表达式.
      */
     @Override
     public ASTNode visitDuplicateSpecification(final DuplicateSpecificationContext ctx) {
@@ -1286,7 +1286,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code Projections} 语法节点，构造 {@code ShorthandProjectionSegment}、{@code ProjectionsSegment}.
+     * 访问 {@code Projections} 语法节点。本方法内可定位到 {@code ShorthandProjectionSegment}、{@code ProjectionsSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitProjections(final ProjectionsContext ctx) {
@@ -1303,7 +1303,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code Projection} 语法节点，构造 {@code ColumnProjectionSegment}、{@code SubqueryProjectionSegment}.
+     * 访问 {@code Projection} 语法节点。本方法内可定位到 {@code ColumnProjectionSegment}、{@code SubqueryProjectionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitProjection(final ProjectionContext ctx) {
@@ -1513,7 +1513,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code TableFactor} 语法节点，构造 {@code SubquerySegment}、{@code SubqueryTableSegment}.
+     * 访问 {@code TableFactor} 语法节点。本方法内可定位到 {@code SubquerySegment}、{@code SubqueryTableSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitTableFactor(final TableFactorContext ctx) {
@@ -1540,7 +1540,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code JoinedTable} 语法节点，构造 {@code JoinTableSegment}.
+     * 访问 {@code JoinedTable} 语法节点。本方法内可定位到 {@code JoinTableSegment} 的构造表达式.
      *
      * @param ctx 当前语法规则的解析上下文
      * @param tableSegment 表片段
@@ -1615,7 +1615,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code GroupByClause} 语法节点，构造 {@code GroupBySegment}.
+     * 访问 {@code GroupByClause} 语法节点。本方法内可定位到 {@code GroupBySegment} 的构造表达式.
      */
     @Override
     public ASTNode visitGroupByClause(final GroupByClauseContext ctx) {
@@ -1627,7 +1627,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code LimitClause} 语法节点，构造 {@code LimitSegment}.
+     * 访问 {@code LimitClause} 语法节点。本方法内可定位到 {@code LimitSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitLimitClause(final LimitClauseContext ctx) {
@@ -1647,7 +1647,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code LimitRowCount} 语法节点，构造 {@code NumberLiteralLimitValueSegment}、{@code ParameterMarkerLimitValueSegment}.
+     * 访问 {@code LimitRowCount} 语法节点。本方法内可定位到 {@code NumberLiteralLimitValueSegment}、{@code ParameterMarkerLimitValueSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitLimitRowCount(final LimitRowCountContext ctx) {
@@ -1669,7 +1669,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code LimitOffset} 语法节点，构造 {@code NumberLiteralLimitValueSegment}、{@code ParameterMarkerLimitValueSegment}.
+     * 访问 {@code LimitOffset} 语法节点。本方法内可定位到 {@code NumberLiteralLimitValueSegment}、{@code ParameterMarkerLimitValueSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitLimitOffset(final LimitOffsetContext ctx) {
@@ -1683,7 +1683,7 @@ public final class PrestoDMLStatementVisitor extends PrestoStatementVisitor impl
     }
     
     /**
-     * 访问 {@code CollateClause} 语法节点，构造 {@code LiteralExpressionSegment}、{@code ParameterMarkerExpressionSegment}.
+     * 访问 {@code CollateClause} 语法节点。本方法内可定位到 {@code LiteralExpressionSegment}、{@code ParameterMarkerExpressionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitCollateClause(final CollateClauseContext ctx) {

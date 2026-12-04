@@ -41,7 +41,7 @@ import java.util.Map;
 public final class EncryptRuleStatementConverter {
     
     /**
-     * 在处理过程中构造 {@link EncryptRuleConfiguration}。
+     * 可在本方法内定位到 {@link EncryptRuleConfiguration} 的构造表达式.
      * Convert encrypt rule segments to encrypt rule configuration.
      *
      * @param ruleSegments 规则片段集合 (encrypt rule segments)

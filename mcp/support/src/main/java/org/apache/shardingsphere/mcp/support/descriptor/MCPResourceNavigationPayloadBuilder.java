@@ -49,7 +49,7 @@ public final class MCPResourceNavigationPayloadBuilder {
     }
     
     /**
-     * 在处理过程中构造 {@link MCPUriTemplate}。
+     * 可在本方法内定位到 {@link MCPUriTemplate} 的构造表达式.
      * Create navigation payload from a resource descriptor and an explicit public parent URI template.
      *
      * @param descriptor 描述符 (resource descriptor)

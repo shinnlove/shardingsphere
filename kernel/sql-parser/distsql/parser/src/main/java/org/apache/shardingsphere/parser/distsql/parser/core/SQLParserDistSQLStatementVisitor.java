@@ -52,7 +52,7 @@ public final class SQLParserDistSQLStatementVisitor extends SQLParserDistSQLStat
     }
     
     /**
-     * 访问 {@code SqlParserRuleDefinition} 语法节点，构造 {@code AlterSQLParserRuleStatement}.
+     * 访问 {@code SqlParserRuleDefinition} 语法节点。本方法内可定位到 {@code AlterSQLParserRuleStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitSqlParserRuleDefinition(final SqlParserRuleDefinitionContext ctx) {
@@ -62,7 +62,7 @@ public final class SQLParserDistSQLStatementVisitor extends SQLParserDistSQLStat
     }
     
     /**
-     * 访问 {@code CacheOption} 语法节点，构造 {@code CacheOptionSegment}.
+     * 访问 {@code CacheOption} 语法节点。本方法内可定位到 {@code CacheOptionSegment} 的构造表达式.
      */
     @Override
     public CacheOptionSegment visitCacheOption(final CacheOptionContext ctx) {

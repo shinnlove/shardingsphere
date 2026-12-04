@@ -60,7 +60,7 @@ import java.util.stream.Collectors;
 public final class EncryptDistSQLStatementVisitor extends EncryptDistSQLStatementBaseVisitor<ASTNode> implements SQLVisitor<ASTNode> {
     
     /**
-     * 访问 {@code CreateEncryptRule} 语法节点，构造 {@code CreateEncryptRuleStatement}.
+     * 访问 {@code CreateEncryptRule} 语法节点。本方法内可定位到 {@code CreateEncryptRuleStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitCreateEncryptRule(final CreateEncryptRuleContext ctx) {
@@ -68,7 +68,7 @@ public final class EncryptDistSQLStatementVisitor extends EncryptDistSQLStatemen
     }
     
     /**
-     * 访问 {@code AlterEncryptRule} 语法节点，构造 {@code AlterEncryptRuleStatement}.
+     * 访问 {@code AlterEncryptRule} 语法节点。本方法内可定位到 {@code AlterEncryptRuleStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitAlterEncryptRule(final AlterEncryptRuleContext ctx) {
@@ -84,7 +84,7 @@ public final class EncryptDistSQLStatementVisitor extends EncryptDistSQLStatemen
     }
     
     /**
-     * 访问 {@code ShowEncryptRules} 语法节点，构造 {@code ShowEncryptRulesStatement}、{@code FromDatabaseSegment}.
+     * 访问 {@code ShowEncryptRules} 语法节点。本方法内可定位到 {@code ShowEncryptRulesStatement}、{@code FromDatabaseSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitShowEncryptRules(final ShowEncryptRulesContext ctx) {
@@ -95,7 +95,7 @@ public final class EncryptDistSQLStatementVisitor extends EncryptDistSQLStatemen
     }
     
     /**
-     * 访问 {@code EncryptRuleDefinition} 语法节点，构造 {@code EncryptRuleSegment}.
+     * 访问 {@code EncryptRuleDefinition} 语法节点。本方法内可定位到 {@code EncryptRuleSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitEncryptRuleDefinition(final EncryptRuleDefinitionContext ctx) {
@@ -104,7 +104,7 @@ public final class EncryptDistSQLStatementVisitor extends EncryptDistSQLStatemen
     }
     
     /**
-     * 访问 {@code EncryptColumnDefinition} 语法节点，构造 {@code EncryptColumnItemSegment}、{@code EncryptColumnSegment}.
+     * 访问 {@code EncryptColumnDefinition} 语法节点。本方法内可定位到 {@code EncryptColumnItemSegment}、{@code EncryptColumnSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitEncryptColumnDefinition(final EncryptColumnDefinitionContext ctx) {
@@ -169,7 +169,7 @@ public final class EncryptDistSQLStatementVisitor extends EncryptDistSQLStatemen
     }
     
     /**
-     * 访问 {@code CountEncryptRule} 语法节点，构造 {@code CountRuleStatement}、{@code FromDatabaseSegment}.
+     * 访问 {@code CountEncryptRule} 语法节点。本方法内可定位到 {@code CountRuleStatement}、{@code FromDatabaseSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitCountEncryptRule(final CountEncryptRuleContext ctx) {

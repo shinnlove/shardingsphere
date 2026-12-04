@@ -233,7 +233,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code Call} 语法节点，构造 {@code CallStatement}.
+     * 访问 {@code Call} 语法节点。本方法内可定位到 {@code CallStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitCall(final CallContext ctx) {
@@ -270,7 +270,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code Update} 语法节点，构造 {@code WhereSegment}、{@code CommonExpressionSegment}.
+     * 访问 {@code Update} 语法节点。本方法内可定位到 {@code WhereSegment}、{@code CommonExpressionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitUpdate(final UpdateContext ctx) {
@@ -322,7 +322,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code UpdateSpecification} 语法节点，构造 {@code SubqueryTableSegment}.
+     * 访问 {@code UpdateSpecification} 语法节点。本方法内可定位到 {@code SubqueryTableSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitUpdateSpecification(final UpdateSpecificationContext ctx) {
@@ -346,7 +346,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code UpdateSetClause} 语法节点，构造 {@code SetAssignmentSegment}.
+     * 访问 {@code UpdateSetClause} 语法节点。本方法内可定位到 {@code SetAssignmentSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitUpdateSetClause(final UpdateSetClauseContext ctx) {
@@ -411,7 +411,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code UpdateSetValueClause} 语法节点，构造 {@code ColumnAssignmentSegment}、{@code SubquerySegment}.
+     * 访问 {@code UpdateSetValueClause} 语法节点。本方法内可定位到 {@code ColumnAssignmentSegment}、{@code SubquerySegment} 的构造表达式.
      */
     @Override
     public ASTNode visitUpdateSetValueClause(final UpdateSetValueClauseContext ctx) {
@@ -441,7 +441,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code InsertSingleTable} 语法节点，构造 {@code SubquerySegment}.
+     * 访问 {@code InsertSingleTable} 语法节点。本方法内可定位到 {@code SubquerySegment} 的构造表达式.
      */
     @Override
     public ASTNode visitInsertSingleTable(final InsertSingleTableContext ctx) {
@@ -482,7 +482,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code InsertMultiTable} 语法节点，构造 {@code MultiTableInsertIntoSegment}、{@code SubquerySegment}.
+     * 访问 {@code InsertMultiTable} 语法节点。本方法内可定位到 {@code MultiTableInsertIntoSegment}、{@code SubquerySegment} 的构造表达式.
      */
     @Override
     public ASTNode visitInsertMultiTable(final InsertMultiTableContext ctx) {
@@ -539,7 +539,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code InsertIntoClause} 语法节点，构造 {@code InsertColumnsSegment}.
+     * 访问 {@code InsertIntoClause} 语法节点。本方法内可定位到 {@code InsertColumnsSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitInsertIntoClause(final InsertIntoClauseContext ctx) {
@@ -563,7 +563,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code MultiTableInsertIntoClause} 语法节点，构造 {@code InsertColumnsSegment}.
+     * 访问 {@code MultiTableInsertIntoClause} 语法节点。本方法内可定位到 {@code InsertColumnsSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitMultiTableInsertIntoClause(final MultiTableInsertIntoClauseContext ctx) {
@@ -599,7 +599,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code Delete} 语法节点，构造 {@code WhereSegment}、{@code CommonExpressionSegment}.
+     * 访问 {@code Delete} 语法节点。本方法内可定位到 {@code WhereSegment}、{@code CommonExpressionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitDelete(final DeleteContext ctx) {
@@ -630,7 +630,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code DeleteSpecification} 语法节点，构造 {@code SubqueryTableSegment}.
+     * 访问 {@code DeleteSpecification} 语法节点。本方法内可定位到 {@code SubqueryTableSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitDeleteSpecification(final DeleteSpecificationContext ctx) {
@@ -738,7 +738,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code PivotClause} 语法节点，构造 {@code ColumnSegment}、{@code IdentifierValue}.
+     * 访问 {@code PivotClause} 语法节点。本方法内可定位到 {@code ColumnSegment}、{@code IdentifierValue} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -762,7 +762,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code UnpivotClause} 语法节点，构造 {@code PivotSegment}.
+     * 访问 {@code UnpivotClause} 语法节点。本方法内可定位到 {@code PivotSegment} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -782,7 +782,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code DmlTableClause} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     * 访问 {@code DmlTableClause} 语法节点。本方法内可定位到 {@code SimpleTableSegment}、{@code TableNameSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitDmlTableClause(final DmlTableClauseContext ctx) {
@@ -810,7 +810,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code TableCollectionExpr} 语法节点，构造 {@code SubquerySegment}.
+     * 访问 {@code TableCollectionExpr} 语法节点。本方法内可定位到 {@code SubquerySegment} 的构造表达式.
      */
     @Override
     public ASTNode visitTableCollectionExpr(final TableCollectionExprContext ctx) {
@@ -832,7 +832,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code ConditionalInsertClause} 语法节点，构造 {@code MultiTableConditionalIntoSegment}.
+     * 访问 {@code ConditionalInsertClause} 语法节点。本方法内可定位到 {@code MultiTableConditionalIntoSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitConditionalInsertClause(final ConditionalInsertClauseContext ctx) {
@@ -868,7 +868,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code AssignmentValues} 语法节点，构造 {@code InsertValuesSegment}.
+     * 访问 {@code AssignmentValues} 语法节点。本方法内可定位到 {@code InsertValuesSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAssignmentValues(final AssignmentValuesContext ctx) {
@@ -880,7 +880,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code AssignmentValue} 语法节点，构造 {@code CommonExpressionSegment}.
+     * 访问 {@code AssignmentValue} 语法节点。本方法内可定位到 {@code CommonExpressionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAssignmentValue(final AssignmentValueContext ctx) {
@@ -1042,7 +1042,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code HierarchicalQueryClause} 语法节点，构造 {@code HierarchicalQuerySegment}.
+     * 访问 {@code HierarchicalQueryClause} 语法节点。本方法内可定位到 {@code HierarchicalQuerySegment} 的构造表达式.
      */
     @Override
     public ASTNode visitHierarchicalQueryClause(final HierarchicalQueryClauseContext ctx) {
@@ -1076,7 +1076,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code ModelClause} 语法节点，构造 {@code ModelSegment}.
+     * 访问 {@code ModelClause} 语法节点。本方法内可定位到 {@code ModelSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitModelClause(final ModelClauseContext ctx) {
@@ -1131,7 +1131,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code ModelColumn} 语法节点，构造 {@code ModelColumnSegment}.
+     * 访问 {@code ModelColumn} 语法节点。本方法内可定位到 {@code ModelColumnSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitModelColumn(final ModelColumnContext ctx) {
@@ -1218,7 +1218,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code WithClause} 语法节点，构造 {@code SubquerySegment}、{@code CommonTableExpressionSegment}.
+     * 访问 {@code WithClause} 语法节点。本方法内可定位到 {@code SubquerySegment}、{@code CommonTableExpressionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitWithClause(final WithClauseContext ctx) {
@@ -1314,7 +1314,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code DuplicateSpecification} 语法节点，构造 {@code BooleanLiteralValue}.
+     * 访问 {@code DuplicateSpecification} 语法节点。本方法内可定位到 {@code BooleanLiteralValue} 的构造表达式.
      */
     @Override
     public ASTNode visitDuplicateSpecification(final DuplicateSpecificationContext ctx) {
@@ -1325,7 +1325,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code ReturningClause} 语法节点，构造 {@code ProjectionsSegment}、{@code ReturningSegment}.
+     * 访问 {@code ReturningClause} 语法节点。本方法内可定位到 {@code ProjectionsSegment}、{@code ReturningSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitReturningClause(final ReturningClauseContext ctx) {
@@ -1366,7 +1366,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code SelectList} 语法节点，构造 {@code ProjectionsSegment}、{@code ShorthandProjectionSegment}.
+     * 访问 {@code SelectList} 语法节点。本方法内可定位到 {@code ProjectionsSegment}、{@code ShorthandProjectionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitSelectList(final SelectListContext ctx) {
@@ -1385,7 +1385,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code SelectProjection} 语法节点，构造 {@code ShorthandProjectionSegment}、{@code IdentifierValue}.
+     * 访问 {@code SelectProjection} 语法节点。本方法内可定位到 {@code ShorthandProjectionSegment}、{@code IdentifierValue} 的构造表达式.
      */
     @Override
     public ASTNode visitSelectProjection(final SelectProjectionContext ctx) {
@@ -1415,7 +1415,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code Alias} 语法节点，构造 {@code AliasSegment}、{@code IdentifierValue}.
+     * 访问 {@code Alias} 语法节点。本方法内可定位到 {@code AliasSegment}、{@code IdentifierValue} 的构造表达式.
      */
     @Override
     public ASTNode visitAlias(final AliasContext ctx) {
@@ -1666,7 +1666,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code FromClauseOption} 语法节点，构造 {@code FunctionTableSegment}.
+     * 访问 {@code FromClauseOption} 语法节点。本方法内可定位到 {@code FunctionTableSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitFromClauseOption(final FromClauseOptionContext ctx) {
@@ -1708,7 +1708,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code JoinedTable} 语法节点，构造 {@code JoinTableSegment}.
+     * 访问 {@code JoinedTable} 语法节点。本方法内可定位到 {@code JoinTableSegment} 的构造表达式.
      *
      * @param ctx 当前语法规则的解析上下文
      * @param tableSegment 表片段
@@ -1840,7 +1840,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code CrossOuterApplyClause} 语法节点，构造 {@code SubqueryTableSegment}.
+     * 访问 {@code CrossOuterApplyClause} 语法节点。本方法内可定位到 {@code SubqueryTableSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitCrossOuterApplyClause(final CrossOuterApplyClauseContext ctx) {
@@ -1938,7 +1938,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code QueryTableExpr} 语法节点，构造 {@code IdentifierValue}、{@code SubquerySegment}.
+     * 访问 {@code QueryTableExpr} 语法节点。本方法内可定位到 {@code IdentifierValue}、{@code SubquerySegment} 的构造表达式.
      */
     @Override
     public ASTNode visitQueryTableExpr(final QueryTableExprContext ctx) {
@@ -1979,7 +1979,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code GroupByClause} 语法节点，构造 {@code GroupBySegment}.
+     * 访问 {@code GroupByClause} 语法节点。本方法内可定位到 {@code GroupBySegment} 的构造表达式.
      */
     @Override
     public ASTNode visitGroupByClause(final GroupByClauseContext ctx) {
@@ -2119,7 +2119,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code ForUpdateClause} 语法节点，构造 {@code LockSegment}.
+     * 访问 {@code ForUpdateClause} 语法节点。本方法内可定位到 {@code LockSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitForUpdateClause(final ForUpdateClauseContext ctx) {
@@ -2164,7 +2164,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code Merge} 语法节点，构造 {@code ExpressionWithParamsSegment}.
+     * 访问 {@code Merge} 语法节点。本方法内可定位到 {@code ExpressionWithParamsSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitMerge(final MergeContext ctx) {
@@ -2214,7 +2214,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code MergeInsertColumn} 语法节点，构造 {@code InsertColumnsSegment}.
+     * 访问 {@code MergeInsertColumn} 语法节点。本方法内可定位到 {@code InsertColumnsSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitMergeInsertColumn(final MergeInsertColumnContext ctx) {
@@ -2228,7 +2228,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code MergeColumnValue} 语法节点，构造 {@code CollectionValue}、{@code InsertValuesSegment}.
+     * 访问 {@code MergeColumnValue} 语法节点。本方法内可定位到 {@code CollectionValue}、{@code InsertValuesSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitMergeColumnValue(final MergeColumnValueContext ctx) {
@@ -2242,7 +2242,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code IntoClause} 语法节点，构造 {@code SubquerySegment}、{@code SubqueryTableSegment}.
+     * 访问 {@code IntoClause} 语法节点。本方法内可定位到 {@code SubquerySegment}、{@code SubqueryTableSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitIntoClause(final IntoClauseContext ctx) {
@@ -2270,7 +2270,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code UsingClause} 语法节点，构造 {@code SubquerySegment}、{@code SubqueryTableSegment}.
+     * 访问 {@code UsingClause} 语法节点。本方法内可定位到 {@code SubquerySegment}、{@code SubqueryTableSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitUsingClause(final UsingClauseContext ctx) {
@@ -2318,7 +2318,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code MergeSetAssignmentsClause} 语法节点，构造 {@code SetAssignmentSegment}.
+     * 访问 {@code MergeSetAssignmentsClause} 语法节点。本方法内可定位到 {@code SetAssignmentSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitMergeSetAssignmentsClause(final MergeSetAssignmentsClauseContext ctx) {
@@ -2342,7 +2342,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code MergeAssignmentValue} 语法节点，构造 {@code SubquerySegment}、{@code SubqueryExpressionSegment}.
+     * 访问 {@code MergeAssignmentValue} 语法节点。本方法内可定位到 {@code SubquerySegment}、{@code SubqueryExpressionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitMergeAssignmentValue(final MergeAssignmentValueContext ctx) {

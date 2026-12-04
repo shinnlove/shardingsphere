@@ -326,7 +326,7 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
     }
     
     /**
-     * 访问 {@code CreateTableOptions} 语法节点，构造 {@code CreateTableOptionSegment}、{@code CommentSegment}.
+     * 访问 {@code CreateTableOptions} 语法节点。本方法内可定位到 {@code CreateTableOptionSegment}、{@code CommentSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitCreateTableOptions(final CreateTableOptionsContext ctx) {
@@ -348,7 +348,7 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
     }
     
     /**
-     * 访问 {@code CreateDefinitionClause} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code CreateDefinitionClause} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @Override
     public ASTNode visitCreateDefinitionClause(final CreateDefinitionClauseContext ctx) {
@@ -462,7 +462,7 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
     }
     
     /**
-     * 访问 {@code AlterList} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code AlterList} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @Override
     public ASTNode visitAlterList(final AlterListContext ctx) {
@@ -565,7 +565,7 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
     }
     
     /**
-     * 访问 {@code AlterAlgorithmOption} 语法节点，构造 {@code AlgorithmTypeSegment}.
+     * 访问 {@code AlterAlgorithmOption} 语法节点。本方法内可定位到 {@code AlgorithmTypeSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAlterAlgorithmOption(final AlterAlgorithmOptionContext ctx) {
@@ -583,7 +583,7 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
     }
     
     /**
-     * 访问 {@code AlterLockOption} 语法节点，构造 {@code LockTableSegment}.
+     * 访问 {@code AlterLockOption} 语法节点。本方法内可定位到 {@code LockTableSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAlterLockOption(final AlterLockOptionContext ctx) {
@@ -601,7 +601,7 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
     }
     
     /**
-     * 访问 {@code AlterConvert} 语法节点，构造 {@code ConvertTableDefinitionSegment}.
+     * 访问 {@code AlterConvert} 语法节点。本方法内可定位到 {@code ConvertTableDefinitionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAlterConvert(final AlterConvertContext ctx) {
@@ -649,7 +649,7 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
     }
     
     /**
-     * 访问 {@code RenameTable} 语法节点，构造 {@code RenameTableStatement}.
+     * 访问 {@code RenameTable} 语法节点。本方法内可定位到 {@code RenameTableStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitRenameTable(final RenameTableContext ctx) {
@@ -709,7 +709,7 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
     }
     
     /**
-     * 访问 {@code AddColumn} 语法节点，构造 {@code AddColumnDefinitionSegment}.
+     * 访问 {@code AddColumn} 语法节点。本方法内可定位到 {@code AddColumnDefinitionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitAddColumn(final AddColumnContext ctx) {
@@ -743,7 +743,7 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ColumnDefinition} 语法节点，构造 {@code ColumnSegment}、{@code ColumnDefinitionSegment}.
+     * 访问 {@code ColumnDefinition} 语法节点。本方法内可定位到 {@code ColumnSegment}、{@code ColumnDefinitionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitColumnDefinition(final ColumnDefinitionContext ctx) {
@@ -778,7 +778,7 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
     }
     
     /**
-     * 访问 {@code TableConstraintDef} 语法节点，构造 {@code ConstraintDefinitionSegment}.
+     * 访问 {@code TableConstraintDef} 语法节点。本方法内可定位到 {@code ConstraintDefinitionSegment} 的构造表达式.
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     @Override
@@ -815,7 +815,7 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
     }
     
     /**
-     * 访问 {@code KeyListWithExpression} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code KeyListWithExpression} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @Override
     public ASTNode visitKeyListWithExpression(final KeyListWithExpressionContext ctx) {
@@ -837,7 +837,7 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
     }
     
     /**
-     * 访问 {@code Place} 语法节点，构造 {@code ColumnFirstPositionSegment}、{@code ColumnAfterPositionSegment}.
+     * 访问 {@code Place} 语法节点。本方法内可定位到 {@code ColumnFirstPositionSegment}、{@code ColumnAfterPositionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitPlace(final PlaceContext ctx) {
@@ -868,7 +868,7 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
     }
     
     /**
-     * 访问 {@code CreateIndex} 语法节点，构造 {@code IndexNameSegment}、{@code IdentifierValue}.
+     * 访问 {@code CreateIndex} 语法节点，组装并返回 {@code CreateIndexStatement}.
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     @Override
@@ -899,7 +899,7 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
     }
     
     /**
-     * 访问 {@code DropIndex} 语法节点，构造 {@code IndexNameSegment}、{@code IdentifierValue}.
+     * 访问 {@code DropIndex} 语法节点，组装并返回 {@code DropIndexStatement}.
      */
     @Override
     public ASTNode visitDropIndex(final DropIndexContext ctx) {
@@ -934,7 +934,7 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
     }
     
     /**
-     * 访问 {@code KeyParts} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code KeyParts} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @Override
     public ASTNode visitKeyParts(final KeyPartsContext ctx) {
@@ -949,7 +949,7 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
     }
     
     /**
-     * 访问 {@code CreateProcedure} 语法节点，构造 {@code CreateProcedureStatement}.
+     * 访问 {@code CreateProcedure} 语法节点。本方法内可定位到 {@code CreateProcedureStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitCreateProcedure(final CreateProcedureContext ctx) {
@@ -962,7 +962,7 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
     }
     
     /**
-     * 访问 {@code FunctionName} 语法节点，构造 {@code FunctionNameSegment}.
+     * 访问 {@code FunctionName} 语法节点。本方法内可定位到 {@code FunctionNameSegment} 的构造表达式.
      *
      * @see MySQLStatementVisitor#visitFunctionName
      */
@@ -1000,7 +1000,7 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
     }
     
     /**
-     * 访问 {@code RoutineBody} 语法节点，构造 {@code RoutineBodySegment}.
+     * 访问 {@code RoutineBody} 语法节点。本方法内可定位到 {@code RoutineBodySegment} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -1030,7 +1030,7 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
     }
     
     /**
-     * 访问 {@code BeginStatement} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code BeginStatement} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -1043,7 +1043,7 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ValidStatement} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code ValidStatement} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -1118,7 +1118,7 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
     }
     
     /**
-     * 访问 {@code DoStatement} 语法节点，构造 {@code DoStatement}.
+     * 访问 {@code DoStatement} 语法节点。本方法内可定位到 {@code DoStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitDoStatement(final DoStatementContext ctx) {
@@ -1130,7 +1130,7 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
     }
     
     /**
-     * 访问 {@code Explain} 语法节点，构造 {@code ExplainStatement}、{@code MySQLDescribeStatement}.
+     * 访问 {@code Explain} 语法节点。本方法内可定位到 {@code ExplainStatement}、{@code MySQLDescribeStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitExplain(final ExplainContext ctx) {
@@ -1180,7 +1180,7 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
     }
     
     /**
-     * 访问 {@code FlowControlStatement} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code FlowControlStatement} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -1205,7 +1205,7 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
     }
     
     /**
-     * 访问 {@code CaseStatement} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code CaseStatement} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -1218,7 +1218,7 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
     }
     
     /**
-     * 访问 {@code IfStatement} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code IfStatement} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -1231,7 +1231,7 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
     }
     
     /**
-     * 访问 {@code LoopStatement} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code LoopStatement} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -1244,7 +1244,7 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
     }
     
     /**
-     * 访问 {@code RepeatStatement} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code RepeatStatement} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -1257,7 +1257,7 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
     }
     
     /**
-     * 访问 {@code WhileStatement} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code WhileStatement} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -1402,7 +1402,7 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
     }
     
     /**
-     * 访问 {@code AlterTablespaceInnodb} 语法节点，构造 {@code AlterTablespaceStatement}.
+     * 访问 {@code AlterTablespaceInnodb} 语法节点。本方法内可定位到 {@code AlterTablespaceStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitAlterTablespaceInnodb(final AlterTablespaceInnodbContext ctx) {
@@ -1411,7 +1411,7 @@ public final class MySQLDDLStatementVisitor extends MySQLStatementVisitor implem
     }
     
     /**
-     * 访问 {@code AlterTablespaceNdb} 语法节点，构造 {@code AlterTablespaceStatement}.
+     * 访问 {@code AlterTablespaceNdb} 语法节点。本方法内可定位到 {@code AlterTablespaceStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitAlterTablespaceNdb(final AlterTablespaceNdbContext ctx) {

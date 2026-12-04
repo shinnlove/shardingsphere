@@ -61,7 +61,7 @@ public final class OpenGaussDMLStatementVisitor extends OpenGaussStatementVisito
     }
     
     /**
-     * 访问 {@code Copy} 语法节点，构造 {@code PostgreSQLCopyStatement}.
+     * 访问 {@code Copy} 语法节点。本方法内可定位到 {@code PostgreSQLCopyStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitCopy(final CopyContext ctx) {

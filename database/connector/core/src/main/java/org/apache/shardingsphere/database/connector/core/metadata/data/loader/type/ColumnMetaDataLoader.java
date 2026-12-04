@@ -54,7 +54,7 @@ public final class ColumnMetaDataLoader {
     private static final String IS_NULLABLE = "IS_NULLABLE";
     
     /**
-     * 在处理过程中构造 {@link ColumnMetaData}。
+     * 可在本方法内定位到 {@link ColumnMetaData} 的构造表达式.
      * Load column meta data list.
      *
      * @param connection 数据库连接 (connection)

@@ -62,7 +62,7 @@ public final class PostgreSQLCommandExecutorFactory {
     private static final ColumnTypeOIDResolver COLUMN_TYPE_OID_RESOLVER = new PostgreSQLColumnTypeOIDResolver();
     
     /**
-     * 在处理过程中构造 {@link PostgreSQLAggregatedCommandExecutor}。
+     * 可在本方法内定位到 {@link PostgreSQLAggregatedCommandExecutor} 的构造表达式.
      * Create new instance of command executor.
      *
      * @param commandPacketType command packet type for PostgreSQL

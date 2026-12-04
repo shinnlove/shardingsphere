@@ -29,7 +29,7 @@ import org.apache.shardingsphere.infra.exception.ShardingSpherePreconditions;
 public final class CDCSocketSinkFactory implements CDCSinkFactory {
     
     /**
-     * 在处理过程中构造 {@link PipelineCDCSocketSink}.
+     * 可在本方法内定位到 {@link PipelineCDCSocketSink} 的构造表达式.
      *
      * @see CDCSinkFactory#create
      */

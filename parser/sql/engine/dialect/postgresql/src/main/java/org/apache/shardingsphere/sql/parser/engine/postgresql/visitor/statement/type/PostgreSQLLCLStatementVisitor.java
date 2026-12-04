@@ -41,7 +41,7 @@ public final class PostgreSQLLCLStatementVisitor extends PostgreSQLStatementVisi
     }
     
     /**
-     * 访问 {@code Lock} 语法节点，构造 {@code LockStatement}.
+     * 访问 {@code Lock} 语法节点。本方法内可定位到 {@code LockStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitLock(final LockContext ctx) {

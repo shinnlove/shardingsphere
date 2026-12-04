@@ -62,7 +62,7 @@ public final class BroadcastTableRuleHandler implements MCPResourceHandler<MCPFe
     }
     
     /**
-     * 在处理过程中构造 {@link MCPItemsPayload}.
+     * 可在本方法内定位到 {@link MCPItemsPayload} 的构造表达式.
      *
      * @see MCPResourceHandler#handle
      */

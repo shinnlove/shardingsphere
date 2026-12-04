@@ -81,7 +81,7 @@ public final class MySQLDMLStatementVisitor extends MySQLStatementVisitor implem
     }
     
     /**
-     * 访问 {@code Call} 语法节点，构造 {@code CallStatement}.
+     * 访问 {@code Call} 语法节点。本方法内可定位到 {@code CallStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitCall(final CallContext ctx) {
@@ -91,7 +91,7 @@ public final class MySQLDMLStatementVisitor extends MySQLStatementVisitor implem
     }
     
     /**
-     * 访问 {@code DoStatement} 语法节点，构造 {@code DoStatement}.
+     * 访问 {@code DoStatement} 语法节点。本方法内可定位到 {@code DoStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitDoStatement(final DoStatementContext ctx) {
@@ -123,7 +123,7 @@ public final class MySQLDMLStatementVisitor extends MySQLStatementVisitor implem
     }
     
     /**
-     * 访问 {@code LoadDataStatement} 语法节点，构造 {@code MySQLLoadDataStatement}、{@code PartitionSegment}.
+     * 访问 {@code LoadDataStatement} 语法节点。本方法内可定位到 {@code MySQLLoadDataStatement}、{@code PartitionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitLoadDataStatement(final LoadDataStatementContext ctx) {
@@ -149,7 +149,7 @@ public final class MySQLDMLStatementVisitor extends MySQLStatementVisitor implem
     }
     
     /**
-     * 访问 {@code IndexHint} 语法节点，构造 {@code IndexHintSegment}.
+     * 访问 {@code IndexHint} 语法节点。本方法内可定位到 {@code IndexHintSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitIndexHint(final IndexHintContext ctx) {
@@ -188,7 +188,7 @@ public final class MySQLDMLStatementVisitor extends MySQLStatementVisitor implem
     }
     
     /**
-     * 访问 {@code WindowClause} 语法节点，构造 {@code WindowSegment}.
+     * 访问 {@code WindowClause} 语法节点。本方法内可定位到 {@code WindowSegment} 的构造表达式.
      *
      * @see MySQLStatementVisitor#visitWindowClause
      */
@@ -218,7 +218,7 @@ public final class MySQLDMLStatementVisitor extends MySQLStatementVisitor implem
     }
     
     /**
-     * 访问 {@code WindowSpecification} 语法节点，构造 {@code WindowItemSegment}、{@code CommonExpressionSegment}.
+     * 访问 {@code WindowSpecification} 语法节点。本方法内可定位到 {@code WindowItemSegment}、{@code CommonExpressionSegment} 的构造表达式.
      *
      * @see MySQLStatementVisitor#visitWindowSpecification
      */
@@ -241,7 +241,7 @@ public final class MySQLDMLStatementVisitor extends MySQLStatementVisitor implem
     }
     
     /**
-     * 访问 {@code OverClause} 语法节点，构造 {@code WindowItemSegment}、{@code IdentifierValue}.
+     * 访问 {@code OverClause} 语法节点。本方法内可定位到 {@code WindowItemSegment}、{@code IdentifierValue} 的构造表达式.
      *
      * @see MySQLStatementVisitor#visitOverClause
      */
@@ -260,7 +260,7 @@ public final class MySQLDMLStatementVisitor extends MySQLStatementVisitor implem
     }
     
     /**
-     * 访问 {@code WindowFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code WindowFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      *
      * @see MySQLStatementVisitor#visitWindowFunction
      */
@@ -310,7 +310,7 @@ public final class MySQLDMLStatementVisitor extends MySQLStatementVisitor implem
     }
     
     /**
-     * 访问 {@code WindowingClause} 语法节点，构造 {@code WindowItemSegment}.
+     * 访问 {@code WindowingClause} 语法节点。本方法内可定位到 {@code WindowItemSegment} 的构造表达式.
      *
      * @see MySQLStatementVisitor#visitWindowingClause
      */
@@ -330,7 +330,7 @@ public final class MySQLDMLStatementVisitor extends MySQLStatementVisitor implem
     }
     
     /**
-     * 访问 {@code ReturningClause} 语法节点，构造 {@code ProjectionsSegment}、{@code ReturningSegment}.
+     * 访问 {@code ReturningClause} 语法节点。本方法内可定位到 {@code ProjectionsSegment}、{@code ReturningSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitReturningClause(final ReturningClauseContext ctx) {

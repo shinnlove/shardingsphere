@@ -56,7 +56,7 @@ import java.util.Optional;
 public final class SelectStatementConverter implements SQLStatementConverter<SelectStatement, SqlNode> {
     
     /**
-     * 在处理过程中构造 {@link UnsupportedSQLOperationException}.
+     * 可在本方法内定位到 {@link UnsupportedSQLOperationException} 的构造表达式.
      *
      * @see SQLStatementConverter#convert
      */

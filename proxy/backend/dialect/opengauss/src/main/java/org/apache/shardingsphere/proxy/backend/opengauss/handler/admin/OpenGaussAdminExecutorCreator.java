@@ -38,7 +38,7 @@ public final class OpenGaussAdminExecutorCreator implements DatabaseAdminExecuto
     private final PostgreSQLAdminExecutorCreator delegate = new PostgreSQLAdminExecutorCreator();
     
     /**
-     * 在处理过程中构造 {@link OpenGaussShowVariableExecutor}.
+     * 可在本方法内定位到 {@link OpenGaussShowVariableExecutor} 的构造表达式.
      *
      * @see DatabaseAdminExecutorCreator#create
      */

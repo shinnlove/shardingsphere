@@ -205,7 +205,7 @@ public abstract class SQL92StatementVisitor extends SQL92StatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code Identifier} 语法节点，构造 {@code IdentifierValue}.
+     * 访问 {@code Identifier} 语法节点。本方法内可定位到 {@code IdentifierValue} 的构造表达式.
      */
     @Override
     public final ASTNode visitIdentifier(final IdentifierContext ctx) {
@@ -230,7 +230,7 @@ public abstract class SQL92StatementVisitor extends SQL92StatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code TableName} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     * 访问 {@code TableName} 语法节点。本方法内可定位到 {@code SimpleTableSegment}、{@code TableNameSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitTableName(final TableNameContext ctx) {
@@ -243,7 +243,7 @@ public abstract class SQL92StatementVisitor extends SQL92StatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code ColumnName} 语法节点，构造 {@code ColumnSegment}、{@code OwnerSegment}.
+     * 访问 {@code ColumnName} 语法节点。本方法内可定位到 {@code ColumnSegment}、{@code OwnerSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitColumnName(final ColumnNameContext ctx) {
@@ -256,7 +256,7 @@ public abstract class SQL92StatementVisitor extends SQL92StatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code TableNames} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code TableNames} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @Override
     public final ASTNode visitTableNames(final TableNamesContext ctx) {
@@ -268,7 +268,7 @@ public abstract class SQL92StatementVisitor extends SQL92StatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code ColumnNames} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code ColumnNames} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @Override
     public final ASTNode visitColumnNames(final ColumnNamesContext ctx) {
@@ -280,7 +280,7 @@ public abstract class SQL92StatementVisitor extends SQL92StatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code Expr} 语法节点，构造 {@code NotExpression}.
+     * 访问 {@code Expr} 语法节点。本方法内可定位到 {@code NotExpression} 的构造表达式.
      */
     @Override
     public final ASTNode visitExpr(final ExprContext ctx) {
@@ -314,7 +314,7 @@ public abstract class SQL92StatementVisitor extends SQL92StatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code BooleanPrimary} 语法节点，构造 {@code LiteralExpressionSegment}、{@code BinaryOperationExpression}.
+     * 访问 {@code BooleanPrimary} 语法节点。本方法内可定位到 {@code LiteralExpressionSegment}、{@code BinaryOperationExpression} 的构造表达式.
      */
     @Override
     public final ASTNode visitBooleanPrimary(final BooleanPrimaryContext ctx) {
@@ -438,7 +438,7 @@ public abstract class SQL92StatementVisitor extends SQL92StatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code BitExpr} 语法节点，构造 {@code BinaryOperationExpression}.
+     * 访问 {@code BitExpr} 语法节点。本方法内可定位到 {@code BinaryOperationExpression} 的构造表达式.
      */
     @Override
     public final ASTNode visitBitExpr(final BitExprContext ctx) {
@@ -486,7 +486,7 @@ public abstract class SQL92StatementVisitor extends SQL92StatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code SimpleExpr} 语法节点，构造 {@code SubquerySegment}、{@code ParameterMarkerExpressionSegment}.
+     * 访问 {@code SimpleExpr} 语法节点。本方法内可定位到 {@code SubquerySegment}、{@code ParameterMarkerExpressionSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitSimpleExpr(final SimpleExprContext ctx) {
@@ -544,7 +544,7 @@ public abstract class SQL92StatementVisitor extends SQL92StatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code AggregationFunction} 语法节点，构造 {@code ExpressionProjectionSegment}.
+     * 访问 {@code AggregationFunction} 语法节点。本方法内可定位到 {@code ExpressionProjectionSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitAggregationFunction(final AggregationFunctionContext ctx) {
@@ -606,7 +606,7 @@ public abstract class SQL92StatementVisitor extends SQL92StatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code SpecialFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code SpecialFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitSpecialFunction(final SpecialFunctionContext ctx) {
@@ -617,7 +617,7 @@ public abstract class SQL92StatementVisitor extends SQL92StatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code CastFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code CastFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitCastFunction(final CastFunctionContext ctx) {
@@ -633,7 +633,7 @@ public abstract class SQL92StatementVisitor extends SQL92StatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code RegularFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code RegularFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitRegularFunction(final RegularFunctionContext ctx) {
@@ -644,7 +644,7 @@ public abstract class SQL92StatementVisitor extends SQL92StatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code DataTypeName} 语法节点，构造 {@code KeywordValue}.
+     * 访问 {@code DataTypeName} 语法节点。本方法内可定位到 {@code KeywordValue} 的构造表达式.
      */
     @Override
     public final ASTNode visitDataTypeName(final DataTypeNameContext ctx) {
@@ -656,7 +656,7 @@ public abstract class SQL92StatementVisitor extends SQL92StatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code OrderByClause} 语法节点，构造 {@code OrderBySegment}.
+     * 访问 {@code OrderByClause} 语法节点。本方法内可定位到 {@code OrderBySegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitOrderByClause(final OrderByClauseContext ctx) {
@@ -668,7 +668,7 @@ public abstract class SQL92StatementVisitor extends SQL92StatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code OrderByItem} 语法节点，构造 {@code ColumnOrderByItemSegment}、{@code IndexOrderByItemSegment}.
+     * 访问 {@code OrderByItem} 语法节点。本方法内可定位到 {@code ColumnOrderByItemSegment}、{@code IndexOrderByItemSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitOrderByItem(final OrderByItemContext ctx) {
@@ -682,7 +682,7 @@ public abstract class SQL92StatementVisitor extends SQL92StatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code DataType} 语法节点，构造 {@code DataTypeSegment}.
+     * 访问 {@code DataType} 语法节点。本方法内可定位到 {@code DataTypeSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitDataType(final DataTypeContext ctx) {
@@ -698,7 +698,7 @@ public abstract class SQL92StatementVisitor extends SQL92StatementBaseVisitor<AS
     }
     
     /**
-     * 访问 {@code DataTypeLength} 语法节点，构造 {@code DataTypeLengthSegment}.
+     * 访问 {@code DataTypeLength} 语法节点。本方法内可定位到 {@code DataTypeLengthSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitDataTypeLength(final DataTypeLengthContext ctx) {

@@ -169,7 +169,7 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
     }
     
     /**
-     * 访问 {@code StringLiterals} 语法节点，构造 {@code StringLiteralValue}.
+     * 访问 {@code StringLiterals} 语法节点。本方法内可定位到 {@code StringLiteralValue} 的构造表达式.
      */
     @Override
     public final ASTNode visitStringLiterals(final StringLiteralsContext ctx) {
@@ -231,7 +231,7 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
     }
     
     /**
-     * 访问 {@code TableName} 语法节点，构造 {@code SimpleTableSegment}、{@code TableNameSegment}.
+     * 访问 {@code TableName} 语法节点。本方法内可定位到 {@code SimpleTableSegment}、{@code TableNameSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitTableName(final TableNameContext ctx) {
@@ -244,7 +244,7 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
     }
     
     /**
-     * 访问 {@code ColumnName} 语法节点，构造 {@code ColumnSegment}、{@code OwnerSegment}.
+     * 访问 {@code ColumnName} 语法节点。本方法内可定位到 {@code ColumnSegment}、{@code OwnerSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitColumnName(final ColumnNameContext ctx) {
@@ -257,7 +257,7 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
     }
     
     /**
-     * 访问 {@code TableNames} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code TableNames} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @Override
     public final ASTNode visitTableNames(final TableNamesContext ctx) {
@@ -269,7 +269,7 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
     }
     
     /**
-     * 访问 {@code ColumnNames} 语法节点，构造 {@code CollectionValue}.
+     * 访问 {@code ColumnNames} 语法节点。本方法内可定位到 {@code CollectionValue} 的构造表达式.
      */
     @Override
     public final ASTNode visitColumnNames(final ColumnNamesContext ctx) {
@@ -281,7 +281,7 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
     }
     
     /**
-     * 访问 {@code Expr} 语法节点，构造 {@code NotExpression}.
+     * 访问 {@code Expr} 语法节点。本方法内可定位到 {@code NotExpression} 的构造表达式.
      */
     @Override
     public final ASTNode visitExpr(final ExprContext ctx) {
@@ -314,7 +314,7 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
     }
     
     /**
-     * 访问 {@code BooleanPrimary} 语法节点，构造 {@code LiteralExpressionSegment}、{@code BinaryOperationExpression}.
+     * 访问 {@code BooleanPrimary} 语法节点。本方法内可定位到 {@code LiteralExpressionSegment}、{@code BinaryOperationExpression} 的构造表达式.
      */
     @Override
     public final ASTNode visitBooleanPrimary(final BooleanPrimaryContext ctx) {
@@ -474,7 +474,7 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
     }
     
     /**
-     * 访问 {@code BitExpr} 语法节点，构造 {@code BinaryOperationExpression}.
+     * 访问 {@code BitExpr} 语法节点。本方法内可定位到 {@code BinaryOperationExpression} 的构造表达式.
      */
     @Override
     public final ASTNode visitBitExpr(final BitExprContext ctx) {
@@ -488,7 +488,7 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
     }
     
     /**
-     * 访问 {@code SimpleExpr} 语法节点，构造 {@code SubquerySegment}、{@code ExistsSubqueryExpression}.
+     * 访问 {@code SimpleExpr} 语法节点。本方法内可定位到 {@code SubquerySegment}、{@code ExistsSubqueryExpression} 的构造表达式.
      */
     @Override
     public final ASTNode visitSimpleExpr(final SimpleExprContext ctx) {
@@ -623,7 +623,7 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
     }
     
     /**
-     * 访问 {@code SpecialFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code SpecialFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitSpecialFunction(final SpecialFunctionContext ctx) {
@@ -637,7 +637,7 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
     }
     
     /**
-     * 访问 {@code CastFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code CastFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitCastFunction(final CastFunctionContext ctx) {
@@ -651,7 +651,7 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
     }
     
     /**
-     * 访问 {@code GenIdFunction} 语法节点，构造 {@code FunctionSegment}、{@code ParameterMarkerExpressionSegment}.
+     * 访问 {@code GenIdFunction} 语法节点。本方法内可定位到 {@code FunctionSegment}、{@code ParameterMarkerExpressionSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitGenIdFunction(final GenIdFunctionContext ctx) {
@@ -678,7 +678,7 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
     }
     
     /**
-     * 访问 {@code CompleteRegularFunction} 语法节点，构造 {@code FunctionSegment}.
+     * 访问 {@code CompleteRegularFunction} 语法节点。本方法内可定位到 {@code FunctionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitCompleteRegularFunction(final CompleteRegularFunctionContext ctx) {
@@ -688,7 +688,7 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
     }
     
     /**
-     * 访问 {@code Variable} 语法节点，构造 {@code VariableSegment}.
+     * 访问 {@code Variable} 语法节点。本方法内可定位到 {@code VariableSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitVariable(final VariableContext ctx) {
@@ -705,7 +705,7 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
     }
     
     /**
-     * 访问 {@code DataTypeName} 语法节点，构造 {@code KeywordValue}.
+     * 访问 {@code DataTypeName} 语法节点。本方法内可定位到 {@code KeywordValue} 的构造表达式.
      */
     @Override
     public final ASTNode visitDataTypeName(final DataTypeNameContext ctx) {
@@ -717,7 +717,7 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
     }
     
     /**
-     * 访问 {@code OrderByClause} 语法节点，构造 {@code OrderBySegment}.
+     * 访问 {@code OrderByClause} 语法节点。本方法内可定位到 {@code OrderBySegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitOrderByClause(final OrderByClauseContext ctx) {
@@ -729,7 +729,7 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
     }
     
     /**
-     * 访问 {@code OrderByItem} 语法节点，构造 {@code IndexOrderByItemSegment}、{@code ColumnOrderByItemSegment}.
+     * 访问 {@code OrderByItem} 语法节点。本方法内可定位到 {@code IndexOrderByItemSegment}、{@code ColumnOrderByItemSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitOrderByItem(final OrderByItemContext ctx) {
@@ -762,7 +762,7 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
     }
     
     /**
-     * 访问 {@code DataType} 语法节点，构造 {@code DataTypeSegment}.
+     * 访问 {@code DataType} 语法节点。本方法内可定位到 {@code DataTypeSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitDataType(final DataTypeContext ctx) {
@@ -815,7 +815,7 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
     }
     
     /**
-     * 访问 {@code DataTypeLength} 语法节点，构造 {@code DataTypeLengthSegment}.
+     * 访问 {@code DataTypeLength} 语法节点。本方法内可定位到 {@code DataTypeLengthSegment} 的构造表达式.
      */
     @Override
     public final ASTNode visitDataTypeLength(final DataTypeLengthContext ctx) {
@@ -831,7 +831,7 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
     }
     
     /**
-     * 访问 {@code WithClause} 语法节点，构造 {@code WithSegment}.
+     * 访问 {@code WithClause} 语法节点。本方法内可定位到 {@code WithSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitWithClause(final WithClauseContext ctx) {
@@ -843,7 +843,7 @@ public abstract class FirebirdStatementVisitor extends FirebirdStatementBaseVisi
     }
     
     /**
-     * 访问 {@code CteClause} 语法节点，构造 {@code CommonTableExpressionSegment}、{@code SubquerySegment}.
+     * 访问 {@code CteClause} 语法节点。本方法内可定位到 {@code CommonTableExpressionSegment}、{@code SubquerySegment} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override

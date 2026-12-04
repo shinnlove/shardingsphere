@@ -65,7 +65,7 @@ public final class OracleDALStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code Explain} 语法节点，构造 {@code ExplainStatement}.
+     * 访问 {@code Explain} 语法节点。本方法内可定位到 {@code ExplainStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitExplain(final ExplainContext ctx) {
@@ -110,7 +110,7 @@ public final class OracleDALStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code Spool} 语法节点，构造 {@code OracleSpoolStatement}.
+     * 访问 {@code Spool} 语法节点。本方法内可定位到 {@code OracleSpoolStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitSpool(final SpoolContext ctx) {
@@ -126,7 +126,7 @@ public final class OracleDALStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code SetParameter} 语法节点，构造 {@code VariableSegment}、{@code VariableAssignSegment}.
+     * 访问 {@code SetParameter} 语法节点。本方法内可定位到 {@code VariableSegment}、{@code VariableAssignSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitSetParameter(final SetParameterContext ctx) {
@@ -143,7 +143,7 @@ public final class OracleDALStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code List} 语法节点，构造 {@code OracleListStatement}.
+     * 访问 {@code List} 语法节点。本方法内可定位到 {@code OracleListStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitList(final ListContext ctx) {
@@ -151,7 +151,7 @@ public final class OracleDALStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 访问 {@code Report} 语法节点，构造 {@code OracleReportStatement}.
+     * 访问 {@code Report} 语法节点。本方法内可定位到 {@code OracleReportStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitReport(final ReportContext ctx) {

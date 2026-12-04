@@ -65,7 +65,7 @@ public final class MCPToolController {
     }
     
     /**
-     * 在处理过程中构造 {@link MCPFeatureRuntimeRequestContext}。
+     * 可在本方法内定位到 {@link MCPFeatureRuntimeRequestContext} 的构造表达式.
      * Handle tool call.
      *
      * @param sessionId 会话标识 (session identifier)

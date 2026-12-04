@@ -59,7 +59,7 @@ public final class IdentifierCasePolicyResolver {
     }
     
     /**
-     * 在处理过程中构造 {@link IdentifierCasePolicyProviderContext}.
+     * 可在本方法内定位到 {@link IdentifierCasePolicyProviderContext} 的构造表达式.
      *
      * @param databaseType 数据库方言类型
      * @param dataSource 数据源

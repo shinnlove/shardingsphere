@@ -41,7 +41,7 @@ public final class ExecuteCallbackFactory {
     private final JDBCDriverType type;
     
     /**
-     * 在处理过程中构造 {@link JDBCExecutorCallback}。
+     * 可在本方法内定位到 {@link JDBCExecutorCallback} 的构造表达式.
      * Create new instance of execute callback.
      *
      * @param database 数据库 (database)

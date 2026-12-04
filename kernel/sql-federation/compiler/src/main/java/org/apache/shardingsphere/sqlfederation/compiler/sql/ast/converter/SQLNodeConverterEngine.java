@@ -56,7 +56,7 @@ import java.util.Optional;
 public final class SQLNodeConverterEngine {
     
     /**
-     * 在处理过程中构造 {@link SQLFederationSQLNodeConvertException}。
+     * 可在本方法内定位到 {@link SQLFederationSQLNodeConvertException} 的构造表达式.
      * Convert SQL statement to SQL node.
      *
      * @param sqlStatement 语法解析得到的语句对象 (SQL sqlStatement to be converted)
@@ -103,7 +103,7 @@ public final class SQLNodeConverterEngine {
     }
     
     /**
-     * 在处理过程中构造 {@link ExplainStatementConverter}.
+     * 可在本方法内定位到 {@link ExplainStatementConverter} 的构造表达式.
      *
      * @param sqlStatement 语法解析得到的语句对象
      * @return 匹配到的值，无匹配时为 Optional.empty()

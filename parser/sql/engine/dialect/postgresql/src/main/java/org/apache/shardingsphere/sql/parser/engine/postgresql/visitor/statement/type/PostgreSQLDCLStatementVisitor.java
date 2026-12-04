@@ -77,7 +77,7 @@ public final class PostgreSQLDCLStatementVisitor extends PostgreSQLStatementVisi
     }
     
     /**
-     * 访问 {@code Grant} 语法节点，构造 {@code GrantStatement}.
+     * 访问 {@code Grant} 语法节点。本方法内可定位到 {@code GrantStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitGrant(final GrantContext ctx) {
@@ -87,7 +87,7 @@ public final class PostgreSQLDCLStatementVisitor extends PostgreSQLStatementVisi
     }
     
     /**
-     * 访问 {@code Revoke} 语法节点，构造 {@code RevokeStatement}.
+     * 访问 {@code Revoke} 语法节点。本方法内可定位到 {@code RevokeStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitRevoke(final RevokeContext ctx) {

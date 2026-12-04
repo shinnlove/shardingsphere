@@ -61,7 +61,7 @@ public final class PostgreSQLDMLStatementVisitor extends PostgreSQLStatementVisi
     }
     
     /**
-     * 访问 {@code Call} 语法节点，构造 {@code CallStatement}.
+     * 访问 {@code Call} 语法节点。本方法内可定位到 {@code CallStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitCall(final CallContext ctx) {
@@ -73,7 +73,7 @@ public final class PostgreSQLDMLStatementVisitor extends PostgreSQLStatementVisi
     }
     
     /**
-     * 访问 {@code CallArgument} 语法节点，构造 {@code CommonExpressionSegment}.
+     * 访问 {@code CallArgument} 语法节点。本方法内可定位到 {@code CommonExpressionSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitCallArgument(final CallArgumentContext ctx) {
@@ -107,7 +107,7 @@ public final class PostgreSQLDMLStatementVisitor extends PostgreSQLStatementVisi
     }
     
     /**
-     * 访问 {@code CopyWithTableOrQuery} 语法节点，构造 {@code PostgreSQLCopyStatement}.
+     * 访问 {@code CopyWithTableOrQuery} 语法节点。本方法内可定位到 {@code PostgreSQLCopyStatement} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -140,7 +140,7 @@ public final class PostgreSQLDMLStatementVisitor extends PostgreSQLStatementVisi
     }
     
     /**
-     * 访问 {@code CopyWithTableOrQueryBinaryCsv} 语法节点，构造 {@code PostgreSQLCopyStatement}.
+     * 访问 {@code CopyWithTableOrQueryBinaryCsv} 语法节点。本方法内可定位到 {@code PostgreSQLCopyStatement} 的构造表达式.
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -151,7 +151,7 @@ public final class PostgreSQLDMLStatementVisitor extends PostgreSQLStatementVisi
     }
     
     /**
-     * 访问 {@code CopyWithTableBinary} 语法节点，构造 {@code PostgreSQLCopyStatement}.
+     * 访问 {@code CopyWithTableBinary} 语法节点。本方法内可定位到 {@code PostgreSQLCopyStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitCopyWithTableBinary(final CopyWithTableBinaryContext ctx) {

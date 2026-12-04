@@ -69,7 +69,7 @@ public final class DistSQLQueryExecuteEngine {
     }
     
     /**
-     * 在处理过程中构造 {@link DistSQLExecutorAwareSetter}。
+     * 可在本方法内定位到 {@link DistSQLExecutorAwareSetter} 的构造表达式.
      * Execute query.
      *
      * @throws SQLException SQL exception

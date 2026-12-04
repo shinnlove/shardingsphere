@@ -35,7 +35,7 @@ import java.sql.SQLException;
 public final class UnlockClusterExecutor implements DistSQLUpdateExecutor<UnlockClusterStatement> {
     
     /**
-     * 在处理过程中构造 {@link LockClusterOperation}.
+     * 可在本方法内定位到 {@link LockClusterOperation} 的构造表达式.
      *
      * @see DistSQLUpdateExecutor#executeUpdate
      */

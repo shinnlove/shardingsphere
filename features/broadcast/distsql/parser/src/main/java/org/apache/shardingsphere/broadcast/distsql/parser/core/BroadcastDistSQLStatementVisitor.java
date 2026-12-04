@@ -61,7 +61,7 @@ public final class BroadcastDistSQLStatementVisitor extends BroadcastDistSQLStat
     }
     
     /**
-     * 访问 {@code ShowBroadcastTableRules} 语法节点，构造 {@code ShowBroadcastTableRulesStatement}、{@code FromDatabaseSegment}.
+     * 访问 {@code ShowBroadcastTableRules} 语法节点。本方法内可定位到 {@code ShowBroadcastTableRulesStatement}、{@code FromDatabaseSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitShowBroadcastTableRules(final ShowBroadcastTableRulesContext ctx) {
@@ -69,7 +69,7 @@ public final class BroadcastDistSQLStatementVisitor extends BroadcastDistSQLStat
     }
     
     /**
-     * 访问 {@code CountBroadcastRule} 语法节点，构造 {@code CountRuleStatement}、{@code FromDatabaseSegment}.
+     * 访问 {@code CountBroadcastRule} 语法节点。本方法内可定位到 {@code CountRuleStatement}、{@code FromDatabaseSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitCountBroadcastRule(final CountBroadcastRuleContext ctx) {

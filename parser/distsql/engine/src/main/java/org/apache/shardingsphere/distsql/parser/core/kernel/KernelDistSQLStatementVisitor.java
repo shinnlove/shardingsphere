@@ -149,7 +149,7 @@ public final class KernelDistSQLStatementVisitor extends KernelDistSQLStatementB
     }
     
     /**
-     * 访问 {@code ShowTableMetadata} 语法节点，构造 {@code IdentifierValue}、{@code ShowTableMetaDataStatement}.
+     * 访问 {@code ShowTableMetadata} 语法节点。本方法内可定位到 {@code IdentifierValue}、{@code ShowTableMetaDataStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowTableMetadata(final ShowTableMetadataContext ctx) {
@@ -160,7 +160,7 @@ public final class KernelDistSQLStatementVisitor extends KernelDistSQLStatementB
     }
     
     /**
-     * 访问 {@code StorageUnitDefinition} 语法节点，构造 {@code StringLiteralValue}、{@code HostnameAndPortBasedDataSourceSegment}.
+     * 访问 {@code StorageUnitDefinition} 语法节点。本方法内可定位到 {@code StringLiteralValue}、{@code HostnameAndPortBasedDataSourceSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitStorageUnitDefinition(final StorageUnitDefinitionContext ctx) {
@@ -251,7 +251,7 @@ public final class KernelDistSQLStatementVisitor extends KernelDistSQLStatementB
     }
     
     /**
-     * 访问 {@code UnregisterStorageUnit} 语法节点，构造 {@code UnregisterStorageUnitStatement}、{@code IdentifierValue}.
+     * 访问 {@code UnregisterStorageUnit} 语法节点。本方法内可定位到 {@code UnregisterStorageUnitStatement}、{@code IdentifierValue} 的构造表达式.
      */
     @Override
     public ASTNode visitUnregisterStorageUnit(final UnregisterStorageUnitContext ctx) {
@@ -263,7 +263,7 @@ public final class KernelDistSQLStatementVisitor extends KernelDistSQLStatementB
     }
     
     /**
-     * 访问 {@code ShowStorageUnits} 语法节点，构造 {@code FromDatabaseSegment}、{@code ShowStorageUnitsStatement}.
+     * 访问 {@code ShowStorageUnits} 语法节点。本方法内可定位到 {@code FromDatabaseSegment}、{@code ShowStorageUnitsStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowStorageUnits(final ShowStorageUnitsContext ctx) {
@@ -289,7 +289,7 @@ public final class KernelDistSQLStatementVisitor extends KernelDistSQLStatementB
     }
     
     /**
-     * 访问 {@code ShowLogicalTables} 语法节点，构造 {@code FromDatabaseSegment}、{@code ShowLogicalTablesStatement}.
+     * 访问 {@code ShowLogicalTables} 语法节点。本方法内可定位到 {@code FromDatabaseSegment}、{@code ShowLogicalTablesStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowLogicalTables(final ShowLogicalTablesContext ctx) {
@@ -306,7 +306,7 @@ public final class KernelDistSQLStatementVisitor extends KernelDistSQLStatementB
     }
     
     /**
-     * 访问 {@code ShowDistVariables} 语法节点，构造 {@code ShowDistVariablesStatement}.
+     * 访问 {@code ShowDistVariables} 语法节点。本方法内可定位到 {@code ShowDistVariablesStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitShowDistVariables(final ShowDistVariablesContext ctx) {
@@ -314,7 +314,7 @@ public final class KernelDistSQLStatementVisitor extends KernelDistSQLStatementB
     }
     
     /**
-     * 访问 {@code RefreshDatabaseMetadata} 语法节点，构造 {@code RefreshDatabaseMetaDataStatement}.
+     * 访问 {@code RefreshDatabaseMetadata} 语法节点。本方法内可定位到 {@code RefreshDatabaseMetaDataStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitRefreshDatabaseMetadata(final RefreshDatabaseMetadataContext ctx) {
@@ -322,7 +322,7 @@ public final class KernelDistSQLStatementVisitor extends KernelDistSQLStatementB
     }
     
     /**
-     * 访问 {@code RefreshTableMetadata} 语法节点，构造 {@code RefreshTableMetaDataStatement}、{@code IdentifierValue}.
+     * 访问 {@code RefreshTableMetadata} 语法节点。本方法内可定位到 {@code RefreshTableMetaDataStatement}、{@code IdentifierValue} 的构造表达式.
      */
     @Override
     public ASTNode visitRefreshTableMetadata(final RefreshTableMetadataContext ctx) {
@@ -341,7 +341,7 @@ public final class KernelDistSQLStatementVisitor extends KernelDistSQLStatementB
     }
     
     /**
-     * 访问 {@code ExportDatabaseConfiguration} 语法节点，构造 {@code ExportDatabaseConfigurationStatement}、{@code FromDatabaseSegment}.
+     * 访问 {@code ExportDatabaseConfiguration} 语法节点。本方法内可定位到 {@code ExportDatabaseConfigurationStatement}、{@code FromDatabaseSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitExportDatabaseConfiguration(final ExportDatabaseConfigurationContext ctx) {
@@ -350,7 +350,7 @@ public final class KernelDistSQLStatementVisitor extends KernelDistSQLStatementB
     }
     
     /**
-     * 访问 {@code ExportMetaData} 语法节点，构造 {@code ExportMetaDataStatement}.
+     * 访问 {@code ExportMetaData} 语法节点。本方法内可定位到 {@code ExportMetaDataStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitExportMetaData(final ExportMetaDataContext ctx) {
@@ -358,7 +358,7 @@ public final class KernelDistSQLStatementVisitor extends KernelDistSQLStatementB
     }
     
     /**
-     * 访问 {@code ExportStorageNodes} 语法节点，构造 {@code ExportStorageNodesStatement}.
+     * 访问 {@code ExportStorageNodes} 语法节点。本方法内可定位到 {@code ExportStorageNodesStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitExportStorageNodes(final ExportStorageNodesContext ctx) {
@@ -375,7 +375,7 @@ public final class KernelDistSQLStatementVisitor extends KernelDistSQLStatementB
     }
     
     /**
-     * 访问 {@code ShowRulesUsedStorageUnit} 语法节点，构造 {@code ShowRulesUsedStorageUnitStatement}、{@code FromDatabaseSegment}.
+     * 访问 {@code ShowRulesUsedStorageUnit} 语法节点。本方法内可定位到 {@code ShowRulesUsedStorageUnitStatement}、{@code FromDatabaseSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitShowRulesUsedStorageUnit(final ShowRulesUsedStorageUnitContext ctx) {
@@ -392,7 +392,7 @@ public final class KernelDistSQLStatementVisitor extends KernelDistSQLStatementB
     }
     
     /**
-     * 访问 {@code ImportMetaData} 语法节点，构造 {@code ImportMetaDataStatement}.
+     * 访问 {@code ImportMetaData} 语法节点。本方法内可定位到 {@code ImportMetaDataStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitImportMetaData(final ImportMetaDataContext ctx) {
@@ -425,7 +425,7 @@ public final class KernelDistSQLStatementVisitor extends KernelDistSQLStatementB
     }
     
     /**
-     * 访问 {@code LockCluster} 语法节点，构造 {@code LockClusterStatement}.
+     * 访问 {@code LockCluster} 语法节点。本方法内可定位到 {@code LockClusterStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitLockCluster(final LockClusterContext ctx) {
@@ -435,7 +435,7 @@ public final class KernelDistSQLStatementVisitor extends KernelDistSQLStatementB
     }
     
     /**
-     * 访问 {@code UnlockCluster} 语法节点，构造 {@code UnlockClusterStatement}.
+     * 访问 {@code UnlockCluster} 语法节点。本方法内可定位到 {@code UnlockClusterStatement} 的构造表达式.
      */
     @Override
     public ASTNode visitUnlockCluster(final UnlockClusterContext ctx) {

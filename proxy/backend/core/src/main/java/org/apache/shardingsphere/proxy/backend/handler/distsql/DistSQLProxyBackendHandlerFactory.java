@@ -42,7 +42,7 @@ public final class DistSQLProxyBackendHandlerFactory {
     private final ContextManager contextManager;
     
     /**
-     * 在处理过程中构造 {@link DistSQLQueryProxyBackendHandler}。
+     * 可在本方法内定位到 {@link DistSQLQueryProxyBackendHandler} 的构造表达式.
      * Create new instance of DistSQL proxy backend handler.
      *
      * @param sqlStatement 语法解析得到的语句对象 (DistSQL statement)

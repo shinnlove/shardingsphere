@@ -39,7 +39,7 @@ import java.util.Map;
 public final class ReadwriteSplittingRuleStatementConverter {
     
     /**
-     * 在处理过程中构造 {@link ReadwriteSplittingRuleConfiguration}。
+     * 可在本方法内定位到 {@link ReadwriteSplittingRuleConfiguration} 的构造表达式.
      * Convert readwrite-splitting rule segments to readwrite-splitting rule configuration.
      *
      * @param ruleSegments 规则片段集合 (readwrite-splitting rule segments)

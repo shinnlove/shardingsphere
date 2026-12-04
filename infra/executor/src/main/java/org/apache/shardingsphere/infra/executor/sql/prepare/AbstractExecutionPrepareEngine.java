@@ -146,7 +146,7 @@ public abstract class AbstractExecutionPrepareEngine<T> implements ExecutionPrep
     }
     
     /**
-     * 在处理过程中构造 {@link ExecutionGroupContext}.
+     * 将各规则的执行准备装饰器按既有顺序作用于当前分组，最后把分组及报告信息包装为 {@link ExecutionGroupContext}.
      *
      * @param routeContext 本次请求的路由映射
      * @param executionGroups 执行分组集合

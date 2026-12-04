@@ -60,7 +60,7 @@ public final class SQLServerDALStatementVisitor extends SQLServerStatementVisito
     }
     
     /**
-     * 访问 {@code SetParameter} 语法节点，构造 {@code VariableSegment}、{@code VariableAssignSegment}.
+     * 访问 {@code SetParameter} 语法节点。本方法内可定位到 {@code VariableSegment}、{@code VariableAssignSegment} 的构造表达式.
      */
     @Override
     public ASTNode visitSetParameter(final SetParameterContext ctx) {

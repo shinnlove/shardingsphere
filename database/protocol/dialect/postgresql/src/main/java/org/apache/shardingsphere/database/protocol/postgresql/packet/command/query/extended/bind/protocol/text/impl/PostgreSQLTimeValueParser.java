@@ -37,7 +37,7 @@ public final class PostgreSQLTimeValueParser implements PostgreSQLTextValueParse
                     + "[XXXXX][XXXX][XXX][XX][X]");
     
     /**
-     * 在处理过程中构造 {@link UnsupportedSQLOperationException}.
+     * 可在本方法内定位到 {@link UnsupportedSQLOperationException} 的构造表达式.
      *
      * @see PostgreSQLTextValueParser#parse
      */

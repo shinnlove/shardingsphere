@@ -38,7 +38,7 @@ import java.util.LinkedList;
 public final class OrderByItemConverterUtils {
     
     /**
-     * 在处理过程中构造 {@link UnsupportedSQLOperationException}。
+     * 可在本方法内定位到 {@link UnsupportedSQLOperationException} 的构造表达式.
      * Convert order by items to SQL node.
      *
      * @param orderByItems 顺序依据条目集合 (order by items)

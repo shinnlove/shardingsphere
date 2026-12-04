@@ -24,7 +24,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.S
 import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.type.CursorSQLStatementAttribute;
 
 /**
- * 表示 {@code CLOSE} 的语句模型。解析结果中的{@code cursorName}、{@code closeAll}、{@code attributes} 由这个节点保存。
+ * 解析器通过 {@code CloseStatement} 表示该类语句。解析结果中的{@code cursorName}、{@code closeAll}、{@code attributes} 由这个节点保存。
  * Close statement.
  */
 @Getter

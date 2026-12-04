@@ -75,7 +75,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * 为 {@code SELECT} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link CombineSegmentBinder#bindSubquerySegment} 查看构造位置。
+ * 为 {@code SelectStatement} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link CombineSegmentBinder#bindSubquerySegment} 查看构造位置。
  * Select statement binder.
  */
 @RequiredArgsConstructor
@@ -91,7 +91,7 @@ public final class SelectStatementBinder implements SQLStatementBinder<SelectSta
     }
     
     /**
-     * 结合绑定上下文处理 {@code SELECT}，为下游补齐能够从元数据取得的语义信息.
+     * 结合绑定上下文处理 {@code SelectStatement}，为下游补齐能够从元数据取得的语义信息.
      *
      * @see SQLStatementBinder#bind
      */

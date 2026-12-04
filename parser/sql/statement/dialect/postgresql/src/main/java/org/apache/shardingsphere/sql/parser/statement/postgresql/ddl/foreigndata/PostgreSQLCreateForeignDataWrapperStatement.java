@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
- * 表示 {@code CREATE FOREIGN DATA WRAPPER} 的语句模型。
+ * 解析器通过 {@code PostgreSQLCreateForeignDataWrapperStatement} 表示该类语句。
  * Create foreign data wrapper statement for PostgreSQL.
  */
 public final class PostgreSQLCreateForeignDataWrapperStatement extends DDLStatement {

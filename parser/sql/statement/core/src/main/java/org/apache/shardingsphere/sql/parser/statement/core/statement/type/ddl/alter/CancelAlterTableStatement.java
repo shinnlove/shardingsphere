@@ -28,7 +28,7 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * 表示 {@code CANCEL ALTER TABLE} 的语句模型。解析结果中的{@code table}、{@code alterType}、{@code jobIds} 由这个节点保存。
+ * 解析器通过 {@code CancelAlterTableStatement} 表示该类语句。解析结果中的{@code table}、{@code alterType}、{@code jobIds} 由这个节点保存。
  * Cancel alter table statement.
  */
 @Getter

@@ -210,7 +210,7 @@ public final class ShadowWorkflowValidationService implements MCPWorkflowRuntime
     /**
      * 检查是否包含规则.
      *
-     * @param rules 已启用的规则
+     * @param rules 本次处理的规则集合
      * @param queryFacade query facade
      * @param databaseName 逻辑数据库名称
      * @param ruleName 规则名称
@@ -224,7 +224,7 @@ public final class ShadowWorkflowValidationService implements MCPWorkflowRuntime
     /**
      * 上层入口见 {@link #validateRule}.
      *
-     * @param rules 已启用的规则
+     * @param rules 本次处理的规则集合
      * @param queryFacade query facade
      * @param request 请求
      * @param validationReport validation report

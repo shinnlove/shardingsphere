@@ -90,11 +90,11 @@ public final class RouteContext {
     }
     
     /**
-     * 取得实际参与语句的表名集合.
+     * 取得物理表名集合.
      *
      * @param actualDataSourceName 实际数据源名称
      * @param logicTableName SQL 中使用的逻辑表名
-     * @return 实际参与语句的表名集合
+     * @return 物理表名集合
      */
     private Set<String> getActualTableNames(final String actualDataSourceName, final String logicTableName) {
         Set<String> result = new LinkedHashSet<>();

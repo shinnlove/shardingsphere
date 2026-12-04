@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
- * 表示 {@code DROP FLASHBACK ARCHIVE} 的语句模型。
+ * 解析器通过 {@code OracleDropFlashbackArchiveStatement} 表示该类语句。
  * Drop flashback archive statement for Oracle.
  */
 public final class OracleDropFlashbackArchiveStatement extends DDLStatement {

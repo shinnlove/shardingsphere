@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
- * 表示 {@code CREATE CLUSTER} 的语句模型。
+ * 解析器通过 {@code OracleCreateClusterStatement} 表示该类语句。
  * Create cluster statement for Oracle.
  */
 public final class OracleCreateClusterStatement extends DDLStatement {

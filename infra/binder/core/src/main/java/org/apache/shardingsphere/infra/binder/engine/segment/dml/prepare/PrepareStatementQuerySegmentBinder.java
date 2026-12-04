@@ -27,14 +27,14 @@ import org.apache.shardingsphere.infra.binder.engine.statement.dml.UpdateStateme
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.prepare.PrepareStatementQuerySegment;
 
 /**
- * 为 {@code PREPARE STATEMENT QUERY} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
+ * 为 {@code PrepareStatementQuerySegment} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Prepare statement query segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class PrepareStatementQuerySegmentBinder {
     
     /**
-     * 结合绑定上下文处理 {@code PREPARE STATEMENT QUERY}，为下游补齐能够从元数据取得的语义信息。
+     * 结合绑定上下文处理 {@code PrepareStatementQuerySegment}，为下游补齐能够从元数据取得的语义信息。
      * Bind prepare statement query segment.
      *
      * @param segment 语句片段 (prepare statement query segment)

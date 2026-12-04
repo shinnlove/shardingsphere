@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DALStatement;
 
 /**
- * 表示 {@code CHANGE REPLICATION SOURCE TO} 的语句模型。
+ * 解析器通过 {@code MySQLChangeReplicationSourceToStatement} 表示该类语句。
  * Change replication source statement for MySQL.
  */
 public final class MySQLChangeReplicationSourceToStatement extends DALStatement {

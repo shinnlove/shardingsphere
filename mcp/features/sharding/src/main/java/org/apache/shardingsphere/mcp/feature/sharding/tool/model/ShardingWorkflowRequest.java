@@ -123,7 +123,7 @@ public final class ShardingWorkflowRequest extends WorkflowRequest {
     /**
      * 设置数据节点集合.
      *
-     * @param dataNodes 实际数据节点集合
+     * @param dataNodes 描述实际数据节点的表达式文本
      */
     public void setDataNodes(final String dataNodes) {
         this.dataNodes = normalizeShardingValue(dataNodes);
@@ -132,7 +132,7 @@ public final class ShardingWorkflowRequest extends WorkflowRequest {
     /**
      * 设置存储单元集合.
      *
-     * @param storageUnits 存储单元集合
+     * @param storageUnits 请求中的存储单元文本
      */
     public void setStorageUnits(final String storageUnits) {
         this.storageUnits = normalizeShardingValue(storageUnits);

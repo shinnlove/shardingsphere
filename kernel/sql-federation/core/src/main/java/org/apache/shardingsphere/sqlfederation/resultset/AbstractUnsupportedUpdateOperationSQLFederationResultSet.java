@@ -57,7 +57,7 @@ public abstract class AbstractUnsupportedUpdateOperationSQLFederationResultSet e
     }
     
     /**
-     * 更新布尔值.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final void updateBoolean(final int columnIndex, final boolean x) throws SQLException {
@@ -65,7 +65,7 @@ public abstract class AbstractUnsupportedUpdateOperationSQLFederationResultSet e
     }
     
     /**
-     * 更新布尔值.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final void updateBoolean(final String columnLabel, final boolean x) throws SQLException {
@@ -121,7 +121,7 @@ public abstract class AbstractUnsupportedUpdateOperationSQLFederationResultSet e
     }
     
     /**
-     * 更新长整数.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final void updateLong(final int columnIndex, final long x) throws SQLException {
@@ -129,7 +129,7 @@ public abstract class AbstractUnsupportedUpdateOperationSQLFederationResultSet e
     }
     
     /**
-     * 更新长整数.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final void updateLong(final String columnLabel, final long x) throws SQLException {
@@ -185,7 +185,7 @@ public abstract class AbstractUnsupportedUpdateOperationSQLFederationResultSet e
     }
     
     /**
-     * 更新字符串.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final void updateString(final int columnIndex, final String x) throws SQLException {
@@ -193,7 +193,7 @@ public abstract class AbstractUnsupportedUpdateOperationSQLFederationResultSet e
     }
     
     /**
-     * 更新字符串.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final void updateString(final String columnLabel, final String x) throws SQLException {
@@ -249,7 +249,7 @@ public abstract class AbstractUnsupportedUpdateOperationSQLFederationResultSet e
     }
     
     /**
-     * 更新时间.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final void updateTime(final int columnIndex, final Time x) throws SQLException {
@@ -257,7 +257,7 @@ public abstract class AbstractUnsupportedUpdateOperationSQLFederationResultSet e
     }
     
     /**
-     * 更新时间.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final void updateTime(final String columnLabel, final Time x) throws SQLException {
@@ -265,7 +265,7 @@ public abstract class AbstractUnsupportedUpdateOperationSQLFederationResultSet e
     }
     
     /**
-     * 更新时间戳.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final void updateTimestamp(final int columnIndex, final Timestamp x) throws SQLException {
@@ -273,7 +273,7 @@ public abstract class AbstractUnsupportedUpdateOperationSQLFederationResultSet e
     }
     
     /**
-     * 更新时间戳.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final void updateTimestamp(final String columnLabel, final Timestamp x) throws SQLException {
@@ -329,7 +329,7 @@ public abstract class AbstractUnsupportedUpdateOperationSQLFederationResultSet e
     }
     
     /**
-     * 更新二进制流.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final void updateBinaryStream(final int columnIndex, final InputStream x) throws SQLException {
@@ -337,7 +337,7 @@ public abstract class AbstractUnsupportedUpdateOperationSQLFederationResultSet e
     }
     
     /**
-     * 更新二进制流.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final void updateBinaryStream(final String columnLabel, final InputStream x) throws SQLException {
@@ -345,7 +345,7 @@ public abstract class AbstractUnsupportedUpdateOperationSQLFederationResultSet e
     }
     
     /**
-     * 更新二进制流.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final void updateBinaryStream(final int columnIndex, final InputStream x, final int length) throws SQLException {
@@ -353,7 +353,7 @@ public abstract class AbstractUnsupportedUpdateOperationSQLFederationResultSet e
     }
     
     /**
-     * 更新二进制流.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final void updateBinaryStream(final String columnLabel, final InputStream x, final int length) throws SQLException {
@@ -361,7 +361,7 @@ public abstract class AbstractUnsupportedUpdateOperationSQLFederationResultSet e
     }
     
     /**
-     * 更新二进制流.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final void updateBinaryStream(final int columnIndex, final InputStream x, final long length) throws SQLException {
@@ -369,7 +369,7 @@ public abstract class AbstractUnsupportedUpdateOperationSQLFederationResultSet e
     }
     
     /**
-     * 更新二进制流.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final void updateBinaryStream(final String columnLabel, final InputStream x, final long length) throws SQLException {
@@ -377,7 +377,7 @@ public abstract class AbstractUnsupportedUpdateOperationSQLFederationResultSet e
     }
     
     /**
-     * 更新字符流.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final void updateCharacterStream(final int columnIndex, final Reader x) throws SQLException {
@@ -385,7 +385,7 @@ public abstract class AbstractUnsupportedUpdateOperationSQLFederationResultSet e
     }
     
     /**
-     * 更新字符流.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final void updateCharacterStream(final String columnLabel, final Reader x) throws SQLException {
@@ -393,7 +393,7 @@ public abstract class AbstractUnsupportedUpdateOperationSQLFederationResultSet e
     }
     
     /**
-     * 更新字符流.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final void updateCharacterStream(final int columnIndex, final Reader x, final int length) throws SQLException {
@@ -401,7 +401,7 @@ public abstract class AbstractUnsupportedUpdateOperationSQLFederationResultSet e
     }
     
     /**
-     * 更新字符流.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final void updateCharacterStream(final String columnLabel, final Reader reader, final int length) throws SQLException {
@@ -409,7 +409,7 @@ public abstract class AbstractUnsupportedUpdateOperationSQLFederationResultSet e
     }
     
     /**
-     * 更新字符流.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final void updateCharacterStream(final int columnIndex, final Reader x, final long length) throws SQLException {
@@ -417,7 +417,7 @@ public abstract class AbstractUnsupportedUpdateOperationSQLFederationResultSet e
     }
     
     /**
-     * 更新字符流.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final void updateCharacterStream(final String columnLabel, final Reader reader, final long length) throws SQLException {
@@ -457,7 +457,7 @@ public abstract class AbstractUnsupportedUpdateOperationSQLFederationResultSet e
     }
     
     /**
-     * 更新对象.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final void updateObject(final int columnIndex, final Object x) throws SQLException {
@@ -465,7 +465,7 @@ public abstract class AbstractUnsupportedUpdateOperationSQLFederationResultSet e
     }
     
     /**
-     * 更新对象.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final void updateObject(final String columnLabel, final Object x) throws SQLException {
@@ -473,7 +473,7 @@ public abstract class AbstractUnsupportedUpdateOperationSQLFederationResultSet e
     }
     
     /**
-     * 更新对象.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final void updateObject(final int columnIndex, final Object x, final int scaleOrLength) throws SQLException {
@@ -481,7 +481,7 @@ public abstract class AbstractUnsupportedUpdateOperationSQLFederationResultSet e
     }
     
     /**
-     * 更新对象.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final void updateObject(final String columnLabel, final Object x, final int scaleOrLength) throws SQLException {
@@ -665,7 +665,7 @@ public abstract class AbstractUnsupportedUpdateOperationSQLFederationResultSet e
     }
     
     /**
-     * 更新行标识.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final void updateRowId(final int columnIndex, final RowId x) throws SQLException {
@@ -673,7 +673,7 @@ public abstract class AbstractUnsupportedUpdateOperationSQLFederationResultSet e
     }
     
     /**
-     * 更新行标识.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final void updateRowId(final String columnLabel, final RowId x) throws SQLException {

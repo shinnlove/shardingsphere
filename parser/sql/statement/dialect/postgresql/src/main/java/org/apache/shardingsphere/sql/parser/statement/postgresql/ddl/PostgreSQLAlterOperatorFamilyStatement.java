@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
- * 表示 {@code ALTER OPERATOR FAMILY} 的语句模型。
+ * 解析器通过 {@code PostgreSQLAlterOperatorFamilyStatement} 表示该类语句。
  * Alter operator family statement for PostgreSQL.
  */
 public final class PostgreSQLAlterOperatorFamilyStatement extends DDLStatement {

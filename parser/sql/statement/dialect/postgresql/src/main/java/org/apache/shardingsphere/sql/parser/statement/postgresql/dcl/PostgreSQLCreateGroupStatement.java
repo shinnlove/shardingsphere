@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dcl.DCLStatement;
 
 /**
- * 表示 {@code CREATE GROUP} 的语句模型。
+ * 解析器通过 {@code PostgreSQLCreateGroupStatement} 表示该类语句。
  * Create group statement for PostgreSQL.
  */
 public final class PostgreSQLCreateGroupStatement extends DCLStatement {

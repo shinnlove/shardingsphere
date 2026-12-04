@@ -44,7 +44,7 @@ public final class TableAndSchemaNameMapper {
     /**
      * 由 {@code getLogicTableNameMap(tableNameSchemaMap)} 初始化 {@code mapping}.
      *
-     * @param tableNames 参与语句的表名集合
+     * @param tableNames 表名集合
      */
     public TableAndSchemaNameMapper(final Collection<String> tableNames) {
         Map<String, String> tableNameSchemaMap = tableNames.stream().map(each -> each.split("\\.")).filter(split -> split.length > 1).collect(Collectors.toMap(split -> split[1], split -> split[0]));

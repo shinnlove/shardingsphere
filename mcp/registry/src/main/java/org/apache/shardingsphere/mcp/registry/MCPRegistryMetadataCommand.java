@@ -306,7 +306,7 @@ public final class MCPRegistryMetadataCommand {
     }
     
     /**
-     * 校验失败的分支使用 {@code IllegalArgumentException} 说明失败原因.
+     * 本方法的异常处理涉及 {@code IllegalArgumentException}，可从抛出位置向上查看原始失败原因.
      *
      * @param value 值
      * @throws IllegalArgumentException 传入值不符合方法检查的约束

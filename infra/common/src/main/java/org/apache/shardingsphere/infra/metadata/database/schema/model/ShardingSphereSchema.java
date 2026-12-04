@@ -62,7 +62,7 @@ public final class ShardingSphereSchema {
      * <p>TODO(haoran): Replace this fallback with explicit identifier context injection after all schema creation paths migrate.</p>
      *
      * @param name 名称 (schema name)
-     * @param protocolType 对外使用的数据库协议类型 (protocol type)
+     * @param protocolType 当前操作使用的数据库协议类型 (protocol type)
      */
     public ShardingSphereSchema(final String name, final DatabaseType protocolType) {
         this.name = name;

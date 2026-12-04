@@ -59,7 +59,7 @@ public final class MaskAlgorithmPropertiesChecker {
     }
     
     /**
-     * 校验失败的分支使用 {@code AlgorithmInitializationException} 说明失败原因。
+     * 本方法的异常处理涉及 {@code AlgorithmInitializationException}，可从抛出位置向上查看原始失败原因。
      * check positive integer.
      *
      * @param props 配置属性 (properties to be checked)
@@ -78,7 +78,7 @@ public final class MaskAlgorithmPropertiesChecker {
     }
     
     /**
-     * 校验失败的分支使用 {@code AlgorithmInitializationException} 说明失败原因。
+     * 本方法的异常处理涉及 {@code AlgorithmInitializationException}，可从抛出位置向上查看原始失败原因。
      * check not negative integer.
      *
      * @param props 配置属性 (properties to be checked)

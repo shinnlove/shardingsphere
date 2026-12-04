@@ -62,7 +62,7 @@ public final class DistSQLProxyBackendHandlerFactory {
     }
     
     /**
-     * 校验失败的分支使用 {@code UnsupportedSQLOperationException} 说明失败原因.
+     * 本方法在相应的失败路径使用 {@code UnsupportedSQLOperationException}.
      *
      * @param sqlStatement 语法解析得到的语句对象
      * @param queryContext 本次查询的语句、实参及连接上下文

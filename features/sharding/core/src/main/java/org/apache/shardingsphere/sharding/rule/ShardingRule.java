@@ -779,7 +779,7 @@ public final class ShardingRule implements DatabaseRule {
     /**
      * 最终按 {@code containsDatabaseShardingColumns && containsTableShardingColumns} 判断.
      *
-     * @param tableNames 参与语句的表名集合
+     * @param tableNames 表名集合
      * @param whereSegments where segments
      * @return 条件满足时返回 true
      */

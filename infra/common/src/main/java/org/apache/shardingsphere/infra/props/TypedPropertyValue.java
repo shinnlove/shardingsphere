@@ -44,7 +44,7 @@ public final class TypedPropertyValue {
     }
     
     /**
-     * 校验失败的分支使用 {@code TypedPropertyValueException} 说明失败原因.
+     * 本方法的异常处理涉及 {@code TypedPropertyValueException}，可从抛出位置向上查看原始失败原因.
      *
      * @param key 键
      * @param value 值

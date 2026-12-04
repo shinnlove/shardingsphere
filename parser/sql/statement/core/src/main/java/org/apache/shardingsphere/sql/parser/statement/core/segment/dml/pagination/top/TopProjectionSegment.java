@@ -23,7 +23,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.item.Proj
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.pagination.rownum.RowNumberValueSegment;
 
 /**
- * 在语法树中表示 {@code TOP PROJECTION} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
+ * 用 {@code TopProjectionSegment} 表示该语法片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Top projection segment.
  */
 @RequiredArgsConstructor

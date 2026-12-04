@@ -29,7 +29,7 @@ public final class PostgreSQLInt8ArrayBinaryProtocolValue implements PostgreSQLB
     private static final PostgreSQLArrayParameterDecoder ARRAY_PARAMETER_DECODER = new PostgreSQLArrayParameterDecoder();
     
     /**
-     * 取得列长度.
+     * 此实现直接抛出 {@code UnsupportedSQLOperationException}.
      *
      * @see PostgreSQLBinaryProtocolValue#getColumnLength
      */
@@ -51,7 +51,7 @@ public final class PostgreSQLInt8ArrayBinaryProtocolValue implements PostgreSQLB
     }
     
     /**
-     * 按协议字段顺序将当前包编码到输出负载.
+     * 此实现直接抛出 {@code UnsupportedSQLOperationException}.
      *
      * @see PostgreSQLBinaryProtocolValue#write
      */

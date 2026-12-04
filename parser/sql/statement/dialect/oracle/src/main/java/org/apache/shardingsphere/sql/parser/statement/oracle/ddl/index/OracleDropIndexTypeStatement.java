@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
- * 表示 {@code DROP INDEX TYPE} 的语句模型。
+ * 解析器通过 {@code OracleDropIndexTypeStatement} 表示该类语句。
  * Drop index type statement for Oracle.
  */
 public final class OracleDropIndexTypeStatement extends DDLStatement {

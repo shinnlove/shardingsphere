@@ -65,7 +65,7 @@ public final class PipelineImportSQLBuilder {
      *
      * @param databaseType 数据库方言类型 (database type)
      * @param identifierContext 标识符上下文 (endpoint identifier context)
-     * @param actualTableNames 实际参与语句的表名集合 (whether record table names are resolved actual names; schemas and columns remain references)
+     * @param actualTableNames 记录中的表名是否已解析为实际名称 (whether record table names are resolved actual names; schemas and columns remain references)
      */
     public PipelineImportSQLBuilder(final DatabaseType databaseType, final DatabaseIdentifierContext identifierContext, final boolean actualTableNames) {
         dialectSQLBuilder = DatabaseTypedSPILoader.getService(DialectPipelineSQLBuilder.class, databaseType);

@@ -20,7 +20,7 @@ package org.apache.shardingsphere.sql.parser.statement.core.statement.type.tcl;
 import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 
 /**
- * 表示 {@code BEGIN TRANSACTION} 的语句模型。
+ * 解析器通过 {@code BeginTransactionStatement} 表示该类语句。
  * Begin transaction statement.
  */
 public final class BeginTransactionStatement extends TCLStatement {

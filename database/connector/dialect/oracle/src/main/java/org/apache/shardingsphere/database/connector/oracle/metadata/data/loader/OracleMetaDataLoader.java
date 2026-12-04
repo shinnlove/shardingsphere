@@ -109,7 +109,7 @@ public final class OracleMetaDataLoader implements DialectMetaDataLoader {
      *
      * @param connection 数据库连接
      * @param schema Schema
-     * @param tableNames 参与语句的表名集合
+     * @param tableNames 表名集合
      * @return 表元数据列表
      * @throws SQLException 处理过程中抛出此异常
      */
@@ -287,7 +287,7 @@ public final class OracleMetaDataLoader implements DialectMetaDataLoader {
      * 加载索引元数据.
      *
      * @param connection 数据库连接
-     * @param tableNames 参与语句的表名集合
+     * @param tableNames 表名集合
      * @param schema Schema
      * @return 结果
      * @throws SQLException 处理过程中抛出此异常
@@ -349,7 +349,7 @@ public final class OracleMetaDataLoader implements DialectMetaDataLoader {
     /**
      * 取得索引元数据SQL.
      *
-     * @param tableNames 参与语句的表名集合
+     * @param tableNames 表名集合
      * @return 索引元数据SQL
      */
     private String getIndexMetaDataSQL(final Collection<String> tableNames) {
@@ -360,7 +360,7 @@ public final class OracleMetaDataLoader implements DialectMetaDataLoader {
      * 加载表主键键集合.
      *
      * @param connection 数据库连接
-     * @param tableNames 参与语句的表名集合
+     * @param tableNames 表名集合
      * @return 按键组织的结果映射
      * @throws SQLException 处理过程中抛出此异常
      */
@@ -373,7 +373,7 @@ public final class OracleMetaDataLoader implements DialectMetaDataLoader {
      * 上层入口见 {@link #loadTablePrimaryKeys}.
      *
      * @param connection 数据库连接
-     * @param tableNames 参与语句的表名集合
+     * @param tableNames 表名集合
      * @return 结果
      * @throws SQLException 处理过程中抛出此异常
      */
@@ -393,7 +393,7 @@ public final class OracleMetaDataLoader implements DialectMetaDataLoader {
     /**
      * 取得主键键约束元数据SQL.
      *
-     * @param tableNames 参与语句的表名集合
+     * @param tableNames 表名集合
      * @return 主键键约束元数据SQL
      */
     private String getPrimaryKeyConstraintMetaDataSQL(final Collection<String> tableNames) {
@@ -404,7 +404,7 @@ public final class OracleMetaDataLoader implements DialectMetaDataLoader {
      * 加载主键键各列.
      *
      * @param connection 数据库连接
-     * @param tableNames 参与语句的表名集合
+     * @param tableNames 表名集合
      * @param constraintNames 约束名称集合
      * @return 结果
      * @throws SQLException 处理过程中抛出此异常
@@ -432,7 +432,7 @@ public final class OracleMetaDataLoader implements DialectMetaDataLoader {
     /**
      * 取得主键键列元数据SQL.
      *
-     * @param tableNames 参与语句的表名集合
+     * @param tableNames 表名集合
      * @param constraintNames 约束名称集合
      * @return 主键键列元数据SQL
      */

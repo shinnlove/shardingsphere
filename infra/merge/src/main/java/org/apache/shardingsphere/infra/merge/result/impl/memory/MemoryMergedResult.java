@@ -122,7 +122,7 @@ public abstract class MemoryMergedResult<T extends ShardingSphereRule> implement
     }
     
     /**
-     * 取得字符流.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      *
      * @see MergedResult#getCharacterStream
      */

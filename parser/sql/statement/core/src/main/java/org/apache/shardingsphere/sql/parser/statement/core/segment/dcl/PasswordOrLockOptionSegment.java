@@ -23,7 +23,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.enums.ACLAttributeTyp
 import org.apache.shardingsphere.sql.parser.statement.core.segment.SQLSegment;
 
 /**
- * 在语法树中表示 {@code PASSWORD OR LOCK OPTION} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
+ * 用 {@code PasswordOrLockOptionSegment} 表示该语法片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Password or lock option segment.
  */
 @Getter

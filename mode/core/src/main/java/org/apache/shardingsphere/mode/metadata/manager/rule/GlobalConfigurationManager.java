@@ -72,7 +72,7 @@ public final class GlobalConfigurationManager {
      * 移除全局规则.
      *
      * @param ruleConfig 规则配置
-     * @param rules 已启用的规则
+     * @param rules 本次处理的规则集合
      * @return 结果
      */
     @SneakyThrows(Exception.class)

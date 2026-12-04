@@ -1041,7 +1041,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
      * 可从本类的 {@link #visitCExpr} 和 {@link #visitFunctionExprCommonSubexpr} 跟入此方法.
      *
      * @param parseTree parse tree
-     * @param params 当前调用的参数列表
+     * @param params 表示 SQL 参数表达式的语法片段集合
      */
     private void collectFunctionParameters(final ParseTree parseTree, final Collection<ExpressionSegment> params) {
         collectFunctionParameters(parseTree, params, false);
@@ -1051,7 +1051,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
      * 可从本类的 {@link #createCommonExpressionSegment} 和 {@link #collectCommonAExprParameters} 跟入此方法.
      *
      * @param parseTree parse tree
-     * @param params 当前调用的参数列表
+     * @param params 表示 SQL 参数表达式的语法片段集合
      * @param expandOpaque expand opaque
      */
     private void collectFunctionParameters(final ParseTree parseTree, final Collection<ExpressionSegment> params, final boolean expandOpaque) {
@@ -2790,7 +2790,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
      * 满足 {@code null == ctx.xmlNamespaceList()}时返回 {@code null}.
      *
      * @param ctx 当前语法规则的解析上下文
-     * @param params 当前调用的参数列表
+     * @param params 表示 SQL 参数表达式的语法片段集合
      * @return 结果
      */
     @Nullable
@@ -2819,7 +2819,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
      * 处理 {@code createXmlTableColumn} 时使用 {@link XmlTableColumnSegment}.
      *
      * @param ctx 当前语法规则的解析上下文
-     * @param params 当前调用的参数列表
+     * @param params 表示 SQL 参数表达式的语法片段集合
      * @return {@code XmlTableColumnSegment} 类型的结果
      */
     private XmlTableColumnSegment createXmlTableColumn(final XmlTableColumnElContext ctx, final Collection<ExpressionSegment> params) {

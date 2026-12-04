@@ -32,7 +32,7 @@ import java.util.LinkedList;
 import java.util.Optional;
 
 /**
- * SQL 绑定中的{@code TablesContext}，保存{@code simpleTables}、参与语句的表名集合、{@code schemaNames}。
+ * SQL 绑定中的{@code TablesContext}，保存{@code simpleTables}、表名集合、{@code schemaNames}。
  * Tables context.
  */
 @Getter

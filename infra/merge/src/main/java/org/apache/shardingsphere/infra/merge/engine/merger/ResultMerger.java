@@ -27,7 +27,7 @@ import java.sql.SQLException;
 import java.util.List;
 
 /**
- * 定义 结果归并中的扩展契约。可从实现 {@link org.apache.shardingsphere.infra.merge.engine.merger.impl.TransparentResultMerger} 进入具体处理。
+ * 定义 结果归并中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.infra.merge.engine.merger.impl.TransparentResultMerger}。
  * Query results merger.
  */
 public interface ResultMerger {

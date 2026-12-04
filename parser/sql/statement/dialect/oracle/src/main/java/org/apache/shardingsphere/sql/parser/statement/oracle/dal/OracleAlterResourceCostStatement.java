@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DALStatement;
 
 /**
- * 表示 {@code ALTER RESOURCE COST} 的语句模型。
+ * 解析器通过 {@code OracleAlterResourceCostStatement} 表示该类语句。
  * Alter resource cost statement for Oracle.
  */
 public final class OracleAlterResourceCostStatement extends DALStatement {

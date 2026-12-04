@@ -31,13 +31,13 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.Se
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.UpdateStatement;
 
 /**
- * 为 {@code PREPARE} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.engine.type.DDLStatementBindEngine#bind} 查看构造位置。
+ * 为 {@code PrepareStatement} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.engine.type.DDLStatementBindEngine#bind} 查看构造位置。
  * Prepare statement binder.
  */
 public final class PrepareStatementBinder implements SQLStatementBinder<PrepareStatement> {
     
     /**
-     * 结合绑定上下文处理 {@code PREPARE}，为下游补齐能够从元数据取得的语义信息.
+     * 结合绑定上下文处理 {@code PrepareStatement}，为下游补齐能够从元数据取得的语义信息.
      *
      * @see SQLStatementBinder#bind
      */

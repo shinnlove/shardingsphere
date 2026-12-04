@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
- * 表示 {@code DROP TEXT SEARCH} 的语句模型。
+ * 解析器通过 {@code PostgreSQLDropTextSearchStatement} 表示该类语句。
  * Drop text search statement for PostgreSQL.
  */
 public final class PostgreSQLDropTextSearchStatement extends DDLStatement {

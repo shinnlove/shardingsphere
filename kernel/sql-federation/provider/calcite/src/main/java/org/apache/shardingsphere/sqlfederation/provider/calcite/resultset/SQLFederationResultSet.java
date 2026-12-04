@@ -741,7 +741,7 @@ public final class SQLFederationResultSet extends AbstractUnsupportedOperationSQ
      * 此实现抛出 {@code SQLFeatureNotSupportedException}.
      *
      * @param type 类型
-     * @return {@code InputStream} 类型的结果
+     * @return 此实现没有正常返回值
      * @throws SQLException 处理过程中抛出此异常
      * @throws SQLFeatureNotSupportedException 命中方法体中的异常分支
      */

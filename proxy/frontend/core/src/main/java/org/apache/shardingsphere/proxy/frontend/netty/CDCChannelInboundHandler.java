@@ -152,7 +152,7 @@ public final class CDCChannelInboundHandler extends ChannelInboundHandlerAdapter
     /**
      * 处理 {@code processLogin} 时使用 {@link CDCExceptionWrapper}、{@link Grantee}.
      *
-     * @param ctx 当前语法规则的解析上下文
+     * @param ctx 当前 Netty 通道处理器的上下文
      * @param request 请求
      */
     private void processLogin(final ChannelHandlerContext ctx, final CDCRequest request) {
@@ -174,7 +174,7 @@ public final class CDCChannelInboundHandler extends ChannelInboundHandlerAdapter
      *
      * @param requestId 请求标识
      * @param grantee 访问主体
-     * @param currentDatabase 会话当前使用的数据库
+     * @param currentDatabase 当前数据库的名称
      */
     private void checkPrivileges(final String requestId, final Grantee grantee, final String currentDatabase) {
         AuthorityRule authorityRule = ProxyContext.getInstance().getContextManager().getMetaDataContexts().getMetaData().getGlobalRuleMetaData().findSingleRule(AuthorityRule.class)
@@ -199,7 +199,7 @@ public final class CDCChannelInboundHandler extends ChannelInboundHandlerAdapter
     /**
      * 满足 {@code !request.hasStreamDataRequestBody()}时抛出 {@code CDCExceptionWrapper}.
      *
-     * @param ctx 当前语法规则的解析上下文
+     * @param ctx 当前 Netty 通道处理器的上下文
      * @param request 请求
      * @param connectionContext 连接级上下文
      * @throws CDCExceptionWrapper 命中方法体中的异常分支
@@ -240,7 +240,7 @@ public final class CDCChannelInboundHandler extends ChannelInboundHandlerAdapter
     /**
      * 满足 {@code !request.hasStartStreamingRequestBody()}时抛出 {@code CDCExceptionWrapper}.
      *
-     * @param ctx 当前语法规则的解析上下文
+     * @param ctx 当前 Netty 通道处理器的上下文
      * @param request 请求
      * @param connectionContext 连接级上下文
      * @throws CDCExceptionWrapper 命中方法体中的异常分支
@@ -262,7 +262,7 @@ public final class CDCChannelInboundHandler extends ChannelInboundHandlerAdapter
     /**
      * 上层入口见 {@link #channelRead}.
      *
-     * @param ctx 当前语法规则的解析上下文
+     * @param ctx 当前 Netty 通道处理器的上下文
      * @param request 请求
      * @param connectionContext 连接级上下文
      */
@@ -280,7 +280,7 @@ public final class CDCChannelInboundHandler extends ChannelInboundHandlerAdapter
     /**
      * 上层入口见 {@link #channelRead}.
      *
-     * @param ctx 当前语法规则的解析上下文
+     * @param ctx 当前 Netty 通道处理器的上下文
      * @param request 请求
      * @param connectionContext 连接级上下文
      */

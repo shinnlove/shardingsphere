@@ -25,7 +25,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.Me
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.SelectStatement;
 
 /**
- * 在语法树中表示 {@code SUBQUERY} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
+ * 用 {@code SubquerySegment} 表示该语法片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Subquery segment.
  */
 @RequiredArgsConstructor

@@ -196,7 +196,7 @@ public final class IndexMetaDataUtils {
     }
     
     /**
-     * 取得参与语句的表名集合。
+     * 取得表名集合。
      * Get table names.
      *
      * @param database 数据库 (database)
@@ -208,12 +208,12 @@ public final class IndexMetaDataUtils {
     }
     
     /**
-     * 取得参与语句的表名集合.
+     * 取得表名集合.
      *
      * @param database 数据库
      * @param schemaName Schema 名称
      * @param indexes 索引集合
-     * @return 参与语句的表名集合
+     * @return 表名集合
      */
     private static Collection<QualifiedTable> getTableNames(final ShardingSphereDatabase database, final String schemaName, final Collection<IndexSegment> indexes) {
         Collection<QualifiedTable> result = new LinkedList<>();

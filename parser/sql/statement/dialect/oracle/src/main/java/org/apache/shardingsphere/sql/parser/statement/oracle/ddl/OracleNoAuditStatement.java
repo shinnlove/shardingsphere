@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
- * 表示 {@code NO AUDIT} 的语句模型。
+ * 表示 {@code NOAUDIT} 的语句节点。
  * No audit statement for Oracle.
  */
 public final class OracleNoAuditStatement extends DDLStatement {

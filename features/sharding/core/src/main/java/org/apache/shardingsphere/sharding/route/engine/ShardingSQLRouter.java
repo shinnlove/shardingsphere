@@ -59,7 +59,7 @@ public final class ShardingSQLRouter implements EntranceSQLRouter<ShardingRule> 
      * @param globalRuleMetaData 全局规则元数据
      * @param database 数据库
      * @param rule 当前规则
-     * @param tableNames 参与语句的表名集合
+     * @param tableNames 表名集合
      * @param props 配置属性
      * @return 本次请求的路由映射
      * @see EntranceSQLRouter#createRouteContext

@@ -20,7 +20,7 @@ package org.apache.shardingsphere.distsql.handler.executor.aware;
 import org.apache.shardingsphere.distsql.handler.context.DistSQLConnectionContext;
 
 /**
- * 定义 DistSQL 执行中的扩展契约。可从实现 {@link org.apache.shardingsphere.distsql.handler.executor.preview.PreviewExecutor} 进入具体处理。
+ * 定义 DistSQL 执行中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.distsql.handler.executor.preview.PreviewExecutor}。
  * DistSQL executor connection context aware.
  */
 public interface DistSQLExecutorConnectionContextAware {

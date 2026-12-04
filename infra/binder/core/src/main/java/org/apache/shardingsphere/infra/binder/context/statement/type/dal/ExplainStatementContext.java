@@ -28,7 +28,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.Ex
 import java.util.Collections;
 
 /**
- * 补充 {@code EXPLAIN} 在绑定阶段需要的上下文，供规则处理已解析的语句。可在 {@link SQLStatementContextFactory#getDALStatementContext} 查看构造位置。
+ * 通过 {@code ExplainStatementContext} 提供该语句在绑定阶段所需的上下文，供规则处理已解析的语句。可在 {@link SQLStatementContextFactory#getDALStatementContext} 查看构造位置。
  * Explain statement context.
  */
 @Getter

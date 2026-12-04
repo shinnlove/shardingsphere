@@ -376,7 +376,7 @@ public final class ResultSetUtils {
     }
     
     /**
-     * 校验失败的分支使用 {@code UnsupportedDataTypeConversionException} 说明失败原因。
+     * 本方法在相应的失败路径使用 {@code UnsupportedDataTypeConversionException}。
      * Convert object to BigDecimal.
      *
      * @param value 值 (current db object)

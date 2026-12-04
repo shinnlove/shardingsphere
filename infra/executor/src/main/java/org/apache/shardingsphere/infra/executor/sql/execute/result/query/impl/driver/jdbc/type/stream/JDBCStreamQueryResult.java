@@ -179,7 +179,7 @@ public final class JDBCStreamQueryResult extends AbstractStreamQueryResult {
     }
     
     /**
-     * 校验失败的分支使用 {@code UnsupportedDataTypeConversionException} 说明失败原因.
+     * 本方法在相应的失败路径使用 {@code UnsupportedDataTypeConversionException}.
      *
      * @see org.apache.shardingsphere.infra.executor.sql.execute.result.query.QueryResult#getCalendarValue
      */

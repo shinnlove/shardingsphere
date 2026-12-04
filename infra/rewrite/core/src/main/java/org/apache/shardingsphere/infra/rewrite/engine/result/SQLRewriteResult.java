@@ -18,7 +18,7 @@
 package org.apache.shardingsphere.infra.rewrite.engine.result;
 
 /**
- * 定义 SQL 改写中的扩展契约。可从实现 {@link RouteSQLRewriteResult} 进入具体处理。
+ * 定义 SQL 改写中的扩展契约。本模块的子类型见 {@link RouteSQLRewriteResult}。
  * SQL rewrite result.
  */
 public interface SQLRewriteResult {

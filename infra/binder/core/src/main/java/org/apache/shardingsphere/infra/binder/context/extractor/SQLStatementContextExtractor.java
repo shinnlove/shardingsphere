@@ -100,7 +100,7 @@ public final class SQLStatementContextExtractor {
     }
     
     /**
-     * 参与语句的表名集合非空时返回 {@code tableNames}。
+     * 表名集合非空时返回 {@code tableNames}。
      * Get table names.
      *
      * @param database 数据库 (database)
@@ -117,11 +117,11 @@ public final class SQLStatementContextExtractor {
     }
     
     /**
-     * 取得参与语句的表名集合.
+     * 取得表名集合.
      *
      * @param database 数据库
      * @param indexes 索引集合
-     * @return 参与语句的表名集合
+     * @return 表名集合
      */
     private static Collection<String> getTableNames(final ShardingSphereDatabase database, final Collection<IndexSegment> indexes) {
         Collection<String> result = new LinkedList<>();

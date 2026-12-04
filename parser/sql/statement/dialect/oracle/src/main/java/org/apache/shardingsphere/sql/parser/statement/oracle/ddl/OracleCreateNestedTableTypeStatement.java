@@ -24,7 +24,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.generic.DataT
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.type.CreateTypeStatement;
 
 /****
- * 表示 {@code CREATE NESTED TABLE TYPE} 的语句模型。解析结果中的{@code isReplace}、{@code isEditionable}、{@code isNotNull} 由这个节点保存。
+ * 解析器通过 {@code OracleCreateNestedTableTypeStatement} 表示该类语句。解析结果中的{@code isReplace}、{@code isEditionable}、{@code isNotNull} 由这个节点保存。
  * Create nested table type statement for Oracle.
  */
 @Getter

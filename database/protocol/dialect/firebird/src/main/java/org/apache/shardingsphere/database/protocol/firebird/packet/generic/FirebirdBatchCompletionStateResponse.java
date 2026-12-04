@@ -93,7 +93,7 @@ public class FirebirdBatchCompletionStateResponse extends FirebirdPacket {
     }
     
     /**
-     * 按协议字段顺序将当前包编码到输出负载.
+     * 将当前协议结构的内容写入 payload.
      *
      * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
      */

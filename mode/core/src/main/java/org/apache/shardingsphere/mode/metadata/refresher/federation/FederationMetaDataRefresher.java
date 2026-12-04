@@ -25,7 +25,7 @@ import org.apache.shardingsphere.mode.persist.service.MetaDataManagerPersistServ
 import org.apache.shardingsphere.sql.parser.statement.core.statement.SQLStatement;
 
 /**
- * 定义 运行模式与元数据治理中的扩展契约。可从实现 {@link org.apache.shardingsphere.mode.metadata.refresher.federation.type.DropViewFederationMetaDataRefresher} 进入具体处理。
+ * 定义 运行模式与元数据治理中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.mode.metadata.refresher.federation.type.DropViewFederationMetaDataRefresher}。
  * Meta data refresher for federation.
  *
  * @param <T> type of SQL statement

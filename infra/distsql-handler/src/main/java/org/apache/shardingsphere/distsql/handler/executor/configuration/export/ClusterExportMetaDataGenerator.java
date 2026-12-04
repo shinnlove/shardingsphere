@@ -88,7 +88,7 @@ public final class ClusterExportMetaDataGenerator {
     /**
      * 生成规则集合数据.
      *
-     * @param rules 已启用的规则
+     * @param rules 本次处理的规则集合
      * @return {@code String} 类型的结果
      */
     @SuppressWarnings({"rawtypes", "unchecked"})

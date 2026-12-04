@@ -26,7 +26,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.t
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DALStatement;
 
 /**
- * 表示 {@code SHOW OPEN TABLES} 的语句模型。解析结果中的{@code fromDatabase}、{@code filter}、{@code attributes} 由这个节点保存。
+ * 解析器通过 {@code MySQLShowOpenTablesStatement} 表示该类语句。解析结果中的{@code fromDatabase}、{@code filter}、{@code attributes} 由这个节点保存。
  * Show open tables statement for MySQL.
  */
 @Getter

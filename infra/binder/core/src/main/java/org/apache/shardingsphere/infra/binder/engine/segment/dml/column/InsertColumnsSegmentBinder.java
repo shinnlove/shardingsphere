@@ -33,14 +33,14 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
- * 为 {@code INSERT COLUMNS} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
+ * 为 {@code InsertColumnsSegment} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Insert columns segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class InsertColumnsSegmentBinder {
     
     /**
-     * 结合绑定上下文处理 {@code INSERT COLUMNS}，为下游补齐能够从元数据取得的语义信息。
+     * 结合绑定上下文处理 {@code InsertColumnsSegment}，为下游补齐能够从元数据取得的语义信息。
      * Bind insert columns segment.
      *
      * @param segment 语句片段 (insert columns segment)

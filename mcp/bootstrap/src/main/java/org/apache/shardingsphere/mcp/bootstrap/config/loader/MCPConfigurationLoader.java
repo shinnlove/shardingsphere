@@ -56,7 +56,7 @@ public final class MCPConfigurationLoader {
      * 校验失败的分支使用 {@code FileNotFoundException} 说明失败原因.
      *
      * @param configPath 配置路径
-     * @return 配置文件
+     * @return 解析得到的 MCP 配置文件路径
      * @throws FileNotFoundException 处理过程中抛出此异常
      */
     private static File resolveConfigurationFile(final String configPath) throws FileNotFoundException {

@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DALStatement;
 
 /**
- * 表示 {@code CLEAN ALL PROFILE} 的语句模型。
+ * 解析器通过 {@code DorisCleanAllProfileStatement} 表示该类语句。
  * Clean all profile statement for Doris.
  */
 public final class DorisCleanAllProfileStatement extends DALStatement {

@@ -33,7 +33,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 
 /**
- * 为 {@code FLUSH} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.engine.type.DALStatementBindEngine#bind} 查看构造位置。
+ * 为 {@code FlushStatement} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.engine.type.DALStatementBindEngine#bind} 查看构造位置。
  * Flush statement binder.
  */
 public final class FlushStatementBinder implements SQLStatementBinder<FlushStatement> {

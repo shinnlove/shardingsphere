@@ -91,7 +91,7 @@ public final class LocalDataMergedResult implements MergedResult {
     }
     
     /**
-     * 取得字符流.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      *
      * @see MergedResult#getCharacterStream
      */

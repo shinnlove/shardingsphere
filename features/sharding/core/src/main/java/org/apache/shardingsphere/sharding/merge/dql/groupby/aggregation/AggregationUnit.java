@@ -20,7 +20,7 @@ package org.apache.shardingsphere.sharding.merge.dql.groupby.aggregation;
 import java.util.List;
 
 /**
- * 定义 数据分片中的扩展契约。可从实现 {@link BitXorAggregationUnit} 进入具体处理。
+ * 定义 数据分片中的扩展契约。本模块的子类型见 {@link BitXorAggregationUnit}。
  * Aggregation unit interface.
  */
 public interface AggregationUnit {

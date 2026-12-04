@@ -79,7 +79,7 @@ public final class PostgreSQLComClosePacket extends PostgreSQLCommandPacket {
         private final char value;
         
         /**
-         * 校验失败的分支使用 {@code DatabaseProtocolException} 说明失败原因。
+         * 本方法在相应的失败路径使用 {@code DatabaseProtocolException}。
          * Value of type.
          *
          * @param type 类型 (type char)

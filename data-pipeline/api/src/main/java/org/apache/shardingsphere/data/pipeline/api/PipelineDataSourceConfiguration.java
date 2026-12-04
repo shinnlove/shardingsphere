@@ -20,7 +20,7 @@ package org.apache.shardingsphere.data.pipeline.api;
 import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 
 /**
- * 定义 数据管道中的扩展契约。可从实现 {@link org.apache.shardingsphere.data.pipeline.api.type.StandardPipelineDataSourceConfiguration} 进入具体处理。
+ * 定义 数据管道中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.data.pipeline.api.type.StandardPipelineDataSourceConfiguration}。
  * Pipeline data source configuration.
  */
 public interface PipelineDataSourceConfiguration {
@@ -51,7 +51,7 @@ public interface PipelineDataSourceConfiguration {
     Object getDataSourceConfiguration();
     
     /**
-     * 给出此实现适用的数据库方言。
+     * 返回这份数据管道数据源配置对应的数据库类型。
      * Get database type.
      *
      * @return database type

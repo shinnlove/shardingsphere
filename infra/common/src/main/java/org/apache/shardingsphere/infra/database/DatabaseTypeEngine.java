@@ -46,7 +46,7 @@ public final class DatabaseTypeEngine {
     private static final String DEFAULT_DATABASE_TYPE = "MySQL";
     
     /**
-     * 取得对外使用的数据库协议类型。
+     * 取得当前操作使用的数据库协议类型。
      * Get protocol type.
      *
      * @param databaseConfig 数据库配置 (database configuration)
@@ -58,7 +58,7 @@ public final class DatabaseTypeEngine {
     }
     
     /**
-     * 取得对外使用的数据库协议类型。
+     * 取得当前操作使用的数据库协议类型。
      * Get protocol type.
      *
      * @param databaseConfigs 数据库配置集合 (database configurations)
@@ -70,7 +70,7 @@ public final class DatabaseTypeEngine {
     }
     
     /**
-     * 给出此实现适用的数据库方言.
+     * 先读取配置指定的协议类型。未指定时检查首个数据源的存储类型，数据源集合为空时使用默认类型.
      *
      * @param dataSources 数据源集合
      * @param props 配置属性

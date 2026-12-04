@@ -29,13 +29,13 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
- * 为 {@code RENAME TABLE} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.engine.type.DDLStatementBindEngine#bind} 查看构造位置。
+ * 为 {@code RenameTableStatement} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.engine.type.DDLStatementBindEngine#bind} 查看构造位置。
  * Rename table statement binder.
  */
 public final class RenameTableStatementBinder implements SQLStatementBinder<RenameTableStatement> {
     
     /**
-     * 结合绑定上下文处理 {@code RENAME TABLE}，为下游补齐能够从元数据取得的语义信息.
+     * 结合绑定上下文处理 {@code RenameTableStatement}，为下游补齐能够从元数据取得的语义信息.
      *
      * @see SQLStatementBinder#bind
      */

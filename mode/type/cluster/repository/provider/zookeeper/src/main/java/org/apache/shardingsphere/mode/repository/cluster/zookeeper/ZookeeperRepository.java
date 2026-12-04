@@ -125,7 +125,7 @@ public final class ZookeeperRepository implements ClusterPersistRepository {
     }
     
     /**
-     * 校验失败的分支使用 {@code OperationTimeoutException} 说明失败原因.
+     * 本方法的异常处理涉及 {@code OperationTimeoutException}，可从抛出位置向上查看原始失败原因.
      *
      * @param zookeeperProps zookeeper props
      */

@@ -38,7 +38,7 @@ public final class SupportedSQLCheckEngine {
      * 检查SQL。
      * Check SQL.
      *
-     * @param rules 已启用的规则 (rules)
+     * @param rules 本次处理的规则集合 (rules)
      * @param sqlStatementContext 已绑定的语句上下文 (to be checked SQL statement context)
      * @param database 数据库 (database)
      */

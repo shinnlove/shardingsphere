@@ -24,7 +24,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.ddl.workloadg
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
- * 表示 {@code ALTER WORKLOAD GROUP} 的语句模型。解析结果中的{@code workloadGroupName}、{@code properties} 由这个节点保存。
+ * 解析器通过 {@code DorisAlterWorkloadGroupStatement} 表示该类语句。解析结果中的{@code workloadGroupName}、{@code properties} 由这个节点保存。
  * Alter workload group statement for Doris.
  */
 @Getter

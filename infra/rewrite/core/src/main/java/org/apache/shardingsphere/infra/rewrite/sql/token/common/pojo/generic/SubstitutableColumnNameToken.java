@@ -133,7 +133,7 @@ public final class SubstitutableColumnNameToken extends SQLToken implements Subs
      * 取得列表达式.
      *
      * @param projection 投影
-     * @param logicActualTableNames 逻辑实际参与语句的表名集合
+     * @param logicActualTableNames 逻辑物理表名集合
      * @return 列表达式
      */
     private String getColumnExpression(final Projection projection, final Map<String, String> logicActualTableNames) {
@@ -155,7 +155,7 @@ public final class SubstitutableColumnNameToken extends SQLToken implements Subs
      * 处理 {@code appendColumnProjection} 时使用 {@link IdentifierValue}.
      *
      * @param columnProjection 列投影
-     * @param logicActualTableNames 逻辑实际参与语句的表名集合
+     * @param logicActualTableNames 逻辑物理表名集合
      * @param builder 构建器
      */
     private void appendColumnProjection(final ColumnProjection columnProjection, final Map<String, String> logicActualTableNames, final StringBuilder builder) {

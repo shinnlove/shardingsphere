@@ -31,13 +31,13 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.vi
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.SelectStatement;
 
 /**
- * 为 {@code ALTER VIEW} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.engine.type.DDLStatementBindEngine#bind} 查看构造位置。
+ * 为 {@code AlterViewStatement} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.engine.type.DDLStatementBindEngine#bind} 查看构造位置。
  * Alter view statement binder.
  */
 public final class AlterViewStatementBinder implements SQLStatementBinder<AlterViewStatement> {
     
     /**
-     * 结合绑定上下文处理 {@code ALTER VIEW}，为下游补齐能够从元数据取得的语义信息.
+     * 结合绑定上下文处理 {@code AlterViewStatement}，为下游补齐能够从元数据取得的语义信息.
      *
      * @see SQLStatementBinder#bind
      */

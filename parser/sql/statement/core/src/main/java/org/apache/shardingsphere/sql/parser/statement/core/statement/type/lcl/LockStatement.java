@@ -24,7 +24,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.generic.table
 import java.util.Collection;
 
 /**
- * 表示 {@code LOCK} 的语句模型。解析结果中的{@code tables} 由这个节点保存。
+ * 解析器通过 {@code LockStatement} 表示该类语句。解析结果中的{@code tables} 由这个节点保存。
  * Lock statement.
  */
 @Getter

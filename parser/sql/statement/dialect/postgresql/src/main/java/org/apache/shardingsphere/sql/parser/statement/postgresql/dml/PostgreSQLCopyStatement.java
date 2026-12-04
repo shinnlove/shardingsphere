@@ -32,7 +32,7 @@ import java.util.Collections;
 import java.util.Optional;
 
 /**
- * 表示 {@code COPY} 的语句模型。解析结果中的{@code table}、{@code columns}、{@code prepareStatementQuery} 由这个节点保存。
+ * 解析器通过 {@code PostgreSQLCopyStatement} 表示该类语句。解析结果中的{@code table}、{@code columns}、{@code prepareStatementQuery} 由这个节点保存。
  * Copy statement for PostgreSQL.
  */
 @Getter

@@ -20,7 +20,7 @@ package org.apache.shardingsphere.database.protocol.firebird.packet.command.quer
 import org.apache.shardingsphere.database.protocol.firebird.payload.FirebirdPacketPayload;
 
 /**
- * 定义 数据库线协议中的扩展契约。可从实现 {@link FirebirdBlobBinaryProtocolValue} 进入具体处理。
+ * 定义 数据库线协议中的扩展契约。本模块的子类型见 {@link FirebirdBlobBinaryProtocolValue}。
  * Binary protocol value for Firebird.
  */
 public interface FirebirdBinaryProtocolValue {
@@ -35,7 +35,7 @@ public interface FirebirdBinaryProtocolValue {
     Object read(FirebirdPacketPayload payload);
     
     /**
-     * 按协议字段顺序将当前包编码到输出负载。
+     * 将单个值 value 按当前协议数据类型的二进制表示写入 payload。
      * Write binary protocol value.
      *
      * @param payload 协议负载 (payload operation for Firebird packet)

@@ -23,7 +23,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.ddl.cursor.Cu
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
- * 表示 {@code OPEN} 的语句模型。解析结果中的{@code cursorName} 由这个节点保存。
+ * 解析器通过 {@code PostgreSQLOpenStatement} 表示该类语句。解析结果中的{@code cursorName} 由这个节点保存。
  * Open statement for PostgreSQL.
  */
 @Getter

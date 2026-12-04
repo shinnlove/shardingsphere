@@ -18,7 +18,7 @@
 package org.apache.shardingsphere.infra.datasource.pool.metadata;
 
 /**
- * 定义 扩展契约。可从实现 {@link org.apache.shardingsphere.infra.datasource.pool.metadata.impl.DefaultDataSourcePoolFieldMetaData} 进入具体处理。
+ * 定义 扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.infra.datasource.pool.metadata.impl.DefaultDataSourcePoolFieldMetaData}。
  * Data source pool field meta data.
  */
 public interface DataSourcePoolFieldMetaData {

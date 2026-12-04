@@ -23,7 +23,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.S
 import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.type.AllowNotUseDatabaseSQLStatementAttribute;
 
 /**
- * 表示 {@code UNSET VARIABLE} 的语句模型。解析结果中的{@code scope}、{@code variableName}、{@code attributes} 由这个节点保存。
+ * 解析器通过 {@code UnsetVariableStatement} 表示该类语句。解析结果中的{@code scope}、{@code variableName}、{@code attributes} 由这个节点保存。
  * Unset variable statement.
  */
 @Getter

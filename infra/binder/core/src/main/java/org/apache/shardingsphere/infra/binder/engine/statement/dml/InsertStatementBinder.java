@@ -54,13 +54,13 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
- * 为 {@code INSERT} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.engine.statement.ddl.PrepareStatementBinder#bind} 查看构造位置。
+ * 为 {@code InsertStatement} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.engine.statement.ddl.PrepareStatementBinder#bind} 查看构造位置。
  * Insert statement binder.
  */
 public final class InsertStatementBinder implements SQLStatementBinder<InsertStatement> {
     
     /**
-     * 结合绑定上下文处理 {@code INSERT}，为下游补齐能够从元数据取得的语义信息.
+     * 结合绑定上下文处理 {@code InsertStatement}，为下游补齐能够从元数据取得的语义信息.
      *
      * @see SQLStatementBinder#bind
      */

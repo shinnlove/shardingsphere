@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
- * 表示 {@code CREATE STATISTICS} 的语句模型。
+ * 解析器通过 {@code PostgreSQLCreateStatisticsStatement} 表示该类语句。
  * Create statistics statement for PostgreSQL.
  */
 public final class PostgreSQLCreateStatisticsStatement extends DDLStatement {

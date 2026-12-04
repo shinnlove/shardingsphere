@@ -282,7 +282,7 @@ public final class BatchPreparedStatementExecutor {
     }
     
     /**
-     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因.
+     * 本方法在相应的失败路径使用 {@code IllegalStateException}.
      *
      * @param executionUnit 目标数据源及其物理 SQL 单元
      * @return 结果集合，元素类型为 {@code List<Object>}

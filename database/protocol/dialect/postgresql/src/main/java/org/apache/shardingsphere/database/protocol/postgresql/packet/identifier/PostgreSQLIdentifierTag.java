@@ -18,7 +18,7 @@
 package org.apache.shardingsphere.database.protocol.postgresql.packet.identifier;
 
 /**
- * 定义 数据库线协议中的扩展契约。可从实现 {@link org.apache.shardingsphere.database.protocol.postgresql.packet.command.PostgreSQLCommandPacketType} 进入具体处理。
+ * 定义 数据库线协议中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.database.protocol.postgresql.packet.command.PostgreSQLCommandPacketType}。
  * PostgreSQL identifier tag.
  */
 public interface PostgreSQLIdentifierTag {

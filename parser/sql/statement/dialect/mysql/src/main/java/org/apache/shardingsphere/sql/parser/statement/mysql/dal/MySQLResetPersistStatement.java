@@ -23,7 +23,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DA
 import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.IdentifierValue;
 
 /**
- * 表示 {@code RESET PERSIST} 的语句模型。解析结果中的{@code ifExists}、{@code identifier} 由这个节点保存。
+ * 解析器通过 {@code MySQLResetPersistStatement} 表示该类语句。解析结果中的{@code ifExists}、{@code identifier} 由这个节点保存。
  * Reset persist statement for MySQL.
  */
 @Getter

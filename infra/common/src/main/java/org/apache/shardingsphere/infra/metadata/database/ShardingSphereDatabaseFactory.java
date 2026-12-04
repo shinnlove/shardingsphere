@@ -57,7 +57,7 @@ public final class ShardingSphereDatabaseFactory {
      * Create system database.
      *
      * @param name 名称 (system database name)
-     * @param protocolType 对外使用的数据库协议类型 (protocol database type)
+     * @param protocolType 当前操作使用的数据库协议类型 (protocol database type)
      * @param props 配置属性 (configuration properties)
      * @return 逻辑数据库 (created system database)
      */
@@ -93,7 +93,7 @@ public final class ShardingSphereDatabaseFactory {
      * Create database.
      *
      * @param name 名称 (database name)
-     * @param protocolType 对外使用的数据库协议类型 (database protocol type)
+     * @param protocolType 当前操作使用的数据库协议类型 (database protocol type)
      * @param databaseConfig 数据库配置 (database configuration)
      * @param computeNodeInstanceContext 计算节点实例上下文 (compute node instance context)
      * @param schemas Schema集合 (schemas)
@@ -109,7 +109,7 @@ public final class ShardingSphereDatabaseFactory {
      * Create database.
      *
      * @param name 名称 (database name)
-     * @param protocolType 对外使用的数据库协议类型 (database protocol type)
+     * @param protocolType 当前操作使用的数据库协议类型 (database protocol type)
      * @param databaseConfig 数据库配置 (database configuration)
      * @param props 配置属性 (configuration properties)
      * @param computeNodeInstanceContext 计算节点实例上下文 (compute node instance context)
@@ -128,7 +128,7 @@ public final class ShardingSphereDatabaseFactory {
      * Create database with revision candidate schemas.
      *
      * @param name 名称 (database name)
-     * @param protocolType 对外使用的数据库协议类型 (database protocol type)
+     * @param protocolType 当前操作使用的数据库协议类型 (database protocol type)
      * @param databaseConfig 数据库配置 (database configuration)
      * @param props 配置属性 (configuration properties)
      * @param computeNodeInstanceContext 计算节点实例上下文 (compute node instance context)

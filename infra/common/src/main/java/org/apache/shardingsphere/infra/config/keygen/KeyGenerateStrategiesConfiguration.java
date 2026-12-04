@@ -18,7 +18,7 @@
 package org.apache.shardingsphere.infra.config.keygen;
 
 /**
- * 定义 扩展契约。可从实现 {@link org.apache.shardingsphere.infra.config.keygen.impl.ColumnKeyGenerateStrategiesRuleConfiguration} 进入具体处理。
+ * 定义 扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.infra.config.keygen.impl.ColumnKeyGenerateStrategiesRuleConfiguration}。
  * Key generate strategies configuration.
  */
 public interface KeyGenerateStrategiesConfiguration {

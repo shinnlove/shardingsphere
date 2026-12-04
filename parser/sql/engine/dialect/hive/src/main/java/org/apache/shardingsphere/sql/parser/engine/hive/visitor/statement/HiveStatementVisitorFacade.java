@@ -76,7 +76,7 @@ public final class HiveStatementVisitorFacade implements SQLStatementVisitorFaca
     }
     
     /**
-     * 取得DCL访问器类型.
+     * 此实现直接抛出 {@code UnsupportedOperationException}.
      *
      * @see SQLStatementVisitorFacade#getDCLVisitorClass
      */

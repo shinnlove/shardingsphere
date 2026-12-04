@@ -74,7 +74,7 @@ public final class MCPJdbcTransactionStatementExecutor {
     }
     
     /**
-     * 校验失败的分支使用 {@code MCPInvalidRequestException} 说明失败原因.
+     * 本方法在相应的失败路径使用 {@code MCPInvalidRequestException}.
      *
      * @param sessionId 会话标识
      * @param databaseCapability database capability

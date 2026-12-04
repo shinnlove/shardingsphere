@@ -33,14 +33,14 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
- * 为 {@code WINDOW ITEM} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
+ * 为 {@code WindowItemSegment} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Window item segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class WindowItemSegmentBinder {
     
     /**
-     * 结合绑定上下文处理 {@code WINDOW ITEM}，为下游补齐能够从元数据取得的语义信息。
+     * 结合绑定上下文处理 {@code WindowItemSegment}，为下游补齐能够从元数据取得的语义信息。
      * Bind window item segment.
      *
      * @param segment 语句片段 (window item segment)

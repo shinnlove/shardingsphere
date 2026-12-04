@@ -37,7 +37,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
- * 表示 {@code PLSQL BLOCK} 的语句模型。解析结果中的{@code procedureCallNames}、{@code sqlStatements}、{@code cursorForLoopStatements} 由这个节点保存。
+ * 解析器通过 {@code OraclePLSQLBlockStatement} 表示该类语句。解析结果中的{@code procedureCallNames}、{@code sqlStatements}、{@code cursorForLoopStatements} 由这个节点保存。
  * PLSQL block statement for Oracle.
  */
 @Getter

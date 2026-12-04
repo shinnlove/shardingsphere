@@ -35,7 +35,7 @@ import java.sql.ResultSet;
 public final class NoneSQLFederationExecutor implements SQLFederationExecutor {
     
     /**
-     * 在处理过程中构造 {@link SQLFederationProviderUnsupportedException}.
+     * 此实现直接抛出 {@code SQLFederationProviderUnsupportedException}.
      *
      * @see SQLFederationExecutor#executeQuery
      */

@@ -34,7 +34,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 表示 {@code CREATE FUNCTION} 的语句模型。解析结果中的{@code global}、{@code functionType}、{@code parameterDataTypes} 由这个节点保存。
+ * 解析器通过 {@code DorisCreateFunctionStatement} 表示该类语句。解析结果中的{@code global}、{@code functionType}、{@code parameterDataTypes} 由这个节点保存。
  * Create function statement for Doris.
  */
 @Getter

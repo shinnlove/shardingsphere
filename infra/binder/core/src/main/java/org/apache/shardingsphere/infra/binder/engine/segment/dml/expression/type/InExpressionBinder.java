@@ -29,14 +29,14 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.Expr
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.InExpression;
 
 /**
- * 为 {@code IN EXPRESSION} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
+ * 为 {@code InExpression} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * In expression binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class InExpressionBinder {
     
     /**
-     * 结合绑定上下文处理 {@code IN EXPRESSION}，为下游补齐能够从元数据取得的语义信息。
+     * 结合绑定上下文处理 {@code InExpression}，为下游补齐能够从元数据取得的语义信息。
      * Bind in expression segment.
      *
      * @param segment 语句片段 (in expression)

@@ -66,7 +66,7 @@ public final class ShardingTableRuleStatementConverter {
      * 在处理过程中构造 {@link ShardingRuleConfiguration}。
      * Convert sharding table rule segments to sharding rule configuration.
      *
-     * @param rules 已启用的规则 (sharding table rule statements)
+     * @param rules 本次 DistSQL 语句声明的分片规则定义 (sharding table rule statements)
      * @return sharding rule configuration
      */
     public static ShardingRuleConfiguration convert(final Collection<AbstractTableRuleSegment> rules) {

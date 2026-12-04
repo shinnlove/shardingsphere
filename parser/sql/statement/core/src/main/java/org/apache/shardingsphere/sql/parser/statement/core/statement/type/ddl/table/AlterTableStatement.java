@@ -73,7 +73,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
- * 表示 {@code ALTER TABLE} 的语句模型。解析结果中的{@code table}、{@code renameTable}、{@code replaceTable} 由这个节点保存。
+ * 表示 {@code ALTER TABLE} 的语句节点。解析结果中的{@code table}、{@code renameTable}、{@code replaceTable} 由这个节点保存。
  * Alter table statement.
  */
 @Getter

@@ -32,14 +32,14 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
- * 为 {@code PIVOT} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
+ * 为 {@code PivotSegment} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Pivot segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class PivotSegmentBinder {
     
     /**
-     * 结合绑定上下文处理 {@code PIVOT}，为下游补齐能够从元数据取得的语义信息。
+     * 结合绑定上下文处理 {@code PivotSegment}，为下游补齐能够从元数据取得的语义信息。
      * Bind pivot segment.
      *
      * @param segment 语句片段 (pivot segment)
@@ -65,7 +65,7 @@ public final class PivotSegmentBinder {
     }
     
     /**
-     * 结合绑定上下文处理 {@code PIVOT}，为下游补齐能够从元数据取得的语义信息.
+     * 结合绑定上下文处理 {@code Collection<ColumnSegment>}，为下游补齐能够从元数据取得的语义信息.
      *
      * @param segments 片段集合
      * @param binderContext 名称绑定上下文

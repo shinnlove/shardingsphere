@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DALStatement;
 
 /**
- * 表示 {@code SHUTDOWN} 的语句模型。
+ * 解析器通过 {@code MySQLShutdownStatement} 表示该类语句。
  * Shutdown statement for MySQL.
  */
 public final class MySQLShutdownStatement extends DALStatement {

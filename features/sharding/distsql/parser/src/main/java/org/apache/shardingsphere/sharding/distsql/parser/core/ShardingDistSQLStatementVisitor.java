@@ -496,7 +496,7 @@ public final class ShardingDistSQLStatementVisitor extends ShardingDistSQLStatem
      * {@code context}为空时返回 {@code null}.
      *
      * @param context 上下文
-     * @return 标识符值用于实际数据节点集合
+     * @return 实际数据节点对应的标识符文本
      */
     private String getIdentifierValueForDataNodes(final ParseTree context) {
         if (null == context) {

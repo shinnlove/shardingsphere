@@ -42,14 +42,14 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * 为 {@code ASSIGNMENT} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
+ * 为 {@code SetAssignmentSegment} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  *  Assignment segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class AssignmentSegmentBinder {
     
     /**
-     * 结合绑定上下文处理 {@code ASSIGNMENT}，为下游补齐能够从元数据取得的语义信息。
+     * 结合绑定上下文处理 {@code SetAssignmentSegment}，为下游补齐能够从元数据取得的语义信息。
      * Bind assignment segment.
      *
      * @param segment 语句片段 (assignment segment)
@@ -66,7 +66,7 @@ public final class AssignmentSegmentBinder {
     }
     
     /**
-     * 结合绑定上下文处理 {@code ASSIGNMENT}，为下游补齐能够从元数据取得的语义信息。
+     * 结合绑定上下文处理 {@code OnDuplicateKeyColumnsSegment}，为下游补齐能够从元数据取得的语义信息。
      * Bind on duplicate key columns segment.
      *
      * @param segment 语句片段 (on duplicate key columns segment)
@@ -84,7 +84,7 @@ public final class AssignmentSegmentBinder {
     }
     
     /**
-     * 结合绑定上下文处理 {@code ASSIGNMENT}，为下游补齐能够从元数据取得的语义信息。
+     * 结合绑定上下文处理 {@code OnDuplicateKeyColumnsSegment}，为下游补齐能够从元数据取得的语义信息。
      * Bind on duplicate key columns with the resolved proposed-row alias capability.
      *
      * @param segment 语句片段 (on duplicate key columns segment)

@@ -23,7 +23,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dal.CloneActi
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DALStatement;
 
 /**
- * 表示 {@code CLONE} 的语句模型。解析结果中的{@code cloneAction} 由这个节点保存。
+ * 解析器通过 {@code MySQLCloneStatement} 表示该类语句。解析结果中的{@code cloneAction} 由这个节点保存。
  * Clone statement for MySQL.
  */
 @Getter

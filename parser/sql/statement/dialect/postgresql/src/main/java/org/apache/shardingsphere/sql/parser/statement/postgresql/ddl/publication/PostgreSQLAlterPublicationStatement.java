@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
- * 表示 {@code ALTER PUBLICATION} 的语句模型。
+ * 解析器通过 {@code PostgreSQLAlterPublicationStatement} 表示该类语句。
  * Alter publication statement for PostgreSQL.
  */
 public final class PostgreSQLAlterPublicationStatement extends DDLStatement {

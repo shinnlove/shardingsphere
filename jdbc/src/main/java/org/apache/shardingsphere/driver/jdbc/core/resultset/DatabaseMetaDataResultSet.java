@@ -78,7 +78,7 @@ public final class DatabaseMetaDataResultSet extends AbstractUnsupportedDatabase
      * 由 {@code resultSet.getType()} 初始化 {@code type}.
      *
      * @param resultSet JDBC 结果集
-     * @param rules 已启用的规则
+     * @param rules 本次处理的规则集合
      * @throws SQLException 处理过程中抛出此异常
      */
     public DatabaseMetaDataResultSet(final ResultSet resultSet, final Collection<ShardingSphereRule> rules) throws SQLException {

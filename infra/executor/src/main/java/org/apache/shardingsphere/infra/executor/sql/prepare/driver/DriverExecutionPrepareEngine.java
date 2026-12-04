@@ -79,7 +79,7 @@ public final class DriverExecutionPrepareEngine<T extends DriverExecutionUnit<?>
      * @param databaseConnectionManager 后端连接管理器
      * @param statementManager statement manager
      * @param option 选项
-     * @param rules 已启用的规则
+     * @param rules 本次处理的规则集合
      * @param metaData 元数据
      */
     public DriverExecutionPrepareEngine(final JDBCDriverType type, final int maxConnectionsSizePerQuery, final DatabaseConnectionManager<C> databaseConnectionManager,

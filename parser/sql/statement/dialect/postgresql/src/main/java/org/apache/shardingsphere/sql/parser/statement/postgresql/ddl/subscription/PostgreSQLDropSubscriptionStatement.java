@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
- * 表示 {@code DROP SUBSCRIPTION} 的语句模型。
+ * 解析器通过 {@code PostgreSQLDropSubscriptionStatement} 表示该类语句。
  * Drop subscription statement for PostgreSQL.
  */
 public final class PostgreSQLDropSubscriptionStatement extends DDLStatement {

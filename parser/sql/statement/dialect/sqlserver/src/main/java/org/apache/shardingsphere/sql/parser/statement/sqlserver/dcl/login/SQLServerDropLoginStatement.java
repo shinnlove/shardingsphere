@@ -23,7 +23,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dcl.LoginSegm
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dcl.DCLStatement;
 
 /**
- * 表示 {@code DROP LOGIN} 的语句模型。解析结果中的{@code loginSegment} 由这个节点保存。
+ * 解析器通过 {@code SQLServerDropLoginStatement} 表示该类语句。解析结果中的{@code loginSegment} 由这个节点保存。
  * Drop login statement for SQLServer.
  */
 @Getter

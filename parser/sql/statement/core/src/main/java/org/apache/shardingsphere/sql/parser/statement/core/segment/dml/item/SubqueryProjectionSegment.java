@@ -28,7 +28,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.Iden
 import java.util.Optional;
 
 /**
- * 语法树中的 {@code SUBQUERY PROJECTION} 节点。
+ * 语法树中的 {@code SubqueryProjectionSegment} 节点。
  * Subquery projection segment.
  */
 @RequiredArgsConstructor

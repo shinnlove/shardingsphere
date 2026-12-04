@@ -22,7 +22,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DALStatement;
 
 /**
- * 表示 {@code SHOW CREATE PROCEDURE} 的语句模型。解析结果中的{@code procedureName} 由这个节点保存。
+ * 解析器通过 {@code MySQLShowCreateProcedureStatement} 表示该类语句。解析结果中的{@code procedureName} 由这个节点保存。
  * Show create procedure statement for MySQL.
  */
 @Getter

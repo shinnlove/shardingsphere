@@ -36,7 +36,7 @@ public final class FirebirdDoubleBinaryProtocolValue implements FirebirdBinaryPr
     }
     
     /**
-     * 按协议字段顺序将当前包编码到输出负载.
+     * 将单个值 value 按当前协议数据类型的二进制表示写入 payload.
      *
      * @see FirebirdBinaryProtocolValue#write
      */

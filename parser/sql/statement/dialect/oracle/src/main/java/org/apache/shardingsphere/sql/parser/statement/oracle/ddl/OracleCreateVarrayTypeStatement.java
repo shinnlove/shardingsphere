@@ -25,7 +25,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.generic.DataT
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.type.CreateTypeStatement;
 
 /**
- * 表示 {@code CREATE VARRAY TYPE} 的语句模型。解析结果中的{@code isReplace}、{@code isEditionable}、{@code size} 由这个节点保存。
+ * 解析器通过 {@code OracleCreateVarrayTypeStatement} 表示该类语句。解析结果中的{@code isReplace}、{@code isEditionable}、{@code size} 由这个节点保存。
  * Create varray type statement for Oracle.
  */
 @Getter

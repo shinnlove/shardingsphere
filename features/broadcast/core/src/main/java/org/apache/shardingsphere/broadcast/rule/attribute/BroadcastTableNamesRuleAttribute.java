@@ -41,7 +41,7 @@ public final class BroadcastTableNamesRuleAttribute implements TableMapperRuleAt
     }
     
     /**
-     * 返回逻辑参与语句的表名集合.
+     * 返回逻辑表名集合.
      *
      * @see TableMapperRuleAttribute#getLogicTableNames
      */
@@ -51,7 +51,7 @@ public final class BroadcastTableNamesRuleAttribute implements TableMapperRuleAt
     }
     
     /**
-     * 返回逻辑参与语句的表名集合.
+     * 返回逻辑表名集合.
      *
      * @see TableMapperRuleAttribute#getDistributedTableNames
      */

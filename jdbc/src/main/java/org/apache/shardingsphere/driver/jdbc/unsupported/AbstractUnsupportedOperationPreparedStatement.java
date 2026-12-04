@@ -36,7 +36,7 @@ import java.sql.SQLFeatureNotSupportedException;
 public abstract class AbstractUnsupportedOperationPreparedStatement extends AbstractStatementAdapter implements PreparedStatement {
     
     /**
-     * 添加批量.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final void addBatch(final String sql) throws SQLException {
@@ -44,7 +44,7 @@ public abstract class AbstractUnsupportedOperationPreparedStatement extends Abst
     }
     
     /**
-     * 取得元数据.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final ResultSetMetaData getMetaData() throws SQLException {
@@ -100,7 +100,7 @@ public abstract class AbstractUnsupportedOperationPreparedStatement extends Abst
     }
     
     /**
-     * 设置行标识.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final void setRowId(final int parameterIndex, final RowId x) throws SQLException {

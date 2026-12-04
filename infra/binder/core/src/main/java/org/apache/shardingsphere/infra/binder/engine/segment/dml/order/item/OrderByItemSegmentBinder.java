@@ -30,14 +30,14 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.order.ite
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.order.item.OrderByItemSegment;
 
 /**
- * 为 {@code ORDER BY ITEM} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
+ * 为 {@code OrderByItemSegment} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Order by item segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class OrderByItemSegmentBinder {
     
     /**
-     * 结合绑定上下文处理 {@code ORDER BY ITEM}，为下游补齐能够从元数据取得的语义信息。
+     * 结合绑定上下文处理 {@code OrderByItemSegment}，为下游补齐能够从元数据取得的语义信息。
      * Bind order by item segment.
      *
      * @param segment 语句片段 (order by item segment)

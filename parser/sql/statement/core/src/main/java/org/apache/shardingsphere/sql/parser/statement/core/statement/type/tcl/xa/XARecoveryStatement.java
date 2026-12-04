@@ -20,7 +20,7 @@ package org.apache.shardingsphere.sql.parser.statement.core.statement.type.tcl.x
 import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 
 /**
- * 表示 {@code XA RECOVERY} 的语句模型。
+ * 解析器通过 {@code XARecoveryStatement} 表示该类语句。
  * XA recovery statement.
  */
 public final class XARecoveryStatement extends XAStatement {

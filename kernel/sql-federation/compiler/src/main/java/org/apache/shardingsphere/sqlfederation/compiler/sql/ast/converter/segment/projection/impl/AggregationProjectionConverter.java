@@ -116,7 +116,7 @@ public final class AggregationProjectionConverter {
     /**
      * 转换参数列表.
      *
-     * @param params 当前调用的参数列表
+     * @param params 表示 SQL 参数表达式的语法片段集合
      * @param expression 表达式
      * @param separator separator
      * @return 结果

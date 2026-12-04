@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
- * 表示 {@code DROP PLUGGABLE DATABASE} 的语句模型。
+ * 解析器通过 {@code OracleDropPluggableDatabaseStatement} 表示该类语句。
  * Drop pluggable database statement for Oracle.
  */
 public final class OracleDropPluggableDatabaseStatement extends DDLStatement {

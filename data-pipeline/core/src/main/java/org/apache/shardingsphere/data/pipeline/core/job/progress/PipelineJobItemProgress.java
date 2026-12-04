@@ -20,7 +20,7 @@ package org.apache.shardingsphere.data.pipeline.core.job.progress;
 import org.apache.shardingsphere.data.pipeline.core.job.JobStatus;
 
 /**
- * 定义 数据管道中的扩展契约。可从实现 {@link TransmissionJobItemProgress} 进入具体处理。
+ * 定义 数据管道中的扩展契约。本模块的子类型见 {@link TransmissionJobItemProgress}。
  * Pipeline job item progress.
  */
 public interface PipelineJobItemProgress {

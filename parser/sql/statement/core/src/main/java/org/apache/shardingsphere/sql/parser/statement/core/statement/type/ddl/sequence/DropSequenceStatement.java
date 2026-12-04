@@ -24,7 +24,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DD
 import java.util.Collection;
 
 /**
- * 表示 {@code DROP SEQUENCE} 的语句模型。解析结果中的{@code sequenceNames} 由这个节点保存。
+ * 解析器通过 {@code DropSequenceStatement} 表示该类语句。解析结果中的{@code sequenceNames} 由这个节点保存。
  * Drop sequence statement.
  */
 @Getter

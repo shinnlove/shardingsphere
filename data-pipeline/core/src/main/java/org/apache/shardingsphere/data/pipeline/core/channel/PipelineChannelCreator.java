@@ -20,7 +20,7 @@ package org.apache.shardingsphere.data.pipeline.core.channel;
 import org.apache.shardingsphere.infra.spi.type.typed.TypedSPI;
 
 /**
- * 定义 数据管道中的扩展契约。可从实现 {@link org.apache.shardingsphere.data.pipeline.core.channel.memory.MemoryPipelineChannelCreator} 进入具体处理。
+ * 定义 数据管道中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.data.pipeline.core.channel.memory.MemoryPipelineChannelCreator}。
  * Pipeline channel creator.
  */
 public interface PipelineChannelCreator extends TypedSPI {

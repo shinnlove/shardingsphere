@@ -33,7 +33,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
- * 表示 {@code ASSOCIATE STATISTICS} 的语句模型。解析结果中的{@code indexes}、{@code tables}、{@code columns} 由这个节点保存。
+ * 解析器通过 {@code OracleAssociateStatisticsStatement} 表示该类语句。解析结果中的{@code indexes}、{@code tables}、{@code columns} 由这个节点保存。
  * Associate statistics statement for Oracle.
  */
 @Getter

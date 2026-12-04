@@ -20,7 +20,7 @@ package org.apache.shardingsphere.sql.parser.statement.core.statement.type.tcl;
 import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 
 /**
- * 表示 {@code SET CONSTRAINTS} 的语句模型。
+ * 解析器通过 {@code SetConstraintsStatement} 表示该类语句。
  * Set constraints statement.
  */
 public final class SetConstraintsStatement extends TCLStatement {

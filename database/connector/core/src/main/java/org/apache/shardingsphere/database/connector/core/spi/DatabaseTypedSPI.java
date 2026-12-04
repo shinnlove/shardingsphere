@@ -22,7 +22,7 @@ import org.apache.shardingsphere.infra.spi.type.typed.TypedSPI;
 import org.apache.shardingsphere.infra.spi.type.typed.TypedSPILoader;
 
 /**
- * 定义 数据库方言适配中的扩展契约。可从实现 {@link org.apache.shardingsphere.database.connector.core.resultset.DialectResultSetMapper} 进入具体处理。
+ * 定义 数据库方言适配中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.database.connector.core.resultset.DialectResultSetMapper}。
  * Database typed SPI.
  */
 public interface DatabaseTypedSPI extends TypedSPI {

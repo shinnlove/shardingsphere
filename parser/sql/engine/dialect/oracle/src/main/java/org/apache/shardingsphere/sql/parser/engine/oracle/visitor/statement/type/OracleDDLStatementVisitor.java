@@ -1226,7 +1226,7 @@ public final class OracleDDLStatementVisitor extends OracleStatementVisitor impl
     /**
      * 提取类型属性片段集合.
      *
-     * @param ctx 当前语法规则的解析上下文
+     * @param ctx 待访问的语法树节点
      * @return {@code TypeAttributeSegments} 类型的结果
      */
     private TypeAttributeSegments extractTypeAttributeSegments(final ParseTree ctx) {

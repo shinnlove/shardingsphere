@@ -27,7 +27,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * 表示 {@code ALTER CATALOG} 的语句模型。解析结果中的{@code catalogName}、{@code newCatalogName}、{@code comment} 由这个节点保存。
+ * 解析器通过 {@code AlterCatalogStatement} 表示该类语句。解析结果中的{@code catalogName}、{@code newCatalogName}、{@code comment} 由这个节点保存。
  * Alter catalog statement.
  */
 @Getter

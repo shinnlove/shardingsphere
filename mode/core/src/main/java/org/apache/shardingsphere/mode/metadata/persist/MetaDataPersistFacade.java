@@ -103,7 +103,7 @@ public final class MetaDataPersistFacade {
      * @param databaseName 逻辑数据库名称 (database name)
      * @param databaseConfig 数据库配置 (database configuration)
      * @param dataSources 数据源集合 (data sources)
-     * @param rules 已启用的规则 (rules)
+     * @param rules 本次处理的规则集合 (rules)
      */
     public void persistConfigurations(final String databaseName, final DatabaseConfiguration databaseConfig, final Map<String, DataSource> dataSources, final Collection<ShardingSphereRule> rules) {
         Map<String, DataSourcePoolProperties> propsMap = getDataSourcePoolPropertiesMap(databaseConfig);

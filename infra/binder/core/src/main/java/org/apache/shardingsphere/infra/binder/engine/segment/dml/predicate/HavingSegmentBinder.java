@@ -31,7 +31,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.Expr
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.predicate.HavingSegment;
 
 /**
- * 为 {@code HAVING} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
+ * 为 {@code HavingSegment} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Having segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -56,7 +56,7 @@ public final class HavingSegmentBinder {
     }
     
     /**
-     * 结合绑定上下文处理 {@code HAVING}，为下游补齐能够从元数据取得的语义信息.
+     * 结合绑定上下文处理 {@code SQLStatementBinderContext}，为下游补齐能够从元数据取得的语义信息.
      *
      * @param binderContext 名称绑定上下文
      * @param currentTableBinderContexts current table binder contexts

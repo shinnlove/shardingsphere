@@ -30,7 +30,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.Up
 import java.util.Optional;
 
 /**
- * 在语法树中表示 {@code PREPARE STATEMENT QUERY} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
+ * 用 {@code PrepareStatementQuerySegment} 表示该语法片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Prepare statement query segment.
  */
 @RequiredArgsConstructor

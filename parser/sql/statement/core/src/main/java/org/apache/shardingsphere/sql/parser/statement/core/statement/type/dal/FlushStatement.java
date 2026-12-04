@@ -23,7 +23,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.generic.table
 import java.util.Collection;
 
 /**
- * 表示 {@code FLUSH} 的语句模型。
+ * 解析器通过 {@code FlushStatement} 表示该类语句。
  * Flush statement.
  */
 public abstract class FlushStatement extends DALStatement {

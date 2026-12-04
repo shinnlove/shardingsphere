@@ -28,7 +28,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dcl.DC
 import java.util.Collection;
 
 /**
- * 表示 {@code DENY USER} 的语句模型。解析结果中的{@code table}、{@code columns}、{@code attributes} 由这个节点保存。
+ * 解析器通过 {@code SQLServerDenyUserStatement} 表示该类语句。解析结果中的{@code table}、{@code columns}、{@code attributes} 由这个节点保存。
  * Deny user statement for SQLServer.
  */
 @Getter

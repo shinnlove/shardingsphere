@@ -34,7 +34,7 @@ public final class BroadcastRuleDistSQLPlanningService {
      * 创建 {@link RuleArtifact} 作为返回值。
      * Plan create broadcast rule artifact.
      *
-     * @param tableNames 参与语句的表名集合 (broadcast table names)
+     * @param tableNames 表名集合 (broadcast table names)
      * @return rule artifact
      */
     public RuleArtifact planCreateRule(final List<String> tableNames) {
@@ -45,7 +45,7 @@ public final class BroadcastRuleDistSQLPlanningService {
      * 创建 {@link RuleArtifact} 作为返回值。
      * Plan drop broadcast rule artifact.
      *
-     * @param tableNames 参与语句的表名集合 (broadcast table names)
+     * @param tableNames 表名集合 (broadcast table names)
      * @return rule artifact
      */
     public RuleArtifact planDropRule(final List<String> tableNames) {
@@ -55,7 +55,7 @@ public final class BroadcastRuleDistSQLPlanningService {
     /**
      * 由 {@link #planCreateRule} 和 {@link #planDropRule} 复用该处理步骤.
      *
-     * @param tableNames 参与语句的表名集合
+     * @param tableNames 表名集合
      * @return {@code String} 类型的结果
      */
     private String formatTableNames(final List<String> tableNames) {

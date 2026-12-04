@@ -34,7 +34,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.t
 import java.util.Optional;
 
 /**
- * 表示 {@code DELETE} 的语句模型。解析结果中的{@code table}、{@code where}、{@code orderBy} 由这个节点保存。
+ * 表示 {@code DELETE} 的语句节点。解析结果中的{@code table}、{@code where}、{@code orderBy} 由这个节点保存。
  * Delete statement.
  */
 @Getter

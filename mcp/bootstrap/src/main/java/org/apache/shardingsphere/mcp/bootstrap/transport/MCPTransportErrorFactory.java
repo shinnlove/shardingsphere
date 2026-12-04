@@ -172,7 +172,7 @@ public final class MCPTransportErrorFactory {
      * 创建协议错误.
      *
      * @param errorPayload 错误协议负载
-     * @param payload 协议负载
+     * @param payload 以键值形式传入的消息内容
      * @param code 编码
      * @return {@code McpError} 类型的结果
      */

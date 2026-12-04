@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dcl.DCLStatement;
 
 /**
- * 表示 {@code REVERT} 的语句模型。
+ * 解析器通过 {@code SQLServerRevertStatement} 表示该类语句。
  * Revert statement for SQLServer.
  */
 public final class SQLServerRevertStatement extends DCLStatement {

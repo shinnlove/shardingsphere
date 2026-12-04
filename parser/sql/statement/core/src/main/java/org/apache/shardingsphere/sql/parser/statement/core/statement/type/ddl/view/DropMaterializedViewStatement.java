@@ -26,7 +26,7 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
- * 表示 {@code DROP MATERIALIZED VIEW} 的语句模型。解析结果中的{@code views}、{@code ifExists} 由这个节点保存。
+ * 解析器通过 {@code DropMaterializedViewStatement} 表示该类语句。解析结果中的{@code views}、{@code ifExists} 由这个节点保存。
  * Drop materialized view statement.
  */
 @Getter

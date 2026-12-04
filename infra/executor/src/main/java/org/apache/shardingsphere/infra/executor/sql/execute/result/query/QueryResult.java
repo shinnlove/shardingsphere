@@ -27,7 +27,7 @@ import java.util.Calendar;
 import java.util.Optional;
 
 /**
- * 定义 物理 SQL 执行中的扩展契约。可从实现 {@link org.apache.shardingsphere.infra.executor.sql.execute.result.query.type.memory.AbstractMemoryQueryResult} 进入具体处理。
+ * 定义 物理 SQL 执行中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.infra.executor.sql.execute.result.query.type.memory.AbstractMemoryQueryResult}。
  * Query result.
  */
 public interface QueryResult extends ExecuteResult, AutoCloseable {

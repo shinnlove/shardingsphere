@@ -18,7 +18,7 @@
 package org.apache.shardingsphere.sharding.api.config.strategy.sharding;
 
 /**
- * 定义 数据分片中的扩展契约。可从实现 {@link HintShardingStrategyConfiguration} 进入具体处理。
+ * 定义 数据分片中的扩展契约。本模块的子类型见 {@link HintShardingStrategyConfiguration}。
  * Sharding strategy configuration.
  */
 public interface ShardingStrategyConfiguration {

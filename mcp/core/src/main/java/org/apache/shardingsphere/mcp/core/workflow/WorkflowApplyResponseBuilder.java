@@ -275,7 +275,7 @@ public final class WorkflowApplyResponseBuilder {
     /**
      * 上层入口见 {@link #createManualArtifactSummary}.
      *
-     * @param payload 协议负载
+     * @param payload 以键值形式传入的消息内容
      * @param key 键
      * @return {@code int} 类型的结果
      */

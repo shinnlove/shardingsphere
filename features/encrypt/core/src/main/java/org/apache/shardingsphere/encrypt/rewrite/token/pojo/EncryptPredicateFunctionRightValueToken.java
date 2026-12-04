@@ -54,7 +54,7 @@ public final class EncryptPredicateFunctionRightValueToken extends SQLToken impl
      * @param startIndex 片段起始位置
      * @param stopIndex 片段结束位置
      * @param functionName 函数名称
-     * @param parameters 参数列表
+     * @param parameters 表示 SQL 参数表达式的语法片段集合
      * @param indexValues 索引值集合
      * @param paramMarkerIndexes param marker indexes
      */
@@ -83,7 +83,7 @@ public final class EncryptPredicateFunctionRightValueToken extends SQLToken impl
      * 上层入口见 {@link #toString}.
      *
      * @param functionName 函数名称
-     * @param parameters 参数列表
+     * @param parameters 表示 SQL 参数表达式的语法片段集合
      * @param builder 构建器
      * @param parameterIndex 参数位置
      */

@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
- * 表示 {@code CREATE RULE} 的语句模型。
+ * 解析器通过 {@code PostgreSQLCreateRuleStatement} 表示该类语句。
  * Create rule statement for PostgreSQL.
  */
 public final class PostgreSQLCreateRuleStatement extends DDLStatement {

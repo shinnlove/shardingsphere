@@ -22,7 +22,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
- * 表示 {@code DROP JOB} 的语句模型。解析结果中的{@code jobName} 由这个节点保存。
+ * 解析器通过 {@code DorisDropJobStatement} 表示该类语句。解析结果中的{@code jobName} 由这个节点保存。
  * Drop job statement for Doris.
  */
 @Getter

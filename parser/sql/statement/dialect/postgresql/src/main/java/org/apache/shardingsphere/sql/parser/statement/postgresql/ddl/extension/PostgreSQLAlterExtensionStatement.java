@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
- * 表示 {@code ALTER EXTENSION} 的语句模型。
+ * 解析器通过 {@code PostgreSQLAlterExtensionStatement} 表示该类语句。
  * Alter extension statement for PostgreSQL.
  */
 public final class PostgreSQLAlterExtensionStatement extends DDLStatement {

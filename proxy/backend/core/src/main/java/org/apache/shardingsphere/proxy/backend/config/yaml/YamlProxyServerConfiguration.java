@@ -68,7 +68,7 @@ public final class YamlProxyServerConfiguration implements YamlConfiguration {
      * 设置规则集合。
      * Set rules if the param rules is not null.
      *
-     * @param rules 已启用的规则 (the rules to set)
+     * @param rules 从代理配置中读取的规则配置集合 (the rules to set)
      */
     public void setRules(final Collection<YamlRuleConfiguration> rules) {
         if (null != rules) {

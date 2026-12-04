@@ -29,7 +29,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DA
 import java.util.Optional;
 
 /**
- * 表示 {@code SHOW LOAD} 的语句模型。解析结果中的{@code database}、{@code where}、{@code orderBy} 由这个节点保存。
+ * 解析器通过 {@code DorisShowLoadStatement} 表示该类语句。解析结果中的{@code database}、{@code where}、{@code orderBy} 由这个节点保存。
  * Show load statement for Doris.
  */
 @Getter

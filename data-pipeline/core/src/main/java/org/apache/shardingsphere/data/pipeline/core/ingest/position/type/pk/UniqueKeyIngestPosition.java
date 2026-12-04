@@ -129,7 +129,7 @@ public final class UniqueKeyIngestPosition<T> implements IngestPosition {
     }
     
     /**
-     * 校验失败的分支使用 {@code IllegalArgumentException} 说明失败原因。
+     * 本方法在相应的失败路径使用 {@code IllegalArgumentException}。
      * Create new instance by text.
      *
      * @param text 文本 (text)
@@ -162,7 +162,7 @@ public final class UniqueKeyIngestPosition<T> implements IngestPosition {
     }
     
     /**
-     * 校验失败的分支使用 {@code RuntimeException} 说明失败原因。
+     * 本方法在相应的失败路径使用 {@code RuntimeException}。
      * Encode to text.
      *
      * @return encoded text

@@ -49,7 +49,7 @@ import java.util.LinkedList;
 import java.util.Optional;
 
 /**
- * 表示 {@code SELECT} 的语句模型。解析结果中的{@code projections}、{@code from}、{@code where} 由这个节点保存。
+ * 表示 {@code SELECT} 的语句节点。解析结果中的{@code projections}、{@code from}、{@code where} 由这个节点保存。
  * Select statement.
  */
 @Getter

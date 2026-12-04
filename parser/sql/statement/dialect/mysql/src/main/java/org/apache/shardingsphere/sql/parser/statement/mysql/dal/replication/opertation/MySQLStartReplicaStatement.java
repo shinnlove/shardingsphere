@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DALStatement;
 
 /**
- * 表示 {@code START REPLICA} 的语句模型。
+ * 解析器通过 {@code MySQLStartReplicaStatement} 表示该类语句。
  * Start replica statement for MySQL.
  */
 public final class MySQLStartReplicaStatement extends DALStatement {

@@ -31,7 +31,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DA
 import java.util.Optional;
 
 /**
- * 表示 {@code SHOW TABLES} 的语句模型。解析结果中的{@code fromDatabase}、{@code filter}、{@code containsFull} 由这个节点保存。
+ * 解析器通过 {@code MySQLShowTablesStatement} 表示该类语句。解析结果中的{@code fromDatabase}、{@code filter}、{@code containsFull} 由这个节点保存。
  * Show tables statement for MySQL.
  */
 @Getter

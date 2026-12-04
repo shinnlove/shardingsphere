@@ -99,7 +99,7 @@ public final class DatabaseRuleConfigurationManager {
      * @param databaseName 逻辑数据库名称
      * @param ruleConfig 规则配置
      * @param addRuleConfig 加入规则配置
-     * @param rules 已启用的规则
+     * @param rules 本次处理的规则集合
      */
     private void refreshMetadata(final String databaseName, final RuleConfiguration ruleConfig, final boolean addRuleConfig, final Collection<ShardingSphereRule> rules) {
         Collection<ShardingSphereRule> toBeRemovedRules = rules.stream().filter(each -> each.getConfiguration().getClass().isAssignableFrom(ruleConfig.getClass())).collect(Collectors.toList());

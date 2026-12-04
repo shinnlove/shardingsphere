@@ -24,7 +24,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DA
 import java.util.List;
 
 /**
- * 表示 {@code UNINSTALL COMPONENT} 的语句模型。解析结果中的{@code components} 由这个节点保存。
+ * 解析器通过 {@code MySQLUninstallComponentStatement} 表示该类语句。解析结果中的{@code components} 由这个节点保存。
  * Uninstall component statement for MySQL.
  */
 @Getter

@@ -29,7 +29,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * 表示 {@code DROP FUNCTION} 的语句模型。解析结果中的{@code functionName}、{@code global}、{@code parameterDataTypes} 由这个节点保存。
+ * 解析器通过 {@code DorisDropFunctionStatement} 表示该类语句。解析结果中的{@code functionName}、{@code global}、{@code parameterDataTypes} 由这个节点保存。
  * Drop function statement for Doris.
  */
 @Getter

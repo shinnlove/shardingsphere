@@ -18,7 +18,7 @@
 package org.apache.shardingsphere.infra.exception.external.sql.sqlstate;
 
 /**
- * 定义 扩展契约。可从实现 {@link XOpenSQLState} 进入具体处理。
+ * 定义 扩展契约。本模块的子类型见 {@link XOpenSQLState}。
  * SQL state.
  */
 public interface SQLState {

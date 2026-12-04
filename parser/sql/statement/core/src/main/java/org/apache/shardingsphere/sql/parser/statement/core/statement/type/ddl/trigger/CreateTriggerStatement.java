@@ -41,7 +41,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * 表示 {@code CREATE TRIGGER} 的语句模型。解析结果中的{@code triggerName}、{@code sqlStatements}、{@code procedureCallNames} 由这个节点保存。
+ * 解析器通过 {@code CreateTriggerStatement} 表示该类语句。解析结果中的{@code triggerName}、{@code sqlStatements}、{@code procedureCallNames} 由这个节点保存。
  * Create trigger statement.
  */
 @Getter

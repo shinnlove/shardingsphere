@@ -69,7 +69,7 @@ public final class FirebirdAcceptPacket extends FirebirdPacket {
      * @param publicKey public key
      * @param plugin authentication plugin
      * @param authenticated authentication flag
-     * @param keys 键集合 (additional keys)
+     * @param keys 以字符串表示的键数据 (additional keys)
      */
     public void setAcceptDataPacket(final byte[] salt, final String publicKey, final FirebirdAuthenticationMethod plugin, final int authenticated, final String keys) {
         acceptDataPacket = new FirebirdAcceptDataPacket(salt, publicKey, plugin, authenticated, keys);

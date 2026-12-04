@@ -90,7 +90,7 @@ public final class MCPSQLExecutionFacade implements MCPFeatureExecutionFacade {
     }
     
     /**
-     * 校验失败的分支使用 {@code ExplainSQLSyntaxException} 说明失败原因.
+     * 本方法的异常处理涉及 {@code ExplainSQLSyntaxException}，可从抛出位置向上查看原始失败原因.
      *
      * @see MCPFeatureExecutionFacade#executeExplain
      */
@@ -133,7 +133,7 @@ public final class MCPSQLExecutionFacade implements MCPFeatureExecutionFacade {
     }
     
     /**
-     * 校验失败的分支使用 {@code MCPInvalidRequestException} 说明失败原因.
+     * 本方法在相应的失败路径使用 {@code MCPInvalidRequestException}.
      *
      * @param executionRequest 执行请求
      * @param databaseCapability database capability

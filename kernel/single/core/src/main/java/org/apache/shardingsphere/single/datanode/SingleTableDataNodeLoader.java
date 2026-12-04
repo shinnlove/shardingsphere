@@ -383,7 +383,7 @@ public final class SingleTableDataNodeLoader {
     }
     
     /**
-     * 加载Schema参与语句的表名集合。
+     * 加载Schema表名集合。
      * Load schema table names.
      *
      * @param databaseName 逻辑数据库名称 (database name)

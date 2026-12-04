@@ -47,7 +47,7 @@ public final class DatabaseRuleItemManager {
     private final MetaDataPersistFacade metaDataPersistFacade;
     
     /**
-     * 校验失败的分支使用 {@code SQLWrapperException} 说明失败原因。
+     * 本方法的异常处理涉及 {@code SQLWrapperException}，可从抛出位置向上查看原始失败原因。
      * Alter rule item.
      *
      * @param databaseRuleNodePath 数据库规则节点路径 (database rule node path)
@@ -76,7 +76,7 @@ public final class DatabaseRuleItemManager {
     }
     
     /**
-     * 校验失败的分支使用 {@code SQLWrapperException} 说明失败原因。
+     * 本方法的异常处理涉及 {@code SQLWrapperException}，可从抛出位置向上查看原始失败原因。
      * Drop rule item.
      *
      * @param databaseRuleNodePath 数据库规则节点路径 (database rule node path)

@@ -49,7 +49,7 @@ public final class ExpressionRowNumberValueSegment extends RowNumberValueSegment
     }
     
     /**
-     * 校验失败的分支使用 {@code UnsupportedOperationException} 说明失败原因.
+     * 本方法在相应的失败路径使用 {@code UnsupportedOperationException}.
      *
      * @param expressionSegment 表达式片段
      * @param params 当前调用的参数列表
@@ -70,7 +70,7 @@ public final class ExpressionRowNumberValueSegment extends RowNumberValueSegment
     }
     
     /**
-     * 校验失败的分支使用 {@code UnsupportedOperationException} 说明失败原因.
+     * 本方法在相应的失败路径使用 {@code UnsupportedOperationException}.
      *
      * @param binaryOperationExpression binary operation expression
      * @param params 当前调用的参数列表

@@ -29,7 +29,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
- * 表示 {@code REVOKE} 的语句模型。解析结果中的{@code tables}、{@code privilegeObjects}、{@code attributes} 由这个节点保存。
+ * 解析器通过 {@code RevokeStatement} 表示该类语句。解析结果中的{@code tables}、{@code privilegeObjects}、{@code attributes} 由这个节点保存。
  * Revoke statement.
  */
 @Getter

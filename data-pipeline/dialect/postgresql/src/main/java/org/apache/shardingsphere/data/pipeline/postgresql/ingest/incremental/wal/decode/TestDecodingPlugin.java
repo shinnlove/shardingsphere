@@ -302,7 +302,7 @@ public final class TestDecodingPlugin implements DecodingPlugin {
     }
     
     /**
-     * 校验失败的分支使用 {@code IngestException} 说明失败原因.
+     * 本方法在相应的失败路径使用 {@code IngestException}.
      *
      * @param data 待转换的数据
      * @return {@code String} 类型的结果

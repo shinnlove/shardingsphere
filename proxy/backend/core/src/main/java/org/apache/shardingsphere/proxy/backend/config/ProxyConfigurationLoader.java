@@ -99,7 +99,7 @@ public final class ProxyConfigurationLoader {
      * 依次探查文件系统的 global.yaml、server.yaml，再按同样的新旧顺序尝试类路径资源.
      *
      * @param path 路径
-     * @return 配置文件
+     * @return 全局配置文件
      */
     private static File getGlobalConfigFile(final String path) {
         File globalFile = new File(path, GLOBAL_CONFIG_FILE);
@@ -121,7 +121,7 @@ public final class ProxyConfigurationLoader {
      * 满足 {@code result.exists()}时返回 {@code result}.
      *
      * @param path 路径
-     * @return 配置文件
+     * @return 定位到的本地资源路径，可以是文件或目录
      */
     @SneakyThrows(URISyntaxException.class)
     private static File getResourceFile(final String path) {

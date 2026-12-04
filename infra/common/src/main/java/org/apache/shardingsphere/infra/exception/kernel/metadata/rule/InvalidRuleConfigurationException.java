@@ -33,7 +33,7 @@ public final class InvalidRuleConfigurationException extends RuleDefinitionExcep
      * 以 {@code XOpenSQLState.CHECK_OPTION_VIOLATION} 标记该异常所属的 SQL 错误类别.
      *
      * @param ruleType 规则类型
-     * @param rules 已启用的规则
+     * @param rules 本次处理的规则集合
      * @param errorMessages 错误消息集合
      */
     public InvalidRuleConfigurationException(final String ruleType, final Collection<String> rules, final Collection<String> errorMessages) {

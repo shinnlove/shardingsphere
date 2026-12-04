@@ -31,7 +31,7 @@ import java.util.Collections;
 import java.util.Optional;
 
 /**
- * 表示 {@code COMMENT} 的语句模型。解析结果中的{@code table}、{@code column}、{@code comment} 由这个节点保存。
+ * 解析器通过 {@code CommentStatement} 表示该类语句。解析结果中的{@code table}、{@code column}、{@code comment} 由这个节点保存。
  * Comment statement.
  */
 @Getter

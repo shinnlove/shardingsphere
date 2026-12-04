@@ -33,7 +33,7 @@ public final class MySQLFieldCountPacket extends MySQLPacket {
     private final int columnCount;
     
     /**
-     * 按照该协议包的字段顺序从负载读取数据.
+     * 由传入的协议负载构造 {@code MySQLFieldCountPacket} 实例.
      *
      * @param payload 协议负载
      */

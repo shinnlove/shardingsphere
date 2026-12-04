@@ -172,7 +172,7 @@ public final class HiveMetaDataLoader implements DialectMetaDataLoader {
      *
      * @param connection 数据库连接
      * @param schemaName Schema 名称
-     * @param tableNames 参与语句的表名集合
+     * @param tableNames 表名集合
      * @return 结果
      * @throws SQLException 处理过程中抛出此异常
      */

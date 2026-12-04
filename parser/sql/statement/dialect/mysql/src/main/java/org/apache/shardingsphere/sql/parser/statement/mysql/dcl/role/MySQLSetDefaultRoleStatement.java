@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dcl.DCLStatement;
 
 /**
- * 表示 {@code SET DEFAULT ROLE} 的语句模型。
+ * 解析器通过 {@code MySQLSetDefaultRoleStatement} 表示该类语句。
  * Set default role statement for MySQL.
  */
 public final class MySQLSetDefaultRoleStatement extends DCLStatement {

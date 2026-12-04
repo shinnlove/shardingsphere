@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.DMLStatement;
 
 /**
- * 表示 {@code HANDLER} 的语句模型。
+ * 解析器通过 {@code MySQLHandlerStatement} 表示该类语句。
  * Handler statement for MySQL.
  */
 public final class MySQLHandlerStatement extends DMLStatement {

@@ -54,7 +54,7 @@ public abstract class TypedProperties<E extends Enum<?> & TypedPropertyKey> {
     }
     
     /**
-     * 校验失败的分支使用 {@code TypedPropertiesServerException} 说明失败原因.
+     * 本方法的异常处理涉及 {@code TypedPropertiesServerException}，可从抛出位置向上查看原始失败原因.
      *
      * @param keyClass 键类型
      * @return 结果

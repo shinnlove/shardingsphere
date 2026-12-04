@@ -133,7 +133,7 @@ public final class SingleSQLRouter implements EntranceSQLRouter<SingleRule>, Dec
     /**
      * 处理 {@code createTableMappers} 时使用 {@link RouteMapper}.
      *
-     * @param tableNames 参与语句的表名集合
+     * @param tableNames 表名集合
      * @return 结果
      */
     private Collection<RouteMapper> createTableMappers(final Collection<String> tableNames) {

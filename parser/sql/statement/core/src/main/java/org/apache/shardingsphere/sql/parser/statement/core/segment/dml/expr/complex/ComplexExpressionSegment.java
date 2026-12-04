@@ -20,7 +20,7 @@ package org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.com
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.ExpressionSegment;
 
 /**
- * 语法树中的 {@code COMPLEX EXPRESSION} 节点。
+ * 语法树中的 {@code ComplexExpressionSegment} 节点。
  * Complex expression segment.
  */
 public interface ComplexExpressionSegment extends ExpressionSegment {

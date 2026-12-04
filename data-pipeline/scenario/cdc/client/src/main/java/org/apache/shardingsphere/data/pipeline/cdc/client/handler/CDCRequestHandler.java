@@ -118,7 +118,7 @@ public final class CDCRequestHandler extends ChannelInboundHandlerAdapter {
     /**
      * 上层入口见 {@link #channelRead}.
      *
-     * @param ctx 当前语法规则的解析上下文
+     * @param ctx 当前 Netty 通道处理器的上下文
      * @param result 结果
      */
     private void processDataRecords(final ChannelHandlerContext ctx, final DataRecordResult result) {

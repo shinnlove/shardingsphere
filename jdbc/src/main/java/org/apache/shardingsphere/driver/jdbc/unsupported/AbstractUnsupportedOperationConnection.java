@@ -81,7 +81,7 @@ public abstract class AbstractUnsupportedOperationConnection extends WrapperAdap
     }
     
     /**
-     * 取得类型映射.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final Map<String, Class<?>> getTypeMap() throws SQLException {
@@ -89,7 +89,7 @@ public abstract class AbstractUnsupportedOperationConnection extends WrapperAdap
     }
     
     /**
-     * 设置类型映射.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final void setTypeMap(final Map<String, Class<?>> map) throws SQLException {
@@ -161,7 +161,7 @@ public abstract class AbstractUnsupportedOperationConnection extends WrapperAdap
     }
     
     /**
-     * 取得客户端信息.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final Properties getClientInfo() throws SQLException {
@@ -169,7 +169,7 @@ public abstract class AbstractUnsupportedOperationConnection extends WrapperAdap
     }
     
     /**
-     * 取得客户端信息.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final String getClientInfo(final String name) throws SQLException {
@@ -177,7 +177,7 @@ public abstract class AbstractUnsupportedOperationConnection extends WrapperAdap
     }
     
     /**
-     * 设置客户端信息.
+     * 此实现直接抛出 {@code UnsupportedSQLOperationException}.
      */
     @Override
     public final void setClientInfo(final String name, final String value) {
@@ -185,7 +185,7 @@ public abstract class AbstractUnsupportedOperationConnection extends WrapperAdap
     }
     
     /**
-     * 设置客户端信息.
+     * 此实现直接抛出 {@code UnsupportedSQLOperationException}.
      */
     @Override
     public final void setClientInfo(final Properties props) {

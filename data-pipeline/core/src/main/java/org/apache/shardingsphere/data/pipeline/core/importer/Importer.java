@@ -20,7 +20,7 @@ package org.apache.shardingsphere.data.pipeline.core.importer;
 import org.apache.shardingsphere.data.pipeline.core.execute.PipelineLifecycleRunnable;
 
 /**
- * 定义 数据管道中的扩展契约。可从实现 {@link SingleChannelConsumerImporter} 进入具体处理。
+ * 定义 数据管道中的扩展契约。本模块的子类型见 {@link SingleChannelConsumerImporter}。
  * Importer.
  */
 public interface Importer extends PipelineLifecycleRunnable {

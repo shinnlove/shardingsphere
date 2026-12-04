@@ -24,7 +24,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.predicate
 import java.util.Collection;
 
 /**
- * 定义 SQL 绑定中的扩展契约。可从实现 {@link org.apache.shardingsphere.infra.binder.context.statement.type.ddl.CursorStatementContext} 进入具体处理。
+ * 定义 SQL 绑定中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.infra.binder.context.statement.type.ddl.CursorStatementContext}。
  * Where context available.
  */
 public interface WhereContextAvailable {

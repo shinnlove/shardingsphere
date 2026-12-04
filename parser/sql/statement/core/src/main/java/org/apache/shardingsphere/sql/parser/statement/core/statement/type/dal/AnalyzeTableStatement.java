@@ -27,7 +27,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.t
 import java.util.Collection;
 
 /**
- * 表示 {@code ANALYZE TABLE} 的语句模型。解析结果中的{@code tables}、{@code attributes} 由这个节点保存。
+ * 解析器通过 {@code AnalyzeTableStatement} 表示该类语句。解析结果中的{@code tables}、{@code attributes} 由这个节点保存。
  * Analyze table statement.
  */
 @Getter

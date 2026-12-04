@@ -96,7 +96,7 @@ public final class MetadataResourceResponseFactory {
     /**
      * 上层入口见 {@link #create}.
      *
-     * @param payload 协议负载
+     * @param payload 以键值形式传入的消息内容
      * @param totalCount total count
      * @param returnedCount returned count
      */
@@ -154,7 +154,7 @@ public final class MetadataResourceResponseFactory {
     /**
      * 上层入口见 {@link #create}.
      *
-     * @param payload 协议负载
+     * @param payload 以键值形式传入的消息内容
      * @param metadata 元数据
      * @param requestContext 请求上下文
      * @param uriVariables uri variables
@@ -307,7 +307,7 @@ public final class MetadataResourceResponseFactory {
     /**
      * 上层入口见 {@link #create}.
      *
-     * @param payload 协议负载
+     * @param payload 以键值形式传入的消息内容
      * @param metadata 元数据
      * @param uriVariables uri variables
      */

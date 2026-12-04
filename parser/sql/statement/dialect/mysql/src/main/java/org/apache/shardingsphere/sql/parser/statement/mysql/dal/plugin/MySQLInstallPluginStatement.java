@@ -25,7 +25,7 @@ import java.util.Collections;
 import java.util.Map;
 
 /**
- * 表示 {@code INSTALL PLUGIN} 的语句模型。解析结果中的{@code pluginName}、{@code source}、{@code properties} 由这个节点保存。
+ * 解析器通过 {@code MySQLInstallPluginStatement} 表示该类语句。解析结果中的{@code pluginName}、{@code source}、{@code properties} 由这个节点保存。
  * Install plugin statement for MySQL.
  */
 @Getter

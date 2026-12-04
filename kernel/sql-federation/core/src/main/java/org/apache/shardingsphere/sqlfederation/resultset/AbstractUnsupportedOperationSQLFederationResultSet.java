@@ -120,7 +120,7 @@ public abstract class AbstractUnsupportedOperationSQLFederationResultSet extends
     }
     
     /**
-     * 取得行.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public int getRow() throws SQLException {
@@ -136,7 +136,7 @@ public abstract class AbstractUnsupportedOperationSQLFederationResultSet extends
     }
     
     /**
-     * 更新行.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final void updateRow() throws SQLException {
@@ -152,7 +152,7 @@ public abstract class AbstractUnsupportedOperationSQLFederationResultSet extends
     }
     
     /**
-     * 刷新行.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final void refreshRow() throws SQLException {
@@ -272,7 +272,7 @@ public abstract class AbstractUnsupportedOperationSQLFederationResultSet extends
     }
     
     /**
-     * 取得行标识.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final RowId getRowId(final int columnIndex) throws SQLException {
@@ -280,7 +280,7 @@ public abstract class AbstractUnsupportedOperationSQLFederationResultSet extends
     }
     
     /**
-     * 取得行标识.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final RowId getRowId(final String columnLabel) throws SQLException {
@@ -288,7 +288,7 @@ public abstract class AbstractUnsupportedOperationSQLFederationResultSet extends
     }
     
     /**
-     * 取得对象.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public <T> T getObject(final int columnIndex, final Class<T> type) throws SQLException {
@@ -296,7 +296,7 @@ public abstract class AbstractUnsupportedOperationSQLFederationResultSet extends
     }
     
     /**
-     * 取得对象.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public <T> T getObject(final String columnLabel, final Class<T> type) throws SQLException {
@@ -304,7 +304,7 @@ public abstract class AbstractUnsupportedOperationSQLFederationResultSet extends
     }
     
     /**
-     * 取得对象.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final Object getObject(final String columnLabel, final Map<String, Class<?>> map) throws SQLException {
@@ -312,7 +312,7 @@ public abstract class AbstractUnsupportedOperationSQLFederationResultSet extends
     }
     
     /**
-     * 取得对象.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final Object getObject(final int columnIndex, final Map<String, Class<?>> map) throws SQLException {

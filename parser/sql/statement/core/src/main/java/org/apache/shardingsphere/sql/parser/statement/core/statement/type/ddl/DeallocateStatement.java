@@ -20,7 +20,7 @@ package org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl;
 import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 
 /**
- * 表示 {@code DEALLOCATE} 的语句模型。
+ * 解析器通过 {@code DeallocateStatement} 表示该类语句。
  * Deallocate statement.
  */
 public final class DeallocateStatement extends DDLStatement {

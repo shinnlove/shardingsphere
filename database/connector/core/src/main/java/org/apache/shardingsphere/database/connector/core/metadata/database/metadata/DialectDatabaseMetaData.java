@@ -48,7 +48,7 @@ import java.util.Collections;
 import java.util.Optional;
 
 /**
- * 定义 数据库方言适配中的扩展契约。可从实现 {@link AbstractDelegatingDialectDatabaseMetaData} 进入具体处理。
+ * 定义 数据库方言适配中的扩展契约。本模块的子类型见 {@link AbstractDelegatingDialectDatabaseMetaData}。
  * Dialect database meta data.
  */
 @SingletonSPI

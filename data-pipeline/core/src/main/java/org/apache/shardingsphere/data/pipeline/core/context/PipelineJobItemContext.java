@@ -22,7 +22,7 @@ import org.apache.shardingsphere.data.pipeline.core.job.config.PipelineJobConfig
 import org.apache.shardingsphere.data.pipeline.core.job.progress.PipelineJobItemProgress;
 
 /**
- * 定义 数据管道中的扩展契约。可从实现 {@link TransmissionJobItemContext} 进入具体处理。
+ * 定义 数据管道中的扩展契约。本模块的子类型见 {@link TransmissionJobItemContext}。
  * Pipeline job item context.
  */
 public interface PipelineJobItemContext {

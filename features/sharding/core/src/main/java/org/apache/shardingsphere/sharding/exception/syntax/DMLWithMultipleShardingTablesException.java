@@ -34,7 +34,7 @@ public final class DMLWithMultipleShardingTablesException extends ShardingSQLExc
     /**
      * 以 {@code XOpenSQLState.FEATURE_NOT_SUPPORTED} 标记该异常所属的 SQL 错误类别.
      *
-     * @param tableNames 参与语句的表名集合
+     * @param tableNames 表名集合
      */
     public DMLWithMultipleShardingTablesException(final Collection<String> tableNames) {
         super(XOpenSQLState.FEATURE_NOT_SUPPORTED, 35, "Can not support DML operation with multiple tables '%s'.", tableNames);

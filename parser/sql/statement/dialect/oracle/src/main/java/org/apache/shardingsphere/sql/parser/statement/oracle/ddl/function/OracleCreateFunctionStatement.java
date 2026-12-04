@@ -30,7 +30,7 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * 表示 {@code CREATE FUNCTION} 的语句模型。
+ * 解析器通过 {@code OracleCreateFunctionStatement} 表示该类语句。
  * Create function statement for Oracle.
  */
 public final class OracleCreateFunctionStatement extends CreateFunctionStatement {

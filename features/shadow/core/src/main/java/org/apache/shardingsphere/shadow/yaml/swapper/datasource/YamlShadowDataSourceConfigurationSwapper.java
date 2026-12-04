@@ -41,7 +41,7 @@ public final class YamlShadowDataSourceConfigurationSwapper implements YamlConfi
     }
     
     /**
-     * 从 YAML 节点还原对应的 Java 配置对象.
+     * 此实现直接抛出 {@code UnsupportedOperationException}.
      *
      * @see YamlConfigurationSwapper#swapToObject
      */

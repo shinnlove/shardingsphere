@@ -46,7 +46,7 @@ public final class AbsolutePathLocalFileURLLoader implements ShardingSphereLocal
      * 创建 {@code File} 作为返回值.
      *
      * @param configurationSubject configuration subject
-     * @return 配置文件
+     * @return 由绝对路径定位的本地文件
      */
     private File getAbsoluteFile(final String configurationSubject) {
         return new File(configurationSubject);

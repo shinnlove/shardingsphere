@@ -27,7 +27,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.Fl
 import java.util.Collection;
 
 /**
- * 表示 {@code FLUSH} 的语句模型。解析结果中的{@code tables}、{@code flushTable}、{@code attributes} 由这个节点保存。
+ * 解析器通过 {@code MySQLFlushStatement} 表示该类语句。解析结果中的{@code tables}、{@code flushTable}、{@code attributes} 由这个节点保存。
  * Flush statement for MySQL.
  */
 @Getter

@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dcl.DCLStatement;
 
 /**
- * 表示 {@code REASSIGN OWNED} 的语句模型。
+ * 解析器通过 {@code PostgreSQLReassignOwnedStatement} 表示该类语句。
  * Reassign owned statement for PostgreSQL.
  */
 public final class PostgreSQLReassignOwnedStatement extends DCLStatement {

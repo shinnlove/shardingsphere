@@ -38,14 +38,14 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
- * 为 {@code SHORTHAND PROJECTION} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
+ * 为 {@code ShorthandProjectionSegment} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Shorthand projection segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ShorthandProjectionSegmentBinder {
     
     /**
-     * 结合绑定上下文处理 {@code SHORTHAND PROJECTION}，为下游补齐能够从元数据取得的语义信息。
+     * 结合绑定上下文处理 {@code ShorthandProjectionSegment}，为下游补齐能够从元数据取得的语义信息。
      * Bind shorthand projection segment.
      *
      * @param segment 语句片段 (table segment)

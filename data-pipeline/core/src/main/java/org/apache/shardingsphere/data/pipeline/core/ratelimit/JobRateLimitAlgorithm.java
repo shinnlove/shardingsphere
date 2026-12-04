@@ -21,7 +21,7 @@ import org.apache.shardingsphere.data.pipeline.core.constant.PipelineSQLOperatio
 import org.apache.shardingsphere.infra.algorithm.core.ShardingSphereAlgorithm;
 
 /**
- * 定义 数据管道中的扩展契约。可从实现 {@link org.apache.shardingsphere.data.pipeline.core.ratelimit.type.QPSJobRateLimitAlgorithm} 进入具体处理。
+ * 定义 数据管道中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.data.pipeline.core.ratelimit.type.QPSJobRateLimitAlgorithm}。
  * Job rate limit algorithm.
  */
 public interface JobRateLimitAlgorithm extends ShardingSphereAlgorithm {

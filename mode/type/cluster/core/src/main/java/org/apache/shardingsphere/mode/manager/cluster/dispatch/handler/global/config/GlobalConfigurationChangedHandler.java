@@ -20,7 +20,7 @@ package org.apache.shardingsphere.mode.manager.cluster.dispatch.handler.global.c
 import org.apache.shardingsphere.mode.manager.cluster.dispatch.handler.global.GlobalDataChangedEventHandler;
 
 /**
- * 定义 运行模式与元数据治理中的扩展契约。可从实现 {@link org.apache.shardingsphere.mode.manager.cluster.dispatch.handler.global.config.type.GlobalRuleChangedHandler} 进入具体处理。
+ * 定义 运行模式与元数据治理中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.mode.manager.cluster.dispatch.handler.global.config.type.GlobalRuleChangedHandler}。
  * Global configuration changed handler.
  */
 public interface GlobalConfigurationChangedHandler extends GlobalDataChangedEventHandler {

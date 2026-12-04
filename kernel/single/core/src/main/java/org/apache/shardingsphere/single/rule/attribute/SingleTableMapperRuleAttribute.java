@@ -42,7 +42,7 @@ public final class SingleTableMapperRuleAttribute implements TableMapperRuleAttr
     }
     
     /**
-     * 创建逻辑参与语句的表名集合.
+     * 创建逻辑表名集合.
      *
      * @param singleTableDataNodes single table data nodes
      * @return 结果
@@ -54,7 +54,7 @@ public final class SingleTableMapperRuleAttribute implements TableMapperRuleAttr
     }
     
     /**
-     * 返回逻辑参与语句的表名集合.
+     * 返回逻辑表名集合.
      *
      * @see TableMapperRuleAttribute#getLogicTableNames
      */

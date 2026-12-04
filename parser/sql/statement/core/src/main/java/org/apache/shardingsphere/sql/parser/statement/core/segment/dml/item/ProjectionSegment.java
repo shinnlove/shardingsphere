@@ -20,7 +20,7 @@ package org.apache.shardingsphere.sql.parser.statement.core.segment.dml.item;
 import org.apache.shardingsphere.sql.parser.statement.core.segment.SQLSegment;
 
 /**
- * 语法树中的 {@code PROJECTION} 节点。
+ * 语法树中的 {@code ProjectionSegment} 节点。
  * Projection segment.
  */
 public interface ProjectionSegment extends SQLSegment {

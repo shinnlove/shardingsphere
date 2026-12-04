@@ -61,14 +61,14 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
- * 为 {@code PROJECTIONS} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
+ * 为 {@code ProjectionsSegment} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Projections segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ProjectionsSegmentBinder {
     
     /**
-     * 结合绑定上下文处理 {@code PROJECTIONS}，为下游补齐能够从元数据取得的语义信息。
+     * 结合绑定上下文处理 {@code ProjectionsSegment}，为下游补齐能够从元数据取得的语义信息。
      * Bind projections segment.
      *
      * @param segment 语句片段 (table segment)
@@ -98,7 +98,7 @@ public final class ProjectionsSegmentBinder {
     }
     
     /**
-     * 结合绑定上下文处理 {@code PROJECTIONS}，为下游补齐能够从元数据取得的语义信息.
+     * 结合绑定上下文处理 {@code SQLStatementBinderContext}，为下游补齐能够从元数据取得的语义信息.
      *
      * @param binderContext 名称绑定上下文
      * @param boundTableSegment 绑定后的表片段
@@ -126,7 +126,7 @@ public final class ProjectionsSegmentBinder {
     }
     
     /**
-     * 结合绑定上下文处理 {@code PROJECTIONS}，为下游补齐能够从元数据取得的语义信息.
+     * 结合绑定上下文处理 {@code ProjectionSegment}，为下游补齐能够从元数据取得的语义信息.
      *
      * @param projectionSegment 投影片段
      * @param binderContext 名称绑定上下文

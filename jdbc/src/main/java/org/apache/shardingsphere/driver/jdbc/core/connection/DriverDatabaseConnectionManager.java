@@ -486,7 +486,7 @@ public final class DriverDatabaseConnectionManager implements DatabaseConnection
     }
     
     /**
-     * 校验失败的分支使用 {@code OverallConnectionNotEnoughException} 说明失败原因.
+     * 本方法的异常处理涉及 {@code OverallConnectionNotEnoughException}，可从抛出位置向上查看原始失败原因.
      *
      * @param databaseName 逻辑数据库名称
      * @param dataSourceName 数据源名称

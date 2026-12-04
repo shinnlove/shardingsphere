@@ -95,7 +95,7 @@ public final class ShardingInsertSupportedChecker implements SupportedSQLChecker
     /**
      * 最终按 {@code 1L == tableNames.stream().distinct().count()} 判断.
      *
-     * @param tableNames 参与语句的表名集合
+     * @param tableNames 表名集合
      * @return 条件满足时返回 true
      */
     private boolean isAllSameTables(final Collection<String> tableNames) {

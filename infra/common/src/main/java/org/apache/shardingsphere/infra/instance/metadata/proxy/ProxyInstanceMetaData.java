@@ -58,7 +58,7 @@ public final class ProxyInstanceMetaData implements InstanceMetaData {
      * 由 {@code Integer.parseInt(attributesList[1])} 初始化 {@code port}.
      *
      * @param id 标识
-     * @param attributes 属性集合
+     * @param attributes 以字符串表示的实例属性
      * @param version 版本
      */
     public ProxyInstanceMetaData(final String id, final String attributes, final String version) {

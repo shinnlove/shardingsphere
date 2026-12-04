@@ -58,7 +58,7 @@ final class MCPToolClarificationPolicy {
     /**
      * {@code planId}为空时返回 {@code Optional.empty()}.
      *
-     * @param payload 协议负载
+     * @param payload 以键值形式传入的消息内容
      * @param descriptor 描述符
      * @return 匹配到的值，无匹配时为 Optional.empty()
      */
@@ -95,7 +95,7 @@ final class MCPToolClarificationPolicy {
     /**
      * 满足 {@code !(clarificationQuestions instanceof List<?> questions)}时返回 {@code false}.
      *
-     * @param payload 协议负载
+     * @param payload 以键值形式传入的消息内容
      * @return 条件满足时返回 true
      */
     boolean hasSensitiveClarificationQuestions(final Map<String, Object> payload) {

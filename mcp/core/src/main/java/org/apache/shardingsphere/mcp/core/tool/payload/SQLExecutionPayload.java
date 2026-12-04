@@ -162,7 +162,7 @@ public final class SQLExecutionPayload implements MCPSuccessPayload {
     /**
      * 上层入口见 {@link #toPayload}.
      *
-     * @param payload 协议负载
+     * @param payload 以键值形式传入的消息内容
      */
     private void appendRowObjects(final Map<String, Object> payload) {
         String rowObjectStatus = getRowObjectStatus();

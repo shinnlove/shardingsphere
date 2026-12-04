@@ -26,7 +26,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DA
 import java.util.Optional;
 
 /**
- * 表示 {@code SHOW SQL BLOCK RULE} 的语句模型。解析结果中的{@code ruleName} 由这个节点保存。
+ * 解析器通过 {@code DorisShowSqlBlockRuleStatement} 表示该类语句。解析结果中的{@code ruleName} 由这个节点保存。
  * Show SQL block rule statement for Doris.
  */
 @Getter

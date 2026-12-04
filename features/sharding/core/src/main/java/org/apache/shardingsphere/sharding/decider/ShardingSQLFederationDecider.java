@@ -57,7 +57,7 @@ import java.util.Optional;
 public final class ShardingSQLFederationDecider implements SQLFederationDecider<ShardingRule> {
     
     /**
-     * 校验失败的分支使用 {@code UnsupportedSQLOperationException} 说明失败原因.
+     * 本方法在相应的失败路径使用 {@code UnsupportedSQLOperationException}.
      *
      * @see SQLFederationDecider#decide
      */
@@ -74,7 +74,7 @@ public final class ShardingSQLFederationDecider implements SQLFederationDecider<
     }
     
     /**
-     * 参与语句的表名集合为空时返回 {@code false}.
+     * 表名集合为空时返回 {@code false}.
      *
      * @param selectStatementContext 选择语句上下文
      * @param parameters 参数列表
@@ -119,7 +119,7 @@ public final class ShardingSQLFederationDecider implements SQLFederationDecider<
      * @param globalRuleMetaData 全局规则元数据
      * @param database 数据库
      * @param rule 当前规则
-     * @param tableNames 参与语句的表名集合
+     * @param tableNames 表名集合
      * @return 条件满足时返回 true
      */
     private boolean isSingleOrJoinWithSameEqualityShardingCondition(final SelectStatementContext selectStatementContext, final List<Object> parameters, final RuleMetaData globalRuleMetaData,
@@ -151,7 +151,7 @@ public final class ShardingSQLFederationDecider implements SQLFederationDecider<
     /**
      * 上层入口见 {@link #isSingleOrJoinWithSameEqualityShardingCondition}.
      *
-     * @param tableNames 参与语句的表名集合
+     * @param tableNames 表名集合
      * @param rule 当前规则
      * @return 条件满足时返回 true
      */
@@ -174,7 +174,7 @@ public final class ShardingSQLFederationDecider implements SQLFederationDecider<
      * 最终按 {@code shardingTableNames.isEmpty()} 判断.
      *
      * @param shardingConditions 从 SQL 和参数提取的分片条件
-     * @param tableNames 参与语句的表名集合
+     * @param tableNames 表名集合
      * @return 条件满足时返回 true
      */
     private boolean isAllEqualitySameShardingValues(final ShardingConditions shardingConditions, final Collection<String> tableNames) {
@@ -258,7 +258,7 @@ public final class ShardingSQLFederationDecider implements SQLFederationDecider<
      *
      * @param rule 当前规则
      * @param database 数据库
-     * @param tableNames 参与语句的表名集合
+     * @param tableNames 表名集合
      * @param includedDataNodes included data nodes
      */
     private void appendTableDataNodes(final ShardingRule rule, final ShardingSphereDatabase database, final Collection<String> tableNames, final Collection<DataNode> includedDataNodes) {

@@ -20,7 +20,7 @@ package org.apache.shardingsphere.database.protocol.postgresql.packet.command.qu
 import org.apache.shardingsphere.database.protocol.postgresql.payload.PostgreSQLPacketPayload;
 
 /**
- * 定义 数据库线协议中的扩展契约。可从实现 {@link PostgreSQLBoolBinaryProtocolValue} 进入具体处理。
+ * 定义 数据库线协议中的扩展契约。本模块的子类型见 {@link PostgreSQLBoolBinaryProtocolValue}。
  * Binary protocol value for PostgreSQL.
  */
 public interface PostgreSQLBinaryProtocolValue {
@@ -46,7 +46,7 @@ public interface PostgreSQLBinaryProtocolValue {
     Object read(PostgreSQLPacketPayload payload, int parameterValueLength);
     
     /**
-     * 按协议字段顺序将当前包编码到输出负载。
+     * 将单个值 value 按当前协议数据类型的二进制表示写入 payload。
      * Write binary protocol value.
      *
      * @param payload 协议负载 (payload operation for PostgreSQL packet)

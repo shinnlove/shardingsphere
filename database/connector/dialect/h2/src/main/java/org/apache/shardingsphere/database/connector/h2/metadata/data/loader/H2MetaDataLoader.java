@@ -158,7 +158,7 @@ public final class H2MetaDataLoader implements DialectMetaDataLoader {
      * 上层入口见 {@link #load}.
      *
      * @param connection 数据库连接
-     * @param tableNames 参与语句的表名集合
+     * @param tableNames 表名集合
      * @return 结果
      * @throws SQLException 处理过程中抛出此异常
      */
@@ -184,7 +184,7 @@ public final class H2MetaDataLoader implements DialectMetaDataLoader {
      * 加载索引元数据.
      *
      * @param connection 数据库连接
-     * @param tableNames 参与语句的表名集合
+     * @param tableNames 表名集合
      * @return 按键组织的结果映射
      * @throws SQLException 处理过程中抛出此异常
      */
@@ -215,7 +215,7 @@ public final class H2MetaDataLoader implements DialectMetaDataLoader {
     /**
      * 取得索引元数据SQL.
      *
-     * @param tableNames 参与语句的表名集合
+     * @param tableNames 表名集合
      * @return 索引元数据SQL
      */
     private String getIndexMetaDataSQL(final Collection<String> tableNames) {
@@ -238,7 +238,7 @@ public final class H2MetaDataLoader implements DialectMetaDataLoader {
      * 加载表主键键各列.
      *
      * @param connection 数据库连接
-     * @param tableNames 参与语句的表名集合
+     * @param tableNames 表名集合
      * @return 结果
      * @throws SQLException 处理过程中抛出此异常
      */
@@ -274,7 +274,7 @@ public final class H2MetaDataLoader implements DialectMetaDataLoader {
      * 加载表生成的.
      *
      * @param connection 数据库连接
-     * @param tableNames 参与语句的表名集合
+     * @param tableNames 表名集合
      * @return 结果
      * @throws SQLException 处理过程中抛出此异常
      */

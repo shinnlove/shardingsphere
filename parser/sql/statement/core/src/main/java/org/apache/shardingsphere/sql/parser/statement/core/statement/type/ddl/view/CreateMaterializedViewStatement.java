@@ -25,7 +25,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DD
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.SelectStatement;
 
 /**
- * 表示 {@code CREATE MATERIALIZED VIEW} 的语句模型。解析结果中的{@code view}、{@code viewDefinition}、{@code select} 由这个节点保存。
+ * 解析器通过 {@code CreateMaterializedViewStatement} 表示该类语句。解析结果中的{@code view}、{@code viewDefinition}、{@code select} 由这个节点保存。
  * Create materialized view statement.
  */
 @Getter

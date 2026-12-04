@@ -18,7 +18,7 @@
 package org.apache.shardingsphere.mode.node.path;
 
 /**
- * 定义 运行模式与元数据治理中的扩展契约。可从实现 {@link org.apache.shardingsphere.mode.node.path.type.global.state.StateNodePath} 进入具体处理。
+ * 定义 运行模式与元数据治理中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.mode.node.path.type.global.state.StateNodePath}。
  * Node path.
  */
 public interface NodePath {

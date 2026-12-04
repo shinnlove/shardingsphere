@@ -22,7 +22,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.generic.table
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.LoadDataStatement;
 
 /**
- * 表示 {@code LOAD DATA} 的语句模型。
+ * 解析器通过 {@code MySQLLoadDataStatement} 表示该类语句。
  * Load data statement for MySQL.
  */
 public final class MySQLLoadDataStatement extends LoadDataStatement {

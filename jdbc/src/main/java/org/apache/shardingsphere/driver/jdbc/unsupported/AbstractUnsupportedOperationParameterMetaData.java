@@ -62,7 +62,7 @@ public abstract class AbstractUnsupportedOperationParameterMetaData extends Wrap
     }
     
     /**
-     * 取得参数类型.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final int getParameterType(final int parameter) throws SQLException {
@@ -70,7 +70,7 @@ public abstract class AbstractUnsupportedOperationParameterMetaData extends Wrap
     }
     
     /**
-     * 取得参数类型名称.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final String getParameterTypeName(final int parameter) throws SQLException {
@@ -78,7 +78,7 @@ public abstract class AbstractUnsupportedOperationParameterMetaData extends Wrap
     }
     
     /**
-     * 取得参数类型名称.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final String getParameterClassName(final int parameter) throws SQLException {
@@ -86,7 +86,7 @@ public abstract class AbstractUnsupportedOperationParameterMetaData extends Wrap
     }
     
     /**
-     * 取得参数模式.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final int getParameterMode(final int parameter) throws SQLException {

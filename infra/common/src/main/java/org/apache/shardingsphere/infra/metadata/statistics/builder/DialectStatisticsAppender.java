@@ -23,7 +23,7 @@ import org.apache.shardingsphere.infra.metadata.statistics.DatabaseStatistics;
 import org.apache.shardingsphere.infra.spi.annotation.SingletonSPI;
 
 /**
- * 定义 扩展契约。可从实现 {@link org.apache.shardingsphere.infra.metadata.statistics.builder.dialect.OpenGaussStatisticsAppender} 进入具体处理。
+ * 定义 扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.infra.metadata.statistics.builder.dialect.OpenGaussStatisticsAppender}。
  * Dialect statistics appender.
  */
 @SingletonSPI

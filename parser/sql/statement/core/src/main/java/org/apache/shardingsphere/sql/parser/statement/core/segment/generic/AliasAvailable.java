@@ -23,7 +23,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.Iden
 import java.util.Optional;
 
 /**
- * 语法树中的 {@code ALIAS AVAILABLE} 节点。
+ * 语法树中的 {@code AliasAvailable} 节点。
  * Alias available.
  */
 public interface AliasAvailable extends SQLSegment {

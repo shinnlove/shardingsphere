@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
- * 表示 {@code DROP PROFILE} 的语句模型。
+ * 解析器通过 {@code OracleDropProfileStatement} 表示该类语句。
  * Drop profile statement for Oracle.
  */
 public final class OracleDropProfileStatement extends DDLStatement {

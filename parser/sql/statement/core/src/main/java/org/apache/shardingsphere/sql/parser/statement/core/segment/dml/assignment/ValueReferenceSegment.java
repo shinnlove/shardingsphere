@@ -27,7 +27,7 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
- * 在语法树中表示 {@code VALUE REFERENCE} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
+ * 用 {@code ValueReferenceSegment} 表示该语法片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  * Value reference segment for INSERT INTO VALUES AS alias syntax.
  */
 @RequiredArgsConstructor

@@ -22,7 +22,7 @@ import org.apache.shardingsphere.database.protocol.mysql.payload.MySQLPacketPayl
 import java.sql.SQLException;
 
 /**
- * 定义 数据库线协议中的扩展契约。可从实现 {@link MySQLDateBinaryProtocolValue} 进入具体处理。
+ * 定义 数据库线协议中的扩展契约。本模块的子类型见 {@link MySQLDateBinaryProtocolValue}。
  * Binary protocol value for MySQL.
  *
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/page_protocol_binary_resultset.html#sect_protocol_binary_resultset_row_value">Binary Protocol Value</a>
@@ -41,7 +41,7 @@ public interface MySQLBinaryProtocolValue {
     Object read(MySQLPacketPayload payload, boolean unsigned) throws SQLException;
     
     /**
-     * 按协议字段顺序将当前包编码到输出负载。
+     * 将单个值 value 按当前协议数据类型的二进制表示写入 payload。
      * Write binary protocol value.
      *
      * @param payload 协议负载 (payload operation for MySQL packet)

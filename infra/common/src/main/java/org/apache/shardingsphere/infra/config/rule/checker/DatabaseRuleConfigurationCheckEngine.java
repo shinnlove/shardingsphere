@@ -86,7 +86,7 @@ public final class DatabaseRuleConfigurationCheckEngine {
      *
      * @param ruleConfig 规则配置
      * @param databaseName 逻辑数据库名称
-     * @param tableNames 参与语句的表名集合
+     * @param tableNames 表名集合
      */
     private static void checkTablesNotDuplicated(final RuleConfiguration ruleConfig, final String databaseName, final Collection<String> tableNames) {
         Collection<String> duplicatedTables = tableNames.stream()

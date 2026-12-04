@@ -56,6 +56,18 @@
 
 数据分布为 ds_0.t_order_0 的 10、14，ds_0.t_order_1 的 13，ds_1.t_order_0 的 12，以及 ds_1.t_order_1 的 11、101。全局有序序列从 10、11、12 开始，跳过 10 后返回 11、12。
 
+### SQL Hint 会怎样影响线程里的 Hint
+
+下表直接调用 `ShardingStandardRouteEngine.route`。实验采用仓库测试里的两库四表规则，分库和分表均配置为 Hint 策略。程序构造已解析的 `HintValueContext`，并在同一个 `HintManager` 中把当前表的分库值和分表值都设为 1。SQL 语句上下文包含 `t_hint_test` 和 `another` 两个表名，下表只观察 `t_hint_test` 的路由结果。
+
+| 已解析的 SQL Hint | 实际命中的物理表 |
+| --- | --- |
+| 无 | `ds_1.t_hint_test_1` |
+| 仅给 `t_hint_test` 分表值 0 | `ds_0.t_hint_test_0`、`ds_1.t_hint_test_0` |
+| 仅给 `another` 分表值 0 | 两个库各命中 `t_hint_test_0`、`t_hint_test_1`，合计四个节点 |
+
+在 `isRoutingBySQLHint` 处观察整条语句的表名集合。在此双 Hint 策略下，任一相关表命中 SQL 分片提示后，库值和表值均走 SQL 提示分支。当前表在某一维度没有值，就在该维保留全部候选。只有整条语句未命中 SQL 分片提示，才会读线程内的提示值。
+
 <details><summary>展开可复制的 JDBC YAML 与复现实验入口</summary>
 
 将以下 JDBC 配置保存为当前工作目录的 `smoke.yaml`。在 IDEA 使用 `jdbc` 模块的测试类路径运行下面的独立 main，包含 H2、分片规则、INLINE 和 Standalone Memory 扩展。示例准备两套进程内数据库并逐条断言结果。

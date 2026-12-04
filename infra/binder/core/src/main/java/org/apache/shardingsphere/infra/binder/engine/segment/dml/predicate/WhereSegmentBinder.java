@@ -28,7 +28,7 @@ import org.apache.shardingsphere.infra.binder.engine.statement.SQLStatementBinde
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.predicate.WhereSegment;
 
 /**
- * 为 {@code WHERE} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
+ * 为 {@code WhereSegment} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Where segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

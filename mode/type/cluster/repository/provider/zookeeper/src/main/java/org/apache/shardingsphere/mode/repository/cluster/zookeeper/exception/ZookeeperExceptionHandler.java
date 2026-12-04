@@ -33,7 +33,7 @@ import org.apache.zookeeper.KeeperException.NodeExistsException;
 public final class ZookeeperExceptionHandler {
     
     /**
-     * 校验失败的分支使用 {@code ClusterRepositoryPersistException} 说明失败原因。
+     * 本方法在相应的失败路径使用 {@code ClusterRepositoryPersistException}。
      * Handle exception.
      *
      * <p>Ignore interrupt and node status exception.</p>

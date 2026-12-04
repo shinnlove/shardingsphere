@@ -26,7 +26,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DD
 import java.util.Collection;
 
 /**
- * 表示 {@code DECLARE VARIABLE} 的语句模型。解析结果中的{@code variableName}、{@code columnDefinitions} 由这个节点保存。
+ * 解析器通过 {@code DeclareVariableStatement} 表示该类语句。解析结果中的{@code variableName}、{@code columnDefinitions} 由这个节点保存。
  * Declare table variable statement for SQLServer.
  */
 @Getter

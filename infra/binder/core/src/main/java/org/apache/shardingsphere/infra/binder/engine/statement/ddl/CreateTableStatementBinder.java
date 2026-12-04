@@ -40,13 +40,13 @@ import java.util.LinkedList;
 import java.util.stream.Collectors;
 
 /**
- * 为 {@code CREATE TABLE} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.engine.type.DDLStatementBindEngine#bind} 查看构造位置。
+ * 为 {@code CreateTableStatement} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.engine.type.DDLStatementBindEngine#bind} 查看构造位置。
  * Create table statement binder.
  */
 public final class CreateTableStatementBinder implements SQLStatementBinder<CreateTableStatement> {
     
     /**
-     * 结合绑定上下文处理 {@code CREATE TABLE}，为下游补齐能够从元数据取得的语义信息.
+     * 结合绑定上下文处理 {@code CreateTableStatement}，为下游补齐能够从元数据取得的语义信息.
      *
      * @see SQLStatementBinder#bind
      */

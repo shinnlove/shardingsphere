@@ -88,7 +88,7 @@ public final class ShardingSphereDatabase {
      * 初始化 {@code schemaIndex}，由 {@code IdentifierIndex<>} 承担该对象内的相应职责.
      *
      * @param name 名称
-     * @param protocolType 对外使用的数据库协议类型
+     * @param protocolType 当前操作使用的数据库协议类型
      * @param resourceMetaData 存储资源元数据
      * @param ruleMetaData 规则元数据
      * @param schemas Schema集合

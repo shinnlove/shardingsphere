@@ -27,7 +27,7 @@ import org.apache.shardingsphere.database.protocol.firebird.payload.FirebirdPack
 public final class FirebirdBatchSyncCommandPacket extends FirebirdCommandPacket {
     
     /**
-     * 按照该协议包的字段顺序从负载读取数据.
+     * 由传入的协议负载构造 {@code FirebirdBatchSyncCommandPacket} 实例.
      *
      * @param payload 协议负载
      */

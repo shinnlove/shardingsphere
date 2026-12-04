@@ -127,7 +127,7 @@ public final class MigrationJobAPI implements TransmissionJobAPI {
     }
     
     /**
-     * 检查来源参与语句的表名集合.
+     * 检查来源表名集合.
      *
      * @param sourceTargetEntries 来源目标条目集合
      */
@@ -209,7 +209,7 @@ public final class MigrationJobAPI implements TransmissionJobAPI {
      *
      * @param databaseName 逻辑数据库名称
      * @param yamlDataSources yaml data sources
-     * @param rules 已启用的规则
+     * @param rules 本次处理的规则集合
      * @return 结果
      */
     private YamlRootConfiguration buildYamlRootConfiguration(final String databaseName, final Map<String, Map<String, Object>> yamlDataSources, final Collection<RuleConfiguration> rules) {
@@ -224,7 +224,7 @@ public final class MigrationJobAPI implements TransmissionJobAPI {
     /**
      * 处理 {@code getYamlRuleConfigurations} 时使用 {@link YamlRuleConfigurationSwapperEngine}、{@link YamlSingleRuleConfiguration}.
      *
-     * @param rules 已启用的规则
+     * @param rules 本次处理的规则集合
      * @return 结果
      */
     private Collection<YamlRuleConfiguration> getYamlRuleConfigurations(final Collection<RuleConfiguration> rules) {

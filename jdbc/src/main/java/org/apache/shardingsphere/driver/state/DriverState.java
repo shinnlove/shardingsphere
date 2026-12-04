@@ -22,7 +22,7 @@ import org.apache.shardingsphere.mode.manager.ContextManager;
 import java.sql.Connection;
 
 /**
- * 定义 JDBC 驱动中的扩展契约。可从实现 {@link org.apache.shardingsphere.driver.state.ok.OKDriverState} 进入具体处理。
+ * 定义 JDBC 驱动中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.driver.state.ok.OKDriverState}。
  * Driver state.
  */
 public interface DriverState {

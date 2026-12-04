@@ -74,8 +74,8 @@ public final class GenericSchemaBuilder {
      * 取 {@code build} 的返回值作为本次调用结果。
      * Build generic schema.
      *
-     * @param tableNames 参与语句的表名集合 (table names)
-     * @param protocolType 对外使用的数据库协议类型 (database type)
+     * @param tableNames 表名集合 (table names)
+     * @param protocolType 当前操作使用的数据库协议类型 (database type)
      * @param material generic schema builder material
      * @return generic schema map
      * @throws SQLException SQL exception
@@ -87,8 +87,8 @@ public final class GenericSchemaBuilder {
     /**
      * 为 {@link #buildWithInventoryCheck} 计算所需结果，返回路径使用 {@code revise(result, material, protocolType)}.
      *
-     * @param tableNames 参与语句的表名集合
-     * @param protocolType 对外使用的数据库协议类型
+     * @param tableNames 表名集合
+     * @param protocolType 当前操作使用的数据库协议类型
      * @param material material
      * @param checkInventory check inventory
      * @return 按键组织的结果映射
@@ -110,7 +110,7 @@ public final class GenericSchemaBuilder {
     /**
      * 上层入口见 {@link #buildWithInventoryCheck}.
      *
-     * @param rules 已启用的规则
+     * @param rules 本次处理的规则集合
      * @return 结果
      */
     private static Collection<String> getAllTableNames(final Collection<ShardingSphereRule> rules) {
@@ -135,10 +135,10 @@ public final class GenericSchemaBuilder {
     /**
      * 处理 {@code checkMissingTables} 时使用 {@link DataNode}、{@link DataNodes}.
      *
-     * @param tableNames 参与语句的表名集合
+     * @param tableNames 表名集合
      * @param materials materials
      * @param schemaMetaDataMap Schema元数据映射
-     * @param rules 已启用的规则
+     * @param rules 本次处理的规则集合
      */
     private static void checkMissingTables(final Collection<String> tableNames, final Collection<MetaDataLoaderMaterial> materials, final Map<String, SchemaMetaData> schemaMetaDataMap,
                                            final Collection<ShardingSphereRule> rules) {
@@ -250,7 +250,7 @@ public final class GenericSchemaBuilder {
      *
      * @param schemaMetaDataMap Schema元数据映射
      * @param material material
-     * @param protocolType 对外使用的数据库协议类型
+     * @param protocolType 当前操作使用的数据库协议类型
      * @return 按键组织的结果映射
      */
     private static Map<String, ShardingSphereSchema> revise(final Map<String, SchemaMetaData> schemaMetaDataMap, final GenericSchemaBuilderMaterial material, final DatabaseType protocolType) {

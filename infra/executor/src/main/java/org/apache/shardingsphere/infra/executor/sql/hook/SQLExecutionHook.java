@@ -23,7 +23,7 @@ import org.apache.shardingsphere.infra.spi.ShardingSphereSPI;
 import java.util.List;
 
 /**
- * 定义 物理 SQL 执行中的扩展契约。可从实现 {@link SPISQLExecutionHook} 进入具体处理。
+ * 定义 物理 SQL 执行中的扩展契约。本模块的子类型见 {@link SPISQLExecutionHook}。
  * SQL Execution hook.
  */
 public interface SQLExecutionHook extends ShardingSphereSPI {

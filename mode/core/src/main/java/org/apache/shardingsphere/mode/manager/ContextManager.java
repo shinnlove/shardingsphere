@@ -102,7 +102,7 @@ public final class ContextManager implements AutoCloseable {
     }
     
     /**
-     * 给出此实现适用的数据库方言。
+     * 从当前存储单元中取首个可用的存储类型，未找到时返回默认存储类型。
      * Get database type.
      *
      * @return database type

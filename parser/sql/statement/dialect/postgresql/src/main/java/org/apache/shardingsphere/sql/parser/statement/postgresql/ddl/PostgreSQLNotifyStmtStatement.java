@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
- * 表示 {@code NOTIFY STMT} 的语句模型。
+ * 表示 {@code NOTIFY} 的语句节点。
  * Notify statement for PostgreSQL.
  */
 public final class PostgreSQLNotifyStmtStatement extends DDLStatement {

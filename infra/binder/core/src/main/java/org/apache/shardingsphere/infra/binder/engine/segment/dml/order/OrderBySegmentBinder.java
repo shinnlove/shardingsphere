@@ -33,14 +33,14 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
- * 为 {@code ORDER BY} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
+ * 为 {@code OrderBySegment} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Order by segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class OrderBySegmentBinder {
     
     /**
-     * 结合绑定上下文处理 {@code ORDER BY}，为下游补齐能够从元数据取得的语义信息。
+     * 结合绑定上下文处理 {@code OrderBySegment}，为下游补齐能够从元数据取得的语义信息。
      * Bind order by segment.
      *
      * @param segment 语句片段 (order by segment)
@@ -68,7 +68,7 @@ public final class OrderBySegmentBinder {
     }
     
     /**
-     * 结合绑定上下文处理 {@code ORDER BY}，为下游补齐能够从元数据取得的语义信息.
+     * 结合绑定上下文处理 {@code SQLStatementBinderContext}，为下游补齐能够从元数据取得的语义信息.
      *
      * @param binderContext 名称绑定上下文
      * @param currentTableBinderContexts current table binder contexts

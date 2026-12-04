@@ -54,7 +54,7 @@ public final class PrestoStatementVisitorFacade implements SQLStatementVisitorFa
     }
     
     /**
-     * 取得TCL访问器类型.
+     * 此实现直接抛出 {@code UnsupportedOperationException}.
      *
      * @see SQLStatementVisitorFacade#getTCLVisitorClass
      */
@@ -74,7 +74,7 @@ public final class PrestoStatementVisitorFacade implements SQLStatementVisitorFa
     }
     
     /**
-     * 取得DCL访问器类型.
+     * 此实现直接抛出 {@code UnsupportedOperationException}.
      *
      * @see SQLStatementVisitorFacade#getDCLVisitorClass
      */
@@ -84,7 +84,7 @@ public final class PrestoStatementVisitorFacade implements SQLStatementVisitorFa
     }
     
     /**
-     * 取得DAL访问器类型.
+     * 此实现直接抛出 {@code UnsupportedOperationException}.
      *
      * @see SQLStatementVisitorFacade#getDALVisitorClass
      */

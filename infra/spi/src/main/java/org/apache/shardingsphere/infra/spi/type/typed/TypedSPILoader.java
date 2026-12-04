@@ -146,7 +146,7 @@ public final class TypedSPILoader {
     }
     
     /**
-     * 校验失败的分支使用 {@code ServiceProviderNotFoundException} 说明失败原因。
+     * 本方法在相应的失败路径使用 {@code ServiceProviderNotFoundException}。
      * Check service.
      *
      * @param serviceInterface 需要查找的 SPI 接口 (typed SPI service interface)

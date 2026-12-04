@@ -40,7 +40,7 @@ import java.util.LinkedList;
 import java.util.Optional;
 
 /**
- * 补充 {@code CREATE DATABASE OBJECT} 在绑定阶段需要的上下文，供规则处理已解析的语句。可在 {@link SQLStatementContextFactory#getDDLStatementContext} 查看构造位置。
+ * 通过 {@code CreateDatabaseObjectStatementContext} 提供该语句在绑定阶段所需的上下文，供规则处理已解析的语句。可在 {@link SQLStatementContextFactory#getDDLStatementContext} 查看构造位置。
  * Create database object statement context.
  */
 @Getter

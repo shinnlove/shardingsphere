@@ -201,7 +201,7 @@ public final class CDCImporter extends AbstractPipelineLifecycleRunnable impleme
     }
     
     /**
-     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因.
+     * 本方法在相应的失败路径使用 {@code IllegalStateException}.
      *
      * @param records 记录集合
      * @return {@code DataRecord} 类型的结果

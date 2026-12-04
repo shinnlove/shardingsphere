@@ -56,7 +56,7 @@ public final class SQLParserExecutor {
     }
     
     /**
-     * 校验失败的分支使用 {@code SQLParsingException} 说明失败原因.
+     * 本方法的异常处理涉及 {@code SQLParsingException}，可从抛出位置向上查看原始失败原因.
      *
      * @param sql SQL
      * @return {@code ParseASTNode} 类型的结果

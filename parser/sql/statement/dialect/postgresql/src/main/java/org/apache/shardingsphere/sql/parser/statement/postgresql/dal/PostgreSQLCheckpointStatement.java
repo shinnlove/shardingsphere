@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DALStatement;
 
 /**
- * 表示 {@code CHECKPOINT} 的语句模型。
+ * 解析器通过 {@code PostgreSQLCheckpointStatement} 表示该类语句。
  * Checkpoint statement for PostgreSQL.
  */
 public final class PostgreSQLCheckpointStatement extends DALStatement {

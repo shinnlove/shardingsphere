@@ -22,7 +22,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
- * 表示 {@code CANCEL MATERIALIZED VIEW TASK} 的语句模型。解析结果中的{@code taskId}、{@code mvName} 由这个节点保存。
+ * 解析器通过 {@code DorisCancelMaterializedViewTaskStatement} 表示该类语句。解析结果中的{@code taskId}、{@code mvName} 由这个节点保存。
  * Cancel materialized view task statement for Doris.
  */
 @Getter

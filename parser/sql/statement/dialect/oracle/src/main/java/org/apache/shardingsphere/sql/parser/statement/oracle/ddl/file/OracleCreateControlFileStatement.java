@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
- * 表示 {@code CREATE CONTROL FILE} 的语句模型。
+ * 表示 {@code CREATE CONTROLFILE} 的语句节点。
  * Create control file statement for Oracle.
  */
 public final class OracleCreateControlFileStatement extends DDLStatement {

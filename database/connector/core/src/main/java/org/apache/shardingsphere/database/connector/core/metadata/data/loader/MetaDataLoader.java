@@ -53,7 +53,7 @@ public final class MetaDataLoader {
             0L, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<>(), new ThreadFactoryBuilder().setDaemon(true).setNameFormat("ShardingSphere-SchemaMetaDataLoaderEngine-%d").build());
     
     /**
-     * 校验失败的分支使用 {@code SQLException} 说明失败原因。
+     * 本方法的异常处理涉及 {@code SQLException}，可从抛出位置向上查看原始失败原因。
      * Load meta data.
      *
      * @param materials meta data loader materials

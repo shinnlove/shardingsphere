@@ -29,14 +29,14 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.Coll
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.ExpressionSegment;
 
 /**
- * 为 {@code COLLATE EXPRESSION} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
+ * 为 {@code CollateExpression} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Collate expression binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class CollateExpressionBinder {
     
     /**
-     * 结合绑定上下文处理 {@code COLLATE EXPRESSION}，为下游补齐能够从元数据取得的语义信息。
+     * 结合绑定上下文处理 {@code CollateExpression}，为下游补齐能够从元数据取得的语义信息。
      * Bind collate operation expression segment.
      *
      * @param segment 语句片段 (collate operation expression)

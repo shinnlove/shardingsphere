@@ -269,7 +269,7 @@ public final class StandaloneMetaDataManagerPersistService implements MetaDataMa
     }
     
     /**
-     * 校验失败的分支使用 {@code SQLWrapperException} 说明失败原因.
+     * 本方法的异常处理涉及 {@code SQLWrapperException}，可从抛出位置向上查看原始失败原因.
      *
      * @see MetaDataManagerPersistService#alterSingleRuleConfiguration
      */

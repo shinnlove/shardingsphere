@@ -269,7 +269,7 @@ public enum PostgreSQLBinaryColumnType implements BinaryColumnType {
     }
     
     /**
-     * 校验失败的分支使用 {@code DatabaseProtocolException} 说明失败原因。
+     * 本方法在相应的失败路径使用 {@code DatabaseProtocolException}。
      * Value of.
      *
      * @param value 值 (value)

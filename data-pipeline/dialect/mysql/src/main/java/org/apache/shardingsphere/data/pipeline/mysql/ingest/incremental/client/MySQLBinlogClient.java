@@ -215,7 +215,7 @@ public final class MySQLBinlogClient {
     }
     
     /**
-     * 校验失败的分支使用 {@code UnsupportedSQLOperationException} 说明失败原因.
+     * 本方法在相应的失败路径使用 {@code UnsupportedSQLOperationException}.
      *
      * @return {@code int} 类型的结果
      * @throws UnsupportedSQLOperationException 语句属于当前路径不支持的操作

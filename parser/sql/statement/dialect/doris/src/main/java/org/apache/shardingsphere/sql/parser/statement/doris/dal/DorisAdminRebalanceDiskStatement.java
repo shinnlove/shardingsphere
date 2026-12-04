@@ -25,7 +25,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
- * 表示 {@code ADMIN REBALANCE DISK} 的语句模型。解析结果中的{@code backends} 由这个节点保存。
+ * 解析器通过 {@code DorisAdminRebalanceDiskStatement} 表示该类语句。解析结果中的{@code backends} 由这个节点保存。
  * Admin rebalance disk statement for Doris.
  */
 @Getter

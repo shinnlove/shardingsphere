@@ -30,14 +30,14 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.xml.XmlEl
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.xml.XmlSerializeFunctionSegment;
 
 /**
- * 为 {@code XML FUNCTION} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
+ * 为 {@code XmlElementFunctionSegment} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * XML function segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class XmlFunctionSegmentBinder {
     
     /**
-     * 结合绑定上下文处理 {@code XML FUNCTION}，为下游补齐能够从元数据取得的语义信息。
+     * 结合绑定上下文处理 {@code XmlElementFunctionSegment}，为下游补齐能够从元数据取得的语义信息。
      * Bind XML element function segment.
      *
      * @param segment 语句片段 (XML element function segment)
@@ -61,7 +61,7 @@ public final class XmlFunctionSegmentBinder {
     }
     
     /**
-     * 结合绑定上下文处理 {@code XML FUNCTION}，为下游补齐能够从元数据取得的语义信息。
+     * 结合绑定上下文处理 {@code XmlSerializeFunctionSegment}，为下游补齐能够从元数据取得的语义信息。
      * Bind XML serialize function segment.
      *
      * @param segment 语句片段 (XML serialize function segment)

@@ -27,7 +27,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.DM
 import java.util.Optional;
 
 /**
- * 表示 {@code ALTER ROUTINE LOAD} 的语句模型。解析结果中的{@code jobName}、{@code jobProperties}、{@code dataSource} 由这个节点保存。
+ * 解析器通过 {@code DorisAlterRoutineLoadStatement} 表示该类语句。解析结果中的{@code jobName}、{@code jobProperties}、{@code dataSource} 由这个节点保存。
  * Doris alter routine load statement.
  */
 @Getter

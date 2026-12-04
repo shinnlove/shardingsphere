@@ -151,7 +151,7 @@ public final class MCPJdbcDatabaseProfileLoader {
         }
         
         /**
-         * 取得连接.
+         * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
          */
         @Override
         public Connection getConnection(final String username, final String password) throws SQLException {
@@ -199,7 +199,7 @@ public final class MCPJdbcDatabaseProfileLoader {
         }
         
         /**
-         * 校验失败的分支使用 {@code SQLException} 说明失败原因.
+         * 本方法在相应的失败路径使用 {@code SQLException}.
          */
         @Override
         public <T> T unwrap(final Class<T> iface) throws SQLException {

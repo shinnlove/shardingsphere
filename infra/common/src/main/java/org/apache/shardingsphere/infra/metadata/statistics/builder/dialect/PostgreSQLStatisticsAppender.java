@@ -63,7 +63,7 @@ public final class PostgreSQLStatisticsAppender implements DialectStatisticsAppe
      * 初始化表集合.
      *
      * @param schema Schema
-     * @param tableNames 参与语句的表名集合
+     * @param tableNames 表名集合
      * @param schemaStatistics schema statistics
      */
     private void initTables(final ShardingSphereSchema schema, final Collection<String> tableNames, final SchemaStatistics schemaStatistics) {

@@ -20,7 +20,7 @@ package org.apache.shardingsphere.data.pipeline.distsql.statement;
 import org.apache.shardingsphere.distsql.statement.type.ral.FeaturedRALStatement;
 
 /**
- * 定义 数据管道中的扩展契约。可从实现 {@link org.apache.shardingsphere.data.pipeline.distsql.statement.queryable.QueryablePipelineRALStatement} 进入具体处理。
+ * 定义 数据管道中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.data.pipeline.distsql.statement.queryable.QueryablePipelineRALStatement}。
  * Pipeline RAL statement.
  */
 public interface PipelineRALStatement extends FeaturedRALStatement {

@@ -65,7 +65,7 @@ public final class InventoryPositionExactCalculator {
     }
     
     /**
-     * 校验失败的分支使用 {@code SplitPipelineJobByUniqueKeyException} 说明失败原因.
+     * 本方法的异常处理涉及 {@code SplitPipelineJobByUniqueKeyException}，可从抛出位置向上查看原始失败原因.
      *
      * @param qualifiedTable qualified table
      * @param uniqueKey 唯一键
@@ -104,7 +104,7 @@ public final class InventoryPositionExactCalculator {
     }
     
     /**
-     * 校验失败的分支使用 {@code SplitPipelineJobByUniqueKeyException} 说明失败原因.
+     * 本方法的异常处理涉及 {@code SplitPipelineJobByUniqueKeyException}，可从抛出位置向上查看原始失败原因.
      *
      * @param qualifiedTable qualified table
      * @param uniqueKey 唯一键

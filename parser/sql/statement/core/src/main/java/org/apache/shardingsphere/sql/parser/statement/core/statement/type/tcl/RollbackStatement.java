@@ -22,7 +22,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import java.util.Optional;
 
 /**
- * 表示 {@code ROLLBACK} 的语句模型。解析结果中的{@code savepointName} 由这个节点保存。
+ * 表示 {@code ROLLBACK} 的语句节点。解析结果中的{@code savepointName} 由这个节点保存。
  * Rollback statement.
  */
 public final class RollbackStatement extends TCLStatement {

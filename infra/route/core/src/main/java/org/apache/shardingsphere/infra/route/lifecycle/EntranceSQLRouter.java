@@ -43,7 +43,7 @@ public interface EntranceSQLRouter<T extends ShardingSphereRule> extends SQLRout
      * @param globalRuleMetaData 全局规则元数据 (global rule meta data)
      * @param database 数据库 (database)
      * @param rule 当前规则 (rule)
-     * @param tableNames 参与语句的表名集合 (table names)
+     * @param tableNames 表名集合 (table names)
      * @param props 配置属性 (configuration properties)
      * @return route context
      */

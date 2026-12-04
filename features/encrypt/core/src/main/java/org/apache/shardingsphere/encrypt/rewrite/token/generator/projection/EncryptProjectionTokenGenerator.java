@@ -327,7 +327,7 @@ public final class EncryptProjectionTokenGenerator {
     }
     
     /**
-     * 校验失败的分支使用 {@code UnsupportedSQLOperationException} 说明失败原因.
+     * 本方法在相应的失败路径使用 {@code UnsupportedSQLOperationException}.
      *
      * @param encryptColumn 加密列
      * @param columnProjection 列投影
@@ -586,7 +586,7 @@ public final class EncryptProjectionTokenGenerator {
     }
     
     /**
-     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因.
+     * 本方法在相应的失败路径使用 {@code IllegalStateException}.
      *
      * @param segment 语句片段
      * @param projectionsContext projections context

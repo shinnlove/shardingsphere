@@ -29,14 +29,14 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.Bina
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.ExpressionSegment;
 
 /**
- * 为 {@code BINARY OPERATION EXPRESSION} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
+ * 为 {@code BinaryOperationExpression} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Binary operation expression binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class BinaryOperationExpressionBinder {
     
     /**
-     * 结合绑定上下文处理 {@code BINARY OPERATION EXPRESSION}，为下游补齐能够从元数据取得的语义信息。
+     * 结合绑定上下文处理 {@code BinaryOperationExpression}，为下游补齐能够从元数据取得的语义信息。
      * Bind binary operation expression.
      *
      * @param segment 语句片段 (binary operation expression segment)

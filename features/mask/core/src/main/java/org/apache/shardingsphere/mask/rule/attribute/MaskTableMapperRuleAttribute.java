@@ -34,14 +34,14 @@ public final class MaskTableMapperRuleAttribute implements TableMapperRuleAttrib
     /**
      * 初始化 {@code logicalTableNames}，由 {@code CaseInsensitiveSet<>} 承担该对象内的相应职责.
      *
-     * @param maskTableNames 脱敏参与语句的表名集合
+     * @param maskTableNames 脱敏表名集合
      */
     public MaskTableMapperRuleAttribute(final Collection<String> maskTableNames) {
         logicalTableNames = new CaseInsensitiveSet<>(maskTableNames);
     }
     
     /**
-     * 返回逻辑参与语句的表名集合.
+     * 返回逻辑表名集合.
      *
      * @see TableMapperRuleAttribute#getLogicTableNames
      */

@@ -21,7 +21,7 @@ import org.apache.shardingsphere.infra.spi.annotation.SingletonSPI;
 import org.apache.shardingsphere.infra.spi.type.typed.TypedSPI;
 
 /**
- * 定义 扩展契约。可从实现 {@link org.apache.shardingsphere.infra.spi.type.typed.plugin.impl.CommonPluginTypeAndClassMapper} 进入具体处理。
+ * 定义 扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.infra.spi.type.typed.plugin.impl.CommonPluginTypeAndClassMapper}。
  * Plugin type and class mapper.
  */
 @SingletonSPI

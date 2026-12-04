@@ -49,7 +49,7 @@ public final class MCPToolElicitationFallbackResponseFactory {
      * 在处理过程中构造 {@link MCPMapPayload}。
      * Create fallback response.
      *
-     * @param payload 协议负载 (original payload)
+     * @param payload 以键值形式传入的消息内容 (original payload)
      * @param fallbackReason fallback reason
      * @param clientCapabilities client elicitation capabilities
      * @return fallback payload
@@ -68,7 +68,7 @@ public final class MCPToolElicitationFallbackResponseFactory {
     /**
      * 上层入口见 {@link #create}.
      *
-     * @param payload 协议负载
+     * @param payload 以键值形式传入的消息内容
      * @return 结果
      */
     private List<Map<String, Object>> createSanitizedClarificationQuestions(final Map<String, Object> payload) {

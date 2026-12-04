@@ -71,7 +71,7 @@ public final class ShardingRuleConfigurationChecker implements DatabaseRuleConfi
     }
     
     /**
-     * 取得参与语句的表名集合.
+     * 取得表名集合.
      *
      * @see DatabaseRuleConfigurationChecker#getTableNames
      */

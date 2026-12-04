@@ -21,7 +21,7 @@ import org.apache.shardingsphere.infra.config.rule.RuleConfiguration;
 import org.apache.shardingsphere.infra.rule.attribute.RuleAttributes;
 
 /**
- * 定义 扩展契约。可从实现 {@link org.apache.shardingsphere.infra.rule.scope.GlobalRule} 进入具体处理。
+ * 定义 扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.infra.rule.scope.GlobalRule}。
  * ShardingSphere rule.
  */
 public interface ShardingSphereRule {

@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
- * 表示 {@code DROP SERVICE} 的语句模型。
+ * 解析器通过 {@code SQLServerDropServiceStatement} 表示该类语句。
  * Drop service statement for SQLServer.
  */
 public final class SQLServerDropServiceStatement extends DDLStatement {

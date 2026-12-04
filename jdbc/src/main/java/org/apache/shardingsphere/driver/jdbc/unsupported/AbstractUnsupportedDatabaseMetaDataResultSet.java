@@ -70,7 +70,7 @@ public abstract class AbstractUnsupportedDatabaseMetaDataResultSet extends Abstr
     }
     
     /**
-     * 取得二进制流.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final InputStream getBinaryStream(final int columnIndex) throws SQLException {
@@ -78,7 +78,7 @@ public abstract class AbstractUnsupportedDatabaseMetaDataResultSet extends Abstr
     }
     
     /**
-     * 取得二进制流.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final InputStream getBinaryStream(final String columnLabel) throws SQLException {
@@ -102,7 +102,7 @@ public abstract class AbstractUnsupportedDatabaseMetaDataResultSet extends Abstr
     }
     
     /**
-     * 取得字符流.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final Reader getCharacterStream(final int columnIndex) throws SQLException {
@@ -110,7 +110,7 @@ public abstract class AbstractUnsupportedDatabaseMetaDataResultSet extends Abstr
     }
     
     /**
-     * 取得字符流.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final Reader getCharacterStream(final String columnLabel) throws SQLException {
@@ -182,7 +182,7 @@ public abstract class AbstractUnsupportedDatabaseMetaDataResultSet extends Abstr
     }
     
     /**
-     * 取得时间.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final Time getTime(final int columnIndex, final Calendar cal) throws SQLException {
@@ -190,7 +190,7 @@ public abstract class AbstractUnsupportedDatabaseMetaDataResultSet extends Abstr
     }
     
     /**
-     * 取得时间.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final Time getTime(final String columnLabel, final Calendar cal) throws SQLException {
@@ -198,7 +198,7 @@ public abstract class AbstractUnsupportedDatabaseMetaDataResultSet extends Abstr
     }
     
     /**
-     * 取得时间戳.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final Timestamp getTimestamp(final int columnIndex, final Calendar cal) throws SQLException {
@@ -206,7 +206,7 @@ public abstract class AbstractUnsupportedDatabaseMetaDataResultSet extends Abstr
     }
     
     /**
-     * 取得时间戳.
+     * 此实现直接抛出 {@code SQLFeatureNotSupportedException}.
      */
     @Override
     public final Timestamp getTimestamp(final String columnLabel, final Calendar cal) throws SQLException {

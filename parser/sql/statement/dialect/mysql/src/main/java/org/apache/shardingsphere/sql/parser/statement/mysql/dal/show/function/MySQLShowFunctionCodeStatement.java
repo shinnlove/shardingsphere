@@ -22,7 +22,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DALStatement;
 
 /**
- * 表示 {@code SHOW FUNCTION CODE} 的语句模型。解析结果中的{@code functionName} 由这个节点保存。
+ * 解析器通过 {@code MySQLShowFunctionCodeStatement} 表示该类语句。解析结果中的{@code functionName} 由这个节点保存。
  * Show function code statement for MySQL.
  */
 @Getter

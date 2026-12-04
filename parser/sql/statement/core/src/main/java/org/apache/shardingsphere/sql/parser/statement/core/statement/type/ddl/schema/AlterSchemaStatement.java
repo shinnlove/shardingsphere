@@ -26,7 +26,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.Iden
 import java.util.Optional;
 
 /**
- * 表示 {@code ALTER SCHEMA} 的语句模型。解析结果中的{@code schemaName}、{@code renameSchema} 由这个节点保存。
+ * 解析器通过 {@code AlterSchemaStatement} 表示该类语句。解析结果中的{@code schemaName}、{@code renameSchema} 由这个节点保存。
  * Alter schema statement.
  */
 @Getter

@@ -80,7 +80,7 @@ public final class ShowMigrationListExecutor implements DistSQLQueryExecutor<Sho
      *
      * @param contextKey 上下文键
      * @param jobId 作业标识
-     * @return 作业分片节点集合
+     * @return 用于展示的作业分片节点文本
      */
     private String getJobShardingNodes(final PipelineContextKey contextKey, final String jobId) {
         Collection<ShardingInfo> shardingInfos;
@@ -98,7 +98,7 @@ public final class ShowMigrationListExecutor implements DistSQLQueryExecutor<Sho
      * 取得作业分片节点集合.
      *
      * @param shardingInfos sharding infos
-     * @return 作业分片节点集合
+     * @return 用于展示的作业分片节点文本
      */
     private String getJobShardingNodes(final Collection<ShardingInfo> shardingInfos) {
         return 1 == shardingInfos.size()

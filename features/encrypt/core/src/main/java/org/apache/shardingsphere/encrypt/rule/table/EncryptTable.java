@@ -153,7 +153,7 @@ public final class EncryptTable {
     }
     
     /**
-     * 校验失败的分支使用 {@code EncryptLogicColumnNotFoundException} 说明失败原因。
+     * 本方法在相应的失败路径使用 {@code EncryptLogicColumnNotFoundException}。
      * Get logic column by cipher column.
      *
      * @param cipherColumnName cipher column name
@@ -170,7 +170,7 @@ public final class EncryptTable {
     }
     
     /**
-     * 校验失败的分支使用 {@code EncryptLogicColumnNotFoundException} 说明失败原因。
+     * 本方法在相应的失败路径使用 {@code EncryptLogicColumnNotFoundException}。
      * Get logic column by assisted query column.
      *
      * @param assistQueryColumnName assisted query column name

@@ -28,7 +28,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.generic.Datab
 import java.util.Optional;
 
 /**
- * 表示 {@code SHOW ALTER TABLE} 的语句模型。解析结果中的{@code alterType}、{@code database}、{@code where} 由这个节点保存。
+ * 解析器通过 {@code ShowAlterTableStatement} 表示该类语句。解析结果中的{@code alterType}、{@code database}、{@code where} 由这个节点保存。
  * Show alter table statement.
  */
 @Getter

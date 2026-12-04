@@ -30,14 +30,14 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.predicate
 import java.util.stream.Collectors;
 
 /**
- * 为 {@code LOCK} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
+ * 为 {@code LockSegment} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Lock segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class LockSegmentBinder {
     
     /**
-     * 结合绑定上下文处理 {@code LOCK}，为下游补齐能够从元数据取得的语义信息。
+     * 结合绑定上下文处理 {@code LockSegment}，为下游补齐能够从元数据取得的语义信息。
      * Bind lock segment.
      *
      * @param segment 语句片段 (lock segment)

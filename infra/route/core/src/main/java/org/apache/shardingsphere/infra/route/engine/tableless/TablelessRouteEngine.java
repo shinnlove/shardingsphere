@@ -23,7 +23,7 @@ import org.apache.shardingsphere.infra.route.context.RouteContext;
 import java.util.Collection;
 
 /**
- * 定义 SQL 路由中的扩展契约。可从实现 {@link org.apache.shardingsphere.infra.route.engine.tableless.type.unicast.TablelessDataSourceUnicastRouteEngine} 进入具体处理。
+ * 定义 SQL 路由中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.infra.route.engine.tableless.type.unicast.TablelessDataSourceUnicastRouteEngine}。
  * Tableless route engine.
  */
 public interface TablelessRouteEngine {

@@ -22,7 +22,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DALStatement;
 
 /**
- * 表示 {@code HELP} 的语句模型。解析结果中的{@code searchString} 由这个节点保存。
+ * 解析器通过 {@code MySQLHelpStatement} 表示该类语句。解析结果中的{@code searchString} 由这个节点保存。
  * Help statement for MySQL.
  */
 @Getter

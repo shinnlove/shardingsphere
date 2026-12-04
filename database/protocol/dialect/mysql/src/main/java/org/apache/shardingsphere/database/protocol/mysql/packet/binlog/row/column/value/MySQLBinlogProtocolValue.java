@@ -24,7 +24,7 @@ import org.apache.shardingsphere.database.protocol.mysql.payload.MySQLPacketPayl
 import java.io.Serializable;
 
 /**
- * 定义 数据库线协议中的扩展契约。可从实现 {@link org.apache.shardingsphere.database.protocol.mysql.packet.binlog.row.column.value.blob.MySQLBlobBinlogProtocolValue} 进入具体处理。
+ * 定义 数据库线协议中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.database.protocol.mysql.packet.binlog.row.column.value.blob.MySQLBlobBinlogProtocolValue}。
  * MySQL binlog protocol column value.
  *
  * <p>

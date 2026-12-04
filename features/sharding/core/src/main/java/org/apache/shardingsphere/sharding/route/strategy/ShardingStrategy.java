@@ -25,7 +25,7 @@ import org.apache.shardingsphere.sharding.spi.ShardingAlgorithm;
 import java.util.Collection;
 
 /**
- * 定义 数据分片中的扩展契约。可从实现 {@link org.apache.shardingsphere.sharding.route.strategy.type.hint.HintShardingStrategy} 进入具体处理。
+ * 定义 数据分片中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.sharding.route.strategy.type.hint.HintShardingStrategy}。
  * Sharding strategy.
  */
 public interface ShardingStrategy {

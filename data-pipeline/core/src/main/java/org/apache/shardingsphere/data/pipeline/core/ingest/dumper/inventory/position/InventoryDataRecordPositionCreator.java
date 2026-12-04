@@ -24,7 +24,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 /**
- * 定义 数据管道中的扩展契约.可从实现 {@link org.apache.shardingsphere.data.pipeline.core.ingest.dumper.inventory.position.type.UniqueKeyInventoryDataRecordPositionCreator} 进入具体处理.
+ * 定义 数据管道中的扩展契约.本模块的子类型见 {@link org.apache.shardingsphere.data.pipeline.core.ingest.dumper.inventory.position.type.UniqueKeyInventoryDataRecordPositionCreator}.
  */
 public interface InventoryDataRecordPositionCreator {
     

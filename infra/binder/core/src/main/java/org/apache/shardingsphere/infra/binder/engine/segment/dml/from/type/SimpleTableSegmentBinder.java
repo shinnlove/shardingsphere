@@ -82,14 +82,14 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
- * 为 {@code SIMPLE TABLE} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
+ * 为 {@code SimpleTableSegment} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Simple table segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class SimpleTableSegmentBinder {
     
     /**
-     * 结合绑定上下文处理 {@code SIMPLE TABLE}，为下游补齐能够从元数据取得的语义信息。
+     * 结合绑定上下文处理 {@code SimpleTableSegment}，为下游补齐能够从元数据取得的语义信息。
      * Bind simple table segment.
      *
      * @param segment 语句片段 (simple table segment)

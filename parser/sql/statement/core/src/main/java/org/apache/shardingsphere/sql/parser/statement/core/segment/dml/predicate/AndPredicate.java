@@ -25,7 +25,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
- * 语法树中的 {@code AND PREDICATE} 节点。可在 {@link org.apache.shardingsphere.sql.parser.statement.core.extractor.ExpressionExtractor#createAndPredicate} 查看构造位置。
+ * 语法树中的 {@code AndPredicate} 节点。可在 {@link org.apache.shardingsphere.sql.parser.statement.core.extractor.ExpressionExtractor#createAndPredicate} 查看构造位置。
  * And predicate.
  */
 @Getter

@@ -35,7 +35,7 @@ public final class PipelineMetaDataDataSourceGovernanceRepository {
      * Persist meta data data sources.
      *
      * @param jobType 作业类型 (job type)
-     * @param metaDataDataSources 元数据数据源集合 (data source properties)
+     * @param metaDataDataSources 用于持久化的数据源元数据文本 (data source properties)
      */
     public void persist(final String jobType, final String metaDataDataSources) {
         repository.persist(PipelineMetaDataNode.getMetaDataDataSourcesPath(jobType), metaDataDataSources);

@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.DMLStatement;
 
 /**
- * 表示 {@code IMPORT} 的语句模型。
+ * 解析器通过 {@code MySQLImportStatement} 表示该类语句。
  * Import statement for MySQL.
  */
 public final class MySQLImportStatement extends DMLStatement {

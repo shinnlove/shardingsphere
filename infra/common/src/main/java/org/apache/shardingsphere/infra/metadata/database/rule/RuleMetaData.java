@@ -58,7 +58,7 @@ public final class RuleMetaData {
     /**
      * 初始化 {@code rules}，由 {@code CacheInvalidatingCopyOnWriteArrayList} 承担该对象内的相应职责.
      *
-     * @param rules 已启用的规则
+     * @param rules 本次处理的规则集合
      */
     public RuleMetaData(final Collection<ShardingSphereRule> rules) {
         this.rules = new CacheInvalidatingCopyOnWriteArrayList(rules);

@@ -24,7 +24,7 @@ import org.apache.shardingsphere.data.pipeline.core.job.JobStatus;
 // TODO use final for fields
 // TODO embed ConsistencyCheckJobItemProgress to reduce fields
 /**
- * 数据管道中的{@code ConsistencyCheckJobItemInfo}，保存{@code active}、{@code status}、参与语句的表名集合.
+ * 数据管道中的{@code ConsistencyCheckJobItemInfo}，保存{@code active}、{@code status}、表名集合.
  * Consistency check job item info.
  */
 @Getter

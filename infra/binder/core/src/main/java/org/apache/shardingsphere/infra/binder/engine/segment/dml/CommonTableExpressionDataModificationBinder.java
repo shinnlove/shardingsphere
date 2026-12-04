@@ -47,14 +47,14 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
- * 为 {@code COMMON TABLE EXPRESSION DATA MODIFICATION} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
+ * 为 {@code CommonTableExpressionSegment} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Bind a data-modifying common table expression and its returned relation.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class CommonTableExpressionDataModificationBinder {
     
     /**
-     * 结合绑定上下文处理 {@code COMMON TABLE EXPRESSION DATA MODIFICATION}，为下游补齐能够从元数据取得的语义信息。
+     * 结合绑定上下文处理 {@code CommonTableExpressionSegment}，为下游补齐能够从元数据取得的语义信息。
      * Bind an INSERT, UPDATE or DELETE statement and expose its RETURNING values in the parent scope.
      *
      * @param segment 语句片段 (common table expression)

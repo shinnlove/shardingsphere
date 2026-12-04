@@ -66,7 +66,7 @@ public final class SQLRouteEngine {
     /**
      * 由 {@code filterRouters(routers, Type.DATA_NODE)} 初始化 {@code dataNodeRouters}.
      *
-     * @param rules 已启用的规则
+     * @param rules 本次处理的规则集合
      * @param props 配置属性
      */
     @SuppressWarnings("rawtypes")
@@ -123,7 +123,7 @@ public final class SQLRouteEngine {
      * @param globalRuleMetaData 全局规则元数据
      * @param database 数据库
      * @param routers routers
-     * @param tableNames 参与语句的表名集合
+     * @param tableNames 表名集合
      * @param routeContext 本次请求的路由映射
      * @return 本次请求的路由映射
      */

@@ -27,7 +27,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.Iden
 import java.util.Collection;
 
 /**
- * 表示 {@code CACHE INDEX} 的语句模型。解析结果中的{@code name}、{@code tableIndexes}、{@code partitionDefinition} 由这个节点保存。
+ * 解析器通过 {@code MySQLCacheIndexStatement} 表示该类语句。解析结果中的{@code name}、{@code tableIndexes}、{@code partitionDefinition} 由这个节点保存。
  * Cache index statement for MySQL.
  */
 @Getter

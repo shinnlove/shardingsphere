@@ -33,7 +33,7 @@ import java.util.LinkedList;
 import java.util.Optional;
 
 /**
- * 表示 {@code ALTER INDEX} 的语句模型。解析结果中的{@code index}、{@code renameIndex}、{@code simpleTable} 由这个节点保存。
+ * 解析器通过 {@code AlterIndexStatement} 表示该类语句。解析结果中的{@code index}、{@code renameIndex}、{@code simpleTable} 由这个节点保存。
  * Alter index statement.
  */
 public final class AlterIndexStatement extends DDLStatement {

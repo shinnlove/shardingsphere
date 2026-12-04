@@ -20,7 +20,7 @@ package org.apache.shardingsphere.sql.parser.statement.core.segment;
 import org.apache.shardingsphere.sql.parser.api.ASTNode;
 
 /**
- * 定义 SQL 解析中的扩展契约。可从实现 {@link org.apache.shardingsphere.sql.parser.statement.core.segment.dcl.UserSegment} 进入具体处理。
+ * 定义 SQL 解析中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.sql.parser.statement.core.segment.dcl.UserSegment}。
  * SQL segment.
  */
 public interface SQLSegment extends ASTNode {

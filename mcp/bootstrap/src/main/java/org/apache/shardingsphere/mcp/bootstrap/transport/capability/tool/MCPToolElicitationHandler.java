@@ -60,7 +60,7 @@ final class MCPToolElicitationHandler {
      * 取 {@code clarificationPolicy.requiresPlanningClarification} 的返回值作为本次调用结果.
      *
      * @param descriptor 描述符
-     * @param payload 协议负载
+     * @param payload 以键值形式传入的消息内容
      * @return 条件满足时返回 true
      */
     boolean shouldHandle(final MCPToolDescriptor descriptor, final Map<String, Object> payload) {
@@ -73,7 +73,7 @@ final class MCPToolElicitationHandler {
      * @param exchange exchange
      * @param definition 定义
      * @param arguments 参数列表
-     * @param payload 协议负载
+     * @param payload 以键值形式传入的消息内容
      * @return 匹配到的值，无匹配时为 Optional.empty()
      */
     Optional<MCPSuccessPayload> handle(final McpSyncServerExchange exchange, final MCPToolDefinition definition, final Map<String, Object> arguments, final Map<String, Object> payload) {
@@ -103,7 +103,7 @@ final class MCPToolElicitationHandler {
     /**
      * 上层入口见 {@link #handle}.
      *
-     * @param payload 协议负载
+     * @param payload 以键值形式传入的消息内容
      * @param clientCapabilities client capabilities
      * @return {@code MCPToolElicitationFallbackReason} 类型的结果
      */
@@ -137,7 +137,7 @@ final class MCPToolElicitationHandler {
      * @param exchange exchange
      * @param toolDefinition 工具定义
      * @param arguments 参数列表
-     * @param payload 协议负载
+     * @param payload 以键值形式传入的消息内容
      * @param clarificationForm clarification form
      * @param continuationContext continuation context
      * @param elicitedResult elicited result

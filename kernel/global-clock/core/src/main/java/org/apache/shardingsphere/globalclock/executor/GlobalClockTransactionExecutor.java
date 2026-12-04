@@ -25,7 +25,7 @@ import java.sql.SQLException;
 import java.util.Collection;
 
 /**
- * 定义 扩展契约。可从实现 {@link org.apache.shardingsphere.globalclock.executor.type.OpenGaussGlobalClockTransactionExecutor} 进入具体处理。
+ * 定义 扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.globalclock.executor.type.OpenGaussGlobalClockTransactionExecutor}。
  * Global clock transaction executor.
  */
 @SingletonSPI

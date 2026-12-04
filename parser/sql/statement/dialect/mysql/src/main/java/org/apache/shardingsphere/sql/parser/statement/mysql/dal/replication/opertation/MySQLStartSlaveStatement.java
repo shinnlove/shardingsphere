@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DALStatement;
 
 /**
- * 表示 {@code START SLAVE} 的语句模型。
+ * 解析器通过 {@code MySQLStartSlaveStatement} 表示该类语句。
  * Start slave statement for MySQL.
  */
 public final class MySQLStartSlaveStatement extends DALStatement {

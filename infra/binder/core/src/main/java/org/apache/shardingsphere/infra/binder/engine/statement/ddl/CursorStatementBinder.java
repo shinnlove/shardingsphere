@@ -25,13 +25,13 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.Cu
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.SelectStatement;
 
 /**
- * 为 {@code CURSOR} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.engine.type.DDLStatementBindEngine#bind} 查看构造位置。
+ * 为 {@code CursorStatement} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.engine.type.DDLStatementBindEngine#bind} 查看构造位置。
  * Cursor statement binder.
  */
 public final class CursorStatementBinder implements SQLStatementBinder<CursorStatement> {
     
     /**
-     * 结合绑定上下文处理 {@code CURSOR}，为下游补齐能够从元数据取得的语义信息.
+     * 结合绑定上下文处理 {@code CursorStatement}，为下游补齐能够从元数据取得的语义信息.
      *
      * @see SQLStatementBinder#bind
      */

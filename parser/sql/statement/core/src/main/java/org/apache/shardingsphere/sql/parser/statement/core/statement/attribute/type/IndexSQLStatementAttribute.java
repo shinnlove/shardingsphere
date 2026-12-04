@@ -24,7 +24,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.S
 import java.util.Collection;
 
 /**
- * 定义 SQL 解析中的扩展契约。可从实现 {@link org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.index.DropIndexStatement.DropIndexIndexSQLStatementAttribute} 进入具体处理。
+ * 定义 SQL 解析中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.index.DropIndexStatement.DropIndexIndexSQLStatementAttribute}。
  * Index SQL statement attribute.
  */
 public interface IndexSQLStatementAttribute extends SQLStatementAttribute {

@@ -525,10 +525,10 @@ public final class FirebirdPrepareStatementCommandExecutor implements CommandExe
     }
     
     /**
-     * 取得参与语句的表名集合.
+     * 取得表名集合.
      *
      * @param sqlStatementContext 已绑定的语句上下文
-     * @return 参与语句的表名集合
+     * @return 表名集合
      */
     private Collection<String> getTableNames(final SQLStatementContext sqlStatementContext) {
         TablesContext tablesContext = sqlStatementContext.getTablesContext();

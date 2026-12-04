@@ -92,7 +92,7 @@ public abstract class AbstractRecordTableInventoryCalculator<S, C> extends Abstr
     }
     
     /**
-     * 校验失败的分支使用 {@code PipelineTableDataConsistencyCheckLoadingFailedException} 说明失败原因.
+     * 本方法的异常处理涉及 {@code PipelineTableDataConsistencyCheckLoadingFailedException}，可从抛出位置向上查看原始失败原因.
      *
      * @param param param
      * @return 结果集合，元素类型为 {@code C}

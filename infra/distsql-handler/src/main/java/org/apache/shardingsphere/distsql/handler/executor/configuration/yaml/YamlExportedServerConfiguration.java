@@ -41,7 +41,7 @@ public final class YamlExportedServerConfiguration implements YamlConfiguration 
      * 设置规则集合。
      * Set rules when present.
      *
-     * @param rules 已启用的规则 (rules to set)
+     * @param rules 本次处理的规则集合 (rules to set)
      */
     public void setRules(final Collection<YamlRuleConfiguration> rules) {
         if (null != rules) {

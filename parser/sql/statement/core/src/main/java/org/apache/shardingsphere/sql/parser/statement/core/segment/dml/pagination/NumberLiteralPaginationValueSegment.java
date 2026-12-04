@@ -18,7 +18,7 @@
 package org.apache.shardingsphere.sql.parser.statement.core.segment.dml.pagination;
 
 /**
- * 定义 SQL 解析中的扩展契约。可从实现 {@link org.apache.shardingsphere.sql.parser.statement.core.segment.dml.pagination.limit.NumberLiteralLimitValueSegment} 进入具体处理。
+ * 定义 SQL 解析中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.sql.parser.statement.core.segment.dml.pagination.limit.NumberLiteralLimitValueSegment}。
  * Pagination value segment for number literal.
  */
 public interface NumberLiteralPaginationValueSegment extends PaginationValueSegment {

@@ -21,7 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 
 /**
- * 表示 {@code XA END} 的语句模型。解析结果中的{@code xid} 由这个节点保存。
+ * 解析器通过 {@code XAEndStatement} 表示该类语句。解析结果中的{@code xid} 由这个节点保存。
  * XA end statement.
  */
 @Getter

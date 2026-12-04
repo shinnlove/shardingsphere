@@ -20,7 +20,7 @@ package org.apache.shardingsphere.data.pipeline.core.ingest.dumper;
 import org.apache.shardingsphere.data.pipeline.core.execute.PipelineLifecycleRunnable;
 
 /**
- * 定义 数据管道中的扩展契约。可从实现 {@link org.apache.shardingsphere.data.pipeline.core.ingest.dumper.inventory.InventoryDumper} 进入具体处理。
+ * 定义 数据管道中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.data.pipeline.core.ingest.dumper.inventory.InventoryDumper}。
  * Dumper interface.
  */
 public interface Dumper extends PipelineLifecycleRunnable {

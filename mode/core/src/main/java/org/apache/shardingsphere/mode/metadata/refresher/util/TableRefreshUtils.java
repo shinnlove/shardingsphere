@@ -91,7 +91,7 @@ public final class TableRefreshUtils {
     }
     
     /**
-     * 取得实际参与语句的表名集合。
+     * 取得物理表名集合。
      * Get actual table names.
      *
      * @param database 数据库 (database)
@@ -231,7 +231,7 @@ public final class TableRefreshUtils {
     }
     
     /**
-     * 已启用的规则为空时返回 {@code false}。
+     * 本次处理的规则集合为空时返回 {@code false}。
      * Judge whether the rule need to be refreshed.
      *
      * @param ruleMetaData 规则元数据 (rule meta data)

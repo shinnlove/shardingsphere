@@ -149,7 +149,7 @@ public final class IntervalShardingAlgorithm implements StandardShardingAlgorith
     }
     
     /**
-     * 校验失败的分支使用 {@code UnsupportedSQLOperationException} 说明失败原因.
+     * 本方法在相应的失败路径使用 {@code UnsupportedSQLOperationException}.
      *
      * @param stepUnit step unit
      * @return {@code ChronoUnit} 类型的结果

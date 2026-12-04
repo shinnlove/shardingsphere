@@ -96,7 +96,7 @@ public final class SystemSchemaManager {
      *
      * @param databaseType 数据库方言类型 (database type)
      * @param schema Schema (schema)
-     * @param tableNames 参与语句的表名集合 (table names)
+     * @param tableNames 表名集合 (table names)
      * @return is system table or not
      */
     public static boolean isSystemTable(final String databaseType, final String schema, final Collection<String> tableNames) {

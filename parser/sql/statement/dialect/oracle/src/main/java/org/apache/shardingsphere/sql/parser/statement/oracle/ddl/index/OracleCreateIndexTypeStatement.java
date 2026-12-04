@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
- * 表示 {@code CREATE INDEX TYPE} 的语句模型。
+ * 表示 {@code CREATE INDEXTYPE} 的语句节点。
  * Create index type statement for Oracle.
  */
 public final class OracleCreateIndexTypeStatement extends DDLStatement {

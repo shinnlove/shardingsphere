@@ -25,7 +25,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DD
 import java.util.Optional;
 
 /**
- * 表示 {@code ALTER PROCEDURE} 的语句模型。解析结果中的{@code procedureName} 由这个节点保存。
+ * 解析器通过 {@code AlterProcedureStatement} 表示该类语句。解析结果中的{@code procedureName} 由这个节点保存。
  * Alter procedure statement.
  */
 @Setter

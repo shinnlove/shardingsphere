@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
- * 表示 {@code IMPORT FOREIGN SCHEMA} 的语句模型。
+ * 解析器通过 {@code PostgreSQLImportForeignSchemaStatement} 表示该类语句。
  * Import foreign schema statement for PostgreSQL.
  */
 public final class PostgreSQLImportForeignSchemaStatement extends DDLStatement {

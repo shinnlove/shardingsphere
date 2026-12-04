@@ -20,7 +20,7 @@ package org.apache.shardingsphere.database.connector.core.metadata.database.meta
 import java.util.Optional;
 
 /**
- * 定义 数据库方言适配中的扩展契约。可从实现 {@link DefaultSQLOption} 进入具体处理。
+ * 定义 数据库方言适配中的扩展契约。本模块的子类型见 {@link DefaultSQLOption}。
  * Dialect SQL option.
  */
 public interface DialectSQLOption {

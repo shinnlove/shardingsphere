@@ -76,7 +76,7 @@ public final class JDBCRepositorySQLLoader {
     }
     
     /**
-     * 校验失败的分支使用 {@code XMLStreamException} 说明失败原因.
+     * 本方法在相应的失败路径使用 {@code XMLStreamException}.
      *
      * @return 结果
      */
@@ -115,7 +115,7 @@ public final class JDBCRepositorySQLLoader {
     }
     
     /**
-     * 校验失败的分支使用 {@code XMLStreamException} 说明失败原因.
+     * 本方法在相应的失败路径使用 {@code XMLStreamException}.
      *
      * @param reader reader
      * @return {@code JDBCRepositorySQL} 类型的结果
@@ -170,7 +170,7 @@ public final class JDBCRepositorySQLLoader {
     }
     
     /**
-     * 校验失败的分支使用 {@code XMLStreamException} 说明失败原因.
+     * 本方法在相应的失败路径使用 {@code XMLStreamException}.
      *
      * @param reader reader
      * @param result 结果

@@ -58,7 +58,7 @@ public final class DatabaseRulesBuilder {
      * Build database rules.
      *
      * @param databaseName 逻辑数据库名称 (database name)
-     * @param protocolType 对外使用的数据库协议类型 (protocol type)
+     * @param protocolType 当前操作使用的数据库协议类型 (protocol type)
      * @param databaseConfig 数据库配置 (database configuration)
      * @param computeNodeInstanceContext 计算节点实例上下文 (compute node instance context)
      * @param resourceMetaData 存储资源元数据 (resource meta data)
@@ -88,8 +88,8 @@ public final class DatabaseRulesBuilder {
      * Build database rule.
      *
      * @param databaseName 逻辑数据库名称 (database name)
-     * @param protocolType 对外使用的数据库协议类型 (protocol type)
-     * @param rules 已启用的规则 (rules)
+     * @param protocolType 当前操作使用的数据库协议类型 (protocol type)
+     * @param rules 本次处理的规则集合 (rules)
      * @param ruleConfig 规则配置 (rule configuration)
      * @param computeNodeInstanceContext 计算节点实例上下文 (compute node instance context)
      * @param resourceMetaData 存储资源元数据 (resource meta data)

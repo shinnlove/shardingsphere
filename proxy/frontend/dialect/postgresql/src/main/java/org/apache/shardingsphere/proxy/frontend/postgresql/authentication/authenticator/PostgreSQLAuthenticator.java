@@ -20,7 +20,7 @@ package org.apache.shardingsphere.proxy.frontend.postgresql.authentication.authe
 import org.apache.shardingsphere.authentication.Authenticator;
 
 /**
- * 定义 Proxy 前端协议中的扩展契约。可从实现 {@link org.apache.shardingsphere.proxy.frontend.postgresql.authentication.authenticator.impl.PostgreSQLPasswordAuthenticator} 进入具体处理。
+ * 定义 Proxy 前端协议中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.proxy.frontend.postgresql.authentication.authenticator.impl.PostgreSQLPasswordAuthenticator}。
  * PostgreSQL authenticator.
  * 
  * @see <a href="https://www.postgresql.org/docs/14/auth-password.html">Password Authentication</a>

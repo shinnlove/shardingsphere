@@ -28,7 +28,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
- * 在语法树中表示 {@code EXEC} 片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
+ * 用 {@code ExecSegment} 表示该语法片段。原始 SQL 中的位置用于将该片段与绑定或改写阶段对应起来。
  *  Execute segment.
  */
 @RequiredArgsConstructor

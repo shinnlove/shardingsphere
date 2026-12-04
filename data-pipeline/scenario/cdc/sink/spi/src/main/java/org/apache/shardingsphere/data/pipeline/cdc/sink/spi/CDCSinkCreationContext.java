@@ -38,7 +38,7 @@ public interface CDCSinkCreationContext {
     ShardingSphereDatabase getDatabase();
     
     /**
-     * 取得Schema参与语句的表名集合。
+     * 取得Schema表名集合。
      * Get source schema and table expressions.
      *
      * @return schema and table expressions

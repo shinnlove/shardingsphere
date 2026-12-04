@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
- * 表示 {@code DROP ROUTINE} 的语句模型。
+ * 解析器通过 {@code PostgreSQLDropRoutineStatement} 表示该类语句。
  * Drop routine statement for PostgreSQL.
  */
 public final class PostgreSQLDropRoutineStatement extends DDLStatement {

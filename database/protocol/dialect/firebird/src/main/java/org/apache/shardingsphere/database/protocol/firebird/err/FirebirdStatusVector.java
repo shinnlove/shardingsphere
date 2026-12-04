@@ -65,7 +65,7 @@ public final class FirebirdStatusVector extends FirebirdPacket {
     }
     
     /**
-     * 按协议字段顺序将当前包编码到输出负载.
+     * 在负载中依次写入状态项、参数和结束标志，供 Firebird 客户端读取.
      *
      * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
      */

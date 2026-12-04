@@ -51,14 +51,14 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
- * 为 {@code SUBQUERY TABLE} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
+ * 为 {@code SubqueryTableSegment} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Subquery table segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class SubqueryTableSegmentBinder {
     
     /**
-     * 结合绑定上下文处理 {@code SUBQUERY TABLE}，为下游补齐能够从元数据取得的语义信息。
+     * 结合绑定上下文处理 {@code SubqueryTableSegment}，为下游补齐能够从元数据取得的语义信息。
      * Bind subquery table segment.
      *
      * @param segment 语句片段 (join table segment)

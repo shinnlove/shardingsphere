@@ -45,7 +45,7 @@ public final class ShardingTableNamesRuleAttribute implements TableMapperRuleAtt
     }
     
     /**
-     * 创建逻辑参与语句的表名集合.
+     * 创建逻辑表名集合.
      *
      * @param shardingTables 分片表集合
      * @return 结果
@@ -57,7 +57,7 @@ public final class ShardingTableNamesRuleAttribute implements TableMapperRuleAtt
     }
     
     /**
-     * 创建实际参与语句的表名集合.
+     * 创建物理表名集合.
      *
      * @param shardingTables 分片表集合
      * @return 结果
@@ -69,7 +69,7 @@ public final class ShardingTableNamesRuleAttribute implements TableMapperRuleAtt
     }
     
     /**
-     * 返回逻辑参与语句的表名集合.
+     * 返回逻辑表名集合.
      *
      * @see TableMapperRuleAttribute#getLogicTableNames
      */
@@ -79,7 +79,7 @@ public final class ShardingTableNamesRuleAttribute implements TableMapperRuleAtt
     }
     
     /**
-     * 返回实际参与语句的表名集合.
+     * 返回物理表名集合.
      *
      * @see TableMapperRuleAttribute#getActualTableNames
      */
@@ -89,7 +89,7 @@ public final class ShardingTableNamesRuleAttribute implements TableMapperRuleAtt
     }
     
     /**
-     * 返回逻辑参与语句的表名集合.
+     * 返回逻辑表名集合.
      *
      * @see TableMapperRuleAttribute#getDistributedTableNames
      */
@@ -99,7 +99,7 @@ public final class ShardingTableNamesRuleAttribute implements TableMapperRuleAtt
     }
     
     /**
-     * 返回逻辑参与语句的表名集合.
+     * 返回逻辑表名集合.
      *
      * @see TableMapperRuleAttribute#getEnhancedTableNames
      */

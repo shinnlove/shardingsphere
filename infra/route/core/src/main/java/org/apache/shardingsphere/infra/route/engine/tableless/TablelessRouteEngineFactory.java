@@ -118,7 +118,7 @@ public final class TablelessRouteEngineFactory {
     }
     
     /**
-     * 校验失败的分支使用 {@code NoTablelessRouteInfoException} 说明失败原因.
+     * 本方法在相应的失败路径使用 {@code NoTablelessRouteInfoException}.
      *
      * @param sqlStatement 语法解析得到的语句对象
      * @param database 数据库

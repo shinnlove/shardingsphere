@@ -44,7 +44,7 @@ public final class YamlConsistencyCheckJobConfiguration implements YamlPipelineJ
     private String sourceDatabaseType;
     
     /**
-     * 取得逻辑数据库名称.
+     * 此实现直接抛出 {@code UnsupportedOperationException}.
      *
      * @see YamlPipelineJobConfiguration#getDatabaseName
      */

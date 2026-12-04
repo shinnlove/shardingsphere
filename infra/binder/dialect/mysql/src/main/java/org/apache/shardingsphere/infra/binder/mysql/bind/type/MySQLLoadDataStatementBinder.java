@@ -30,13 +30,13 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.generic.table
 import org.apache.shardingsphere.sql.parser.statement.mysql.dml.MySQLLoadDataStatement;
 
 /**
- * 为 {@code LOAD DATA} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.mysql.bind.MySQLSQLBindEngine#bind} 查看构造位置。
+ * 为 {@code MySQLLoadDataStatement} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.mysql.bind.MySQLSQLBindEngine#bind} 查看构造位置。
  * Load data statement binder for MySQL.
  */
 public final class MySQLLoadDataStatementBinder implements SQLStatementBinder<MySQLLoadDataStatement> {
     
     /**
-     * 结合绑定上下文处理 {@code LOAD DATA}，为下游补齐能够从元数据取得的语义信息.
+     * 结合绑定上下文处理 {@code MySQLLoadDataStatement}，为下游补齐能够从元数据取得的语义信息.
      *
      * @see SQLStatementBinder#bind
      */

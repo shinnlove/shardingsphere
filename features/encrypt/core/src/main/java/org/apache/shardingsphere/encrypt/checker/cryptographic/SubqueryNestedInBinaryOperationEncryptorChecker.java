@@ -104,7 +104,7 @@ public final class SubqueryNestedInBinaryOperationEncryptorChecker {
     }
     
     /**
-     * 校验失败的分支使用 {@code UnsupportedSQLOperationException} 说明失败原因.
+     * 本方法在相应的失败路径使用 {@code UnsupportedSQLOperationException}.
      *
      * @param expression 表达式
      * @param expectedSize expected size
@@ -185,7 +185,7 @@ public final class SubqueryNestedInBinaryOperationEncryptorChecker {
     }
     
     /**
-     * 校验失败的分支使用 {@code UnsupportedSQLOperationException} 说明失败原因.
+     * 本方法在相应的失败路径使用 {@code UnsupportedSQLOperationException}.
      *
      * @param leftColumnInfo left column info
      * @param rightColumnInfo right column info

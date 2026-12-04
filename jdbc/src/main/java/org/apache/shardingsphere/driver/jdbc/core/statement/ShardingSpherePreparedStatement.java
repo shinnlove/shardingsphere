@@ -482,7 +482,7 @@ public final class ShardingSpherePreparedStatement extends AbstractPreparedState
      * 取得生成的键集合列名.
      *
      * @param columnName 列名
-     * @return 生成的键集合列名
+     * @return 生成键的列名
      */
     private String getGeneratedKeysColumnName(final String columnName) {
         Optional<DialectGeneratedKeyOption> generatedKeyOption = new DatabaseTypeRegistry(usedDatabase.getProtocolType()).getDialectDatabaseMetaData().getGeneratedKeyOption();

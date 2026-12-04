@@ -47,7 +47,7 @@ public final class PipelineDataNodeUtils {
      * Build table and data nodes map.
      *
      * @param database 数据库 (database)
-     * @param schemaTableNames Schema参与语句的表名集合 (resolved schema table names, empty schema name means schema unavailable)
+     * @param schemaTableNames Schema表名集合 (resolved schema table names, empty schema name means schema unavailable)
      * @return table and data nodes map
      * @throws PipelineInvalidParameterException thrown invalid parameter exception when can't get data nodes.
      */

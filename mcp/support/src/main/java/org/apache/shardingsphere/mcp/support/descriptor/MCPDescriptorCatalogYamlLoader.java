@@ -47,7 +47,7 @@ final class MCPDescriptorCatalogYamlLoader {
     }
     
     /**
-     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因.
+     * 本方法的异常处理涉及 {@code IllegalStateException}，可从抛出位置向上查看原始失败原因.
      *
      * @param resourceUrl resource url
      * @return {@code YamlMCPDescriptorCatalog} 类型的结果

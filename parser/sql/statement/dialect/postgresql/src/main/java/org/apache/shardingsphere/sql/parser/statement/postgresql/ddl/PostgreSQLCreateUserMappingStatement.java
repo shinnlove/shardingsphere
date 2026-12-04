@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
- * 表示 {@code CREATE USER MAPPING} 的语句模型。
+ * 解析器通过 {@code PostgreSQLCreateUserMappingStatement} 表示该类语句。
  * Create user mapping statement for PostgreSQL.
  */
 public final class PostgreSQLCreateUserMappingStatement extends DDLStatement {

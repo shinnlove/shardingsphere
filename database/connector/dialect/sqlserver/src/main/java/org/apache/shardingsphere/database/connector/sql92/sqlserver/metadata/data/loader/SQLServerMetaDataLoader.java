@@ -94,7 +94,7 @@ public final class SQLServerMetaDataLoader implements DialectMetaDataLoader {
      * 上层入口见 {@link #load}.
      *
      * @param dataSource 数据源
-     * @param tableNames 参与语句的表名集合
+     * @param tableNames 表名集合
      * @return 结果
      * @throws SQLException 处理过程中抛出此异常
      */
@@ -188,7 +188,7 @@ public final class SQLServerMetaDataLoader implements DialectMetaDataLoader {
      * 加载索引元数据.
      *
      * @param dataSource 数据源
-     * @param tableNames 参与语句的表名集合
+     * @param tableNames 表名集合
      * @return 结果
      * @throws SQLException 处理过程中抛出此异常
      */
@@ -225,7 +225,7 @@ public final class SQLServerMetaDataLoader implements DialectMetaDataLoader {
     /**
      * 取得索引元数据SQL.
      *
-     * @param tableNames 参与语句的表名集合
+     * @param tableNames 表名集合
      * @return 索引元数据SQL
      */
     private String getIndexMetaDataSQL(final Collection<String> tableNames) {

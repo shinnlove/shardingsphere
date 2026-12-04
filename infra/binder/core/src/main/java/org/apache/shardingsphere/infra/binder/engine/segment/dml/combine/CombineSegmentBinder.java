@@ -28,14 +28,14 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.combine.C
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.subquery.SubquerySegment;
 
 /**
- * 为 {@code COMBINE} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
+ * 为 {@code CombineSegment} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Combine segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class CombineSegmentBinder {
     
     /**
-     * 结合绑定上下文处理 {@code COMBINE}，为下游补齐能够从元数据取得的语义信息。
+     * 结合绑定上下文处理 {@code CombineSegment}，为下游补齐能够从元数据取得的语义信息。
      * Bind combine segment.
      *
      * @param segment 语句片段 (table segment)

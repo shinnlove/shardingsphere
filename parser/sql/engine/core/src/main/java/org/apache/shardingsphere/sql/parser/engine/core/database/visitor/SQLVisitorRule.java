@@ -951,7 +951,7 @@ public enum SQLVisitorRule {
     }
     
     /**
-     * 校验失败的分支使用 {@code SQLASTVisitorException} 说明失败原因。
+     * 本方法在相应的失败路径使用 {@code SQLASTVisitorException}。
      * Value of visitor rule.
      *
      * @param parseTreeClass parse tree class

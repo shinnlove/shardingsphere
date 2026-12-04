@@ -33,14 +33,14 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
- * 为 {@code WITH} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
+ * 为 {@code WithSegment} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * With segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class WithSegmentBinder {
     
     /**
-     * 结合绑定上下文处理 {@code WITH}，为下游补齐能够从元数据取得的语义信息。
+     * 结合绑定上下文处理 {@code WithSegment}，为下游补齐能够从元数据取得的语义信息。
      * Bind with segment.
      *
      * @param segment 语句片段 (with segment)

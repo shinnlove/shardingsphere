@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
- * 表示 {@code DROP MACRO} 的语句模型。
+ * 解析器通过 {@code DropMacroStatement} 表示该类语句。
  * Drop macro statement.
  */
 public final class DropMacroStatement extends DDLStatement {

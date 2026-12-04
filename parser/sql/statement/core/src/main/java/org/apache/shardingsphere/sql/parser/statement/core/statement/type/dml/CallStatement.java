@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * 表示 {@code CALL} 的语句模型。解析结果中的{@code procedureName}、{@code procedureNameSegment}、{@code parameters} 由这个节点保存。
+ * 解析器通过 {@code CallStatement} 表示该类语句。解析结果中的{@code procedureName}、{@code procedureNameSegment}、{@code parameters} 由这个节点保存。
  * Call statement.
  */
 @Getter
@@ -49,7 +49,7 @@ public final class CallStatement extends DMLStatement {
      * @param databaseType 数据库方言类型
      * @param procedureName procedure name
      * @param procedureNameSegment procedure name segment
-     * @param parameters 参数列表
+     * @param parameters 表示 SQL 参数表达式的语法片段集合
      */
     public CallStatement(final DatabaseType databaseType, final String procedureName, final FunctionNameSegment procedureNameSegment, final List<ExpressionSegment> parameters) {
         super(databaseType);

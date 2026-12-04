@@ -22,7 +22,7 @@ import org.apache.shardingsphere.shadow.rule.ShadowRule;
 import java.util.Map;
 
 /**
- * 定义 影子库中的扩展契约。可从实现 {@link org.apache.shardingsphere.shadow.route.retriever.hint.ShadowHintDataSourceMappingsRetriever} 进入具体处理。
+ * 定义 影子库中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.shadow.route.retriever.hint.ShadowHintDataSourceMappingsRetriever}。
  * Shadow data source mappings retriever.
  */
 public interface ShadowDataSourceMappingsRetriever {

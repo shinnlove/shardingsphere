@@ -169,7 +169,7 @@ public final class ExecutorEngine implements AutoCloseable {
     }
     
     /**
-     * 校验失败的分支使用 {@code UnknownSQLException} 说明失败原因.
+     * 检查工作线程传回的异常，按原始原因的类型决定重抛或包装.
      *
      * @param exception 异常
      * @param <O> 此调用使用的类型参数

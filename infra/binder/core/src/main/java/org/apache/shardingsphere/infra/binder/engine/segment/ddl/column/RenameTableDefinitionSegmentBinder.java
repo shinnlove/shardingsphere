@@ -27,14 +27,14 @@ import org.apache.shardingsphere.infra.binder.engine.statement.SQLStatementBinde
 import org.apache.shardingsphere.sql.parser.statement.core.segment.ddl.table.RenameTableDefinitionSegment;
 
 /**
- * 为 {@code RENAME TABLE DEFINITION} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
+ * 为 {@code RenameTableDefinitionSegment} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Rename table definition segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class RenameTableDefinitionSegmentBinder {
     
     /**
-     * 结合绑定上下文处理 {@code RENAME TABLE DEFINITION}，为下游补齐能够从元数据取得的语义信息。
+     * 结合绑定上下文处理 {@code RenameTableDefinitionSegment}，为下游补齐能够从元数据取得的语义信息。
      * Bind rename table definition segment.
      *
      * @param segment 语句片段 (rename table definition segment)

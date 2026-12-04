@@ -21,7 +21,7 @@ import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 
 /**
- * 定义 物理 SQL 执行中的扩展契约。可从实现 {@link org.apache.shardingsphere.infra.executor.sql.execute.result.query.impl.raw.metadata.RawQueryResultMetaData} 进入具体处理。
+ * 定义 物理 SQL 执行中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.infra.executor.sql.execute.result.query.impl.raw.metadata.RawQueryResultMetaData}。
  * Query result meta data.
  */
 public interface QueryResultMetaData {

@@ -48,7 +48,7 @@ final class MCPResourceLinkCandidateCollector {
     /**
      * 上层入口见 {@link #collect}.
      *
-     * @param payload 协议负载
+     * @param payload 以键值形式传入的消息内容
      * @param candidates candidates
      */
     private void collectResourceLinkCandidates(final Map<?, ?> payload, final List<OrderedResourceLinkCandidate> candidates) {
@@ -130,7 +130,7 @@ final class MCPResourceLinkCandidateCollector {
     /**
      * 上层入口见 {@link #collectResourceLinkCandidates}.
      *
-     * @param payload 协议负载
+     * @param payload 以键值形式传入的消息内容
      * @param candidates candidates
      */
     private void collectRecoveryResourceLinkFields(final Map<?, ?> payload, final List<OrderedResourceLinkCandidate> candidates) {
@@ -143,7 +143,7 @@ final class MCPResourceLinkCandidateCollector {
     /**
      * 满足 {@code !(items instanceof Iterable<?> itemValues)}时提前结束本次处理.
      *
-     * @param payload 协议负载
+     * @param payload 以键值形式传入的消息内容
      * @param candidates candidates
      */
     private void collectItemResourceLinkFields(final Map<?, ?> payload, final List<OrderedResourceLinkCandidate> candidates) {

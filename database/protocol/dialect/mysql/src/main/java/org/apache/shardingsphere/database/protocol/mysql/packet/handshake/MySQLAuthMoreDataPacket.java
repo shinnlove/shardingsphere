@@ -25,7 +25,7 @@ import org.apache.shardingsphere.database.protocol.mysql.payload.MySQLPacketPayl
 import org.apache.shardingsphere.infra.exception.generic.UnsupportedSQLOperationException;
 
 /**
- * 表示 {@code MySQLAuthMoreData} 协议包。写出时的字段顺序可从 {@link #write} 核对。
+ * 表示 {@code MySQLAuthMoreData} 协议包。本类型的 {@link #write} 直接抛出异常。
  * MySQL authentication more data packet.
  *
  * @see <a href="https://dev.mysql.com/doc/dev/mysql-server/latest/page_protocol_connection_phase_packets_protocol_auth_more_data.html">AuthMoreData</a>
@@ -52,7 +52,7 @@ public final class MySQLAuthMoreDataPacket extends MySQLPacket {
     }
     
     /**
-     * 按协议字段顺序将当前包编码到输出负载.
+     * 此实现直接抛出 {@code UnsupportedSQLOperationException}.
      *
      * @see org.apache.shardingsphere.database.protocol.packet.DatabasePacket#write
      */

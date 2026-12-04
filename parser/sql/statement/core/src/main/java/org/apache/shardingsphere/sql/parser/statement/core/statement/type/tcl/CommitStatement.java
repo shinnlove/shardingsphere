@@ -20,7 +20,7 @@ package org.apache.shardingsphere.sql.parser.statement.core.statement.type.tcl;
 import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 
 /**
- * 表示 {@code COMMIT} 的语句模型。
+ * 表示 {@code COMMIT} 的语句节点。
  * Commit statement.
  */
 public final class CommitStatement extends TCLStatement {

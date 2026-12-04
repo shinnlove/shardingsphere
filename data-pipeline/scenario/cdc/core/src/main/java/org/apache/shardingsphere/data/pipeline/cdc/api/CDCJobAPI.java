@@ -226,9 +226,9 @@ public final class CDCJobAPI implements TransmissionJobAPI {
     }
     
     /**
-     * 检查Schema参与语句的表名集合.
+     * 检查Schema表名集合.
      *
-     * @param schemaTableNames Schema参与语句的表名集合
+     * @param schemaTableNames Schema表名集合
      */
     private void checkSchemaTableNames(final Collection<String> schemaTableNames) {
         Set<ShardingSphereIdentifier> tableNames = new HashSet<>(schemaTableNames.size(), 1F);
@@ -240,7 +240,7 @@ public final class CDCJobAPI implements TransmissionJobAPI {
     }
     
     /**
-     * 校验失败的分支使用 {@code PrepareJobWithGetBinlogPositionException} 说明失败原因.
+     * 本方法的异常处理涉及 {@code PrepareJobWithGetBinlogPositionException}，可从抛出位置向上查看原始失败原因.
      *
      * @param jobConfig 作业配置
      * @throws PrepareJobWithGetBinlogPositionException 命中方法体中的异常分支

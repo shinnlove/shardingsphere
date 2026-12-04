@@ -166,7 +166,7 @@ public final class CDCSchemaTableUtils {
     }
     
     /**
-     * 参与语句的表名集合为空时返回 {@code Collections.emptyMap()}.
+     * 表名集合为空时返回 {@code Collections.emptyMap()}.
      *
      * @param database 数据库
      * @param schemaTables Schema表集合

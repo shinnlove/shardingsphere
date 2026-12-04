@@ -39,7 +39,7 @@ public final class CreateShardingTableReferenceRuleStatement extends CreateRuleS
     }
     
     /**
-     * 取得参与语句的表名集合。
+     * 取得表名集合。
      * Get table names.
      *
      * @return table names

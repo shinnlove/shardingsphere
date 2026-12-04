@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.SQLStatement;
 
 /**
- * 表示 {@code TCL} 的语句模型。
+ * 解析器通过 {@code TCLStatement} 表示该类语句。
  * Transaction control statement.
  */
 public abstract class TCLStatement extends SQLStatement {

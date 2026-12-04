@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * 定义 Proxy 后端执行中的扩展契约。可从实现 {@link org.apache.shardingsphere.proxy.backend.mysql.handler.admin.factory.schema.type.MySQLSchemataQueryExecutorFactory} 进入具体处理。
+ * 定义 Proxy 后端执行中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.proxy.backend.mysql.handler.admin.factory.schema.type.MySQLSchemataQueryExecutorFactory}。
  * MySQL special table query executor factory.
  */
 public interface MySQLSpecialTableQueryExecutorFactory {

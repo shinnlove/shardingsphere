@@ -24,7 +24,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.ddl.property.
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
- * 表示 {@code ALTER COLOCATE GROUP} 的语句模型。解析结果中的{@code groupName}、{@code properties} 由这个节点保存。
+ * 解析器通过 {@code DorisAlterColocateGroupStatement} 表示该类语句。解析结果中的{@code groupName}、{@code properties} 由这个节点保存。
  * Alter colocate group statement for Doris.
  */
 @Getter

@@ -79,7 +79,7 @@ public final class FirebirdAuthenticationEngine implements AuthenticationEngine 
     }
     
     /**
-     * 校验失败的分支使用 {@code DatabaseProtocolException} 说明失败原因.
+     * 本方法在相应的失败路径使用 {@code DatabaseProtocolException}.
      *
      * @see AuthenticationEngine#authenticate
      */
@@ -102,7 +102,7 @@ public final class FirebirdAuthenticationEngine implements AuthenticationEngine 
     }
     
     /**
-     * 校验失败的分支使用 {@code AccessDeniedException} 说明失败原因.
+     * 本方法在相应的失败路径使用 {@code AccessDeniedException}.
      *
      * @param context 上下文
      * @param payload 协议负载
@@ -159,7 +159,7 @@ public final class FirebirdAuthenticationEngine implements AuthenticationEngine 
     }
     
     /**
-     * 校验失败的分支使用 {@code InvalidParameterValueException} 说明失败原因.
+     * 本方法的异常处理涉及 {@code InvalidParameterValueException}，可从抛出位置向上查看原始失败原因.
      *
      * @param encoding encoding
      * @return {@code Charset} 类型的结果

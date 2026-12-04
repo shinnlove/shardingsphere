@@ -148,7 +148,7 @@ public final class ReadwriteSplittingRuleWorkflowValidationService implements MC
      * 校验规则集合.
      *
      * @param snapshot 快照
-     * @param rules 已启用的规则
+     * @param rules 本次处理的规则集合
      * @param validationReport validation report
      * @param queryFacade query facade
      * @return {@code ValidationSection} 类型的结果
@@ -173,7 +173,7 @@ public final class ReadwriteSplittingRuleWorkflowValidationService implements MC
     /**
      * 检查是否包含规则.
      *
-     * @param rules 已启用的规则
+     * @param rules 本次处理的规则集合
      * @param queryFacade query facade
      * @param databaseName 逻辑数据库名称
      * @param ruleName 规则名称

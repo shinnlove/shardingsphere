@@ -60,7 +60,7 @@ public final class PipelineCDCSocketSink implements CDCSink {
      *
      * @param channel 通信通道
      * @param database 数据库
-     * @param schemaTableNames Schema参与语句的表名集合
+     * @param schemaTableNames Schema表名集合
      */
     public PipelineCDCSocketSink(final Channel channel, final ShardingSphereDatabase database, final Collection<String> schemaTableNames) {
         this.channel = channel;

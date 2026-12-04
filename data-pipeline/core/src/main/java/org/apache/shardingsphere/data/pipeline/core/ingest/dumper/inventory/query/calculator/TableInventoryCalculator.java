@@ -20,7 +20,7 @@ package org.apache.shardingsphere.data.pipeline.core.ingest.dumper.inventory.que
 import org.apache.shardingsphere.data.pipeline.core.consistencycheck.PipelineCancellable;
 
 /**
- * 定义 数据管道中的扩展契约。可从实现 {@link AbstractTableInventoryCalculator} 进入具体处理。
+ * 定义 数据管道中的扩展契约。本模块的子类型见 {@link AbstractTableInventoryCalculator}。
  * Table inventory calculator.
  *
  * @param <S> the type of result

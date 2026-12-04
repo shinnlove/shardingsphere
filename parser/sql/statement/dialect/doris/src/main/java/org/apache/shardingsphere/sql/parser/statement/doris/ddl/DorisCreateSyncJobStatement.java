@@ -30,7 +30,7 @@ import java.util.LinkedList;
 import java.util.Optional;
 
 /**
- * 表示 {@code CREATE SYNC JOB} 的语句模型。解析结果中的{@code jobName}、{@code channelDescriptions}、{@code binlogDescription} 由这个节点保存。
+ * 解析器通过 {@code DorisCreateSyncJobStatement} 表示该类语句。解析结果中的{@code jobName}、{@code channelDescriptions}、{@code binlogDescription} 由这个节点保存。
  * Create sync job statement for Doris.
  */
 @Getter

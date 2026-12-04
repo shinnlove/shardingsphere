@@ -20,7 +20,7 @@ package org.apache.shardingsphere.proxy.frontend.opengauss.authentication.authen
 import org.apache.shardingsphere.authentication.Authenticator;
 
 /**
- * 定义 Proxy 前端协议中的扩展契约。可从实现 {@link org.apache.shardingsphere.proxy.frontend.opengauss.authentication.authenticator.impl.OpenGaussMD5PasswordAuthenticator} 进入具体处理。
+ * 定义 Proxy 前端协议中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.proxy.frontend.opengauss.authentication.authenticator.impl.OpenGaussMD5PasswordAuthenticator}。
  * OpenGauss authenticator.
  */
 public interface OpenGaussAuthenticator extends Authenticator {

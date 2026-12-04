@@ -29,7 +29,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
- * 表示 {@code CREATE VIEW} 的语句模型。解析结果中的{@code replaceView}、{@code view}、{@code viewDefinition} 由这个节点保存。
+ * 表示 {@code CREATE VIEW} 的语句节点。解析结果中的{@code replaceView}、{@code view}、{@code viewDefinition} 由这个节点保存。
  * Create view statement.
  */
 @Getter

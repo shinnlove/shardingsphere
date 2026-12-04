@@ -51,7 +51,7 @@ public final class ImportMetaDataExecutor implements DistSQLUpdateExecutor<Impor
     }
     
     /**
-     * 校验失败的分支使用 {@code FileIOException} 说明失败原因.
+     * 本方法的异常处理涉及 {@code FileIOException}，可从抛出位置向上查看原始失败原因.
      *
      * @param sqlStatement 语法解析得到的语句对象
      * @return 元数据来源于文件

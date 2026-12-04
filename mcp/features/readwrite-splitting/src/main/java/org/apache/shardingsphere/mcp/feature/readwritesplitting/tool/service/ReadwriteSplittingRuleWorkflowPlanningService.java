@@ -190,7 +190,7 @@ public final class ReadwriteSplittingRuleWorkflowPlanningService {
      *
      * @param clarifiedIntent clarified intent
      * @param request 请求
-     * @param rules 已启用的规则
+     * @param rules 本次处理的规则集合
      * @param snapshot 快照
      * @param queryFacade query facade
      * @return 条件满足时返回 true
@@ -221,7 +221,7 @@ public final class ReadwriteSplittingRuleWorkflowPlanningService {
     /**
      * 检查是否包含规则.
      *
-     * @param rules 已启用的规则
+     * @param rules 本次处理的规则集合
      * @param queryFacade query facade
      * @param databaseName 逻辑数据库名称
      * @param ruleName 规则名称

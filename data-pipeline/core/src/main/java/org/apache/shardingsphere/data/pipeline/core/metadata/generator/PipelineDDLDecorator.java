@@ -303,7 +303,7 @@ public final class PipelineDDLDecorator {
      * 满足 {@code queryContext.toLowerCase().startsWith(SET_SEARCH_PATH_PREFIX)}时返回 {@code Optional.empty()}.
      *
      * @param schemaName Schema 名称
-     * @param queryContext 本次查询的语句、实参及连接上下文
+     * @param queryContext 上游传入的 SQL 文本
      * @param parserEngine 解析器引擎
      * @return 匹配到的值，无匹配时为 Optional.empty()
      */

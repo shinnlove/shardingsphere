@@ -25,7 +25,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DD
 import java.util.Optional;
 
 /**
- * 表示 {@code ALTER PACKAGE} 的语句模型。解析结果中的{@code packageName} 由这个节点保存。
+ * 解析器通过 {@code AlterPackageStatement} 表示该类语句。解析结果中的{@code packageName} 由这个节点保存。
  * Alter package statement.
  */
 @Setter

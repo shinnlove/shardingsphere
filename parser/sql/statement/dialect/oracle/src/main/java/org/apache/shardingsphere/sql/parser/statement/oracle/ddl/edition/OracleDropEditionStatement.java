@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
- * 表示 {@code DROP EDITION} 的语句模型。
+ * 解析器通过 {@code OracleDropEditionStatement} 表示该类语句。
  * Drop edition statement for Oracle.
  */
 public final class OracleDropEditionStatement extends DDLStatement {

@@ -29,7 +29,7 @@ import org.apache.shardingsphere.database.protocol.postgresql.payload.PostgreSQL
 public final class PostgreSQLComTerminationPacket extends PostgreSQLCommandPacket {
     
     /**
-     * 按照该协议包的字段顺序从负载读取数据.
+     * 由传入的协议负载构造 {@code PostgreSQLComTerminationPacket} 实例.
      *
      * @param payload 协议负载
      */

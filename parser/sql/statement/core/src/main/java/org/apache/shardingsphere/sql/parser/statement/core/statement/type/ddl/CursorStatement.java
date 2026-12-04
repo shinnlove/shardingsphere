@@ -25,7 +25,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.t
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.SelectStatement;
 
 /**
- * 表示 {@code CURSOR} 的语句模型。解析结果中的{@code cursorName}、{@code select}、{@code attributes} 由这个节点保存。
+ * 解析器通过 {@code CursorStatement} 表示该类语句。解析结果中的{@code cursorName}、{@code select}、{@code attributes} 由这个节点保存。
  * Cursor statement.
  */
 @Getter

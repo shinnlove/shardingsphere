@@ -26,7 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 表示 {@code CREATE PROCEDURE} 的语句模型。解析结果中的{@code cursorForLoopStatements} 由这个节点保存。
+ * 解析器通过 {@code OracleCreateProcedureStatement} 表示该类语句。解析结果中的{@code cursorForLoopStatements} 由这个节点保存。
  * Create procedure statement for Oracle.
  */
 @Getter

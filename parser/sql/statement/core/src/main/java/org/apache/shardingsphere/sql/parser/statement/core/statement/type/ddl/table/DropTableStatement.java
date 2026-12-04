@@ -27,7 +27,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DD
 import java.util.Collection;
 
 /**
- * 表示 {@code DROP TABLE} 的语句模型。解析结果中的{@code tables}、{@code ifExists}、{@code temporary} 由这个节点保存。
+ * 表示 {@code DROP TABLE} 的语句节点。解析结果中的{@code tables}、{@code ifExists}、{@code temporary} 由这个节点保存。
  * Drop table statement.
  */
 @Getter

@@ -21,7 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 
 /**
- * 表示 {@code SHOW} 的语句模型。解析结果中的{@code name} 由这个节点保存。
+ * 解析器通过 {@code ShowStatement} 表示该类语句。解析结果中的{@code name} 由这个节点保存。
  * Show statement.
  */
 @Getter

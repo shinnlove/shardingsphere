@@ -91,7 +91,7 @@ final class MCPCallToolResultFactory {
     /**
      * 处理 {@code appendResourceLinks} 时使用 {@link MCPResourceLinkCandidateCollector}.
      *
-     * @param payload 协议负载
+     * @param payload 以键值形式传入的消息内容
      * @param builder 构建器
      */
     private void appendResourceLinks(final Map<String, Object> payload, final CallToolResult.Builder builder) {

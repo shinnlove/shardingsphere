@@ -22,7 +22,7 @@ import org.apache.shardingsphere.proxy.backend.session.ConnectionSession;
 import org.apache.shardingsphere.proxy.frontend.spi.DatabaseProtocolFrontendEngine;
 
 /**
- * 定义 Proxy 前端协议中的扩展契约。可从实现 {@link org.apache.shardingsphere.proxy.frontend.state.impl.OKProxyState} 进入具体处理。
+ * 定义 Proxy 前端协议中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.proxy.frontend.state.impl.OKProxyState}。
  * Proxy state.
  */
 public interface ProxyState {

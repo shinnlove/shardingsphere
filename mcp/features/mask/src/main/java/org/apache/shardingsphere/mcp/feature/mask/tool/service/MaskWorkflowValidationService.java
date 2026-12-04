@@ -285,7 +285,7 @@ public final class MaskWorkflowValidationService implements MCPWorkflowRuntimeHa
      * 由 {@link #validateRules} 和 {@link #validateExpectedRules} 复用该处理步骤.
      *
      * @param snapshot 快照
-     * @param rules 已启用的规则
+     * @param rules 本次处理的规则集合
      * @return 结果
      */
     private List<Map<String, Object>> createMaskedRules(final WorkflowContextSnapshot snapshot, final List<Map<String, Object>> rules) {

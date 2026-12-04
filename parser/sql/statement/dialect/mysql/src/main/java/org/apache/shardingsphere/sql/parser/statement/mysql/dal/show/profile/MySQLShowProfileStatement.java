@@ -25,7 +25,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.t
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DALStatement;
 
 /**
- * 表示 {@code SHOW PROFILE} 的语句模型。解析结果中的{@code limit}、{@code attributes} 由这个节点保存。
+ * 解析器通过 {@code MySQLShowProfileStatement} 表示该类语句。解析结果中的{@code limit}、{@code attributes} 由这个节点保存。
  * Show profile statement for MySQL.
  */
 @Getter

@@ -26,13 +26,13 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.Ex
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.DMLStatement;
 
 /**
- * 为 {@code EXPLAIN} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.engine.type.DALStatementBindEngine#bind} 查看构造位置。
+ * 为 {@code ExplainStatement} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.engine.type.DALStatementBindEngine#bind} 查看构造位置。
  * Explain statement binder.
  */
 public final class ExplainStatementBinder implements SQLStatementBinder<ExplainStatement> {
     
     /**
-     * 结合绑定上下文处理 {@code EXPLAIN}，为下游补齐能够从元数据取得的语义信息.
+     * 结合绑定上下文处理 {@code ExplainStatement}，为下游补齐能够从元数据取得的语义信息.
      *
      * @see SQLStatementBinder#bind
      */

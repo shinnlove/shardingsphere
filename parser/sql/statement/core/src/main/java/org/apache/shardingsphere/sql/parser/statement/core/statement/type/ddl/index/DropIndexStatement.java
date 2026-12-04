@@ -35,7 +35,7 @@ import java.util.Collections;
 import java.util.Optional;
 
 /**
- * 表示 {@code DROP INDEX} 的语句模型。解析结果中的{@code indexes}、{@code ifExists}、{@code simpleTable} 由这个节点保存。
+ * 解析器通过 {@code DropIndexStatement} 表示该类语句。解析结果中的{@code indexes}、{@code ifExists}、{@code simpleTable} 由这个节点保存。
  * Drop index statement.
  */
 @Getter

@@ -62,7 +62,7 @@ public final class RouteUnit {
     }
     
     /**
-     * 取得实际参与语句的表名集合。
+     * 取得物理表名集合。
      * Get actual table names.
      *
      * @param logicTableName SQL 中使用的逻辑表名 (logic table name)

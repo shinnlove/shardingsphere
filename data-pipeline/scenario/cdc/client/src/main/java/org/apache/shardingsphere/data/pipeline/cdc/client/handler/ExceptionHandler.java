@@ -20,7 +20,7 @@ package org.apache.shardingsphere.data.pipeline.cdc.client.handler;
 import io.netty.channel.ChannelHandlerContext;
 
 /**
- * 定义 数据管道中的扩展契约。可从实现 {@link RetryStreamingExceptionHandler} 进入具体处理。
+ * 定义 数据管道中的扩展契约。本模块的子类型见 {@link RetryStreamingExceptionHandler}。
  * Exception handler.
  */
 public interface ExceptionHandler {

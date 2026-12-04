@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
- * 表示 {@code DROP MATERIALIZED ZONE MAP} 的语句模型。
+ * 解析器通过 {@code OracleDropMaterializedZoneMapStatement} 表示该类语句。
  * Drop materialized zone map statement for Oracle.
  */
 public final class OracleDropMaterializedZoneMapStatement extends DDLStatement {

@@ -22,7 +22,7 @@ import java.time.temporal.TemporalAccessor;
 import java.time.temporal.TemporalUnit;
 
 /**
- * 定义 数据分片中的扩展契约。可从实现 {@link org.apache.shardingsphere.sharding.algorithm.sharding.datetime.temporal.type.YearTemporalHandler} 进入具体处理。
+ * 定义 数据分片中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.sharding.algorithm.sharding.datetime.temporal.type.YearTemporalHandler}。
  * Temporal handler.
  * 
  * @param <T> type of temporal

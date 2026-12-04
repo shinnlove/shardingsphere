@@ -59,8 +59,8 @@ public final class SchemaMetaDataUtils {
      * 处理 {@code getMetaDataLoaderMaterials} 时使用 {@link DataNodes}。
      * Get meta data loader materials.
      *
-     * @param tableNames 参与语句的表名集合 (table name collection)
-     * @param protocolType 对外使用的数据库协议类型 (protocol type)
+     * @param tableNames 表名集合 (table name collection)
+     * @param protocolType 当前操作使用的数据库协议类型 (protocol type)
      * @param material material
      * @return meta data loader materials
      */
@@ -109,7 +109,7 @@ public final class SchemaMetaDataUtils {
      *
      * @param material material
      * @param dataSourceName 数据源名称
-     * @param actualTableNames 实际参与语句的表名集合
+     * @param actualTableNames 物理表名集合
      * @param storageType 存储类型
      * @param defaultSchemaName 默认Schema 名称
      * @param loadTableMetadataBatchSize 加载表元数据批量大小
@@ -169,7 +169,7 @@ public final class SchemaMetaDataUtils {
      * @param dataSourceTableGroups 数据源表分组集合
      * @param dataNodes 实际数据节点集合
      * @param table 表
-     * @param protocolType 对外使用的数据库协议类型
+     * @param protocolType 当前操作使用的数据库协议类型
      * @param tableNameLoadedFromStorage table name loaded from storage
      */
     private static void addOneActualTableDataNode(final GenericSchemaBuilderMaterial material,
@@ -204,7 +204,7 @@ public final class SchemaMetaDataUtils {
      * @param dataSourceTableGroups 数据源表分组集合
      * @param dataNodes 实际数据节点集合
      * @param table 表
-     * @param protocolType 对外使用的数据库协议类型
+     * @param protocolType 当前操作使用的数据库协议类型
      * @param tableNameLoadedFromStorage table name loaded from storage
      */
     private static void addAllActualTableDataNode(final GenericSchemaBuilderMaterial material,
@@ -223,7 +223,7 @@ public final class SchemaMetaDataUtils {
      * 取得表名.
      *
      * @param material material
-     * @param protocolType 对外使用的数据库协议类型
+     * @param protocolType 当前操作使用的数据库协议类型
      * @param dataNode 实际数据节点
      * @param tableNameLoadedFromStorage table name loaded from storage
      * @return 表名
@@ -237,7 +237,7 @@ public final class SchemaMetaDataUtils {
      * 处理 {@code normalizeTableName} 时使用 {@link IdentifierValue}.
      *
      * @param material material
-     * @param protocolType 对外使用的数据库协议类型
+     * @param protocolType 当前操作使用的数据库协议类型
      * @param dataSourceName 数据源名称
      * @param tableName 表名
      * @return {@code String} 类型的结果

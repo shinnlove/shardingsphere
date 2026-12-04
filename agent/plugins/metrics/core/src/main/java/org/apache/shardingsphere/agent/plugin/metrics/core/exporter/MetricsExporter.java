@@ -22,7 +22,7 @@ import org.apache.shardingsphere.agent.plugin.metrics.core.collector.type.GaugeM
 import java.util.Optional;
 
 /**
- * 定义 Agent 插件中的扩展契约。可从实现 {@link org.apache.shardingsphere.agent.plugin.metrics.core.exporter.impl.BuildInfoExporter} 进入具体处理。
+ * 定义 Agent 插件中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.agent.plugin.metrics.core.exporter.impl.BuildInfoExporter}。
  * Metrics exporter.
  */
 public interface MetricsExporter {

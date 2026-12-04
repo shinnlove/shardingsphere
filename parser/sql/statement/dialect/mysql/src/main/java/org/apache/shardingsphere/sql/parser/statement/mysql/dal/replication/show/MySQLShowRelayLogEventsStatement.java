@@ -25,7 +25,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.t
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DALStatement;
 
 /**
- * 表示 {@code SHOW RELAY LOG EVENTS} 的语句模型。解析结果中的{@code logName}、{@code limit}、{@code channel} 由这个节点保存。
+ * 解析器通过 {@code MySQLShowRelayLogEventsStatement} 表示该类语句。解析结果中的{@code logName}、{@code limit}、{@code channel} 由这个节点保存。
  * Show relay log events statement for MySQL.
  */
 @Getter

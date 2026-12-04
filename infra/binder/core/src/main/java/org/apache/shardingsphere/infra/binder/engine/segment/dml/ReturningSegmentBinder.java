@@ -40,14 +40,14 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.generic.table
 import java.util.Optional;
 
 /**
- * 为 {@code RETURNING} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
+ * 为 {@code ReturningSegment} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Returning projection binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ReturningSegmentBinder {
     
     /**
-     * 结合绑定上下文处理 {@code RETURNING}，为下游补齐能够从元数据取得的语义信息。
+     * 结合绑定上下文处理 {@code ReturningSegment}，为下游补齐能够从元数据取得的语义信息。
      * Bind returning projections in the visible table scope.
      *
      * @param segment 语句片段 (returning segment)

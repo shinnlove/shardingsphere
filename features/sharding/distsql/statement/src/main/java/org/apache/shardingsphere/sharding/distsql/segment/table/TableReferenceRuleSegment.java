@@ -38,7 +38,7 @@ public final class TableReferenceRuleSegment implements DistSQLSegment {
     private final String reference;
     
     /**
-     * 取得参与语句的表名集合。
+     * 取得表名集合。
      * Get table names.
      *
      * @return table names

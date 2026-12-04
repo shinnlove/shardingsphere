@@ -159,7 +159,7 @@ public final class ShardingTableRuleStatementChecker {
      * 由 {@link #checkCreation} 和 {@link #checkAlteration} 复用该处理步骤.
      *
      * @param database 数据库
-     * @param rules 已启用的规则
+     * @param rules 本次 DistSQL 语句声明的分片规则定义
      * @param ifNotExists if not exists
      * @param currentRuleConfig 当前规则配置
      * @param isCreated is created
@@ -471,7 +471,7 @@ public final class ShardingTableRuleStatementChecker {
      * 检查数据源集合.
      *
      * @param databaseName 逻辑数据库名称
-     * @param rules 已启用的规则
+     * @param rules 本次 DistSQL 语句声明的分片规则定义
      * @param database 数据库
      */
     private static void checkDataSources(final String databaseName, final Collection<AbstractTableRuleSegment> rules, final ShardingSphereDatabase database) {
@@ -500,7 +500,7 @@ public final class ShardingTableRuleStatementChecker {
     /**
      * 取得必需数据源集合.
      *
-     * @param rules 已启用的规则
+     * @param rules 本次 DistSQL 语句声明的分片规则定义
      * @param <T> 此调用使用的类型参数
      * @return 必需数据源集合
      */
@@ -531,7 +531,7 @@ public final class ShardingTableRuleStatementChecker {
      * 检查表集合.
      *
      * @param databaseName 逻辑数据库名称
-     * @param rules 已启用的规则
+     * @param rules 本次 DistSQL 语句声明的分片规则定义
      * @param currentRuleConfig 当前规则配置
      * @param isCreate is create
      * @param ifNotExists if not exists
@@ -590,7 +590,7 @@ public final class ShardingTableRuleStatementChecker {
      * 检查主键生成器.
      *
      * @param databaseName 逻辑数据库名称
-     * @param rules 已启用的规则
+     * @param rules 本次 DistSQL 语句声明的分片规则定义
      * @param currentRuleConfig 当前规则配置
      */
     private static void checkKeyGenerators(final String databaseName, final Collection<AbstractTableRuleSegment> rules, final ShardingRuleConfiguration currentRuleConfig) {
@@ -653,7 +653,7 @@ public final class ShardingTableRuleStatementChecker {
     /**
      * 检查策略.
      *
-     * @param rules 已启用的规则
+     * @param rules 本次 DistSQL 语句声明的分片规则定义
      */
     private static void checkStrategy(final Collection<TableRuleSegment> rules) {
         for (TableRuleSegment each : rules) {
@@ -735,7 +735,7 @@ public final class ShardingTableRuleStatementChecker {
     /**
      * 取得必需表集合.
      *
-     * @param rules 已启用的规则
+     * @param rules 本次 DistSQL 语句声明的分片规则定义
      * @return 必需表集合
      */
     private static Collection<String> getRequiredTables(final Collection<TableRuleSegment> rules) {
@@ -744,10 +744,10 @@ public final class ShardingTableRuleStatementChecker {
     }
     
     /**
-     * 取得参与语句的表名集合.
+     * 取得表名集合.
      *
      * @param actualDataNodes 实际实际数据节点集合
-     * @return 参与语句的表名集合
+     * @return 表名集合
      */
     private static Collection<String> getTableNames(final Collection<String> actualDataNodes) {
         Collection<String> result = new HashSet<>(actualDataNodes.size(), 1F);
@@ -790,7 +790,7 @@ public final class ShardingTableRuleStatementChecker {
     /**
      * 满足 {@code bindingTables.size() <= 1}时提前结束本次处理.
      *
-     * @param rules 已启用的规则
+     * @param rules 本次 DistSQL 语句声明的分片规则定义
      * @param currentRuleConfig 当前规则配置
      */
     private static void checkBindingTableRules(final Collection<AbstractTableRuleSegment> rules, final ShardingRuleConfiguration currentRuleConfig) {
@@ -911,7 +911,7 @@ public final class ShardingTableRuleStatementChecker {
     }
     
     /**
-     * 校验失败的分支使用 {@code AlgorithmInitializationException} 说明失败原因。
+     * 本方法的异常处理涉及 {@code AlgorithmInitializationException}，可从抛出位置向上查看原始失败原因。
      * Check inline sharding algorithms.
      *
      * @param logicTable 逻辑表 (logic table)

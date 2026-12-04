@@ -27,7 +27,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.attribute.t
 import java.util.Collection;
 
 /**
- * 表示 {@code TRUNCATE} 的语句模型。解析结果中的{@code tables}、{@code partitions}、{@code attributes} 由这个节点保存。
+ * 解析器通过 {@code TruncateStatement} 表示该类语句。解析结果中的{@code tables}、{@code partitions}、{@code attributes} 由这个节点保存。
  * Truncate table statement.
  */
 @Getter

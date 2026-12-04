@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * 表示 {@code EXECUTE} 的语句模型。解析结果中的{@code statementName}、{@code arguments} 由这个节点保存。
+ * 解析器通过 {@code ExecuteStatement} 表示该类语句。解析结果中的{@code statementName}、{@code arguments} 由这个节点保存。
  * Execute statement.
  */
 @Getter

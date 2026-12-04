@@ -29,14 +29,14 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.column.Co
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.item.ColumnProjectionSegment;
 
 /**
- * 为 {@code COLUMN PROJECTION} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
+ * 为 {@code ColumnProjectionSegment} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Column projection segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ColumnProjectionSegmentBinder {
     
     /**
-     * 结合绑定上下文处理 {@code COLUMN PROJECTION}，为下游补齐能够从元数据取得的语义信息。
+     * 结合绑定上下文处理 {@code ColumnProjectionSegment}，为下游补齐能够从元数据取得的语义信息。
      * Bind column projection segment.
      *
      * @param segment 语句片段 (table segment)

@@ -46,7 +46,7 @@ public final class MariaDBXAConnectionWrapper implements XAConnectionWrapper {
     }
     
     /**
-     * 从配置属性初始化本实现需要的运行参数.
+     * 调用 {@link #loadReflection} 为 XA 连接包装适配底层驱动。此路径不读取 props.
      *
      * @see org.apache.shardingsphere.infra.spi.type.typed.TypedSPI#init
      */

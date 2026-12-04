@@ -71,7 +71,7 @@ public final class ShowShardingTableNodesExecutor implements DistSQLQueryExecuto
      * 取得表节点集合.
      *
      * @param shardingTable 逻辑表的分片拓扑
-     * @return 表节点集合
+     * @return 表示实际表节点的文本
      */
     private String getTableNodes(final ShardingTable shardingTable) {
         return shardingTable.getActualDataNodes().stream().map(each -> each.format(database.getProtocolType())).collect(Collectors.joining(", "));

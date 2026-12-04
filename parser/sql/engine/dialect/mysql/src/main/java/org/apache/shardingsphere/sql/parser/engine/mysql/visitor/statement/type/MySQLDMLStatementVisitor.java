@@ -287,7 +287,7 @@ public final class MySQLDMLStatementVisitor extends MySQLStatementVisitor implem
     /**
      * 当前语法规则的解析上下文为空时提前结束本次处理.
      *
-     * @param parameters 参数列表
+     * @param parameters 表示 SQL 参数表达式的语法片段集合
      * @param ctx 当前语法规则的解析上下文
      */
     private void appendWindowFunctionLeadLagParameters(final Collection<ExpressionSegment> parameters, final LeadLagInfoContext ctx) {

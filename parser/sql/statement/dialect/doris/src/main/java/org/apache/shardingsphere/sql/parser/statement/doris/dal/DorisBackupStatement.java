@@ -30,7 +30,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
- * 表示 {@code BACKUP} 的语句模型。解析结果中的{@code global}、{@code database}、{@code snapshotName} 由这个节点保存。
+ * 解析器通过 {@code DorisBackupStatement} 表示该类语句。解析结果中的{@code global}、{@code database}、{@code snapshotName} 由这个节点保存。
  * Backup statement for Doris.
  */
 @Getter

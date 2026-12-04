@@ -29,7 +29,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 /**
- * 表示 {@code CREATE USER} 的语句模型。解析结果中的{@code defaultRoles}、{@code tlsOptionSegment}、{@code userResource} 由这个节点保存。
+ * 解析器通过 {@code MySQLCreateUserStatement} 表示该类语句。解析结果中的{@code defaultRoles}、{@code tlsOptionSegment}、{@code userResource} 由这个节点保存。
  * Create user statement for MySQL.
  */
 @Getter

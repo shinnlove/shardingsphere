@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
- * 表示 {@code CREATE PUBLICATION} 的语句模型。
+ * 解析器通过 {@code PostgreSQLCreatePublicationStatement} 表示该类语句。
  * Create publication statement for PostgreSQL.
  */
 public final class PostgreSQLCreatePublicationStatement extends DDLStatement {

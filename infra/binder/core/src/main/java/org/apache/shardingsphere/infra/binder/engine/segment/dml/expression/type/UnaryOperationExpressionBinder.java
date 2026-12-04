@@ -29,14 +29,14 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.Expr
 import org.apache.shardingsphere.sql.parser.statement.core.segment.dml.expr.UnaryOperationExpression;
 
 /**
- * 为 {@code UNARY OPERATION EXPRESSION} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
+ * 为 {@code UnaryOperationExpression} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Unary operation expression binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class UnaryOperationExpressionBinder {
     
     /**
-     * 结合绑定上下文处理 {@code UNARY OPERATION EXPRESSION}，为下游补齐能够从元数据取得的语义信息。
+     * 结合绑定上下文处理 {@code UnaryOperationExpression}，为下游补齐能够从元数据取得的语义信息。
      * Bind unary operation expression segment.
      *
      * @param segment 语句片段 (unary operation expression)

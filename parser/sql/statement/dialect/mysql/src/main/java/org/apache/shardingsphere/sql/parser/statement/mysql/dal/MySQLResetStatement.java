@@ -27,7 +27,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DA
 import java.util.List;
 
 /**
- * 表示 {@code RESET} 的语句模型。解析结果中的{@code options}、{@code attributes} 由这个节点保存。
+ * 解析器通过 {@code MySQLResetStatement} 表示该类语句。解析结果中的{@code options}、{@code attributes} 由这个节点保存。
  * Reset statement for MySQL.
  */
 @Getter

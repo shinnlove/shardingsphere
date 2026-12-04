@@ -43,7 +43,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * 表示 {@code CREATE FUNCTION} 的语句模型。解析结果中的{@code functionName}、{@code routineBody}、{@code sqlStatements} 由这个节点保存。
+ * 解析器通过 {@code CreateFunctionStatement} 表示该类语句。解析结果中的{@code functionName}、{@code routineBody}、{@code sqlStatements} 由这个节点保存。
  * Create function statement.
  */
 @Getter

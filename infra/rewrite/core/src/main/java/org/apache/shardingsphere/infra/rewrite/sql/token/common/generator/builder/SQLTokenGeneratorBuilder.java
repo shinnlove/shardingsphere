@@ -22,7 +22,7 @@ import org.apache.shardingsphere.infra.rewrite.sql.token.common.generator.SQLTok
 import java.util.Collection;
 
 /**
- * 定义 SQL 改写中的扩展契约。可从实现 {@link DefaultTokenGeneratorBuilder} 进入具体处理。
+ * 定义 SQL 改写中的扩展契约。本模块的子类型见 {@link DefaultTokenGeneratorBuilder}。
  * SQL token generator builder.
  */
 public interface SQLTokenGeneratorBuilder {

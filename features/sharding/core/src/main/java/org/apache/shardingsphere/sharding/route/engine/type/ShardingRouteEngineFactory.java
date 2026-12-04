@@ -204,7 +204,7 @@ public final class ShardingRouteEngineFactory {
      * 取得SQL 中使用的逻辑表名.
      *
      * @param shardingConditions 从 SQL 和参数提取的分片条件
-     * @param tableNames 参与语句的表名集合
+     * @param tableNames 表名集合
      * @return SQL 中使用的逻辑表名
      */
     private static String getLogicTableName(final ShardingConditions shardingConditions, final Collection<String> tableNames) {

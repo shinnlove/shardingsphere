@@ -151,7 +151,7 @@ public final class DorisTCLStatementVisitor extends DorisStatementVisitor implem
     /**
      * 处理 {@code generateAutoCommitSegment} 时使用 {@link AutoCommitSegment}.
      *
-     * @param ctx 当前语法规则的解析上下文
+     * @param ctx 当前位置的语法词元
      * @return {@code AutoCommitSegment} 类型的结果
      */
     private AutoCommitSegment generateAutoCommitSegment(final Token ctx) {

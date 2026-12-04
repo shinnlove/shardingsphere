@@ -47,7 +47,7 @@ public interface TableMapperRuleAttribute extends RuleAttribute {
     }
     
     /**
-     * 取得分布式参与语句的表名集合。
+     * 取得分布式表名集合。
      * Get distributed table mapper.
      *
      * @return distributed table mapper

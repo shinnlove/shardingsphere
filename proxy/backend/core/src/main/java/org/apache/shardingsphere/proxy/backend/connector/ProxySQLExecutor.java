@@ -259,7 +259,7 @@ public final class ProxySQLExecutor {
      * 处理 {@code rawExecute} 时使用 {@link RawExecutionPrepareEngine}、{@link ExecutionGroupReportContext}.
      *
      * @param executionContext 下推执行上下文
-     * @param rules 已启用的规则
+     * @param rules 本次处理的规则集合
      * @param maxConnectionsSizePerQuery max connections size per query
      * @return 结果集合，元素类型为 {@code ExecuteResult}
      * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
@@ -283,7 +283,7 @@ public final class ProxySQLExecutor {
      * 处理 {@code useDriverToExecute} 时使用 {@link DriverExecutionPrepareEngine}、{@link StatementOption}.
      *
      * @param executionContext 下推执行上下文
-     * @param rules 已启用的规则
+     * @param rules 本次处理的规则集合
      * @param maxConnectionsSizePerQuery max connections size per query
      * @param isReturnGeneratedKeys is return generated keys
      * @param isExceptionThrown is exception thrown

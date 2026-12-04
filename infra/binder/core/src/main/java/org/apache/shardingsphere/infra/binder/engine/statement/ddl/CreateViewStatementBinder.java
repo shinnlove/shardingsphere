@@ -43,13 +43,13 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * 为 {@code CREATE VIEW} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.engine.type.DDLStatementBindEngine#bind} 查看构造位置。
+ * 为 {@code CreateViewStatement} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.engine.type.DDLStatementBindEngine#bind} 查看构造位置。
  * Create view statement binder.
  */
 public final class CreateViewStatementBinder implements SQLStatementBinder<CreateViewStatement> {
     
     /**
-     * 结合绑定上下文处理 {@code CREATE VIEW}，为下游补齐能够从元数据取得的语义信息.
+     * 结合绑定上下文处理 {@code CreateViewStatement}，为下游补齐能够从元数据取得的语义信息.
      *
      * @see SQLStatementBinder#bind
      */

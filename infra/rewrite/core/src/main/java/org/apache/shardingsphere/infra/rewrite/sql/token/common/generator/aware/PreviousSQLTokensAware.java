@@ -22,7 +22,7 @@ import org.apache.shardingsphere.infra.rewrite.sql.token.common.pojo.SQLToken;
 import java.util.List;
 
 /**
- * 定义 SQL 改写中的扩展契约。可从实现 {@link org.apache.shardingsphere.infra.rewrite.sql.token.keygen.generator.GeneratedKeyInsertValuesTokenGenerator} 进入具体处理。
+ * 定义 SQL 改写中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.infra.rewrite.sql.token.keygen.generator.GeneratedKeyInsertValuesTokenGenerator}。
  * Previous SQL tokens aware.
  */
 public interface PreviousSQLTokensAware {

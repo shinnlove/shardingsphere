@@ -38,7 +38,7 @@ public final class BroadcastWorkflowRequest extends WorkflowRequest {
      * 设置表集合。
      * Set target broadcast tables from a comma-separated value.
      *
-     * @param tables 表集合 (target broadcast tables)
+     * @param tables 请求中的表名称文本 (target broadcast tables)
      */
     public void setTables(final String tables) {
         setTables(Arrays.stream(null == tables ? new String[0] : tables.split(",")).map(String::trim).filter(each -> !each.isEmpty()).toList());

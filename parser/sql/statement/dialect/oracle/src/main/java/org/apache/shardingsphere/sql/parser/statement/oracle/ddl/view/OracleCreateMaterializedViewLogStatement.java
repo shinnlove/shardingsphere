@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
- * 表示 {@code CREATE MATERIALIZED VIEW LOG} 的语句模型。
+ * 解析器通过 {@code OracleCreateMaterializedViewLogStatement} 表示该类语句。
  * Create materialized view log statement for Oracle.
  */
 public final class OracleCreateMaterializedViewLogStatement extends DDLStatement {

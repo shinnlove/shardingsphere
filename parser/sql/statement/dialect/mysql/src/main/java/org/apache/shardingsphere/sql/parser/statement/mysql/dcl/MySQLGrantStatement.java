@@ -30,7 +30,7 @@ import java.util.Collections;
 import java.util.LinkedList;
 
 /**
- * 表示 {@code GRANT} 的语句模型。解析结果中的{@code roleOrPrivileges}、{@code allPrivileges}、{@code users} 由这个节点保存。
+ * 解析器通过 {@code MySQLGrantStatement} 表示该类语句。解析结果中的{@code roleOrPrivileges}、{@code allPrivileges}、{@code users} 由这个节点保存。
  * Grant statement for MySQL.
  */
 @Getter

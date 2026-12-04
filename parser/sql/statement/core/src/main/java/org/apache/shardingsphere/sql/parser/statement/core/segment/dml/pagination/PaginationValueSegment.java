@@ -20,7 +20,7 @@ package org.apache.shardingsphere.sql.parser.statement.core.segment.dml.paginati
 import org.apache.shardingsphere.sql.parser.statement.core.segment.SQLSegment;
 
 /**
- * 语法树中的 {@code PAGINATION VALUE} 节点。
+ * 语法树中的 {@code PaginationValueSegment} 节点。
  * Pagination value segment.
  */
 public interface PaginationValueSegment extends SQLSegment {

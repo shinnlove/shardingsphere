@@ -43,13 +43,13 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.generic.table
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.UpdateStatement;
 
 /**
- * 为 {@code UPDATE} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.engine.statement.ddl.PrepareStatementBinder#bind} 查看构造位置。
+ * 为 {@code UpdateStatement} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.engine.statement.ddl.PrepareStatementBinder#bind} 查看构造位置。
  * Update statement binder.
  */
 public final class UpdateStatementBinder implements SQLStatementBinder<UpdateStatement> {
     
     /**
-     * 结合绑定上下文处理 {@code UPDATE}，为下游补齐能够从元数据取得的语义信息.
+     * 结合绑定上下文处理 {@code UpdateStatement}，为下游补齐能够从元数据取得的语义信息.
      *
      * @see SQLStatementBinder#bind
      */

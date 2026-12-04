@@ -42,7 +42,7 @@ public final class FrontDatabaseProtocolTypeFactory {
     private static final String DEFAULT_FRONTEND_DATABASE_PROTOCOL_TYPE = "MySQL";
     
     /**
-     * 给出此实现适用的数据库方言。
+     * 优先采用显式配置的前端协议。未配置时，根据可用协议 SPI 和已接入数据源的逻辑库元数据确定协议类型。
      * Get front database protocol type.
      *
      * @return front database protocol type

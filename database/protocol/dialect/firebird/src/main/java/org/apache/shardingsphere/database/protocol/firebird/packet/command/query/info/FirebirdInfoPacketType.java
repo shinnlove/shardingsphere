@@ -18,7 +18,7 @@
 package org.apache.shardingsphere.database.protocol.firebird.packet.command.query.info;
 
 /**
- * 定义 数据库线协议中的扩展契约。可从实现 {@link org.apache.shardingsphere.database.protocol.firebird.packet.command.query.info.type.sql.FirebirdSQLInfoPacketType} 进入具体处理。
+ * 定义 数据库线协议中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.database.protocol.firebird.packet.command.query.info.type.sql.FirebirdSQLInfoPacketType}。
  * Firebird info packet type.
  */
 public interface FirebirdInfoPacketType {

@@ -43,7 +43,7 @@ public final class CDCRecordPreparer {
      * 由 {@code new HashMap<>(schemaTableNames.size(), 1F)} 初始化 {@code tableSchemaNameMap}.
      *
      * @param database 数据库
-     * @param schemaTableNames Schema参与语句的表名集合
+     * @param schemaTableNames Schema表名集合
      */
     public CDCRecordPreparer(final ShardingSphereDatabase database, final Collection<String> schemaTableNames) {
         this.database = database;

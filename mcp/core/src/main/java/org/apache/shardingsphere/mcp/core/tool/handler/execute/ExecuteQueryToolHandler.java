@@ -71,7 +71,7 @@ public final class ExecuteQueryToolHandler implements MCPToolHandler<MCPFeatureR
     }
     
     /**
-     * 校验失败的分支使用 {@code SQLToolMismatchException} 说明失败原因.
+     * 本方法在相应的失败路径使用 {@code SQLToolMismatchException}.
      *
      * @param requestContext 请求上下文
      * @param toolArguments 工具参数列表

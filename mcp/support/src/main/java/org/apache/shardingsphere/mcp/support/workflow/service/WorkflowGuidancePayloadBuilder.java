@@ -52,7 +52,7 @@ public final class WorkflowGuidancePayloadBuilder {
      * 处理 {@code appendPlanningGuidance} 时使用 {@link WorkflowGuidanceResourceHintProvider}。
      * Append model-facing next action guidance to a planning response.
      *
-     * @param payload 协议负载 (response payload)
+     * @param payload 以键值形式传入的消息内容 (response payload)
      * @param snapshot 快照 (workflow snapshot)
      */
     public static void appendPlanningGuidance(final Map<String, Object> payload, final WorkflowContextSnapshot snapshot) {
@@ -107,7 +107,7 @@ public final class WorkflowGuidancePayloadBuilder {
     /**
      * 上层入口见 {@link #appendApplyGuidance}.
      *
-     * @param payload 协议负载
+     * @param payload 以键值形式传入的消息内容
      * @return 条件满足时返回 true
      */
     private static boolean isSecretReferenceRecovery(final Map<String, Object> payload) {

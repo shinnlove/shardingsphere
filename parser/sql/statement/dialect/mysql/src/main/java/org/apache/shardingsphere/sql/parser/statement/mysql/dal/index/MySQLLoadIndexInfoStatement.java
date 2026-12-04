@@ -25,7 +25,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DA
 import java.util.Collection;
 
 /**
- * 表示 {@code LOAD INDEX INFO} 的语句模型。解析结果中的{@code tableIndexes} 由这个节点保存。
+ * 解析器通过 {@code MySQLLoadIndexInfoStatement} 表示该类语句。解析结果中的{@code tableIndexes} 由这个节点保存。
  * Load index info statement for MySQL.
  */
 @Getter

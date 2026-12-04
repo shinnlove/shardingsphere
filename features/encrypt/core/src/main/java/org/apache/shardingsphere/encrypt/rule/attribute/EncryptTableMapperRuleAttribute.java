@@ -34,14 +34,14 @@ public final class EncryptTableMapperRuleAttribute implements TableMapperRuleAtt
     /**
      * 初始化 {@code logicalTableNames}，由 {@code CaseInsensitiveSet<>} 承担该对象内的相应职责.
      *
-     * @param encryptTableNames 加密参与语句的表名集合
+     * @param encryptTableNames 加密表名集合
      */
     public EncryptTableMapperRuleAttribute(final Collection<String> encryptTableNames) {
         logicalTableNames = new CaseInsensitiveSet<>(encryptTableNames);
     }
     
     /**
-     * 返回逻辑参与语句的表名集合.
+     * 返回逻辑表名集合.
      *
      * @see TableMapperRuleAttribute#getLogicTableNames
      */
@@ -61,7 +61,7 @@ public final class EncryptTableMapperRuleAttribute implements TableMapperRuleAtt
     }
     
     /**
-     * 返回逻辑参与语句的表名集合.
+     * 返回逻辑表名集合.
      *
      * @see TableMapperRuleAttribute#getEnhancedTableNames
      */

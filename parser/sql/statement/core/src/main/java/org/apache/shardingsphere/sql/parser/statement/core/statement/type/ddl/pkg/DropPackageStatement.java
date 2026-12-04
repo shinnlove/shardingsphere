@@ -26,7 +26,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DD
 import java.util.Optional;
 
 /**
- * 表示 {@code DROP PACKAGE} 的语句模型。解析结果中的{@code packageName}、{@code body} 由这个节点保存。
+ * 解析器通过 {@code DropPackageStatement} 表示该类语句。解析结果中的{@code packageName}、{@code body} 由这个节点保存。
  * Drop package statement.
  */
 @Setter

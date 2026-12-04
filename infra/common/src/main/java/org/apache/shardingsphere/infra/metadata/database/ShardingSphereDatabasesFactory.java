@@ -49,7 +49,7 @@ public final class ShardingSphereDatabasesFactory {
      * @param schemas Schema集合 (schemas)
      * @param props 配置属性 (properties)
      * @param instanceContext compute node instance context
-     * @param protocolType 对外使用的数据库协议类型 (protocol type)
+     * @param protocolType 当前操作使用的数据库协议类型 (protocol type)
      * @return created databases
      */
     public static Collection<ShardingSphereDatabase> create(final Map<String, DatabaseConfiguration> databaseConfigMap,
@@ -64,7 +64,7 @@ public final class ShardingSphereDatabasesFactory {
      *
      * @param databaseName 逻辑数据库名称
      * @param databaseConfig 数据库配置
-     * @param protocolType 对外使用的数据库协议类型
+     * @param protocolType 当前操作使用的数据库协议类型
      * @param schemas Schema集合
      * @param props 配置属性
      * @param computeNodeInstanceContext 计算节点实例上下文
@@ -84,7 +84,7 @@ public final class ShardingSphereDatabasesFactory {
      * @param databaseConfigMap 数据库配置映射 (database configuration map)
      * @param props 配置属性 (properties)
      * @param instanceContext compute node instance context
-     * @param protocolType 对外使用的数据库协议类型 (protocol type)
+     * @param protocolType 当前操作使用的数据库协议类型 (protocol type)
      * @return created databases
      * @throws SQLException SQL exception
      */
@@ -115,7 +115,7 @@ public final class ShardingSphereDatabasesFactory {
      * 创建系统数据库集合.
      *
      * @param databaseConfigMap 数据库配置映射
-     * @param protocolType 对外使用的数据库协议类型
+     * @param protocolType 当前操作使用的数据库协议类型
      * @param systemDatabase 系统数据库
      * @param props 配置属性
      * @return 结果

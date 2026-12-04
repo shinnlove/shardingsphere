@@ -54,7 +54,7 @@ public final class PostgreSQLDDLTemplateExecutor {
      * 异常分支抛出 {@code SQLWrapperException}。
      * Execute by template.
      *
-     * @param params 当前调用的参数列表 (parameters)
+     * @param params 按键传入的参数映射 (parameters)
      * @param path 路径 (path)
      * @return execute result
      * @throws SQLWrapperException SQL wrapper exception
@@ -94,7 +94,7 @@ public final class PostgreSQLDDLTemplateExecutor {
      * 异常分支抛出 {@code SQLWrapperException}。
      * Execute by template for single row.
      *
-     * @param params 当前调用的参数列表 (parameters)
+     * @param params 按键传入的参数映射 (parameters)
      * @param path 路径 (path)
      * @return execute result
      * @throws SQLWrapperException SQL wrapper exception

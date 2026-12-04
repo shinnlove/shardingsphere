@@ -22,7 +22,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.value.identifier.Iden
 import java.util.Optional;
 
 /**
- * 定义 SQL 绑定中的扩展契约。可从实现 {@link org.apache.shardingsphere.infra.binder.context.segment.select.projection.impl.ColumnProjection} 进入具体处理。
+ * 定义 SQL 绑定中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.infra.binder.context.segment.select.projection.impl.ColumnProjection}。
  * Projection interface.
  */
 public interface Projection {

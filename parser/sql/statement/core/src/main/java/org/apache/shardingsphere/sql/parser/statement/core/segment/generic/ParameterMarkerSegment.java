@@ -20,7 +20,7 @@ package org.apache.shardingsphere.sql.parser.statement.core.segment.generic;
 import org.apache.shardingsphere.sql.parser.statement.core.segment.SQLSegment;
 
 /**
- * 语法树中的 {@code PARAMETER MARKER} 节点。
+ * 语法树中的 {@code ParameterMarkerSegment} 节点。
  * Parameter marker segment.
  */
 public interface ParameterMarkerSegment extends SQLSegment {

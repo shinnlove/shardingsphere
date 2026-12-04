@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.tcl.TCLStatement;
 
 /**
- * 表示 {@code XA} 的语句模型。
+ * 解析器通过 {@code XAStatement} 表示该类语句。
  * XA statement.
  */
 public abstract class XAStatement extends TCLStatement {

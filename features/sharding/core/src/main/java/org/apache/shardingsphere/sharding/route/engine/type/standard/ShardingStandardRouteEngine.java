@@ -124,9 +124,9 @@ public final class ShardingStandardRouteEngine implements ShardingRouteEngine {
     }
     
     /**
-     * 由 {@link #getDatabaseShardingValuesFromHint} 和 {@link #getTableShardingValuesFromHint} 复用该处理步骤.
+     * 遍历整条语句的表名，任一表命中库或表的 SQL 分片提示时启用 SQL Hint 取值路径.
      *
-     * @return 条件满足时返回 true
+     * @return 至少一个相关表匹配 SQL 分片提示时返回 true
      */
     private boolean isRoutingBySQLHint() {
         Collection<String> tableNames = sqlStatementContext.getTablesContext().getTableNames();
@@ -242,9 +242,9 @@ public final class ShardingStandardRouteEngine implements ShardingRouteEngine {
     }
     
     /**
-     * 优先使用当前 SQL 中的分库 Hint，否则从 HintManager 读取线程上下文里的值.
+     * 语句涉及的任一表带 SQL 分片 Hint 时，从 SQL 提示中查找本逻辑表的库值。整条语句没有此类提示时才读取线程 HintManager.
      *
-     * @return 用于选择数据源的分片值来源于Hint
+     * @return 本逻辑表可用于分库的提示值，缺省时为空列表
      */
     private List<ShardingConditionValue> getDatabaseShardingValuesFromHint() {
         if (isRoutingBySQLHint()) {
@@ -254,7 +254,7 @@ public final class ShardingStandardRouteEngine implements ShardingRouteEngine {
     }
     
     /**
-     * 为 {@link #getDatabaseShardingValuesFromHint} 计算所需结果，返回路径使用 {@code getShardingConditions(shardingValues)}.
+     * 遍历语句涉及的表，为当前逻辑表收集适用的 SQL 分库提示值，再用 {@link #getShardingConditions} 包装.
      *
      * @return 用于选择数据源的分片值来源于SQLHint
      */
@@ -270,9 +270,9 @@ public final class ShardingStandardRouteEngine implements ShardingRouteEngine {
     }
     
     /**
-     * 由 {@link #routeByHint} 和 {@link #routeByMixedConditionsWithHint} 复用该处理步骤.
+     * 按语句级开关选择 SQL Hint 或线程 HintManager。SQL 分支中本表没有分表值时返回空列表.
      *
-     * @return 用于选择实际表的分片值来源于Hint
+     * @return 本逻辑表可用于分表的提示值，缺省时为空列表
      */
     private List<ShardingConditionValue> getTableShardingValuesFromHint() {
         if (isRoutingBySQLHint()) {
@@ -282,7 +282,7 @@ public final class ShardingStandardRouteEngine implements ShardingRouteEngine {
     }
     
     /**
-     * 为 {@link #getTableShardingValuesFromHint} 计算所需结果，返回路径使用 {@code getShardingConditions(shardingValues)}.
+     * 遍历语句涉及的表，为当前逻辑表收集适用的 SQL 分表提示值，再用 {@link #getShardingConditions} 包装.
      *
      * @return 用于选择实际表的分片值来源于SQLHint
      */
@@ -298,10 +298,10 @@ public final class ShardingStandardRouteEngine implements ShardingRouteEngine {
     }
     
     /**
-     * 取得从 SQL 和参数提取的分片条件.
+     * 把调用方提供的 Hint 值包装成当前逻辑表的列表条件，列名留空。没有值时直接返回空列表.
      *
-     * @param shardingValue 传给策略的分片值
-     * @return 从 SQL 和参数提取的分片条件
+     * @param shardingValue 来自 SQL Hint 或线程 HintManager 的候选分片值
+     * @return 空列表或包含一个列表分片条件的集合
      */
     private List<ShardingConditionValue> getShardingConditions(final Collection<Comparable<?>> shardingValue) {
         return shardingValue.isEmpty() ? Collections.emptyList() : Collections.singletonList(new ListShardingConditionValue<>("", logicTableName, shardingValue));

@@ -232,7 +232,7 @@ public abstract class AbstractDelegatingDialectDatabaseMetaData implements Diale
     }
     
     /**
-     * 给出此实现适用的数据库方言.
+     * 返回方言元数据提供的数据库类型标识.
      *
      * @see org.apache.shardingsphere.database.connector.core.spi.DatabaseTypedSPI#getDatabaseType
      */

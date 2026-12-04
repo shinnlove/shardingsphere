@@ -30,7 +30,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dml.Up
 import java.util.Collection;
 
 /**
- * 补充 {@code UPDATE} 在绑定阶段需要的上下文，供规则处理已解析的语句。可在 {@link org.apache.shardingsphere.infra.binder.context.SQLStatementContextFactory#getDMLStatementContext} 查看构造位置。
+ * 通过 {@code UpdateStatementContext} 提供该语句在绑定阶段所需的上下文，供规则处理已解析的语句。可在 {@link org.apache.shardingsphere.infra.binder.context.SQLStatementContextFactory#getDMLStatementContext} 查看构造位置。
  * Update SQL statement context.
  */
 @Getter

@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dcl.DCLStatement;
 
 /**
- * 表示 {@code SET PASSWORD} 的语句模型。
+ * 解析器通过 {@code MySQLSetPasswordStatement} 表示该类语句。
  * Set password statement for MySQL.
  */
 public final class MySQLSetPasswordStatement extends DCLStatement {

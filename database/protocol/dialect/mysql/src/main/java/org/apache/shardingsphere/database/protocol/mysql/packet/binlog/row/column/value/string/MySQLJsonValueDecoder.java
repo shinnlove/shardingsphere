@@ -51,7 +51,7 @@ public final class MySQLJsonValueDecoder {
     }
     
     /**
-     * 校验失败的分支使用 {@code UnsupportedSQLOperationException} 说明失败原因.
+     * 本方法在相应的失败路径使用 {@code UnsupportedSQLOperationException}.
      *
      * @param type 类型
      * @param offset 偏移量
@@ -163,7 +163,7 @@ public final class MySQLJsonValueDecoder {
     }
     
     /**
-     * 校验失败的分支使用 {@code UnsupportedSQLOperationException} 说明失败原因.
+     * 本方法在相应的失败路径使用 {@code UnsupportedSQLOperationException}.
      *
      * @param isSmall is small
      * @param byteBuf byte buf

@@ -129,7 +129,7 @@ public final class CalciteSQLFederationExecutor implements SQLFederationExecutor
     }
     
     /**
-     * 校验失败的分支使用 {@code SQLFederationUnsupportedSQLException} 说明失败原因.
+     * 本方法的异常处理涉及 {@code SQLFederationUnsupportedSQLException}，可从抛出位置向上查看原始失败原因.
      *
      * @param prepareEngine 准备物理连接和语句的执行引擎
      * @param queryCallback query callback

@@ -35,7 +35,7 @@ import java.nio.file.Paths;
 public final class ExportUtils {
     
     /**
-     * 校验失败的分支使用 {@code FileIOException} 说明失败原因。
+     * 将内容写入目标文件，文件 I/O 失败时转换为 {@code FileIOException}。
      * Export configuration data to specified file.
      *
      * @param filePath 文件路径 (file path)

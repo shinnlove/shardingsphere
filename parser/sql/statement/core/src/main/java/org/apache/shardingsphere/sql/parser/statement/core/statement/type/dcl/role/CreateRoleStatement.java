@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dcl.DCLStatement;
 
 /**
- * 表示 {@code CREATE ROLE} 的语句模型。
+ * 解析器通过 {@code CreateRoleStatement} 表示该类语句。
  * Create role statement.
  */
 public final class CreateRoleStatement extends DCLStatement {

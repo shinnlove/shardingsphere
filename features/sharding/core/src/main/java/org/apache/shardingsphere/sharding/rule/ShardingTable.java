@@ -289,11 +289,11 @@ public final class ShardingTable {
     }
     
     /**
-     * 取得实际参与语句的表名集合。
+     * 取得物理表名集合。
      * Get actual table names via target data source name.
      *
      * @param targetDataSource 目标数据源 (target data source name)
-     * @return names of actual tables
+     * @return 此数据源上配置的物理表候选集合，实际命中的表由路由阶段再筛选
      */
     public Collection<String> getActualTableNames(final String targetDataSource) {
         return dataSourceToTablesMap.getOrDefault(targetDataSource, Collections.emptySet());

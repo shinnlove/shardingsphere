@@ -74,7 +74,7 @@ public final class SchemaMetaDataLoader {
     }
     
     /**
-     * 加载Schema参与语句的表名集合。
+     * 加载Schema表名集合。
      * Load schema table names.
      *
      * @param databaseName 逻辑数据库名称 (database name)
@@ -125,7 +125,7 @@ public final class SchemaMetaDataLoader {
     }
     
     /**
-     * 加载参与语句的表名集合.
+     * 加载表名集合.
      *
      * @param connection 数据库连接
      * @param schemaName Schema 名称

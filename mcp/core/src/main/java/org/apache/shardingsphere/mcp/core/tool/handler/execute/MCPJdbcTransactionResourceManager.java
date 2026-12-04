@@ -62,7 +62,7 @@ public final class MCPJdbcTransactionResourceManager {
     }
     
     /**
-     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因。
+     * 本方法的异常处理涉及 {@code IllegalStateException}，可从抛出位置向上查看原始失败原因。
      * Begin one session transaction.
      *
      * @param sessionId 会话标识 (session identifier)
@@ -92,7 +92,7 @@ public final class MCPJdbcTransactionResourceManager {
     }
     
     /**
-     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因。
+     * 本方法的异常处理涉及 {@code IllegalStateException}，可从抛出位置向上查看原始失败原因。
      * Commit one session transaction.
      *
      * @param sessionId 会话标识 (session identifier)
@@ -119,7 +119,7 @@ public final class MCPJdbcTransactionResourceManager {
     }
     
     /**
-     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因。
+     * 本方法的异常处理涉及 {@code IllegalStateException}，可从抛出位置向上查看原始失败原因。
      * Create one savepoint.
      *
      * @param sessionId 会话标识 (session identifier)
@@ -137,7 +137,7 @@ public final class MCPJdbcTransactionResourceManager {
     }
     
     /**
-     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因。
+     * 本方法的异常处理涉及 {@code IllegalStateException}，可从抛出位置向上查看原始失败原因。
      * Roll back to one savepoint.
      *
      * @param sessionId 会话标识 (session identifier)
@@ -155,7 +155,7 @@ public final class MCPJdbcTransactionResourceManager {
     }
     
     /**
-     * 校验失败的分支使用 {@code IllegalStateException} 说明失败原因。
+     * 本方法的异常处理涉及 {@code IllegalStateException}，可从抛出位置向上查看原始失败原因。
      * Release one savepoint.
      *
      * @param sessionId 会话标识 (session identifier)

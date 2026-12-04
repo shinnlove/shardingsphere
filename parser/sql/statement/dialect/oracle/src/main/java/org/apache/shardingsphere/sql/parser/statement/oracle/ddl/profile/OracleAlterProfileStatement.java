@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
- * 表示 {@code ALTER PROFILE} 的语句模型。
+ * 解析器通过 {@code OracleAlterProfileStatement} 表示该类语句。
  * Alter profile statement for Oracle.
  */
 public final class OracleAlterProfileStatement extends DDLStatement {

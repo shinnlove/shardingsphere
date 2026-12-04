@@ -175,7 +175,7 @@ public final class MigrationJobPreparer implements PipelineJobPreparer<Migration
     }
     
     /**
-     * 校验失败的分支使用 {@code PrepareJobWithGetBinlogPositionException} 说明失败原因.
+     * 本方法的异常处理涉及 {@code PrepareJobWithGetBinlogPositionException}，可从抛出位置向上查看原始失败原因.
      *
      * @param jobItemContext 作业分片上下文
      * @throws PrepareJobWithGetBinlogPositionException 命中方法体中的异常分支

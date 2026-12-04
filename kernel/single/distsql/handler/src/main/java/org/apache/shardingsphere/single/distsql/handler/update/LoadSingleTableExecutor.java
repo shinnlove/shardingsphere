@@ -168,15 +168,15 @@ public final class LoadSingleTableExecutor implements DatabaseRuleCreateExecutor
     }
     
     /**
-     * 取得默认Schema参与语句的表名集合.
+     * 取得默认Schema表名集合.
      *
-     * @param schemaTableNames Schema参与语句的表名集合
+     * @param schemaTableNames Schema表名集合
      * @param schemaName Schema 名称
      * @param storageUnitName 存储单元名称
      * @param storageUnitDatabaseType 存储单元数据库方言类型
      * @param dataSource 数据源
      * @param schemaPolicies schema policies
-     * @return 默认Schema参与语句的表名集合
+     * @return 默认Schema表名集合
      */
     private Collection<String> getDefaultSchemaTableNames(final Map<String, Collection<String>> schemaTableNames, final String schemaName, final String storageUnitName,
                                                           final DatabaseType storageUnitDatabaseType, final DataSource dataSource,

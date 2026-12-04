@@ -40,7 +40,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
- * 表示 {@code CREATE INDEX} 的语句模型。解析结果中的{@code index}、{@code table}、{@code ifNotExists} 由这个节点保存。
+ * 表示 {@code CREATE INDEX} 的语句节点。解析结果中的{@code index}、{@code table}、{@code ifNotExists} 由这个节点保存。
  * Create index statement.
  */
 @Getter

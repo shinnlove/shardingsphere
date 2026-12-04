@@ -32,7 +32,7 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
- * 表示 {@code SHOW DATA SKEW} 的语句模型。解析结果中的{@code table}、{@code partitions}、{@code attributes} 由这个节点保存。
+ * 解析器通过 {@code DorisShowDataSkewStatement} 表示该类语句。解析结果中的{@code table}、{@code partitions}、{@code attributes} 由这个节点保存。
  * Show data skew statement for Doris.
  */
 @Getter

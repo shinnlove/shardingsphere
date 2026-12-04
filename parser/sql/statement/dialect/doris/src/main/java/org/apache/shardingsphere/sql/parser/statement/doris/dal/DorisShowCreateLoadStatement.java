@@ -24,7 +24,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.segment.dal.LoadNameS
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DALStatement;
 
 /**
- * 表示 {@code SHOW CREATE LOAD} 的语句模型。解析结果中的{@code loadName} 由这个节点保存。
+ * 解析器通过 {@code DorisShowCreateLoadStatement} 表示该类语句。解析结果中的{@code loadName} 由这个节点保存。
  * Show create load statement for Doris.
  */
 @Getter

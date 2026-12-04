@@ -22,7 +22,7 @@ import org.apache.shardingsphere.infra.hint.HintValueContext;
 import org.apache.shardingsphere.readwritesplitting.rule.ReadwriteSplittingDataSourceGroupRule;
 
 /**
- * 定义 读写分离中的扩展契约。可从实现 {@link org.apache.shardingsphere.readwritesplitting.route.qualified.type.QualifiedReadwriteSplittingPrimaryDataSourceRouter} 进入具体处理。
+ * 定义 读写分离中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.readwritesplitting.route.qualified.type.QualifiedReadwriteSplittingPrimaryDataSourceRouter}。
  * Qualified data source router for readwrite-splitting.
  */
 public interface QualifiedReadwriteSplittingDataSourceRouter {

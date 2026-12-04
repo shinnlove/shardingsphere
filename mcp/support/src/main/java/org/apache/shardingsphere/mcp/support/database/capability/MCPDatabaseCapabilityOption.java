@@ -23,7 +23,7 @@ import org.apache.shardingsphere.infra.spi.type.typed.TypedSPI;
 import java.util.Optional;
 
 /**
- * 定义 MCP 服务中的扩展契约。可从实现 {@link org.apache.shardingsphere.mcp.support.database.capability.dialect.HiveMCPDatabaseCapabilityOption} 进入具体处理。
+ * 定义 MCP 服务中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.mcp.support.database.capability.dialect.HiveMCPDatabaseCapabilityOption}。
  * MCP database capability option.
  */
 @SingletonSPI

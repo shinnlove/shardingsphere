@@ -26,7 +26,7 @@ import org.apache.shardingsphere.sql.parser.statement.core.statement.type.dal.DA
 import java.util.List;
 
 /**
- * 表示 {@code ADMIN CHECK TABLET} 的语句模型。解析结果中的{@code tabletIds}、{@code properties} 由这个节点保存。
+ * 解析器通过 {@code DorisAdminCheckTabletStatement} 表示该类语句。解析结果中的{@code tabletIds}、{@code properties} 由这个节点保存。
  * Admin check tablet statement for Doris.
  */
 @Getter

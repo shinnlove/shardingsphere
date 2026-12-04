@@ -29,13 +29,13 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
- * 为 {@code DROP VIEW} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.engine.type.DDLStatementBindEngine#bind} 查看构造位置。
+ * 为 {@code DropViewStatement} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。可在 {@link org.apache.shardingsphere.infra.binder.engine.type.DDLStatementBindEngine#bind} 查看构造位置。
  * Drop view statement binder.
  */
 public final class DropViewStatementBinder implements SQLStatementBinder<DropViewStatement> {
     
     /**
-     * 结合绑定上下文处理 {@code DROP VIEW}，为下游补齐能够从元数据取得的语义信息.
+     * 结合绑定上下文处理 {@code DropViewStatement}，为下游补齐能够从元数据取得的语义信息.
      *
      * @see SQLStatementBinder#bind
      */

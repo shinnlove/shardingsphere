@@ -20,7 +20,7 @@ package org.apache.shardingsphere.distsql.handler.executor.aware;
 import org.apache.shardingsphere.infra.metadata.database.ShardingSphereDatabase;
 
 /**
- * 定义 DistSQL 执行中的扩展契约。可从实现 {@link org.apache.shardingsphere.distsql.handler.executor.rule.RuleCountExecutor} 进入具体处理。
+ * 定义 DistSQL 执行中的扩展契约。本模块的子类型见 {@link org.apache.shardingsphere.distsql.handler.executor.rule.RuleCountExecutor}。
  * DistSQL executor database Aware.
  */
 public interface DistSQLExecutorDatabaseAware {

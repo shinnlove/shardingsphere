@@ -1342,7 +1342,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 校验失败的分支使用 {@code UnsupportedOperationException} 说明失败原因.
+     * 本方法在相应的失败路径使用 {@code UnsupportedOperationException}.
      *
      * @param ctx 当前语法规则的解析上下文
      * @return {@code ProjectionSegment} 类型的结果
@@ -1460,7 +1460,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 校验失败的分支使用 {@code UnsupportedOperationException} 说明失败原因.
+     * 本方法在相应的失败路径使用 {@code UnsupportedOperationException}.
      *
      * @param projection 投影
      * @param alias 别名
@@ -1488,7 +1488,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 校验失败的分支使用 {@code UnsupportedOperationException} 说明失败原因.
+     * 本方法在相应的失败路径使用 {@code UnsupportedOperationException}.
      *
      * @param projection 投影
      * @param alias 别名
@@ -1516,7 +1516,7 @@ public final class OracleDMLStatementVisitor extends OracleStatementVisitor impl
     }
     
     /**
-     * 校验失败的分支使用 {@code UnsupportedOperationException} 说明失败原因.
+     * 本方法在相应的失败路径使用 {@code UnsupportedOperationException}.
      *
      * @param projection 投影
      * @param alias 别名

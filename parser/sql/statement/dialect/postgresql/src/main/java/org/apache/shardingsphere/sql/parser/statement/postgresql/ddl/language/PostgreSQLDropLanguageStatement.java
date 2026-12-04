@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
- * 表示 {@code DROP LANGUAGE} 的语句模型。
+ * 解析器通过 {@code PostgreSQLDropLanguageStatement} 表示该类语句。
  * Drop language statement for PostgreSQL.
  */
 public final class PostgreSQLDropLanguageStatement extends DDLStatement {

@@ -100,7 +100,7 @@ public final class ShardingTableBroadcastRouteEngine implements ShardingRouteEng
      * 取得绑定表路由单元集合.
      *
      * @param shardingRule 运行时分片规则
-     * @param tableNames 参与语句的表名集合
+     * @param tableNames 表名集合
      * @return 绑定表路由单元集合
      */
     private Collection<RouteUnit> getBindingTableRouteUnits(final ShardingRule shardingRule, final Collection<String> tableNames) {
@@ -119,7 +119,7 @@ public final class ShardingTableBroadcastRouteEngine implements ShardingRouteEng
      * @param shardingRule 运行时分片规则
      * @param dataNode 实际数据节点
      * @param primaryTableName 主键表名
-     * @param tableNames 参与语句的表名集合
+     * @param tableNames 表名集合
      * @return 结果
      */
     private Collection<RouteMapper> getBindingTableMappers(final ShardingRule shardingRule, final DataNode dataNode, final String primaryTableName, final Collection<String> tableNames) {
@@ -144,11 +144,11 @@ public final class ShardingTableBroadcastRouteEngine implements ShardingRouteEng
     }
     
     /**
-     * 取得参与语句的表名集合.
+     * 取得表名集合.
      *
      * @param database 数据库
      * @param indexes 索引集合
-     * @return 参与语句的表名集合
+     * @return 表名集合
      */
     private Collection<String> getTableNames(final ShardingSphereDatabase database, final Collection<IndexSegment> indexes) {
         Collection<String> result = new LinkedList<>();

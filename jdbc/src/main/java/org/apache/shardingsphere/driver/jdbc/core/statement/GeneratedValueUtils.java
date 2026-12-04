@@ -35,7 +35,7 @@ public final class GeneratedValueUtils {
      * Get generated value.
      *
      * @param resultSet JDBC 结果集 (result set)
-     * @param generatedKeysColumnName 生成的键集合列名 (generated keys column name)
+     * @param generatedKeysColumnName 生成键的列名 (generated keys column name)
      * @param columnName 列名 (column name)
      * @return generated value
      * @throws SQLException SQL exception

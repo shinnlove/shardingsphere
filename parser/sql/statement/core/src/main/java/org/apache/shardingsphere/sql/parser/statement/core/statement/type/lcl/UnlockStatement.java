@@ -20,7 +20,7 @@ package org.apache.shardingsphere.sql.parser.statement.core.statement.type.lcl;
 import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 
 /**
- * 表示 {@code UNLOCK} 的语句模型。
+ * 解析器通过 {@code UnlockStatement} 表示该类语句。
  * Unlock statement.
  */
 public final class UnlockStatement extends LCLStatement {

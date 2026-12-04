@@ -96,7 +96,7 @@ public final class GeneratedKeyInsertValuesTokenGenerator extends BaseGeneratedK
     /**
      * 最终按 {@code params.get(insertValueCount).isEmpty()} 判断.
      *
-     * @param params 当前调用的参数列表
+     * @param params 多组 SQL 参数，每个内层列表对应一组绑定值
      * @param insertValueCount 插入值数量
      * @return 条件满足时返回 true
      */

@@ -35,7 +35,7 @@ public final class MySQLUnsupportedCommandExecutor implements CommandExecutor {
     private final MySQLCommandPacketType type;
     
     /**
-     * 在处理过程中构造 {@link UnsupportedCommandException}.
+     * 此实现直接抛出 {@code UnsupportedCommandException}.
      *
      * @see CommandExecutor#execute
      */

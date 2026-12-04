@@ -22,7 +22,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
- * 表示 {@code LISTEN} 的语句模型。解析结果中的{@code channelName} 由这个节点保存。
+ * 解析器通过 {@code PostgreSQLListenStatement} 表示该类语句。解析结果中的{@code channelName} 由这个节点保存。
  * Listen statement for PostgreSQL.
  */
 @Getter

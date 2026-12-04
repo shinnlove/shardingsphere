@@ -188,7 +188,7 @@ public final class DriverJDBCPushDownExecuteUpdateExecutor {
     /**
      * 上层入口见 {@link #doExecuteUpdate}.
      *
-     * @param rules 已启用的规则
+     * @param rules 本次处理的规则集合
      * @param sqlStatementContext 已绑定的语句上下文
      * @return 条件满足时返回 true
      */

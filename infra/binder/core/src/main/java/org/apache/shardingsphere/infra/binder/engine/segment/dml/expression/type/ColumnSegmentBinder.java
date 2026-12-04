@@ -59,7 +59,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * 为 {@code COLUMN} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
+ * 为 {@code ColumnSegment} 建立名称绑定，将解析得到的结构与当前绑定上下文对应起来。
  * Column segment binder.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

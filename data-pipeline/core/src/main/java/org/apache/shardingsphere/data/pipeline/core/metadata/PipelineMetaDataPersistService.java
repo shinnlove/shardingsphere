@@ -20,7 +20,7 @@ package org.apache.shardingsphere.data.pipeline.core.metadata;
 import org.apache.shardingsphere.data.pipeline.core.context.PipelineContextKey;
 
 /**
- * 定义 数据管道中的扩展契约。可从实现 {@link PipelineDataSourcePersistService} 进入具体处理。
+ * 定义 数据管道中的扩展契约。本模块的子类型见 {@link PipelineDataSourcePersistService}。
  * Pipeline meta data persist service.
  *
  * @param <T> type of configuration

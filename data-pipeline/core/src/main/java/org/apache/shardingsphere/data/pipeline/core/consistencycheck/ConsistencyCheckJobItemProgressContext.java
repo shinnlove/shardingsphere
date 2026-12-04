@@ -33,7 +33,7 @@ import java.util.concurrent.CopyOnWriteArraySet;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * 数据管道中的{@code ConsistencyCheckJobItemProgressContext}，保存作业标识、{@code shardingItem}、参与语句的表名集合。
+ * 数据管道中的{@code ConsistencyCheckJobItemProgressContext}，保存作业标识、{@code shardingItem}、表名集合。
  * Consistency check job item progress context.
  */
 @RequiredArgsConstructor

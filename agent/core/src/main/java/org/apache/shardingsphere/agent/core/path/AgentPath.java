@@ -50,7 +50,7 @@ public final class AgentPath {
      * 异常分支抛出 {@code IllegalStateException}.
      *
      * @param url 连接地址
-     * @return 配置文件
+     * @return Agent 所在的 JAR 文件
      * @throws IllegalStateException 当前状态无法完成该操作
      */
     private static File getJarFile(final String url) {

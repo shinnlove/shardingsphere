@@ -21,7 +21,7 @@ import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 import org.apache.shardingsphere.sql.parser.statement.core.statement.type.ddl.DDLStatement;
 
 /**
- * 表示 {@code AUDIT} 的语句模型。
+ * 解析器通过 {@code OracleAuditStatement} 表示该类语句。
  * Audit statement for Oracle.
  */
 public final class OracleAuditStatement extends DDLStatement {

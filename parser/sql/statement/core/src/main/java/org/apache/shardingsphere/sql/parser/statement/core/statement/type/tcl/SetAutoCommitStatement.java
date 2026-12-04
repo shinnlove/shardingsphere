@@ -21,7 +21,7 @@ import lombok.Getter;
 import org.apache.shardingsphere.database.connector.core.type.DatabaseType;
 
 /**
- * 表示 {@code SET AUTO COMMIT} 的语句模型。解析结果中的{@code autoCommit} 由这个节点保存。
+ * 解析器通过 {@code SetAutoCommitStatement} 表示该类语句。解析结果中的{@code autoCommit} 由这个节点保存。
  * Set auto commit statement.
  */
 @Getter

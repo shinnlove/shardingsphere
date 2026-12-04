@@ -48,7 +48,7 @@ import java.util.LinkedList;
 import java.util.Optional;
 
 /**
- * 表示 {@code INSERT} 的语句模型。解析结果中的{@code table}、{@code insertColumns}、{@code insertSelect} 由这个节点保存。
+ * 表示 {@code INSERT} 的语句节点。解析结果中的{@code table}、{@code insertColumns}、{@code insertSelect} 由这个节点保存。
  * Insert statement.
  */
 @Getter

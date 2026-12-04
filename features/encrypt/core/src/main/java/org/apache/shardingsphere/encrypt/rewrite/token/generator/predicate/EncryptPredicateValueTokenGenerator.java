@@ -98,7 +98,7 @@ public final class EncryptPredicateValueTokenGenerator implements CollectionSQLT
      * @param schemaName Schema 名称
      * @param encryptTable 加密表
      * @param encryptCondition 加密条件
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 按加密条件生成的谓词标记，二元、IN 或其余分支均返回含标记的 Optional
      */
     private Optional<SQLToken> generateSQLToken(final String schemaName, final EncryptTable encryptTable, final EncryptCondition encryptCondition) {
         int startIndex = encryptCondition.getStartIndex();

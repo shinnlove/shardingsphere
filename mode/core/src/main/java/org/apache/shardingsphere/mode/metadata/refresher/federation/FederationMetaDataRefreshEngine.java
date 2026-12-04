@@ -73,7 +73,7 @@ public final class FederationMetaDataRefreshEngine {
     /**
      * 上层入口见 {@link #refresh}.
      *
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<FederationMetaDataRefresher>}
      */
     @SuppressWarnings("rawtypes")
     private Optional<FederationMetaDataRefresher> findFederationMetaDataRefresher() {

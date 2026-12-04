@@ -119,7 +119,7 @@ public final class ShardingSpherePreparedStatement extends AbstractPreparedState
     
     private boolean hasBatchGeneratedValues;
     
-    /** 只有相关规则允许重用物理语句且满足本类检查时才启用的快捷路径开关.  */
+    /** 构造时根据本库规则的复用属性及当时的线程 Hint 状态计算，之后每次执行都读取这个固定值.  */
     private final boolean statementsCacheable;
     
     /** 结果列标签与下标的映射.  */
@@ -222,7 +222,7 @@ public final class ShardingSpherePreparedStatement extends AbstractPreparedState
     }
     
     /**
-     * 先判断物理语句能否复用.常规查询按本次参数构造 QueryContext，区分 DistSQL 后交给驱动执行器，最终向应用返回 JDBC ResultSet.
+     * 先读取构造时保存的复用标志。标志开启且已有物理语句时重放参数，其他情况按本次实参创建 QueryContext，分派 DistSQL 或普通查询.
      *
      * @return JDBC 结果集
      * @throws SQLException 底层 JDBC 操作失败或无法完成本次数据库请求
@@ -231,7 +231,7 @@ public final class ShardingSpherePreparedStatement extends AbstractPreparedState
     @Override
     public ResultSet executeQuery() throws SQLException {
         try {
-            // 规则允许且物理语句已存在时只需重放参数；其他情况继续走常规分派。
+            // 构造时已允许复用且当前持有物理语句时重放参数，否则进入常规分派。
             if (statementsCacheable && !statements.isEmpty()) {
                 resetParameters();
                 return statements.iterator().next().executeQuery();
@@ -286,7 +286,7 @@ public final class ShardingSpherePreparedStatement extends AbstractPreparedState
     @Override
     public int executeUpdate() throws SQLException {
         try {
-            // 规则允许且物理语句已存在时只需重放参数；其他情况继续走常规分派。
+            // 构造时已允许复用且当前持有物理语句时重放参数，否则进入常规分派。
             if (statementsCacheable && !statements.isEmpty()) {
                 resetParameters();
                 return statements.iterator().next().executeUpdate();
@@ -322,7 +322,7 @@ public final class ShardingSpherePreparedStatement extends AbstractPreparedState
     @Override
     public boolean execute() throws SQLException {
         try {
-            // 规则允许且物理语句已存在时只需重放参数；其他情况继续走常规分派。
+            // 构造时已允许复用且当前持有物理语句时重放参数，否则进入常规分派。
             if (statementsCacheable && !statements.isEmpty()) {
                 resetParameters();
                 return statements.iterator().next().execute();
@@ -446,7 +446,7 @@ public final class ShardingSpherePreparedStatement extends AbstractPreparedState
     /**
      * 查找生成的键.
      *
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<GeneratedKeyContext>}
      */
     private Optional<GeneratedKeyContext> findGeneratedKey() {
         return sqlStatementContext instanceof InsertStatementContext ? ((InsertStatementContext) sqlStatementContext).getGeneratedKeyContext() : Optional.empty();

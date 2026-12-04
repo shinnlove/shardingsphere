@@ -102,7 +102,7 @@ public final class PushDownMetaDataRefreshEngine {
      * 上层入口见 {@link #refresh}.
      *
      * @param sqlStatementContext 已绑定的语句上下文
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<PushDownMetaDataRefresher>}
      */
     @SuppressWarnings("rawtypes")
     private Optional<PushDownMetaDataRefresher> findPushDownMetaDataRefresher(final SQLStatementContext sqlStatementContext) {

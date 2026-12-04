@@ -238,7 +238,7 @@ public final class EncryptAssignmentTokenGenerator {
      * 查找加密表.
      *
      * @param columnSegment 列片段
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<EncryptTable>}
      */
     private Optional<EncryptTable> findEncryptTable(final ColumnSegment columnSegment) {
         return rule.findEncryptTable(columnSegment.getColumnBoundInfo().getOriginalTable().getValue());

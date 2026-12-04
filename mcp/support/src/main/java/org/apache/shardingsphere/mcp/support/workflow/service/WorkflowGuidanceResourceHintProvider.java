@@ -94,7 +94,7 @@ public final class WorkflowGuidanceResourceHintProvider {
      * 查找资源描述符.
      *
      * @param uriTemplate uri template
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<MCPResourceDescriptor>}
      */
     private Optional<MCPResourceDescriptor> findResourceDescriptor(final String uriTemplate) {
         return MCPDescriptorCatalogIndex.getResourceDescriptors().stream().filter(each -> uriTemplate.equals(each.getUriTemplate())).findFirst();
@@ -105,7 +105,7 @@ public final class WorkflowGuidanceResourceHintProvider {
      *
      * @param uriTemplate uri template
      * @param request 请求
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<String>}
      */
     private Optional<String> createConcreteResourceUri(final String uriTemplate, final WorkflowRequest request) {
         Optional<String> result = replaceRequiredVariable(uriTemplate, "database", request.getDatabase());

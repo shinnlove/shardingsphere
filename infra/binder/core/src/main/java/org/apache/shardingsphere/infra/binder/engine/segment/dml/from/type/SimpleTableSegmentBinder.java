@@ -189,7 +189,7 @@ public final class SimpleTableSegmentBinder {
      * @param segment 语句片段
      * @param binderContext 名称绑定上下文
      * @param databaseName 逻辑数据库名称
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<IdentifierValue>}
      */
     private static Optional<IdentifierValue> getSchemaName(final SimpleTableSegment segment, final SQLStatementBinderContext binderContext, final IdentifierValue databaseName) {
         if (segment.getDbLink().isPresent()) {
@@ -209,7 +209,7 @@ public final class SimpleTableSegmentBinder {
      * @param segment 语句片段
      * @param binderContext 名称绑定上下文
      * @param databaseName 逻辑数据库名称
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<IdentifierValue>}
      */
     private static Optional<IdentifierValue> getSchemaNameValue(final SimpleTableSegment segment, final SQLStatementBinderContext binderContext, final IdentifierValue databaseName) {
         DatabaseType databaseType = binderContext.getSqlStatement().getDatabaseType();
@@ -244,7 +244,7 @@ public final class SimpleTableSegmentBinder {
      *
      * @param database 数据库
      * @param currentSchema 当前Schema
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<IdentifierValue>}
      */
     private static Optional<IdentifierValue> getDefaultSchemaName(final ShardingSphereDatabase database, final Collection<IdentifierValue> currentSchema) {
         for (IdentifierValue each : currentSchema) {
@@ -300,7 +300,7 @@ public final class SimpleTableSegmentBinder {
      *
      * @param database 数据库
      * @param defaultSchemaName 默认Schema 名称
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<IdentifierValue>}
      */
     private static Optional<IdentifierValue> getCreateSchemaName(final ShardingSphereDatabase database, final Optional<IdentifierValue> defaultSchemaName) {
         if (defaultSchemaName.filter(database::containsSchema).isPresent()) {
@@ -593,7 +593,7 @@ public final class SimpleTableSegmentBinder {
      * @param databaseName 逻辑数据库名称
      * @param schemaName Schema 名称
      * @param binderContext 名称绑定上下文
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 当前表的绑定上下文，可来自外部表、元数据、物理表投影或临时表分支
      */
     private static Optional<SimpleTableSegmentBinderContext> createSimpleTableBinderContext(final SimpleTableSegment segment, final ShardingSphereSchema schema, final IdentifierValue databaseName,
                                                                                             final IdentifierValue schemaName, final SQLStatementBinderContext binderContext) {
@@ -675,7 +675,7 @@ public final class SimpleTableSegmentBinder {
      * @param schemaName Schema 名称
      * @param binderContext 名称绑定上下文
      * @param tableName 表名
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 包含物理表绑定上下文的 Optional，表没有可投影列时上下文内的投影集合为空
      */
     private static Optional<SimpleTableSegmentBinderContext> createSimpleTableSegmentBinderContextWithMetaData(final SimpleTableSegment segment, final ShardingSphereSchema schema,
                                                                                                                final IdentifierValue databaseName, final IdentifierValue schemaName,

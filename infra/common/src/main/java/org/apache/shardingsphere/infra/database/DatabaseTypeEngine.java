@@ -84,7 +84,7 @@ public final class DatabaseTypeEngine {
      * 上层入口见 {@link #getDatabaseType}.
      *
      * @param props 配置属性
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<DatabaseType>}
      */
     private static Optional<DatabaseType> findConfiguredDatabaseType(final ConfigurationProperties props) {
         DatabaseType configuredDatabaseType = props.getValue(ConfigurationPropertyKey.PROXY_FRONTEND_DATABASE_PROTOCOL_TYPE);

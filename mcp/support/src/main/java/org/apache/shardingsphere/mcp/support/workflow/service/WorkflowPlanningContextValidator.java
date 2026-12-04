@@ -138,7 +138,7 @@ public final class WorkflowPlanningContextValidator {
      * @param request 请求
      * @param queryFacade query facade
      * @param databaseName 逻辑数据库名称
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<ShardingSphereSchema>}
      */
     private Optional<ShardingSphereSchema> findSchema(final Collection<ShardingSphereSchema> schemas, final WorkflowRequest request,
                                                       final MCPFeatureQueryFacade queryFacade, final String databaseName) {
@@ -320,7 +320,7 @@ public final class WorkflowPlanningContextValidator {
      * @param request 请求
      * @param queryFacade query facade
      * @param databaseName 逻辑数据库名称
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<ShardingSphereTable>}
      */
     private Optional<ShardingSphereTable> findTable(final Optional<ShardingSphereSchema> schema, final WorkflowRequest request,
                                                     final MCPFeatureQueryFacade queryFacade, final String databaseName) {

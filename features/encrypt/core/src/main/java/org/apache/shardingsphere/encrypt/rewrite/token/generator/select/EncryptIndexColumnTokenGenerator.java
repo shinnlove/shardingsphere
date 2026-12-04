@@ -85,7 +85,7 @@ public final class EncryptIndexColumnTokenGenerator implements CollectionSQLToke
      * @param encryptTable 加密表
      * @param columnSegment 列片段
      * @param databaseType 数据库方言类型
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 包含本次索引列名替换标记的 Optional
      */
     private Optional<SQLToken> generateSQLToken(final EncryptTable encryptTable, final ColumnSegment columnSegment, final DatabaseType databaseType) {
         QuoteCharacter quoteCharacter = columnSegment.getIdentifier().getQuoteCharacter();
@@ -105,7 +105,7 @@ public final class EncryptIndexColumnTokenGenerator implements CollectionSQLToke
      * @param queryColumnName 查询列名
      * @param quoteCharacter quote character
      * @param databaseType 数据库方言类型
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 包含索引列名替换标记的 Optional
      */
     private Optional<SQLToken> getQueryColumnToken(final int startIndex, final int stopIndex, final String queryColumnName, final QuoteCharacter quoteCharacter, final DatabaseType databaseType) {
         Collection<Projection> columnProjections = getColumnProjections(queryColumnName, quoteCharacter, databaseType);

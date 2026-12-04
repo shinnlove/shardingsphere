@@ -268,7 +268,7 @@ final class MCPToolClarificationPolicy {
      * @param formPropertyName form property name
      * @param inputType input type
      * @param allowedValues allowed values
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<ArgumentBinding>}
      */
     private Optional<ArgumentBinding> findArgumentBinding(final String field, final MCPToolDescriptor toolDescriptor, final String formPropertyName, final String inputType,
                                                           final List<?> allowedValues) {

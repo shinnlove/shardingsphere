@@ -78,7 +78,7 @@ public final class MCPResourceDescriptorValidator {
      *
      * @param catalog catalog
      * @param uriTemplate uri template
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<ShardingSphereMCPResourceMetadata>}
      */
     private static Optional<ShardingSphereMCPResourceMetadata> findShardingSphereResourceMetadata(final MCPDescriptorCatalog catalog, final String uriTemplate) {
         return catalog.getShardingSphereDescriptors().getResourceMetadata().stream().filter(each -> uriTemplate.equals(each.getUriTemplate())).findFirst();

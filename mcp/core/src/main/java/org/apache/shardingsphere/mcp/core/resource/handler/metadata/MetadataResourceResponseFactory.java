@@ -412,7 +412,7 @@ public final class MetadataResourceResponseFactory {
      * @param uriTemplate uri template
      * @param description description
      * @param variables variables
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<Map<String,Object>>}
      */
     private Optional<Map<String, Object>> createNextResourceHint(final String uriTemplate, final String description, final MCPResourceURIVariables variables) {
         return new MCPUriTemplate(uriTemplate).expandIfComplete(variables)

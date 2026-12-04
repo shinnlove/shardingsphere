@@ -1426,7 +1426,7 @@ public abstract class OracleStatementVisitor extends OracleStatementBaseVisitor<
      * 可从本类的 {@link #createAggregationFunctionSegment} 和 {@link #createAggregationSegment} 跟入此方法.
      *
      * @param ctx 当前语法规则的解析上下文
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<WindowItemSegment>}
      */
     private Optional<WindowItemSegment> createWindowItemSegment(final AggregationFunctionContext ctx) {
         return createWindowItemSegment(getAggregationOrderByClause(ctx), getAggregationOverClause(ctx));

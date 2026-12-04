@@ -164,7 +164,7 @@ public final class MaskWorkflowValidationService implements MCPWorkflowRuntimeHa
      * 使用 Optional 表示查找结果.底层值为空时返回 Optional.empty().
      *
      * @param snapshot 快照
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<RuleWorkflowFeatureData>}
      */
     private Optional<RuleWorkflowFeatureData> getRuleFeatureData(final WorkflowContextSnapshot snapshot) {
         return Optional.ofNullable(snapshot.getFeatureData());

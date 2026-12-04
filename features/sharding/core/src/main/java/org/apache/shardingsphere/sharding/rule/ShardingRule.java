@@ -628,7 +628,7 @@ public final class ShardingRule implements DatabaseRule {
      *
      * @param shardingTable 逻辑表的分片拓扑
      * @param columnName 列名
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<String>}
      */
     private Optional<String> findShardingColumn(final ShardingTable shardingTable, final String columnName) {
         Optional<String> databaseShardingColumn = findShardingColumn(getDatabaseShardingStrategyConfiguration(shardingTable), columnName);
@@ -681,7 +681,7 @@ public final class ShardingRule implements DatabaseRule {
      * 由 {@link #isGenerateKeyColumn} 和 {@link #getKeyGenerateAlgorithm} 复用该处理步骤.
      *
      * @param tableName 表名
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<ColumnKeyGenerateStrategiesRuleConfiguration>}
      */
     private Optional<ColumnKeyGenerateStrategiesRuleConfiguration> findColumnKeyGenerateStrategies(final String tableName) {
         return null == columnKeyGenerateStrategies.get(tableName) ? Optional.empty() : Optional.of(columnKeyGenerateStrategies.get(tableName));

@@ -57,7 +57,7 @@ public final class OpenGaussErrorPacketFactory {
      * 查找服务端错误消息.
      *
      * @param cause cause
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<ServerErrorMessage>}
      */
     private static Optional<ServerErrorMessage> findServerErrorMessage(final Exception cause) {
         return cause instanceof PSQLException ? Optional.ofNullable(((PSQLException) cause).getServerErrorMessage()) : Optional.empty();

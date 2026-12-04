@@ -309,7 +309,7 @@ public final class ShardingSphereDatabaseMetaData extends AdaptedDatabaseMetaDat
      * @param ruleAttribute 规则属性
      * @param catalog catalog
      * @param table 表
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<String>}
      */
     private Optional<String> findActualTable(final DataNodeRuleAttribute ruleAttribute, final String catalog, final String table) {
         return Strings.isNullOrEmpty(catalog) ? ruleAttribute.findFirstActualTable(table) : ruleAttribute.findActualTableByCatalog(catalog, table);

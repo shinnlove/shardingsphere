@@ -174,7 +174,7 @@ public final class RequestScopedMetadataContext {
      * 由 {@link #loadColumns} 和 {@link #loadSchemaColumns} 复用该处理步骤.
      *
      * @param databaseName 逻辑数据库名称
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<RuntimeDatabaseBinding>}
      */
     private Optional<RuntimeDatabaseBinding> findRuntimeDatabaseBinding(final String databaseName) {
         RuntimeDatabaseConfiguration configuration = runtimeDatabases.get(databaseName);

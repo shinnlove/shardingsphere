@@ -102,7 +102,7 @@ public final class AlterDefaultShardingStrategyExecutor implements DatabaseRuleA
      * 取得策略配置.
      *
      * @param type 类型
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<ShardingStrategyConfiguration>}
      */
     private Optional<ShardingStrategyConfiguration> getStrategyConfiguration(final String type) {
         ShardingStrategyConfiguration result = type.equalsIgnoreCase(ShardingStrategyLevelType.TABLE.name())

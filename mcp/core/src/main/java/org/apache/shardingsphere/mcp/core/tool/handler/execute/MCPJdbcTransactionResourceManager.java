@@ -187,7 +187,7 @@ public final class MCPJdbcTransactionResourceManager {
      * 使用 Optional 表示查找结果.底层值为空时返回 Optional.empty().
      *
      * @param sessionId 会话标识
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<TransactionResourceContext>}
      */
     private Optional<TransactionResourceContext> findTransactionResourceContext(final String sessionId) {
         return Optional.ofNullable(transactionResources.get(sessionId));
@@ -349,7 +349,7 @@ public final class MCPJdbcTransactionResourceManager {
          * 使用 Optional 表示查找结果.底层值为空时返回 Optional.empty().
          *
          * @param savepointName savepoint name
-         * @return 匹配到的值，无匹配时为 Optional.empty()
+         * @return 本次调用返回的 {@code Optional<Savepoint>}
          */
         private Optional<Savepoint> findSavepoint(final String savepointName) {
             return Optional.ofNullable(savepoints.get(savepointName));

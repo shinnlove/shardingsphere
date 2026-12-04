@@ -102,7 +102,7 @@ public final class PipelineJobProgressPersistService {
      *
      * @param jobId 作业标识
      * @param shardingItem 分片条目
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<PipelineJobProgressPersistContext>}
      */
     private static Optional<PipelineJobProgressPersistContext> getPersistContext(final String jobId, final int shardingItem) {
         return Optional.ofNullable(JOB_PROGRESS_PERSIST_MAP.getOrDefault(jobId, Collections.emptyMap()).get(shardingItem));

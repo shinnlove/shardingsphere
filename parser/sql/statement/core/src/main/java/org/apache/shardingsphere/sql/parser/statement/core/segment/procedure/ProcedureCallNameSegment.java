@@ -48,7 +48,7 @@ public final class ProcedureCallNameSegment implements SQLSegment {
     /**
      * 取 {@code Optional.ofNullable} 的返回值作为本次调用结果.
      *
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<PackageSegment>}
      */
     public Optional<PackageSegment> getPackageSegment() {
         return Optional.ofNullable(packageSegment);

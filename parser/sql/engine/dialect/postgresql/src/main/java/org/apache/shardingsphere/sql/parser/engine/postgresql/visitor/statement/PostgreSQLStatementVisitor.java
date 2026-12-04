@@ -540,7 +540,7 @@ public abstract class PostgreSQLStatementVisitor extends PostgreSQLStatementPars
      * 处理 {@code createAExprSegment} 时使用 {@link TypeCastExpression}、{@link LiteralExpressionSegment}.
      *
      * @param ctx 当前语法规则的解析上下文
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<ASTNode>}
      */
     private Optional<ASTNode> createAExprSegment(final AExprContext ctx) {
         if (null != ctx.TYPE_CAST_()) {

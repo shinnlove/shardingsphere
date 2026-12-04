@@ -70,7 +70,7 @@ public final class ExecutorEngine implements AutoCloseable {
      * @param executionGroupContext 执行分组上下文 (execution group context)
      * @param firstCallback first executor callback
      * @param callback 执行回调 (other executor callback)
-     * @param serial whether using multi thread execute or not
+     * @param serial 为 true 时在调用线程串行执行全部分组，为 false 时使用并行分派
      * @param <I> type of input value
      * @param <O> type of return value
      * @return execute result
@@ -129,14 +129,14 @@ public final class ExecutorEngine implements AutoCloseable {
     }
     
     /**
-     * 在当前线程对首组直接执行回调，把首组标记设为 true，并沿调用链传入同一执行进程 ID.
+     * 在调用线程直接执行当前组，将 isTrunkThread 传为 true。串行模式的每组都走这里，并行模式只有首组走这里.
      *
      * @param <I> 执行组的输入类型
      * @param <O> 回调输出的元素类型
      * @param executionGroup 本次交给回调的一组输入
      * @param processId 本次执行的进程标识
      * @param callback 处理一组输入并返回结果的回调
-     * @return 首组回调产生的结果
+     * @return 当前组的同步回调结果
      * @throws SQLException 执行回调报告数据库错误
      */
     private <I, O> Collection<O> syncExecute(final ExecutionGroup<I> executionGroup, final String processId, final ExecutorCallback<I, O> callback) throws SQLException {
@@ -162,7 +162,7 @@ public final class ExecutorEngine implements AutoCloseable {
     }
     
     /**
-     * 把单组任务提交给受管理的线程池，在任务中以非首组标志执行回调.
+     * 把单组任务提交给受管理的线程池。回调收到的 isTrunkThread 为 false，表示当前任务由工作线程运行.
      *
      * @param <I> 执行组的输入类型
      * @param <O> 回调输出的元素类型

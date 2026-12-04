@@ -79,7 +79,7 @@ public class MySQLShardingLogicTablesMergedResult extends MemoryMergedResult<Sha
      * @param rule 当前规则
      * @param sqlStatementContext 已绑定的语句上下文
      * @param actualTableName 实际表名
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<ShardingTable>}
      */
     private Optional<ShardingTable> findShardingTable(final ShardingRule rule, final SQLStatementContext sqlStatementContext, final String actualTableName) {
         Collection<String> tableNames = sqlStatementContext.getTablesContext().getTableNames();

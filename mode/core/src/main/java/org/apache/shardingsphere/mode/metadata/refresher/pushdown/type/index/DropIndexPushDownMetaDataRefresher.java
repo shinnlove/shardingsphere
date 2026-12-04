@@ -76,7 +76,7 @@ public final class DropIndexPushDownMetaDataRefresher implements PushDownMetaDat
      * @param schemaName Schema 名称
      * @param sqlStatement 语法解析得到的语句对象
      * @param indexSegment 索引片段
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<String>}
      */
     private Optional<String> findActualTableName(final ShardingSphereDatabase database, final String schemaName, final DropIndexStatement sqlStatement, final IndexSegment indexSegment) {
         Optional<SimpleTableSegment> simpleTableSegment = sqlStatement.getSimpleTable();

@@ -85,7 +85,7 @@ public final class ShowSingleTablesExecutor implements DistSQLQueryExecutor<Show
      * 取得匹配模式.
      *
      * @param sqlStatement 语法解析得到的语句对象
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<Pattern>}
      */
     private Optional<Pattern> getPattern(final ShowSingleTablesStatement sqlStatement) {
         return sqlStatement.getLikePattern().isPresent()

@@ -79,7 +79,7 @@ public final class FrontDatabaseProtocolTypeFactory {
     /**
      * 为 {@link #getDatabaseType} 计算所需结果，返回路径使用 {@code Optional.ofNullable(configuredDatabaseType)}.
      *
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<DatabaseType>}
      */
     private static Optional<DatabaseType> findConfiguredDatabaseType() {
         DatabaseType configuredDatabaseType = ProxyContext.getInstance()

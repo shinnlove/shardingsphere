@@ -53,7 +53,7 @@ public final class SQLParseCountAdvice extends AbstractInstanceMethodAdvice {
      * 取得SQL类型.
      *
      * @param sqlStatement 语法解析得到的语句对象
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return SQL 类型的枚举名称，未识别的类型按 OTHER 参与解析计数
      */
     private Optional<String> getSQLType(final SQLStatement sqlStatement) {
         return Optional.of(SQLStatementUtils.getType(sqlStatement).name());

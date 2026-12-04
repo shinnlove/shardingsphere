@@ -277,7 +277,7 @@ public final class SQLServerDCLStatementVisitor extends SQLServerStatementVisito
      * 查找表片段.
      *
      * @param ctx 当前语法规则的解析上下文
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<SimpleTableSegment>}
      */
     private Optional<SimpleTableSegment> findTableSegment(final OnClassTypeClauseContext ctx) {
         return null == ctx || null == ctx.classType() || null == ctx.classType().OBJECT() ? Optional.empty() : Optional.of((SimpleTableSegment) visit(ctx.securable()));

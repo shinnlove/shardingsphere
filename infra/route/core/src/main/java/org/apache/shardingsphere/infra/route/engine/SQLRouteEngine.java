@@ -146,7 +146,7 @@ public final class SQLRouteEngine {
      *
      * @param hintValueContext 从 SQL 提取的 Hint 信息
      * @param storageUnits 存储单元集合
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<String>}
      * @throws DataSourceHintNotExistsException 命中方法体中的异常分支
      */
     private Optional<String> findDataSourceByHint(final HintValueContext hintValueContext, final Map<String, StorageUnit> storageUnits) {

@@ -178,7 +178,7 @@ public final class ShowShardingTableRuleExecutor implements DistSQLQueryExecutor
      *
      * @param ruleConfig 规则配置
      * @param shardingTableRuleConfig 逻辑表的分片拓扑规则配置
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<ShardingStrategyConfiguration>}
      */
     private Optional<ShardingStrategyConfiguration> getDatabaseShardingStrategy(final ShardingRuleConfiguration ruleConfig, final ShardingTableRuleConfiguration shardingTableRuleConfig) {
         return null == shardingTableRuleConfig.getDatabaseShardingStrategy()
@@ -212,7 +212,7 @@ public final class ShowShardingTableRuleExecutor implements DistSQLQueryExecutor
      *
      * @param ruleConfig 规则配置
      * @param shardingStrategyConfig 分片策略配置
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<ShardingStrategyConfiguration>}
      */
     private Optional<ShardingStrategyConfiguration> getTableShardingStrategy(final ShardingRuleConfiguration ruleConfig, final ShardingStrategyConfiguration shardingStrategyConfig) {
         return null == shardingStrategyConfig ? Optional.ofNullable(ruleConfig.getDefaultTableShardingStrategy()) : Optional.of(shardingStrategyConfig);
@@ -260,7 +260,7 @@ public final class ShowShardingTableRuleExecutor implements DistSQLQueryExecutor
      *
      * @param ruleConfig 规则配置
      * @param keyGenerateStrategyConfig key generate strategy config
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<KeyGenerateStrategyConfiguration>}
      */
     private Optional<KeyGenerateStrategyConfiguration> getKeyGenerateStrategyConfiguration(final ShardingRuleConfiguration ruleConfig,
                                                                                            final KeyGenerateStrategyConfiguration keyGenerateStrategyConfig) {
@@ -272,7 +272,7 @@ public final class ShowShardingTableRuleExecutor implements DistSQLQueryExecutor
      *
      * @param ruleConfig 规则配置
      * @param logicTable 逻辑表
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<KeyGenerateStrategyConfiguration>}
      */
     private Optional<KeyGenerateStrategyConfiguration> getTableKeyGenerateStrategyConfiguration(final ShardingRuleConfiguration ruleConfig, final String logicTable) {
         return ruleConfig.getKeyGenerateStrategies().values().stream().filter(ColumnKeyGenerateStrategiesRuleConfiguration.class::isInstance)
@@ -316,7 +316,7 @@ public final class ShowShardingTableRuleExecutor implements DistSQLQueryExecutor
      *
      * @param ruleConfig 规则配置
      * @param shardingAuditStrategyConfig 分片审计策略配置
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<ShardingAuditStrategyConfiguration>}
      */
     private Optional<ShardingAuditStrategyConfiguration> getShardingAuditStrategyConfiguration(final ShardingRuleConfiguration ruleConfig,
                                                                                                final ShardingAuditStrategyConfiguration shardingAuditStrategyConfig) {

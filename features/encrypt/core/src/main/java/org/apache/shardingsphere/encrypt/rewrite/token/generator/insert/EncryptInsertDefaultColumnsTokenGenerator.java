@@ -91,7 +91,7 @@ public final class EncryptInsertDefaultColumnsTokenGenerator implements Optional
      * 查找加密表.
      *
      * @param insertStatementContext 插入语句上下文
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<EncryptTable>}
      */
     private Optional<EncryptTable> findEncryptTable(final InsertStatementContext insertStatementContext) {
         return rule.findEncryptTable(getTableName(insertStatementContext));

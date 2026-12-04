@@ -143,7 +143,7 @@ public final class YamlRuleNodeTupleSwapperEngine {
      * @param ruleType 规则类型
      * @param ruleItemType 规则条目类型
      * @param fieldValue 字段值
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<RuleNodeTuple>}
      */
     @SuppressWarnings("rawtypes")
     private Optional<RuleNodeTuple> swapToUniqueTuple(final String databaseName, final String ruleType, final String ruleItemType, final Object fieldValue) {

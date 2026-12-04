@@ -116,7 +116,7 @@ public final class MCPJdbcStatementExecutor {
      * 查找事务连接.
      *
      * @param executionRequest 执行请求
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<Connection>}
      * @throws MCPTransactionStateException 命中方法体中的异常分支
      */
     private Optional<Connection> findTransactionConnection(final SQLExecutionRequest executionRequest) {

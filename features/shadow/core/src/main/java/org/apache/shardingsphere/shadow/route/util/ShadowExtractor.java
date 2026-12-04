@@ -85,7 +85,7 @@ public final class ShadowExtractor {
      * 提取字面量表达式值.
      *
      * @param expression 表达式
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<Comparable<?>>}
      */
     private static Optional<Comparable<?>> extractLiteralExpressionValue(final LiteralExpressionSegment expression) {
         return castToComparable(expression.getLiterals());

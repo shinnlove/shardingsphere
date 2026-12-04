@@ -74,7 +74,7 @@ final class MCPToolElicitationHandler {
      * @param definition 定义
      * @param arguments 参数列表
      * @param payload 以键值形式传入的消息内容
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<MCPSuccessPayload>}
      */
     Optional<MCPSuccessPayload> handle(final McpSyncServerExchange exchange, final MCPToolDefinition definition, final Map<String, Object> arguments, final Map<String, Object> payload) {
         MCPClientElicitationCapabilities clientCapabilities = MCPClientElicitationCapabilities.from(exchange);

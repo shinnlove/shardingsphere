@@ -181,7 +181,7 @@ public final class SafeNumberOperationUtils {
      * 取得目标数值类型.
      *
      * @param endpoints endpoints
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<Class<?>>}
      */
     private static Optional<Class<?>> getTargetNumericType(final List<Comparable<?>> endpoints) {
         Set<Class<?>> classes = endpoints.stream().filter(Objects::nonNull).map(Comparable::getClass).collect(Collectors.toSet());

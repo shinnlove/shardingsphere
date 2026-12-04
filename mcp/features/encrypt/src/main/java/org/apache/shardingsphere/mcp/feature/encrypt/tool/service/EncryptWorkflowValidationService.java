@@ -308,7 +308,7 @@ public final class EncryptWorkflowValidationService implements MCPWorkflowRuntim
      * @param snapshot 快照
      * @param encryptRules 加密规则集合
      * @param queryFacade query facade
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<Map<String,Object>>}
      */
     private Optional<Map<String, Object>> findEncryptRule(final WorkflowContextSnapshot snapshot, final List<Map<String, Object>> encryptRules,
                                                           final MCPFeatureQueryFacade queryFacade) {

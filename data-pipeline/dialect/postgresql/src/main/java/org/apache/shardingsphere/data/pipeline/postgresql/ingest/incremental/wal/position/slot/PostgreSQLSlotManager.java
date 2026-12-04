@@ -61,7 +61,7 @@ public final class PostgreSQLSlotManager {
      *
      * @param connection 数据库连接
      * @param slotName slot name
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<PostgreSQLReplicationSlotInfo>}
      * @throws SQLException 处理过程中抛出此异常
      */
     private Optional<PostgreSQLReplicationSlotInfo> load(final Connection connection, final String slotName) throws SQLException {

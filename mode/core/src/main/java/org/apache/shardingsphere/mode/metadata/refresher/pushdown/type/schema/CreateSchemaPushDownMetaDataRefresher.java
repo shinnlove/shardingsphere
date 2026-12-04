@@ -49,7 +49,7 @@ public final class CreateSchemaPushDownMetaDataRefresher implements PushDownMeta
      * 取得Schema名.
      *
      * @param sqlStatement 语法解析得到的语句对象
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<IdentifierValue>}
      */
     private static Optional<IdentifierValue> getSchemaName(final CreateSchemaStatement sqlStatement) {
         return sqlStatement.getSchemaName().isPresent() ? sqlStatement.getSchemaName() : sqlStatement.getUsername();

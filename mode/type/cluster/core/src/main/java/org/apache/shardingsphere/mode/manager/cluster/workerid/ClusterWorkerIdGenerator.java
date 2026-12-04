@@ -88,7 +88,7 @@ public final class ClusterWorkerIdGenerator implements WorkerIdGenerator {
     /**
      * 生成候选工作节点标识.
      *
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<Integer>}
      */
     private Optional<Integer> generateAvailableWorkerId() {
         Collection<Integer> assignedWorkerIds = computeNodePersistService.getAssignedWorkerIds();

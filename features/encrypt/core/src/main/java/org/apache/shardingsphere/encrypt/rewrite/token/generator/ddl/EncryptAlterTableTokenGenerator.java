@@ -302,7 +302,7 @@ public final class EncryptAlterTableTokenGenerator implements CollectionSQLToken
      * 取得默认字面量.
      *
      * @param columnDefinitionSegment 列定义片段
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<String>}
      */
     private Optional<String> getDefaultLiteral(final ColumnDefinitionSegment columnDefinitionSegment) {
         Matcher matcher = DEFAULT_LITERAL_PATTERN.matcher(columnDefinitionSegment.getText());

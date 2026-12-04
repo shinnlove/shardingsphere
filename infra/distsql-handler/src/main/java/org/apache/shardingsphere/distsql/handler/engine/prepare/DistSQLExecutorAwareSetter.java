@@ -93,7 +93,7 @@ public final class DistSQLExecutorAwareSetter {
      * @param contextManager 管理当前实例元数据和运行状态的上下文
      * @param database 数据库
      * @param ruleClass 规则类型
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<ShardingSphereRule>}
      */
     private Optional<ShardingSphereRule> findRule(final ContextManager contextManager, final ShardingSphereDatabase database, final Class<ShardingSphereRule> ruleClass) {
         Optional<ShardingSphereRule> globalRule = contextManager.getMetaDataContexts().getMetaData().getGlobalRuleMetaData().findSingleRule(ruleClass);

@@ -231,7 +231,7 @@ public final class ProxyDatabaseConnectionManager implements DatabaseConnectionM
      * 由 {@link #setSessionVariablesIfNecessary} 和 {@link #resetSessionVariablesIfNecessary} 复用该处理步骤.
      *
      * @param databaseType 数据库方言类型
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<String>}
      */
     private Optional<String> getReplayDatabaseType(final String databaseType) {
         DatabaseType protocolType = connectionSession.getProtocolType();

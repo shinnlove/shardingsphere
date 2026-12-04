@@ -275,7 +275,7 @@ public final class EncryptInsertValuesTokenGenerator implements OptionalSQLToken
      * @param columnIndex 列下标
      * @param originalValue 原始值
      * @param parameterIndexCount 参数位置数量
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<EncryptInsertColumnToken>}
      */
     private Optional<EncryptInsertColumnToken> addAssistedQueryColumn(final String schemaName, final String tableName, final EncryptColumn encryptColumn,
                                                                       final ExpressionSegment valueExpression, final int columnIndex, final Object originalValue, final int parameterIndexCount) {
@@ -295,7 +295,7 @@ public final class EncryptInsertValuesTokenGenerator implements OptionalSQLToken
      * @param columnIndex 列下标
      * @param originalValue 原始值
      * @param parameterIndexCount 参数位置数量
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<EncryptInsertColumnToken>}
      */
     private Optional<EncryptInsertColumnToken> addLikeQueryColumn(final String schemaName, final String tableName, final EncryptColumn encryptColumn,
                                                                   final ExpressionSegment valueExpression, final int columnIndex, final Object originalValue, final int parameterIndexCount) {
@@ -313,7 +313,7 @@ public final class EncryptInsertValuesTokenGenerator implements OptionalSQLToken
      * @param derivedValue derived value
      * @param derivedColumnName derived column name
      * @param parameterIndexCount 参数位置数量
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 附加到派生列的改写标记。字面量、占位符和列引用分别构造表达式，其他输入沿用原表达式
      */
     private Optional<EncryptInsertColumnToken> addDerivedColumn(final ExpressionSegment valueExpression, final int columnIndex, final Object derivedValue,
                                                                 final String derivedColumnName, final int parameterIndexCount) {
@@ -373,7 +373,7 @@ public final class EncryptInsertValuesTokenGenerator implements OptionalSQLToken
      * 返回值取自 {@code flatMap} 的调用结果，类型为 {@code Optional<String>}.
      *
      * @param valueExpression 值表达式
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<String>}
      */
     private Optional<String> getTemporalLiteralValue(final ExpressionSegment valueExpression) {
         return getTemporalLiteralExpressionText(valueExpression).flatMap(this::getTemporalLiteralValue);

@@ -93,7 +93,7 @@ public final class ShardingDataNodeRuleAttribute implements DataNodeRuleAttribut
      * 查找逻辑表的分片拓扑.
      *
      * @param logicTableName SQL 中使用的逻辑表名
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<ShardingTable>}
      */
     private Optional<ShardingTable> findShardingTable(final String logicTableName) {
         return Strings.isNullOrEmpty(logicTableName) || !shardingTables.containsKey(logicTableName) ? Optional.empty() : Optional.of(shardingTables.get(logicTableName));

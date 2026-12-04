@@ -280,7 +280,7 @@ final class SQLStatementObjectExtractor {
      * 查找包含片段.
      *
      * @param sqlStatement 语法解析得到的语句对象
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<WithSegment>}
      */
     private Optional<WithSegment> findWithSegment(final SQLStatement sqlStatement) {
         if (sqlStatement instanceof SelectStatement select) {

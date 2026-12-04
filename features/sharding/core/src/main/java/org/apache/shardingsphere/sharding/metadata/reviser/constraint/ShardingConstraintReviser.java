@@ -62,7 +62,7 @@ public final class ShardingConstraintReviser implements ConstraintReviser<Shardi
      *
      * @param actualIndexName 实际索引名称
      * @param actualTableName 实际表名
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<String>}
      */
     private Optional<String> getLogicIndex(final String actualIndexName, final String actualTableName) {
         String indexNameSuffix = "_" + actualTableName;

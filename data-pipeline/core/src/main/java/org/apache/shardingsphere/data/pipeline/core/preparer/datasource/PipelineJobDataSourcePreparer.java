@@ -167,7 +167,7 @@ public final class PipelineJobDataSourcePreparer {
      * @param metaData 元数据
      * @param targetDatabaseName 目标逻辑数据库名称
      * @param sql SQL
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<String>}
      */
     private Optional<String> decorateTargetTableSQL(final CreateTableConfiguration createTableConfig, final SQLParserEngine sqlParserEngine,
                                                     final ShardingSphereMetaData metaData, final String targetDatabaseName, final String sql) {

@@ -104,7 +104,7 @@ public final class MCPJDBCExceptionClassifier {
      *
      * @param dialectClassifier dialect classifier
      * @param cause cause
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<MCPJDBCErrorCategory>}
      */
     private static Optional<MCPJDBCErrorCategory> classifySQLException(final Optional<MCPDialectSQLExceptionClassifier> dialectClassifier, final SQLException cause) {
         Optional<MCPJDBCErrorCategory> standardCategory = classifyJDBCInvariant(cause);

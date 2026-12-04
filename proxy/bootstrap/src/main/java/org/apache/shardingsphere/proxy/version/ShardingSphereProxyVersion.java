@@ -88,7 +88,7 @@ public final class ShardingSphereProxyVersion {
      * 上层入口见 {@link #setDatabaseVersion}.
      *
      * @param database 数据库
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<DataSource>}
      */
     private static Optional<DataSource> findDataSourceByProtocolType(final ShardingSphereDatabase database) {
         Optional<String> dataSourceName = database.getResourceMetaData().getStorageUnits().entrySet()

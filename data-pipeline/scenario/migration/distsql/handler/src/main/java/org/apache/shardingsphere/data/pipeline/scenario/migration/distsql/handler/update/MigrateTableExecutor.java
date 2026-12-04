@@ -122,7 +122,7 @@ public final class MigrateTableExecutor implements DistSQLUpdateExecutor<Migrate
      *
      * @param sourceDataSourceConfig 来源数据源配置
      * @param sourceSchemaIdentifier 来源Schema标识符
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<String>}
      */
     private Optional<String> getSchemaName(final StandardPipelineDataSourceConfiguration sourceDataSourceConfig, final IdentifierValue sourceSchemaIdentifier) {
         return Optional.ofNullable(null == sourceSchemaIdentifier

@@ -54,7 +54,7 @@ public final class PropertiesPersistService {
     /**
      * 加载当前生效版本.
      *
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<Integer>}
      */
     private Optional<Integer> loadActiveVersion() {
         String value = repository.query(new VersionNodePath(new GlobalPropertiesNodePath()).getActiveVersionPath());

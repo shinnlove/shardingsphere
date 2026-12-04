@@ -275,7 +275,7 @@ public class ShardingRuleChecker {
      * @param shardingTable 逻辑表的分片拓扑
      * @param databaseAlgorithm 数据库算法
      * @param checkedConfig checked config
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<String>}
      */
     private Optional<String> getAlgorithmExpression(final ShardingTable shardingTable, final boolean databaseAlgorithm, final BindingTableCheckedConfiguration checkedConfig) {
         ShardingStrategyConfiguration shardingStrategyConfig = databaseAlgorithm

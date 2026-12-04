@@ -63,7 +63,7 @@ public final class InventoryColumnValueReaderEngine {
      * @param resultSet JDBC 结果集
      * @param metaData 元数据
      * @param columnIndex 列下标
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<Object>}
      * @throws SQLException 处理过程中抛出此异常
      */
     private Optional<Object> readDialectValue(final ResultSet resultSet, final ResultSetMetaData metaData, final int columnIndex) throws SQLException {

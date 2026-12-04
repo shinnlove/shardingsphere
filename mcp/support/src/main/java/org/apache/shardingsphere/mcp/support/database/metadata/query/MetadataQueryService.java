@@ -265,7 +265,7 @@ public final class MetadataQueryService implements MCPMetadataQueryFacade {
      *
      * @param databaseName 逻辑数据库名称
      * @param schemaName Schema 名称
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<ShardingSphereSchema>}
      */
     private Optional<ShardingSphereSchema> findSchema(final String databaseName, final String schemaName) {
         return metadataContext.loadSchemas(databaseName).flatMap(optional -> optional.stream().filter(each -> schemaName.equals(each.getName())).findFirst());
@@ -276,7 +276,7 @@ public final class MetadataQueryService implements MCPMetadataQueryFacade {
      *
      * @param tables 表集合
      * @param tableName 表名
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<ShardingSphereTable>}
      */
     private Optional<ShardingSphereTable> findTable(final Collection<ShardingSphereTable> tables, final String tableName) {
         return tables.stream().filter(each -> tableName.equals(each.getName())).findFirst();
@@ -287,7 +287,7 @@ public final class MetadataQueryService implements MCPMetadataQueryFacade {
      *
      * @param columns 列集合
      * @param columnName 列名
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<MCPColumnMetadata>}
      */
     private Optional<MCPColumnMetadata> findColumn(final Collection<MCPColumnMetadata> columns, final String columnName) {
         return columns.stream().filter(each -> columnName.equals(each.getName())).findFirst();
@@ -298,7 +298,7 @@ public final class MetadataQueryService implements MCPMetadataQueryFacade {
      *
      * @param indexes 索引集合
      * @param indexName 索引名称
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<ShardingSphereIndex>}
      */
     private Optional<ShardingSphereIndex> findIndex(final Collection<ShardingSphereIndex> indexes, final String indexName) {
         return indexes.stream().filter(each -> indexName.equals(each.getName())).findFirst();
@@ -309,7 +309,7 @@ public final class MetadataQueryService implements MCPMetadataQueryFacade {
      *
      * @param sequences sequences
      * @param sequenceName 序列名称
-     * @return 匹配到的值，无匹配时为 Optional.empty()
+     * @return 本次调用返回的 {@code Optional<MCPSequenceMetadata>}
      */
     private Optional<MCPSequenceMetadata> findSequence(final Collection<MCPSequenceMetadata> sequences, final String sequenceName) {
         return sequences.stream().filter(each -> sequenceName.equals(each.getSequence())).findFirst();
